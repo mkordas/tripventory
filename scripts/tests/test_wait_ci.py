@@ -234,6 +234,84 @@ class WaitCiTest(unittest.TestCase):
                 self.assertEqual(0, proc.returncode, proc.stderr)
                 self.assertEqual(expected, output.read_text() == "passed=true\n", proc.stderr)
 
+
+    def test_wait_reloads_latest_ready_event_after_polling(self):
+        opts = SimpleNamespace(pr=27, timeout=5400, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True)
+        pr = replace(PR, draft=False)
+        old_ci = run(created_at="2026-12-17T14:10:01Z")
+        perf = run(id=21, name=ci.PERFORMANCE, path=ci.PERFORMANCE_PATH)
+        runs = [pages(old_ci, *green()[1:]), pages(old_ci, *green()[1:], perf)]
+        times = iter((0, 1, 2, 5401))
+        with patch.object(ci, "get_pr", return_value=pr), \
+             patch.object(ci, "gh", side_effect=[[page] for page in runs]), \
+             patch.object(ci, "ready_event", side_effect=[
+                 ("2026-12-17T14:10:00Z", 5), ("2026-12-17T14:15:00Z", 8)]), \
+             patch.object(ci, "performance_scope", return_value=True), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.time, "monotonic", side_effect=lambda: next(times)), \
+             patch.object(ci.time, "sleep"), patch.object(ci, "show") as show:
+            self.assertEqual(124, ci.wait("mkordas/tripventory", opts))
+            self.assertIn("Tripventory CI", " ".join(show.call_args.args[1]))
+
+    def test_ready_event_changes_between_proof_and_verdict_even_in_same_second(self):
+        opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        stamp = "2026-12-17T14:10:00Z"
+        runs = pages(run(created_at=stamp), *green()[1:])
+        for steps, final_event, expected in ((set(), (stamp, 5), 2),
+                                              ({ci.READY_STEP}, (stamp, 6), 2),
+                                              ({ci.READY_STEP}, (stamp, 5), 0)):
+            with self.subTest(steps=steps, final_event=final_event), \
+                 patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
+                 patch.object(ci, "gh", return_value=[runs]), \
+                 patch.object(ci, "ready_event", side_effect=[(stamp, 5), final_event]), \
+                 patch.object(ci, "performance_scope", return_value=False), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci, "executed_steps", return_value=steps), patch.object(ci, "show") as show:
+                self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
+                if final_event != (stamp, 5):
+                    self.assertIn("review state changed", show.call_args.args[1][0])
+
+    def test_completed_check_without_proof_is_not_waiting_for_new_metadata(self):
+        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True)
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "gh", return_value=[pages(*green(), run(2, id=22, conclusion="failure"))]), \
+             patch.object(ci, "metadata_is_current", side_effect=lambda repo, run, *args:
+                          None if run["id"] == 22 else True), \
+             patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
+            self.assertEqual(3, ci.wait("mkordas/tripventory", opts))
+            self.assertIn("ended (failure) without recording PR metadata", " ".join(show.call_args.args[1]))
+            self.assertEqual([], show.call_args.args[2])
+            sleep.assert_not_called()
+
+    def test_early_metadata_attestation_survives_a_checkout_failure(self):
+        path = ROOT / ".github/workflows/pr-body.yml"
+        workflow = path.read_text()
+        self.assertLess(workflow.index("Check PR body [sha256="), workflow.index("uses: actions/checkout"))
+        body_run = run(2, id=22, conclusion="failure")
+        label = "Check PR body"
+        steps = {f"{label} [sha256={hashlib.sha256(PR.body.encode()).hexdigest()}]"}
+        with patch.object(ci, "executed_steps", return_value=steps):
+            proof = ci.metadata_is_current("mkordas/tripventory", body_run, "body", label, PR, {})
+        self.assertIs(True, proof)
+        code, _, failed = ci.evaluate(pages(*green(), body_run), pr=PR,
+                                      metadata=lambda r, *args: proof if r["id"] == 22 else True)
+        self.assertEqual((1, [22]), (code, failed))
+
+    def test_explicit_performance_requirement_still_reports_truncation(self):
+        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[ci.PERFORMANCE],
+                               no_fail_fast=False, once=False, summary_only=True)
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "gh", return_value=[pages(*green())]), \
+             patch.object(ci, "performance_scope", return_value=None), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
+            self.assertEqual(5, ci.wait("mkordas/tripventory", opts))
+            self.assertIn("Performance scope unknown", " ".join(show.call_args.args[1]))
+            sleep.assert_not_called()
+
     def truncated_scope(self):
         with patch.object(ci, "gh", return_value=[[dict(filename=f"docs/{n}.md") for n in range(3000)]]):
             return ci.performance_scope("mkordas/tripventory", 27)

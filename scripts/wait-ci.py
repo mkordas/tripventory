@@ -12,14 +12,16 @@ import time
 from dataclasses import dataclass
 
 ROOT = Path(__file__).resolve().parents[1]
+CI_PATH = ".github/workflows/ci.yml"
 CORE = {
-    ".github/workflows/ci.yml": "Tripventory CI",
+    CI_PATH: "Tripventory CI",
     ".github/workflows/pr-title.yml": "PR title",
     ".github/workflows/pr-body.yml": "PR body",
     ".github/workflows/backlog-doctor.yml": "Backlog Doctor",
 }
 FAILURES = {"failure", "timed_out", "action_required", "startup_failure"}
 OPTIONAL_OK = {"success", "neutral", "skipped"}
+READY_STEP = "CI ran for a ready PR"
 PERFORMANCE_PATH = ".github/workflows/performance.yml"
 PERFORMANCE = "Continuous performance comparison"
 METADATA = {
@@ -91,7 +93,7 @@ def latest_runs(pages, pr=None, ready_since=""):
             if pr and not belongs_to(run, pr):
                 continue
             path = workflow_path(run)
-            if ready_since and path == ".github/workflows/ci.yml" and (run.get("created_at") or "") < ready_since:
+            if ready_since and path == CI_PATH and (run.get("created_at") or "") < ready_since:
                 continue
             key = path or run.get("workflow_id") or run["name"]
             order = (run.get("created_at") or "", run["id"])
@@ -110,9 +112,7 @@ def base_blockers(pages, pr):
                   if path in (".github/workflows/pr-title.yml", ".github/workflows/backlog-doctor.yml"))
 
 
-def metadata_is_current(repo, run, field, label, pr, cache):
-    value = getattr(pr, field)
-    expected = f"{label} [sha256={hashlib.sha256(value.encode('utf-8')).hexdigest()}]"
+def executed_steps(repo, run, cache):
     identity = run["id"], run["run_attempt"]
     if identity not in cache:
         endpoint = f"repos/{repo}/actions/runs/{identity[0]}/attempts/{identity[1]}/jobs?per_page=100"
@@ -120,19 +120,43 @@ def metadata_is_current(repo, run, field, label, pr, cache):
                            for page in gh(endpoint, paginate=True) for job in page["jobs"]
                            for step in (job.get("steps") or [])
                            if step.get("conclusion") in ("success", "failure")}
-    return expected in cache[identity]
+    return cache[identity]
+
+
+def metadata_is_current(repo, run, field, label, pr, cache):
+    value = getattr(pr, field)
+    expected = f"{label} [sha256={hashlib.sha256(value.encode('utf-8')).hexdigest()}]"
+    steps = executed_steps(repo, run, cache)
+    if expected in steps:
+        return True
+    if any(re.fullmatch(re.escape(label) + r" \[sha256=[a-f0-9]{64}\]", step) for step in steps):
+        return False
+    return None  # The job ended before recording any verifiable input.
 
 
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
-             require_performance=False):
+             require_performance=False, ready_in_same_second=None):
     runs = latest_runs(pages, pr, ready_since)
+    if ready_in_same_second and ready_since:
+        # GHA timestamps are only second-resolution. In a tie, don't accept a
+        # detached draft run that skipped native jobs as evidence for Ready.
+        def eligible(run):
+            tied_ci = (workflow_path(run) == CI_PATH and run.get("created_at") == ready_since
+                       and run.get("status") == "completed")
+            return not tied_ci or ready_in_same_second(run)
+
+        runs = [run for run in runs if eligible(run)]
     seen_core = {workflow_path(run) for run in runs}
-    missing_metadata = []
+    missing_metadata, unavailable = [], []
     if metadata:
         for run in runs:
             path = workflow_path(run)
-            if path in METADATA and run.get("status") == "completed" and not metadata(run, *METADATA[path]):
-                missing_metadata.append(run)
+            if path in METADATA and run.get("status") == "completed":
+                proof = metadata(run, *METADATA[path])
+                if proof is not True:
+                    missing_metadata.append(run)
+                    if proof is None:
+                        unavailable.append(run)
     # Don't read obsolete job failures or accept a green run for old metadata.
     runs = [run for run in runs if run not in missing_metadata]
     # Only the offline, legacy fixture format may omit workflow paths.
@@ -144,7 +168,7 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         missing.add(PERFORMANCE)
 
     lines, failed = [], []
-    waiting = bool(missing or missing_metadata)
+    incomplete = bool(missing)
     hard_fail = False
     for run in sorted(runs, key=lambda x: (x.get("name", ""), x["id"])):
         status, conclusion = run.get("status"), run.get("conclusion")
@@ -153,19 +177,26 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
             pr is None and name in CORE.values())
         required = core or name in extra or (require_performance and workflow_path(run) == PERFORMANCE_PATH)
         if status != "completed":
-            waiting = True
+            incomplete = True
         elif conclusion not in ({"success"} if required else OPTIONAL_OK):
             failed.append(rid)
             hard_fail |= conclusion in FAILURES or (required and conclusion in OPTIONAL_OK)
         lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid})")
     for run in missing_metadata:
-        lines.append(f"Awaiting {run['name']} for the current PR metadata (run {run['id']} does not prove it).")
+        if run in unavailable:
+            lines.append(f"{run['name']} ended ({run.get('conclusion') or 'unknown'}) without recording PR metadata "
+                         f"(run {run['id']}). Inspect or retry the check; update branches with legacy workflows.")
+        else:
+            lines.append(f"Awaiting {run['name']} for the current PR metadata (run {run['id']} checked older metadata).")
     if missing:
         lines.append("Awaiting workflows: " + ", ".join(sorted(missing)))
         if pr:
             lines.append("Only pull_request runs attached to this PR and current head/base count.")
+    waiting = incomplete or bool(missing_metadata)
     if (fail_fast and hard_fail) or (not waiting and failed):
         return 1, lines, failed
+    if unavailable and (fail_fast or not incomplete):
+        return 3, lines, []
     if waiting:
         return 2, lines, []
     return 0, lines, []
@@ -184,10 +215,10 @@ def get_pr(repo, number):
     return pr
 
 
-def ready_since(repo, number):
+def ready_event(repo, number):
     timeline = gh(f"repos/{repo}/issues/{number}/timeline?per_page=100", paginate=True)
-    return max((event["created_at"] for page in timeline for event in page
-                if event.get("event") == "ready_for_review"), default="")
+    return max(((event["created_at"], event["id"]) for page in timeline for event in page
+                if event.get("event") == "ready_for_review"), default=("", 0))
 
 
 def is_performance_path(path):
@@ -210,7 +241,9 @@ def performance_scope(repo, number):
 
 
 def show(code, lines, failed):
-    print("STATUS " + {0: "PASS", 1: "FAIL", 2: "PENDING", 4: "UPDATE_REQUIRED", 5: "SCOPE_UNKNOWN"}[code])
+    labels = {0: "PASS", 1: "FAIL", 2: "PENDING", 3: "EVIDENCE_UNAVAILABLE",
+              4: "UPDATE_REQUIRED", 5: "SCOPE_UNKNOWN"}
+    print("STATUS " + labels[code])
     if failed:
         print("FAILED_IDS " + " ".join(map(str, failed)))
     if code == 0:
@@ -224,12 +257,14 @@ def wait(repo, opts):
     interval = opts.interval
     pr = get_pr(repo, opts.pr)
     scoped = {}
-    ready_events = {}
+    extra = [name for name in opts.require_workflow if name != PERFORMANCE]
+    force_performance = PERFORMANCE in opts.require_workflow
     proofs = {}
     while True:
         if pr.state != "open":
             raise ValueError(f"PR #{opts.pr} is {pr.state}, not open")
         code, lines, failed = 2, [], []
+        ready = None
         if pr.mergeable is False:
             code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
         else:
@@ -241,19 +276,18 @@ def wait(repo, opts):
                                   + ". Update the PR branch from its base, push, then check again."]
             else:
                 identity = (pr.head, pr.base)
-                ready = ready_events.get(pr.revision, "")
 
                 def verdict(scope=False, verify_metadata=False):
                     check = (lambda run, field, label: metadata_is_current(
                         repo, run, field, label, pr, proofs)) if verify_metadata else None
-                    return evaluate(pages, opts.require_workflow, not opts.no_fail_fast,
-                                    pr, ready, check, require_performance=scope)
+                    ready_proof = (lambda run: READY_STEP in executed_steps(
+                        repo, run, proofs)) if verify_metadata else None
+                    return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
+                                    check, require_performance=scope, ready_in_same_second=ready_proof)
 
                 code, lines, failed = verdict()
                 if code in (0, 1) and not pr.draft:
-                    if pr.revision not in ready_events:
-                        ready_events = {pr.revision: ready_since(repo, opts.pr)}
-                    ready = ready_events[pr.revision]
+                    ready = ready_event(repo, opts.pr)
                     code, lines, failed = verdict()
                 if code == 0 and identity not in scoped:
                     scoped = {identity: performance_scope(repo, opts.pr)}
@@ -261,8 +295,8 @@ def wait(repo, opts):
                 observed_perf = any(workflow_path(run) == PERFORMANCE_PATH
                                     for run in latest_runs(pages, pr))
                 if code in (0, 1):
-                    code, lines, failed = verdict(scope is True or (scope is None and observed_perf),
-                                                  verify_metadata=True)
+                    require_perf = observed_perf if scope is None else scope or force_performance
+                    code, lines, failed = verdict(require_perf, verify_metadata=True)
                 if code == 0 and scope is None and not observed_perf:
                     code = 5
                     lines.append("Performance scope unknown: changed-file listing reached GitHub's 3000-file limit. "
@@ -272,9 +306,12 @@ def wait(repo, opts):
                     lines.append("Awaiting a current mergeable PR revision.")
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
-            if current.evidence != pr.evidence:
+            changed = current.evidence != pr.evidence
+            changed_ready = not changed and ready is not None and code != 2 and ready_event(repo, opts.pr) != ready
+            if changed or changed_ready:
                 pr = current
-                code, lines, failed = 2, ["PR revision or metadata changed; previous evidence discarded."], []
+                reason = "PR review state changed" if changed_ready else "PR revision or metadata changed"
+                code, lines, failed = 2, [f"{reason}; previous evidence discarded."], []
                 if not opts.once and time.monotonic() < deadline:
                     interval = opts.interval
                     continue
