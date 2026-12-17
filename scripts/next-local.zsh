@@ -18,6 +18,10 @@ usage() {
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
 valid_tier() { [[ "$1" == med || "$1" == high ]]; }
+# Keep interactive development lightweight by default. Local checks are an explicit opt-in.
+verify_mode="${TRIPVENTORY_VERIFY_MODE:-ci-only}"
+case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi być ci-only albo local.' ;; esac
+export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # Shared by the actual Codex invocation and the frozen claim provenance.
 local_effort=medium
 model_for() {
@@ -122,6 +126,12 @@ if [[ "$cmd" == /claim ]]; then
   expected_model="$(model_for "$tier")"
   [[ "$(<"$runtime")" == "$expected_model $local_effort" ]] ||
     die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
+  # A sandbox denial before the claim starts must not consume the one attempt.
+  git_dir="$(git rev-parse --absolute-git-dir)" || die 'nie udało się ustalić katalogu metadanych Git.'
+  if ! probe="$(mktemp "$git_dir/.tripventory-claim-write.XXXXXXXX" 2>/dev/null)"; then
+    die 'brak zapisu w metadanych worktree Git. Nie zużyto próby; poproś o jednorazową zgodę na ten sam /claim.'
+  fi
+  rm -- "$probe" || die 'nie udało się usunąć testowego pliku Git; nie zużyto próby.'
   : > "$selection/claim-attempted"
   rc=0
   (
@@ -174,6 +184,7 @@ if [[ "$cmd" != /resume ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
     printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT.\n' "$revision"
+    print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
     exit 0
@@ -204,16 +215,31 @@ else
     die 'nie jest to katalog tego poziomu utworzony przez launcher.'
   [[ "$(git -C "$worktree" rev-parse --show-toplevel)" == "$worktree" ]] ||
     die 'nie ma poprawnego worktree do wznowienia.'
+  # An older worktree may silently ignore the exported mode and start Gradle.
+  # Never update or discard an operator's in-progress checkout automatically.
+  if [[ "$verify_mode" == ci-only ]] && ! (
+    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
+  ); then
+    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
+  fi
 fi
 cd "$worktree"
 printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
+printf 'Weryfikacja: %s\n' "$verify_mode"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
 local_model="$(model_for "$tier")"
 args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")
 if [[ "$cmd" == /resume ]]; then
   args+=(resume --last)
 else
-  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Stop on any collision or uncertainty. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
+  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Request one-time approval for that exact command first; it needs to write shared Git worktree metadata. Stop on any collision or uncertainty. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
+  if [[ "$verify_mode" == ci-only ]]; then
+    prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
+  fi
   args+=("$prompt")
 fi
 check_model_access

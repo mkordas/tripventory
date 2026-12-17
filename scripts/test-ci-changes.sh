@@ -56,10 +56,14 @@ run_case "workflow edit"      "true true true true false"     $'.github/workflow
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
 run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
-run_case "jvm tool scripts"   "true false false false false"  $'scripts/check.sh\nscripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
+run_case "jvm tool scripts"   "true false false false false"  $'scripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
+run_case "ci-only Gradle fallback has covering jobs" "true true false false false" $'scripts/check.sh\nscripts/data-doctor.py\nscripts/validate-coordinate-provenance.py\nscripts/owner-decision-doctor.py'
 run_case "web-only scripts"   "true true false false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
 run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
+run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
+run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"
+run_case "Flyway digest plus backend" "true true false false false" $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql'
 run_case "art fixtures/meta"  "true false false false false"  $'catalogue-art/places/production/a.svg\ncatalogue-art/fixtures/manifest.json\ncatalogue-art/manifest.json'
 run_case "art shard content"  "false false false false false" $'catalogue-art/places/unesco/01/unesco-0001.svg\ncatalogue-art/briefs/unesco-01.tsv'
 run_case "unknown path"       "true true true true false"     $'gradle.properties'

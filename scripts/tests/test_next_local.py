@@ -57,14 +57,14 @@ printf '**TODO** · Med · TV-27\n'
         cli = self.home / "mock-codex"
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
-printf 'model %s\n' "$*" >> "$EVENTS"
+printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
 """)
         cli.chmod(0o755)
         java = self.home / "jdk/bin/java"
         java.parent.mkdir(parents=True)
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
-                        TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
+                        TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
@@ -83,6 +83,10 @@ printf 'model %s\n' "$*" >> "$EVENTS"
              }
              git() {
                if [[ $3 == fetch ]]; then return 0; fi
+               if [[ ${DENY_GIT_METADATA:-} == 1 && "$*" == "rev-parse --absolute-git-dir" ]]; then
+                 print /nonexistent-tripventory-worktree-for-test/metadata
+                 return
+               fi
                command git "$@"
              }
              script="$1"; shift; source "$script" "$@"
@@ -99,15 +103,60 @@ printf 'model %s\n' "$*" >> "$EVENTS"
         self.assertEqual(2, len(self.events()))
         self.assertIn("--model glm-5.3", self.events()[1])
         self.assertIn("Execute only TV-27", self.events()[1])
+        self.assertIn("[verification=ci-only]", self.events()[1])
+        self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
+        self.assertIn("Request one-time approval", self.events()[1])
         worktree, = self.root.iterdir()
         self.assertIn("Acceptance: bounded fixture", (self.coord / worktree.name / "packet.md").read_text())
         self.assertEqual(1, self.launch("/claim", "med", "TV-28", cwd=worktree).returncode)
+        denied = self.launch("/claim", "med", "TV-27", cwd=worktree, DENY_GIT_METADATA="1")
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("Nie zużyto próby", denied.stderr)
+        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree,
                                        TRIPVENTORY_CLAIM_MODEL="untrusted",
                                        TRIPVENTORY_CLAIM_SESSION_ID="not-for-publication").returncode)
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def test_operator_can_opt_into_local_checks_or_reject_unknown_mode(self):
+        invalid = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="typo")
+        self.assertEqual(1, invalid.returncode)
+        self.assertFalse(self.log.exists())
+        local = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, local.returncode, local.stderr)
+        self.assertIn("[verification=local]", self.events()[1])
+        self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[1])
+
+    def test_resume_rejects_legacy_ci_only_checkout_without_starting_model(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree))
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("worktree nie obsługuje w pełni ci-only", resumed.stderr)
+        self.assertEqual(before, self.events())
+        local = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, local.returncode, local.stderr)
+        self.assertIn("resume --last [verification=local]", self.events()[-1])
+        self.assertEqual(before, self.events()[:-1])
+
+    def test_resume_accepts_compatible_ci_only_checkout_without_reselection(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        source = LAUNCHER.parent
+        for name in ("preflight.py", "check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            shutil.copyfile(source / name, worktree / "scripts" / name)
+        shutil.copyfile(source.parent / ".agents/skills/next/SKILL.md",
+                        worktree / ".agents/skills/next/SKILL.md")
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree))
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("resume --last [verification=ci-only]", self.events()[-1])
+        self.assertEqual(before, self.events()[:-1])
 
     def test_empty_selection_removes_worktree_without_model(self):
         result = self.launch("/next", "med", NO_TICKET="1")

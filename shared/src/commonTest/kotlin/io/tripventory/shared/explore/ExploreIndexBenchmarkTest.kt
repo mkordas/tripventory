@@ -22,29 +22,17 @@ class ExploreIndexBenchmarkTest {
         val viewportQuery = ExploreQuery(bounds = europeViewport)
         val globalQuery = ExploreQuery(bounds = null)
 
-        // Warm up JIT / runtime and ExploreState lazy ink cache before timing steady-state operations.
-        repeat(5) {
-            val warmupIndex = ExploreIndex(places)
-            warmupIndex.query(viewportQuery, state)
-            warmupIndex.nodes(viewportQuery, state, zoom = 6)
-            warmupIndex.query(globalQuery, state)
-            warmupIndex.nodes(globalQuery, state, zoom = 3)
-        }
-
         val clock = TimeSource.Monotonic
-        val buildMark = clock.markNow()
         val index = ExploreIndex(places)
-        val buildMs = buildMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
-
-        val queryMark = clock.markNow()
-        val viewportResult = index.query(viewportQuery, state)
-        val viewportNodes = index.nodes(viewportQuery, state, zoom = 6)
-        val viewportMs = queryMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
-
-        val globalMark = clock.markNow()
-        val globalResult = index.query(globalQuery, state)
-        val globalNodes = index.nodes(globalQuery, state, zoom = 3)
-        val globalMs = globalMark.elapsedNow().inWholeNanoseconds / 1_000_000.0
+        fun viewport() = index.query(viewportQuery, state) to index.nodes(viewportQuery, state, zoom = 6)
+        fun global() = index.query(globalQuery, state) to index.nodes(globalQuery, state, zoom = 3)
+        // Warm the actual index used for measurement, including lazy state and both query shapes.
+        repeat(30) {
+            viewport()
+            global()
+        }
+        val (viewportResult, viewportNodes) = viewport()
+        val (globalResult, globalNodes) = global()
 
         // Correctness checks at 20k scale.
         assertEquals(20_000, index.size)
@@ -68,34 +56,82 @@ class ExploreIndexBenchmarkTest {
         }
         assertEquals(globalResult.mappedCounts.total, coveredGlobal)
 
-        // Keep the original single-run guardrails and collect an independent steady-state median
-        // for paired CI comparison. Use the same catalogue and queries in both revisions.
-        fun medianMs(block: () -> Unit): Double = List(15) {
+        fun <T> sample(block: () -> T, verify: (T) -> Unit): Double {
             val mark = clock.markNow()
-            block()
-            mark.elapsedNow().inWholeNanoseconds / 1_000_000.0
-        }.sorted()[7]
+            val result = block()
+            val elapsed = mark.elapsedNow().inWholeNanoseconds / 1_000_000.0
+            // Consume the result outside the timed interval: no discarded work or timed assertions.
+            verify(result)
+            return elapsed
+        }
+        fun report(name: String, raw: List<Double>, ceiling: Double) {
+            val sorted = raw.sorted()
+            val middle = sorted.size / 2
+            val p50 = if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2.0 else sorted[middle]
+            fun percentile(percent: Int) = sorted[(sorted.size * percent + 99) / 100 - 1]
+            val p95 = percentile(95)
+            println("TRIPVENTORY_BENCHMARK explore.$name.p50 $p50")
+            println("TRIPVENTORY_BENCHMARK explore.$name.p95 $p95")
+            println("TRIPVENTORY_DISTRIBUTION explore.$name n=${raw.size} p25=${percentile(25)} p75=${percentile(75)} samples=$raw")
+            // Preserve the absolute CI ceilings; require the measured tail to meet them.
+            assertTrue(p95 < ceiling, "20k $name p95=${p95}ms, ceiling=${ceiling}ms")
+        }
+        val viewportSamples = mutableListOf<Double>()
+        val globalSamples = mutableListOf<Double>()
+        fun checkViewport(result: Pair<ExploreResult, List<MapNode>>) {
+            assertEquals(viewportResult.counts, result.first.counts)
+            assertEquals(viewportNodes.size, result.second.size)
+        }
+        fun checkGlobal(result: Pair<ExploreResult, List<MapNode>>) {
+            assertEquals(globalResult.counts, result.first.counts)
+            assertEquals(globalNodes.size, result.second.size)
+        }
+        // Balanced order removes fixed query-order bias. Build allocations are kept out of this phase.
+        repeat(100) { iteration ->
+            if (iteration % 2 == 0) {
+                viewportSamples += sample(::viewport, ::checkViewport)
+                globalSamples += sample(::global, ::checkGlobal)
+            } else {
+                globalSamples += sample(::global, ::checkGlobal)
+                viewportSamples += sample(::viewport, ::checkViewport)
+            }
+        }
+        report("viewport", viewportSamples, 500.0)
+        report("global", globalSamples, 500.0)
+        repeat(30) { assertEquals(20_000, ExploreIndex(places).size) }
+        val buildSamples = List(100) { sample({ ExploreIndex(places) }) { assertEquals(20_000, it.size) } }
+        report("build", buildSamples, 2_000.0)
 
-        val buildMedian = medianMs {
-            assertEquals(20_000, ExploreIndex(places).size)
+        // Warm JVM, but a fresh index and fresh state for each first-use query.
+        // Neither query shape may warm the other shape's lazy state.
+        val firstBuild = mutableListOf<Double>()
+        val firstViewport = mutableListOf<Double>()
+        val firstGlobal = mutableListOf<Double>()
+        fun firstQuery(isGlobal: Boolean) {
+            val freshState = syntheticState(places, seed = 20001)
+            val buildStart = clock.markNow()
+            val freshIndex = ExploreIndex(places)
+            val buildTime = buildStart.elapsedNow().inWholeNanoseconds / 1_000_000.0
+            if (firstBuild.isEmpty()) assertTrue(buildTime < 2_000.0, "First index build took ${buildTime}ms")
+            firstBuild += buildTime
+            assertEquals(20_000, freshIndex.size)
+            if (isGlobal) {
+                firstGlobal += sample({
+                    freshIndex.query(globalQuery, freshState) to freshIndex.nodes(globalQuery, freshState, zoom = 3)
+                }, ::checkGlobal)
+            } else {
+                firstViewport += sample({
+                    freshIndex.query(viewportQuery, freshState) to freshIndex.nodes(viewportQuery, freshState, zoom = 6)
+                }, ::checkViewport)
+            }
         }
-        val viewportMedian = medianMs {
-            index.query(viewportQuery, state)
-            index.nodes(viewportQuery, state, zoom = 6)
+        repeat(15) { iteration ->
+            firstQuery(isGlobal = iteration % 2 == 0)
+            firstQuery(isGlobal = iteration % 2 != 0)
         }
-        val globalMedian = medianMs {
-            index.query(globalQuery, state)
-            index.nodes(globalQuery, state, zoom = 3)
-        }
-        println("TRIPVENTORY_BENCHMARK explore.build.p50 $buildMedian")
-        println("TRIPVENTORY_BENCHMARK explore.viewport.p50 $viewportMedian")
-        println("TRIPVENTORY_BENCHMARK explore.global.p50 $globalMedian")
-
-        // Guardrail ceilings (generous for slow CI runners, while logging real timings).
-        println("ExploreIndex 20k benchmark: build=${buildMs}ms, viewport(query+nodes)=${viewportMs}ms, global(query+nodes)=${globalMs}ms")
+        report("first.build", firstBuild, 2_000.0)
+        report("first.viewport", firstViewport, 500.0)
+        report("first.global", firstGlobal, 500.0)
         println("Reference budgets (not a CI assertion): build <= 50ms; viewport <= 8ms; device qualification required")
-        assertTrue(buildMs < 2_000, "20k index build took ${buildMs}ms")
-        assertTrue(viewportMs < 500, "20k viewport query+nodes took ${viewportMs}ms")
-        assertTrue(globalMs < 500, "20k global query+nodes took ${globalMs}ms")
     }
 }

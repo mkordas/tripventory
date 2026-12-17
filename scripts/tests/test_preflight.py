@@ -13,6 +13,11 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 class PreflightTest(unittest.TestCase):
     def setUp(self):
+        # The launcher environment must not change fixtures that exercise local mode.
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("TRIPVENTORY_VERIFY_MODE", None)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
@@ -150,6 +155,42 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         self.commit("UI checks")
         self.assertIn("CI_ONLY Chromium smoke", self.preflight(0, "--ci-integration"))
         self.assertIn("FAIL local Chromium smoke", self.preflight(1))
+
+    def test_ci_only_defers_gradle_and_smoke_but_keeps_lightweight_gates(self):
+        self.git("checkout", "main")
+        for name in ("check-changed.sh", "check.sh"):
+            shutil.copyfile(SOURCE / name, self.repo / "scripts" / name)
+            (self.repo / "scripts" / name).chmod(0o755)
+        self.write("scripts/ci-changes.sh",
+                   'printf "jvm=true\\nweb=%s\\nandroid=true\\nios=false\\nui=true\\n" "${TEST_WEB:-true}"\n')
+        (self.repo / "scripts/ci-changes.sh").chmod(0o755)
+        self.write("scripts/run-web-e2e.sh", "echo unexpected-smoke; exit 48\n")
+        self.write("gradlew", "#!/bin/bash\necho unexpected-gradle; exit 47\n")
+        (self.repo / "gradlew").chmod(0o755)
+        self.commit("local runner fixture")
+        self.git("push", "origin", "main")
+        self.git("checkout", "-B", "feature", "main")
+        self.write("backend/src/main/kotlin/Fake.kt", "// backend\n")
+        self.write("composeApp/src/commonMain/kotlin/Fake.kt", "// UI\n")
+        self.write("e2eTest/src/test/kotlin/Fake.kt", "// e2e\n")
+        self.commit("mixed feature")
+        output = self.preflight(0, "--summary-only", "--ci-only")
+        self.assertIn("CI_ONLY JVM compilation/tests", output)
+        self.assertIn("CI_ONLY Wasm build and E2E compilation", output)
+        self.assertIn("CI_ONLY Chromium smoke", output)
+        self.assertIn("draft push only", output)
+        log = self.private_log(output).read_text()
+        self.assertIn("digest-executed", log)
+        self.assertNotIn("unexpected-gradle", log)
+        self.assertNotIn("unexpected-smoke", log)
+        with patch.dict(os.environ, {"TRIPVENTORY_VERIFY_MODE": "ci-only"}):
+            self.assertIn("draft push only", self.preflight(0, "--ci-integration"))
+            guarded = subprocess.run(["bash", "scripts/check.sh", "composeApp"],
+                                     cwd=self.repo, capture_output=True, text=True)
+            self.assertEqual(2, guarded.returncode)
+            self.assertIn("local Gradle disabled", guarded.stderr)
+        with patch.dict(os.environ, {"TEST_WEB": "false"}):
+            self.assertIn("FAIL cannot defer Wasm/E2E", self.preflight(1, "--ci-only"))
 
     def test_conflict_blocks_expensive_checks(self):
         self.advance_main("file.txt", "conflict\n")
