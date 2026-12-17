@@ -240,7 +240,7 @@ internal class MotionCompositionRenderer(
     private data class RankedMapLayout(
         val pinIds: List<String>,
         val frame: MotionMapFrame,
-        val text: List<MotionCompositionText>,
+        val text: List<Pair<Rect, MotionCompositionText>>,
     )
 
     private fun DrawScope.drawMap(key: Pair<String, String>, value: MotionNodeContent.MapBackground, box: Rect) {
@@ -260,8 +260,10 @@ internal class MotionCompositionRenderer(
         // Pin visibility follows the route's own clock. Before the start it must not reveal
         // either endpoint; during the trace the destination is represented by the aircraft.
         val progress = value.routes.map { route -> routeProgress(route, localFrame, reducedMotion) }
+        val priorities = value.routes.indices.sortedWith(compareByDescending<Int> { value.routes[it].startFrame }.thenBy { value.routes[it].rank })
         val pins = buildList {
-            value.routes.forEachIndexed { index, route ->
+            priorities.forEach { index ->
+                val route = value.routes[index]
                 if (progress[index] > 0) add(MotionMapPin("${route.id}:origin", route.origin.toCoordinate(), route.originLabel))
                 if (progress[index] == 1000) {
                     add(MotionMapPin("${route.id}:destination", route.destination.toCoordinate(), route.destinationLabel))
@@ -272,12 +274,12 @@ internal class MotionCompositionRenderer(
         val layout = rankedMaps[key]?.takeIf { it.pinIds == pinIds } ?: run {
             val frame = mapFrame(MotionMapSpec(
                 MotionMapAudience.PUBLIC_EDITORIAL, value.countries.map { MotionMapCountry(it) }, pins, fitToCountries = false,
-            ))
+            ), offsetPinLabels = true)
             RankedMapLayout(pinIds, frame, frame.labels.map { label ->
                 val labelBox = Rect(label.x, label.y, label.x + label.width, label.y + label.height)
-                MotionCompositionText(
-                    listOf(ResolvedMotionSpan(label.text, MotionTextStyle.BODY)), labelBox, env,
-                    MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
+                labelBox to MotionCompositionText(
+                    listOf(ResolvedMotionSpan(label.text, MotionTextStyle.EMPHASIS)), labelBox, env,
+                    MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(), fontHeightRatio = 0.68f,
                 )
             }).also { rankedMaps[key] = it }
         }
@@ -285,13 +287,19 @@ internal class MotionCompositionRenderer(
             progress[index].takeIf { it > 0 }?.let { it to MotionMapModel.trace(route.toRoute(), it) }
         }
         drawMapFrame(layout.frame.copy(traces = traces.map { it.second }), box) {
-            layout.text.forEach { it.draw(this, 1f) }
+            layout.text.forEach { (bounds, text) ->
+                drawRoundRect(MotionColor.SURFACE.resolve().copy(alpha = 0.94f), bounds.topLeft, bounds.size, CornerRadius(bounds.height * 0.22f))
+                text.draw(this, 1f)
+            }
             drawAircraft(layout.frame, traces.filter { it.first < 1000 }.map { it.second })
         }
     }
 
-    private fun mapFrame(spec: MotionMapSpec): MotionMapFrame =
-        MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight, 28f)
+    private fun mapFrame(spec: MotionMapSpec, offsetPinLabels: Boolean = false): MotionMapFrame =
+        MotionMapModel.frame(
+            spec, WorldMapData.rings, 1000, canvas.width, worldMapHeight,
+            labelPx = if (offsetPinLabels) 42f else 28f, offsetPinLabels = offsetPinLabels,
+        )
 
     private fun DrawScope.drawMapFrame(frame: MotionMapFrame, box: Rect, extras: DrawScope.() -> Unit = {}) {
         clipRect(box.left, box.top, box.right, box.bottom) {

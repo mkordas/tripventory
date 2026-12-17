@@ -227,7 +227,14 @@ class MotionCompositionRendererTest {
             "tie-complete" to 1290,
             "finale" to 2699,
         )
-        for (format in MotionFormat.entries) {
+        data class Target(val name: String, val format: MotionFormat, val width: Int, val height: Int)
+        val native = MotionFormat.entries.map {
+            Target(it.name.lowercase(), it, it.width / 2, it.height / 2)
+        }
+        // No native 16:9 export profile exists. Exercise a genuine 16:9 raster target with
+        // the production aspect-fit path, preserving the complete 4:5 composition.
+        val widescreen = Target("landscape-16-9-letterboxed-preview", MotionFormat.PORTRAIT_4_5, 960, 540)
+        for ((name, format, width, height) in native + widescreen) {
             val renderer = prepare(source.copy(format = format))
             assertEquals(2700, renderer.totalFrames)
             assertEquals("405 km", renderer.transcriptAt(90).single { it.nodeId == "counter_10" }.text)
@@ -236,12 +243,14 @@ class MotionCompositionRendererTest {
             assertEquals("9452 km / 9452 km · Tie", renderer.transcriptAt(1290).single { it.nodeId == "comparison" }.text)
             assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
             val raster = MotionCompositionRasterizer(renderer)
-            val width = format.width / 2
-            val height = format.height / 2
-            val output = File("build/reports/tests/motion-editorial/${format.name.lowercase()}").apply { mkdirs() }
+            val output = File("build/reports/tests/motion-editorial/$name").apply { mkdirs() }
             val frames = samples.mapValues { (label, frame) ->
                 val bitmap = raster.render(frame, width = width, height = height)
                 val pixels = bitmap.pixels()
+                if (name == widescreen.name) {
+                    assertEquals(0, pixels[height / 2 * width], "aspect fit keeps side bars outside the artwork")
+                    assertTrue(pixels[height / 2 * width + width / 2] != 0, "composition is visible in the 16:9 frame")
+                }
                 val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
                 image.setRGB(0, 0, width, height, pixels, 0, width)
                 check(ImageIO.write(image, "png", output.resolve("${frame}_$label.png")))

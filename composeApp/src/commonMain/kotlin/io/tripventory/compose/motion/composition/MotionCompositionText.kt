@@ -25,6 +25,7 @@ internal class MotionCompositionText(
     env: MotionSceneEnvironment,
     ink: Color,
     accent: Color,
+    fontHeightRatio: Float = 0.53f,
 ) {
     private val highlighted = spans.any { it.style == MotionTextStyle.HIGHLIGHT }
     private val normal: TextLayoutResult
@@ -53,7 +54,7 @@ internal class MotionCompositionText(
                 constraints = constraints, density = env.density, layoutDirection = env.direction,
             )
         }
-        var px = (box.height * 0.53f).coerceIn(12f, 84f)
+        var px = (box.height * fontHeightRatio).coerceIn(12f, 84f)
         var candidate = measure(px, ink)
         repeat(5) {
             if (candidate.hasVisualOverflow && px > 12f) {

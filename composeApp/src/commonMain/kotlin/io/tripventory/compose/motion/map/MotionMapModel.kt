@@ -102,6 +102,7 @@ internal object MotionMapModel {
         viewportWidth: Float,
         viewportHeight: Float,
         labelPx: Float = 14f,
+        offsetPinLabels: Boolean = false,
     ): MotionMapFrame {
         val p = progressPermille.coerceIn(0, 1000)
         val byKey = index(rings)
@@ -152,7 +153,7 @@ internal object MotionMapModel {
                 candidates += Candidate("pin:${pin.id}", text, WorldMapProjection.project(pin.coordinate.longitude, pin.coordinate.latitude), rank = countries.size + i)
             }
         }
-        val labels = placeLabels(candidates, viewport, viewportWidth, viewportHeight, labelPx)
+        val labels = placeLabels(candidates, viewport, viewportWidth, viewportHeight, labelPx, if (offsetPinLabels) pins.map { it.second } else null)
 
         return MotionMapFrame(
             viewport, fills, fallbacks, pins, traces, labels,
@@ -237,19 +238,31 @@ internal object MotionMapModel {
 
     private class Candidate(val id: String, val text: String, val anchor: Pair<Float, Float>, val rank: Int)
 
-    private fun placeLabels(candidates: List<Candidate>, v: FlightRouteViewport, w: Float, h: Float, px: Float): List<MotionMapPlacedLabel> {
+    private fun placeLabels(
+        candidates: List<Candidate>,
+        v: FlightRouteViewport,
+        w: Float,
+        h: Float,
+        px: Float,
+        avoidPins: List<Pair<Float, Float>>?,
+    ): List<MotionMapPlacedLabel> {
         val baseW = w
         val baseH = w / WorldMapProjection.ASPECT_RATIO
         val placed = ArrayList<MotionMapPlacedLabel>()
-        val charW = px * CHAR_WIDTH_FACTOR
-        val height = px * LABEL_HEIGHT_FACTOR
+        val charW = px * if (avoidPins != null) 0.68f else CHAR_WIDTH_FACTOR
+        val height = px * if (avoidPins != null) 1.4f else LABEL_HEIGHT_FACTOR
+        val padding = if (avoidPins != null) px * 0.55f else 0f
+        val pinGap = if (avoidPins != null) px * 0.4f else 0f
+        val obstacles = avoidPins.orEmpty().map { (x, y) ->
+            (x * baseW * v.zoom + v.translateX) to (y * baseH * v.zoom + v.translateY)
+        }
         val maxWidth = w * 0.4f
         // Deterministic ranking: fill order, then id.
         for (c in candidates.sortedWith(compareBy({ it.rank }, { it.id }))) {
             val cx = c.anchor.first * baseW * v.zoom + v.translateX
             val cy = c.anchor.second * baseH * v.zoom + v.translateY
             if (cx < 0f || cx > w || cy < 0f || cy > h) continue
-            val maxChars = (maxWidth / charW).toInt()
+            val maxChars = ((maxWidth - padding) / charW).toInt()
             var text = c.text
             var truncated = false
             if (text.length > maxChars) {
@@ -257,13 +270,29 @@ internal object MotionMapModel {
                 text = text.take(maxChars - 1).trimEnd() + "…"
                 truncated = true
             }
-            val width = text.length * charW
-            // Clamp inside the viewport so a label never overflows the frame edge.
-            val x = (cx - width / 2f).coerceIn(0f, (w - width).coerceAtLeast(0f))
-            val y = (cy - height / 2f).coerceIn(0f, (h - height).coerceAtLeast(0f))
-            val overlaps = placed.any { o -> x < o.x + o.width && o.x < x + width && y < o.y + o.height && o.y < y + height }
-            if (overlaps) continue
-            placed += MotionMapPlacedLabel(c.id, text, x, y, width, height, truncated)
+            val width = text.length * charW + padding
+            if (width > w || height > h) continue
+            val positions = if (avoidPins == null) {
+                listOf((cx - width / 2f) to (cy - height / 2f))
+            } else {
+                listOf(
+                    (cx + pinGap) to (cy - height / 2f),
+                    (cx - pinGap - width) to (cy - height / 2f),
+                    (cx - width / 2f) to (cy - pinGap - height),
+                    (cx - width / 2f) to (cy + pinGap),
+                    (cx + pinGap) to (cy + pinGap),
+                    (cx - pinGap - width) to (cy - pinGap - height),
+                )
+            }
+            val position = positions.asSequence().map { (x, y) ->
+                x.coerceIn(0f, w - width) to y.coerceIn(0f, h - height)
+            }.firstOrNull { (x, y) ->
+                placed.none { o -> x < o.x + o.width + pinGap && o.x < x + width + pinGap &&
+                    y < o.y + o.height + pinGap && o.y < y + height + pinGap } &&
+                    obstacles.none { (px, py) -> px >= x - pinGap / 2 && px <= x + width + pinGap / 2 &&
+                        py >= y - pinGap / 2 && py <= y + height + pinGap / 2 }
+            } ?: continue
+            placed += MotionMapPlacedLabel(c.id, text, position.first, position.second, width, height, truncated)
         }
         return placed
     }
