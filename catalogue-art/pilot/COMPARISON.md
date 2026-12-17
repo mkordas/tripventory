@@ -29,9 +29,15 @@ The final pilot polish preserves the existing palette and renderer. Brugge retai
 
 A local palette-resolved Brugge preview was inspected at 24, 36, 48 and 128 dp on dark and paper backgrounds. Static checks cover the five revised SVGs. The contact sheets and local preview below and above are historical; current official renderer captures and independent recognition review are still required.
 
-## Current Brugge redesign
+## Earlier Brugge redesign
 
 A new interpretation of the Rozenhoedkaai canal view uses an offset, slender stone Belfry behind overlapping brick houses, stepped gables with finer masonry-scale increments, visible sloping roof planes, Gothic openings and quieter reflections. The tall front gable has eight rises on each side and the smaller gable seven on its left side; these are illustrative proportions rather than surveyed counts of a specific façade. Existing copper and sand palette accents are used without renderer changes. Photo reference: [Rozenhoedkaai](https://universes.art/en/triennale-brugge/rozenhoedkaai). Earlier previews do not show this redesign. Current official render and independent review remain pending.
+
+## Current Brugge refinement
+
+The canal composition now includes a curved stone bridge, taller articulated belfry with a clock and lancet openings, two overlapping Flemish façades with fine stepped gables, sloping roofs, chimneys, masonry bands and restrained canal reflections. The larger front gable has nine small rises per side and the smaller gable has seven; the design is an interpretive miniature, not a measured architectural reconstruction. A generated illustrative concept informed the composition; the SVG is a manually drawn adaptation using the existing copper and sand palette. It is not a trace or embedded raster image.
+
+Local palette-resolved renders were inspected on both backgrounds at 24, 36, 48 and 128 dp and enlarged. XML, layer, coordinate, source-size and path/command budgets were checked. The official Compose captures and independent recognition and factual review are still outstanding. All other drawings and renderer sources remain unchanged.
 
 ## Earlier rendered comparison
 
