@@ -62,6 +62,9 @@ internal data class WrappedMotionStory(
     val script: MotionScript? get() = plan?.script
     val fallback: Boolean get() = plan?.fallback == true
     val usesCachedReads: Boolean get() = preview.usesCachedReads
+    val prefersShortRecap: Boolean get() = plan?.beats.orEmpty().map { it.metric }.distinct().size <= 1
+
+    fun hasMissingAtlasGeometry(atlasKeys: Set<String>): Boolean = preview.geography.any { it.mapKey !in atlasKeys }
 }
 
 internal object WrappedMotionAssembler {
@@ -156,7 +159,7 @@ internal object WrappedMotionAssembler {
         }
         val rank = MotionScene.RankedList(id = scene.id, frames = scene.frames, transition = scene.transition,
             transitionFrames = scene.transitionFrames, easing = scene.easing, headlineKey = "motion.story.tripModes",
-            factRefs = rows.map { it.id })
+            factRefs = listOf(fact.id) + rows.map { it.id })
         return replaceBeat(story, scene.id, listOf(rank), snapshot.facts + rows)
     }
 

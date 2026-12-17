@@ -175,12 +175,53 @@ class WrappedMotionAssemblerTest {
             motionCoverage = WrappedMotionCoverage(trips = WrappedReadCoverage.CACHED))
         val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
         val rank = story.script!!.scenes.filterIsInstance<MotionScene.RankedList>().single()
-        val facts = rank.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
+        val rankedFacts = rank.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
+        val total = rankedFacts.first()
+        assertEquals("motion.method.completedTrips", total.methodKey)
+        assertEquals(io.tripventory.shared.domain.motion.MotionFactValue.Count(3), total.value)
+        val facts = rankedFacts.drop(1)
         assertEquals(listOf("motion.mode.train", "motion.mode.car"), facts.map { it.labelKey })
         assertTrue(facts.all { it.methodKey == "motion.method.completedTripsByMode" })
         assertTrue(story.preview.snapshot.facts.none { it.methodKey == "motion.method.completedTripsByMode" })
         assertEquals(listOf(io.tripventory.shared.domain.motion.MotionFactValue.Count(2), io.tripventory.shared.domain.motion.MotionFactValue.Count(1)), facts.map { it.value })
         assertTrue(MotionFactValidator.validate(story.renderSnapshot).isEmpty())
+    }
+
+    @Test
+    fun topThreeTripModesRetainTotalIncludingOmittedModes() {
+        val data = WrappedInput(trips = listOf("CAR", "CAR", "CAR", "TRAIN", "TRAIN", "BUS", "FERRY").map {
+            io.tripventory.shared.domain.wrapped.WrappedTrip(null, it, 2025)
+        } + io.tripventory.shared.domain.wrapped.WrappedTrip(null, "CAR", 2024),
+            motionCoverage = WrappedMotionCoverage(trips = WrappedReadCoverage.CACHED))
+        val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
+        val rank = story.script!!.scenes.filterIsInstance<MotionScene.RankedList>().single()
+        val facts = rank.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
+        assertEquals(listOf(7L, 3L, 2L, 1L), facts.map { (it.value as io.tripventory.shared.domain.motion.MotionFactValue.Count).n })
+        assertEquals("motion.method.completedTrips", facts.first().methodKey)
+        assertTrue(facts.drop(1).all { it.methodKey == "motion.method.completedTripsByMode" })
+        assertEquals(450, story.timeline!!.totalFrames)
+    }
+
+    @Test
+    fun sparseRecapRecommendationAndMissingAtlasDoNotDependOnSplitScenes() {
+        val data = WrappedInput(countries = listOf(WrappedCountry("France", mapKey = "FRA")),
+            countriesTotal = 195,
+            motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)))
+        fun story(showGeography: Boolean, keys: Set<String>) = WrappedMotionAssembler.story(
+            data, null, "en", StoryDuration.STANDARD_30S, MotionFormat.STORY_9_16,
+            showGeography = showGeography, atlasAvailable = true, atlasKeys = keys, currentYear = 2026)
+        val hidden = story(false, setOf("FRA"))
+        val complete = story(true, setOf("FRA"))
+        val missing = story(true, setOf("POL"))
+        assertTrue(hidden.prefersShortRecap)
+        assertTrue(complete.plan!!.beats.size > 1)
+        assertTrue(complete.prefersShortRecap)
+        assertTrue(missing.prefersShortRecap)
+        assertFalse(hidden.hasMissingAtlasGeometry(setOf("POL")))
+        assertFalse(complete.hasMissingAtlasGeometry(setOf("FRA")))
+        assertTrue(missing.hasMissingAtlasGeometry(setOf("POL")))
+        assertTrue(missing.script!!.scenes.none { it is MotionScene.MapSequence })
     }
 
     @Test

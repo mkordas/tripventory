@@ -38,7 +38,17 @@ internal class RankedListMotionScene(private val env: MotionSceneEnvironment) : 
         var y = p.bounds.top
         if (headline != null) y = p.text(headline, y, 48f, 24f, FontWeight.Bold, p.muted(), 2, p.progress)
         y += p.px(16f)
-        val rows = input.facts.take(MotionLimits.MAX_RANKED_ROWS)
+        // The local trip-mode ranking carries the original aggregate as its first fact.
+        // Show it separately so the top three rows never look like an exhaustive total.
+        val total = if (scene.headlineKey == "motion.story.tripModes")
+            input.facts.firstOrNull { it.methodKey == "motion.method.completedTrips" } else null
+        if (total != null) {
+            val label = total.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
+            val value = MotionNumberFormat.display(total, input.locale, 1000)
+            y = p.text("$label: $value", y, 52f, 38f, FontWeight.Bold, p.accent, 2, p.progress)
+            y += p.px(16f)
+        }
+        val rows = input.facts.filter { it.id != total?.id }.take(MotionLimits.MAX_RANKED_ROWS)
         if (rows.isEmpty()) return
         val rowH = ((p.bounds.bottom - y) / rows.size).coerceAtLeast(p.px(48f))
         val animate = input.motion != CollectorMotion.REDUCED

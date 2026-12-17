@@ -231,8 +231,8 @@ internal fun WrappedVideoPanel(
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
-                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced || systemReduced, "motion-reduced") {
-                    if (!systemReduced) onPreferencesChange(preferences.copy(reduced = !reduced))
+                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced || systemReduced, "motion-reduced", enabled = !systemReduced) {
+                    onPreferencesChange(preferences.copy(reduced = !reduced))
                 }
             }
             if (showGeography && atlasStatus == WrappedAtlasStatus.FAILED) {
@@ -351,11 +351,10 @@ internal fun WrappedVideoPanel(
                         if (showGeography && story.preview.geography.isEmpty()) {
                             Text(strings.text("motion.geo.unavailable"), style = MaterialTheme.typography.bodySmall)
                         } else if (showGeography && atlasStatus == WrappedAtlasStatus.READY &&
-                            story.mapCountries.size < story.preview.geography.size &&
-                            story.script?.scenes?.any { it is MotionScene.MapSequence } == true) {
+                            story.hasMissingAtlasGeometry(atlasKeys)) {
                             Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
                         }
-                        if (duration == StoryDuration.STANDARD_30S && (story.plan?.beats?.size ?: 0) <= 1) {
+                        if (duration == StoryDuration.STANDARD_30S && story.prefersShortRecap) {
                             Text(strings.text("motion.shortRecommended"), style = MaterialTheme.typography.bodySmall)
                             TextButton(onClick = { onPreferencesChange(preferences.copy(duration = StoryDuration.SHORT_15S)) },
                                 modifier = Modifier.testTag("motion-use-short")) { Text(strings.text(UiTextMotion.LENGTH_SHORT)) }
