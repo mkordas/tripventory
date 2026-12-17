@@ -21,6 +21,6 @@ internal class HookScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         val top = p.bounds.top + p.bounds.height * 0.32f
         p.text(MotionSceneStyle.BRAND.uppercase(), top - p.px(110f), 40f, 28f, FontWeight.Bold, p.accent, 1, spacing = 6f)
-        if (headline != null) p.text(headline, top, 104f, 56f, FontWeight.ExtraBold, androidx.compose.ui.graphics.Color.White, 5, p.progress)
+        if (headline != null) p.text(headline, top, 104f, 56f, FontWeight.ExtraBold, androidx.compose.ui.graphics.Color.White, 5, 0.65f + p.progress * 0.35f)
     }
 }

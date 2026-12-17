@@ -1,6 +1,8 @@
 package io.tripventory.compose.wrapped
 
 import io.tripventory.shared.domain.motion.MotionFormat
+import io.tripventory.shared.domain.motion.MotionScene
+import io.tripventory.compose.motion.scenes.MotionSceneRequirements
 import io.tripventory.shared.domain.wrapped.WrappedFlight
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedMotionCoverage
@@ -45,6 +47,20 @@ class WrappedMotionAssemblerTest {
         assertTrue(story.fallback)
         assertEquals(listOf("hook", "end"), story.script!!.scenes.map { it.id })
         assertEquals(450, story.timeline!!.totalFrames)
+    }
+
+    @Test
+    fun sparseStoriesRespectBasicRendererDurationLimits() {
+        for (duration in StoryDuration.entries) {
+            for (data in listOf(WrappedInput(), input(1), input(3))) {
+                val story = WrappedMotionAssembler.story(data, null, "en", duration, MotionFormat.STORY_9_16)
+                val script = assertNotNull(story.script)
+                assertEquals(duration.totalFrames, story.timeline?.totalFrames)
+                script.scenes.filter { it is MotionScene.Hook || it is MotionScene.Stat || it is MotionScene.EndCard }.forEach {
+                    assertTrue(MotionSceneRequirements.issues(it).isEmpty(), it.toString())
+                }
+            }
+        }
     }
 
     @Test

@@ -275,7 +275,7 @@ object MotionStoryPlanner {
                 MotionScene.CollectionReveal(
                     id = common.first, frames = common.second, transition = MotionTransition.FADE,
                     transitionFrames = common.third,
-                    factRefs = sameKind.take(MotionLimits.MAX_RANKED_ROWS).map { it.fact.id },
+                    factRefs = sameKind.take(3).map { it.fact.id },
                     particles = if (complete) 24 else 0,
                 )
             }

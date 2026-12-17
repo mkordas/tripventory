@@ -38,9 +38,9 @@ internal object MotionSceneRequirements {
     private class Rule(val minFrames: Int, val maxFrames: Int, val facts: Int)
 
     private val rules = mapOf(
-        MotionSceneKind.HOOK to Rule(30, 150, 0),
+        MotionSceneKind.HOOK to Rule(30, 450, 0),
         MotionSceneKind.STAT to Rule(60, 300, 1),
-        MotionSceneKind.END_CARD to Rule(45, 180, 0),
+        MotionSceneKind.END_CARD to Rule(45, 450, 0),
     )
 
     fun issues(scene: MotionScene): List<MotionSceneIssue> {

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -52,6 +52,7 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionFrameInput
+import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionPreviewClock
 import io.tripventory.compose.motion.MotionSafeArea
 import io.tripventory.compose.motion.collectorFontFamily
@@ -75,11 +76,8 @@ internal fun WrappedVideoPanel(
 ) {
     val strings = LocalUiStrings.current
     var duration by remember { mutableStateOf(StoryDuration.SHORT_15S) }
-    var showNames by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
     var safeZone by remember { mutableStateOf(false) }
-    var playing by remember { mutableStateOf(false) }
-    var frame by remember { mutableIntStateOf(0) }
     val locale = strings.language.code
     val motionFormat = format.toMotion()
     val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode) {
@@ -87,12 +85,19 @@ internal fun WrappedVideoPanel(
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
-    LaunchedEffect(year, duration, motionFormat, rangeMode) {
-        playing = false
-        frame = 0
+    var playing by remember(story) { mutableStateOf(false) }
+    var frame by remember(story) { mutableIntStateOf(0) }
+    var playbackEpoch by remember(story) { mutableIntStateOf(0) }
+    val fonts = collectorFontFamily()
+    val registry = rememberPreviewRegistry(fonts)
+    val motion = if (reduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
+    val unsupported = remember(story, registry, motion) {
+        story?.script?.let { script ->
+            MotionSceneRegistry.preflight(script.scenes, story.preview.snapshot, script.format, motion, registry)
+        }
     }
-    LaunchedEffect(playing, total) {
-        if (!playing || total <= 1) return@LaunchedEffect
+    LaunchedEffect(playing, story, playbackEpoch, unsupported) {
+        if (!playing || total <= 1 || unsupported != null) return@LaunchedEffect
         var last = 0L
         var leftover = 0L
         var at = frame
@@ -119,14 +124,17 @@ internal fun WrappedVideoPanel(
     val focus = remember { FocusRequester() }
     fun togglePlay() {
         val last = MotionPreviewClock.lastIndex(total)
-        if (frame >= last) frame = 0
+        if (total <= 1 || unsupported != null) return
+        if (frame >= last) {
+            frame = 0
+            playbackEpoch++
+        }
         playing = !playing
-        runCatching { focus.requestFocus() }
     }
     BoxWithConstraints(
         Modifier.fillMaxWidth().testTag("motion-studio")
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || total <= 0) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown || total <= 0 || unsupported != null) return@onKeyEvent false
                 val last = MotionPreviewClock.lastIndex(total)
                 when (event.key) {
                     Key.Spacebar -> { togglePlay(); true }
@@ -156,7 +164,6 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text(UiTextMotion.PRIVACY_NAMES), StatIcons.Shield, showNames, "motion-privacy-names") { showNames = !showNames }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { safeZone = !safeZone }
                 WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced, "motion-reduced") { reduced = !reduced }
             }
@@ -167,12 +174,11 @@ internal fun WrappedVideoPanel(
                     LengthAndPreview()
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
-                story == null || timeline == null || total <= 0 -> {
+                story == null || timeline == null || total <= 0 || unsupported != null -> {
                     LengthAndPreview()
                     Text(strings.text(UiTextMotion.EMPTY), modifier = Modifier.testTag("motion-empty"))
                 }
                 else -> {
-                    val fonts = collectorFontFamily()
                     val last = MotionPreviewClock.lastIndex(total)
                     @Composable
                     fun Transport() {
@@ -182,7 +188,7 @@ internal fun WrappedVideoPanel(
                                 modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
                             ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
                             OutlinedButton(
-                                onClick = { playing = false; frame = 0 },
+                                onClick = { frame = 0; playbackEpoch++; playing = true },
                                 modifier = Modifier.testTag("motion-replay"),
                             ) { Text(strings.text(UiTextMotion.REPLAY)) }
                         }
@@ -190,7 +196,7 @@ internal fun WrappedVideoPanel(
                     @Composable
                     fun Scrub() {
                         Text(
-                            strings.text(UiTextMotion.COUNTER, frame + 1, total),
+                            strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
                             modifier = Modifier.testTag("motion-counter"),
                             style = MaterialTheme.typography.labelMedium,
                         )
@@ -204,7 +210,8 @@ internal fun WrappedVideoPanel(
                                     frame = value.roundToInt().coerceIn(0, last)
                                 },
                                 modifier = Modifier.fillMaxWidth().testTag("motion-scrub").semantics {
-                                    stateDescription = strings.text(UiTextMotion.SCRUB)
+                                    contentDescription = strings.text(UiTextMotion.SCRUB)
+                                     stateDescription = playbackTime(frame, total)
                                 },
                             )
                         }
@@ -221,7 +228,7 @@ internal fun WrappedVideoPanel(
                     }
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
-                            MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
+                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 LengthAndPreview()
                                 Notices()
@@ -230,15 +237,12 @@ internal fun WrappedVideoPanel(
                             }
                         }
                     } else {
-                        LengthAndPreview()
-                        Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
-                            MotionPreviewCanvas(story, frame, format, fonts, reduced, safeZone)
-                            // Sit above the global capture dock on phone (about 56.dp) plus a little air.
-                            Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 88.dp)) {
-                                Transport()
-                            }
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MotionPreviewCanvas(story, frame, format, registry, motion, safeZone)
+                            Transport()
                         }
                         Scrub()
+                        LengthAndPreview()
                         Notices()
                     }
                 }
@@ -247,15 +251,13 @@ internal fun WrappedVideoPanel(
     }
 }
 
+private fun playbackTime(frame: Int, total: Int): String {
+    val seconds = (if (frame >= MotionPreviewClock.lastIndex(total)) total else frame) / MotionPreviewClock.FPS
+    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+}
+
 @Composable
-private fun MotionPreviewCanvas(
-    story: WrappedMotionStory,
-    frame: Int,
-    format: WrappedFormat,
-    fonts: FontFamily,
-    reduced: Boolean,
-    safeZone: Boolean,
-) {
+private fun rememberPreviewRegistry(fonts: FontFamily): MotionFrameRegistry {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -266,16 +268,46 @@ private fun MotionPreviewCanvas(
     val env = remember(text, measurer, density, fonts, direction) {
         MotionSceneEnvironment(text, measurer, density, fonts, direction)
     }
-    val registry = remember(env) { MotionSceneRegistry.preview(env) }
+    return remember(env) { MotionSceneRegistry.preview(env) }
+}
+
+@Composable
+private fun MotionPreviewCanvas(
+    story: WrappedMotionStory,
+    frame: Int,
+    format: WrappedFormat,
+    registry: MotionFrameRegistry,
+    motion: CollectorMotion,
+    safeZone: Boolean,
+) {
+    val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
     val script = story.script ?: return
     val snapshot = story.preview.snapshot
-    val motion = if (reduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
+    val factIndex = remember(snapshot) { snapshot.facts.associateBy { it.id } }
+    val activeScenes = timeline.activeAt(frame)
+    val accessibleText = remember(story, activeScenes.map { it.timelineScene.index }, strings) {
+        activeScenes.flatMap { active ->
+            val scene = active.timelineScene.scene
+            listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
+                scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
+                    val label = fact.label ?: fact.labelKey?.let { strings.text(it) }.orEmpty()
+                    "$label: ${io.tripventory.compose.motion.scenes.MotionNumberFormat.display(fact, script.locale, 1000)}"
+                }
+        }.distinct().joinToString(". ")
+    }
     val ratio = format.widthPx.toFloat() / format.heightPx
-    BoxWithConstraints(Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview")) {
+    Box(Modifier.widthIn(max = 260.dp).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
+        contentDescription = accessibleText
+    }) {
         Canvas(Modifier.fillMaxSize()) {
-            timeline.activeAt(frame).forEach { active ->
-                val input = MotionFrameInput.of(active, script.format, script.locale, script.seed, snapshot, motion)
+            drawRect(Color(0xFF06222E))
+            val visible = if (motion == CollectorMotion.REDUCED) {
+                listOfNotNull(activeScenes.maxByOrNull { it.opacityPermille })
+            } else activeScenes
+            visible.forEach { active ->
+                val resolved = if (motion == CollectorMotion.REDUCED) active.copy(opacityPermille = 1000) else active
+                val input = MotionFrameInput.of(resolved, script.format, script.locale, script.seed, snapshot, motion, factIndex)
                 registry.draw(this, input)
             }
             if (safeZone) {
