@@ -18,7 +18,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(365, definitions.size)
+        assertEquals(366, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -82,6 +82,18 @@ class AttractionAchievementCatalogTest {
         val peak = definitions.single { it.slug == "blue-mountain-peak" }
         assertEquals("unesco-1356", peak.parentSlug)
         assertEquals("Reach the summit of Blue Mountain Peak via an open, authorised route.", peak.criteria.getValue("en"))
+    }
+
+    @Test
+    fun `Sagarmatha is a separately confirmed Everest subattraction rather than a summit requirement`() {
+        val park = definitions.single { it.parentSlug == "everest" && it.slug == "sagarmatha-national-park" }
+        val summit = definitions.single { it.parentSlug == "everest" && it.slug == "summit" }
+        assertEquals(summit.parentGeoEntityId, park.parentGeoEntityId)
+        assertEquals("Sagarmatha National Park", park.titles.getValue("en"))
+        assertTrue(park.criteria.getValue("en").contains("Nepal"))
+        assertTrue(park.criteria.getValue("en").contains("not required"))
+        assertEquals(null, park.latitude)
+        assertEquals(null, park.longitude)
     }
 
     @Test
