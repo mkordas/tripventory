@@ -201,7 +201,14 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.state.write_text(json.dumps(state))
         result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Tested branch HEAD: " + HEAD, json.loads(self.state.read_text())["comments"][0]["body"])
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        self.assertIn("Tested branch HEAD: " + HEAD, body)
+        prefix = "<!-- pr-screenshot-manifest: "
+        index = json.loads(next(line[len(prefix):-4] for line in body.splitlines() if line.startswith(prefix)))
+        self.assertEqual(index, {"schema": 1, "pr": 42, "head": HEAD, "spec": "none",
+                                 "key": json.loads((directory / "plan.json").read_text())["key"],
+                                 "selection": index["selection"], "source": "head", "revision": HEAD,
+                                 "commit": None, "unmapped": 0, "views": []})
         self.assertNotIn("/dispatches", self.log.read_text())
         for field, value in [("body", "Screenshots: flights"), ("state", "closed")]:
             changed = json.loads(json.dumps(state))
