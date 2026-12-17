@@ -1,0 +1,28 @@
+{
+  "pr": 301,
+  "head": "7b1734cc74059a35c27abeb3a5e455707c8c2a0c",
+  "revision": "7b1734cc74059a35c27abeb3a5e455707c8c2a0c",
+  "spec": "quick-capture-wide, quick-capture-phone, flight-list-wide, flight-list-phone, explore-wide, explore-phone, signature-explore-eiffel-map-dark, wrapped-studio-video-stat-wide",
+  "views": [
+    "quick-capture-wide",
+    "quick-capture-phone",
+    "flight-list-wide",
+    "flight-list-phone",
+    "explore-wide",
+    "explore-phone",
+    "signature-explore-eiffel-map-dark",
+    "wrapped-studio-video-stat-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "quick-capture-wide": "desktop",
+    "quick-capture-phone": "mobile",
+    "signature-explore-eiffel-map-dark": "desktop",
+    "wrapped-studio-video-stat-wide": "desktop"
+  },
+  "key": "39c28950759f9d0c"
+}
