@@ -50,6 +50,9 @@ jobs:
         run: |
           base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
           printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
+      - name: Tested PR merge [sha=${{ github.sha }}]
+        if: github.event_name == 'pull_request'
+        run: "true"
       - name: Select workflows for static validation
         id: workflow-lint
         env:

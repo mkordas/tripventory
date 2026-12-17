@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Tested PR merge [sha=${{ github.sha }}]
+        run: "true"
       - name: Look for a passed benchmark on the exact head and base
         id: reuse
         if: github.event.action == 'ready_for_review'

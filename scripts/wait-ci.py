@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CI_PATH = ".github/workflows/ci.yml"
@@ -24,6 +25,8 @@ OPTIONAL_OK = {"success", "neutral", "skipped"}
 READY_STEP = "CI ran for a ready PR"
 PERFORMANCE_PATH = ".github/workflows/performance.yml"
 PERFORMANCE = "Continuous performance comparison"
+MERGE_BOUND = {CI_PATH, PERFORMANCE_PATH}
+MERGE_LABEL = "Tested PR merge"
 METADATA = {
     ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
     ".github/workflows/pr-body.yml": ("body", "Check PR body"),
@@ -47,17 +50,21 @@ class Snapshot:
     mergeable_state: str
     title: str = ""
     body: str = ""
+    head_repo: str = ""
+    head_ref: str = ""
 
     @classmethod
     def from_pr(cls, data):
         return cls(data["number"], data["state"], data["head"]["sha"],
                    data["base"]["sha"], data.get("merge_commit_sha") or "",
                    data["draft"], data.get("mergeable"), data.get("mergeable_state") or "unknown",
-                   data["title"], data["body"] or "")
+                   data["title"], data["body"] or "",
+                   (data["head"].get("repo") or {}).get("full_name") or "",
+                   data["head"].get("ref") or "")
 
     @property
     def revision(self):
-        return self.state, self.head, self.base, self.merge, self.draft
+        return self.state, self.head, self.base, self.merge, self.draft, self.head_repo, self.head_ref
 
     @property
     def evidence(self):
@@ -134,8 +141,17 @@ def metadata_is_current(repo, run, field, label, pr, cache):
     return None  # The job ended before recording any verifiable input.
 
 
+def merge_is_current(repo, run, pr, cache):
+    steps = executed_steps(repo, run, cache)
+    if f"{MERGE_LABEL} [sha={pr.merge}]" in steps:
+        return True
+    if any(re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step) for step in steps):
+        return False
+    return None
+
+
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
-             require_performance=False, ready_in_same_second=None):
+             require_performance=False, ready_in_same_second=None, merge_proof=None):
     runs = latest_runs(pages, pr, ready_since)
     if ready_in_same_second and ready_since:
         # GHA timestamps are only second-resolution. In a tie, don't accept a
@@ -147,7 +163,7 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 
         runs = [run for run in runs if eligible(run)]
     seen_core = {workflow_path(run) for run in runs}
-    missing_metadata, unavailable = [], []
+    missing_metadata, unavailable, missing_merge = [], [], {}
     if metadata:
         for run in runs:
             path = workflow_path(run)
@@ -157,8 +173,14 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
                     missing_metadata.append(run)
                     if proof is None:
                         unavailable.append(run)
-    # Don't read obsolete job failures or accept a green run for old metadata.
-    runs = [run for run in runs if run not in missing_metadata]
+    if merge_proof:
+        for run in runs:
+            if workflow_path(run) in MERGE_BOUND and run.get("status") == "completed":
+                proof = merge_proof(run)
+                if proof is not True:
+                    missing_merge[run["id"]] = run, proof
+    # Don't read obsolete job failures or accept a green run for old metadata or a different merge.
+    runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge]
     # Only the offline, legacy fixture format may omit workflow paths.
     names = {run.get("name") for run in runs}
     missing = {name for path, name in CORE.items()
@@ -188,14 +210,21 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
                          f"(run {run['id']}). Inspect or retry the check; update branches with legacy workflows.")
         else:
             lines.append(f"Awaiting {run['name']} for the current PR metadata (run {run['id']} checked older metadata).")
+    for run, proof in missing_merge.values():
+        label = f"{run['name']} (run {run['id']})"
+        if proof is None:
+            lines.append(f"{label} ended without recording the tested merge SHA; inspect the check.")
+        else:
+            lines.append(f"Awaiting {run['name']} for merge {pr.merge[:8]}; {label} targeted a different merge.")
     if missing:
         lines.append("Awaiting workflows: " + ", ".join(sorted(missing)))
         if pr:
             lines.append("Only pull_request runs attached to this PR and current head/base count.")
-    waiting = incomplete or bool(missing_metadata)
+    unavailable_merge = any(proof is None for _, proof in missing_merge.values())
+    waiting = incomplete or bool(missing_metadata) or bool(missing_merge)
     if (fail_fast and hard_fail) or (not waiting and failed):
         return 1, lines, failed
-    if unavailable and (fail_fast or not incomplete):
+    if (unavailable or unavailable_merge) and (fail_fast or not incomplete):
         return 3, lines, []
     if waiting:
         return 2, lines, []
@@ -213,6 +242,17 @@ def get_pr(repo, number):
     if pr.number != number or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (pr.head, pr.base)):
         raise ValueError("invalid PR metadata")
     return pr
+
+
+def live_head(pr):
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", pr.head_repo) or not pr.head_ref:
+        raise ValueError("the PR head branch is unavailable")
+    name = "heads/" + pr.head_ref
+    ref = gh(f"repos/{pr.head_repo}/git/ref/heads/{quote(pr.head_ref, safe='')}")
+    obj = ref["object"]
+    if ref["ref"] != "refs/" + name or obj["type"] != "commit" or not re.fullmatch(r"[a-f0-9]{40}", obj["sha"]):
+        raise ValueError("invalid PR head branch ref")
+    return obj["sha"]
 
 
 def ready_event(repo, number):
@@ -262,17 +302,33 @@ def wait(repo, opts):
     proofs = {}
     expected = getattr(opts, "expect_head", None)
 
-    def wrong_head(snapshot):
+    def head_status(snapshot):
+        actual = live_head(snapshot)
+        if actual != expected:
+            return 4, [f"Expected pushed HEAD {expected[:8]}, but the live branch is at {actual[:8]}; "
+                       "no workflow evidence accepted."]
+        if snapshot.head != expected:
+            return 2, [f"The live branch is at {expected[:8]}, but the PR snapshot is still at "
+                       f"{snapshot.head[:8]}; awaiting GitHub's synchronize event."]
+        return None
+
+    def head_result(snapshot, verdict):
+        code, lines = verdict
         print(snapshot.summary())
-        show(4, [f"Expected pushed HEAD {expected[:8]}, but PR is at {snapshot.head[:8]}; "
-                 "no workflow evidence accepted."], [])
-        return 4
+        show(code, lines, [])
+        return 124 if code == 2 and not opts.once else code
 
     while True:
-        if expected and pr.head != expected:
-            return wrong_head(pr)
         if pr.state != "open":
             raise ValueError(f"PR #{opts.pr} is {pr.state}, not open")
+        if expected and pr.head != expected:
+            verdict = head_status(pr)
+            if verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
+                return head_result(pr, verdict)
+            time.sleep(min(interval, max(0, deadline - time.monotonic())))
+            interval = min(90, interval * 2) if opts.interval <= 90 else opts.interval
+            pr = get_pr(repo, opts.pr)
+            continue
         code, lines, failed = 2, [], []
         ready = None
         if pr.mergeable is False:
@@ -292,8 +348,11 @@ def wait(repo, opts):
                         repo, run, field, label, pr, proofs)) if verify_metadata else None
                     ready_proof = (lambda run: READY_STEP in executed_steps(
                         repo, run, proofs)) if verify_metadata else None
+                    merge_proof = (lambda run: merge_is_current(
+                        repo, run, pr, proofs)) if verify_metadata else None
                     return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
-                                    check, require_performance=scope, ready_in_same_second=ready_proof)
+                                    check, require_performance=scope, ready_in_same_second=ready_proof,
+                                    merge_proof=merge_proof)
 
                 code, lines, failed = verdict()
                 if code in (0, 1) and not pr.draft:
@@ -305,7 +364,7 @@ def wait(repo, opts):
                 observed_perf = any(workflow_path(run) == PERFORMANCE_PATH
                                     for run in latest_runs(pages, pr))
                 if code in (0, 1):
-                    require_perf = observed_perf if scope is None else scope or force_performance
+                    require_perf = observed_perf or scope is True or (scope is not None and force_performance)
                     code, lines, failed = verdict(require_perf, verify_metadata=True)
                 if code == 0 and scope is None and not observed_perf:
                     code = 5
@@ -316,8 +375,14 @@ def wait(repo, opts):
                     lines.append("Awaiting a current mergeable PR revision.")
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
-            if expected and current.head != expected:
-                return wrong_head(current)
+            if expected and current.state == "open" and (current.head != expected or code in (0, 1)):
+                head_verdict = head_status(current)
+                if head_verdict:
+                    if head_verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
+                        return head_result(current, head_verdict)
+                    pr = current
+                    interval = opts.interval
+                    continue
             changed = current.evidence != pr.evidence
             changed_ready = not changed and ready is not None and code != 2 and ready_event(repo, opts.pr) != ready
             if changed or changed_ready:

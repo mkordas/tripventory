@@ -53,20 +53,29 @@ class ComparisonTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             base, pr, output = (root / side for side in ("base", "pr", "output"))
-            for source, *_ in perf.BENCHMARKS.values():
-                path = pr / source
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("test harness")
+            paths = [source for source, *_ in perf.BENCHMARKS.values()]
+            for root_dir in (base, pr):
+                for source in paths:
+                    path = root_dir / source
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("test harness")
             metrics = {name: 10.0 for _, _, _, names in perf.BENCHMARKS.values() for name in names}
-            for missing, expected in ((None, 0), (base, 1), (pr, 1)):
-                with self.subTest(missing=missing), patch.object(perf, "revision", return_value="a" * 40), \
-                     patch.object(perf, "execute", side_effect=lambda side, _: (
-                         ({}, ["missing benchmark"]) if side == missing else (metrics, []))), \
-                     redirect_stdout(io.StringIO()):
-                    self.assertEqual(expected, perf.compare(base, pr, output))
-                report = (output / "summary.md").read_text()
-                if missing == base:
-                    self.assertIn("no relative pass is claimed", report)
+            for missing, changed, expected in ((None, False, 0), (base, False, 1),
+                                                (base, True, 2), (pr, True, 1)):
+                with self.subTest(missing=missing, changed=changed):
+                    (pr / paths[0]).write_text("new harness" if changed else "test harness")
+                    # compare overlays the candidate harness; reset the fixture for each run.
+                    (base / paths[0]).write_text("test harness")
+                    with patch.object(perf, "revision", return_value="a" * 40), \
+                         patch.object(perf, "execute", side_effect=lambda side, _: (
+                             ({}, ["missing benchmark"]) if side == missing else (metrics, []))), \
+                         redirect_stdout(io.StringIO()) as logs:
+                        self.assertEqual(expected, perf.compare(base, pr, output))
+                    report = (output / "summary.md").read_text()
+                    if missing == base:
+                        self.assertNotIn("| Metric |", report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in logs.getvalue())
 
 
 class ParseTest(unittest.TestCase):
