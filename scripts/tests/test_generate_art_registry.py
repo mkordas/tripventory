@@ -121,7 +121,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 place = by_key[key]
                 row = gen.build_brief_row(place)
                 features = row["candidate_features"].split("|")
-                row.update(brief_review_status="READY", references="", reviewer="owner-fixture",
+                row.update(brief_review_status="READY", references="", reviewer="mkordas",
                            must_show_features="|".join(features), lookalikes="reviewed peer fixture",
                            distinguishing_features="reviewed form fixture")
                 self.assertEqual([], gen.validate_brief_row(row, "test/01"))
@@ -146,6 +146,13 @@ class GenerateArtRegistryTest(unittest.TestCase):
                 self.assertTrue(validate(dict(evidence, ownerReviewUrl="https://example.org/review")))
                 self.assertTrue(validate(dict(evidence, originalWork=False)))
                 self.assertTrue(validate(dict(evidence, author=evidence["reviewer"])))
+                self.assertTrue(validate(dict(evidence, author="@MKORDAS")))
+                other_row = dict(row, reviewer="other-reviewer")
+                other_evidence = dict(evidence, reviewer=other_row["reviewer"],
+                                      briefSha256=gen.fingerprint(other_row))
+                path.write_text(json.dumps(other_evidence), encoding="utf-8")
+                self.assertEqual([f"{key}: source-free golden review must declare the repository owner mkordas"],
+                                 gen.validate_review(root, "test/01", place, other_row))
                 self.assertTrue(validate(dict(evidence, verifiedFeatures=features[:-1])))
                 self.assertTrue(validate(dict(evidence, briefSha256="0" * 64)))
                 if place.component_count > 1:

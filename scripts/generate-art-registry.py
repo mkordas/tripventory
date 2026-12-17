@@ -1685,6 +1685,11 @@ def validate_review(root: pathlib.Path, shard: str, place: PlaceRecord,
         elif selection is not None:
             errors.append(prefix + "non-serial review must not declare componentSelection")
         if is_original_golden(row):
+            # This offline gate checks the declared repository owner, not who wrote the linked review.
+            if reviewer != "mkordas":
+                errors.append(prefix + "source-free golden review must declare the repository owner mkordas")
+            if nonempty(author) and author.strip().lstrip("@").casefold() == "mkordas":
+                errors.append(prefix + "the source-free golden reviewer must not author the artwork")
             if evidence.get("method") != "ORIGINAL_GOLDEN" or evidence.get("originalWork") is not True:
                 errors.append(prefix + "source-free golden review requires original-work attestation")
             review_url = evidence.get("ownerReviewUrl")
