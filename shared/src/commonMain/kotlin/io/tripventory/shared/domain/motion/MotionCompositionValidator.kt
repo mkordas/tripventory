@@ -111,7 +111,7 @@ internal class MotionCompositionValidator(
                 inRange(it.x, -1000..1000, "$p.placement.x")
                 inRange(it.y, -1000..1000, "$p.placement.y")
             }
-            val weight = checkContent(node.content, "$p.content")
+            val weight = checkContent(node.content, scene.frames, "$p.content")
             operations += weight * (end.toLong() - node.startFrame).coerceIn(0L, Limits.MAX_SCENE_FRAMES.toLong())
         }
         val trackIds = hashSetOf<Pair<String, MotionTrackProperty>>()
@@ -126,7 +126,7 @@ internal class MotionCompositionValidator(
         }
     }
 
-    private fun checkContent(content: MotionNodeContent, path: String): Int = when (content) {
+    private fun checkContent(content: MotionNodeContent, sceneFrames: Int, path: String): Int = when (content) {
         is MotionNodeContent.Group -> {
             inRange(content.padding, 0..450, "$path.padding")
             inRange(content.gap, 0..500, "$path.gap")
@@ -163,6 +163,102 @@ internal class MotionCompositionValidator(
             checkFact(content.factId, MotionFactKind.SET_PROGRESS, "$path.factId")
             4
         }
+        is MotionNodeContent.MapBackground -> {
+            checkCountries(content.countries, "$path.countries")
+            16L
+        }
+        is MotionNodeContent.RankedRouteMap -> {
+            checkCountries(content.countries, "$path.countries")
+            checkRoutes(content.routes, sceneFrames, "$path.routes")
+            64L
+        }
+        is MotionNodeContent.RankBadge -> {
+            inRange(content.rank, 1..999, "$path.rank")
+            3
+        }
+        is MotionNodeContent.StatCard -> {
+            checkLiteral(content.label, "$path.label")
+            content.unit?.let { checkLiteral(it, "$path.unit") }
+            content.method?.let { checkLiteral(it, "$path.method") }
+            inRange(content.value, 0..1_000_000, "$path.value")
+            5
+        }
+        is MotionNodeContent.Counter -> {
+            checkCounter(content.value, sceneFrames, "$path")
+            4
+        }
+        is MotionNodeContent.Comparison -> {
+            checkCounter(content.left, sceneFrames, "$path.left")
+            checkCounter(content.right, sceneFrames, "$path.right")
+            content.equalityKey?.let {
+                if (!MotionFactLimits.keyPattern.matches(it)) error("$path.equalityKey", MotionErrorCode.INVALID_HEADLINE_KEY)
+            }
+            8
+        }
+        is MotionNodeContent.FlagLabel -> {
+            assets += content.assetId
+            when {
+                !MotionLimits.refPattern.matches(content.assetId) -> error("$path.assetId", MotionErrorCode.UNSAFE_REFERENCE)
+                bindings.assets[content.assetId] != MotionAssetKind.FLAG -> error("$path.assetId", MotionErrorCode.UNKNOWN_ASSET_REF)
+            }
+            checkLiteral(content.label, "$path.label")
+            10
+        }
+    }
+
+    private fun checkCountries(countries: List<String>, path: String) {
+        checkSize(countries.size, 1, Limits.MAX_COUNTRIES_PER_MAP, path)
+        countries.take(Limits.MAX_COUNTRIES_PER_MAP).forEachIndexed { index, key ->
+            if (!MotionLimits.refPattern.matches(key)) error("$path[$index]", MotionErrorCode.UNSAFE_REFERENCE)
+        }
+    }
+
+    private fun checkRoutes(routes: List<MotionRankedRoute>, sceneFrames: Int, path: String) {
+        checkSize(routes.size, 1, Limits.MAX_ROUTES_PER_MAP, path)
+        val ids = hashSetOf<String>()
+        val ranks = hashSetOf<Int>()
+        routes.take(Limits.MAX_ROUTES_PER_MAP).forEachIndexed { index, route ->
+            val p = "$path[$index]"
+            if (!MotionLimits.refPattern.matches(route.id) || !ids.add(route.id)) error("$p.id", MotionErrorCode.UNSAFE_REFERENCE)
+            if (!ranks.add(route.rank)) error("$p.rank", MotionErrorCode.OUT_OF_RANGE, "ranks must be unique")
+            inRange(route.rank, 1..999, "$p.rank")
+            inRange(route.distanceKm, 1..1_000_000, "$p.distanceKm")
+            checkLiteral(route.originLabel, "$p.originLabel")
+            checkLiteral(route.destinationLabel, "$p.destinationLabel")
+            checkCoordinate(route.origin, "$p.origin")
+            checkCoordinate(route.destination, "$p.destination")
+            inRange(route.startFrame, 0..sceneFrames, "$p.startFrame")
+            inRange(route.durationFrames, 0..sceneFrames, "$p.durationFrames")
+            if (route.startFrame + route.durationFrames > sceneFrames) {
+                error(p, MotionErrorCode.INVALID_INTERVAL, "route does not fit the scene")
+            }
+            route.tieGroup?.let {
+                if (!MotionLimits.refPattern.matches(it)) error("$p.tieGroup", MotionErrorCode.UNSAFE_REFERENCE)
+            }
+        }
+        routes.groupBy { it.tieGroup }.forEach { (group, members) ->
+            if (group != null) {
+                if (members.size < 2) error("$path", MotionErrorCode.OUT_OF_RANGE, "a tie group needs two routes")
+                if (members.map { it.distanceKm }.distinct().size != 1) {
+                    error("$path", MotionErrorCode.OUT_OF_RANGE, "routes in a tie group must share one distance")
+                }
+            }
+        }
+    }
+
+    private fun checkCoordinate(coordinate: MotionGeoCoordinate, path: String) {
+        inRange(coordinate.latitudeMicroDegrees, -90_000_000..90_000_000, "$path.latitudeMicroDegrees")
+        inRange(coordinate.longitudeMicroDegrees, -180_000_000..180_000_000, "$path.longitudeMicroDegrees")
+    }
+
+    private fun checkCounter(value: MotionCounterValue, sceneFrames: Int, path: String) {
+        inRange(value.amount, 0..1_000_000, "$path.amount")
+        inRange(value.startFrame, 0 until sceneFrames, "$path.startFrame")
+        inRange(value.durationFrames, 1..sceneFrames, "$path.durationFrames")
+        if (value.startFrame + value.durationFrames > sceneFrames) {
+            error(path, MotionErrorCode.INVALID_INTERVAL, "counter does not fit the scene")
+        }
+        value.unit?.let { checkLiteral(it, "$path.unit") }
     }
 
     private fun checkLiteral(text: String, path: String) {

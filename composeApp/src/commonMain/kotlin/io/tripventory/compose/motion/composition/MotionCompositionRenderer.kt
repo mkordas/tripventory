@@ -9,22 +9,40 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.WorldMapProjection
+import io.tripventory.compose.motion.map.MotionMapAudience
+import io.tripventory.compose.motion.map.MotionMapColors
+import io.tripventory.compose.motion.map.MotionMapCountry
+import io.tripventory.compose.motion.map.MotionMapFrame
+import io.tripventory.compose.motion.map.MotionMapModel
+import io.tripventory.compose.motion.map.MotionMapPin
+import io.tripventory.compose.motion.map.MotionMapRoute
+import io.tripventory.compose.motion.map.MotionMapSpec
+import io.tripventory.compose.motion.map.drawMotionMap
 import io.tripventory.compose.motion.CollectorTextTokens
 import io.tripventory.compose.motion.MotionSafeArea
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
 import io.tripventory.compose.motion.scenes.MotionSceneStyle
+import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.motion.MotionBounds
 import io.tripventory.shared.domain.motion.MotionColor
 import io.tripventory.shared.domain.motion.MotionCompositionFrame
+import io.tripventory.shared.domain.motion.MotionCounterValue
 import io.tripventory.shared.domain.motion.MotionDocumentResult
+import io.tripventory.shared.domain.motion.MotionGeoCoordinate
 import io.tripventory.shared.domain.motion.MotionFrameNode
 import io.tripventory.shared.domain.motion.MotionNodeContent
+import io.tripventory.shared.domain.motion.MotionRankedRoute
 import io.tripventory.shared.domain.motion.MotionSampledValue
 import io.tripventory.shared.domain.motion.MotionTrackProperty
+import kotlin.math.atan2
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -46,6 +64,7 @@ internal class MotionCompositionRenderer(
     private val canvas = Rect(Offset.Zero, Size(format.width.toFloat(), format.height.toFloat()))
     private val safeArea = MotionSafeArea.REELS_V1.bounds(canvas.size)
     private val textLayouts = mutableMapOf<Pair<String, String>, MotionCompositionText>()
+    private val mapTexts = mutableMapOf<Triple<String, String, String>, MotionCompositionText>()
     private val shapes = mutableMapOf<Pair<String, String>, MotionCompositionGeometry>()
 
     fun transcriptAt(frame: Int, reducedMotion: Boolean = false): List<MotionTranscriptLine> = buildList {
@@ -75,13 +94,13 @@ internal class MotionCompositionRenderer(
         }) {
             clipRect(canvas.left, canvas.top, canvas.right, canvas.bottom) {
                 if (active.size == 1) {
-                    drawScene(active.single())
+                    drawScene(active.single(), reducedMotion)
                 } else {
                     // Flatten each scene first. The isolated sum weights the premultiplied colors
                     // once, including transparent backgrounds and overlapping children.
                     withLayer(canvas, 1f) {
                         for (scene in active) {
-                            withLayer(canvas, scene.timing.opacityPermille / 1000f, BlendMode.Plus) { drawScene(scene) }
+                            withLayer(canvas, scene.timing.opacityPermille / 1000f, BlendMode.Plus) { drawScene(scene, reducedMotion) }
                         }
                     }
                 }
@@ -95,16 +114,18 @@ internal class MotionCompositionRenderer(
         return listOf(active.last { it.timing.opacityPermille >= 500 })
     }
 
-    private fun DrawScope.drawScene(scene: MotionCompositionFrame) {
+    private fun DrawScope.drawScene(scene: MotionCompositionFrame, reducedMotion: Boolean) {
         scene.background?.let { drawRect(it.resolve(), canvas.topLeft, canvas.size) }
-        scene.nodes.forEach { drawNode(scene.sceneId, it, canvas, emptyList()) }
+        scene.nodes.forEach { drawNode(scene.sceneId, it, scene.timing.localFrame, canvas, emptyList(), reducedMotion) }
     }
 
     private fun DrawScope.drawNode(
         sceneId: String,
         node: MotionFrameNode,
+        localFrame: Int,
         parent: Rect,
         ancestorTransforms: List<NodeTransform>,
+        reducedMotion: Boolean,
     ) {
         val alpha = node.fraction(MotionTrackProperty.OPACITY)
         val reveal = node.fraction(MotionTrackProperty.REVEAL)
@@ -129,10 +150,10 @@ internal class MotionCompositionRenderer(
             val paint: DrawScope.() -> Unit = {
                 if (clip) {
                     clipRect(box.left, box.top, box.left + box.width * reveal, box.bottom) {
-                        drawContent(sceneId, node, box, transforms)
+                        drawContent(sceneId, node, box, localFrame, transforms, reducedMotion)
                     }
                 } else {
-                    drawContent(sceneId, node, box, transforms)
+                        drawContent(sceneId, node, box, localFrame, transforms, reducedMotion)
                 }
             }
             if (alpha < 1f) {
@@ -145,10 +166,17 @@ internal class MotionCompositionRenderer(
         }
     }
 
-    private fun DrawScope.drawContent(sceneId: String, node: MotionFrameNode, box: Rect, transforms: List<NodeTransform>) {
+    private fun DrawScope.drawContent(
+        sceneId: String,
+        node: MotionFrameNode,
+        box: Rect,
+        localFrame: Int,
+        transforms: List<NodeTransform>,
+        reducedMotion: Boolean,
+    ) {
         val key = sceneId to node.id
         when (val value = node.content) {
-            is MotionNodeContent.Group -> node.children.forEach { drawNode(sceneId, it, box, transforms) }
+            is MotionNodeContent.Group -> node.children.forEach { drawNode(sceneId, it, localFrame, box, transforms, reducedMotion) }
             is MotionNodeContent.Shape -> {
                 val shape = shapes.getOrPut(key) { MotionCompositionGeometry(value.geometry, box) }
                 val trace = if (MotionTrackProperty.PATH_TRACE in node.animation) node.fraction(MotionTrackProperty.PATH_TRACE) else null
@@ -186,8 +214,225 @@ internal class MotionCompositionRenderer(
                     }
                 }
             }
+            is MotionNodeContent.MapBackground -> drawMap(value, box)
+            is MotionNodeContent.RankedRouteMap -> drawRouteMap(value, box, localFrame, reducedMotion)
+            is MotionNodeContent.RankBadge -> drawBadge(sceneId, node.id, value, box)
+            is MotionNodeContent.StatCard -> drawTextCard(sceneId, node.id, box)
+            is MotionNodeContent.Counter -> drawCounter(sceneId, node.id, value, box, localFrame, reducedMotion)
+            is MotionNodeContent.Comparison -> drawComparison(sceneId, node.id, value, box, localFrame, reducedMotion)
+            is MotionNodeContent.FlagLabel -> drawFlagLabel(sceneId, node.id, value, box)
         }
     }
+
+    private fun DrawScope.drawMap(value: MotionNodeContent.MapBackground, box: Rect) {
+        val spec = MotionMapSpec(
+            MotionMapAudience.PUBLIC_EDITORIAL,
+            value.countries.map { MotionMapCountry(it) },
+            fitToCountries = false,
+        )
+        drawMapFrame(MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, canvas.height, 28f), box)
+    }
+
+    private fun DrawScope.drawRouteMap(
+        value: MotionNodeContent.RankedRouteMap,
+        box: Rect,
+        localFrame: Int,
+        reducedMotion: Boolean,
+    ) {
+        val routes = value.routes.map(MotionRankedRoute::toRoute)
+        val pins = value.routes.flatMap { route ->
+            listOf(
+                MotionMapPin("${route.id}:origin", route.origin.toCoordinate(), route.originLabel),
+                MotionMapPin("${route.id}:destination", route.destination.toCoordinate(), route.destinationLabel),
+            )
+        }
+        val spec = MotionMapSpec(
+            MotionMapAudience.PUBLIC_EDITORIAL,
+            value.countries.map { MotionMapCountry(it) },
+            pins,
+            routes,
+            fitToCountries = false,
+        )
+        val base = MotionMapModel.frame(spec, WorldMapData.rings, 1000, canvas.width, canvas.height, 28f)
+        val traces = value.routes.map { route ->
+            MotionMapModel.trace(route.toRoute(), routeProgress(route, localFrame, reducedMotion))
+        }
+        drawMapFrame(base.copy(traces = traces), box) {
+            drawAircraft(base, value.routes, localFrame, reducedMotion)
+        }
+    }
+
+    private fun DrawScope.drawMapFrame(frame: MotionMapFrame, box: Rect, extras: DrawScope.() -> Unit = {}) {
+        clipRect(box.left, box.top, box.right, box.bottom) {
+            translate(box.left, box.top) {
+                val mapScale = box.width / canvas.width
+                scale(mapScale, mapScale, Offset.Zero) {
+                    drawMotionMap(
+                        frame,
+                        WorldMapData.rings,
+                        MotionMapColors(
+                            MotionColor.NEUTRAL.resolve().copy(alpha = 0.45f),
+                            MotionColor.ACCENT.resolve().copy(alpha = 0.25f),
+                            MotionColor.ACCENT.resolve(),
+                            MotionColor.INK.resolve(),
+                        ),
+                    )
+                    frame.labels.forEach { label ->
+                        val labelBox = Rect(label.x, label.y, label.x + label.width, label.y + label.height)
+                        val cacheId = "${label.id}:${labelBox.width}:${labelBox.height}"
+                        val layout = mapTexts.getOrPut(Triple(cacheId, frame.viewport.toString(), label.text)) {
+                            MotionCompositionText(
+                                listOf(ResolvedMotionSpan(label.text)),
+                                labelBox,
+                                env,
+                                MotionColor.INK.resolve(),
+                                MotionColor.ACCENT.resolve(),
+                            )
+                        }
+                        layout.draw(this, 1f)
+                    }
+                    extras()
+                }
+            }
+        }
+    }
+
+    private fun DrawScope.drawAircraft(
+        frame: MotionMapFrame,
+        routes: List<MotionRankedRoute>,
+        localFrame: Int,
+        reducedMotion: Boolean,
+    ) {
+        val baseHeight = canvas.width / WorldMapProjection.ASPECT_RATIO
+        fun screen(x: Float, y: Float) = Offset(
+            x * canvas.width * frame.viewport.zoom + frame.viewport.translateX,
+            y * baseHeight * frame.viewport.zoom + frame.viewport.translateY,
+        )
+        for (route in routes) {
+            val progress = routeProgress(route, localFrame, reducedMotion)
+            if (progress <= 0 || progress >= 1000) continue
+            val points = MotionMapModel.trace(route.toRoute(), progress).strokes.flatten()
+            if (points.size < 2) continue
+            val point = screen(points.last().first, points.last().second)
+            val previous = screen(points[points.size - 2].first, points[points.size - 2].second)
+            val angle = atan2(point.y - previous.y, point.x - previous.x)
+            val size = 12f
+            withTransform({ rotate(angle, point) }) {
+                drawPath(Path().apply {
+                    moveTo(point.x + size, point.y)
+                    lineTo(point.x - size * 0.7f, point.y - size * 0.55f)
+                    lineTo(point.x - size * 0.35f, point.y)
+                    lineTo(point.x - size * 0.7f, point.y + size * 0.55f)
+                    close()
+                }, MotionColor.INK.resolve())
+            }
+        }
+    }
+
+    private fun routeProgress(route: MotionRankedRoute, localFrame: Int, reducedMotion: Boolean): Int {
+        if (route.durationFrames == 0) return if (localFrame >= route.startFrame) 1000 else 0
+        if (reducedMotion) return 1000
+        if (localFrame < route.startFrame) return 0
+        return ((localFrame - route.startFrame) * 1000 / route.durationFrames).coerceAtMost(1000)
+    }
+
+    private fun DrawScope.drawBadge(sceneId: String, nodeId: String, value: MotionNodeContent.RankBadge, box: Rect) {
+        drawCircle(MotionColor.ACCENT.resolve(), box.minDimension / 2f, box.center)
+        drawResolvedText(sceneId, nodeId, box)
+    }
+
+    private fun DrawScope.drawTextCard(sceneId: String, nodeId: String, box: Rect) {
+        drawRoundRect(MotionColor.SURFACE.resolve(), box.topLeft, box.size, CornerRadius(box.minDimension * 0.16f))
+        drawResolvedText(sceneId, nodeId, box)
+    }
+
+    private fun DrawScope.drawCounter(
+        sceneId: String,
+        nodeId: String,
+        value: MotionNodeContent.Counter,
+        box: Rect,
+        localFrame: Int,
+        reducedMotion: Boolean,
+    ) {
+        val progress = counterProgress(value.value, localFrame, reducedMotion)
+        drawRoundRect(MotionColor.NEUTRAL.resolve(), box.topLeft, box.size, CornerRadius(box.height / 2f))
+        if (progress > 0f) {
+            drawRoundRect(
+                MotionColor.ACCENT.resolve(), box.topLeft,
+                Size(box.width * progress, box.height), CornerRadius(box.height / 2f),
+            )
+        }
+        clipRect(box.left, box.top, box.left + box.width * progress, box.bottom) {
+            drawResolvedText(sceneId, nodeId, box)
+        }
+    }
+
+    private fun DrawScope.drawComparison(
+        sceneId: String,
+        nodeId: String,
+        value: MotionNodeContent.Comparison,
+        box: Rect,
+        localFrame: Int,
+        reducedMotion: Boolean,
+    ) {
+        drawRoundRect(MotionColor.SURFACE.resolve(), box.topLeft, box.size, CornerRadius(box.minDimension * 0.12f))
+        val barHeight = box.height * 0.16f
+        for ((counter, isLeft) in listOf(value.left to true, value.right to false)) {
+            val progress = counterProgress(counter, localFrame, reducedMotion)
+            val bounds = if (isLeft) Rect(box.left, box.bottom - barHeight, box.center.x, box.bottom)
+            else Rect(box.center.x, box.bottom - barHeight, box.right, box.bottom)
+            drawRoundRect(MotionColor.NEUTRAL.resolve(), bounds.topLeft, bounds.size, CornerRadius(barHeight / 2f))
+            if (progress > 0f) {
+                drawRoundRect(
+                    MotionColor.ACCENT.resolve(), bounds.topLeft,
+                    Size(bounds.width * progress, bounds.height), CornerRadius(barHeight / 2f),
+                )
+            }
+        }
+        drawResolvedText(sceneId, nodeId, box)
+    }
+
+    private fun DrawScope.drawFlagLabel(
+        sceneId: String,
+        nodeId: String,
+        value: MotionNodeContent.FlagLabel,
+        box: Rect,
+    ) {
+        val resolved = content.getValue(sceneId to nodeId) as CompositionContent.FlagLabel
+        drawRoundRect(MotionColor.SURFACE.resolve(), box.topLeft, box.size, CornerRadius(box.minDimension * 0.12f))
+        val flagBox = Rect(box.left, box.top, box.left + box.height, box.bottom)
+        clipRect(flagBox) { resolved.vector.draw(this, flagBox) }
+        val textBox = Rect(flagBox.right, box.top, box.right, box.bottom)
+        val layout = textLayouts.getOrPut(sceneId to nodeId) {
+            MotionCompositionText(resolved.spans, textBox, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve())
+        }
+        layout.draw(this, 1f)
+    }
+
+    private fun DrawScope.drawResolvedText(sceneId: String, nodeId: String, box: Rect) {
+        val layout = textLayouts.getOrPut(sceneId to nodeId) {
+            val spans = (content.getValue(sceneId to nodeId) as CompositionContent.Text).spans
+            MotionCompositionText(spans, box, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve())
+        }
+        layout.draw(this, 1f)
+    }
+}
+
+private fun MotionRankedRoute.toRoute() = MotionMapRoute(
+    id,
+    origin.toCoordinate(),
+    destination.toCoordinate(),
+)
+
+private fun MotionGeoCoordinate.toCoordinate() = GeoCoordinate(
+    latitudeMicroDegrees / 1_000_000.0,
+    longitudeMicroDegrees / 1_000_000.0,
+)
+
+private fun counterProgress(value: MotionCounterValue, localFrame: Int, reducedMotion: Boolean): Float {
+    if (reducedMotion) return 1f
+    if (localFrame < value.startFrame) return 0f
+    return ((localFrame - value.startFrame).toFloat() / value.durationFrames).coerceAtMost(1f)
 }
 
 private data class NodeTransform(val pivot: Offset, val translation: Offset, val scale: Float, val rotation: Float) {

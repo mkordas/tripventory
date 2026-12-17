@@ -60,6 +60,8 @@ object MotionAuthoringPack {
             put("literalChars", Limits.MAX_LITERAL_CHARS)
             put("uniqueAssets", Limits.MAX_ASSETS)
             put("factSlots", Limits.MAX_FACT_SLOTS)
+            put("countriesPerMap", Limits.MAX_COUNTRIES_PER_MAP)
+            put("routesPerMap", Limits.MAX_ROUTES_PER_MAP)
             put("weightedDrawOperations", Limits.MAX_DRAW_OPERATIONS)
         })
     })
@@ -162,9 +164,37 @@ private class CompositionSchema {
                 put("minLength", 1)
                 put("maxLength", Limits.MAX_LITERAL_CHARS_PER_SPAN)
             }
+            "MotionRankedRoute.originLabel", "MotionRankedRoute.destinationLabel",
+            "STAT_CARD.label", "STAT_CARD.unit", "STAT_CARD.method", "FLAG_LABEL.label",
+            -> {
+                put("minLength", 1)
+                put("maxLength", Limits.MAX_LITERAL_CHARS_PER_SPAN)
+            }
             "KEY.key" -> put("pattern", "^" + MotionFactLimits.keyPattern.pattern + "$")
             "FACT.factId", "PROGRESS.factId" -> put("pattern", "^" + MotionFactLimits.idPattern.pattern + "$")
             "ASSET.assetId" -> put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
+            "COMPARISON.equalityKey" -> put("pattern", "^" + MotionFactLimits.keyPattern.pattern + "$")
+            "MAP_BACKGROUND.countries", "RANKED_ROUTE_MAP.countries" -> {
+                itemCount(1, Limits.MAX_COUNTRIES_PER_MAP)
+                put("items", buildJsonObject {
+                    put("type", "string")
+                    put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
+                })
+            }
+            "RANKED_ROUTE_MAP.routes" -> itemCount(1, Limits.MAX_ROUTES_PER_MAP)
+            "MotionRankedRoute.id", "MotionRankedRoute.tieGroup" -> put("pattern", "^" + MotionLimits.refPattern.pattern + "$")
+            "MotionRankedRoute.distanceKm" -> {
+                put("minimum", 1)
+                put("maximum", 1_000_000)
+            }
+            "MotionGeoCoordinate.latitudeMicroDegrees" -> {
+                put("minimum", -90_000_000)
+                put("maximum", 90_000_000)
+            }
+            "MotionGeoCoordinate.longitudeMicroDegrees" -> {
+                put("minimum", -180_000_000)
+                put("maximum", 180_000_000)
+            }
             "PATH.commands" -> itemCount(1, Limits.MAX_GEOMETRY_PER_SHAPE)
             "POLYGON.points" -> itemCount(3, Limits.MAX_GEOMETRY_PER_SHAPE)
         }

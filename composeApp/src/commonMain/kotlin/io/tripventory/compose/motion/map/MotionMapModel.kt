@@ -136,7 +136,9 @@ internal object MotionMapModel {
         }
 
         val pins = if (allowDetail) spec.pins.map { it.id to WorldMapProjection.project(it.coordinate.longitude, it.coordinate.latitude) } else emptyList()
-        val traces = if (allowDetail) spec.routes.map { trace(it, p) } else emptyList()
+        val routeProgress = if (p <= CAMERA_END_PERMILLE) 0 else
+            (p - CAMERA_END_PERMILLE) * 1000 / (1000 - CAMERA_END_PERMILLE)
+        val traces = if (allowDetail) spec.routes.map { trace(it, routeProgress) } else emptyList()
 
         val candidates = ArrayList<Candidate>()
         if (!spec.redactNames) {
@@ -211,10 +213,10 @@ internal object MotionMapModel {
         return merged[cut + 1].first to merged[cut].second + 360.0
     }
 
-    private fun trace(route: MotionMapRoute, progressPermille: Int): MotionMapTrace {
+    internal fun trace(route: MotionMapRoute, progressPermille: Int): MotionMapTrace {
         val segments = FlightRouteGeometry.segments(route.origin, route.destination)
         val total = segments.sumOf { it.size }
-        val routeProgress = ((progressPermille - CAMERA_END_PERMILLE) * 1000 / (1000 - CAMERA_END_PERMILLE)).coerceIn(0, 1000)
+        val routeProgress = progressPermille.coerceIn(0, 1000)
         var remaining = total * routeProgress / 1000
         val strokes = ArrayList<List<Pair<Float, Float>>>()
         for (seg in segments) {

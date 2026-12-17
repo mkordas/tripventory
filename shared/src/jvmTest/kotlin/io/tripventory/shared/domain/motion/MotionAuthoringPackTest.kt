@@ -29,10 +29,31 @@ class MotionAuthoringPackTest {
     fun publishedEditorialExampleDecodesAndCanSeekThroughItsFade() {
         val example = packDirectory.resolve("editorial.motion.json").readText()
         val result = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(example))
-        assertEquals(630, result.timeline.totalFrames)
-        assertEquals(listOf("opening", "outro"), result.timeline.frameStateAt(340).map { it.sceneId })
-        assertEquals(listOf("outro"), result.timeline.frameStateAt(600).map { it.sceneId })
+        assertEquals(2700, result.timeline.totalFrames)
+        assertEquals(
+            listOf("countdown-opening", "countdown-final-pairs"),
+            result.timeline.frameStateAt(890).map { it.sceneId },
+        )
+        assertEquals(listOf("countdown-final-pairs"), result.timeline.frameStateAt(930).map { it.sceneId })
+        assertEquals(listOf("end-hold"), result.timeline.frameStateAt(1800).map { it.sceneId })
         val canonical = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(result.canonicalJson))
         assertEquals(result.hash, canonical.hash)
+    }
+
+    @Test
+    fun publishedEditorialExampleContainsTheRankedRouteContract() {
+        val example = packDirectory.resolve("editorial.motion.json").readText()
+        val result = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(example))
+        val routes = result.script.scenes
+            .flatMap { scene -> scene.nodes }
+            .mapNotNull { (it.content as? MotionNodeContent.RankedRouteMap)?.routes }
+            .flatMap { it.toList() }
+            .distinctBy { it.id }
+
+        assertEquals(MotionCompositionLimits.CAPABILITY_VERSION, result.script.capabilityVersion)
+        assertEquals(10, routes.size)
+        assertEquals((1..10).toSet(), routes.map { it.rank }.toSet())
+        assertEquals(9452, routes.filter { it.tieGroup == "top-distance" }.map { it.distanceKm }.distinct().single())
+        assertEquals(2, routes.count { it.tieGroup == "top-distance" })
     }
 }

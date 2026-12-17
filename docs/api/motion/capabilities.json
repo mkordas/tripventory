@@ -1,5 +1,5 @@
 {
-    "capabilityVersion": "motion-composition-draft-1",
+    "capabilityVersion": "motion-composition-draft-2",
     "easing": [
         "LINEAR",
         "EASE_IN_OUT_CUBIC"
@@ -37,7 +37,9 @@
         "spansPerText": 16,
         "tracksPerScene": 192,
         "uniqueAssets": 32,
-        "weightedDrawOperations": 1000000
+        "weightedDrawOperations": 1000000,
+        "countriesPerMap": 12,
+        "routesPerMap": 16
     },
     "locales": [
         "de",
@@ -50,9 +52,16 @@
     ],
     "nodes": [
         "ASSET",
+        "COMPARISON",
+        "COUNTER",
+        "FLAG_LABEL",
         "GROUP",
+        "MAP_BACKGROUND",
         "PROGRESS",
+        "RANKED_ROUTE_MAP",
+        "RANK_BADGE",
         "SHAPE",
+        "STAT_CARD",
         "TEXT"
     ],
     "pathCommands": [

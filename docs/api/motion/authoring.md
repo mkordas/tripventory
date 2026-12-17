@@ -4,6 +4,10 @@ Use the [JSON Schema](motionscript-v2.schema.json), [capabilities](capabilities.
 
 The capability document reports a draft version and a null published renderer capability. The local vector renderer registers its supported nodes and tracks at runtime. TV-528 adds travel components. TV-529 adds editor import and preview.
 
+## Travel and editorial components
+
+MotionScript v2 draft 2 adds the typed `MAP_BACKGROUND`, `RANKED_ROUTE_MAP`, `RANK_BADGE`, `STAT_CARD`, `COUNTER`, `COMPARISON` and `FLAG_LABEL` nodes. Maps reuse the offline atlas and great-circle route model; route traces, aircraft markers and counters use deterministic scene-local frame progress. `RANKED_ROUTE_MAP` supports independent route starts and durations, completed routes (`durationFrames: 0` at or before the current frame), and explicit tie groups. The published example is a synthetic, fictional 45-second ten-route countdown with one tied pair, both output profiles and reduced-motion support.
+
 ## Prompt for an external assistant
 
 > Use the attached MotionScript v2 draft pack to produce one complete JSON object for the topic and locale I provide. Copy the schema and capability versions exactly. Use only declared node, geometry, span, track and transition types. Start with short editorial copy and simple scenes. Use your own structural IDs and only the fact, claim or local asset IDs I supply. If none are available, use plain editorial copy and built-in geometry. Use integer 60 fps frames, 10–60 seconds after fades, and avoid covering essential text. Return valid JSON without comments or Markdown fences. If I supply a diagnostic, fix the indicated field and return the full JSON with its stable IDs and an incremented revision.

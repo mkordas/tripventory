@@ -28,6 +28,7 @@ import io.tripventory.shared.domain.motion.MotionColor
 import io.tripventory.shared.domain.motion.MotionComposition
 import io.tripventory.shared.domain.motion.MotionCompositionBindings
 import io.tripventory.shared.domain.motion.MotionCompositionScene
+import io.tripventory.shared.domain.motion.MotionCounterValue
 import io.tripventory.shared.domain.motion.MotionDocumentResult
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactKind
@@ -41,6 +42,7 @@ import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionGeometry
 import io.tripventory.shared.domain.motion.MotionKeyframe
+import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionNode
 import io.tripventory.shared.domain.motion.MotionNodeContent
 import io.tripventory.shared.domain.motion.MotionPlacement
@@ -68,11 +70,76 @@ import org.jetbrains.skia.ImageInfo
 class MotionCompositionRendererTest {
     private val density = Density(1f)
     private val direction = LayoutDirection.Ltr
+    private val fixtureText = mapOf(
+        "motion.fixture.title" to "Scenic route",
+        "motion.travel.demo.hook" to "Two routes, one question.",
+        "motion.travel.demo.question" to "Which two synthetic routes tie for the longest flight?",
+        "motion.travel.demo.title" to "Synthetic long-haul ranking",
+        "motion.travel.demo.source" to "Synthetic data · great-circle distance · rounded kilometres",
+        "motion.travel.demo.end" to "Tripventory · synthetic demonstration",
+        "motion.compare.equality" to "Same definition",
+    )
     private val env by lazy {
         MotionSceneEnvironment(
-            { key, _ -> if (key == "motion.fixture.title") "Scenic route" else null },
+            { key, _ -> fixtureText[key] },
             TextMeasurer(createFontFamilyResolver(), density, direction), density, null,
         )
+    }
+
+    @Test
+    fun `editorial example reflows in every supported locale and output format`() {
+        for (format in MotionFormat.entries) {
+            for (locale in MotionLimits.locales) {
+                val localized = source.copy(format = format, locale = locale)
+                val renderer = prepare(localized)
+                val bitmap = draw(renderer, 2699)
+                assertTrue(bitmap.pixels().any { it != 0 }, "Expected rendered content for $locale")
+            }
+        }
+    }
+
+    @Test
+    fun `typed travel components animate together and reduced motion reveals the final frame`() {
+        val nodes = listOf(
+            MotionNode("badge", MotionNodeContent.RankBadge(1), placement = MotionPlacement(120, 120, x = 40, y = 40)),
+            MotionNode(
+                "stat", MotionNodeContent.StatCard("Asteria to Borealia", 9452, "km", "great-circle"),
+                placement = MotionPlacement(500, 140, x = 200, y = 220),
+            ),
+            MotionNode(
+                "counter", MotionNodeContent.Counter(MotionCounterValue(9452, 60, 180, "km")),
+                placement = MotionPlacement(500, 100, x = 200, y = 380),
+            ),
+            MotionNode(
+                "comparison",
+                MotionNodeContent.Comparison(
+                    MotionCounterValue(9452, 60, 180, "km"),
+                    MotionCounterValue(9452, 120, 180, "km"),
+                    "motion.compare.equality",
+                ),
+                placement = MotionPlacement(700, 220, x = 150, y = 530),
+            ),
+            MotionNode(
+                "flag", MotionNodeContent.FlagLabel("flag", "Asteria"),
+                placement = MotionPlacement(500, 120, x = 250, y = 780),
+            ),
+        )
+        val script = source.copy(
+            scenes = listOf(MotionCompositionScene("components", 600, background = MotionColor.SURFACE, nodes = nodes)),
+        )
+        val registry = MotionCompositionRegistry(
+            mapOf("flag" to MotionVectorAsset(MotionAssetKind.FLAG) { box -> drawRect(Color.White, box.topLeft, box.size) }),
+        )
+        val renderer = assertIs<MotionCompositionPreparation.Ready>(registry.prepare(decode(script), env, snapshot(script))).renderer
+        val start = draw(renderer, 0).pixels()
+        val end = draw(renderer, 600).pixels()
+        val reduced = draw(renderer, 0, reduced = true).pixels()
+
+        assertTrue(start.any { it != 0 })
+        assertTrue(end.any { it != 0 })
+        assertFalse(start.contentEquals(end), "Typed components should animate")
+        assertContentEquals(end, reduced)
+        assertTrue(CompositionNodeKind.FLAG_LABEL in registry.supportedNodes)
     }
     private val source by lazy {
         assertIs<MotionDocumentResult.Composition>(
@@ -87,7 +154,7 @@ class MotionCompositionRendererTest {
     fun `editorial example seeks in either format and matches the local rasterizer`() {
         for (format in MotionFormat.entries) {
             val renderer = prepare(source.copy(format = format))
-            val frames = listOf(0, 60, 150, 329, 344, 359, 360, 629)
+            val frames = listOf(0, 60, 150, 450, 890, 914, 930, 1800, 2699)
             val width = format.width / 10
             val height = format.height / 10
             val selected = mutableIntStateOf(0)
@@ -112,13 +179,10 @@ class MotionCompositionRendererTest {
             for (frame in frames.shuffled(Random(527))) {
                 assertContentEquals(live.getValue(frame), raster.render(frame, width = width, height = height).pixels())
             }
-            assertFalse(live.getValue(60).contentEquals(live.getValue(150)), "Path trace should move")
-            assertEquals(
-                listOf("Take the scenic route", "Leave time for a detour."),
-                renderer.transcriptAt(344).map { it.text },
-            )
-            assertEquals(listOf("Leave time for a detour."), renderer.transcriptAt(345, true).map { it.text })
-            assertContentEquals(draw(renderer, 150).pixels(), draw(renderer, 0, reduced = true).pixels())
+            assertFalse(live.getValue(60).contentEquals(live.getValue(150)), "Routes should move")
+            assertEquals("Two routes, one question.", renderer.transcriptAt(0).first().text)
+            assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
+            assertContentEquals(draw(renderer, 2699).pixels(), draw(renderer, 2699, reduced = true).pixels())
         }
     }
 

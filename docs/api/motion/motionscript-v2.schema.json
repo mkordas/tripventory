@@ -687,13 +687,76 @@
                     "$ref": "#/$defs/ASSET"
                 },
                 {
+                    "$ref": "#/$defs/COMPARISON"
+                },
+                {
+                    "$ref": "#/$defs/COMPARISON"
+                },
+                {
+                    "$ref": "#/$defs/COMPARISON"
+                },
+                {
+                    "$ref": "#/$defs/COUNTER"
+                },
+                {
+                    "$ref": "#/$defs/COUNTER"
+                },
+                {
+                    "$ref": "#/$defs/COUNTER"
+                },
+                {
+                    "$ref": "#/$defs/FLAG_LABEL"
+                },
+                {
+                    "$ref": "#/$defs/FLAG_LABEL"
+                },
+                {
+                    "$ref": "#/$defs/FLAG_LABEL"
+                },
+                {
                     "$ref": "#/$defs/GROUP"
+                },
+                {
+                    "$ref": "#/$defs/MAP_BACKGROUND"
+                },
+                {
+                    "$ref": "#/$defs/MAP_BACKGROUND"
+                },
+                {
+                    "$ref": "#/$defs/MAP_BACKGROUND"
                 },
                 {
                     "$ref": "#/$defs/PROGRESS"
                 },
                 {
+                    "$ref": "#/$defs/RANKED_ROUTE_MAP"
+                },
+                {
+                    "$ref": "#/$defs/RANKED_ROUTE_MAP"
+                },
+                {
+                    "$ref": "#/$defs/RANKED_ROUTE_MAP"
+                },
+                {
+                    "$ref": "#/$defs/RANK_BADGE"
+                },
+                {
+                    "$ref": "#/$defs/RANK_BADGE"
+                },
+                {
+                    "$ref": "#/$defs/RANK_BADGE"
+                },
+                {
                     "$ref": "#/$defs/SHAPE"
+                },
+                {
+                    "$ref": "#/$defs/STAT_CARD"
+                },
+                {
+                    "$ref": "#/$defs/STAT_CARD"
+                },
+                {
+                    "$ref": "#/$defs/STAT_CARD"
                 },
                 {
                     "$ref": "#/$defs/TEXT"
@@ -916,6 +979,283 @@
                 "kind"
             ],
             "type": "object"
+        },
+        "io.tripventory.shared.domain.motion.MotionGeoCoordinate": {
+            "type": "object",
+            "required": [
+                "latitudeMicroDegrees",
+                "longitudeMicroDegrees"
+            ],
+            "properties": {
+                "latitudeMicroDegrees": {
+                    "type": "integer",
+                    "minimum": -90000000,
+                    "maximum": 90000000
+                },
+                "longitudeMicroDegrees": {
+                    "type": "integer",
+                    "minimum": -180000000,
+                    "maximum": 180000000
+                }
+            },
+            "additionalProperties": false
+        },
+        "io.tripventory.shared.domain.motion.MotionCounterValue": {
+            "type": "object",
+            "required": [
+                "amount",
+                "startFrame",
+                "durationFrames"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "startFrame": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "durationFrames": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "unit": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false
+        },
+        "io.tripventory.shared.domain.motion.MotionRankedRoute": {
+            "type": "object",
+            "required": [
+                "id",
+                "rank",
+                "distanceKm",
+                "originLabel",
+                "destinationLabel",
+                "origin",
+                "destination",
+                "startFrame",
+                "durationFrames"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+                },
+                "rank": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                },
+                "distanceKm": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                },
+                "originLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "destinationLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "origin": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionGeoCoordinate"
+                },
+                "destination": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionGeoCoordinate"
+                },
+                "startFrame": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "durationFrames": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "tieGroup": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+                }
+            },
+            "additionalProperties": false
+        },
+        "MAP_BACKGROUND": {
+            "type": "object",
+            "required": [
+                "type",
+                "countries"
+            ],
+            "properties": {
+                "countries": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                },
+                "type": {
+                    "const": "MAP_BACKGROUND"
+                }
+            },
+            "additionalProperties": false
+        },
+        "RANKED_ROUTE_MAP": {
+            "type": "object",
+            "required": [
+                "type",
+                "countries",
+                "routes"
+            ],
+            "properties": {
+                "countries": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                },
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionRankedRoute"
+                    },
+                    "minItems": 1,
+                    "maxItems": 16
+                },
+                "type": {
+                    "const": "RANKED_ROUTE_MAP"
+                }
+            },
+            "additionalProperties": false
+        },
+        "RANK_BADGE": {
+            "type": "object",
+            "required": [
+                "type",
+                "rank"
+            ],
+            "properties": {
+                "rank": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                },
+                "type": {
+                    "const": "RANK_BADGE"
+                }
+            },
+            "additionalProperties": false
+        },
+        "STAT_CARD": {
+            "type": "object",
+            "required": [
+                "type",
+                "label",
+                "value"
+            ],
+            "properties": {
+                "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                },
+                "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "method": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "type": {
+                    "const": "STAT_CARD"
+                }
+            },
+            "additionalProperties": false
+        },
+        "COUNTER": {
+            "type": "object",
+            "required": [
+                "type",
+                "value"
+            ],
+            "properties": {
+                "value": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionCounterValue"
+                },
+                "type": {
+                    "const": "COUNTER"
+                }
+            },
+            "additionalProperties": false
+        },
+        "COMPARISON": {
+            "type": "object",
+            "required": [
+                "type",
+                "left",
+                "right"
+            ],
+            "properties": {
+                "left": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionCounterValue"
+                },
+                "right": {
+                    "$ref": "#/$defs/io.tripventory.shared.domain.motion.MotionCounterValue"
+                },
+                "equalityKey": {
+                    "type": "string",
+                    "pattern": "^motion(\\.[A-Za-z][A-Za-z0-9]*){1,5}$"
+                },
+                "type": {
+                    "const": "COMPARISON"
+                }
+            },
+            "additionalProperties": false
+        },
+        "FLAG_LABEL": {
+            "type": "object",
+            "required": [
+                "type",
+                "assetId",
+                "label"
+            ],
+            "properties": {
+                "assetId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+                },
+                "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                },
+                "type": {
+                    "const": "FLAG_LABEL"
+                }
+            },
+            "additionalProperties": false
         }
     },
     "$id": "urn:tripventory:motion:motion-composition-draft-1",
