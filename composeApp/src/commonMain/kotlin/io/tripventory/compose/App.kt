@@ -785,6 +785,7 @@ fun App(
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
+                            readCache = readCache, offlineOutbox = offlineOutbox, accountNamespace = accountNamespace,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
@@ -834,6 +835,10 @@ fun App(
                             section = (route as? AppRoute.Explore)?.section,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            onCheckInPlace = { id ->
+                                navigate(AppRoute.EntityCard(id))
+                                captureCheckInEntity = id
+                            },
                             onSearchEntity = { id ->
                                 val checkIn = captureCheckInSearch
                                 navigate(AppRoute.EntityCard(id))

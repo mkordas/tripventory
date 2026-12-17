@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,9 +57,11 @@ import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.InkState
 import io.tripventory.compose.art.InkState as ArtInkState
+import kotlinx.coroutines.launch
 
 private fun InkState.toArtInkState(): ArtInkState = when (this) {
     InkState.GHOST -> ArtInkState.GHOST
@@ -190,6 +193,8 @@ internal fun ExplorePlaceList(
             }
             ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
             ScreenStateKind.CONTENT -> {
+                Column(Modifier.fillMaxWidth().weight(1f)) {
+                if (uiState.stateKnown) LocalExploreActions.current?.let { ExploreBulkWantBar(it) }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().weight(1f),
@@ -233,6 +238,7 @@ internal fun ExplorePlaceList(
                         items(overlapPlaces, key = { "overlap-${it.id}" }) { place ->
                             ExplorePlaceRow(
                                 place = place,
+                                snapshot = uiState.stateSnapshot,
                                 inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
@@ -255,6 +261,7 @@ internal fun ExplorePlaceList(
                             isSelected
                         ExplorePlaceRow(
                             place = place,
+                            snapshot = uiState.stateSnapshot,
                             inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                             stateKnown = uiState.stateKnown,
                             isSelected = isSelected,
@@ -289,6 +296,7 @@ internal fun ExplorePlaceList(
                         items(unmappedPlaces, key = { "unmapped-${it.id}" }) { place ->
                             ExplorePlaceRow(
                                 place = place,
+                                snapshot = uiState.stateSnapshot,
                                 inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
@@ -304,6 +312,7 @@ internal fun ExplorePlaceList(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -313,6 +322,7 @@ internal fun ExplorePlaceList(
 @Composable
 private fun ExplorePlaceRow(
     place: ExplorePlace,
+    snapshot: ExploreStoreSnapshot,
     inkState: InkState,
     stateKnown: Boolean,
     isSelected: Boolean,
@@ -320,26 +330,35 @@ private fun ExplorePlaceRow(
     onOpenClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
+    val session = LocalExploreActions.current
+    val scope = rememberCoroutineScope()
+    val bulkOn = session?.selecting == true
+    val bulkMarked = session != null && session.selecting && place.id in session.selected
+    val model = if (session != null && stateKnown) session.model(snapshot, place.id) else null
     var artReady by remember(place.id, place.artKey) { mutableStateOf(false) }
     val artState = inkState.toArtInkState()
     val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
     val category = CollectibleCategory.fromPlaceCode(place.categoryCode) ?: place.unescoKind?.emblem() ?: CollectibleCategory.LANDMARK
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
+    val marked = isSelected || bulkMarked
+    val containerColor = if (marked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
 
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
-        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (marked) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { selected = isSelected }
+            .semantics { selected = marked }
             .testTag(rowTag),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clickable(role = Role.Button, onClick = onRowClick)
+                .clickable(role = Role.Button, onClick = {
+                    if (bulkOn && session != null) session.toggle(place.id) else onRowClick()
+                })
                 .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -385,6 +404,7 @@ private fun ExplorePlaceRow(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = stateColor,
+                            modifier = Modifier.testTag("explore-ink-${place.id}-${inkState.name}"),
                         )
                     }
                     if (secondaryMeta.isNotEmpty()) {
@@ -407,5 +427,24 @@ private fun ExplorePlaceRow(
                 )
             }
         }
+    }
+    if (model != null && session != null) {
+        PlaceActions(
+            model = model,
+            placeId = place.id,
+            placeName = place.name,
+            enabled = !session.busy,
+            detailed = false,
+            onBeen = { session.been(place.id) },
+            onWant = { scope.launch { session.want(place.id, model.wantAction) } },
+            onLink = { evidenceId -> scope.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
+            onUnlink = { scope.launch { session.want(place.id, WantAction.UNLINK) } },
+            onDeleteHistory = { episodeId ->
+                scope.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
+            },
+            onRetryConflict = { conflictId -> scope.launch { session.retry(conflictId) } },
+            onDiscardConflict = { conflictId -> scope.launch { session.discard(conflictId) } },
+        )
+    }
     }
 }

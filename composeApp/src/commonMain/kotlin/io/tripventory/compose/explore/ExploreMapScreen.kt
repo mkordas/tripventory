@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,6 +92,8 @@ internal fun ExploreMapScreen(
     countryPrefsVersion: Int,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
+    onCheckIn: (String) -> Unit,
+    refreshOfflineQueue: suspend () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -146,6 +149,9 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
+    val actionSession = remember(exploreStore) { ExploreActionSession(exploreStore) }
+    actionSession.onBeen = onCheckIn
+    actionSession.afterChange = refreshOfflineQueue
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     val queryState = rememberTextFieldState(initialText = searchInput)
@@ -311,6 +317,7 @@ internal fun ExploreMapScreen(
             }
         }
 
+        CompositionLocalProvider(LocalExploreActions provides actionSession) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide) {
@@ -394,6 +401,7 @@ internal fun ExploreMapScreen(
                     onRetryCatalogue = retryLoad,
                 )
             }
+        }
         }
     }
 }

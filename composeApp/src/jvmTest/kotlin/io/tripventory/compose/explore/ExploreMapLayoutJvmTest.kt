@@ -233,6 +233,7 @@ class ExploreMapLayoutJvmTest {
                                         countryPrefsVersion = 0,
                                         active = true,
                                         onOpenEntity = {},
+                                        onCheckIn = {},
                                     )
                                 }
                             }
