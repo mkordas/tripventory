@@ -511,6 +511,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
+          python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
@@ -678,59 +679,15 @@ jobs:
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
-          bash scripts/run-web-e2e.sh
+          python3 scripts/e2e-run-metrics.py run \
+            --output e2eTest/build/e2e-artifacts/run-metrics.json \
+            -- bash scripts/run-web-e2e.sh
       - name: Summarize E2E execution overhead
         if: always()
         run: |
-          reports=e2eTest/build/e2e-artifacts
-          test -d "$reports" || exit 0
-          timings="$(mktemp)"
-          find "$reports" -name timing.tsv -type f -exec cat {} + > "$timings"
-          {
-            echo '## E2E execution timings'
-            echo
-            awk -F '\t' '{n++; reset+=$3; setup+=$4; body+=$5; teardown+=$6; total+=$7} END {
-              printf "Tests measured: %d; reset: %.1fs (included in setup); setup: %.1fs; body: %.1fs; teardown: %.1fs; total: %.1fs.\n", n, reset/1000, setup/1000, body/1000, teardown/1000, total/1000
-            }' "$timings"
-            echo
-            echo 'Slowest test lifecycles (milliseconds):'
-            echo
-            echo '| Test | Outcome | Reset | Setup | Body | Teardown | Total |'
-            echo '|---|---|---:|---:|---:|---:|---:|'
-            sort -t         if: always() && matrix.browser == 'chromium'
-        run: |
-          reports=e2eTest/build/e2e-artifacts/performance
-          if test -d "$reports"; then
-            {
-              echo '## Browser performance smoke (advisory)'
-              echo
-              echo 'Production Wasm, local backend, headless Chromium. Frame gaps are rAF proxies, not GPU FPS.'
-              echo
-              echo '| Metric | Value | Unit | Samples |'
-              echo '|---|---:|---|---:|'
-              for file in "$reports"/*.tsv; do
-                test -f "$file" || continue
-                awk -F '\t' '{printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4}' "$file"
-              done
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: web-e2e-${{ matrix.browser }}
-          overwrite: true
-          path: |
-            e2eTest/build/e2e-artifacts/**
-            **/build/reports/tests/**
-            **/build/test-results/**
-          if-no-files-found: warn
-          retention-days: 14
-\t' -k7,7nr "$timings" | awk -F '\t' 'NR<=10 {gsub(/\|/, "/", $1); printf "| %s | %s | %s | %s | %s | %s | %s |\n", $1,$2,$3,$4,$5,$6,$7}'
-            echo
-            printf 'Uncompressed evidence size: '
-            du -sh "$reports" | cut -f1
-          } >> "$GITHUB_STEP_SUMMARY"
-          rm -f "$timings"
+          python3 scripts/e2e-run-metrics.py summary \
+            --artifacts e2eTest/build/e2e-artifacts \
+            --output "$GITHUB_STEP_SUMMARY"
       - name: Summarize browser performance samples
         if: always() && matrix.browser == 'chromium'
         run: |

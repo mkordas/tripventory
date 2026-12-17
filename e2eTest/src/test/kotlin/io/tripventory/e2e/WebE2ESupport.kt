@@ -37,6 +37,8 @@ abstract class WebE2ESupport {
     internal lateinit var httpClient: HttpClient
     private var evidence = BrowserEvidencePlan(false, false, false)
     private var traceStarted = false
+    private var closingContext = false
+    private var teardownStartNs = 0L
     private var failed = true
     private var startedNs = 0L
     private var resetNs = 0L
@@ -44,10 +46,45 @@ abstract class WebE2ESupport {
     private var bodyEndNs = 0L
     private var timingLabel = "unnamed"
 
+    internal fun beginLifecycle(className: String, methodName: String) {
+        startedNs = System.nanoTime()
+        timingLabel = "$className.$methodName".replace(Regex("[\\t\\r\\n]"), " ")
+        currentTestName = "$className-$startedNs"
+        Files.createDirectories(artifactsDirectory().resolve(currentTestName))
+    }
+
+    internal fun bodyStarted() {
+        bodyStartNs = System.nanoTime()
+    }
+
     internal fun bodyFinished(testFailed: Boolean) {
         failed = testFailed
         bodyEndNs = System.nanoTime()
     }
+
+    internal fun finishLifecycle(testFailed: Boolean) {
+        if (startedNs == 0L) return
+        failed = failed || testFailed
+        val end = System.nanoTime()
+        val setupEnd = if (bodyStartNs != 0L) bodyStartNs else if (teardownStartNs != 0L) teardownStartNs else end
+        val bodyEnd = if (bodyStartNs == 0L) setupEnd else if (bodyEndNs != 0L) bodyEndNs else end
+        val timing = listOf(
+            timingLabel,
+            if (failed) "failed" else "passed",
+            resetNs / 1_000_000,
+            (setupEnd - startedNs) / 1_000_000,
+            (bodyEnd - setupEnd) / 1_000_000,
+            (end - bodyEnd) / 1_000_000,
+            (end - startedNs) / 1_000_000
+        ).joinToString("\t")
+        println("E2E_TIMING $timing")
+        bestEffortCapture {
+            Files.writeString(artifactsDirectory().resolve(currentTestName).resolve("timing.tsv"), "$timing\n")
+        }
+    }
+
+    internal open fun evidenceMode(): E2eEvidenceMode =
+        E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE"))
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -56,12 +93,7 @@ abstract class WebE2ESupport {
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
-        startedNs = System.nanoTime()
-        timingLabel = "${testInfo.testClass.orElseThrow().simpleName}.${testInfo.testMethod.orElseThrow().name}"
-            .replace(Regex("[\\t\\r\\n]"), " ")
-        currentTestName = "${testInfo.testClass.orElseThrow().simpleName}-${System.nanoTime()}"
         val artifacts = artifactsDirectory().resolve(currentTestName)
-        Files.createDirectories(artifacts)
         val resetStart = System.nanoTime()
         try {
             resetDemoTravelData()
@@ -78,7 +110,7 @@ abstract class WebE2ESupport {
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
         // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
         evidence = BrowserEvidencePlan.forTest(
-            E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE")),
+            evidenceMode(),
             recordBrowserEvidence && "airline-visual" !in testInfo.tags
         )
         val options = Browser.NewContextOptions()
@@ -104,64 +136,51 @@ abstract class WebE2ESupport {
         }
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
-        bodyStartNs = System.nanoTime()
-        failed = false
     }
+
+    private fun unexpectedConsoleErrors(): List<String> = consoleErrors.filterNot {
+        allowExpectedConflictConsoleError && it.contains("409")
+    }
+
+    private fun hasBrowserErrors(): Boolean =
+        pageErrors.isNotEmpty() || unexpectedConsoleErrors().isNotEmpty() ||
+            failedApiRequests.isNotEmpty() || serverErrorResponses.isNotEmpty()
 
     @AfterEach
     fun closeBrowserContext() {
-        val teardownStart = System.nanoTime()
+        teardownStartNs = System.nanoTime()
+        if (!::context.isInitialized) return
         val artifacts = artifactsDirectory().resolve(currentTestName)
+        val tracePath = artifacts.resolve("trace.zip")
         try {
-            if (!::context.isInitialized) return
-            val capturedPageErrors = pageErrors.toList()
-            val unexpectedConsoleErrors = consoleErrors.filterNot {
-                allowExpectedConflictConsoleError && it.contains("409")
-            }
-            val capturedFailedApiRequests = failedApiRequests.toList()
-            val capturedServerErrorResponses = serverErrorResponses.toList()
-            failed = failed || capturedPageErrors.isNotEmpty() || unexpectedConsoleErrors.isNotEmpty() ||
-                capturedFailedApiRequests.isNotEmpty() || capturedServerErrorResponses.isNotEmpty()
             try {
+                // Export lightweight traces before deciding whether to keep them: protocol
+                // events can still arrive during trace export or context shutdown.
+                if (traceStarted) {
+                    bestEffortCapture {
+                        context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(tracePath))
+                    }
+                }
+                failed = failed || hasBrowserErrors()
                 if (::page.isInitialized && evidence.retain(failed)) {
                     bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
                 }
-                if (traceStarted) {
-                    bestEffortCapture {
-                        if (evidence.retain(failed)) {
-                            context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip")))
-                        } else {
-                            context.tracing().stop()
-                        }
-                    }
-                }
             } finally {
+                closingContext = true
                 context.close()
             }
-            assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
-            assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
-            assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
-            assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
+            // Read the live diagnostic lists only after all browser operations have completed.
+            assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
+            val unexpected = unexpectedConsoleErrors()
+            assertTrue(unexpected.isEmpty(), "Browser console errors: ${unexpected.joinToString(" | ")}")
+            assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
+            assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+            if (!evidence.retain(failed)) {
+                bestEffortCapture { Files.deleteIfExists(tracePath) }
+            }
         } catch (failure: Throwable) {
             failed = true
             throw failure
-        } finally {
-            if (startedNs != 0L) {
-                val setupEnd = if (bodyStartNs == 0L) teardownStart else bodyStartNs
-                val bodyEnd = if (bodyEndNs == 0L) teardownStart else bodyEndNs
-                val end = System.nanoTime()
-                val timing = listOf(
-                    timingLabel,
-                    if (failed) "failed" else "passed",
-                    resetNs / 1_000_000,
-                    (setupEnd - startedNs) / 1_000_000,
-                    (bodyEnd - setupEnd) / 1_000_000,
-                    (end - teardownStart) / 1_000_000,
-                    (end - startedNs) / 1_000_000
-                ).joinToString("\t")
-                println("E2E_TIMING $timing")
-                bestEffortCapture { Files.writeString(artifacts.resolve("timing.tsv"), "$timing\n") }
-            }
         }
     }
 
@@ -452,7 +471,7 @@ abstract class WebE2ESupport {
         assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
     }
 
-    protected fun resetDemoTravelData() {
+    protected open fun resetDemoTravelData() {
         val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
@@ -474,9 +493,11 @@ abstract class WebE2ESupport {
         }
         targetPage.onRequestFailed { request ->
             // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
-            val supersededRead = request.method() == "GET" &&
-                (request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled")
-            if (request.url().contains("/api/") && !supersededRead) {
+            val cancelled = request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled"
+            val supersededRead = request.method() == "GET" && cancelled
+            val cancelledByClose = closingContext && (cancelled || request.failure() == "NS_BINDING_ABORTED")
+            // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
+            if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
                 failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
@@ -550,7 +571,7 @@ abstract class WebE2ESupport {
         }
     }
 
-    protected fun artifactsDirectory(): Path = Paths.get(
+    protected open fun artifactsDirectory(): Path = Paths.get(
         System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
     ).toAbsolutePath().normalize()
 

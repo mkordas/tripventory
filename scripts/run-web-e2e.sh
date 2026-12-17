@@ -104,7 +104,7 @@ else
     PREPARE_TASKS+=(":e2eTest:installPlaywrightBrowsers")
   fi
   PREPARE_TASKS+=(":e2eTest:testClasses")
-  
+
   printf 'Preparing E2E artifacts and browser (%s)...\n' "${PREPARE_TASKS[*]}"
   ./gradlew "${PREPARE_TASKS[@]}"
 fi
