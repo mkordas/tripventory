@@ -1,7 +1,7 @@
 {
   "pr": 301,
-  "head": "fb78a783da6e7b09d7a79cdbdac69e77f5148c7c",
-  "revision": "fb78a783da6e7b09d7a79cdbdac69e77f5148c7c",
+  "head": "e7d9d77078dbad03a7218c920cb7f36400166005",
+  "revision": "e7d9d77078dbad03a7218c920cb7f36400166005",
   "spec": "auto",
   "views": [
     "flight-list-wide",
@@ -37,5 +37,5 @@
     "visits-filled-wide": "desktop",
     "visits-filled-phone": "mobile"
   },
-  "key": "4415edbf4e9d58aa"
+  "key": "96a0c9cedba8b884"
 }
