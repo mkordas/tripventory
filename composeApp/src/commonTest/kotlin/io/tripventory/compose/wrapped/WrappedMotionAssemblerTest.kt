@@ -222,6 +222,19 @@ class WrappedMotionAssemblerTest {
         assertFalse(complete.hasMissingAtlasGeometry(setOf("FRA")))
         assertTrue(missing.hasMissingAtlasGeometry(setOf("POL")))
         assertTrue(missing.script!!.scenes.none { it is MotionScene.MapSequence })
+        assertEquals(null, wrappedGeographyNotice(hidden, false, WrappedAtlasStatus.READY, setOf("POL")))
+        assertEquals(null, wrappedGeographyNotice(complete, true, WrappedAtlasStatus.READY, setOf("FRA")))
+        assertEquals("motion.geo.partialAtlas", wrappedGeographyNotice(missing, true, WrappedAtlasStatus.READY, setOf("POL")))
+        assertEquals(null, wrappedGeographyNotice(missing, true, WrappedAtlasStatus.FAILED, emptySet()))
+        assertEquals(null, wrappedGeographyNotice(missing, true, WrappedAtlasStatus.LOADING, emptySet()))
+    }
+
+    @Test
+    fun reducedMotionControlHonorsSystemPreferenceWithoutOverwritingManualChoice() {
+        assertEquals(WrappedReducedMotionControl(false, true), wrappedReducedMotionControl(false, false))
+        assertEquals(WrappedReducedMotionControl(true, true), wrappedReducedMotionControl(true, false))
+        assertEquals(WrappedReducedMotionControl(true, false), wrappedReducedMotionControl(false, true))
+        assertEquals(WrappedReducedMotionControl(true, false), wrappedReducedMotionControl(true, true))
     }
 
     @Test

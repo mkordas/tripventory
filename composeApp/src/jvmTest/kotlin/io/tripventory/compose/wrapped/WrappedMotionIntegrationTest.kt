@@ -226,6 +226,39 @@ class WrappedMotionIntegrationTest {
     }
 
     @Test
+    fun tripModeRankingActuallyDrawsTotalAcrossFormats() {
+        val input = WrappedInput(
+            trips = listOf("CAR", "CAR", "TRAIN", "BUS", "FERRY").map { WrappedTrip(null, it, 2025) },
+            motionCoverage = WrappedMotionCoverage(trips = WrappedReadCoverage.CACHED),
+        )
+        for (format in MotionFormat.entries) {
+            val story = WrappedMotionAssembler.story(input, 2025, "en", StoryDuration.SHORT_15S, format, currentYear = 2026)
+            val timeline = assertNotNull(story.timeline)
+            val rank = timeline.scenes.single { it.scene is MotionScene.RankedList }
+            val frame = MotionPreviewClock.presentationFrame(timeline, rank.index)
+            val registry = wrappedPreviewRegistry(env, story, emptyList())
+            val factIndex = story.renderSnapshot.facts.associateBy { it.id }
+            val total = factIndex.getValue(rank.scene.factRefList.first())
+            assertEquals("motion.method.completedTrips", total.methodKey)
+            val changedTotal = total.copy(value = io.tripventory.shared.domain.motion.MotionFactValue.Count(98))
+            val changed = story.copy(renderSnapshot = story.renderSnapshot.copy(facts =
+                story.renderSnapshot.facts.map { if (it.id == total.id) changedTotal else it }))
+            val w = 432
+            val h = format.height * 2 / 5
+            fun pixels(subject: WrappedMotionStory): IntArray {
+                val bitmap = ImageBitmap(w, h)
+                CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(w.toFloat(), h.toFloat())) {
+                    drawWrappedMotionFrame(subject, frame, registry, CollectorMotion.REDUCED, subject.renderSnapshot.facts.associateBy { it.id })
+                }
+                return IntArray(w * h).also { bitmap.readPixels(it) }
+            }
+            val before = pixels(story)
+            val after = pixels(changed)
+            assertTrue(before.indices.any { before[it] != after[it] }, "Changing only the total must change the actual rendered frame: $format")
+        }
+    }
+
+    @Test
     fun productionFramesAreOpaqueAndDeterministicAcrossSeekOrder() {
         for (year in listOf(null, 2025)) for (format in MotionFormat.entries) {
             val story = WrappedMotionAssembler.story(rich, year, "en", StoryDuration.STANDARD_30S, format,

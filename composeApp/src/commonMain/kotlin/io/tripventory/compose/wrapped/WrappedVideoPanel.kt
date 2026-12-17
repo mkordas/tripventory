@@ -102,7 +102,20 @@ import kotlin.math.roundToInt
 
 internal enum class WrappedStudioTab { CARDS, VIDEO }
 
-private enum class WrappedAtlasStatus { IDLE, LOADING, READY, FAILED }
+internal enum class WrappedAtlasStatus { IDLE, LOADING, READY, FAILED }
+
+internal data class WrappedReducedMotionControl(val selected: Boolean, val enabled: Boolean)
+
+internal fun wrappedReducedMotionControl(requested: Boolean, systemReduced: Boolean) =
+    WrappedReducedMotionControl(selected = requested || systemReduced, enabled = !systemReduced)
+
+/** Only report missing geometry after a successful atlas load; failures have their own retry notice. */
+internal fun wrappedGeographyNotice(story: WrappedMotionStory, showGeography: Boolean, status: WrappedAtlasStatus, atlasKeys: Set<String>): String? = when {
+    !showGeography -> null
+    story.preview.geography.isEmpty() -> "motion.geo.unavailable"
+    status == WrappedAtlasStatus.READY && story.hasMissingAtlasGeometry(atlasKeys) -> "motion.geo.partialAtlas"
+    else -> null
+}
 
 internal data class WrappedVideoPreferences(
     val duration: StoryDuration = StoryDuration.SHORT_15S,
@@ -163,7 +176,8 @@ internal fun WrappedVideoPanel(
     var expandedPreview by remember { mutableStateOf(false) }
     val fonts = collectorFontFamily()
     val registry = rememberPreviewRegistry(fonts, story, visibleAtlas)
-    val motion = if (reduced || systemReduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
+    val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
+    val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
             MotionSceneRegistry.preflight(script.scenes, story.renderSnapshot, script.format, motion, registry)
@@ -231,7 +245,7 @@ internal fun WrappedVideoPanel(
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
-                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced || systemReduced, "motion-reduced", enabled = !systemReduced) {
+                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reducedControl.selected, "motion-reduced", enabled = reducedControl.enabled) {
                     onPreferencesChange(preferences.copy(reduced = !reduced))
                 }
             }
@@ -348,11 +362,8 @@ internal fun WrappedVideoPanel(
                         if (story.preview.incomplete) {
                             Text(strings.text(UiTextMotion.NOTICE_INCOMPLETE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-incomplete"))
                         }
-                        if (showGeography && story.preview.geography.isEmpty()) {
-                            Text(strings.text("motion.geo.unavailable"), style = MaterialTheme.typography.bodySmall)
-                        } else if (showGeography && atlasStatus == WrappedAtlasStatus.READY &&
-                            story.hasMissingAtlasGeometry(atlasKeys)) {
-                            Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
+                        wrappedGeographyNotice(story, showGeography, atlasStatus, atlasKeys)?.let { notice ->
+                            Text(strings.text(notice), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-geography-notice"))
                         }
                         if (duration == StoryDuration.STANDARD_30S && story.prefersShortRecap) {
                             Text(strings.text("motion.shortRecommended"), style = MaterialTheme.typography.bodySmall)

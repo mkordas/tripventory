@@ -182,8 +182,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-geography").clickCompose()
         page.locator("#motion-geography[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
+        // This fixture contains a flight, not an explicit country visit.
+        // Geography may be unavailable, but the toggle must not hide that information.
+        page.locator("#motion-geography-notice").filter(Locator.FilterOptions().setHasText("No recorded country detail")).waitFor()
         page.locator("#motion-geography").clickCompose()
         page.locator("#motion-geography[aria-selected=true]").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#motion-geography-notice").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#motion-length-15").clickCompose()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
         page.locator("#motion-scrub").scrollComposeIntoView()
