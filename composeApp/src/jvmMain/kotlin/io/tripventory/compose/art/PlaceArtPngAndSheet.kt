@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.art.PlaceArtPackIndex
-import io.tripventory.shared.art.PlaceArtSvgSubset
+import io.tripventory.shared.art.PlaceArtAuthoring
 import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
@@ -150,7 +150,7 @@ internal object PlaceArtContactSheetGenerator {
                 .sortedBy { it.invariantSeparatorsPath }
                 .map { svg ->
                     val rel = svg.relativeTo(pilotDir).invariantSeparatorsPath.removeSuffix(".svg")
-                    val drawing = PlaceArtSvgSubset.parse(rel, svg.readText(Charsets.UTF_8), pilotSvgBudget)
+                    val drawing = PlaceArtAuthoring.parse(rel, svg.readText(Charsets.UTF_8))
                     ContactSheetItem(key = rel, statusLabel = "PILOT", drawing = drawing)
                 }
                 .toList()
@@ -173,7 +173,7 @@ internal object PlaceArtContactSheetGenerator {
         val items = rowsByShard.map { (shardName, row) ->
             val svgFile = edition.svgFile(shardName, row.artKey)
             val drawing = if (svgFile.isFile) {
-                PlaceArtSvgSubset.parse(row.artKey, svgFile.readText(Charsets.UTF_8))
+                PlaceArtAuthoring.parse(row.artKey, svgFile.readText(Charsets.UTF_8))
             } else {
                 null
             }

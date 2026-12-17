@@ -226,6 +226,22 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+      - name: Compile and render candidate art for review
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'pilot') }}
+        run: |
+          scratch="$(mktemp -d)"
+          mkdir -p "$scratch/pilot/01-approved" "$scratch/pilot/02-pilot"
+          cp catalogue-art/places/production/*.svg "$scratch/pilot/01-approved/"
+          cp catalogue-art/pilot/concept-3/*.svg "$scratch/pilot/02-pilot/"
+          bash scripts/place-art.sh pack --src "$scratch/pilot" --out "$scratch/pack"
+          bash scripts/place-art.sh sheet --shard pilot --art-root "$scratch" --out build/place-art/review/pilot.png
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'pilot') }}
+        with:
+          name: candidate-place-art-contact-sheet
+          path: build/place-art/review/pilot.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Render owner-approved production pack
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: bash scripts/place-art.sh sheet --shard production --out build/place-art/review/production.png
@@ -277,6 +293,9 @@ jobs:
     if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') && contains(needs.changes.outputs.art_shards, 'fixtures/01') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -298,6 +317,7 @@ jobs:
           TESTED_BASE: ${{ needs.changes.outputs.tested_base }}
           TESTED_REVISION: ${{ github.sha }}
           PROOF_CHANGED: ${{ needs.changes.outputs.fixture_proof_changed }}
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/compare-fixture-art.sh "$TESTED_BASE" "$TESTED_REVISION" "$RUNNER_TEMP/place-art-equivalence"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}

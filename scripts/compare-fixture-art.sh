@@ -110,11 +110,51 @@ if prior.returncode == 0:
             return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
         dirs = ("composeApp/src/commonMain/kotlin/io/tripventory/compose/art",
                 "shared/src/commonMain/kotlin/io/tripventory/shared/art")
+        dependency = "gradle/libs.versions.toml"
         sources = [p for d in dirs for p in (root / d).rglob("*.kt") if p.is_file()]
-        sources.append(root / "gradle/libs.versions.toml")
+        sources.append(root / dependency)
         manifest = "\n".join(f"{p.relative_to(root).as_posix()}:{git_blob(p.read_bytes())}"
                              for p in sorted(sources, key=lambda p: p.relative_to(root).as_posix()))
         active = "tv-place-art-v2-" + git_blob(manifest.encode())
+
+        # Bind historical metadata to real repository objects, not just plausible hashes.
+        historical = transition["comparedRevision"]
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+        if subprocess.run(["git", "-C", str(root), "cat-file", "-e", historical + "^{commit}"],
+                          capture_output=True).returncode:
+            subprocess.run(["git", "-C", str(root), "fetch", "--no-tags", "origin", historical], check=True)
+        parents = git("show", "-s", "--format=%P", historical).split()
+        assert len(parents) == 2 and parents[0] == transition["validatedBase"], "Historical merge must bind its exact base"
+        subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", parents[1], "HEAD"], check=True)
+        def renderer_at(revision):
+            entries = git("ls-tree", "-r", revision, "--", *dirs, dependency)
+            blobs = {}
+            for line in entries.splitlines():
+                meta, name = line.split("\t", 1)
+                if name.endswith(".kt") or name == dependency:
+                    blobs[name] = meta.split()[2]
+            assert dependency in blobs and all(any(p.startswith(d + "/") for p in blobs) for d in dirs)
+            payload = "\n".join(f"{p}:{blobs[p]}" for p in sorted(blobs))
+            return "tv-place-art-v2-" + git_blob(payload.encode())
+        assert renderer_at(transition["validatedBase"]) == before
+        assert renderer_at(historical) == active
+
+        # A fresh independent comparison is authoritative. When executing in GitHub
+        # Actions, also verify the claimed historical artifact and successful job.
+        import os
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            repository = os.environ["GITHUB_REPOSITORY"]
+            def api(endpoint):
+                return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
+            artifact = api(f"repos/{repository}/actions/artifacts/{transition['artifactId']}")
+            assert artifact["name"] == "place-art-render-equivalence"
+            assert artifact["workflow_run"]["id"] == transition["workflowRunId"]
+            assert artifact["workflow_run"]["head_sha"] == parents[1]
+            jobs = api(f"repos/{repository}/actions/runs/{transition['workflowRunId']}/jobs?per_page=100")
+            assert any(j["name"] == "Place-art render equivalence evidence" and
+                       j["conclusion"] == "success" for j in jobs["jobs"])
+
         assert transition["toRendererVersion"] == active and active != before
         assert active not in {previous["reviewedRendererVersion"], previous["activeRendererVersion"],
                               *(t["toRendererVersion"] for t in old)}
