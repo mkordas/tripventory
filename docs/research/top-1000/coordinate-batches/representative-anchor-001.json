@@ -82,11 +82,10 @@
   "decision_counts": {
     "official-area-point": 11,
     "named-feature": 18,
-    "representative-feature": 10,
+    "representative-feature": 11,
     "visitor-access": 25,
     "representative-area-point": 4,
-    "visitor-viewpoint": 4,
-    "visitor-centre": 1
+    "visitor-viewpoint": 4
   },
   "decisions": {
     "addu-atoll-british-loyalty-wreck": {
@@ -610,12 +609,12 @@
       "longitude": "106.2996915"
     },
     "hong-kong-unesco-global-geopark": {
-      "source": "https://www.wikidata.org/wiki/Q137689217#P625",
-      "reason": "The geopark’s own page identifies the Volcano Discovery Centre in Sai Kung as a facility for its public guided visits. This centre is a fixed visitor anchor, not the centroid of geographically separate geosites.",
-      "anchor_type": "visitor-centre",
+      "source": "https://hkdataatlas.com/datasets/hk-afcd-afcdlist-cpattractioncsdi/",
+      "reason": "Corrected after PR review: the AFCD country-park attraction record for S-shaped Hexagonal Rock Columns near High Island Reservoir East Dam gives HK1980 easting 856600 / northing 825042, transformed EPSG:2326 to EPSG:4326. UNESCO identifies the geopark's rhyolitic columns at High Island Reservoir as a signature feature. The former Volcano Discovery Centre point is superseded, not a feature coordinate.",
+      "anchor_type": "representative-feature",
       "status": "SOURCE_POINT",
-      "latitude": "22.3824305",
-      "longitude": "114.2740291"
+      "latitude": "22.3644145",
+      "longitude": "114.3742792"
     },
     "idanre-hills": {
       "source": "https://whc.unesco.org/en/tentativelists/5169/",
