@@ -473,7 +473,7 @@ abstract class WebE2ESupport {
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED"): String {
         val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
         val request = backendRequest("/api/v1/flights/manual")
             .timeout(Duration.ofSeconds(10))
@@ -482,6 +482,7 @@ abstract class WebE2ESupport {
             .build()
         val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
         assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
+        return response.body()
     }
 
     protected open fun resetDemoTravelData() {
