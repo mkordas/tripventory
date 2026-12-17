@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from audit_coordinates import point, proximity_pairs, audit as coordinate_audit, load_decisions
+from audit_coordinates import point, proximity_pairs, audit as coordinate_audit, load_decisions, resolve
 from audit_duplicates import audit, entity_source, require_no_high_priority, record_fingerprints
 
 
@@ -35,6 +35,33 @@ class DuplicateAuditTest(unittest.TestCase):
         self.assertEqual(1, result["pool_size"])
         self.assertEqual(2, result["runtime_size"])
         self.assertEqual(1, result["runtime_radius_counts"]["runtime"]["5"]["total"])
+
+    def test_reused_anchor_does_not_hide_identity_conflict(self):
+        a = "runtime:curated:park"
+        target = point(0, 0, "USA", "curated:park", "")
+        pool = {"child": row("child", "Park")}
+        resolved = resolve(pool, {"curated:park": target},
+                           {"child": {"target": "curated:park", "source": "https://example.org/a",
+                                      "reason": "Representative anchor only"}}, {})
+        report = audit(pool, pool, resolved, {}, {}, {}, {}, ({a: row(a, "Park")}, {a: target}))
+        pair = report["pairs"][0]
+        self.assertEqual("PENDING", pair["decision"])
+        self.assertIn("shared_coordinate_anchor", pair["signals"])
+        self.assertNotIn("same_catalogue_identity", pair["signals"])
+        self.assertEqual("HIGH", pair["priority"])
+
+    def test_production_scope_decision_blocks_two_mirrored_ranked_rows(self):
+        a, b = "runtime:curated:a", "runtime:curated:b"
+        pool = {"a": row("a", "Park"), "b": row("b", "Mountain")}
+        pts = {a: point(0, 0, "USA", "curated:a", ""),
+               b: point(0, 1, "USA", "curated:b", "")}
+        resolved = {"a": pts[a], "b": pts[b]}
+        runtime = {a: row(a, "Park"), b: row(b, "Mountain")}
+        decision = {(a, b): ("SCOPE_OVERLAP", "Reviewed shared visit scope")}
+        with self.assertRaisesRegex(ValueError, "two shortlist slots"):
+            audit(pool, pool, resolved, {}, {}, {}, decision, (runtime, pts))
+        report = audit(pool, {"a": pool["a"]}, resolved, {}, {}, {}, decision, (runtime, pts))
+        self.assertEqual("SCOPE_OVERLAP", next(r for r in report["pairs"] if r["left_id"] == "a" and r["right_id"] == "b")["decision"])
 
     def test_runtime_unpinned_names_are_reviewed(self):
         a, b = "runtime:achievement:a/spot", "runtime:achievement:b/spot"

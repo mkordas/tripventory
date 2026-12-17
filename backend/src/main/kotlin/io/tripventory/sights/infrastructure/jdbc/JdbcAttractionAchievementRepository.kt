@@ -73,6 +73,30 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
     }
 
     override fun syncCatalog(definitions: List<AttractionAchievementDefinition>) {
+        // A confirmed criterion must not silently acquire a new meaning. Serialize
+        // catalogue changes with writes to confirmations (normally startup only).
+        jdbc.execute("LOCK TABLE attraction_achievement_confirmation IN SHARE ROW EXCLUSIVE MODE")
+        val definitionsByKey = definitions.associateBy { AttractionAchievementKey(it.parentGeoEntityId, it.slug) }
+        jdbc.query(
+            """SELECT a.parent_geo_entity_id, a.slug, a.tier, a.latitude, a.longitude,
+                      t.language_tag, t.criterion
+                 FROM attraction_achievement a
+                 JOIN attraction_achievement_text t USING (parent_geo_entity_id, slug)
+                WHERE EXISTS (SELECT 1 FROM attraction_achievement_confirmation c
+                              WHERE (c.parent_geo_entity_id, c.slug) = (a.parent_geo_entity_id, a.slug))""".trimIndent(),
+            org.springframework.jdbc.core.RowCallbackHandler { rs ->
+                val key = AttractionAchievementKey(rs.getObject("parent_geo_entity_id", UUID::class.java), rs.getString("slug"))
+                val current = definitionsByKey[key]
+                if (current != null) {
+                    check(current.tier.name == rs.getString("tier") &&
+                        current.latitude == rs.nullableDouble("latitude") &&
+                        current.longitude == rs.nullableDouble("longitude") &&
+                        current.criteria[rs.getString("language_tag")] == rs.getString("criterion")) {
+                        "Confirmed achievement ${key.slug} changed criterion, rarity or point; use a new version key"
+                    }
+                }
+            }
+        )
         val keys = definitions.map { "${it.parentGeoEntityId}/${it.slug}" }
         jdbc.update(
             "UPDATE attraction_achievement SET published = false WHERE published AND (parent_geo_entity_id::text || '/' || slug) <> ALL (?::text[])",

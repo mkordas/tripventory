@@ -31,7 +31,9 @@ class CoordinatesTest(unittest.TestCase):
         mappings = {"a": {"target": "unesco:1", "source": "https://example.org/a", "reason": "same site"}}
         additions = {"b": {"latitude": "2", "longitude": "3", "source": "https://example.org/b"}}
         result = resolve(pool, {"unesco:1": target}, mappings, additions)
-        self.assertIs(target, result["a"])
+        self.assertEqual(target.identity, result["a"].identity)
+        self.assertEqual("research:a", result["a"].entity_identity)
+        self.assertEqual((target.latitude, target.longitude), (result["a"].latitude, result["a"].longitude))
         self.assertEqual(2, result["b"].latitude)
         with self.assertRaises(ValueError):
             resolve(pool, {"unesco:1": target}, mappings, {"a": additions["b"]})
@@ -47,7 +49,9 @@ class CoordinatesTest(unittest.TestCase):
         catalogue = {"achievement:mountain/view": target}
         mapping = {"target": "achievement:mountain/view", "source": "https://example.org/view",
                    "reason": "Reviewed achievement territory: French summit"}
-        self.assertIs(target, resolve({"a": row("a", "FRA")}, catalogue, {"a": mapping}, {})["a"])
+        resolved = resolve({"a": row("a", "FRA")}, catalogue, {"a": mapping}, {})["a"]
+        self.assertEqual(target.identity, resolved.identity)
+        self.assertEqual("research:a", resolved.entity_identity)
         with self.assertRaises(ValueError):
             resolve({"a": row("a", "CHE")}, catalogue, {"a": mapping}, {})
         with self.assertRaises(ValueError):
@@ -131,6 +135,8 @@ class CoordinatesTest(unittest.TestCase):
         self.assertEqual("catalogue:machu-picchu", catalogue["curated:machu-picchu"].source)
         self.assertEqual("unesco:274", catalogue["unesco:274"].source)
         self.assertNotEqual(catalogue["curated:everest"].countries, catalogue["unesco:120"].countries)
+        self.assertNotEqual(catalogue["curated:everest"].entity_identity, catalogue["unesco:120"].entity_identity)
+        self.assertEqual(catalogue["curated:sagarmatha"].entity_identity, catalogue["unesco:120"].entity_identity)
         self.assertEqual("catalogue:everest", catalogue["curated:everest"].source)
         self.assertEqual("unesco:120", catalogue["unesco:120"].source)
 

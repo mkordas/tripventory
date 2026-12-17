@@ -32,15 +32,15 @@ class AttractionAchievementCatalogSyncService(
     }
 
     /**
-     * Reviewed replacement edges, not a transfer of evidence. On a fresh database
-     * the retired definition may never have existed; there is then nothing to link.
-     * Retain existing edges even if their source file is later shortened.
+     * Reviewed replacement edges, not a transfer of evidence. A fresh database
+     * may never have seen one or more retired definitions; their stable keys
+     * still describe the succession. Retain all previously imported edges.
      */
     private fun syncSuccessors(unescoParents: Map<String, UUID>) {
         val path = "catalogue/attraction-achievement-successors.tsv"
         val rows = requireNotNull(javaClass.classLoader.getResourceAsStream(path)).bufferedReader(StandardCharsets.UTF_8)
             .use { it.readLines().filter(String::isNotBlank) }
-        require(rows.firstOrNull() == "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug")
+        require(rows.firstOrNull() == "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state")
         val curated = jdbc.query(
             "SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'",
             { rs, _ -> rs.getString(1) to rs.getObject(2, UUID::class.java) }
@@ -52,25 +52,21 @@ class AttractionAchievementCatalogSyncService(
         val seenSuccessor = hashSetOf<Pair<UUID, String>>()
         rows.drop(1).forEach { line ->
             val columns = line.split('\t')
-            require(columns.size == 4 && columns.all { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) })
+            require(columns.size == 5 && columns.take(4).all { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) }
+                && columns[4] in setOf("PUBLISHED", "RETIRED"))
             val (oldParent, oldSlug, newParent, newSlug) = columns
             val previous = parent(oldParent) to oldSlug
             val successor = parent(newParent) to newSlug
             require(previous != successor && seenPrevious.add(previous) && seenSuccessor.add(successor))
-            require(jdbc.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM published_attraction_achievement WHERE parent_geo_entity_id = ? AND slug = ?)",
-                Boolean::class.java, successor.first, successor.second
-            ) == true) { "Unpublished successor: $newParent/$newSlug" }
             require(jdbc.queryForObject(
                 "SELECT NOT EXISTS(SELECT 1 FROM published_attraction_achievement WHERE parent_geo_entity_id = ? AND slug = ?)",
                 Boolean::class.java, previous.first, previous.second
             ) == true) { "Replacement predecessor must remain unpublished: $oldParent/$oldSlug" }
             jdbc.update(
                 """INSERT INTO attraction_achievement_successor(previous_parent_id, previous_slug, successor_parent_id, successor_slug)
-                   SELECT parent_geo_entity_id, slug, ?, ? FROM attraction_achievement
-                    WHERE parent_geo_entity_id = ? AND slug = ?
+                   VALUES (?, ?, ?, ?)
                    ON CONFLICT (previous_parent_id, previous_slug) DO NOTHING""".trimIndent(),
-                successor.first, successor.second, previous.first, previous.second
+                previous.first, previous.second, successor.first, successor.second
             )
             require(jdbc.queryForObject(
                 """SELECT NOT EXISTS (SELECT 1 FROM attraction_achievement_successor
@@ -79,12 +75,16 @@ class AttractionAchievementCatalogSyncService(
                 Boolean::class.java, previous.first, previous.second, successor.first, successor.second
             ) == true) { "Cannot silently reassign a historical achievement successor" }
         }
-        require(seenPrevious.intersect(seenSuccessor).isEmpty()) { "Chained achievement successors are not supported" }
+        require(jdbc.queryForObject(
+            """SELECT NOT EXISTS (SELECT 1 FROM attraction_achievement_successor_path
+                   WHERE (previous_parent_id, previous_slug) = (successor_parent_id, successor_slug))""".trimIndent(),
+            Boolean::class.java
+        ) == true) { "Cyclic historical achievement succession" }
         require(jdbc.queryForObject(
             """SELECT NOT EXISTS (
-                SELECT 1 FROM attraction_achievement_successor a JOIN attraction_achievement_successor b
-                  ON (a.successor_parent_id, a.successor_slug) = (b.previous_parent_id, b.previous_slug)
+                SELECT 1 FROM attraction_achievement_successor s JOIN published_attraction_achievement a
+                  ON (s.previous_parent_id, s.previous_slug) = (a.parent_geo_entity_id, a.slug)
             )""".trimIndent(), Boolean::class.java
-        ) == true) { "Chained historical achievement successors are not supported" }
+        ) == true) { "A historical predecessor cannot be published again" }
     }
 }

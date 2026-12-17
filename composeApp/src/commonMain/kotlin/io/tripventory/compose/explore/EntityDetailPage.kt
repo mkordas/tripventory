@@ -351,7 +351,7 @@ internal fun EntityDetailPage(
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
-                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = onChanged)
+                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = { reload++; onChanged() })
                 }
                 EntitySection(strings.text(UiTextEntity.YOUR_VISITS)) {
                     if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))

@@ -107,6 +107,35 @@ class UnescoCatalogImporterIntegrationTest {
     }
 
     @Test
+    fun `Everest is related to Sagarmatha without owning its UNESCO identity`() {
+        val everest = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = 'everest'",
+            UUID::class.java
+        )!!
+        val park = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = 'sagarmatha'",
+            UUID::class.java
+        )!!
+        assertTrue(everest != park)
+        assertEquals(1, count("SELECT count(*)::int FROM place_detail WHERE geo_entity_id = ? AND unesco_ref = '120'", park))
+        assertEquals(0, count("SELECT count(*)::int FROM place_detail WHERE geo_entity_id = ? AND unesco_ref IS NOT NULL", everest))
+        // Recreate the old catalogue binding, not any user evidence.
+        try {
+            jdbc.update("UPDATE place_detail SET unesco_ref = NULL WHERE geo_entity_id = ?", park)
+            jdbc.update("UPDATE place_detail SET unesco_ref = '120' WHERE geo_entity_id = ?", everest)
+            jdbc.update("UPDATE geo_entity_external_id SET geo_entity_id = ? WHERE source_code = 'UNESCO_WHC' AND external_id = '120'", everest)
+            importer.importCatalog()
+            setSync.sync()
+            assertEquals(1, count("SELECT count(*)::int FROM place_detail WHERE geo_entity_id = ? AND unesco_ref = '120'", park))
+            assertEquals(0, count("SELECT count(*)::int FROM place_detail WHERE geo_entity_id = ? AND unesco_ref IS NOT NULL", everest))
+            assertEquals(0, count("SELECT count(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO' AND e.geo_entity_id = ?", everest))
+        } finally {
+            importer.importCatalog()
+            setSync.sync()
+        }
+    }
+
+    @Test
     fun `the WORLD_UNESCO set lists every active property once and is idempotent`() {
         importer.importCatalog()
         val size = setSync.sync()

@@ -74,21 +74,27 @@ def validate(rows, parents, copy):
 
 def validate_successors(rows, parents, achievements):
     published = {(parents[r[0]], r[1]) for r in achievements}
-    previous, successors = set(), set()
+    edges, incoming = {}, set()
     for row in rows:
-        if len(row) != 4 or any(not SLUG.fullmatch(v) for v in row):
+        if len(row) != 5 or any(not SLUG.fullmatch(v) for v in row[:4]) or row[4] not in {"PUBLISHED", "RETIRED"}:
             raise ValueError(f"Invalid achievement successor: {row}")
-        old_parent, old_slug, new_parent, new_slug = row
+        old_parent, old_slug, new_parent, new_slug, state = row
         if old_parent not in parents or new_parent not in parents:
             raise ValueError(f"Unknown achievement successor parent: {row}")
         old, new = (parents[old_parent], old_slug), (parents[new_parent], new_slug)
-        if old == new or old in previous or new in successors or old in published or new not in published:
+        if (old == new or old in edges or new in incoming or old in published
+                or (new in published) != (state == "PUBLISHED")):
             raise ValueError(f"Invalid achievement succession: {row}")
-        previous.add(old)
-        successors.add(new)
-    if previous & successors:
-        raise ValueError("Chained achievement successors are not supported")
-    return len(previous)
+        edges[old] = new
+        incoming.add(new)
+    for old in edges:
+        visited = set()
+        while old in edges:
+            if old in visited:
+                raise ValueError("Cyclic historical achievement succession")
+            visited.add(old)
+            old = edges[old]
+    return len(edges)
 
 
 def main():
@@ -143,7 +149,7 @@ def main():
             for lang in LOCALES}
     count = validate(rows, parents, copy)
     successors = (CATALOGUE / "attraction-achievement-successors.tsv").read_text(encoding="utf-8").splitlines()
-    if successors[0] != "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug":
+    if successors[0] != "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state":
         raise ValueError("Unexpected achievement successors header")
     replacement_count = validate_successors([line.split("\t") for line in successors[1:] if line.strip()],
                                             parents, rows)

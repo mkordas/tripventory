@@ -3,7 +3,7 @@
 import argparse
 import csv
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 import json
 import math
@@ -29,6 +29,12 @@ class Point:
     countries: frozenset
     identity: str
     source: str
+    # The anchor may be a component or representative feature of another place.
+    canonical_identity: str | None = None
+
+    @property
+    def entity_identity(self):
+        return self.canonical_identity or self.identity
 
 
 def tsv(path, fields=None):
@@ -105,9 +111,8 @@ def load_catalogue(directory):
             raise ValueError(f"Invalid curated UNESCO mapping: {slug}")
         linked.add(ref)
         p = curated[slug]
-        # Existing runtime linkage is an identity-review signal, not permission
-        # to overwrite either point or country set. Some links connect a flagship
-        # feature to a wider property (e.g. Everest / Sagarmatha).
+        # A reviewed canonical map is distinct from a geographic association.
+        # It never overwrites either source's coordinates or country set.
         curated[slug] = Point(p.latitude, p.longitude, p.countries, "unesco:" + ref, p.source)
     achievements = {}
     achievement_file = directory.parent / "attraction-achievements.tsv"
@@ -181,7 +186,9 @@ def resolve(pool, catalogue, mappings, additions):
                           or reviewed_child else countries == existing.countries)
             if not compatible:
                 raise ValueError(f"Coordinate country mismatch: {key}")
-            resolved[key] = existing
+            # Coordinate reuse alone is not an identity decision.
+            resolved[key] = (replace(existing, canonical_identity="research:" + key)
+                             if key in mappings else existing)
     return resolved
 
 
@@ -263,17 +270,17 @@ def audit(pool, shortlist, resolved, approvals, additional_distinct=None):
     observed = set()
     identities = defaultdict(list)
     for key, p in resolved.items():
-        identities[p.identity].append(key)
+        identities[p.entity_identity].append(key)
     identity_conflicts = [sorted(ids) for ids in identities.values()
                           if len(selected.intersection(ids)) > 1]
     for pair in distinct:
         if (pair[0] in resolved and pair[1] in resolved
-                and resolved[pair[0]].identity == resolved[pair[1]].identity):
+                and resolved[pair[0]].entity_identity == resolved[pair[1]].entity_identity):
             raise ValueError(f"Cannot approve identical catalogue identity as distinct: {pair}")
     for left, right, meters in proximity_pairs(resolved):
         pair = left, right
         observed.add(pair)
-        same = resolved[left].identity == resolved[right].identity
+        same = resolved[left].entity_identity == resolved[right].entity_identity
         if pair in distinct:
             continue
         if left not in selected and right not in selected:

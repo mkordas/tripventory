@@ -101,5 +101,10 @@ class UnescoCatalogLoaderTest {
         assertTrue(links.all { it.slug in curatedSlugs }, "unknown curated slugs: ${links.filter { it.slug !in curatedSlugs }}")
         assertEquals("91", links.first { it.slug == "colosseum" }.unescoRef)
         assertEquals("274", links.first { it.slug == "machu-picchu" }.unescoRef)
+        val corrected = mapOf("yellowstone" to "28", "everglades" to "76", "serengeti" to "156",
+            "kakadu" to "147", "virunga" to "63", "lalibela" to "18", "sagarmatha" to "120")
+        assertEquals(corrected, links.filter { it.slug in corrected }.associate { it.slug to it.unescoRef })
+        assertTrue(links.none { it.slug == "everest" })
+        assertEquals(listOf("120"), UnescoCatalogLoader().relatedRefs("everest"))
     }
 }

@@ -232,6 +232,39 @@ class AttractionAchievementIntegrationTest {
         ).toSet(), "Published database keys for $parent")
     }
 
+    @Test
+    fun `successor credit follows confirmed descendants even through an uninstalled intermediate`() {
+        val parent = catalogue.allEntries.single { it.slug == "matterhorn" }.geoEntityId
+        val owner = UUID.randomUUID()
+        val old = "history-chain-old"
+        val middle = "history-chain-middle"
+        val latest = "history-chain-latest"
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+        try {
+            insertDefinition(parent, old)
+            insertDefinition(parent, latest)
+            achievements.confirm(owner, AttractionAchievementKey(parent, old), AchievementObservation())
+            jdbc.update("UPDATE attraction_achievement SET published = FALSE WHERE parent_geo_entity_id = ? AND slug = ?", parent, old)
+            jdbc.update(
+                """INSERT INTO attraction_achievement_successor(previous_parent_id, previous_slug, successor_parent_id, successor_slug)
+                   VALUES (?, ?, ?, ?), (?, ?, ?, ?)""".trimIndent(),
+                parent, old, parent, middle, parent, middle, parent, latest
+            )
+            assertTrue(achievements.list(owner, parent, "en").single { it.slug == old }.countsTowardProgress)
+            achievements.confirm(owner, AttractionAchievementKey(parent, latest), AchievementObservation())
+            val items = achievements.list(owner, parent, "en")
+            assertFalse(items.single { it.slug == old }.countsTowardProgress)
+            assertTrue(items.single { it.slug == latest }.countsTowardProgress)
+            assertTrue(items.none { it.slug == middle })
+            achievements.revoke(owner, AttractionAchievementKey(parent, latest))
+            assertTrue(achievements.list(owner, parent, "en").single { it.slug == old }.countsTowardProgress)
+        } finally {
+            jdbc.update("DELETE FROM attraction_achievement_successor WHERE previous_parent_id = ? AND previous_slug IN (?, ?)", parent, old, middle)
+            archive.eraseAccount(owner)
+            catalogSync.sync()
+        }
+    }
+
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {
         jdbc.update("INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published) VALUES (?, ?, true)", parent, slug)
         for (locale in listOf("en", "pl", "de", "es", "fr", "it", "pt").filterNot { it == missingLocale }) {

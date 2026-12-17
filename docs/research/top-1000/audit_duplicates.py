@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 import hashlib
 import json
+from pathlib import Path
 import re
 import sys
 import unicodedata
@@ -121,7 +122,7 @@ def runtime_candidates(directory, catalogue, root=ROOT):
 
 def record_identity(key, resolved):
     if key in resolved:
-        return resolved[key].identity
+        return resolved[key].entity_identity
     return key.removeprefix("runtime:") if key.startswith("runtime:") else "research:" + key
 
 
@@ -133,6 +134,8 @@ def record_fingerprints(pool, resolved):
         facts = [key, list(row[1:] if key.startswith("runtime:") else row[1:6]), record_identity(key, resolved),
                  [format(p.latitude + 0.0, ".9f"), format(p.longitude + 0.0, ".9f"),
                   sorted(p.countries), p.source] if p else None]
+        if p is not None and p.canonical_identity is not None:
+            facts.append(p.identity)
         result[key] = hashlib.sha256(json.dumps(facts, ensure_ascii=False,
                                                separators=(",", ":")).encode("utf-8")).hexdigest()
     return result
@@ -237,7 +240,8 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                 groups[("shared_property_source" if entity.startswith("unesco-property:")
                         else "shared_entity_source", entity)].add(key)
         if key in resolved:
-            groups[("same_catalogue_identity", resolved[key].identity)].add(key)
+            groups[("same_catalogue_identity", identities[key])].add(key)
+            groups[("shared_coordinate_anchor", resolved[key].identity)].add(key)
     for (signal, _), ids in groups.items():
         for left, right in combinations(sorted(ids), 2):
             # Name homonyms anywhere are useful in the selected list, but avoid
@@ -301,6 +305,15 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                 signals[tuple(sorted((key, parent_key)))].add("runtime_parent_candidate")
     for pair in set(approvals) | set(children) | set(decisions) | set(reviewed_runtime_pairs):
         signals[pair]  # retain prior decisions even outside the radius
+    # Apply reviewed production decisions even to distant direct nomination mirrors.
+    mirrors = defaultdict(set)
+    for nomination, target in mirrored_records.items():
+        mirrors[target].add(nomination)
+    for left, right in decisions:
+        if left in runtime_ids and right in runtime_ids:
+            for a in mirrors[left] | {left}:
+                for b in mirrors[right] | {right}:
+                    signals[tuple(sorted((a, b)))].add("reviewed_production_pair")
     alias_groups = defaultdict(list)
     for key, canonical in aliases.items():
         alias_groups[canonical].append(key)
@@ -325,13 +338,14 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                  "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool")
         same_experience = aliases.get(left, left) == aliases.get(right, right)
         direct_pair = tuple(sorted((mirrored_records.get(left, left), mirrored_records.get(right, right))))
-        inherited = (decisions.get(direct_pair) if runtime_count == 1 and direct_pair != pair
+        inherited = (decisions.get(direct_pair) if direct_pair != pair
                      and set(direct_pair) <= runtime_ids else None)
         explicit = decisions.get(pair, ("", ""))[0]
         structural = (reviewed_runtime_pairs.get(pair)
                       or runtime_relations.get(tuple(sorted((identities[left], identities[right]))))) if runtime_count else None
         if explicit == "DISTINCT" and (pair in children or same_experience
-                                       or "same_catalogue_identity" in evidence):
+                                       or "same_catalogue_identity" in evidence
+                                        or inherited and inherited[0] in {"DUPLICATE", "SCOPE_OVERLAP"}):
             raise ValueError(f"Contradictory distinct and duplicate/child decisions: {pair}")
         # A legacy geographic APPROVED_DISTINCT can coexist with a child link:
         # separate footprints are not the same as independent ranking slots.
@@ -342,10 +356,10 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
             decision, reason = decisions[pair]
         elif same_experience:
             decision, reason = "SAME_EXPERIENCE", "Existing provisional identity group"
-        elif pair in approvals:
-            decision, reason = "DISTINCT", approvals[pair]
         elif inherited:
             decision, reason = inherited[0], "Reviewed production pair: " + inherited[1]
+        elif pair in approvals:
+            decision, reason = "DISTINCT", approvals[pair]
         elif structural:
             decision, reason = "RELATED", structural
         else:
@@ -366,7 +380,7 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
                     counts["pending" if decision == "PENDING" else "reviewed"] += 1
         strong = {"same_catalogue_identity", "exact_name", "shared_entity_source"} & evidence
         moderate = {"same_name_tokens", "similar_name", "shared_property_source", "within_100m",
-                    "runtime_parent_candidate", "property_component"} & evidence
+                    "runtime_parent_candidate", "property_component", "shared_coordinate_anchor"} & evidence
         priority = "HIGH" if strong else "MEDIUM" if moderate else "LOW"
         results.append({"left_id": left, "right_id": right, "left_name": pool[left][1],
                         "right_name": pool[right][1], "scope": scope,
@@ -416,12 +430,15 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
                  aliases, children, decisions, runtime, relations, reviewed_pairs)
 
 
+def publication_conflict(r):
+    return (((r["decision"] == "PENDING" and r["priority"] == "HIGH")
+             or (r["decision"] == "DUPLICATE" and r["scope"] in {"runtime", "runtime_research"}))
+            and (r["scope"] in {"shortlist", "shortlist_pool", "runtime"} or
+                 r["scope"] == "runtime_research" and r["touches_shortlist"]))
+
+
 def require_no_high_priority(report):
-    pending = [r for r in report["pairs"]
-               if ((r["decision"] == "PENDING" and r["priority"] == "HIGH")
-                   or (r["decision"] == "DUPLICATE" and r["scope"] in {"runtime", "runtime_research"}))
-               and (r["scope"] in {"shortlist", "shortlist_pool", "runtime"} or
-                    r["scope"] == "runtime_research" and r["touches_shortlist"])]
+    pending = [r for r in report["pairs"] if publication_conflict(r)]
     if pending:
         raise ValueError(f"{len(pending)} high-priority publication duplicate candidates need review")
 
@@ -432,19 +449,33 @@ def main():
     parser.add_argument("--require-no-high-priority", action="store_true", help="Reject unresolved publication conflicts")
     parser.add_argument("--pending-only", action="store_true", help="Include only unresolved pairs")
     parser.add_argument("--scope", choices=("shortlist", "shortlist_pool", "pool", "runtime", "runtime_research"))
-    parser.add_argument("--min-priority", choices=("HIGH", "MEDIUM", "LOW"), default="LOW")
+    parser.add_argument("--min-priority", choices=("HIGH", "MEDIUM", "LOW"), default="MEDIUM")
+    parser.add_argument("--publication-only", action="store_true", help="Only publication blockers")
+    parser.add_argument("--baseline", type=Path, help="Compare against a saved full report")
     args = parser.parse_args()
     try:
         report = repository_audit()
         if args.require_no_high_priority:
             require_no_high_priority(report)
+        report["publication_blockers"] = sum(publication_conflict(r) for r in report["pairs"])
+        if args.baseline:
+            previous = json.loads(args.baseline.read_text(encoding="utf-8"))
+            if not isinstance(previous.get("pairs"), list):
+                raise ValueError("Baseline must contain pairs; use --min-priority LOW for a full report")
+            old = {(r["left_id"], r["right_id"]): r for r in previous["pairs"]}
+            current = {(r["left_id"], r["right_id"]): r for r in report["pairs"]}
+            report["delta"] = {"added": len(current.keys() - old.keys()),
+                               "removed": len(old.keys() - current.keys()),
+                               "changed": sum(current[k] != old[k] for k in current.keys() & old.keys())}
+            report["pairs"] = [r for k, r in current.items() if old.get(k) != r]
         if args.summary:
             del report["pairs"]
         else:
             rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
             report["pairs"] = [r for r in report["pairs"]
                                if (not args.pending_only or r["decision"] == "PENDING")
-                               and (not args.scope or r["scope"] == args.scope)
+                               and (not args.publication_only or publication_conflict(r))
+                                and (not args.scope or r["scope"] == args.scope)
                                and rank[r["priority"]] <= rank[args.min_priority]]
         print(json.dumps(report, ensure_ascii=False, indent=2))
     except (OSError, ValueError, KeyError) as exc:
