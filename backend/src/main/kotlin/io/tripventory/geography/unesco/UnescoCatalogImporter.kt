@@ -48,6 +48,7 @@ class UnescoCatalogImporter(
     @Transactional
     fun importCatalog(): UnescoImportSummary {
         val sites = loader.sites
+        correctEverestDesignation()
         val linkedCurated = reconcileCuratedLinks()
         val existing = HashMap<String, UUID>()
         jdbc.query("SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = ?", { rs ->
@@ -162,25 +163,76 @@ class UnescoCatalogImporter(
      * A standalone entity this importer created earlier for the same id is retired (never deleted) when nobody references it;
      * otherwise the link is skipped with a warning, because merging referenced entities needs an owner decision.
      */
+    // Explicit owner-reviewed identity corrections. These seven mappings must
+    // succeed or the import fails atomically; do not silently publish a split catalogue.
+    private val correctedRefs = setOf("18", "28", "63", "76", "120", "147", "156")
+
+    /**
+     * UNESCO 120 describes the park in Nepal, not the transboundary summit.
+     * Remove only the obsolete UNESCO designation on the exact legacy owner.
+     * No visit, achievement, Want, curated membership or geometry from another
+     * source is transferred. A referenced legacy owner requires manual review.
+     */
+    private fun correctEverestDesignation() {
+        val link = loader.curatedLinks.singleOrNull { it.unescoRef == "120" }
+        if (link?.slug != "sagarmatha" || "120" !in loader.relatedRefs("everest")) return
+        val everest = jdbc.query(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = 'everest'",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }
+        ).singleOrNull() ?: return
+        val holder = jdbc.query(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = ? AND external_id = '120'",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, SOURCE_CODE
+        ).singleOrNull()
+        val carries = jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, everest)
+        if (holder != everest && carries != "120") return
+        check((holder == null || holder == everest) && (carries == null || carries == "120")) {
+            "Conflicting legacy UNESCO 120 owner; review before migration"
+        }
+        check(!isReferenced(everest, allowCuratedMembership = true)) {
+            "Legacy Everest UNESCO designation has user references; review before migration"
+        }
+        jdbc.update("UPDATE place_detail SET unesco_ref = NULL, updated_at = now() WHERE geo_entity_id = ? AND unesco_ref = '120'", everest)
+        jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = ? AND external_id = '120' AND geo_entity_id = ?", SOURCE_CODE, everest)
+        // The curated summit keeps its own primary point. The old UNESCO
+        // primary point described the park and must not survive on Everest.
+        jdbc.update("DELETE FROM geo_entity_geometry WHERE id = ? AND geo_entity_id = ? AND source_code = ?",
+            uuid("UNESCO_WHC:PRIMARY:120"), everest, SOURCE_CODE)
+    }
+
     private fun reconcileCuratedLinks(): Int {
         var linked = 0
         loader.curatedLinks.forEach { link ->
             val curated = jdbc.query(
                 "SELECT DISTINCT geo_entity_id FROM sight_catalog_entry WHERE slug = ?",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, link.slug
-            ).singleOrNull() ?: return@forEach
-            val holder = jdbc.query(
+            ).singleOrNull()
+            if (curated == null) {
+                check(link.unescoRef !in correctedRefs) { "Missing reviewed canonical sight: ${link.slug}" }
+                return@forEach
+            }
+            val external = jdbc.query(
                 "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, SOURCE_CODE, link.unescoRef
             ).firstOrNull()
+            val detail = if (link.unescoRef in correctedRefs) jdbc.query(
+                "SELECT geo_entity_id FROM place_detail WHERE unesco_ref = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, link.unescoRef
+            ) else emptyList()
+            check(detail.size <= 1 && (external == null || detail.isEmpty() || detail.single() == external)) {
+                "Conflicting reviewed UNESCO ownership: ${link.unescoRef}"
+            }
+            val holder = external ?: detail.singleOrNull()
             if (holder == curated) return@forEach
             val carried = jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, curated)
             if (carried != null && carried != link.unescoRef) {
+                check(link.unescoRef !in correctedRefs) { "Reviewed canonical sight ${link.slug} already carries UNESCO id $carried" }
                 log.warn("UNESCO link '{}' skipped: curated entity already carries UNESCO id {}", link.slug, carried)
                 return@forEach
             }
             if (holder != null) {
                 if (holder != UnescoCatalogLoader.entityId(link.unescoRef) || isReferenced(holder)) {
+                    check(link.unescoRef !in correctedRefs) { "Reviewed canonical migration ${link.slug} has an unexpected or referenced owner $holder" }
                     log.warn("UNESCO link '{}' skipped: id {} already belongs to a referenced entity {}", link.slug, link.unescoRef, holder)
                     return@forEach
                 }
@@ -194,12 +246,15 @@ class UnescoCatalogImporter(
         return linked
     }
 
-    private fun isReferenced(entityId: UUID): Boolean = jdbc.queryForObject(
+    private fun isReferenced(entityId: UUID, allowCuratedMembership: Boolean = false): Boolean = jdbc.queryForObject(
         """SELECT EXISTS (SELECT 1 FROM visit_episode WHERE geo_entity_id = ?)
                OR EXISTS (SELECT 1 FROM attraction_achievement_confirmation WHERE parent_geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM place_want_episode WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM place_want_revision WHERE geo_entity_id = ?)
                OR EXISTS (SELECT 1 FROM collection_member m JOIN collection c ON c.id = m.collection_id
-                           WHERE m.geo_entity_id = ? AND c.system_code IS DISTINCT FROM 'WORLD_UNESCO')""".trimIndent(),
-        Boolean::class.java, entityId, entityId, entityId
+                           WHERE m.geo_entity_id = ? AND (c.owner_user_id IS NOT NULL
+                             OR (NOT ? AND c.system_code IS DISTINCT FROM 'WORLD_UNESCO')))""".trimIndent(),
+        Boolean::class.java, entityId, entityId, entityId, entityId, entityId, allowCuratedMembership
     ) ?: true
 
     /**

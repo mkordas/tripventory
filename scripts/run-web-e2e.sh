@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
+  echo "NOT_RUN local Playwright disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
+  exit 2
+fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -104,11 +108,13 @@ WEB_DIST_DIR="${TRIPVENTORY_WEB_DIST_DIR:-}"
 # Prebuilt CI runs can install the browser and compile test classes as dependencies of :test.
 # Local builds still prepare the backend/UI before starting their servers.
 export TRIPVENTORY_E2E_INSTALL_ON_TEST=false
+E2E_GRADLE_ARGS=()
 if [[ -n "$BACKEND_JAR" && -f "$BACKEND_JAR" && -n "$WEB_DIST_DIR" && -d "$WEB_DIST_DIR" ]]; then
   if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
     export TRIPVENTORY_E2E_INSTALL_ON_TEST=true
   fi
-  printf 'Using prebuilt backend and web distribution; preparing tests in one Gradle invocation.\n'
+  E2E_GRADLE_ARGS+=(-Ptripventory.e2eOnly=true)
+  printf 'Using prebuilt backend and web distribution; configuring only shared JVM and E2E modules.\n'
 else
   PREPARE_TASKS=()
   if [[ -z "$BACKEND_JAR" ]] || [[ ! -f "$BACKEND_JAR" ]]; then
@@ -196,9 +202,9 @@ printf 'Running Playwright browser tests (%s)...\n' "$TRIPVENTORY_E2E_BROWSER"
 run_e2e() {
   if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
     LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
-      ./gradlew :e2eTest:test "$@"
+      ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
   else
-    ./gradlew :e2eTest:test "$@"
+    ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
   fi
 }
 

@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -12,6 +13,11 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 class PreflightTest(unittest.TestCase):
     def setUp(self):
+        # The launcher environment must not change fixtures that exercise local mode.
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("TRIPVENTORY_VERIFY_MODE", None)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
@@ -51,16 +57,23 @@ class PreflightTest(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-m", message)
 
-    def preflight(self, expected):
+    def preflight(self, expected, *args):
         before = self.git("rev-parse", "HEAD")
         status = self.git("status", "--porcelain")
-        result = subprocess.run(["bash", "scripts/preflight.sh"], cwd=self.repo,
+        result = subprocess.run(["bash", "scripts/preflight.sh", *args], cwd=self.repo,
                                 text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=30)
         self.assertEqual(expected, result.returncode, result.stdout)
         self.assertEqual(before, self.git("rev-parse", "HEAD"))
         self.assertEqual(status, self.git("status", "--porcelain"))
         return result.stdout
+
+    def private_log(self, output):
+        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
+        self.addCleanup(shutil.rmtree, log.parent)
+        self.assertEqual(log.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        return log
 
     def advance_main(self, name, contents):
         self.git("checkout", "main")
@@ -74,6 +87,110 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("PASS local preflight", output)
         self.assertIn("local-checks-executed", output)
         self.assertIn("digest-executed", output)
+
+    def test_summary_retains_full_log_and_disables_reruns(self):
+        self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
+echo noisy-local-check
+test "${CHECK_NO_RETRY:-}" = 1 || exit 1
+echo 'WARNING: 1 test(s) were skipped'
+""")
+        self.commit("session-specific test launcher")
+        output = self.preflight(2, "--summary-only")
+        self.assertIn("NOT_RUN some selected tests", output)
+        self.assertNotIn("noisy-local-check", output)
+        log = self.private_log(output)
+        self.assertIn("noisy-local-check", log.read_text())
+
+    def test_summary_keeps_first_actionable_failure(self):
+        self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
+for i in 1 2 3 4 5 6 7 8 9; do echo noise; done
+echo 'e: broken-contract.kt:42'
+exit 1
+""")
+        self.commit("failing test")
+        output = self.preflight(1, "--summary-only")
+        self.assertIn("DETAIL selected local checks: e: broken-contract.kt:42", output)
+        self.assertNotIn("noise", output)
+        self.private_log(output)
+
+    def test_backend_without_docker_hands_off_to_ci_and_keeps_raw_gradle_log(self):
+        # Exercise the actual selector/Gradle wrapper path from a backend change.
+        self.git("checkout", "main")
+        for name in ("check-changed.sh", "check.sh"):
+            shutil.copyfile(SOURCE / name, self.repo / "scripts" / name)
+            (self.repo / "scripts" / name).chmod(0o755)
+        (self.repo / "scripts" / "ci-changes.sh").chmod(0o755)
+        self.write("gradlew", """#!/bin/bash
+echo raw-gradle-secret-diagnostic-not-in-summary
+printf '%s\n' "$*"
+if [ "$1" != :backend:testClasses ]; then exit 13; fi
+if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; exit 1; fi
+""")
+        (self.repo / "gradlew").chmod(0o755)
+        self.commit("local runner fixture")
+        self.git("push", "origin", "main")
+        self.git("checkout", "-B", "feature", "main")
+        self.write("backend/src/main/kotlin/Fake.kt", "// test only\n")
+        self.commit("backend feature")
+        output = self.preflight(0, "--summary-only", "--ci-integration")
+        self.assertIn("CI_ONLY backend tests / PostGIS", output)
+        self.assertIn("PASS local preflight", output)
+        self.assertNotIn("raw-gradle-secret-diagnostic", output)
+        log = self.private_log(output)
+        self.assertEqual(log.read_text().count("digest-executed"), 1)
+        gradle, = log.parent.glob("gradle.*")
+        self.assertEqual(gradle.stat().st_mode & 0o777, 0o600)
+        self.assertIn("raw-gradle-secret-diagnostic", gradle.read_text())
+        self.assertIn(":backend:testClasses", gradle.read_text())
+        self.assertNotIn(":backend:test ", gradle.read_text())
+        with patch.dict(os.environ, {"FAIL_GRADLE": "1"}):
+            output = self.preflight(1, "--summary-only", "--ci-integration")
+        self.assertIn("e: could not compile backend tests", output)
+        self.assertNotIn("PASS local preflight", output)
+        self.private_log(output)
+
+    def test_ci_integration_explicitly_defers_chromium_smoke(self):
+        self.write("scripts/ci-changes.sh", "printf 'jvm=true\\nweb=true\\nandroid=false\\nios=false\\nui=true\\n'\n")
+        self.write("scripts/run-web-e2e.sh", "exit 48\n")
+        self.commit("UI checks")
+        self.assertIn("CI_ONLY Chromium smoke", self.preflight(0, "--ci-integration"))
+        self.assertIn("FAIL local Chromium smoke", self.preflight(1))
+
+    def test_ci_only_defers_gradle_and_smoke_but_keeps_lightweight_gates(self):
+        self.git("checkout", "main")
+        for name in ("check-changed.sh", "check.sh"):
+            shutil.copyfile(SOURCE / name, self.repo / "scripts" / name)
+            (self.repo / "scripts" / name).chmod(0o755)
+        self.write("scripts/ci-changes.sh",
+                   'printf "jvm=true\\nweb=%s\\nandroid=true\\nios=false\\nui=true\\n" "${TEST_WEB:-true}"\n')
+        (self.repo / "scripts/ci-changes.sh").chmod(0o755)
+        self.write("scripts/run-web-e2e.sh", "echo unexpected-smoke; exit 48\n")
+        self.write("gradlew", "#!/bin/bash\necho unexpected-gradle; exit 47\n")
+        (self.repo / "gradlew").chmod(0o755)
+        self.commit("local runner fixture")
+        self.git("push", "origin", "main")
+        self.git("checkout", "-B", "feature", "main")
+        self.write("backend/src/main/kotlin/Fake.kt", "// backend\n")
+        self.write("composeApp/src/commonMain/kotlin/Fake.kt", "// UI\n")
+        self.write("e2eTest/src/test/kotlin/Fake.kt", "// e2e\n")
+        self.commit("mixed feature")
+        output = self.preflight(0, "--summary-only", "--ci-only")
+        self.assertIn("CI_ONLY JVM compilation/tests", output)
+        self.assertIn("CI_ONLY Wasm build and E2E compilation", output)
+        self.assertIn("CI_ONLY Chromium smoke", output)
+        self.assertIn("draft push only", output)
+        log = self.private_log(output).read_text()
+        self.assertIn("digest-executed", log)
+        self.assertNotIn("unexpected-gradle", log)
+        self.assertNotIn("unexpected-smoke", log)
+        with patch.dict(os.environ, {"TRIPVENTORY_VERIFY_MODE": "ci-only"}):
+            self.assertIn("draft push only", self.preflight(0, "--ci-integration"))
+            guarded = subprocess.run(["bash", "scripts/check.sh", "composeApp"],
+                                     cwd=self.repo, capture_output=True, text=True)
+            self.assertEqual(2, guarded.returncode)
+            self.assertIn("local Gradle disabled", guarded.stderr)
+        with patch.dict(os.environ, {"TEST_WEB": "false"}):
+            self.assertIn("FAIL cannot defer Wasm/E2E", self.preflight(1, "--ci-only"))
 
     def test_conflict_blocks_expensive_checks(self):
         self.advance_main("file.txt", "conflict\n")

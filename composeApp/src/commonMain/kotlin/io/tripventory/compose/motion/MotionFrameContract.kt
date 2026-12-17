@@ -71,6 +71,7 @@ internal class MotionFrameInput private constructor(
             seed: Long,
             snapshot: MotionFactSnapshot,
             motion: CollectorMotion = CollectorMotion.STANDARD,
+            factIndex: Map<String, MotionFact>? = null,
         ): MotionFrameInput {
             val scene = active.timelineScene.scene
             require(active.localFrame in 0 until scene.frames) { "localFrame ${active.localFrame} outside scene" }
@@ -81,8 +82,9 @@ internal class MotionFrameInput private constructor(
             require(locale == snapshot.locale) { "locale does not match the fact snapshot" }
             val refs = scene.factRefList.distinct()
             require(refs.size <= MAX_FACTS) { "scene references more than $MAX_FACTS facts" }
-            val byId = HashMap<String, MotionFact>(snapshot.facts.size)
-            for (f in snapshot.facts) require(byId.put(f.id, f) == null) { "duplicate fact id in snapshot" }
+            val byId = factIndex ?: HashMap<String, MotionFact>(snapshot.facts.size).also { index ->
+                for (f in snapshot.facts) require(index.put(f.id, f) == null) { "duplicate fact id in snapshot" }
+            }
             val found = refs.mapNotNull { byId[it] }
             return MotionFrameInput(
                 active.timelineScene.index, scene, active.localFrame,

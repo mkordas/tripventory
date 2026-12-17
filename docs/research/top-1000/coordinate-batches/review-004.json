@@ -1,0 +1,381 @@
+{
+  "batch_id": "004",
+  "reviewed_name_count": 150,
+  "name_reviews": [
+    {
+      "id": "gobustan-mud-volcanoes",
+      "same_name_ids": [
+        "mud-volcanoes-gobustan"
+      ]
+    }
+  ],
+  "wikipedia_status_counts": {
+    "NO_PRIMARY_POINT": 74,
+    "REVIEW_REQUIRED": 76
+  },
+  "alias_status_counts": {
+    "NO_PRIMARY_POINT": 6,
+    "REVIEW_REQUIRED": 36
+  },
+  "alias_titles_attempted": {
+    "fossa-waterfall": "Fossá (waterfall)",
+    "friars-crag-derwentwater": "Friar's Crag",
+    "fuego-volcano": "Volcán de Fuego",
+    "galata-tower": "Galata Tower",
+    "galleria-dell-accademia-david": "Galleria dell'Accademia",
+    "gandikota-canyon": "Gandikota",
+    "ganja-nizami-mausoleum": "Nizami Mausoleum",
+    "ganvie-stilt-village": "Ganvié",
+    "gdansk-long-market": "Long Market",
+    "geysir-strokkur": "Strokkur",
+    "ghent-gravensteen-castle": "Gravensteen",
+    "giverny-monet-gardens": "Fondation Monet in Giverny",
+    "gokteik-viaduct": "Goteik viaduct",
+    "golden-bridge-ba-na-hills": "Golden Bridge (Vietnam)",
+    "golden-rock-kyaiktiyo": "Kyaiktiyo Pagoda",
+    "golden-waterfall-taiwan": "Golden Waterfall",
+    "gosaikunda-lake": "Gosaikunda",
+    "gozo-cittadella": "Cittadella (Gozo)",
+    "grand-bassin": "Ganga Talao",
+    "grand-bazaar-istanbul": "Grand Bazaar, Istanbul",
+    "grand-canal-venice": "Grand Canal (Venice)",
+    "grand-mosque-kuwait": "Grand Mosque of Kuwait",
+    "gruta-do-lago-azul": "Blue Lake Cave",
+    "grutas-de-tolantongo": "Tolantongo",
+    "guatape-piedra-del-penol": "El Peñón de Guatapé",
+    "gunkanjima-hashima-island": "Hashima Island",
+    "ha-giang-loop-ma-pi-leng-pass": "Mã Pí Lèng Pass",
+    "hadrian-s-wall-housesteads": "Housesteads Roman Fort",
+    "haedong-yonggungsa-temple": "Haedong Yonggungsa",
+    "haiti-sans-souci-palace": "Sans-Souci Palace",
+    "hakone-lake-ashi": "Lake Ashi",
+    "half-moon-island-antarctica": "Half Moon Island (South Shetland Islands)",
+    "hallerbos-bluebell-forest": "Hallerbos",
+    "hallstatt-village": "Hallstatt",
+    "hamburg-elbphilharmonie": "Elbphilharmonie",
+    "han-sur-lesse-caves": "Caves of Han-sur-Lesse",
+    "hang-en-cave": "Hang Én",
+    "hanging-temple-datong": "Hanging Temple",
+    "hannah-point": "Hannah Point",
+    "hanoi-temple-of-literature": "Temple of Literature, Hanoi",
+    "hassan-tower-rabat": "Hassan Tower",
+    "head-of-bight-whale-lookout": "Head of the Bight"
+  },
+  "new_points": [
+    "fox-glacier",
+    "frasassi-caves",
+    "frederiksborg-castle",
+    "frida-kahlo-museum",
+    "fuego-volcano",
+    "furka-pass",
+    "galapagos-espanola-punta-suarez",
+    "galapagos-fernandina-punta-espinoza",
+    "galapagos-kicker-rock",
+    "galata-tower",
+    "galerie-vivienne",
+    "galleria-dell-accademia-david",
+    "galleria-vittorio-emanuele-ii",
+    "gandantegchinlen-monastery",
+    "ganja-nizami-mausoleum",
+    "ganvie-stilt-village",
+    "gap-of-dunloe",
+    "garibaldi-lake",
+    "garni-temple",
+    "gateway-arch",
+    "gateway-of-india",
+    "gdansk-long-market",
+    "gelmerbahn",
+    "gergeti-trinity-church",
+    "gettysburg-battlefield",
+    "geysir-strokkur",
+    "ghent-gravensteen-castle",
+    "ghibli-museum",
+    "gir-national-park",
+    "giverny-monet-gardens",
+    "glacier-express-landwasser-viaduct",
+    "glenfinnan-viaduct",
+    "godafoss",
+    "gokteik-viaduct",
+    "gokyo-lakes",
+    "gold-harbour",
+    "gold-museum-bogota",
+    "golden-bridge-ba-na-hills",
+    "golden-rock-kyaiktiyo",
+    "golden-waterfall-taiwan",
+    "golubac-fortress",
+    "gombe-stream-national-park",
+    "gonur-tepe",
+    "gorges-du-verdon",
+    "gorongosa-national-park",
+    "gosaikunda-lake",
+    "gouffre-de-padirac",
+    "gozo-cittadella",
+    "graceland",
+    "grand-bassin",
+    "grand-bazaar-istanbul",
+    "grand-central-terminal",
+    "grand-egyptian-museum",
+    "grand-mosque-kuwait",
+    "great-basin-national-park",
+    "great-sand-dunes-national-park",
+    "grenen",
+    "griffith-observatory",
+    "gruta-do-lago-azul",
+    "grytviken",
+    "guatape-piedra-del-penol",
+    "guggenheim-museum-bilbao",
+    "guia-fortress",
+    "gurudongmar-lake",
+    "gwalior-fort",
+    "gypsy-cove",
+    "ha-amonga-a-maui",
+    "ha-giang-loop-ma-pi-leng-pass",
+    "hadrian-s-wall-housesteads",
+    "haedong-yonggungsa-temple",
+    "haifoss",
+    "hakone-lake-ashi",
+    "hakone-open-air-museum",
+    "haleakala-national-park",
+    "half-moon-island-antarctica",
+    "hallerbos-bluebell-forest",
+    "hallstatt-village",
+    "hamburg-elbphilharmonie",
+    "hampton-court-palace",
+    "han-sur-lesse-caves",
+    "hanauma-bay",
+    "hanging-temple-datong",
+    "hannah-point",
+    "hanoi-temple-of-literature",
+    "harrison-s-cave",
+    "havasu-falls",
+    "haw-par-villa",
+    "hawa-mahal"
+  ],
+  "accepted_alias_ids": [
+    "fuego-volcano",
+    "galleria-dell-accademia-david",
+    "ganja-nizami-mausoleum",
+    "ganvie-stilt-village",
+    "gdansk-long-market",
+    "geysir-strokkur",
+    "giverny-monet-gardens",
+    "gokteik-viaduct",
+    "golden-bridge-ba-na-hills",
+    "golden-rock-kyaiktiyo",
+    "golden-waterfall-taiwan",
+    "gosaikunda-lake",
+    "gozo-cittadella",
+    "grand-bassin",
+    "grand-bazaar-istanbul",
+    "grand-mosque-kuwait",
+    "gruta-do-lago-azul",
+    "guatape-piedra-del-penol",
+    "ha-giang-loop-ma-pi-leng-pass",
+    "hadrian-s-wall-housesteads",
+    "haedong-yonggungsa-temple",
+    "hakone-lake-ashi",
+    "half-moon-island-antarctica",
+    "hallerbos-bluebell-forest",
+    "hallstatt-village",
+    "hamburg-elbphilharmonie",
+    "han-sur-lesse-caves",
+    "hanging-temple-datong",
+    "hanoi-temple-of-literature"
+  ],
+  "reused_points": {
+    "george-town-historic-centre": "component:1223-002",
+    "ggantija-temples": "component:132-001",
+    "giant-s-causeway": "unesco:369",
+    "great-blue-hole": "component:764-002",
+    "hahoe-folk-village": "component:1324-001",
+    "half-dome": "achievement:yosemite/half-dome-summit",
+    "half-moon-caye": "component:764-003",
+    "hampi": "unesco:241",
+    "hassan-tower-rabat": "component:1401-002"
+  },
+  "manual_point_rationales": {
+    "galapagos-espanola-punta-suarez": "Galápagos National Park plan, site 101 Punta Suárez.",
+    "galapagos-fernandina-punta-espinoza": "Galápagos National Park plan, site 168 Punta Espinoza.",
+    "galapagos-kicker-rock": "Galápagos National Park plan, site 133 León Dormido.",
+    "gypsy-cove": "Official visitor guide places Gypsy Cove northwest of Yorke Bay; use the Gypsy Cove listing pin, not the redirect target.",
+    "galata-tower": "Named tower coordinates cross-checked against the İstanbul ministry listing.",
+    "ghent-gravensteen-castle": "Exact name and castle identity in Ghent, not Gravensteen as a generic castle type.",
+    "hannah-point": "Named point on Livingston Island, Antarctic geographic scope."
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "acatenango-volcano",
+      "right_id": "fuego-volcano",
+      "distance_m": 2967.93
+    },
+    {
+      "left_id": "dolmabahce-palace",
+      "right_id": "galata-tower",
+      "distance_m": 2772.13
+    },
+    {
+      "left_id": "basilica-cistern",
+      "right_id": "galata-tower",
+      "distance_m": 1977.5
+    },
+    {
+      "left_id": "blue-mosque",
+      "right_id": "galata-tower",
+      "distance_m": 2260.67
+    },
+    {
+      "left_id": "arc-de-triomphe",
+      "right_id": "galerie-vivienne",
+      "distance_m": 3360.78
+    },
+    {
+      "left_id": "eiffel-tower",
+      "right_id": "galerie-vivienne",
+      "distance_m": 3432.84
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "galerie-vivienne",
+      "distance_m": 1138.37
+    },
+    {
+      "left_id": "duomo-florence",
+      "right_id": "galleria-dell-accademia-david",
+      "distance_m": 482.45
+    },
+    {
+      "left_id": "chhatrapati-shivaji-terminus",
+      "right_id": "gateway-of-india",
+      "distance_m": 2023.3
+    },
+    {
+      "left_id": "ggantija-temples",
+      "right_id": "gozo-cittadella",
+      "distance_m": 2561.68
+    },
+    {
+      "left_id": "dolmabahce-palace",
+      "right_id": "grand-bazaar-istanbul",
+      "distance_m": 4278.9
+    },
+    {
+      "left_id": "galata-tower",
+      "right_id": "grand-bazaar-istanbul",
+      "distance_m": 1753.14
+    },
+    {
+      "left_id": "basilica-cistern",
+      "right_id": "grand-bazaar-istanbul",
+      "distance_m": 872.46
+    },
+    {
+      "left_id": "blue-mosque",
+      "right_id": "grand-bazaar-istanbul",
+      "distance_m": 940.94
+    },
+    {
+      "left_id": "empire-state-building",
+      "right_id": "grand-central-terminal",
+      "distance_m": 866.64
+    },
+    {
+      "left_id": "american-museum-of-natural-history",
+      "right_id": "grand-central-terminal",
+      "distance_m": 3125.45
+    },
+    {
+      "left_id": "central-park",
+      "right_id": "grand-central-terminal",
+      "distance_m": 3422.21
+    },
+    {
+      "left_id": "abismo-anhumas",
+      "right_id": "gruta-do-lago-azul",
+      "distance_m": 1196.45
+    },
+    {
+      "left_id": "grand-central-terminal",
+      "right_id": "guggenheim-museum-new-york",
+      "distance_m": 3688.12
+    },
+    {
+      "left_id": "a-ma-temple",
+      "right_id": "guia-fortress",
+      "distance_m": 2259.53
+    },
+    {
+      "left_id": "galata-tower",
+      "right_id": "hagia-sophia",
+      "distance_m": 1960.68
+    },
+    {
+      "left_id": "grand-bazaar-istanbul",
+      "right_id": "hagia-sophia",
+      "distance_m": 1052.57
+    },
+    {
+      "left_id": "dachstein-ice-cave",
+      "right_id": "hallstatt-village",
+      "distance_m": 4007.66
+    },
+    {
+      "left_id": "chellah",
+      "right_id": "hassan-tower-rabat",
+      "distance_m": 1959.9
+    },
+    {
+      "left_id": "griffith-observatory",
+      "right_id": "hollywood-sign",
+      "distance_m": 2621.01
+    },
+    {
+      "left_id": "galerie-vivienne",
+      "right_id": "louvre",
+      "distance_m": 695.47
+    },
+    {
+      "left_id": "galerie-vivienne",
+      "right_id": "notre-dame-paris",
+      "distance_m": 1696.31
+    },
+    {
+      "left_id": "grand-egyptian-museum",
+      "right_id": "pyramids-giza",
+      "distance_m": 2268.46
+    },
+    {
+      "left_id": "grand-central-terminal",
+      "right_id": "times-square",
+      "distance_m": 907.24
+    },
+    {
+      "left_id": "hanoi-temple-of-literature",
+      "right_id": "unesco-1328",
+      "distance_m": 1040.43
+    },
+    {
+      "left_id": "giant-s-causeway",
+      "right_id": "unesco-369",
+      "distance_m": 0.0
+    },
+    {
+      "left_id": "galleria-vittorio-emanuele-ii",
+      "right_id": "unesco-93",
+      "distance_m": 1482.54
+    }
+  ],
+  "candidate_holds": {
+    "galapagos-bartolome-pinnacle-rock": "Park plan labels Bartolomé landing and Punta Bartolomé; neither explicitly identifies the rock stack.",
+    "gunkanjima-hashima-island": "Existing component 1484-018 is about 1.4 km from the named UNESCO point and the island. Review the pinned source rather than copying the point.",
+    "gjirokaster-castle": "The pinned component identifies the wider historic city and does not by itself establish the castle pin.",
+    "goreme-open-air-museum": "Article redirects to the municipality, whose candidate is 5 m from the existing Fairy Chimneys point, not the museum.",
+    "gandikota-canyon": "The article point is the settlement; a named rim/gorge point is needed.",
+    "grutas-de-tolantongo": "The article point is the wider canyon, not the named caves or visitor complex.",
+    "head-of-bight-whale-lookout": "Candidate is the bay, not the named whale-watching visitor facility.",
+    "glacier-grinnell-glacier": "The nearby shortlisted Glacier National Park is a parent with unresolved independent-experience scope.",
+    "hang-en-cave": "Within 217 m of a Son Doong pin; verify why they are close and whether the chosen geodata point truly describes the separately named cave.",
+    "haiti-sans-souci-palace": "Nearby shortlisted joint UNESCO property; resolve parent/component editorial scope before adding another pin."
+  },
+  "collision_holds": {},
+  "batch_resolved": 97
+}

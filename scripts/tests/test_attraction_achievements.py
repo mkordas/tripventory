@@ -35,10 +35,31 @@ class AchievementValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validator.validate([("matterhorn", "summit", "EPIC")] * 2, {"matterhorn"}, copy_for("matterhorn.summit"))
 
+    def test_same_slug_under_two_aliases_of_one_canonical_parent(self):
+        rows = [("curated", "summit", "EPIC"), ("unesco-123", "summit", "EPIC")]
+        parents = {"curated": "curated", "unesco-123": "curated"}
+        with self.assertRaisesRegex(ValueError, "canonical parent"):
+            validator.validate(rows, parents, copy_for("curated.summit", "unesco-123.summit"))
+
     def test_same_slug_different_parent(self):
         rows = [("matterhorn", "summit", "EPIC"), ("everest", "summit", "MYTHIC")]
         copy = copy_for("matterhorn.summit", "everest.summit")
         self.assertEqual(2, validator.validate(rows, {"matterhorn", "everest"}, copy))
+
+    def test_successor_chains_and_explicit_retirement(self):
+        parents = {"legacy": "legacy", "middle": "middle", "canonical": "canonical", "alias": "canonical"}
+        rows = [("canonical", "peak", "RARE")]
+        chain = [("legacy", "peak", "middle", "peak", "RETIRED"),
+                 ("middle", "peak", "canonical", "peak", "PUBLISHED")]
+        self.assertEqual(2, validator.validate_successors(chain, parents, rows))
+        self.assertEqual(2, validator.validate_successors([chain[0], (*chain[1][:4], "RETIRED")], parents, []))
+        for bad in ([("legacy", "peak", "canonical", "missing", "PUBLISHED")],
+                    [("alias", "peak", "canonical", "peak", "PUBLISHED")],
+                    [("legacy", "peak", "canonical", "peak", "PUBLISHED"),
+                     ("middle", "peak", "canonical", "peak", "PUBLISHED")],
+                    [chain[0], ("middle", "peak", "legacy", "peak", "RETIRED")]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validator.validate_successors(bad, parents, rows)
 
     def test_missing_or_blank_locale_copy(self):
         for locale, field in [("pl", "title"), ("pt", "criterion")]:

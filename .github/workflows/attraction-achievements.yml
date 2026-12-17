@@ -5,6 +5,9 @@ on:
     paths:
       - 'backend/src/main/resources/catalogue/attraction-achievements*/**'
       - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
+      - 'backend/src/main/resources/catalogue/attraction-achievement-successors.tsv'
+      - 'backend/src/main/resources/catalogue/standalone-sights.tsv'
+      - 'backend/src/main/resources/catalogue/standalone-sights-i18n/**'
       - 'scripts/validate-attraction-achievements.py'
       - 'scripts/tests/test_attraction_achievements.py'
       - 'backend/src/main/resources/catalogue/sets/**'

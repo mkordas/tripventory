@@ -1,0 +1,1878 @@
+{
+  "schema_version": 1,
+  "phase": "second-pass",
+  "batch_id": "001",
+  "baseline_commit": "c38a36bd174c45a2f97690809ca9c05f4d203cc2",
+  "reviewed_name_count": 150,
+  "decision_counts": {
+    "SOURCE_POINT": 96,
+    "HELD": 44,
+    "CATALOGUE_REUSE": 10
+  },
+  "decisions": {
+    "cusco-cathedral": {
+      "first_pass": "batch-003",
+      "previous_hold": "Near the pinned old-town point; the specific cathedral cannot inherit it based on distance.",
+      "scope_source": "https://whc.unesco.org/en/list/273/",
+      "status": "SOURCE_POINT",
+      "latitude": -13.5163,
+      "longitude": -71.9781,
+      "source": "https://en.wikipedia.org/?curid=18542464",
+      "reason": "Cathedral of Cusco on the Plaza de Armas, not the historic-city centre or the adjacent Iglesia de la Compañía.",
+      "qid": "Q2942242"
+    },
+    "dendera-temple": {
+      "first_pass": "batch-003",
+      "previous_hold": "Article point is the town, not the temple complex.",
+      "scope_source": "https://egymonuments.gov.eg/monuments/temple-of-dendera",
+      "status": "SOURCE_POINT",
+      "latitude": 26.141667,
+      "longitude": 32.670278,
+      "source": "https://en.wikipedia.org/?curid=1895214",
+      "reason": "Dendera temple enclosure at the named ancient site, not modern Dendera town; the Ministry of Tourism and Antiquities identifies the temple complex.",
+      "qid": "Q735254"
+    },
+    "durham-cathedral": {
+      "first_pass": "batch-003",
+      "previous_hold": "Cathedral and selected joint UNESCO property are nearby; reconcile scope before another pin.",
+      "scope_source": "https://whc.unesco.org/en/list/370/",
+      "status": "SOURCE_POINT",
+      "latitude": 54.773611,
+      "longitude": -1.576111,
+      "source": "https://en.wikipedia.org/?curid=206643",
+      "reason": "Specific Durham Cathedral building, not the joint cathedral-and-castle property reference.",
+      "qid": "Q746207"
+    },
+    "gjirokaster-castle": {
+      "first_pass": "batch-004",
+      "previous_hold": "The pinned component identifies the wider historic city and does not by itself establish the castle pin.",
+      "scope_source": "https://whc.unesco.org/en/list/569/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 40.074,
+      "longitude": 20.141,
+      "source": "https://en.wikipedia.org/?curid=20485153",
+      "reason": "Hilltop fortress footprint, not the UNESCO Museum-City of Gjirokastra component taken as a whole; the Albanian heritage entry identifies the castle.",
+      "qid": "Q636638"
+    },
+    "goreme-open-air-museum": {
+      "first_pass": "batch-004",
+      "previous_hold": "Article redirects to the municipality, whose candidate is 5 m from the existing Fairy Chimneys point, not the museum.",
+      "scope_source": "https://dosim.ktb.gov.tr/TR-51901/goreme-acikhava-muzesi.html",
+      "status": "SOURCE_POINT",
+      "latitude": 38.63908,
+      "longitude": 34.84559,
+      "source": "https://mapcarta.com/W26045752",
+      "reason": "OSM-mapped museum footprint, corroborated by the Turkish ministry's named museum east of Göreme town; reject the city and National Park coordinates."
+    },
+    "gunkanjima-hashima-island": {
+      "first_pass": "batch-004",
+      "previous_hold": "Existing component 1484-018 is about 1.4 km from the named UNESCO point and the island. Review the pinned source rather than copying the point.",
+      "scope_source": "https://www.japan.travel/en/japans-local-treasures/hashima-battleship-island/",
+      "status": "SOURCE_POINT",
+      "latitude": 32.628333,
+      "longitude": 129.738333,
+      "source": "https://whc.unesco.org/en/list/1484/maps/",
+      "reason": "Official Hashima component 1484-018 source table gives N32 37 42, E129 44 18 on the island; the old stored component is about 1.4 km to the southwest. Recheck the runtime import independently."
+    },
+    "haiti-sans-souci-palace": {
+      "first_pass": "batch-004",
+      "previous_hold": "Nearby shortlisted joint UNESCO property; resolve parent/component editorial scope before adding another pin.",
+      "scope_source": "https://whc.unesco.org/en/list/180/",
+      "status": "SOURCE_POINT",
+      "latitude": 19.604692,
+      "longitude": -72.218596,
+      "source": "https://en.wikipedia.org/?curid=7551510",
+      "reason": "The named palace ruin in Milot is distinct from the mountaintop Citadelle Lafferrière and narrower than the joint UNESCO park.",
+      "qid": "Q930795"
+    },
+    "knowth-passage-tomb": {
+      "first_pass": "batch-006",
+      "previous_hold": "An independently named chamber within the selected Brú na Bóinne umbrella; resolve duplicate scope before adding another pin.",
+      "scope_source": "https://heritageireland.ie/visit/places-to-visit/bru-na-boinne-visitor-centre-newgrange-knowth-and-dowth/",
+      "status": "SOURCE_POINT",
+      "latitude": 53.701667,
+      "longitude": -6.491667,
+      "source": "https://en.wikipedia.org/?curid=1630612",
+      "reason": "The named Knowth passage-tomb mound, not the Brú na Bóinne visitor centre or Newgrange. Heritage Ireland lists Knowth separately.",
+      "qid": "Q1482124"
+    },
+    "kourion-ancient-theatre": {
+      "first_pass": "batch-006",
+      "previous_hold": "Article point is the ancient city, not the named theatre.",
+      "scope_source": "https://www.visitcyprus.com/discover-cyprus/rural/sites-monuments/theatre-of-kourion-2/",
+      "status": "HELD",
+      "reason": "The exact theatre footprint is identifiable; maps put it within the Western Sovereign Base Area on Cyprus. Confirm Tripventory's territory treatment before assigning rather than inheriting the island's CYP code."
+    },
+    "krakow-main-market-square": {
+      "first_pass": "batch-006",
+      "previous_hold": "Pinned UNESCO 29 point is correctly near the square, but the existing runtime link identifies that entire property with Wawel Castle. Reusing the property would give the square and Wawel the same selected catalogue identity. Hold until the point can be recorded independently of the wider identity.",
+      "status": "SOURCE_POINT",
+      "latitude": 50.061897,
+      "longitude": 19.936755,
+      "source": "https://visitmalopolska.pl/en/obiekt/-/poi/rynek-glowny-krakow",
+      "reason": "The regional tourism authority publishes these numbers in its map for Rynek Główny. The whole-centre UNESCO point lies elsewhere on the square but its catalogue linkage to Wawel is not a square identity."
+    },
+    "lednice-palace": {
+      "first_pass": "batch-007",
+      "previous_hold": "Provider is the 143 km² Lednice–Valtice landscape; its point does not identify this specific palace.",
+      "scope_source": "https://whc.unesco.org/en/list/763/",
+      "status": "SOURCE_POINT",
+      "latitude": 48.801389,
+      "longitude": 16.805556,
+      "source": "https://cs.wikipedia.org/?curid=83709",
+      "reason": "Czech-language heritage page identifies Lednice Chateau itself, not the larger trans-municipal landscape or Valtice Palace.",
+      "qid": "Q370990"
+    },
+    "lindos-acropolis": {
+      "first_pass": "batch-007",
+      "previous_hold": "The returned point is for the municipality, not the ancient acropolis.",
+      "status": "SOURCE_POINT",
+      "latitude": 36.091628,
+      "longitude": 28.08805,
+      "source": "https://el.wikipedia.org/?curid=241437",
+      "reason": "The Greek page identifies the hilltop acropolis, not Lindos municipality or harbour.",
+      "qid": "Q421068"
+    },
+    "olpererhutte-bridge": {
+      "first_pass": "batch-009",
+      "previous_hold": "The Alpine Club publishes coordinates for the hut, not the suspension bridge.",
+      "scope_source": "https://www.olpererhuette.de/Aktivit%C3%A4ten/Rundwege",
+      "status": "HELD",
+      "reason": "The Alpine Club and hut operator distinguish the suspension bridge east of the hut, but the verified coordinates are for the hut. Use independently identified bridge geometry rather than that point.",
+      "rejected_leads": [
+        {
+          "title": "Olpererhütte",
+          "source": "https://de.wikipedia.org/?curid=338356",
+          "qid": "Q2021175",
+          "description": "Schutzhütte des Deutschen Alpenvereins"
+        }
+      ]
+    },
+    "templo-mayor": {
+      "first_pass": "batch-013",
+      "previous_hold": "The independent temple point is within 31 m of two current UNESCO catalogue components for different extents. Do not infer identity or duplicate points without an explicit decision.",
+      "scope_source": "https://sic.cultura.gob.mx/ficha.php?estado_id=9&table=zona_arqueologica&table_id=28",
+      "status": "SOURCE_POINT",
+      "latitude": 19.434914,
+      "longitude": -99.13145,
+      "source": "https://datos.inah.gob.mx/taxonomy/term/2025",
+      "reason": "INAH gives an exact point for the excavated Templo Mayor. The outlying English GeoData near the Zócalo was rejected; the separate archaeological-site footprint backs the INAH location."
+    },
+    "toledo-cathedral": {
+      "first_pass": "batch-013",
+      "previous_hold": "The current catalogue property reference differs from the verified cathedral footprint by about 49 m. Do not silently substitute the adjacent city-scale marker.",
+      "scope_source": "https://whc.unesco.org/en/list/379/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 39.857083,
+      "longitude": -4.023889,
+      "source": "https://en.wikipedia.org/?curid=30865360",
+      "reason": "Specific Toledo Cathedral building, as independently named in both source languages; no inheritance from the historic-city anchor.",
+      "qid": "Q1123180"
+    },
+    "venice-st-mark-s-basilica": {
+      "first_pass": "batch-014",
+      "previous_hold": "Basilica point is distinct from Doge’s Palace and the wider Venice property, all within 100 m; adjudicate the near-match rather than merging.",
+      "scope_source": "https://whc.unesco.org/en/list/394/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 45.434444,
+      "longitude": 12.339722,
+      "source": "https://en.wikipedia.org/?curid=211329",
+      "reason": "St Mark’s Basilica building, not the Doge’s Palace or the overall lagoon/inscribed property.",
+      "qid": "Q172988"
+    },
+    "verona-arena": {
+      "first_pass": "batch-014",
+      "previous_hold": "Independent amphitheatre footprint differs from historic-city catalogue anchor by about 53 m; no same-visit inference.",
+      "scope_source": "https://www.arena.it/en",
+      "status": "SOURCE_POINT",
+      "latitude": 45.438889,
+      "longitude": 10.994444,
+      "source": "https://en.wikipedia.org/?curid=703367",
+      "reason": "Identifies the amphitheatre footprint, not the Historic City of Verona reference point; also corroborated by the venue.",
+      "qid": "Q641556"
+    },
+    "westminster-abbey": {
+      "first_pass": "batch-014",
+      "previous_hold": "Independent abbey building point is 60 m from wider Westminster UNESCO property anchor; not interchangeable.",
+      "scope_source": "https://historicengland.org.uk/listing/the-list/list-entry/1291494",
+      "status": "SOURCE_POINT",
+      "latitude": 51.499444,
+      "longitude": -0.1275,
+      "source": "https://en.wikipedia.org/?curid=43245",
+      "reason": "Abbey church itself; Historic England lists the building separately, while UNESCO also includes Parliament and St Margaret’s Church.",
+      "qid": "Q5933"
+    },
+    "yazd-jameh-mosque": {
+      "first_pass": "batch-014",
+      "previous_hold": "Specific mosque point lies near wider historic city anchor; retain distinct identities.",
+      "scope_source": "https://whc.unesco.org/en/list/1544/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 31.901389,
+      "longitude": 54.368611,
+      "source": "https://en.wikipedia.org/?curid=10359244",
+      "reason": "Specific Jameh Mosque of Yazd at the building, independently identified by Persian page, not the Historic City of Yazd anchor.",
+      "qid": "Q1454816"
+    },
+    "ziggurat-of-ur": {
+      "first_pass": "batch-014",
+      "previous_hold": "Independent ziggurat point lies 31 m from larger Ur archaeological component; do not merge.",
+      "scope_source": "https://whc.unesco.org/en/list/1481/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 30.962778,
+      "longitude": 46.103056,
+      "source": "https://en.wikipedia.org/?curid=1794770",
+      "reason": "The ziggurat monument itself, not the overall Ur archaeological component in the Ahwar serial property.",
+      "qid": "Q202927"
+    },
+    "zocalo-mexico-city": {
+      "first_pass": "batch-014",
+      "previous_hold": "Plaza center lies near catalogue anchors for historic city and another property; not the same place extent.",
+      "scope_source": "https://mexicocity.cdmx.gob.mx/venues/plaza-de-la-constitucion-the-zocalo/?lang=en",
+      "status": "SOURCE_POINT",
+      "latitude": 19.432778,
+      "longitude": -99.133056,
+      "source": "https://en.wikipedia.org/?curid=1566846",
+      "reason": "Geodata specifically identifies the Plaza de la Constitución; the municipal venue listing confirms the square, not the historic district or cathedral.",
+      "qid": "Q1348507"
+    },
+    "agar-qim": {
+      "first_pass": "batch-001",
+      "scope_source": "https://heritagemalta.mt/explore/hagar-qim-and-mnajdra-archaeological-park/",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:132-002",
+      "source": "https://whc.unesco.org/en/list/132/maps/",
+      "reason": "UNESCO officially names component 132ter-002 Ħaġar Qim; the existing point matches that temple, distinct from Mnajdra."
+    },
+    "akko-crusader-halls": {
+      "first_pass": "batch-001",
+      "scope_source": "https://whc.unesco.org/en/list/1220/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 32.923678,
+      "longitude": 35.069461,
+      "source": "https://he.wikipedia.org/?curid=1004702",
+      "reason": "Hebrew page identifies the Knights’ Halls in Acre's historic citadel, not a town-wide point.",
+      "qid": "Q7002911"
+    },
+    "aksum-obelisks": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The provider locates one stele, while the entry refers to the wider group of obelisks. Find a documented representative point on the correct stelae field.",
+      "rejected_leads": [
+        {
+          "title": "Obelisk of Axum",
+          "source": "https://en.wikipedia.org/?curid=363978",
+          "qid": "Q2308606",
+          "description": "4th-century phonolite stele in Axum, Tigray Region, Ethiopia"
+        }
+      ]
+    },
+    "aleppo-citadel": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 36.199167,
+      "longitude": 37.1625,
+      "source": "https://www.wikidata.org/wiki/Q206231",
+      "reason": "Named hilltop citadel in Aleppo and not the full Ancient City of Aleppo inscription; the inscribed city's reference is close but has broader scope."
+    },
+    "alinja-castle": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 39.194016,
+      "longitude": 45.695514,
+      "source": "https://az.wikipedia.org/?curid=66761",
+      "reason": "The Azerbaijani-language profile locates Nakhchivan’s Alinja fortress, not the eponymous settlement.",
+      "qid": "Q2512493"
+    },
+    "amoreira-aqueduct-elvas": {
+      "first_pass": "batch-001",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:1367-001",
+      "source": "https://whc.unesco.org/en/list/1367/maps/",
+      "reason": "The official component table names 1367bis-001 Amoreira Aqueduct; not whole Elvas or the Historic Centre component."
+    },
+    "ancient-penjikent-ruins": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "Modern Panjakent, the excavation/museum, and the Sarazm archaeological site are separate. Seek a confirmed map footprint of the ancient Sogdian ruins."
+    },
+    "anta-grande-do-zambujeiro": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 38.539167,
+      "longitude": -8.014167,
+      "source": "https://en.wikipedia.org/?curid=2468241",
+      "reason": "The large named dolmen near Évora, not the city or a nearby separate megalith.",
+      "qid": "Q570513"
+    },
+    "apamea-colonnade": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The specific columned road in Apamea needs a named archaeological map point; do not use a generic city ruin or modern Qalaat al-Madiq."
+    },
+    "arashiyama-bamboo-grove": {
+      "first_pass": "batch-001",
+      "scope_source": "https://www.japan.travel/en/spot/1141/",
+      "status": "SOURCE_POINT",
+      "latitude": 35.009465,
+      "longitude": 135.666772,
+      "source": "https://www.wikidata.org/wiki/Q23579173",
+      "reason": "Specific Kyoto Bamboo Forest feature; JNTO independently distinguishes the named Sagano bamboo footpath from Arashiyama’s general district."
+    },
+    "ashgabat-monument-of-neutrality": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "Verify the relocated Monument of Neutrality rather than its former Ashgabat location or a generic civic pin."
+    },
+    "asmara-modernist-architecture": {
+      "first_pass": "batch-001",
+      "status": "CATALOGUE_REUSE",
+      "target": "unesco:1550",
+      "source": "https://whc.unesco.org/en/list/1550/maps/",
+      "reason": "Asmara Modernist Architecture denotes the inscribed A Modernist African City ensemble; use its documented representative point, not a generic city centroid."
+    },
+    "avebury-stone-circle": {
+      "first_pass": "batch-001",
+      "scope_source": "https://www.english-heritage.org.uk/visit/places/avebury/",
+      "status": "SOURCE_POINT",
+      "latitude": 51.428611,
+      "longitude": -1.854167,
+      "source": "https://en.wikipedia.org/?curid=351613",
+      "reason": "Article coordinates explicitly refer to the Neolithic henge, not the church or a village centroid.",
+      "qid": "Q661855"
+    },
+    "avila-city-walls": {
+      "first_pass": "batch-001",
+      "scope_source": "https://avilaturismo.gvam.es/en/activities/la-muralla-en",
+      "status": "SOURCE_POINT",
+      "latitude": 40.657472,
+      "longitude": -4.707294,
+      "source": "https://es.wikipedia.org/?curid=49638",
+      "reason": "Spanish page identifies the wall’s western circuit; reject English/UNESCO-scale old-town coordinate as not wall-specific.",
+      "qid": "Q3050235"
+    },
+    "baalbek-temple-of-bacchus": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 34.006079,
+      "longitude": 36.204038,
+      "source": "https://en.wikipedia.org/?curid=7937947",
+      "reason": "Named temple in the Baalbek complex, not the Temple of Jupiter or whole inscription.",
+      "qid": "Q1991217"
+    },
+    "baidicheng-white-emperor-city": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 31.0432,
+      "longitude": 109.5703,
+      "source": "https://en.wikipedia.org/?curid=2078241",
+      "reason": "White Emperor City fortress and temple complex; not a point for the length of Qutang Gorge.",
+      "qid": "Q803709"
+    },
+    "balkh-green-mosque": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 36.758333,
+      "longitude": 66.896667,
+      "source": "https://en.wikipedia.org/?curid=19858869",
+      "reason": "The named shrine/mosque in Balkh, not the saint’s biography or a different Blue Mosque in Mazar-i-Sharif.",
+      "qid": "Q3397498"
+    },
+    "bam-citadel": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 29.116856,
+      "longitude": 58.368475,
+      "source": "https://www.wikidata.org/wiki/Q43277",
+      "reason": "Arg-e Bam fortified citadel site; the UNESCO property also covers a much wider cultural landscape, not assigned as the same identity."
+    },
+    "barsana-monastery": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The monastery is not the UNESCO Wooden Churches of Maramureş church. The named Wikidata point publishes unsupported multi-degree precision; verify the monastery footprint independently.",
+      "rejected_leads": [
+        {
+          "title": "Mănăstirea Bârsana",
+          "source": "https://ro.wikipedia.org/?curid=321038",
+          "qid": "Q12736183",
+          "description": ""
+        }
+      ]
+    },
+    "bastei-bridge": {
+      "first_pass": "batch-001",
+      "scope_source": "https://www.sachsen-tourismus.de/poi/basteibruecke",
+      "status": "SOURCE_POINT",
+      "latitude": 50.96174,
+      "longitude": 14.073,
+      "source": "https://mapcarta.com/W370879537",
+      "reason": "Mapped Basteibrücke bridge deck, corroborated by Saxony's bridge listing; not the Bastei rock viewpoint."
+    },
+    "bath-roman-baths": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 51.3809,
+      "longitude": -2.3595,
+      "source": "https://en.wikipedia.org/?curid=539584",
+      "reason": "Roman Baths visitor complex within Bath, rather than a city-wide property point or the nearby abbey.",
+      "qid": "Q2540426"
+    },
+    "battir-terraces": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The provider locates modern Battir village, not a particular terrace or visitor trail in the inscribed agricultural landscape.",
+      "rejected_leads": [
+        {
+          "title": "Battir",
+          "source": "https://en.wikipedia.org/?curid=2297050",
+          "qid": "Q2915285",
+          "description": "Village in Bethlehem, Palestine"
+        }
+      ]
+    },
+    "bayon-temple": {
+      "first_pass": "batch-001",
+      "status": "CATALOGUE_REUSE",
+      "target": "achievement:angkor-wat/bayon",
+      "source": "https://en.wikipedia.org/wiki/Bayon",
+      "reason": "The existing named Bayon achievement point and Khmer temple refer to the same landmark at Angkor Thom, not the parent Angkor Wat coordinate. This is staging coordinate reuse only."
+    },
+    "ben-youssef-madrasa": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 31.631944,
+      "longitude": -7.986194,
+      "source": "https://en.wikipedia.org/?curid=1545038",
+      "reason": "Madrasa building in Marrakesh, not the nearby Ben Youssef Mosque or the broader medina.",
+      "qid": "Q1560540"
+    },
+    "beth-she-an-ruins": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "Ancient Scythopolis is a distinct visitor site from modern Beit She'an. The lookup item bundles their identities, so use the National Park’s named archaeological entrance or site footprint.",
+      "rejected_leads": [
+        {
+          "title": "Beit She'an",
+          "source": "https://en.wikipedia.org/?curid=323286",
+          "qid": "Q152368",
+          "description": "Neolithic settlement; city in Israel"
+        }
+      ]
+    },
+    "biertan-fortified-church": {
+      "first_pass": "batch-001",
+      "scope_source": "https://whc.unesco.org/en/list/596/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 46.135198,
+      "longitude": 24.521323,
+      "source": "https://en.wikipedia.org/?curid=42647340",
+      "reason": "Named fortified church, not Biertan settlement as a whole. Compare against the exact named UNESCO component before reuse.",
+      "qid": "Q16743875"
+    },
+    "block-arcade-melbourne": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": -37.815833,
+      "longitude": 144.964444,
+      "source": "https://en.wikipedia.org/?curid=8143068",
+      "reason": "The named Block Arcade between Collins and Elizabeth streets, not a generic Melbourne centre point.",
+      "qid": "Q2429342"
+    },
+    "blue-mosque-mazar-i-sharif": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 36.708333,
+      "longitude": 67.111111,
+      "source": "https://en.wikipedia.org/?curid=17910844",
+      "reason": "Shrine of Ali is the Mazar-i-Sharif Blue Mosque, not Balkh’s Green Mosque.",
+      "qid": "Q138388"
+    },
+    "bock-casemates": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 49.61174,
+      "longitude": 6.13676,
+      "source": "https://booking.luxembourg-city.com/guided-tour/guided-tour-bock-casemates-en.html",
+      "reason": "Tourist office publishes this Bock Casemates map point on Montée de Clausen; it is not the Pétrusse Casemates or a city-wide point."
+    },
+    "bodleian-library": {
+      "first_pass": "batch-001",
+      "scope_source": "https://visit.bodleian.ox.ac.uk/plan-your-visit/our-spaces",
+      "status": "SOURCE_POINT",
+      "latitude": 51.753889,
+      "longitude": -1.254444,
+      "source": "https://en.wikipedia.org/?curid=86728",
+      "reason": "At the Old Bodleian / Old Schools Quadrangle, not the Radcliffe Camera or the modern Weston Library.",
+      "qid": "Q82133"
+    },
+    "bonampak-murals": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The page identifies Bonampak archaeological park, not the Temple of the Murals (Structure 1) within it. Verify the building on a named excavation map.",
+      "rejected_leads": [
+        {
+          "title": "Bonampak",
+          "source": "https://en.wikipedia.org/?curid=175061",
+          "qid": "Q605455",
+          "description": "Mayan archaeological site in Chiapas, Mexico"
+        },
+        {
+          "title": "Bonampak",
+          "source": "https://es.wikipedia.org/?curid=359793",
+          "qid": "Q605455",
+          "description": "zona arqueológica chiapaneca de origen maya, México"
+        }
+      ]
+    },
+    "bonifacio-citadel": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 41.38778,
+      "longitude": 9.15946,
+      "source": "https://fr.wikipedia.org/?curid=11640816",
+      "reason": "French heritage record identifies the citadel peninsula in Bonifacio, not the commune centroid.",
+      "qid": "Q22949605"
+    },
+    "bosra-roman-theatre": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 32.51773,
+      "longitude": 36.48157,
+      "source": "https://www.wikidata.org/wiki/Q3056297",
+      "reason": "Named Roman Theatre site at Bosra; the Old City and UNESCO Areas 1 and 2 have broader scopes."
+    },
+    "brienz-rothorn-railway": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "The official railway has two termini and intermediate stations. Need a verified coordinate for the Brienz public departure, not an unexplained point on the line.",
+      "rejected_leads": [
+        {
+          "title": "Brienz Rothorn Railway",
+          "source": "https://en.wikipedia.org/?curid=648504",
+          "qid": "Q5547251",
+          "description": "Rack railway in Bern, Switzerland"
+        }
+      ]
+    },
+    "bruges-belfry": {
+      "first_pass": "batch-002",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:943-004",
+      "source": "https://whc.unesco.org/en/list/943/maps/",
+      "reason": "The official named Belgian Belfort en Hallen component at Bruges matches the tower; do not copy the FR/BEL serial property’s parent point."
+    },
+    "buddha-dordenma": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 27.443697,
+      "longitude": 89.645691,
+      "source": "https://drukneykor.gov.bt/job/buddha-dordenma/",
+      "reason": "Bhutan government listing gives the named Buddha Dordenma site and map point on the correct Kuensel Phodrang ridge."
+    },
+    "bukhara-poi-kalyan": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 39.775833,
+      "longitude": 64.414167,
+      "source": "https://en.wikipedia.org/?curid=4731919",
+      "reason": "Po-i-Kalyan complex by the Kalyan Minaret and Mosque; reject the materially displaced Russian-language coordinate.",
+      "qid": "Q4368936"
+    },
+    "bulguksa-temple": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 35.79,
+      "longitude": 129.332222,
+      "source": "https://en.wikipedia.org/?curid=356774",
+      "reason": "Temple complex at Bulguksa, not Seokguram Grotto or the joint property point between the two.",
+      "qid": "Q408318"
+    },
+    "buzludzha-monument": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 42.73581,
+      "longitude": 25.39385,
+      "source": "https://www.wikidata.org/wiki/Q1058720",
+      "reason": "Named Buzludzha Memorial House building and not its namesake mountain peak or township."
+    },
+    "caesarea": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 32.5011,
+      "longitude": 34.8923,
+      "source": "https://www.wikidata.org/wiki/Q319242",
+      "reason": "Ancient Caesarea Maritima ruins within the named park, corroborated by the national parks authority; not the modern town of Caesarea."
+    },
+    "cambridge-king-s-college-chapel": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 52.2048,
+      "longitude": 0.1165,
+      "source": "https://en.wikipedia.org/?curid=2561939",
+      "reason": "Named chapel at King’s College, not the Cambridge college as a whole.",
+      "qid": "Q1263246"
+    },
+    "capernaum-synagogue": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "The named archaeological synagogue is not Capernaum village or the lake-shore church. Need the excavated building footprint, not the primary site point.",
+      "rejected_leads": [
+        {
+          "title": "Capernaum",
+          "source": "https://en.wikipedia.org/?curid=346261",
+          "qid": "Q59174",
+          "description": "Village at Lake Tiberias in historical Judea"
+        }
+      ]
+    },
+    "caracol-maya-ruins": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 16.763889,
+      "longitude": -89.1175,
+      "source": "https://en.wikipedia.org/?curid=45483709",
+      "reason": "Caracol archaeological ruins in Belize, not another same-name site or a settlement.",
+      "qid": "Q1035336"
+    },
+    "castillo-san-cristobal": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 18.467222,
+      "longitude": -66.111111,
+      "source": "https://en.wikipedia.org/?curid=707763",
+      "reason": "Named San Cristóbal fort, distinct from El Morro and broader San Juan fortifications.",
+      "qid": "Q3748608"
+    },
+    "catherine-palace": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 59.716111,
+      "longitude": 30.395556,
+      "source": "https://en.wikipedia.org/?curid=827457",
+      "reason": "Catherine Palace at Tsarskoye Selo; not the separate Alexander Palace or Saint Petersburg centre.",
+      "qid": "Q2854543"
+    },
+    "cederberg-rock-art": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "The nomination does not identify which Cederberg public rock-art trail or rock shelter represents the experience; do not use a range midpoint or a restricted panel.",
+      "rejected_leads": [
+        {
+          "title": "Cederberg",
+          "source": "https://en.wikipedia.org/?curid=643201",
+          "qid": "Q184284",
+          "description": "Mountain range in Western Cape, South Africa"
+        }
+      ]
+    },
+    "cern-science-gateway": {
+      "first_pass": "batch-002",
+      "scope_source": "https://home.cern/sites/default/files/file/pdfs/CERN_Access_Map_EN.pdf",
+      "status": "HELD",
+      "reason": "CERN distinguishes its public Science Gateway reception from its campus and separate entrances. Obtain the actual public visitor point, not the CERN institutional centroid."
+    },
+    "chaco-canyon-pueblo-bonito": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 36.0607,
+      "longitude": -107.9617,
+      "source": "https://en.wikipedia.org/?curid=3297005",
+      "reason": "At the named Pueblo Bonito great house, not a Chaco Canyon centre or the park visitor centre.",
+      "qid": "Q1060888"
+    },
+    "chapel-bridge-lucerne": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 47.051667,
+      "longitude": 8.3075,
+      "source": "https://en.wikipedia.org/?curid=1811906",
+      "reason": "Kapellbrücke across the Reuss, not the Spreuer Bridge or the city.",
+      "qid": "Q25225"
+    },
+    "chefchaouen-medina": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "The exact medina and its gates are narrower than Chefchaouen municipality; do not transfer a city point without checking the historic core footprint.",
+      "rejected_leads": [
+        {
+          "title": "Chefchaouen",
+          "source": "https://en.wikipedia.org/?curid=2014809",
+          "qid": "Q676778",
+          "description": "City in Tangier-Tetouan-Al Hoceima, Morocco"
+        }
+      ]
+    },
+    "chernivtsi-university-residence": {
+      "first_pass": "batch-002",
+      "status": "CATALOGUE_REUSE",
+      "target": "unesco:1330",
+      "source": "https://whc.unesco.org/en/list/1330/maps/",
+      "reason": "The Chernivtsi University Residence ensemble is the named Residence of Bukovinian and Dalmatian Metropolitans inscription, not the rest of the city or a generic campus pin."
+    },
+    "chichicastenango-santo-tomas-church": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "Need an independently identified Santo Tomás church in Chichicastenango (not the adjacent municipal market or town's other chapel)."
+    },
+    "choeung-ek-memorial": {
+      "first_pass": "batch-002",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:1748-003",
+      "source": "https://whc.unesco.org/en/list/1748/maps/",
+      "reason": "The official third Cambodian Memorial Sites component is the named public Choeung Ek memorial centre, not Tuol Sleng or the whole serial property."
+    },
+    "chornobyl-exclusion-zone-pripyat": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "Pripyat city and the legally defined exclusion zone are not interchangeable. No public historic interpretive anchor credibly represents the combined label.",
+      "rejected_leads": [
+        {
+          "title": "Pripyat",
+          "source": "https://en.wikipedia.org/?curid=509972",
+          "qid": "Q170456",
+          "description": "Abandoned city in Kyiv Oblast, Ukraine"
+        },
+        {
+          "title": "Chernobyl exclusion zone",
+          "source": "https://en.wikipedia.org/?curid=1021628",
+          "qid": "Q1050926",
+          "description": "Disaster exclusion zone in Ukraine"
+        }
+      ]
+    },
+    "church-of-saint-sava": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 44.798056,
+      "longitude": 20.468539,
+      "source": "https://en.wikipedia.org/?curid=906647",
+      "reason": "Saint Sava church building in Vračar; the legacy CS GeoData code was not used as a modern territory classification.",
+      "qid": "Q330385"
+    },
+    "church-of-st-john-at-kaneo": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 41.111086,
+      "longitude": 20.788658,
+      "source": "https://en.wikipedia.org/?curid=11195698",
+      "reason": "Named St John church on the Kaneo shore promontory, not the city or whole Ohrid UNESCO property.",
+      "qid": "Q164664"
+    },
+    "church-of-the-holy-sepulchre": {
+      "first_pass": "batch-002",
+      "scope_source": "https://www.wikidata.org/wiki/Q187702",
+      "status": "HELD",
+      "reason": "The exact church point is visible but current nomination and source territorial metadata disagree in the Old City. Retain the discrepancy for territory policy rather than making an independent assignment.",
+      "rejected_leads": [
+        {
+          "title": "Church of the Holy Sepulchre",
+          "source": "https://en.wikipedia.org/?curid=7810",
+          "qid": "Q187702",
+          "description": "Church in Jerusalem"
+        }
+      ]
+    },
+    "chureito-pagoda": {
+      "first_pass": "batch-002",
+      "scope_source": "https://www.city.fujiyoshida.yamanashi.jp/page/1333.html",
+      "status": "SOURCE_POINT",
+      "latitude": 35.50129,
+      "longitude": 138.80136,
+      "source": "https://mapcarta.com/W242668128",
+      "reason": "Named pagoda footprint confirmed by Fujiyoshida’s site; park-level and camera-location points rejected."
+    },
+    "citadelle-laferriere": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 19.573611,
+      "longitude": -72.243889,
+      "source": "https://en.wikipedia.org/?curid=2303791",
+      "reason": "Hilltop fortress itself, distinct from Sans-Souci Palace and the wider National History Park.",
+      "qid": "Q206194"
+    },
+    "coimbra-joanina-library": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 40.2071,
+      "longitude": -8.4265,
+      "source": "https://en.wikipedia.org/?curid=2301562",
+      "reason": "Joanina Library building on Coimbra’s university campus, not the whole university.",
+      "qid": "Q1773229"
+    },
+    "colmar-petite-venise": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 48.074022,
+      "longitude": 7.35761,
+      "source": "https://fr.wikipedia.org/?curid=6128976",
+      "reason": "The local-language page identifies the Petite Venise canalside neighborhood rather than a Colmar city centroid.",
+      "qid": "Q3377391"
+    },
+    "colonia-del-sacramento-porton-de-campo": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "The Portón de Campo is the historic gateway, not the Colonia del Sacramento heritage quarter as a whole; require a gate-only source."
+    },
+    "comuna-13-medellin": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "Administrative Comuna 13 point is not the San Javier public escalators/mural route that visitors commonly mean. Seek a named trail or visitor anchor.",
+      "rejected_leads": [
+        {
+          "title": "Comuna 13, Medellín",
+          "source": "https://en.wikipedia.org/?curid=74958338",
+          "qid": "Q5780440",
+          "description": "Commune of the city of Medellín, Colombia"
+        },
+        {
+          "title": "San Javier (Medellín)",
+          "source": "https://es.wikipedia.org/?curid=1116371",
+          "qid": "Q5780440",
+          "description": "comuna 13 de Medellín, Antioquia, Colombia"
+        }
+      ]
+    },
+    "congonhas-twelve-prophets": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": -20.507976,
+      "longitude": -43.860768,
+      "source": "https://www.wikidata.org/wiki/Q7857641",
+      "reason": "Sculpture group in the sanctuary forecourt, not a town-wide Congonhas point; UNESCO confirms the Twelve Prophets on the sanctuary stairway and forecourt."
+    },
+    "coricancha-cusco": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": -13.520111,
+      "longitude": -71.975722,
+      "source": "https://es.wikipedia.org/?curid=244331",
+      "reason": "Named Qorikancha temple and Santo Domingo complex, distinct from the cathedral and the full Historic City of Cusco.",
+      "qid": "Q817594"
+    },
+    "coro-colonial-historic-quarter": {
+      "first_pass": "batch-002",
+      "status": "HELD",
+      "reason": "UNESCO Coro and its Port includes La Vela; combined property anchor does not identify the nominated Coro historic quarter alone.",
+      "rejected_leads": [
+        {
+          "title": "Coro and its Port",
+          "source": "https://en.wikipedia.org/?curid=29877645",
+          "qid": "Q65621655",
+          "description": ""
+        }
+      ]
+    },
+    "ctesiphon-taq-kasra": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 33.093611,
+      "longitude": 44.580833,
+      "source": "https://en.wikipedia.org/?curid=12259058",
+      "reason": "The extant Taq Kasra arch, not an arbitrary point in ancient Ctesiphon.",
+      "qid": "Q1486703"
+    },
+    "cuenca-new-cathedral": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": -2.8975,
+      "longitude": -79.005,
+      "source": "https://en.wikipedia.org/?curid=19974461",
+      "reason": "The New Cathedral building adjoining Parque Calderón, distinct from the Old Cathedral and Cuenca historic-centre reference.",
+      "qid": "Q15072543"
+    },
+    "dacian-fortress-sarmizegetusa-regia": {
+      "first_pass": "batch-003",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:906-001",
+      "source": "https://whc.unesco.org/en/list/906/maps/",
+      "reason": "Official component 906-001 is the Dacian capital at Sarmizegetusa Regia; its map reference is distinct from Roman Ulpia Traiana Sarmizegetusa."
+    },
+    "dahshur-bent-pyramid": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 29.790278,
+      "longitude": 31.209167,
+      "source": "https://en.wikipedia.org/?curid=693688",
+      "reason": "Bent Pyramid monument at Dahshur, not the nearby Red Pyramid or the much wider Memphis necropolis.",
+      "qid": "Q459608"
+    },
+    "dali-theatre-museum": {
+      "first_pass": "batch-003",
+      "scope_source": "https://visitmuseum.gencat.cat/en/museum/teatre-museu-dali/information-and-map",
+      "status": "SOURCE_POINT",
+      "latitude": 42.268056,
+      "longitude": 2.959444,
+      "source": "https://commons.wikimedia.org/wiki/Institution:Teatre-Museu_Dal%C3%AD_(Figueres)",
+      "reason": "Figueres Theatre-Museum institution marker, corroborated by Catalonia’s museum registry map; exclude Púbol and Portlligat."
+    },
+    "dar-al-hajar-rock-palace": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 15.44108,
+      "longitude": 44.12513,
+      "source": "https://en.wikipedia.org/?curid=45220237",
+      "reason": "Dar al-Hajar rock palace at Wadi Dhar, not a settlement centre or a higher-level landscape point.",
+      "qid": "Q3025692"
+    },
+    "david-gareja-monastery": {
+      "first_pass": "batch-003",
+      "status": "HELD",
+      "reason": "The monastery complex crosses contested scope along the Georgia/Azerbaijan border region. Confirm the Georgia-side Lavra visitor anchor and that it is the intended scope before pinning the full label.",
+      "rejected_leads": [
+        {
+          "title": "David Gareji monastery complex",
+          "source": "https://en.wikipedia.org/?curid=590397",
+          "qid": "Q1178627",
+          "description": "Monastery in Georgia"
+        }
+      ]
+    },
+    "deception-island-whalers-bay": {
+      "first_pass": "batch-003",
+      "scope_source": "https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=133607",
+      "status": "SOURCE_POINT",
+      "latitude": -62.983333,
+      "longitude": -60.566667,
+      "source": "https://www.ats.aq/devAS/e/Ats/Guideline/30c44ada-60be-404c-9665-331b79c81ecf",
+      "reason": "Antarctic Treaty Secretariat gives this representative location for the named two-kilometre visitor bay, corroborated by the Antarctic Gazetteer; not the island midpoint or any specific landing point."
+    },
+    "dinant-citadel": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 50.261744,
+      "longitude": 4.913394,
+      "source": "https://fr.wikipedia.org/?curid=2677325",
+      "reason": "French-language page identifies the hilltop citadel in Dinant, not the riverfront or town centroid.",
+      "qid": "Q2974385"
+    },
+    "diriyah-at-turaif": {
+      "first_pass": "batch-003",
+      "status": "CATALOGUE_REUSE",
+      "target": "unesco:1329",
+      "source": "https://whc.unesco.org/en/list/1329/",
+      "reason": "The named At-Turaif District at Diriyah is this exact inscribed district, not the wider Diriyah tourism development."
+    },
+    "djanet-rock-art": {
+      "first_pass": "batch-003",
+      "status": "HELD",
+      "reason": "Tassili n’Ajjer is much broader than a Djanet rock art visit. No named currently public interpretation point established in this pass.",
+      "rejected_leads": [
+        {
+          "title": "Tassili n'Ajjer",
+          "source": "https://en.wikipedia.org/?curid=1184685",
+          "qid": "Q190048",
+          "description": "Sandstone massif in Algeria's central Sahara Desert"
+        }
+      ]
+    },
+    "djerba-el-ghriba-synagogue": {
+      "first_pass": "batch-003",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:1640-017",
+      "source": "https://whc.unesco.org/en/list/1640/maps/",
+      "reason": "Djerba serial component 1640-017 names Synagogue La Ghriba and the stored point matches its published position; the Erriadh settlement is a different component."
+    },
+    "donggung-palace-wolji-pond": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 35.834619,
+      "longitude": 129.227114,
+      "source": "https://en.wikipedia.org/?curid=2270778",
+      "reason": "The historic palace and named Wolji pond visitor complex, not Daereungwon Tomb Park.",
+      "qid": "Q496454"
+    },
+    "douro-valley-pinhao": {
+      "first_pass": "batch-003",
+      "status": "HELD",
+      "reason": "The provider redirects to Alijó municipality; neither its point nor the Douro world heritage reference locates the Pinhão experience.",
+      "rejected_leads": [
+        {
+          "title": "Alijó",
+          "source": "https://en.wikipedia.org/?curid=3654702",
+          "qid": "Q712064",
+          "description": "Municipality in Norte, Portugal"
+        }
+      ]
+    },
+    "drombeg-stone-circle": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 51.56456,
+      "longitude": -9.08702,
+      "source": "https://en.wikipedia.org/?curid=9169689",
+      "reason": "Named Drombeg stone circle, with independent identity confirmation from Heritage Ireland.",
+      "qid": "Q1260144"
+    },
+    "east-side-gallery": {
+      "first_pass": "batch-003",
+      "scope_source": "https://www.stiftung-berliner-mauer.de/en/east-side-gallery/visit/map-information",
+      "status": "SOURCE_POINT",
+      "latitude": 52.503056,
+      "longitude": 13.444722,
+      "source": "https://www.wikidata.org/wiki/Q313746",
+      "reason": "Representative point on the named Berlin Wall mural corridor along Mühlenstraße, not an arbitrary Berlin Wall memorial."
+    },
+    "egyptian-museum-cairo": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 30.047778,
+      "longitude": 31.233333,
+      "source": "https://en.wikipedia.org/?curid=187781",
+      "reason": "The museum on Tahrir Square; not the Grand Egyptian Museum in Giza or NMEC.",
+      "qid": "Q201219"
+    },
+    "ertugrul-gazi-mosque-ashgabat": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 37.933056,
+      "longitude": 58.398889,
+      "source": "https://en.wikipedia.org/?curid=25081059",
+      "reason": "Ertuğrul Gazi Mosque building in Ashgabat, not another mosque named for Ertuğrul in Türkiye.",
+      "qid": "Q993863"
+    },
+    "etchmiadzin-cathedral": {
+      "first_pass": "batch-003",
+      "scope_source": "https://whc.unesco.org/en/list/1011/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 40.16186,
+      "longitude": 44.291,
+      "source": "https://en.wikipedia.org/?curid=906754",
+      "reason": "The cathedral at the Mother See complex, not Zvartnots ruins or the combined UNESCO serial property.",
+      "qid": "Q1294648"
+    },
+    "etretat-cliffs": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 49.7064,
+      "longitude": 0.1948,
+      "source": "https://www.wikidata.org/wiki/Q113840948",
+      "reason": "Named Étretat natural-site point on the western cliffs near the natural arch, not the commune centre."
+    },
+    "falu-copper-mine": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 60.598889,
+      "longitude": 15.612222,
+      "source": "https://en.wikipedia.org/?curid=24823737",
+      "reason": "Named Falun copper mine; wider Great Copper Mountain mining area includes surrounding settlement.",
+      "qid": "Q636194"
+    },
+    "fl-ibanen-bergen": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 60.396361,
+      "longitude": 5.328425,
+      "source": "https://en.wikipedia.org/?curid=1640135",
+      "reason": "Coordinate at Fløibanen's Bergen lower station, the documented boarding point, not the Fløyen summit.",
+      "qid": "Q117767"
+    },
+    "flam-railway": {
+      "first_pass": "batch-003",
+      "status": "HELD",
+      "reason": "Flåm Line provider points disagree along the route. Use an evidenced boarding station only after settling the route-anchor convention, not a random point on the railway.",
+      "rejected_leads": [
+        {
+          "title": "Flåm Line",
+          "source": "https://en.wikipedia.org/?curid=3141273",
+          "qid": "Q402957",
+          "description": "Railway line in Aurland, Norway"
+        }
+      ]
+    },
+    "fo-guang-shan-buddha-museum": {
+      "first_pass": "batch-003",
+      "scope_source": "https://www.fgsbmc.org.tw/EN/public-service.aspx",
+      "status": "HELD",
+      "reason": "Taiwan tourism and the institution map show the monastery and museum as two separate destinations, with a shuttle. A museum point alone is not justified for the combined nomination.",
+      "rejected_leads": [
+        {
+          "title": "Fo Guang Shan Buddha Museum",
+          "source": "https://en.wikipedia.org/?curid=34312361",
+          "qid": "Q4984158",
+          "description": "Museum in Dashu, Kaohsiung, Taiwan"
+        },
+        {
+          "title": "佛光山佛陀紀念館",
+          "source": "https://zh.wikipedia.org/?curid=1553076",
+          "qid": "Q4984158",
+          "description": "位於臺灣高雄大樹的佛教博物館、佛寺"
+        }
+      ]
+    },
+    "fort-zeelandia": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 5.825278,
+      "longitude": -55.15,
+      "source": "https://en.wikipedia.org/?curid=680746",
+      "reason": "Fort Zeelandia in Paramaribo, not the same-name fort in Tainan; keep distinct from the encompassing Historic Inner City.",
+      "qid": "Q656587"
+    },
+    "fortaleza-san-fernando-de-omoa": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 15.778903,
+      "longitude": -88.040258,
+      "source": "https://es.wikipedia.org/?curid=944879",
+      "reason": "Honduran fort footprint in the Spanish page; reject the English page’s town point approximately half a kilometre away.",
+      "qid": "Q1438892"
+    },
+    "gangtey-monastery": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "The only named source is rounded to an arcminute; seek a building-specific map point for Gangteng Monastery.",
+      "rejected_leads": [
+        {
+          "title": "Gangteng Monastery",
+          "source": "https://en.wikipedia.org/?curid=18299125",
+          "qid": "Q4133200",
+          "description": "Buddhist monastery in Bhutan"
+        }
+      ]
+    },
+    "giethoorn-canals": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "The Giethoorn record refers to the full settlement. Choose a documented representative point on the navigable historic canal network rather than a village centre.",
+      "rejected_leads": [
+        {
+          "title": "Giethoorn",
+          "source": "https://en.wikipedia.org/?curid=1141007",
+          "qid": "Q1025664",
+          "description": "Village in Overijssel, Netherlands"
+        }
+      ]
+    },
+    "glendalough-monastic-site": {
+      "first_pass": "batch-004",
+      "status": "SOURCE_POINT",
+      "latitude": 53.010278,
+      "longitude": -6.3275,
+      "source": "https://en.wikipedia.org/?curid=81236",
+      "reason": "Point at the monastic settlement by the round tower, not the Glendalough lakes or whole valley.",
+      "qid": "Q691153"
+    },
+    "granada-la-merced-church": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "Confirm the named Iglesia de La Merced in Granada, Nicaragua, not similarly named churches in other Granadas."
+    },
+    "grand-canal-venice": {
+      "first_pass": "batch-004",
+      "status": "SOURCE_POINT",
+      "latitude": 45.442222,
+      "longitude": 12.326389,
+      "source": "https://www.wikidata.org/wiki/Q309243",
+      "reason": "Representative mapped point in the named Grand Canal waterway, not the Rialto Bridge or city/lagoon location."
+    },
+    "great-belt-bridge": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "The record/coordinate covers the Great Belt bridge–tunnel transport link; the official accessible viewing plateau is a distinct destination and the combined source is too coarse.",
+      "rejected_leads": [
+        {
+          "title": "Great Belt Bridge",
+          "source": "https://en.wikipedia.org/?curid=47610",
+          "qid": "Q213962",
+          "description": "Bridge–tunnel road and railway crossing of the Great Belt in Denmark"
+        }
+      ]
+    },
+    "guiana-space-centre": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "Spaceport footprint and coordinates refer to different parts of a large facility; seek the public space museum or visitor reception if that is the intended nomination.",
+      "rejected_leads": [
+        {
+          "title": "Guiana Space Centre",
+          "source": "https://en.wikipedia.org/?curid=183717",
+          "qid": "Q308987",
+          "description": "French and European spaceport in French Guiana"
+        }
+      ]
+    },
+    "gyeongju-tumuli-park": {
+      "first_pass": "batch-004",
+      "scope_source": "https://whc.unesco.org/en/list/976/maps/",
+      "status": "SOURCE_POINT",
+      "latitude": 35.838,
+      "longitude": 129.212,
+      "source": "https://en.wikipedia.org/?curid=79083399",
+      "reason": "Daereungwon Tomb Complex in Gyeongju, not Donggung Palace and Wolji Pond or a city-wide marker.",
+      "qid": "Q17278215"
+    },
+    "hallstatt-salt-mine": {
+      "first_pass": "batch-004",
+      "status": "HELD",
+      "reason": "Archaeology site and operator identify multiple salt-mine experiences and levels, not the same public entrance. Await a verified Hallstatt Salzwelten visitor point.",
+      "rejected_leads": [
+        {
+          "title": "Hallstatt (Archäologie)",
+          "source": "https://de.wikipedia.org/?curid=7628775",
+          "qid": "Q14544359",
+          "description": "archäologische Stätte in Österreich"
+        }
+      ]
+    },
+    "hissar-fortress": {
+      "first_pass": "batch-005",
+      "status": "SOURCE_POINT",
+      "latitude": 38.484061,
+      "longitude": 68.593416,
+      "source": "https://ru.wikipedia.org/?curid=10090097",
+      "reason": "Geodata locates the named Hisor fortress rather than the city of Hisor.",
+      "qid": "Q20614705"
+    },
+    "hulbuk-fortress": {
+      "first_pass": "batch-005",
+      "status": "SOURCE_POINT",
+      "latitude": 37.778889,
+      "longitude": 69.555556,
+      "source": "https://ru.wikipedia.org/?curid=6146495",
+      "reason": "Hulbuk archaeological complex in Kurbon Shahid, rather than the modern Hulbuk town in English GeoData.",
+      "qid": "Q18624092"
+    },
+    "jacmel-historic-houses": {
+      "first_pass": "batch-005",
+      "status": "HELD",
+      "reason": "Jacmel commune coordinates do not identify the historic houses. Require a defined streetscape or documented group before choosing a point.",
+      "rejected_leads": [
+        {
+          "title": "Jacmel",
+          "source": "https://en.wikipedia.org/?curid=1278065",
+          "qid": "Q923362",
+          "description": "Commune in Sud-Est, Haiti"
+        }
+      ]
+    },
+    "jibla-queen-arwa-mosque": {
+      "first_pass": "batch-005",
+      "status": "SOURCE_POINT",
+      "latitude": 13.922083,
+      "longitude": 44.145944,
+      "source": "https://en.wikipedia.org/?curid=54683578",
+      "reason": "Named Queen Arwa Mosque in Jibla, rather than its modern settlement.",
+      "qid": "Q12204250"
+    },
+    "kaesong-koryo-museum": {
+      "first_pass": "batch-005",
+      "status": "HELD",
+      "reason": "The named Koryo Museum’s Wikidata country statements conflict. Verify the DPRK Kaesong Sungkyunkwan historical complex component and its point independently before accepting.",
+      "rejected_leads": [
+        {
+          "title": "고려박물관",
+          "source": "https://ko.wikipedia.org/?curid=209198",
+          "qid": "Q6149067",
+          "description": ""
+        }
+      ]
+    },
+    "kakku-pagodas": {
+      "first_pass": "batch-005",
+      "scope_source": "https://www.amca.art/southern-shan-assets/shn005",
+      "status": "SOURCE_POINT",
+      "latitude": 20.445361,
+      "longitude": 97.138806,
+      "source": "https://commons.wikimedia.org/wiki/Category:Kakku_Pagodas",
+      "reason": "Named pagoda complex location corroborated by AMCA's Southern Shan heritage inventory, not the neighboring villages."
+    },
+    "kakum-national-park-canopy-walk": {
+      "first_pass": "batch-005",
+      "scope_source": "https://www.kakumpark.com/explore-kakum-park/",
+      "status": "SOURCE_POINT",
+      "latitude": 5.35362,
+      "longitude": -1.38344,
+      "source": "https://mapcarta.com/N558549732",
+      "reason": "Named Kakum Canopy Walkway feature; the site's official operator and specialist bridge inventory corroborate it; not the visitor office."
+    },
+    "kanchanaburi-bridge-over-the-river-kwai": {
+      "first_pass": "batch-006",
+      "status": "HELD",
+      "reason": "The nominal search returns the film instead of the real Khwae Yai railway bridge; find a direct verified attraction or heritage point for the current bridge.",
+      "rejected_leads": [
+        {
+          "title": "The Bridge on the River Kwai",
+          "source": "https://en.wikipedia.org/?curid=42856",
+          "qid": "Q188718",
+          "description": "1957 film directed by David Lean"
+        }
+      ]
+    },
+    "king-s-palace-museum-nyanza": {
+      "first_pass": "batch-006",
+      "status": "HELD",
+      "reason": "Need a specific King’s Palace Museum building/visitor site in Nyanza separate from other royal museums and palaces there."
+    },
+    "kotor-city-walls": {
+      "first_pass": "batch-006",
+      "status": "HELD",
+      "reason": "The Kotor fortifications are a circuit; the retrieved UNESCO-linked point isn't proven to be a designated visitor entrance or a representative wall feature.",
+      "rejected_leads": [
+        {
+          "title": "Fortifications of Kotor",
+          "source": "https://en.wikipedia.org/?curid=20243360",
+          "qid": "Q12907852",
+          "description": "UNESCO World Heritage Site in Montenegro"
+        }
+      ]
+    },
+    "kusatsu-yubatake": {
+      "first_pass": "batch-006",
+      "status": "SOURCE_POINT",
+      "latitude": 36.622835,
+      "longitude": 138.596711,
+      "source": "https://www.japan.travel/en/spot/1518/",
+      "reason": "JNTO embeds this named Yubatake hot-water field marker, not a coordinate for Kusatsu town."
+    },
+    "la-venta-olmec-park": {
+      "first_pass": "batch-006",
+      "status": "HELD",
+      "reason": "Need a map tied to the named La Venta Park Museum in Villahermosa, not the original Olmec archaeological site near La Venta in Tabasco."
+    },
+    "lahij-copper-craft-quarter": {
+      "first_pass": "batch-007",
+      "scope_source": "https://heritage.org.az/en/managed-units/lahij-state-historical-and-cultural-reserve",
+      "status": "HELD",
+      "reason": "Heritage inventory names Boyuk/Bazar Street for the coppersmiths. A point on that street is still needed; the village and intangible UNESCO craft are not coordinates."
+    },
+    "living-root-bridges-meghalaya": {
+      "first_pass": "batch-007",
+      "status": "HELD",
+      "reason": "Multiple root bridges across Meghalaya are distinct places. Without a narrower editorial nomination it would be misleading to choose one by default.",
+      "rejected_leads": [
+        {
+          "title": "Living root bridge",
+          "source": "https://en.wikipedia.org/?curid=44188424",
+          "qid": "Q18349989",
+          "description": "Type of pedestrian bridge made with live trees"
+        }
+      ]
+    },
+    "lotte-world-tower": {
+      "first_pass": "batch-007",
+      "status": "SOURCE_POINT",
+      "latitude": 37.5125,
+      "longitude": 127.102778,
+      "source": "https://en.wikipedia.org/?curid=24912179",
+      "reason": "Tower footprint identifies the building containing Seoul Sky; no separate roof or district coordinate.",
+      "qid": "Q494895"
+    },
+    "malinalco-archaeological-site": {
+      "first_pass": "batch-007",
+      "status": "SOURCE_POINT",
+      "latitude": 18.953333,
+      "longitude": -99.503056,
+      "source": "https://es.wikipedia.org/?curid=7149799",
+      "reason": "Spanish page identifies the Cerro de los Ídolos ruins, not the town. INAH separately maps the site's visitor area.",
+      "qid": "Q21503942"
+    },
+    "massawa-old-town": {
+      "first_pass": "batch-008",
+      "status": "HELD",
+      "reason": "Massawa’s modern city includes mainland and island areas. It does not identify the historic Old Town island or a representative public feature.",
+      "rejected_leads": [
+        {
+          "title": "Massawa",
+          "source": "https://en.wikipedia.org/?curid=555921",
+          "qid": "Q275635",
+          "description": "Port city in Eritrea"
+        }
+      ]
+    },
+    "akchour-waterfalls": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "The gazetteer distinguishes Akchour village from multiple separate waterfall trail destinations. The village point cannot represent them.",
+      "rejected_leads": [
+        {
+          "title": "Akchour",
+          "source": "https://fr.wikipedia.org/?curid=2801989",
+          "qid": "Q2828961",
+          "description": "village au Maroc"
+        }
+      ]
+    },
+    "annandale-falls": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 12.08782,
+      "longitude": -61.71725,
+      "source": "https://www.openstreetmap.org/node/2437773865",
+      "reason": "Named Annandale waterfall north of St George's, not Annandale village or the larger forest reserve."
+    },
+    "apostle-islands-sea-caves": {
+      "first_pass": "batch-001",
+      "status": "HELD",
+      "reason": "Apostle Islands sea caves occur on several separate islands and on the mainland. Neither Meyers Beach nor a single mainland cave substitutes for this plural scope."
+    },
+    "araku-valley-borra-caves": {
+      "first_pass": "batch-001",
+      "scope_source": "https://visakhapatnam.ap.gov.in/forest-tourism/",
+      "status": "SOURCE_POINT",
+      "latitude": 18.280906,
+      "longitude": 83.039259,
+      "source": "https://www.showcaves.com/english/in/showcaves/Borra.html",
+      "reason": "Specialist cave listing gives the exact named Borra cave visitor site, also corroborated by Andhra Pradesh identity and one Wikidata coordinate; reject the other coordinate over 13 km away."
+    },
+    "argyle-waterfall": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 11.25953,
+      "longitude": -60.58602,
+      "source": "https://www.ttfnc.org/livingworld/index.php/lwj/article/download/a40/40/40#page=3",
+      "reason": "Field paper assigns this coordinate to named Argyle Waterfall locality; the alternative tourism snippet is about 1.9 km south and was not used as the falls point."
+    },
+    "bolaven-plateau-tad-fane": {
+      "first_pass": "batch-001",
+      "status": "SOURCE_POINT",
+      "latitude": 15.18245,
+      "longitude": 106.12701,
+      "source": "https://www.openstreetmap.org/node/653299798",
+      "reason": "Public Tad Fane Viewpoint faces both of the twin falls. Neither individual cascade nor the resort ticket point represents the paired named experience."
+    },
+    "cascade-aux-ecrevisses": {
+      "first_pass": "batch-002",
+      "scope_source": "https://geotrek.guadeloupe-parcnational.fr/api/en/treks/2752/cascade-aux-ecrevisses.pdf",
+      "status": "SOURCE_POINT",
+      "latitude": 16.178903,
+      "longitude": -61.680682,
+      "source": "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/2025-06/Arr%C3%AAt%C3%A9%20n%C2%B0%202025-045%20-%20cartographie%20des%20milieux%20humides.pdf#page=2",
+      "reason": "National Park publishes this point at the named cascade in the wetland survey table. The official trail map separately locates its parking/start and rounded French GeoData is over 1 km away."
+    },
+    "chitrakote-falls": {
+      "first_pass": "batch-002",
+      "status": "SOURCE_POINT",
+      "latitude": 19.206497,
+      "longitude": 81.699978,
+      "source": "https://www.wikidata.org/wiki/Q38372",
+      "reason": "Chitrakote Falls on the Indravati at the cataract, not similarly named Chitrakoot pilgrimage town."
+    },
+    "chutes-de-kambadaga": {
+      "first_pass": "batch-002",
+      "scope_source": "https://www.herbierguinee.org/uploads/2/6/3/0/26303479/tipas_report_kambagda_new_final.pdf",
+      "status": "HELD",
+      "reason": "Two waterfall markers named Kambadaga are about 350 m apart. The scientific survey names the Kokoulo River site but does not disambiguate the intended cascade tier or permit choosing the viewpoint."
+    },
+    "crystal-cave-bermuda": {
+      "first_pass": "batch-003",
+      "status": "SOURCE_POINT",
+      "latitude": 32.349444,
+      "longitude": -64.713333,
+      "source": "https://en.wikipedia.org/?curid=3223730",
+      "reason": "Named Crystal Cave near Hamilton Parish, Bermuda, not the namesake Slovenian or US caves.",
+      "qid": "Q3304574"
+    },
+    "dark-view-falls": {
+      "first_pass": "batch-003",
+      "scope_source": "https://www.maploco.com/top-attractions/countries/saint-vincent-and-the-grenadines/dark-view-falls/",
+      "status": "SOURCE_POINT",
+      "latitude": 13.29088,
+      "longitude": -61.22128,
+      "source": "https://www.shothotspot.com/hotspot/kingstown/dark-view-falls",
+      "reason": "The waterfall site in St Vincent matches an independently mapped visitor destination within about 32 m; not a settlement point or the namesake waterfall elsewhere."
+    }
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "angkor-wat",
+      "right_id": "bayon-temple",
+      "distance_m": 3303.7,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bayon is the named temple at Angkor Thom, separate from the Angkor Wat temple precinct; reusing the Bayon point does not add visit credit."
+    },
+    {
+      "left_id": "bahia-palace",
+      "right_id": "ben-youssef-madrasa",
+      "distance_m": 1210.75,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bahia Palace and Ben Youssef Madrasa are distinct buildings and public visit sites within the medina."
+    },
+    {
+      "left_id": "ark-fortress-bukhara",
+      "right_id": "bukhara-poi-kalyan",
+      "distance_m": 396.5,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bukhara’s Ark fortress and the Po-i-Kalyan worship complex are different enclosed sites."
+    },
+    {
+      "left_id": "castillo-san-cristobal",
+      "right_id": "castillo-san-felipe-del-morro",
+      "distance_m": 1434.31,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "San Cristóbal and El Morro are different fortresses at different ends of Old San Juan."
+    },
+    {
+      "left_id": "belgrade-fortress",
+      "right_id": "church-of-saint-sava",
+      "distance_m": 3157.96,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Belgrade Fortress and the Saint Sava temple occupy separate sites and have distinct identities."
+    },
+    {
+      "left_id": "coricancha-cusco",
+      "right_id": "cusco-cathedral",
+      "distance_m": 495.66,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Cusco Cathedral and the Qorikancha temple/Santo Domingo complex are independently named buildings on separate plots."
+    },
+    {
+      "left_id": "berlin-cathedral",
+      "right_id": "east-side-gallery",
+      "distance_m": 3452.73,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Berlin cathedral building and the Mühlenstraße mural corridor are separate landmarks."
+    },
+    {
+      "left_id": "berlin-tv-tower",
+      "right_id": "east-side-gallery",
+      "distance_m": 3099.5,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The TV Tower at Alexanderplatz and the East Side Gallery wall section are distinct attractions."
+    },
+    {
+      "left_id": "brandenburg-gate",
+      "right_id": "east-side-gallery",
+      "distance_m": 4768.89,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Brandenburg Gate and the Mühlenstraße East Side Gallery are independently named city landmarks."
+    },
+    {
+      "left_id": "citadel-of-saladin",
+      "right_id": "egyptian-museum-cairo",
+      "distance_m": 3383.71,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Tahrir Square Egyptian Museum and the Saladin Citadel are distinct sites."
+    },
+    {
+      "left_id": "block-arcade-melbourne",
+      "right_id": "flinders-street-station",
+      "distance_m": 324.82,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Melbourne’s Block Arcade and Flinders Street railway station are independent buildings with different use."
+    },
+    {
+      "left_id": "cappadocia-fairy-chimneys",
+      "right_id": "goreme-open-air-museum",
+      "distance_m": 1516.91,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Göreme’s rock-cut church museum and the independently selected Fairy Chimneys site are neither the same feature nor the same marker."
+    },
+    {
+      "left_id": "doges-palace",
+      "right_id": "grand-canal-venice",
+      "distance_m": 1440.84,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Grand Canal is a separate public waterway experience; the Doge’s Palace is a specific building."
+    },
+    {
+      "left_id": "donggung-palace-wolji-pond",
+      "right_id": "gyeongju-tumuli-park",
+      "distance_m": 1413.37,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Donggung/Wolji is a palace and pond complex; Daereungwon is a separately sited tomb park."
+    },
+    {
+      "left_id": "citadelle-laferriere",
+      "right_id": "haiti-sans-souci-palace",
+      "distance_m": 4354.89,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Sans-Souci palace in Milot is distinct from the mountaintop Citadelle within the jointly inscribed property."
+    },
+    {
+      "left_id": "ben-youssef-madrasa",
+      "right_id": "jemaa-el-fnaa",
+      "distance_m": 736.5,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Ben Youssef Madrasa building and Jemaa el-Fnaa square are distinct medina destinations."
+    },
+    {
+      "left_id": "bastei-bridge",
+      "right_id": "konigstein-fortress",
+      "distance_m": 4900.34,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bastei Bridge and Königstein Fortress occupy different sandstone sites in Saxon Switzerland."
+    },
+    {
+      "left_id": "ben-youssef-madrasa",
+      "right_id": "koutoubia-mosque",
+      "distance_m": 1113.54,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Ben Youssef Madrasa and Koutoubia Mosque are different historic religious buildings."
+    },
+    {
+      "left_id": "castillo-san-cristobal",
+      "right_id": "la-fortaleza-san-juan",
+      "distance_m": 941.73,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "La Fortaleza executive residence and San Cristóbal fort occupy separate footprints in San Juan."
+    },
+    {
+      "left_id": "chureito-pagoda",
+      "right_id": "lake-kawaguchiko",
+      "distance_m": 4323.19,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Chureito Pagoda is a specific monument; Lake Kawaguchiko is a separate natural attraction."
+    },
+    {
+      "left_id": "ben-youssef-madrasa",
+      "right_id": "majorelle-garden",
+      "distance_m": 1999.83,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Majorelle Garden and the Ben Youssef Madrasa have distinct locations and public visit scopes."
+    },
+    {
+      "left_id": "east-side-gallery",
+      "right_id": "museum-island-pergamon-museum",
+      "distance_m": 3629.24,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The East Side Gallery mural corridor and the Pergamon museum on Museum Island are distinct."
+    },
+    {
+      "left_id": "knowth-passage-tomb",
+      "right_id": "newgrange",
+      "distance_m": 1317.05,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Knowth and Newgrange are separate passage tombs with separately named visitor routes within Brú na Bóinne."
+    },
+    {
+      "left_id": "castillo-san-cristobal",
+      "right_id": "old-san-juan",
+      "distance_m": 570.2,
+      "decision": "PENDING_SCOPE",
+      "reason": "PENDING: San Cristóbal is an identifiable fort inside the Old San Juan historic-quarter entry; keep its map evidence but do not assume two independently credited visits."
+    },
+    {
+      "left_id": "bodleian-library",
+      "right_id": "oxford-radcliffe-camera",
+      "distance_m": 66.02,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Old Schools Quadrangle/Old Bodleian and Radcliffe Camera are different buildings despite the same library institution and close distance."
+    },
+    {
+      "left_id": "east-side-gallery",
+      "right_id": "reichstag-dome",
+      "distance_m": 4954.91,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Reichstag Dome and the original wall-art section on Mühlenstraße are independently named visit sites."
+    },
+    {
+      "left_id": "coricancha-cusco",
+      "right_id": "sacsayhuaman",
+      "distance_m": 1540.98,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Qorikancha and Sacsayhuamán are separately mapped Inca sites; adjacency within Cusco does not combine them."
+    },
+    {
+      "left_id": "cusco-cathedral",
+      "right_id": "sacsayhuaman",
+      "distance_m": 1047.2,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Cusco Cathedral and the distinct Sacsayhuamán archaeological site are separate destinations."
+    },
+    {
+      "left_id": "fort-zeelandia",
+      "right_id": "saint-peter-and-paul-cathedral-paramaribo",
+      "distance_m": 585.87,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Fort Zeelandia and the Sts Peter and Paul Cathedral are distinct Paramaribo buildings."
+    },
+    {
+      "left_id": "bulguksa-temple",
+      "right_id": "seokguram-grotto",
+      "distance_m": 1626.31,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bulguksa is the temple complex; Seokguram is a separately located grotto. The joint UNESCO inscription is not a single coordinate or visit identity."
+    },
+    {
+      "left_id": "annandale-falls",
+      "right_id": "seven-sisters-falls-grenada",
+      "distance_m": 4075.8,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Annandale and Seven Sisters are distinct named Grenada waterfall sites in different valleys."
+    },
+    {
+      "left_id": "bayon-temple",
+      "right_id": "ta-prohm",
+      "distance_m": 3306.38,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Bayon and Ta Prohm are physically separate named Khmer temples, not alternative labels for the same ruin."
+    },
+    {
+      "left_id": "palacio-de-bellas-artes",
+      "right_id": "templo-mayor",
+      "distance_m": 1044.23,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Templo Mayor archaeological enclosure and Palacio de Bellas Artes are independently named sites."
+    },
+    {
+      "left_id": "argyle-waterfall",
+      "right_id": "tobago-main-ridge-forest",
+      "distance_m": 3831.93,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Argyle is the specifically documented waterfall visit; the Main Ridge Forest is a distinct, broader reserve with a separate representative point. Do not equate visits."
+    },
+    {
+      "left_id": "block-arcade-melbourne",
+      "right_id": "unesco-1131",
+      "distance_m": 1415.79,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Block Arcade building is distinct from the Royal Exhibition Building and Carlton Gardens."
+    },
+    {
+      "left_id": "congonhas-twelve-prophets",
+      "right_id": "unesco-334",
+      "distance_m": 25.29,
+      "decision": "CANDIDATE_ONLY",
+      "reason": "CANDIDATE: the sculpture group is a documented sanctuary feature, not by itself the complete unselected Bom Jesus de Matosinhos UNESCO site. Preserve both scopes."
+    },
+    {
+      "left_id": "fl-ibanen-bergen",
+      "right_id": "unesco-59",
+      "distance_m": 188.33,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Fløibanen boarding station is a distinct visited attraction from the nearby historic Bryggen wharf."
+    },
+    {
+      "left_id": "grand-canal-venice",
+      "right_id": "venice-st-mark-s-basilica",
+      "distance_m": 1352.85,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The named waterway and St Mark’s Basilica building are separate Venice features."
+    },
+    {
+      "left_id": "doges-palace",
+      "right_id": "venice-st-mark-s-basilica",
+      "distance_m": 94.22,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "St Mark’s Basilica and the separate Doge’s Palace have distinct building footprints and visitor entries on the same piazza."
+    },
+    {
+      "left_id": "krakow-main-market-square",
+      "right_id": "wawel-castle",
+      "distance_m": 883.42,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Rynek Główny is Kraków’s civic square; Wawel Castle is a different footprint and institution. The historic-centre/curated linkage is not square identity."
+    },
+    {
+      "left_id": "british-museum",
+      "right_id": "westminster-abbey",
+      "distance_m": 2219.4,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey is separate from the British Museum."
+    },
+    {
+      "left_id": "st-paul-s-cathedral-london",
+      "right_id": "westminster-abbey",
+      "distance_m": 2575.35,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and St Paul’s Cathedral are distinct named churches at different locations."
+    },
+    {
+      "left_id": "natural-history-museum-london",
+      "right_id": "westminster-abbey",
+      "distance_m": 3404.51,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and the Natural History Museum are distinct institutions and buildings."
+    },
+    {
+      "left_id": "big-ben",
+      "right_id": "westminster-abbey",
+      "distance_m": 244.54,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Abbey church and the Palace of Westminster’s clock tower/legislative complex are distinct visitor sites within the shared UNESCO property."
+    },
+    {
+      "left_id": "buckingham-palace",
+      "right_id": "westminster-abbey",
+      "distance_m": 1011.71,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and Buckingham Palace are different buildings, institutions and admissions."
+    },
+    {
+      "left_id": "burlington-arcade",
+      "right_id": "westminster-abbey",
+      "distance_m": 1383.46,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and Burlington Arcade are distinct buildings with separate identities and entries."
+    },
+    {
+      "left_id": "london-eye",
+      "right_id": "westminster-abbey",
+      "distance_m": 705.83,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and the South Bank London Eye are separate visitor destinations."
+    },
+    {
+      "left_id": "tate-modern",
+      "right_id": "westminster-abbey",
+      "distance_m": 2155.49,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and Tate Modern are independent visit sites on opposite sides of the Thames."
+    },
+    {
+      "left_id": "tower-bridge",
+      "right_id": "westminster-abbey",
+      "distance_m": 3677.38,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and Tower Bridge are distinct structures well apart."
+    },
+    {
+      "left_id": "tower-of-london",
+      "right_id": "westminster-abbey",
+      "distance_m": 3698.91,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Westminster Abbey and the Tower of London are separate historic institutions and visit sites."
+    },
+    {
+      "left_id": "palacio-de-bellas-artes",
+      "right_id": "zocalo-mexico-city",
+      "distance_m": 918.79,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "The Zócalo is the Plaza de la Constitución; Palacio de Bellas Artes is a separate venue in the Alameda."
+    },
+    {
+      "left_id": "templo-mayor",
+      "right_id": "zocalo-mexico-city",
+      "distance_m": 291.16,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "INAH places the Templo Mayor archaeological enclosure east of the cathedral; the Zócalo is the modern urban square to its southwest, not an alias."
+    },
+    {
+      "left_id": "etchmiadzin-cathedral",
+      "right_id": "zvartnots-cathedral-ruins",
+      "distance_m": 2880.65,
+      "decision": "APPROVED_DISTINCT",
+      "reason": "Echmiadzin Mother Cathedral and Zvartnots ruins are separate sites in the joint UNESCO ensemble."
+    }
+  ],
+  "catalogue_evidence_discrepancies": [
+    {
+      "id": "gunkanjima-hashima-island",
+      "catalogue_key": "component:1484-018",
+      "source": "https://whc.unesco.org/en/list/1484/maps/",
+      "reason": "Official point N32°37′42″ E129°44′18″ is on Hashima; the local pointer is about 1.4 km to the southwest. Retain the discrepancy for an independent runtime import fix."
+    },
+    {
+      "id": "templo-mayor",
+      "catalogue_key": "component:1351-001",
+      "source": "https://whc.unesco.org/en/list/1351/maps/",
+      "reason": "Official table distinguishes 1351-00 Historic Centre of Mexico City from 1351-001 Former college of San Francisco Javier in Tepotzotlán. The local 1351-001 point lies in central Mexico City alongside the 1351-00 official point. Neither is the INAH temple footprint."
+    },
+    {
+      "id": "etchmiadzin-cathedral",
+      "catalogue_key": "component:1011-001",
+      "source": "https://whc.unesco.org/en/list/1011/maps/",
+      "reason": "The official three component rows 1011-001, -002 and -003 share an identical reference coordinate. Do not copy it as the point of three separate buildings; this batch sources the actual Mother Cathedral independently."
+    },
+    {
+      "id": "krakow-main-market-square",
+      "catalogue_key": "unesco:29",
+      "source": "https://visitmalopolska.pl/en/obiekt/-/poi/rynek-glowny-krakow",
+      "reason": "UNESCO’s historic-centre reference on Rynek is valid for broader extent but sharing its identity with linked curated Wawel would mislabel the square. Use its own verified point, not the existing linkage."
+    }
+  ],
+  "name_scope_review": {
+    "dar-al-hajar-rock-palace": "Dar al Hajar is an unselected alternate of this exact palace; recorded as a provisional same-experience group without editing stable IDs.",
+    "caesarea": "Existing same-experience group includes Caesarea Maritima; no coordinate assigned to the alternate.",
+    "crystal-cave-bermuda": "Do not auto-merge the unselected plural Crystal Caves alias: the provider also describes nearby Fantasy Cave as part of the visitor complex."
+  }
+}

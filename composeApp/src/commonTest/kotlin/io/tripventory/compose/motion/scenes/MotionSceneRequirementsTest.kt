@@ -37,7 +37,7 @@ class MotionSceneRequirementsTest {
         assertEquals(listOf(MotionSceneIssue.MISSING_FACT), MotionSceneRequirements.issues(noFact))
         val three = MotionScene.Stat("s", 90, headlineKey = "motion.fixture.stat", factRefs = listOf(f.id, "x"))
         assertTrue(MotionSceneIssue.TOO_MANY_FACTS in MotionSceneRequirements.issues(three))
-        val map = MotionScene.EndCard("e", 400, headlineKey = "motion.fixture.end")
+        val map = MotionScene.EndCard("e", 451, headlineKey = "motion.fixture.end")
         assertEquals(listOf(MotionSceneIssue.TOO_LONG), MotionSceneRequirements.issues(map))
         assertEquals(emptyList(), MotionSceneRequirements.issues(MotionScene.Stat("s", 90, headlineKey = "motion.fixture.stat", factRefs = listOf(f.id))))
         assertEquals("below the minimum frame count", MotionSceneRequirements.rejection(shortHook))

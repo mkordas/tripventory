@@ -1,0 +1,608 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "002",
+  "baseline_commit": "a6e10b5e56c7f46ac48cdbaeec99b472ce3479cd",
+  "cohort_size": 147,
+  "nomination_ids": [
+    "king-s-palace-museum-nyanza",
+    "kiritimati-lagoon",
+    "kokoda-track",
+    "kolsai-lakes",
+    "komodo-pink-beach",
+    "kotor-city-walls",
+    "kratie-mekong-irrawaddy-dolphins",
+    "kungsleden",
+    "kuranda-scenic-railway",
+    "kuranda-skyrail-rainforest-cableway",
+    "la-parguera-bioluminescent-bay",
+    "la-venta-olmec-park",
+    "lagunas-altiplanicas",
+    "las-cuevas-bay",
+    "legzira-beach",
+    "livingston-siete-altares",
+    "long-bay-turks-and-caicos",
+    "los-chorros-de-la-calera",
+    "maaya-thila",
+    "magnetic-termite-mounds-litchfield",
+    "majuro-lagoon",
+    "malapascua-kimud-shoal",
+    "matmata-troglodyte-homes",
+    "milky-way-lagoon",
+    "mirissa-whale-waters",
+    "mombacho-cloud-forest",
+    "mono-lake-tufa",
+    "morne-seychellois-national-park",
+    "mossman-gorge",
+    "mount-ayanganna",
+    "mrauk-u",
+    "munnar-tea-plantations",
+    "namaqualand-wildflowers",
+    "naoshima-art-island",
+    "national-park-of-american-samoa-tutuila",
+    "negril-rick-s-cafe-cliffs",
+    "negril-seven-mile-beach",
+    "olpererhutte-bridge",
+    "orient-bay",
+    "ouvea-lagoon",
+    "paklenica-canyon",
+    "piva-canyon",
+    "saguenay-fjord",
+    "shala-river",
+    "stingray-city-antigua",
+    "supertree-grove",
+    "tadoussac-whale-watching-bay",
+    "tam-coc",
+    "tana-toraja",
+    "taroko-gorge",
+    "tikehau-lagoon",
+    "tozeur-oasis",
+    "twillingate-iceberg-alley",
+    "valparaiso-cerro-alegre-ascensors",
+    "vava-u-islands",
+    "xochimilco-canals",
+    "yuanyang-rice-terraces"
+  ],
+  "decision_counts": {
+    "named-feature": 15,
+    "representative-feature": 8,
+    "visitor-access": 15,
+    "tour-departure": 6,
+    "trailhead": 3,
+    "viewpoint": 3,
+    "official-area-point": 1,
+    "visitor-centre": 4,
+    "representative-area-point": 1,
+    "visitor-viewpoint": 1
+  },
+  "decisions": {
+    "king-s-palace-museum-nyanza": {
+      "source": "https://mapcarta.com/33151296",
+      "reason": "Named King's Palace Museum at Rukari; OSM museum node and GeoNames 10402809, corroborated by the Rukari location at https://investrwanda.com/regions/tourist-sites/kings-palace-museum.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-2.36022",
+      "longitude": "29.73936"
+    },
+    "kiritimati-lagoon": {
+      "source": "https://mapcarta.com/27389596",
+      "reason": "Named lagoon geographic reference inside the atoll, not the dry island or a particular dive access point.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "1.94",
+      "longitude": "-157.473"
+    },
+    "kokoda-track": {
+      "source": "https://www.openstreetmap.org/node/713077699",
+      "reason": "Owers Corner public southern roadhead, identified in Kokoda Track Authority pre-departure guide and cross-checked against the published survey locality https://ozcam.ala.org.au/occurrences/c5e70ca2-3de8-4acd-94a3-7c87cfa5cbb4.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-9.36207",
+      "longitude": "147.48794"
+    },
+    "kolsai-lakes": {
+      "source": "https://kazakhstan.travel/en/attractions/89",
+      "reason": "Kazakhstan tourism publishes this point at Lower Kolsai, the most accessible of the three named lakes; represents the visitor approach, not the whole national park or Lake Kaindy.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "42.99024",
+      "longitude": "78.32647"
+    },
+    "komodo-pink-beach": {
+      "source": "https://www.indonesia.travel/gb/en/destination/bali-nusa-tenggara/east-nusa-tenggara/labuan-bajo---pink-beach",
+      "reason": "The national tourism authority embeds the DMS point 8°28′22.0″S 119°30′45.6″E for the beach on Komodo Island; not a different pink beach on Padar.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-8.4727778",
+      "longitude": "119.5126667"
+    },
+    "kotor-city-walls": {
+      "source": "https://www.kotorcitywalls.me/",
+      "reason": "Operator's published navigation waypoint for the Parilo North Entrance behind Saint Mary Collegiate, not the general River Gate or UNESCO centre.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "42.425703",
+      "longitude": "18.772842"
+    },
+    "kratie-mekong-irrawaddy-dolphins": {
+      "source": "https://visitcambodia.info/places/kampi-dolphin-pool/?lang=en",
+      "reason": "Destination guide's explicit directions point for the Kampi ticket and boat visit, not a dolphin coordinate or Kratié town centroid.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "12.606648",
+      "longitude": "106.022657"
+    },
+    "kungsleden": {
+      "source": "https://www.openstreetmap.org/node/470919463",
+      "reason": "Signed Start/Mål Kungsleden at the Abisko terminus; the route continues south far beyond this trailhead.",
+      "anchor_type": "trailhead",
+      "status": "SOURCE_POINT",
+      "latitude": "68.35791",
+      "longitude": "18.77800"
+    },
+    "kuranda-scenic-railway": {
+      "source": "https://en.wikipedia.org/wiki/Freshwater_railway_station%2C_Queensland",
+      "reason": "Freshwater station, identified by Queensland Rail as this train's most popular tourist departure at https://www.ksr.com.au/the-rail-experience/journey-map; not the route centre.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-16.8811",
+      "longitude": "145.7100"
+    },
+    "kuranda-skyrail-rainforest-cableway": {
+      "source": "https://www.athertontablelands.com.au/wp-content/uploads/2018/06/Skyrail.pdf#page=1",
+      "reason": "Smithfield terminal visitor arrival established by Skyrail operator map; not a cable alignment midpoint.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-16.84723",
+      "longitude": "145.69574"
+    },
+    "la-parguera-bioluminescent-bay": {
+      "source": "https://mapcarta.com/21475690",
+      "reason": "Named Bahía Fosforescénte, Lajas, supported by NOAA's named bioluminescent-bay description; not the town of La Parguera.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "17.972188",
+      "longitude": "-67.014066"
+    },
+    "la-venta-olmec-park": {
+      "source": "https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=127",
+      "reason": "Mexico cultural ministry lists the Parque Museo La Venta in Villahermosa and publishes this exact linked map location, distinct from the original La Venta archaeological site.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "18.001372",
+      "longitude": "-92.934031"
+    },
+    "lagunas-altiplanicas": {
+      "source": "https://www.openstreetmap.org/way/231916034",
+      "reason": "Mapped shared Laguna Miscanti/Miñiques public parking; does not imply the locations of both individual lakes are the same.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-23.75682",
+      "longitude": "-67.79215"
+    },
+    "las-cuevas-bay": {
+      "source": "https://mapcarta.com/19494316",
+      "reason": "Named Las Cuevas Bay geographic pin, explicitly distinct from its village and public beach, scope documented by https://www.ima.gov.tt/las-cuevas-bay/.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "10.78195",
+      "longitude": "-61.40044"
+    },
+    "legzira-beach": {
+      "source": "https://www.openstreetmap.org/way/159192837",
+      "reason": "Contemporary mapped Plage Legzira shoreline area, not the former collapsed arch.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "29.44370",
+      "longitude": "-10.11815"
+    },
+    "livingston-siete-altares": {
+      "source": "https://www.openstreetmap.org/node/12610053811",
+      "reason": "Mapped Siete Altares waterfall in the visitor pool series; Guatemala's tourism board identifies this separate experience at https://visitguatemala.gt/blog/siete-altares/.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "15.85402",
+      "longitude": "-88.79197"
+    },
+    "long-bay-turks-and-caicos": {
+      "source": "https://mapcarta.com/34749566",
+      "reason": "Named Long Bay Beach on Providenciales, geographically distinct from the subdivision and other Caribbean namesakes; see https://www.visittci.com/providenciales/long-bay-beach.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "21.79438",
+      "longitude": "-71.65518"
+    },
+    "los-chorros-de-la-calera": {
+      "source": "https://www.openstreetmap.org/node/7055297885",
+      "reason": "Signed path split specifically identifying the public approach to Los Chorros de la Calera, not the municipality or an unnamed cascade; named trail corroborated by https://experienceselsalvador.com/en/destinations/juayua/highlights/los-chorros-de-la-calera.",
+      "anchor_type": "trailhead",
+      "status": "SOURCE_POINT",
+      "latitude": "13.83739",
+      "longitude": "-89.728582"
+    },
+    "maaya-thila": {
+      "source": "https://www.openstreetmap.org/node/8584458555",
+      "reason": "Named Maaya Thila fixed reef in northern Ari Atoll; Maldives EPA identifies the same protected geographic feature in https://files.epa.gov.mv/file/997.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "4.091363",
+      "longitude": "72.861972"
+    },
+    "magnetic-termite-mounds-litchfield": {
+      "source": "https://www.openstreetmap.org/node/2869622446",
+      "reason": "Mapped public Magnetic Termite Mounds boardwalk viewpoint, matching NT tourism's designated visit, not an individual mound or the park centroid.",
+      "anchor_type": "viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "-13.10268",
+      "longitude": "130.84431"
+    },
+    "majuro-lagoon": {
+      "source": "https://mapcarta.com/16506086",
+      "reason": "Gazetteered Majuro Lagoon water reference, unlike the coordinate for Majuro town or the full atoll.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "7.116667",
+      "longitude": "171.2"
+    },
+    "malapascua-kimud-shoal": {
+      "source": "https://cebu.travel/diving/sites/kimud-shoal",
+      "reason": "The Cebu destination authority publishes the named Kimud Shoal dive site coordinate; not Monad Shoal or a promise of shark sightings.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "11.28005",
+      "longitude": "124.25315"
+    },
+    "matmata-troglodyte-homes": {
+      "source": "https://www.openstreetmap.org/node/4914008623",
+      "reason": "Dar Taoufik, a named museum in a traditional troglodyte house; representative public visit, not all underground homes or private residences.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "33.54986",
+      "longitude": "9.94300"
+    },
+    "milky-way-lagoon": {
+      "source": "https://www.openstreetmap.org/node/3900552603",
+      "reason": "Named Milky Way lagoon within the Rock Islands, a distinct visitor cove rather than the group centroid.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "7.265049",
+      "longitude": "134.437421"
+    },
+    "mirissa-whale-waters": {
+      "source": "https://www.openstreetmap.org/way/229404767",
+      "reason": "Mapped Mirissa Fisheries Harbour, the public whale tour departure; a fixed shore anchor, not whale positions or marine boundary. Departure evidence https://mirissawhalewatchingsrilanka.com/mirissa-whale-watching-location/.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "5.94851",
+      "longitude": "80.44994"
+    },
+    "mombacho-cloud-forest": {
+      "source": "https://www.openstreetmap.org/node/1838329505",
+      "reason": "Estación biológica Mombacho tourist office at the crater trails, not the volcano summit.",
+      "anchor_type": "visitor-centre",
+      "status": "SOURCE_POINT",
+      "latitude": "11.83412",
+      "longitude": "-85.98023"
+    },
+    "mono-lake-tufa": {
+      "source": "https://mapcarta.com/26902834",
+      "reason": "Named South Tufa Interpretive Site, GeoNames 7278578; California State Parks designates the South Tufa self-guided nature trail, not the lake centroid.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "37.9388",
+      "longitude": "-119.027"
+    },
+    "morne-seychellois-national-park": {
+      "source": "https://www.openstreetmap.org/node/769270459",
+      "reason": "Copolia trailhead interpretation access, a public park-managed trail as identified by https://www.spga.gov.sc/news/2022-08/copolia-nature-trail-success-story; not park boundary or a summit.",
+      "anchor_type": "trailhead",
+      "status": "SOURCE_POINT",
+      "latitude": "-4.64717",
+      "longitude": "55.45279"
+    },
+    "mossman-gorge": {
+      "source": "https://parks.qld.gov.au/parks/daintree/attractions/mossman-gorge-day-use-area",
+      "reason": "Queensland Parks assigns this point specifically to Mossman Gorge day-use area; not the township or a combined Daintree forest centroid.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-16.472254244",
+      "longitude": "145.331415917"
+    },
+    "mount-ayanganna": {
+      "source": "https://www.openstreetmap.org/node/5924068147",
+      "reason": "Mapped Mount Ayanganna peak node in Guyana, separate from the coarse Ayanganna region and airstrip references.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "5.3861",
+      "longitude": "-59.9887"
+    },
+    "mrauk-u": {
+      "source": "https://www.openstreetmap.org/node/3066134566",
+      "reason": "Named Shit-thaung Temple in the Mrauk-U royal temple zone, representative monument for the archaeological landscape; not the modern town or museum.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "20.59762",
+      "longitude": "93.19327"
+    },
+    "munnar-tea-plantations": {
+      "source": "https://aroundus.com/p/10500892-kdhp-tea-museum",
+      "reason": "Kanan Devan Hills Plantations Tea Museum at Nallathanni Estate is a public interpretation location for Munnar's tea plantations, not the combined estate area. Operator https://booking.kdhptea.com/contact-us.",
+      "anchor_type": "visitor-centre",
+      "status": "SOURCE_POINT",
+      "latitude": "10.09423",
+      "longitude": "77.05065"
+    },
+    "namaqualand-wildflowers": {
+      "source": "https://www.sanparks.org/parks/namaqua/travel/gps-waypoints",
+      "reason": "SANParks GPS waypoint for Entrance Gate (Skilpad and Namaqua National Park), public entrance to the signed flower route; not a claim about seasonal bloom locations.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-30.166194",
+      "longitude": "17.798058"
+    },
+    "naoshima-art-island": {
+      "source": "https://www.openstreetmap.org/way/75615686",
+      "reason": "Naoshima Ferry Terminal at Miyanoura, island-wide art visitor gateway with nearby public artworks in the Benesse Art Site map https://benesse-artsite.jp/en/map/print_naoshima_all_en.pdf#page=2; not a single indoor museum.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "34.45699",
+      "longitude": "133.97447"
+    },
+    "national-park-of-american-samoa-tutuila": {
+      "source": "https://www.openstreetmap.org/way/435343734",
+      "reason": "MHJ Building in Pago Pago on Tutuila; matches the NPS public visitor guide at https://home.nps.gov/npsa/planyourvisit/upload/NPSA-Visitor-Guide.pdf#page=12, not Recreation.gov's point on Ta'u.",
+      "anchor_type": "visitor-centre",
+      "status": "SOURCE_POINT",
+      "latitude": "-14.27445",
+      "longitude": "-170.69690"
+    },
+    "negril-rick-s-cafe-cliffs": {
+      "source": "https://www.openstreetmap.org/node/3601085697",
+      "reason": "Mapped cliff landmark Rick's Cafe 1974, separate from the onshore restaurant POI; operator identifies the adjacent public visitor experience.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "18.253983",
+      "longitude": "-78.363197"
+    },
+    "negril-seven-mile-beach": {
+      "source": "https://www.openstreetmap.org/way/626981144",
+      "reason": "Long Bay Beach Park on the Negril strand, designated public access in Jamaica's NEPA beach guide; not another Seven Mile Beach.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "18.32713",
+      "longitude": "-78.33632"
+    },
+    "olpererhutte-bridge": {
+      "source": "https://www.summitlynx.com/pl/location/TzCHBWBn/kebema-panoramabrucke/",
+      "reason": "Mapped Kebema Panoramabrücke viewpoint distinct from the hut at 47.0420714,11.688208; bridge identified by the hut operator.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "47.0430422",
+      "longitude": "11.6889736"
+    },
+    "orient-bay": {
+      "source": "https://mapcarta.com/36105654",
+      "reason": "Named Baie Orientale beach shoreline on the French side of Saint Martin, distinct from the town.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "18.087",
+      "longitude": "-63.01977"
+    },
+    "ouvea-lagoon": {
+      "source": "https://mapcarta.com/16623736",
+      "reason": "Named Lagon d’Ouvéa gazetteer reference from within the water, not the Ouvéa island/commune nor the UNESCO component jointly covering two atolls.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-20.55",
+      "longitude": "166.45"
+    },
+    "paklenica-canyon": {
+      "source": "https://np-paklenica.hr/en/what-to-visit-en/entrance-1-velika-paklenica",
+      "reason": "National Park publishes Entrance 1's exact Velika Paklenica coordinates; the main named gorge representative, not claiming the geographically distinct Mala Paklenica entrance.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "44.294053",
+      "longitude": "15.457578"
+    },
+    "piva-canyon": {
+      "source": "https://emontenegro.com/en/viewpoints/kanjon-pive-babici/",
+      "reason": "Published Babići Piva Canyon viewpoint, explicitly distinguished from the park's similarly labelled rest area; not the cross-border river point.",
+      "anchor_type": "viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "43.2778",
+      "longitude": "18.8585"
+    },
+    "saguenay-fjord": {
+      "source": "https://www.sepaq.com/dotAsset/3002184.pdf#page=1",
+      "reason": "Sépaq's published Baie-Éternité Fjord Discovery and Services Centre GPS, not a random point on the fjord or the administrative polygon.",
+      "anchor_type": "visitor-centre",
+      "status": "SOURCE_POINT",
+      "latitude": "48.301083",
+      "longitude": "-70.335083"
+    },
+    "shala-river": {
+      "source": "https://www.openstreetmap.org/node/5579248680",
+      "reason": "Named Shala River transport stop on the visitor reach near Komani Lake; representative trip anchor not a river-length midpoint.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "42.19814",
+      "longitude": "19.80928"
+    },
+    "stingray-city-antigua": {
+      "source": "https://www.openstreetmap.org/node/3914600035",
+      "reason": "Fixed, named and public offshore Stingray City visitor site, distinct from the onshore operator's pier; not an individual animal coordinate.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "17.096181",
+      "longitude": "-61.725033"
+    },
+    "supertree-grove": {
+      "source": "https://www.openstreetmap.org/way/171979084",
+      "reason": "The individually mapped outdoor Supertree Grove garden footprint matches the named attraction in the official Gardens by the Bay map. The parent garden and its light-show activity previously shared a pin about 58 m away; keep the nested visit relationship unresolved rather than claiming separate completion.",
+      "anchor_type": "representative-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "1.2819993",
+      "longitude": "103.8639356"
+    },
+    "tadoussac-whale-watching-bay": {
+      "source": "https://www.openstreetmap.org/way/1553630974",
+      "reason": "Croisières de baleines at Tadoussac public whale cruise departure; visit anchor, not an offshore cetacean sighting.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "48.13783",
+      "longitude": "-69.71449"
+    },
+    "tam-coc": {
+      "source": "https://www.openstreetmap.org/node/4567308091",
+      "reason": "Mapped Tam Coc Boat Ride venue at Văn Lâm, the named public wharf corroborated by the management-board account at https://www.hanoitourism.org/tam-coc-boat-tour/; not the Tràng An property centroid.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "20.21634",
+      "longitude": "105.93746"
+    },
+    "tana-toraja": {
+      "source": "https://aroundus.com/p/4593933-kete-kesu",
+      "reason": "Ke'te' Kesu' traditional village, identified by Indonesia Travel as a Toraja visitor site and included in UNESCO's tentative settlement assemblage; not the regency centroid.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-3.00147",
+      "longitude": "119.91195"
+    },
+    "taroko-gorge": {
+      "source": "https://www.taroko.gov.tw/en/listicle/faq/485",
+      "reason": "The park authority publishes the East Arch Gate on Highway 8 at 24°09′20″N 121°37′17.5″E; it is an eastern gorge access point, not the geographic centre or assurance of access.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "24.1555556",
+      "longitude": "121.6215278"
+    },
+    "tikehau-lagoon": {
+      "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/tuheiava-pass-tikehau-en-en-pf-3380558/",
+      "reason": "Tahiti Tourisme's geo metadata and linked map use this designated Tuheiava Pass, the named marine access to the lagoon, not the atoll centroid.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-15.008272",
+      "longitude": "-148.175275"
+    },
+    "tozeur-oasis": {
+      "source": "https://www.openstreetmap.org/node/12734115802",
+      "reason": "Named Palmeraie geography in El Habaila, Tozeur oasis plantations, not the Tozeur town pin or similarly named hotel garden.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "33.911616",
+      "longitude": "8.137365"
+    },
+    "twillingate-iceberg-alley": {
+      "source": "https://www.openstreetmap.org/node/469724587",
+      "reason": "Long Point Lighthouse public coastal lookout in Crow Head, a fixed viewing anchor, not an iceberg position or a guarantee of seasonal sightings.",
+      "anchor_type": "viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "49.68785",
+      "longitude": "-54.79998"
+    },
+    "valparaiso-cerro-alegre-ascensors": {
+      "source": "https://www.openstreetmap.org/node/257689273",
+      "reason": "Named Ascensor Reina Victoria public station, representative access for the Cerro Alegre funicular group, not a claim that the other ascensores share its coordinates.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-33.04384",
+      "longitude": "-71.62659"
+    },
+    "vava-u-islands": {
+      "source": "https://mapcarta.com/20410138",
+      "reason": "Named Vava‘u Islands Group gazetteer point; no substitution of Neiafu municipality or individual island.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-18.66088",
+      "longitude": "-173.99576"
+    },
+    "xochimilco-canals": {
+      "source": "https://www.openstreetmap.org/way/1215918766",
+      "reason": "Public Nuevo Nativitas embarcadero, one of the officially listed starting points at https://www.xochimilco.cdmx.gob.mx/como-llegar/; not the borough or UNESCO centroid.",
+      "anchor_type": "tour-departure",
+      "status": "SOURCE_POINT",
+      "latitude": "19.25210",
+      "longitude": "-99.093536"
+    },
+    "yuanyang-rice-terraces": {
+      "source": "https://www.openstreetmap.org/node/2268893319",
+      "reason": "UNESCO identifies Duoyishu as one of the named terrace areas. This mapped Duoyishu public viewpoint is specifically in Yuanyang, rather than a copied reference for the entire Honghe serial property.",
+      "anchor_type": "visitor-viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "23.09192",
+      "longitude": "102.79474"
+    }
+  },
+  "proximity_followups": [
+    {
+      "left_id": "gardens-by-the-bay",
+      "right_id": "supertree-grove",
+      "distance_m": 57.99,
+      "severity": "CRITICAL",
+      "both_selected": true
+    },
+    {
+      "left_id": "cloud-forest-singapore",
+      "right_id": "supertree-grove",
+      "distance_m": 313.79,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "marina-bay-sands",
+      "right_id": "supertree-grove",
+      "distance_m": 391.97,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "artscience-museum",
+      "right_id": "supertree-grove",
+      "distance_m": 723.74,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "singapore-flyer",
+      "right_id": "supertree-grove",
+      "distance_m": 826.34,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "ninh-binh-hang-mua",
+      "right_id": "tam-coc",
+      "distance_m": 1541.04,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "national-gallery-singapore",
+      "right_id": "supertree-grove",
+      "distance_m": 1641.17,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "orient-bay",
+      "right_id": "pinel-island",
+      "distance_m": 2198.35,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "kuranda-scenic-railway",
+      "right_id": "kuranda-skyrail-rainforest-cableway",
+      "distance_m": 4060.39,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "devil-s-bridge-antigua",
+      "right_id": "stingray-city-antigua",
+      "distance_m": 4962.6,
+      "severity": "CONTEXT",
+      "both_selected": true
+    }
+  ]
+}

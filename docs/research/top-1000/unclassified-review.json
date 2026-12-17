@@ -1,0 +1,212 @@
+[
+  {
+    "id": "azores-sao-miguel",
+    "name": "São Miguel, Azores",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "bali",
+    "name": "Bali",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "borneo",
+    "name": "Borneo",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "corsica",
+    "name": "Corsica",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "crete",
+    "name": "Crete",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "cuba",
+    "name": "Cuba",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "cyprus",
+    "name": "Cyprus",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "fiji-viti-levu",
+    "name": "Viti Levu",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "gotland",
+    "name": "Gotland",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "greenland",
+    "name": "Greenland",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "hokkaido",
+    "name": "Hokkaido",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "iceland",
+    "name": "Iceland",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "jamaica",
+    "name": "Jamaica",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "jeju",
+    "name": "Jeju",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "korean-autonomous-yanbian-hunchun",
+    "name": "Korean Autonomous Yanbian Hunchun",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "madagascar",
+    "name": "Madagascar",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "madeira",
+    "name": "Madeira",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "maldives-male-atoll",
+    "name": "Maldives",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "mallorca",
+    "name": "Mallorca",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "malta",
+    "name": "Malta",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "mauritius",
+    "name": "Mauritius",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "newfoundland",
+    "name": "Newfoundland",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "oahu",
+    "name": "Oʻahu",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "okinawa",
+    "name": "Okinawa",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "palawan",
+    "name": "Palawan",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "phuket",
+    "name": "Phuket",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "rugen",
+    "name": "Rügen",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "saint-lucia",
+    "name": "Saint Lucia",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "santorini",
+    "name": "Santorini",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "sardinia",
+    "name": "Sardinia",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "sicily",
+    "name": "Sicily",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "skye",
+    "name": "Isle of Skye",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "south-island-nz",
+    "name": "South Island, New Zealand",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "sri-lanka",
+    "name": "Sri Lanka",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "svalbard",
+    "name": "Svalbard",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "tahiti",
+    "name": "Tahiti",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "tasmania",
+    "name": "Tasmania",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "tenerife",
+    "name": "Tenerife",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "tierra-del-fuego",
+    "name": "Tierra del Fuego",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "tonga-tongatapu",
+    "name": "Tongatapu",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "wilderness-map-of-africa",
+    "name": "Wilderness Map of Africa",
+    "reason": "broad-geography-or-umbrella"
+  },
+  {
+    "id": "zanzibar",
+    "name": "Zanzibar",
+    "reason": "broad-geography-or-umbrella"
+  }
+]

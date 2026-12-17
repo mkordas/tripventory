@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "009",
+  "baseline_commit": "a23991a10421b0dfe88e46fbf3a25ebf96c09ebb",
+  "cohort_size": 91,
+  "nomination_ids": [
+    "apo-island-marine-sanctuary",
+    "buck-island-reef-national-monument",
+    "bunaken-marine-park",
+    "cabot-trail",
+    "guiana-space-centre",
+    "huaca-del-sol-y-de-la-luna",
+    "yap-stone-money-sites"
+  ],
+  "decision_counts": {
+    "representative-feature": 3,
+    "visitor-centre": 4
+  },
+  "decisions": {
+    "apo-island-marine-sanctuary": {
+      "status": "SOURCE_POINT",
+      "latitude": "9.07304",
+      "longitude": "123.2712",
+      "source": "https://www.coastguard.gov.ph/images/2019_Files/NOSCOP_Icon/Approved_NOSCOP_OCT_2019.pdf#page=116",
+      "anchor_type": "representative-feature",
+      "reason": "The Philippine Coast Guard inventory explicitly identifies this representative point for Apo Island Marine Reserve off Negros Oriental, not the island centroid or the unrelated Apo Reef off Mindoro."
+    },
+    "buck-island-reef-national-monument": {
+      "status": "SOURCE_POINT",
+      "latitude": "17.810267",
+      "longitude": "-64.622218",
+      "source": "https://www.recreation.gov/gateways/2603",
+      "anchor_type": "representative-feature",
+      "reason": "Official federal visitor portal point for the named National Park Service monument, not a claimed reef entrance. The candidate-only Buck Island Reef is an alias, not evidence for a second attraction or duplicate point."
+    },
+    "bunaken-marine-park": {
+      "status": "SOURCE_POINT",
+      "latitude": "1.62379",
+      "longitude": "124.76114",
+      "source": "https://www.sciencedirect.com/science/article/pii/S0025326X1730913X",
+      "anchor_type": "representative-feature",
+      "reason": "Published location for Bunaken Island, the study's named representative of the main visited reef sector within the five-island park. Not a pin for another sector or a navigational dive waypoint."
+    },
+    "cabot-trail": {
+      "status": "SOURCE_POINT",
+      "latitude": "46.646414",
+      "longitude": "-60.950784",
+      "source": "https://parks.canada.ca/pn-np/ns/cbreton/visit/directions",
+      "anchor_type": "visitor-centre",
+      "reason": "Official Parks Canada GPS for the Cheticamp visitor centre at the western park approach on the Cabot Trail. A public orientation point, not a route midpoint or a claim that the entire scenic loop was visited."
+    },
+    "guiana-space-centre": {
+      "status": "SOURCE_POINT",
+      "latitude": "5.16901",
+      "longitude": "-52.68366",
+      "source": "https://mapcarta.com/33079972",
+      "anchor_type": "visitor-centre",
+      "reason": "Mapped public space museum in Kourou; CNES confirms the same museum was renovated as Guyaspace Experience. The point does not identify launch equipment, platforms, or restricted facilities."
+    },
+    "huaca-del-sol-y-de-la-luna": {
+      "status": "SOURCE_POINT",
+      "latitude": "-8.14183",
+      "longitude": "-78.9924",
+      "source": "https://www.openstreetmap.org/node/1092992340",
+      "anchor_type": "visitor-centre",
+      "reason": "The museum of the Huacas de Moche complex provides a public anchor for the paired nomination; neither pyramid's footprint is used to represent both."
+    },
+    "yap-stone-money-sites": {
+      "status": "SOURCE_POINT",
+      "latitude": "9.51626",
+      "longitude": "138.12169",
+      "source": "https://www.openstreetmap.org/way/317348229",
+      "anchor_type": "visitor-centre",
+      "reason": "The Yap Living History Museum has a public display of stone money according to Yap's official visitor bureau. Represents interpretation of the dispersed tradition, not a private village bank or a statement about UNESCO inscription."
+    }
+  },
+  "proximity_followups": []
+}

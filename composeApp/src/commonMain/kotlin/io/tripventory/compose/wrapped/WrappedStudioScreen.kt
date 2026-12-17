@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -44,6 +45,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.StepDateRangeField
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.motion.CollectorPreviewContent
@@ -85,23 +87,37 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
+    var studioTab by remember { mutableStateOf(WrappedStudioTab.CARDS) }
+    var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
-    val years = remember(input) { input.flights.map { it.year }.distinct().sortedDescending() }
-    val rawSlides = remember(input, year, range, rangeMode) {
+    val years = remember(input) {
+        (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
+            input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
+                runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
+            } } + input.videoFlightCountsByYear?.keys.orEmpty())
+            .filter { it in 1900..2100 }.distinct().sortedDescending()
+    }
+    val rawSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (rangeMode && range == null) emptyList() else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
+        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && range == null)) emptyList()
+        else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }
     val slides = indexedSlides.map { it.second }
     LaunchedEffect(slides) {
-        pendingKind?.let { kind -> slides.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { index = it }; pendingKind = null }
+        if (studioTab == WrappedStudioTab.CARDS) {
+            pendingKind?.let { kind -> slides.indexOfFirst { it.kind == kind }.takeIf { it >= 0 }?.let { index = it }; pendingKind = null }
+        }
     }
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val shownName = displayName.takeUnless { redaction.numbersOnly }
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
-    LaunchedEffect(year, rangeMode, current) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(year, rangeMode, index, studioTab) {
+        if (studioTab == WrappedStudioTab.CARDS) runCatching { focus.requestFocus() }
+    }
 
     fun go(to: Int) {
         index = to.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
@@ -118,11 +134,48 @@ internal fun WrappedStudioScreen(
         message = null
     }
 
+    @Composable
+    fun PeriodAndFormat() {
+        @Composable
+        fun Groups() {
+            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
+                if (studioTab == WrappedStudioTab.CARDS || rangeMode) {
+                    WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
+                }
+            }
+            if (rangeMode) {
+                StepDateRangeField(
+                    from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
+                    label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
+                )
+            }
+            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), StatIcons.Explore, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
+            }
+            if (studioTab == WrappedStudioTab.CARDS) {
+                val on = listOf(redaction.hideDates, redaction.hideFlightNumbers, redaction.numbersOnly).count { it }
+                WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PRIVACY), "$on/3", on > 0) {
+                    WrappedChip(strings.text(UiTextWrapped.HIDE_DATES), StatIcons.CalendarMonth, redaction.hideDates, "wrapped-hide-dates") { changePrivacy(redaction.copy(hideDates = !redaction.hideDates)) }
+                    WrappedChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), TripventoryIcons.Flight, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { changePrivacy(redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers)) }
+                    WrappedChip(strings.text(UiTextWrapped.FIGURES_ONLY), StatIcons.Shield, redaction.numbersOnly, "wrapped-figures-only") { changePrivacy(redaction.copy(numbersOnly = !redaction.numbersOnly)) }
+                }
+            }
+        }
+        if (studioTab == WrappedStudioTab.CARDS) {
+            WrappedFilterCard(Modifier.testTag("wrapped-controls")) { Groups() }
+        } else Groups()
+    }
+
     Column(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || slides.isEmpty() || typing) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown || typing) return@onKeyEvent false
+                if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
+                if (slides.isEmpty()) return@onKeyEvent false
                 when (event.key) {
                     Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
                     Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
@@ -138,33 +191,33 @@ internal fun WrappedStudioScreen(
             Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
         }
-        Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
-
-        WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
-            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
-                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
-                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
-                WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
+        if (studioTab == WrappedStudioTab.CARDS) {
+            Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
+        }
+        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
+            WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
+                focusManager.clearFocus(force = true)
+                typing = false
+                studioTab = WrappedStudioTab.CARDS
             }
-            if (rangeMode) {
-                StepDateRangeField(
-                    from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
-                    label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
-                )
-            }
-            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
-                WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
-                WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), StatIcons.Explore, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
-            }
-            val on = listOf(redaction.hideDates, redaction.hideFlightNumbers, redaction.numbersOnly).count { it }
-            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PRIVACY), "$on/3", on > 0) {
-                WrappedChip(strings.text(UiTextWrapped.HIDE_DATES), StatIcons.CalendarMonth, redaction.hideDates, "wrapped-hide-dates") { changePrivacy(redaction.copy(hideDates = !redaction.hideDates)) }
-                WrappedChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), TripventoryIcons.Flight, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { changePrivacy(redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers)) }
-                WrappedChip(strings.text(UiTextWrapped.FIGURES_ONLY), StatIcons.Shield, redaction.numbersOnly, "wrapped-figures-only") { changePrivacy(redaction.copy(numbersOnly = !redaction.numbersOnly)) }
+            WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                focusManager.clearFocus(force = true)
+                typing = false
+                studioTab = WrappedStudioTab.VIDEO
             }
         }
 
-        if (slides.isEmpty()) {
+        if (studioTab == WrappedStudioTab.CARDS) PeriodAndFormat()
+
+        if (studioTab == WrappedStudioTab.VIDEO) {
+            WrappedVideoPanel(
+                input = input, year = year, format = format, rangeMode = rangeMode,
+                explorerRankEnabled = false,
+                preferences = videoPreferences,
+                onPreferencesChange = { videoPreferences = it },
+                settings = { PeriodAndFormat() },
+            )
+        } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]

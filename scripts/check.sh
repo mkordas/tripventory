@@ -8,6 +8,10 @@
 # Set CHECK_GRADLE_SCOPE=auto|full|jvmOnly|backendOnly|webOnly (default: auto).
 # Set CHECK_INCLUDE_PERF=1 to include @Tag("perf") tests during unfiltered backend runs.
 set -u
+if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
+  echo "NOT_RUN local Gradle disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 
 module="${1:-}"
@@ -66,8 +70,14 @@ args=(":${module}:${task}")
 args+=(--quiet --console=plain --warning-mode=none)
 [ -n "$filter" ] && args+=(--tests "$filter")
 
-log="$(mktemp)"
-trap 'rm -f "$log"' EXIT
+if [ -n "${CHECK_LOG_DIR:-}" ]; then
+  # The parent owns a private directory; keep the original output even on failure.
+  log="$(mktemp "$CHECK_LOG_DIR/gradle.XXXXXX")" || exit 1
+  printf 'GRADLE_LOG %s\n' "$log"
+else
+  log="$(mktemp)" || exit 1
+  trap 'rm -f "$log"' EXIT
+fi
 
 ./gradlew "${args[@]}" >"$log" 2>&1
 status=$?
@@ -86,7 +96,7 @@ if [ $status -eq 0 ]; then
       else detail=" (${total} tests, ${skipped} skipped)"; fi ;;
     *) detail=""; skipped=0 ;;
   esac
-  if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}" ] && docker info >/dev/null 2>&1; then
+  if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}${CHECK_NO_RETRY:-}" ] && docker info >/dev/null 2>&1; then
     echo "(${skipped} skipped but Docker is running: re-running to replace stale cached results)"
     CHECK_RERUN=1 exec "$0" "$@"
   fi
@@ -102,5 +112,9 @@ echo "FAILED :${module}:${task}${filter:+ --tests '$filter'} (exit $status)"
   # Compile errors and failed tests.
   grep -E '^e: |FAILED$|AssertionError|expected:' "$log"
 } | grep -vE 'Run with --|Get more help' | awk '!seen[$0]++' | head -60
-echo "(log trimmed; re-run ./gradlew directly for details)"
+if [ -n "${CHECK_LOG_DIR:-}" ]; then
+  echo "(excerpt; full Gradle output retained in $log)"
+else
+  echo "(log trimmed; re-run ./gradlew directly for details)"
+fi
 exit $status

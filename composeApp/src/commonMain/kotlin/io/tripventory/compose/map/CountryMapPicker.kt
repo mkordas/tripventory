@@ -5,7 +5,6 @@ import io.tripventory.compose.countries.CountryCategorySelection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -44,8 +43,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.pow
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -409,7 +408,7 @@ internal fun CountryMapPicker(
                             enabled = true,
                             inactive = !showLandmarks,
                             fontSize = 11.sp,
-                            checked = showLandmarks,
+                            selectedState = showLandmarks,
                             onClick = {
                                 // Keep the tap detector alive when only layer visibility changes.
                                 // Its callback reads the current state; clear the popup explicitly.
@@ -449,7 +448,7 @@ private fun MapControlPill(
     enabled: Boolean,
     inactive: Boolean = !enabled,
     fontSize: TextUnit? = null,
-    checked: Boolean? = null,
+    selectedState: Boolean? = null,
     onClick: () -> Unit
 ) {
     Surface(
@@ -458,16 +457,11 @@ private fun MapControlPill(
         tonalElevation = 2.dp,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .then(
-                if (checked == null) Modifier.clickable(enabled = enabled, onClick = onClick)
-                else Modifier.toggleable(
-                    value = checked,
-                    enabled = enabled,
-                    role = Role.Checkbox,
-                    onValueChange = { onClick() }
-                )
-            )
-            .semantics { contentDescription = description }
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics {
+                contentDescription = description
+                selectedState?.let { selected = it }
+            }
     ) {
         val base = MaterialTheme.typography.labelLarge
         Text(

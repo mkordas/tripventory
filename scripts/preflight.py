@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Read-only pre-push checks for a committed Tripventory change."""
+import argparse
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,23 +29,47 @@ def report(status, message):
     print(f"{status} {message}", flush=True)
 
 
-def checked(args, *, env=None):
-    print("+ " + " ".join(args), flush=True)
-    return run(args, env=env).returncode == 0
+class Output:
+    def __init__(self, log=None):
+        self.log = log
+
+    def detail(self, text):
+        if self.log:
+            self.log.write(text)
+            self.log.flush()
+        elif text:
+            print(text, end="", flush=True)
+
+    def checked(self, args, *, env=None, timeout=None, label=None):
+        self.detail("+ " + " ".join(args) + "\n")
+        result = run(args, env=env, capture=bool(self.log), timeout=timeout)
+        if self.log:
+            self.detail(result.stdout or "")
+            if result.returncode:
+                self.failure(result.stdout or "", label or Path(args[0]).name)
+        return result.returncode == 0
+
+    def failure(self, text, label):
+        if not self.log:
+            return
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        actionable = next((line for line in lines if re.search(
+            r"(^e: |^error:|AssertionError|^fatal:|Plugin \[|^FAIL |^expected:)", line)), None)
+        if not actionable:
+            actionable = next((line for line in lines if line.startswith("FAILED ")),
+                              lines[-1] if lines else "no diagnostic emitted")
+        report("DETAIL", f"{label}: {actionable[:300]}")
 
 
-def main():
-    if len(sys.argv) != 1:
-        print("Usage: bash scripts/preflight.sh (commit changes first)")
-        return 2
+def verify(output, ci_integration=False, ci_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
             report("NOT_RUN", "preflight requires a clean committed checkout; commit intended changes first.")
             return 2
         head = git("rev-parse", "HEAD")
         # Update only the remote-tracking ref. Never merge, rebase or change the checkout.
-        if run(["git", "fetch", "--no-tags", "--no-recurse-submodules", "origin",
-                "+refs/heads/main:refs/remotes/origin/main"], timeout=90).returncode:
+        if not output.checked(["git", "fetch", "--no-tags", "--no-recurse-submodules", "origin",
+                               "+refs/heads/main:refs/remotes/origin/main"], timeout=90):
             report("NOT_RUN", "cannot refresh origin/main; cached main is not sufficient.")
             return 2
         base = git("rev-parse", "refs/remotes/origin/main")
@@ -53,7 +79,8 @@ def main():
             result = run(["git", "merge-tree", "--write-tree", "--name-only", base, head],
                          capture=True)
             if result.returncode:
-                print(result.stdout.strip(), flush=True)
+                output.detail(result.stdout)
+                output.failure(result.stdout, "merge simulation")
                 if result.returncode == 1:
                     report("FAIL", "merge conflict against fetched main; reconcile both intents before push.")
                     return 1
@@ -62,7 +89,7 @@ def main():
             report("PASS", "merge simulation is clean; branch is behind main.")
         else:
             report("PASS", "branch includes fetched main.")
-        if not checked(["git", "diff", "--check", common, head]):
+        if not output.checked(["git", "diff", "--check", common, head]):
             report("FAIL", "diff whitespace or conflict markers")
             return 1
         report("PASS", "diff integrity")
@@ -75,7 +102,8 @@ def main():
                                       cwd=ROOT, input=paths + "\n", text=True,
                                       capture_output=True, check=False)
         if flags_result.returncode:
-            print(flags_result.stderr, flush=True)
+            output.detail(flags_result.stderr)
+            output.failure(flags_result.stderr, "change classification")
             report("FAIL", "change classification")
             return 1
         flags = dict(line.split("=", 1) for line in flags_result.stdout.splitlines()
@@ -86,20 +114,23 @@ def main():
             return 1
         report("PASS", "scope " + " ".join(f"{key}={value}" for key, value in flags.items()))
         env = os.environ.copy()
-        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF"):
+        # Pass the mode as an explicit selector flag; local contract fixtures exercise both modes.
+        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF", "CHECK_LOG_DIR",
+                    "TRIPVENTORY_VERIFY_MODE"):
             env.pop(key, None)
         env["CHECK_BASE"] = base
-        plan = run(["bash", "scripts/check-changed.sh", "--dry-run"], env=env, capture=True)
-        if plan.returncode:
-            print(plan.stdout, flush=True)
-            report("FAIL", "local check plan")
+        if output.log:
+            env["CHECK_NO_RETRY"] = "1"
+            env["CHECK_LOG_DIR"] = str(Path(output.log.name).parent)
+        if not output.checked(["bash", "scripts/check-digest.sh"], env=env):
+            report("FAIL", "repository integrity")
             return 1
-        # The digest is an always-on CI gate. Run it early unless the local selector already plans it.
-        if "would run: scripts/check-digest.sh" not in plan.stdout.splitlines():
-            if not checked(["bash", "scripts/check-digest.sh"], env=env):
-                report("FAIL", "repository integrity")
-                return 1
-            report("PASS", "repository integrity")
+        report("PASS", "repository integrity")
+        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
+        if ci_only:
+            selected_checks.append("--ci-only")
+        elif ci_integration:
+            selected_checks.append("--ci-backend")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",
@@ -108,36 +139,47 @@ def main():
                 "scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"
         } for path in paths.splitlines()):
             for validator in ("scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"):
-                if not checked(["python3", validator], env=env):
+                if not output.checked(["python3", validator], env=env):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
-        print("+ bash scripts/check-changed.sh", flush=True)
+        output.detail("+ " + " ".join(selected_checks) + "\n")
         incomplete = False
-        with subprocess.Popen(["bash", "scripts/check-changed.sh"], cwd=ROOT, env=env,
+        first_lines, diagnostic_lines = [], []
+        with subprocess.Popen(selected_checks, cwd=ROOT, env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
             for line in proc.stdout:
-                print(line, end="", flush=True)
+                output.detail(line)
+                if line.startswith("DEFER "):
+                    report("CI_ONLY", line.removeprefix("DEFER ").strip())
+                if output.log and len(first_lines) < 8:
+                    first_lines.append(line)
+                if output.log and len(diagnostic_lines) < 8 and re.search(
+                        r"^FAILED |^error:|^e: |AssertionError|^Plugin \[", line):
+                    diagnostic_lines.append(line)
                 # check.sh deliberately reports skips/missing reports even on exit 0.
                 if (re.search(r"WARNING: \d+ test\(s\) were skipped", line)
                         or "no test reports found" in line
                         or re.search(r"\(0 tests,", line)):
                     incomplete = True
             if proc.wait():
+                output.failure("".join(diagnostic_lines or first_lines), "selected local checks")
                 report("FAIL", "selected local checks")
                 return 1
         if incomplete:
             report("NOT_RUN", "some selected tests were skipped or have no reports; fix local environment.")
         else:
             report("PASS", "selected local checks")
-        if flags["ui"] == "true" and flags["web"] == "true":
+        if flags["ui"] == "true" and flags["web"] == "true" and (ci_integration or ci_only):
+            report("CI_ONLY", "Chromium smoke (Tripventory CI); visual review still required")
+        elif flags["ui"] == "true" and flags["web"] == "true":
             smoke_env = env.copy()
             for key in ("TRIPVENTORY_BACKEND_JAR", "TRIPVENTORY_WEB_DIST_DIR",
                         "TRIPVENTORY_E2E_EXCLUDE_TAGS"):
                 smoke_env.pop(key, None)
             smoke_env.update(TRIPVENTORY_E2E_INCLUDE_TAGS="smoke",
                              TRIPVENTORY_E2E_BROWSER="chromium", CI="false")
-            if not checked(["bash", "scripts/run-web-e2e.sh"], env=smoke_env):
+            if not output.checked(["bash", "scripts/run-web-e2e.sh"], env=smoke_env):
                 report("FAIL", "local Chromium smoke")
                 return 1
             report("PASS", "local Chromium smoke")
@@ -152,10 +194,39 @@ def main():
             return 2
         if incomplete:
             return 2
-        report("PASS", "local preflight; CI/review still required")
+        if ci_only:
+            report("PASS", "lightweight preflight; draft push only, exact CI/review still required")
+        else:
+            report("PASS", "local preflight; CI/review still required")
         return 0
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
-        report("NOT_RUN", f"preflight could not complete: {exc}")
+        output.detail(str(exc) + "\n")
+        message = str(exc).splitlines()[0][:300] if output.log and str(exc) else str(exc)
+        report("NOT_RUN", f"preflight could not complete: {message}")
+        return 2
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ci-only", action="store_true",
+                      help="no local Gradle or Chromium; require equivalent exact-merge CI before Ready")
+    mode.add_argument("--ci-integration", action="store_true",
+                        help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
+    opts = parser.parse_args()
+    ci_only = opts.ci_only or os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
+    if not opts.summary_only:
+        return verify(Output(), opts.ci_integration, ci_only)
+    try:
+        # Keep logs out of the committed checkout and readable only by the caller.
+        logs = Path(tempfile.mkdtemp(prefix="tripventory-preflight-"))
+        with open(logs / "preflight.log", "w", encoding="utf-8",
+                  opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
+            report("LOG", log.name)
+            return verify(Output(log), opts.ci_integration, ci_only)
+    except OSError as exc:
+        report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2
 
 

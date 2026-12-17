@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "005",
+  "baseline_commit": "55c19e712475d769bd9decf4c15d53082b8a0acb",
+  "cohort_size": 135,
+  "nomination_ids": [
+    "atauro-island-coral-reefs",
+    "catatumbo-lightning-lake-maracaibo",
+    "chobe-riverfront",
+    "grand-riviere-coast",
+    "kaesong-koryo-museum",
+    "kunya-urgench-mausoleums",
+    "living-root-bridges-meghalaya",
+    "santo-antao-paul-valley",
+    "sapa-rice-terraces",
+    "snow-hill-island-emperor-penguins",
+    "vang-vieng-karst"
+  ],
+  "decision_counts": {
+    "representative-feature": 3,
+    "official-area-point": 3,
+    "visitor-access": 1,
+    "named-feature": 1,
+    "trailhead": 1,
+    "viewpoint": 2
+  },
+  "decisions": {
+    "atauro-island-coral-reefs": {
+      "source": "https://www.conservation.org/docs/default-source/publication-pdfs/mrap_ci_timor-leste_aug-2012.pdf#page=7",
+      "reason": "Conservation International survey station 19 explicitly names Belio Barrier Reef (Pulau Atauro) and publishes the reef reference. This is one representative of Atauro’s reef system, not an island centroid, set of reef boundaries, or wildlife observation.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-8.2267167",
+      "longitude": "125.6133667"
+    },
+    "catatumbo-lightning-lake-maracaibo": {
+      "source": "https://journals.ametsoc.org/doi/10.1175/BAMS-D-14-00193.1",
+      "reason": "The primary TRMM LIS lightning climatology locates the maximum in a 0.1-degree grid cell centred here over Lake Maracaibo. Store the cell representative for a regional phenomenon, not a lightning strike, exact observation point, or visitor access.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "9.75",
+      "longitude": "-71.65"
+    },
+    "chobe-riverfront": {
+      "source": "https://www.fotofeeling.com/Infos/chobenationalpark_gps.php",
+      "reason": "The firsthand field GPS table identifies Sedudu Gate, the western Kasane public entrance to the Riverfront zone documented by Botswana Tourism; not the town road network or the park's other sectors.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-17.84335",
+      "longitude": "25.1435833"
+    },
+    "grand-riviere-coast": {
+      "source": "https://www.observatoire-eau-martinique.fr/app/uploads/1/2025/09/CREOCEAN-Cartographie-ZEE-VERSION-2-13-08-2020-light.pdf#page=39",
+      "reason": "The Martinique coastal survey names Grand Rivière sample 314-17 at this location, a representative coastal point rather than the centre of the commune or a harbour navigation mark.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "14.87318",
+      "longitude": "-61.17819"
+    },
+    "kaesong-koryo-museum": {
+      "source": "https://whc.unesco.org/en/list/1278/maps/",
+      "reason": "The museum occupies the former Koryo Songgyungwan academy. UNESCO map entry 1278rev-004 gives the exact complex reference matching the imported component after rounding, not the general Kaesong city reference.",
+      "anchor_type": "named-feature",
+      "status": "CATALOGUE_REUSE",
+      "target": "component:1278-004"
+    },
+    "kunya-urgench-mausoleums": {
+      "source": "https://www.openstreetmap.org/way/327393110",
+      "reason": "Named Turabek Khanum Mausoleum, documented in the UNESCO nomination for the Kunya-Urgench monument ensemble; representative mausoleum, not the modern town or all components.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "42.31121",
+      "longitude": "59.13709"
+    },
+    "living-root-bridges-meghalaya": {
+      "source": "https://livingrootbridges.com/2017/04/30/nongriat-3-double-decker-root-bridge/",
+      "reason": "The Living Root Bridge Project's surveyed Nongriat Double Decker bridge, also highlighted by Meghalaya Tourism; does not merge or locate the other, spatially separate bridges.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "25.25135",
+      "longitude": "91.67159"
+    },
+    "santo-antao-paul-valley": {
+      "source": "https://capeverdeairports.com/cova-crater/",
+      "reason": "The published point identifies Cova do Paúl public parking on the rim, the common upper start for the descent to the Paúl Valley. Not the valley floor or a general Santo Antão point.",
+      "anchor_type": "trailhead",
+      "status": "SOURCE_POINT",
+      "latitude": "17.1034",
+      "longitude": "-25.0628"
+    },
+    "sapa-rice-terraces": {
+      "source": "https://www.openstreetmap.org/node/5918784286",
+      "reason": "Mapped Sin Chai rice terrace viewpoint by Sa Pa, specifically for the terrace landscape; representative view, not a town centre or substitute for all distinct terrace areas.",
+      "anchor_type": "viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "22.40243",
+      "longitude": "103.83665"
+    },
+    "snow-hill-island-emperor-penguins": {
+      "source": "https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=111248",
+      "reason": "SCAR gazetteer representative for the named island only, deliberately not the breeding colony or a temporary landing position. Neither current wildlife presence nor visitor access is implied.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "-64.466667",
+      "longitude": "-57.2"
+    },
+    "vang-vieng-karst": {
+      "source": "https://commons.wikimedia.org/wiki/File%3AKarst_peaks_and_green_paddy_fields_under_a_stormy_sky%2C_South_view_from_Mount_Nam_Xay%2C_Vang_Vieng%2C_Laos.jpg",
+      "reason": "Geotagged public Mount Nam Xay summit photo directly shows the Vang Vieng karst; a named viewpoint, not a city or centroid for the full karst landscape.",
+      "anchor_type": "viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "18.923675",
+      "longitude": "102.386907"
+    }
+  },
+  "proximity_followups": [
+    {
+      "left_id": "living-root-bridges-meghalaya",
+      "right_id": "nohkalikai-falls",
+      "distance_m": 3089.17,
+      "severity": "CONTEXT",
+      "both_selected": true
+    }
+  ]
+}

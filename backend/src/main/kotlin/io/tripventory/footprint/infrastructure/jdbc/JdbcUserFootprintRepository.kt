@@ -119,7 +119,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun achievements(userId: UUID, subjects: Array<UUID>? = null): List<AchievementVisitFact> = jdbc.query(
         """SELECT id, parent_geo_entity_id, observed_on
-             FROM attraction_achievement_confirmation
+             FROM effective_attraction_achievement_confirmation
             WHERE user_id = ? AND revoked_at IS NULL AND (?::uuid[] IS NULL OR parent_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ -> AchievementVisitFact(rs.getString("id"), rs.getString("parent_geo_entity_id"), rs.getDate("observed_on")?.toLocalDate()?.toKx()) },
         userId, subjects, subjects

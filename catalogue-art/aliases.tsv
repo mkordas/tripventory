@@ -1,14 +1,18 @@
 # Living Atlas canonical art-key aliases derived from backend/src/main/resources/catalogue/sets/unesco-curated-map.tsv.
 # Alias keys share the artwork of their canonical curated sight row; never create duplicate registry rows for aliases.
 alias_key	canonical_art_key	canonical_id	unesco_ref	shard	reason
+unesco-18	sight-lalibela	lalibela	18	non-unesco/01	unesco-curated-map.tsv
+unesco-28	sight-yellowstone	yellowstone	28	non-unesco/07	unesco-curated-map.tsv
 unesco-29	sight-wawel-castle	wawel-castle	29	unesco-cultural/21	unesco-curated-map.tsv
 unesco-31	sight-auschwitz-birkenau	auschwitz-birkenau	31	unesco-cultural/20	unesco-curated-map.tsv
 unesco-32	sight-wieliczka-salt-mine	wieliczka-salt-mine	32	unesco-cultural/21	unesco-curated-map.tsv
 unesco-33	sight-bialowieza	bialowieza	33	unesco-natural/05	unesco-curated-map.tsv
 unesco-37	sight-carthage	carthage	37	unesco-cultural/04	unesco-curated-map.tsv
 unesco-39	sight-ngorongoro	ngorongoro	39	unesco-cultural/02	unesco-curated-map.tsv
+unesco-63	sight-virunga	virunga	63	non-unesco/01	unesco-curated-map.tsv
 unesco-64	sight-tikal	tikal	64	unesco-cultural/25	unesco-curated-map.tsv
 unesco-75	sight-grand-canyon	grand-canyon	75	unesco-natural/05	unesco-curated-map.tsv
+unesco-76	sight-everglades	everglades	76	non-unesco/07	unesco-curated-map.tsv
 unesco-80	sight-mont-saint-michel	mont-saint-michel	80	unesco-cultural/16	unesco-curated-map.tsv
 unesco-83	sight-versailles	versailles	83	unesco-cultural/16	unesco-curated-map.tsv
 unesco-86	sight-pyramids-giza	pyramids-giza	86	unesco-cultural/03	unesco-curated-map.tsv
@@ -19,10 +23,12 @@ unesco-95	sight-dubrovnik-old-town	dubrovnik-old-town	95	unesco-cultural/18	unes
 unesco-98	sight-plitvice-lakes	plitvice-lakes	98	unesco-natural/05	unesco-curated-map.tsv
 unesco-114	sight-persepolis	persepolis	114	unesco-cultural/08	unesco-curated-map.tsv
 unesco-116	sight-great-mosque-djenne	great-mosque-djenne	116	unesco-cultural/01	unesco-curated-map.tsv
-unesco-120	sight-everest	everest	120	unesco-natural/03	unesco-curated-map.tsv
+unesco-120	sight-sagarmatha	sagarmatha	120	non-unesco/03	unesco-curated-map.tsv
+unesco-147	sight-kakadu	kakadu	147	non-unesco/02	unesco-curated-map.tsv
 unesco-148	sight-western-wall-jerusalem	western-wall-jerusalem	148	unesco-cultural/03	unesco-curated-map.tsv
 unesco-150	sight-mammoth-cave	mammoth-cave	150	unesco-natural/05	unesco-curated-map.tsv
 unesco-154	sight-great-barrier-reef	great-barrier-reef	154	unesco-natural/02	unesco-curated-map.tsv
+unesco-156	sight-serengeti	serengeti	156	non-unesco/01	unesco-curated-map.tsv
 unesco-166	sight-sydney-opera-house	sydney-opera-house	166	unesco-cultural/05	unesco-curated-map.tsv
 unesco-174	sight-duomo-florence	duomo-florence	174	unesco-cultural/19	unesco-curated-map.tsv
 unesco-202	sight-sigiriya	sigiriya	202	unesco-cultural/09	unesco-curated-map.tsv

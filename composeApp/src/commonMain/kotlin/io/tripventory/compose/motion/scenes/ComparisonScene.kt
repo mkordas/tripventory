@@ -14,6 +14,8 @@ import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactPrecision
+import io.tripventory.shared.domain.motion.MotionFactScopeKind
+import io.tripventory.shared.domain.motion.MotionFactKind
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionScene
@@ -44,6 +46,7 @@ internal class ComparisonPlan(
 internal object ComparisonPlanner {
     const val EQUALITY_METHOD = "motion.compare.equality"
     const val TIE_KEY = "motion.compare.tie"
+    const val FLIGHT_YEARS_METHOD = "motion.compare.flightYears"
     const val MIN_FRAMES = MotionLimits.COMPARISON_MIN_FRAMES
     const val MAX_FRAMES = MotionLimits.COMPARISON_MAX_FRAMES
 
@@ -105,9 +108,17 @@ internal object ComparisonPlanner {
         rightDuration: Int,
     ): ComparisonPlan {
         fun missing(f: MotionFact?) = f == null || f.value is MotionFactValue.Unknown || f.value is MotionFactValue.Present
+        val consecutiveFlightYears = methodKey == FLIGHT_YEARS_METHOD && left != null && right != null &&
+            left.kind == MotionFactKind.COUNT && right.kind == MotionFactKind.COUNT &&
+            left.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights") && right.methodKey == left.methodKey &&
+            left.scope.kind == MotionFactScopeKind.YEAR && right.scope.kind == MotionFactScopeKind.YEAR &&
+            left.scope.year != null && right.scope.year != null && left.scope.year == right.scope.year!! + 1 &&
+            left.precision == MotionFactPrecision.EXACT && right.precision == MotionFactPrecision.EXACT &&
+            left.provenance == right.provenance
         val eligibility = when {
             missing(left) || missing(right) -> ComparisonEligibility.MISSING
-            left!!.kind != right!!.kind || left.methodKey != right.methodKey || left.scope != right.scope -> ComparisonEligibility.INCOMPARABLE
+            left!!.kind != right!!.kind || left.methodKey != right.methodKey || (left.scope != right.scope && !consecutiveFlightYears) -> ComparisonEligibility.INCOMPARABLE
+            methodKey == FLIGHT_YEARS_METHOD && !consecutiveFlightYears -> ComparisonEligibility.INCOMPARABLE
             left.value is MotionFactValue.Count && right.value is MotionFactValue.Count ->
                 if ((left.value as MotionFactValue.Count).of == (right.value as MotionFactValue.Count).of) ComparisonEligibility.COMPARABLE
                 else ComparisonEligibility.INCOMPARABLE
@@ -165,7 +176,8 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         y += p.px(16f)
         val stacked = p.bounds.width / p.bounds.height < 0.7f
         val gap = p.px(24f)
-        val creditH = p.px(72f)
+        val editorialFlightYears = scene.methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD
+        val creditH = if (editorialFlightYears) 0f else p.px(126f)
         val bodyBottom = p.bounds.bottom - creditH
         if (stacked) {
             val h = ((bodyBottom - y) - gap) / 2f
@@ -176,31 +188,33 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
             card(scope, p, input, plan.left, lp, Rect(p.bounds.left, y, mid, bodyBottom))
             card(scope, p, input, plan.right, rp, Rect(mid + gap, y, p.bounds.right, bodyBottom))
         }
-        val method = env.text.resolve(scene.methodKey, input.locale)
+        val method = if (editorialFlightYears) null else env.text.resolve(scene.methodKey, input.locale)
         val tie = env.text.resolve(ComparisonPlanner.TIE_KEY, input.locale).takeIf { plan.showTie(lp, rp) }
         val credit = listOfNotNull(method, tie).joinToString(" · ")
         if (credit.isNotEmpty()) {
-            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 28f, 16f, FontWeight.Medium, p.muted(), 2, p.progress)
+            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 42f, 34f, FontWeight.Medium, p.muted(), 3, if (reduced) 1f else p.progress)
         }
     }
 
     private fun card(scope: DrawScope, p: MotionScenePainter, input: MotionFrameInput, side: ComparisonSide, permille: Int, rect: Rect) {
         val radius = p.px(20f)
-        val reveal = (permille / 1000f).coerceIn(0f, 1f).let { if (it == 0f && side.fact != null) 0.35f else it.coerceAtLeast(0.35f) }
+        val reveal = (permille / 1000f).coerceIn(0f, 1f)
         with(scope) {
             drawRoundRect(
-                Color.White.copy(alpha = 0.08f * input.opacityPermille / 1000f),
+                Color.White.copy(alpha = (0.05f + 0.04f * reveal) * input.opacityPermille / 1000f),
                 Offset(rect.left, rect.top), Size(rect.width, rect.height), CornerRadius(radius, radius),
             )
         }
         val pad = p.px(16f)
         val fact = side.fact
-        val shown = if (fact == null) MotionSceneStyle.UNKNOWN else MotionNumberFormat.display(fact, input.locale, permille)
+        val shown = if (fact == null) MotionSceneStyle.UNKNOWN else MotionNumberFormat.display(fact, input.locale, 1000)
         var y = rect.top + pad
-        y = p.text(shown, y, 88f, 36f, FontWeight.ExtraBold, Color.White, 1, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
-        val label = fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
+        y = p.text(shown, y, 128f, 36f, FontWeight.ExtraBold, Color.White, 1, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
+        val label = if ((input.scene as MotionScene.Comparison).methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD)
+            fact?.scope?.year?.toString()
+        else fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
         if (label != null) {
-            p.text(label, y + p.px(8f), 32f, 18f, FontWeight.Medium, p.accent, 2, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
+            p.text(label, y + p.px(8f), 52f, 40f, FontWeight.Medium, p.accent, 2, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
         }
     }
 }

@@ -1,7 +1,11 @@
+from contextlib import redirect_stdout
 import importlib.util
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     "performance_compare", Path(__file__).resolve().parents[1] / "performance_compare.py")
@@ -11,20 +15,25 @@ spec.loader.exec_module(perf)
 
 class VerdictTest(unittest.TestCase):
     def test_confirmed_regression(self):
-        self.assertEqual("REGRESSION", perf.verdict([10, 11, 9], [15, 16, 14])[0])
+        self.assertEqual("REGRESSION", perf.verdict([10, 11, 9, 10], [15, 16, 14, 15])[0])
+
+    def test_majority_confirmation(self):
+        self.assertEqual("REGRESSION", perf.verdict([10] * 4, [15, 15, 15, 10])[0])
+        self.assertEqual("REGRESSION", perf.verdict([10] * 6, [15, 15, 15, 15, 15, 10])[0])
+        self.assertEqual("INCONCLUSIVE", perf.verdict([10] * 6, [15, 15, 15, 15, 10, 10])[0])
 
     def test_single_noisy_run_does_not_block(self):
-        self.assertEqual("INCONCLUSIVE", perf.verdict([10] * 3, [20, 10, 10])[0])
+        self.assertEqual("INCONCLUSIVE", perf.verdict([10] * 4, [20, 10, 10, 10])[0])
 
     def test_tiny_absolute_delta_does_not_block(self):
-        self.assertEqual("INCONCLUSIVE", perf.verdict([0.1] * 3, [0.2] * 3)[0])
+        self.assertEqual("INCONCLUSIVE", perf.verdict([0.1] * 4, [0.2] * 4)[0])
 
     def test_warning_and_improvement(self):
-        self.assertEqual("WARNING", perf.verdict([10] * 3, [12] * 3)[0])
-        self.assertEqual("OK", perf.verdict([10] * 3, [8] * 3)[0])
+        self.assertEqual("WARNING", perf.verdict([10] * 4, [12] * 4)[0])
+        self.assertEqual("OK", perf.verdict([10] * 4, [8] * 4)[0])
 
     def test_exact_threshold_not_blocking(self):
-        self.assertEqual("WARNING", perf.verdict([10] * 3, [13] * 3)[0])
+        self.assertEqual("WARNING", perf.verdict([10] * 4, [13] * 4)[0])
 
     def test_incomplete_pairs(self):
         with self.assertRaises(ValueError):
@@ -33,16 +42,173 @@ class VerdictTest(unittest.TestCase):
 
 class BudgetTest(unittest.TestCase):
     def test_confirmed_new_breach(self):
-        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 3, [50] * 3))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 4, [50] * 4))
 
     def test_existing_breach_remains_visible_without_new_failure(self):
-        self.assertEqual("50 ms misses: base 3/3, PR 1/3",
-                         perf.budget_verdict([52, 50.5, 51], [48, 47, 51]))
+        self.assertEqual("50 ms misses: base 4/4, PR 1/4",
+                         perf.budget_verdict([52, 50.5, 51, 52], [48, 47, 51, 49]))
 
     def test_noisy_and_clear_budget(self):
-        self.assertEqual("50 ms misses: base 0/3, PR 1/3",
-                         perf.budget_verdict([49] * 3, [51, 49, 48]))
-        self.assertEqual("within budget", perf.budget_verdict([49] * 3, [49] * 3))
+        self.assertEqual("50 ms misses: base 0/4, PR 1/4",
+                         perf.budget_verdict([49] * 4, [51, 49, 48, 49]))
+        self.assertEqual("within budget", perf.budget_verdict([49] * 4, [49] * 4))
+
+
+class ComparisonTest(unittest.TestCase):
+    def test_incomplete_baseline_never_reports_a_passing_comparison(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, pr, output = (root / side for side in ("base", "pr", "output"))
+            paths = [source for source, *_ in perf.BENCHMARKS.values()]
+            for root_dir in (base, pr):
+                for source in paths:
+                    path = root_dir / source
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("test harness")
+            metrics = {name: 10.0 for _, _, _, names in perf.BENCHMARKS.values() for name in names}
+            for missing, changed, expected in ((None, False, 0), (base, False, 1),
+                                                (base, True, 2), (pr, True, 1)):
+                with self.subTest(missing=missing, changed=changed):
+                    (pr / paths[0]).write_text("new harness" if changed else "test harness")
+                    # compare overlays the candidate harness; reset the fixture for each run.
+                    (base / paths[0]).write_text("test harness")
+                    with patch.object(perf, "revision", return_value="a" * 40), \
+                         patch.object(perf, "execute", side_effect=lambda side, _, selected: (
+                             ({}, ["missing benchmark"]) if side == missing else (metrics, []))), \
+                         redirect_stdout(io.StringIO()) as logs:
+                        self.assertEqual(expected, perf.compare(base, pr, output))
+                    report = (output / "summary.md").read_text()
+                    if missing == base:
+                        self.assertNotIn("| Metric |", report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in logs.getvalue())
+
+
+class ScopeTest(unittest.TestCase):
+    def test_wrapped_and_motion_only_keep_backend(self):
+        self.assertEqual({"backend"}, perf.select_benchmarks([
+            "shared/src/commonMain/kotlin/io/tripventory/shared/domain/wrapped/WrappedDeckBuilder.kt",
+            "shared/src/commonTest/kotlin/io/tripventory/shared/domain/motion/MotionTest.kt",
+            "composeApp/src/commonMain/kotlin/io/tripventory/compose/wrapped/WrappedVideoPanel.kt",
+            "docs/implementation/status/TV-511.md",
+            "e2eTest/src/test/kotlin/WrappedWebE2ETest.kt",
+            "backend/src/main/kotlin/io/tripventory/motion/application/MotionExportFactsService.kt",
+            "scripts/screenshot-views/wrapped-studio.json",
+        ]))
+
+    def test_explore_dependencies_and_unknowns_run_everything(self):
+        for path in (
+            "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt",
+            "shared/src/commonMain/kotlin/io/tripventory/shared/domain/RarityTier.kt",
+            "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreFixtures.kt",
+            "shared/build.gradle.kts", "backend/build.gradle.kts", "gradle/libs.versions.toml",
+            "scripts/performance_compare.py", "scripts/tests/test_performance_compare.py",
+            ".github/workflows/performance.yml", "unclassified/new-input.tsv",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([path]))
+        self.assertEqual({"backend"}, perf.select_benchmarks(["backend/src/main/resources/db/migration/V1.sql"]))
+        self.assertEqual(set(), perf.select_benchmarks(["docs/README.md", "composeApp/src/commonMain/Foo.kt"]))
+
+    def test_tree_differences_include_deletions_additions_and_mode_changes(self):
+        with patch.object(perf, "tracked_tree", side_effect=[
+            {"same": b"100644 blob x", "deleted": b"100644 blob d", "mode": b"100644 blob m"},
+            {"same": b"100644 blob x", "added": b"100644 blob a", "mode": b"100755 blob m"},
+        ]):
+            self.assertEqual({"deleted", "added", "mode"}, perf.changed_paths(Path("base"), Path("pr")))
+
+
+class ConfirmationTest(unittest.TestCase):
+    def test_balanced_fixed_orders(self):
+        for rounds in (perf.ROUNDS, perf.CONFIRMATION_ROUNDS):
+            self.assertEqual(len(rounds) // 2, rounds.count(("base", "pr")))
+            self.assertEqual(len(rounds) // 2, rounds.count(("pr", "base")))
+
+    def test_confirmation_retains_all_evidence(self):
+        cases = [
+            ("clear", [10] * 4, 0, 8),
+            ("confirmed", [15] * 6, 1, 12),
+            ("mixed", [15] * 4 + [10] * 2, 0, 12),
+            ("one_outlier", [15] * 5 + [10], 1, 12),
+            ("initial_outlier", [15, 15, 10, 15, 15, 15], 1, 12),
+        ]
+        for label, series, exit_code, calls in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                base, pr, output = (root / side for side in ("base", "pr", "output"))
+                for side in (base, pr):
+                    path = side / perf.BENCHMARKS["shared"][0]
+                    path.parent.mkdir(parents=True)
+                    path.write_text("test harness")
+                values = iter(series)
+                def execute(side, destination, selected):
+                    self.assertEqual({"shared"}, selected)
+                    value = 10.0 if side == base else next(values)
+                    return {metric: value for metric in perf.BENCHMARKS["shared"][3]}, []
+                with patch.object(perf, "revision", return_value="a" * 40), \
+                     patch.object(perf, "execute", side_effect=execute) as run, \
+                     redirect_stdout(io.StringIO()):
+                    self.assertEqual(exit_code, perf.compare(base, pr, output, {"shared"}))
+                    self.assertEqual(calls, run.call_count)
+                report = (output / "summary.md").read_text()
+                self.assertIn("Not measured: backend", report)
+                self.assertEqual(label != "clear", "Initial four-pair hard findings" in report)
+                if label == "mixed":
+                    self.assertIn("INCONCLUSIVE", report)
+                self.assertNotIn("overview.all.p95", report)
+
+    def test_no_affected_suite_is_not_a_measured_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(perf, "revision", return_value="a" * 40), \
+                 patch.object(perf, "execute") as run, redirect_stdout(io.StringIO()):
+                self.assertEqual(0, perf.compare(root / "base", root / "pr", root / "output", set()))
+                run.assert_not_called()
+            self.assertIn("not a measured performance pass", (root / "output/summary.md").read_text())
+
+    def test_confirmation_budget_rule_uses_all_six_pairs(self):
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 6, [51] * 6))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 6, [51] * 5 + [49]))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 4, [51] * 3 + [49]))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 5 + [51], [51] * 6))
+        self.assertEqual("50 ms misses: base 2/6, PR 6/6",
+                         perf.budget_verdict([49] * 4 + [51] * 2, [51] * 6))
+        self.assertEqual("50 ms misses: base 0/6, PR 4/6",
+                         perf.budget_verdict([49] * 6, [51] * 4 + [49] * 2))
+
+
+class CalibrationTest(unittest.TestCase):
+    def test_calibration_injects_real_query_delay_and_restores_source(self):
+        for detected in (True, False):
+            with self.subTest(detected=detected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                base, pr, output = (root / side for side in ("base", "pr", "output"))
+                path = pr / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
+                path.parent.mkdir(parents=True)
+                original = "fun query(q: ExploreQuery, state: ExploreState): ExploreResult {"
+                path.write_text(original)
+                def compare(a, b, destination, selected):
+                    self.assertEqual((base, pr, {"shared"}), (a, b, selected))
+                    if destination.name == "aa":
+                        self.assertEqual(original, path.read_text())
+                        for pair in range(1, 5):
+                            result = destination / f"pair-{pair}-base/result.json"
+                            result.parent.mkdir(parents=True)
+                            result.write_text(json.dumps({"metrics": {"explore.global.p50": 5.0}}))
+                        return 0
+                    self.assertIn("2500000L", path.read_text())
+                    self.assertIn("q.bounds == null", path.read_text())
+                    destination.mkdir()
+                    (destination / "verdict.json").write_text(json.dumps({
+                        "regressions": ["explore.global.p50"] if detected else [],
+                        "failures": {"base": [], "pr": []}, "pairs": 6,
+                    }))
+                    return int(detected)
+                with (patch.object(perf, "revision", return_value="a" * 40),
+                      patch.object(perf.subprocess, "check_output", return_value=b""),
+                      patch.object(perf, "compare", side_effect=compare), redirect_stdout(io.StringIO())):
+                    self.assertEqual(int(not detected), perf.calibrate(base, pr, output))
+                self.assertEqual(original, path.read_text())
 
 
 class ParseTest(unittest.TestCase):

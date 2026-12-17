@@ -43,6 +43,7 @@ class RunWebE2ETest(unittest.TestCase):
             (evidence / "first-attempt.png").touch()
             calls = root / "calls"
             env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", CI=ci,
+                       TRIPVENTORY_VERIFY_MODE="local",
                        DISPLAY="fixture", CALLS=str(calls), TEST_STATUS=str(status),
                        TRIPVENTORY_BACKEND_JAR=str(jar) if prebuilt else "",
                        TRIPVENTORY_WEB_DIST_DIR=str(dist) if prebuilt else "",
@@ -62,7 +63,8 @@ class RunWebE2ETest(unittest.TestCase):
                 if not skip_install:
                     tasks.append(":e2eTest:installPlaywrightBrowsers")
                 expected.append(" ".join(tasks + [":e2eTest:testClasses"]))
-            expected.append(":e2eTest:test --tests ExampleTest")
+            scope = " -Ptripventory.e2eOnly=true" if prebuilt else ""
+            expected.append(f":e2eTest:test{scope} --tests ExampleTest")
             self.assertEqual(expected, calls.read_text().splitlines())
             self.assertEqual("true" if prebuilt and not skip_install else "false",
                              Path(str(calls) + ".install").read_text().strip())
@@ -70,6 +72,20 @@ class RunWebE2ETest(unittest.TestCase):
             backend_args = Path(str(calls) + ".backend").read_text()
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)
+
+    def test_ci_only_stops_before_toolchain_or_service_startup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            shutil.copyfile(LAUNCHER, root / "scripts/run-web-e2e.sh")
+            result = subprocess.run(
+                ["bash", str(root / "scripts/run-web-e2e.sh")],
+                env=dict(os.environ, TRIPVENTORY_VERIFY_MODE="ci-only"),
+                capture_output=True, text=True, timeout=5,
+            )
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+            self.assertIn("local Playwright disabled", result.stderr)
+            self.assertFalse((root / "e2eTest").exists())
 
     def test_ci_failure_is_not_replayed_or_masked(self):
         self.launch(17, "true")

@@ -32,6 +32,7 @@ class SightAchievementMembershipTest {
         override fun findCatalogItems(userId: UUID, collectionCode: String, language: LanguagePreferences): List<SightCatalogItemDto> =
             emptyList()
         override fun syncCatalog(catalog: CuratedSightCatalog) = Unit
+        override fun syncStandaloneSights(entries: List<io.tripventory.sights.application.CuratedSightDefinition>) = Unit
         override fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>) = Unit
     })
 

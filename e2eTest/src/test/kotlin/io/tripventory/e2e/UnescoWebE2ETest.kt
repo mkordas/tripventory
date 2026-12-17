@@ -130,15 +130,22 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
         rows.nth(2).scrollComposeIntoView(bottomInset = 112.0)
         captureEvidence("collections-members-phone")
+        // Exercise the pager before resizing. A control can be within the browser viewport
+        // but clipped by the Compose main list while the responsive layout is settling.
+        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val nextMembers = page.locator("#collection-more-members")
+        val previousMembers = page.locator("#collection-previous-members")
+        nextMembers.clickComposeInMainList()
+        assertThat(rows).hasCount(2)
+        assertThat(rows.first()).not().hasAttribute("id", firstPark)
+        assertThat(nextMembers).isDisabled()
+        previousMembers.clickComposeInMainList()
+        assertThat(rows).hasCount(30)
+        assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previousMembers).isDisabled()
         page.setViewportSize(1440, 1000)
         page.locator("#collection-picker").scrollComposeIntoView()
         captureEvidence("collections-members-wide")
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
-        page.locator("#collection-more-members").clickCompose()
-        assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickCompose()
-        assertThat(rows).hasCount(30)
-        assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
         page.fillCompose("Search a city, attraction or place", "Yellowstone", testTagOverride = "collection-filter-members")
         assertThat(rows).hasCount(1)
@@ -207,16 +214,20 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val progress = page.locator("#world-set-progress-unesco-sights")
         val progressTimeout = com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0)
         assertThat(progress).containsText("1 / 250", progressTimeout)
-        // The same-page return can preserve the previous expansion. A fresh load
-        // starts WorldSetCard in its defined collapsed state and also verifies
-        // that the check-in survives a reload. Never infer toggle state from
-        // a transient absence of member or pagination semantics.
+        toggle.scrollComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        assertThat(rows).hasCount(30,
+            com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
         toggle.scrollComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
         toggle.clickComposeInMainList()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))

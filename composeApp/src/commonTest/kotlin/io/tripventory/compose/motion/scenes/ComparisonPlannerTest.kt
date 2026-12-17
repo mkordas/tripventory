@@ -88,6 +88,18 @@ class ComparisonPlannerTest {
     }
 
     @Test
+    fun consecutiveFlightYearsRequireExplicitMethodAndMatchingProvenance() {
+        val current = count.copy(kind = MotionFactKind.COUNT, methodKey = "motion.method.timedFlightsLocal",
+            scope = MotionFactScope(MotionFactScopeKind.YEAR, 2025))
+        val previous = current.copy(scope = MotionFactScope(MotionFactScopeKind.YEAR, 2024))
+        assertEquals(ComparisonEligibility.COMPARABLE, plan(current, previous, ComparisonPlanner.FLIGHT_YEARS_METHOD).eligibility)
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(current, previous).eligibility)
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(current, current, ComparisonPlanner.FLIGHT_YEARS_METHOD).eligibility)
+        assertEquals(ComparisonEligibility.INCOMPARABLE, plan(current, previous.copy(precision = MotionFactPrecision.APPROXIMATE),
+            ComparisonPlanner.FLIGHT_YEARS_METHOD).eligibility)
+    }
+
+    @Test
     fun `equality needs the same kind of of unit precision and scope`() {
         val ofA = MotionSceneFixtures.fact("oa", MotionFactValue.Count(5, 10))
         val ofB = MotionSceneFixtures.fact("ob", MotionFactValue.Count(5, 12))

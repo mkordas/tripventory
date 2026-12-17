@@ -1008,6 +1008,21 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
     return places, existing_illustration_keys, slug_to_ref
 
 
+# Exact, owner-reviewed pre-release catalogue identity corrections. The
+# UNESCO classification changes, not the reserved storage shard or pack key.
+# No other category/owner mismatch is permitted.
+PINNED_GROUP_TRANSITIONS = {
+    "sight-everest": ("unesco-natural/03", "non-unesco", None),
+    "sight-lalibela": ("non-unesco/01", "unesco-cultural", "18"),
+    "sight-yellowstone": ("non-unesco/07", "unesco-natural", "28"),
+    "sight-virunga": ("non-unesco/01", "unesco-natural", "63"),
+    "sight-everglades": ("non-unesco/07", "unesco-natural", "76"),
+    "sight-sagarmatha": ("non-unesco/03", "unesco-natural", "120"),
+    "sight-kakadu": ("non-unesco/02", "unesco-cultural", "147"),
+    "sight-serengeti": ("non-unesco/01", "unesco-natural", "156"),
+}
+
+
 def assign_shards(places: list[PlaceRecord], root: pathlib.Path = ROOT) -> tuple[dict[str, list[PlaceRecord]], dict[str, str]]:
     """Read pinned ownership and row order; additions require explicit assignments."""
     _, rows = read_tsv(root / "catalogue-art/assignments.tsv")
@@ -1025,7 +1040,8 @@ def assign_shards(places: list[PlaceRecord], root: pathlib.Path = ROOT) -> tuple
         if key not in by_key:
             continue  # Retired keys remain reserved.
         p = by_key[key]
-        if p.group != shard.split("/")[0]:
+        if (p.group != shard.split("/")[0] and
+                PINNED_GROUP_TRANSITIONS.get(key) != (shard, p.group, p.unesco_ref)):
             raise ValueError(f"Assignment group changed for {key}; explicit migration required")
         shards[shard].append(p)
         ownership[key] = shard

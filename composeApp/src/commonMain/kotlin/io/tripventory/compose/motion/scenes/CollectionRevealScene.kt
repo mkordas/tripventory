@@ -3,6 +3,7 @@ package io.tripventory.compose.motion.scenes
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.font.FontWeight
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.motion.CollectorMotion
@@ -31,6 +32,8 @@ internal class MotionRevealMeta(
     val earnedEvidence: Boolean = false,
     /** A revoked achievement is skipped entirely. */
     val revoked: Boolean = false,
+    /** Local catalogue family title, not a user-provided identity. */
+    val title: String? = null,
 )
 
 internal fun interface MotionRevealMetaSource {
@@ -115,28 +118,50 @@ internal class CollectionRevealScene(
         p.background()
         val items = RevealPlanner.plan(input.facts, metaSource)
         if (items.isEmpty()) return
-        val rowH = p.bounds.height / items.size
-        val unit = rowH / p.px(1f)
-        val radius = minOf(rowH * 0.22f, p.bounds.width * 0.2f)
-        val stagger = 150
-        val alpha = input.opacityPermille / 1000f
-        val animate = input.motion != CollectorMotion.REDUCED
-        val startY = p.bounds.top + (p.bounds.height - rowH * items.size) / 2f
-        items.forEachIndexed { i, item ->
-            val reveal = if (!animate) 1f else ((p.revealPermille - i * stagger) * 1000f / (1000 - (items.size - 1) * stagger)).coerceIn(0f, 1000f) / 1000f
-            val top = startY + rowH * i + rowH * 0.03f
-            val center = Offset(p.bounds.center.x, top + radius)
-            AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)
-            var y = top + radius * 2f + rowH * 0.03f
-            val name = item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
-            if (name != null) y = p.text(name, y, (unit * 0.09f).coerceIn(24f, 44f), 20f, FontWeight.Medium, p.muted(), 1, reveal)
-            // A bare "present" membership has no figure; the caption carries it instead of a dash that would read as unknown.
-            if (item.fact.value !is MotionFactValue.Present) {
-                val shown = MotionNumberFormat.display(item.fact, input.locale, (reveal * 1000).toInt())
-                y = p.text(shown, y, (unit * 0.15f).coerceIn(34f, 80f), 28f, FontWeight.ExtraBold, Color.White, 1, reveal)
-            }
-            captions(item, input.locale).forEach {
-                y = p.text(it, y, (unit * 0.07f).coerceIn(18f, 28f), 14f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal)
+        // The enlarged badges' radial glows and celebration particles extend beyond their
+        // nominal radius. Constrain the complete foreground, not just the text or emblem.
+        scope.clipRect(p.bounds.left, p.bounds.top, p.bounds.right, p.bounds.bottom) {
+            p.passportFrame()
+            p.brand()
+            val contentTop = p.bounds.top + p.bounds.height * 0.12f
+            val gap = p.px(18f)
+            val rowH = (p.bounds.bottom - contentTop - p.px(18f) - gap * (items.size - 1)) / items.size
+            val unit = rowH / p.px(1f)
+            val radius = minOf(rowH * 0.24f, p.bounds.width * 0.18f)
+            val stagger = 150
+            val alpha = input.opacityPermille / 1000f
+            val animate = input.motion != CollectorMotion.REDUCED
+            items.forEachIndexed { i, item ->
+                val reveal = if (!animate) 1f else ((p.revealPermille - i * stagger) * 1000f / (1000 - (items.size - 1) * stagger)).coerceIn(0f, 1000f) / 1000f
+                val top = contentTop + (rowH + gap) * i
+                val bottom = top + rowH
+                val rect = androidx.compose.ui.geometry.Rect(p.bounds.left, top, p.bounds.right, bottom)
+                // Editorial spacing and a fine divider instead of a dashboard-style card.
+                if (i > 0) p.rule(top - gap / 2f, 0.90f)
+                val pad = p.px(28f)
+                val center = Offset(rect.left + pad + radius, rect.center.y)
+                // A collection seal is decorative; never depict incomplete progress as a trophy.
+                if (item.fact.methodKey == "motion.method.currentWorldSet" && !item.celebrates && !item.vaulted) {
+                    p.travelArt(MotionTravelArt.GLOBE, center, radius, 0.65f + reveal * 0.35f)
+                } else {
+                    AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)
+                }
+                val left = center.x + radius + pad
+                val width = rect.right - pad - left
+                val name = metaSource.meta(item.fact.id)?.title ?: item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
+                var y = top + rowH * 0.10f
+                if (name != null) y = p.text(name, y, (unit * 0.14f).coerceIn(48f, 76f), 32f, FontWeight.Bold,
+                    p.accent, 2, left = left, width = width, align = androidx.compose.ui.text.style.TextAlign.Start, floor = top + rowH * 0.45f)
+                if (item.fact.value !is MotionFactValue.Present) {
+                    val shown = MotionNumberFormat.display(item.fact, input.locale, 1000)
+                    y = p.text(shown, y + p.px(6f), (unit * 0.27f).coerceIn(64f, 154f), 36f, FontWeight.ExtraBold,
+                        Color.White, 1, left = left, width = width, align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom - pad)
+                }
+                captions(item, input.locale).forEach {
+                    y = p.text(it, y, (unit * 0.10f).coerceIn(36f, 48f), 28f, FontWeight.Bold,
+                        AchievementRevealScene.accentOf(item.tier), 2, left = left, width = width,
+                        align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom - pad)
+                }
             }
         }
     }

@@ -531,7 +531,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun waitForLandmarks(visible: Boolean) {
-            page.waitForCondition { landmarks.isChecked() == visible }
+            landmarks.and(page.locator("[aria-selected=$visible]")).waitFor()
         }
         fun tapColosseum() {
             canvas.scrollComposeInMainList()
