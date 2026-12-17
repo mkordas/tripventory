@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
+import com.microsoft.playwright.options.BoundingBox
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -291,32 +292,45 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Semantics for the catalogue-backed cards may be updated separately after reload.
         // Wait for the intended geometry, then retain both original layout assertions.
         page.locator("#flight-header-compact").waitFor()
-        var settledRoute: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? = null
-        page.waitForCondition {
-            fun routeBounds(): Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? {
-                val origin = departureTile.boundingBox() ?: return null
-                val destination = arrivalTile.boundingBox() ?: return null
-                return origin to destination
+        fun settledPair(
+            first: Locator, second: Locator, description: String,
+            aligned: (BoundingBox, BoundingBox) -> Boolean
+        ): Pair<BoundingBox, BoundingBox> {
+            fun sample(): Pair<BoundingBox, BoundingBox>? {
+                val a = first.boundingBox() ?: return null
+                val b = second.boundingBox() ?: return null
+                if (a.width <= 0 || a.height <= 0 || b.width <= 0 || b.height <= 0) return null
+                return a to b
             }
-            fun aligned(route: Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>): Boolean {
-                val (origin, destination) = route
-                return origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
-            }
-            fun stable(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox): Boolean =
+            fun stable(before: BoundingBox, after: BoundingBox): Boolean =
                 kotlin.math.abs(before.x - after.x) < 1.0 && kotlin.math.abs(before.y - after.y) < 1.0 &&
                     kotlin.math.abs(before.width - after.width) < 1.0 && kotlin.math.abs(before.height - after.height) < 1.0
-            val before = routeBounds() ?: return@waitForCondition false
-            if (!aligned(before)) return@waitForCondition false
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            val after = routeBounds() ?: return@waitForCondition false
-            if (!aligned(after) || !stable(before.first, after.first) || !stable(before.second, after.second)) {
-                return@waitForCondition false
+
+            var settled: Pair<BoundingBox, BoundingBox>? = null
+            var last: Pair<BoundingBox, BoundingBox>? = null
+            try {
+                page.waitForCondition {
+                    val before = sample() ?: return@waitForCondition false
+                    last = before
+                    if (!aligned(before.first, before.second)) return@waitForCondition false
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    val after = sample() ?: return@waitForCondition false
+                    last = after
+                    if (!aligned(after.first, after.second) ||
+                        !stable(before.first, after.first) || !stable(before.second, after.second)
+                    ) return@waitForCondition false
+                    settled = after
+                    true
+                }
+            } catch (failure: TimeoutError) {
+                throw AssertionError("$description: last measured bounds=$last", failure)
             }
-            settledRoute = after
-            true
+            // Assert the exact settled geometry that satisfied the wait.
+            return checkNotNull(settled)
         }
-        // Assert the same settled geometry that satisfied the wait, not a later transient frame.
-        val (originBounds, destinationBounds) = checkNotNull(settledRoute)
+        val (originBounds, destinationBounds) = settledPair(departureTile, arrivalTile, "Mobile route endpoints") { origin, destination ->
+            origin.x + origin.width <= destination.x && kotlin.math.abs(origin.y - destination.y) < 20.0
+        }
         assertTrue(originBounds.x + originBounds.width <= destinationBounds.x, "Mobile route endpoints must be side by side")
         assertTrue(kotlin.math.abs(originBounds.y - destinationBounds.y) < 20.0,
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
@@ -331,10 +345,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-KRK").waitFor()
         page.locator("#flight-map-label-FRA").waitFor()
         assertTrue(mobileMap.boundingBox()!!.y >= phoneHeader.y + phoneHeader.height, "Mobile map must remain below the route")
-        val mark = page.locator("[id^='flight-first-time-']").first().boundingBox()!!
+        val firstCountryMark = page.locator("[id^='flight-first-time-']").first()
+        val bookingAction = page.locator("#flight-detail-booking-edit")
+        firstCountryMark.waitFor()
         page.getByText("Booking code", Page.GetByTextOptions().setExact(true)).waitFor()
-        val booking = page.locator("#flight-detail-booking-edit").boundingBox()!!
-        assertTrue(kotlin.math.abs(mark.y + mark.height / 2 - booking.y - booking.height / 2) <= 12, "Single first-country mark and booking action share a mobile row")
+        bookingAction.waitFor()
+        // The catalogue, booking lookup and Compose semantics can settle on different frames.
+        // Keep the 12 px layout contract; wait for both bounds instead of mixing transient frames.
+        val (mark, booking) = settledPair(firstCountryMark, bookingAction, "First-country mark and booking action") { a, b ->
+            kotlin.math.abs(a.y + a.height / 2 - b.y - b.height / 2) <= 12
+        }
+        assertTrue(kotlin.math.abs(mark.y + mark.height / 2 - booking.y - booking.height / 2) <= 12,
+            "Single first-country mark and booking action share a mobile row: mark=$mark booking=$booking")
         captureEvidence("flight-detail-phone-dark")
         revealBelow(provenanceInfo)
         assertEquals(0, page.getByText("Manually updated", Page.GetByTextOptions().setExact(true)).count())
