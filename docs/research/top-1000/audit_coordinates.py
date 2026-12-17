@@ -138,9 +138,28 @@ def load_catalogue(directory):
             **{"component:" + k: v for k, v in components.items()}}
 
 
-def resolve(pool, catalogue, mappings, additions):
+def reviewed_identity_relations(root, mappings, catalogue):
+    """Explicit semantic decisions, separate from coordinate provenance."""
+    path = root / "identity-relations.tsv"
+    if not path.exists():
+        return {}
+    result = {}
+    for key, row in unique_rows(path, "id",
+                                ("id", "target", "relation", "source", "reason")).items():
+        target = row["target"]
+        mapping = mappings.get(key)
+        if (row["relation"] != "SAME_ENTITY" or mapping is None
+                or mapping["target"] != target or mapping["source"] != row["source"]
+                or not https(row["source"]) or not row["reason"] or target not in catalogue):
+            raise ValueError(f"Invalid reviewed identity relation: {key}")
+        result[key] = target
+    return result
+
+
+def resolve(pool, catalogue, mappings, additions, reviewed_identities=None):
     """Only explicit identities are accepted. A source URL alone is never a mapping."""
-    for key in set(mappings) | set(additions):
+    reviewed_identities = reviewed_identities or {}
+    for key in set(mappings) | set(additions) | set(reviewed_identities):
         if key not in pool:
             raise ValueError(f"Coordinate entry has unknown nomination: {key}")
     resolved = {}
@@ -187,8 +206,13 @@ def resolve(pool, catalogue, mappings, additions):
             if not compatible:
                 raise ValueError(f"Coordinate country mismatch: {key}")
             # Coordinate reuse alone is not an identity decision.
-            resolved[key] = (replace(existing, canonical_identity="research:" + key)
-                             if key in mappings else existing)
+            if key in reviewed_identities:
+                if key not in mappings or reviewed_identities[key] != mappings[key]["target"]:
+                    raise ValueError(f"Reviewed identity target differs from anchor: {key}")
+                resolved[key] = existing
+            else:
+                resolved[key] = (replace(existing, canonical_identity="research:" + key)
+                                 if key in mappings else existing)
     return resolved
 
 
@@ -320,7 +344,8 @@ def repository_report(root=ROOT, catalogue_dir=CATALOGUE):
     additions = unique_rows(root / "new-coordinates.tsv", "id",
                             ("id", "latitude", "longitude", "source"))
     catalogue = load_catalogue(catalogue_dir)
-    resolved = resolve(pool, catalogue, mappings, additions)
+    resolved = resolve(pool, catalogue, mappings, additions,
+                       reviewed_identity_relations(root, mappings, catalogue))
     decisions_path = root / "duplicate-decisions.tsv"
     decisions = load_decisions(decisions_path, pool, production_ids(catalogue_dir, catalogue)) if decisions_path.exists() else {}
     distinct = {pair for pair, (decision, _) in decisions.items()

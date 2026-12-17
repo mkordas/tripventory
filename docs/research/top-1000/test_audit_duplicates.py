@@ -63,6 +63,18 @@ class DuplicateAuditTest(unittest.TestCase):
         report = audit(pool, {"a": pool["a"]}, resolved, {}, {}, {}, decision, (runtime, pts))
         self.assertEqual("SCOPE_OVERLAP", next(r for r in report["pairs"] if r["left_id"] == "a" and r["right_id"] == "b")["decision"])
 
+    def test_explicit_alias_inherits_production_scope(self):
+        a, b = "runtime:unesco:1", "runtime:curated:b"
+        pool = {"different-slug": row("different-slug", "Park"), "b": row("b", "Mountain")}
+        pts = {a: point(0, 0, "USA", "unesco:1", ""),
+               b: point(0, 1, "USA", "curated:b", "")}
+        resolved = {"different-slug": pts[a], "b": pts[b]}
+        runtime = {a: row(a, "Park"), b: row(b, "Mountain")}
+        decision = {tuple(sorted((a, b))): ("SCOPE_OVERLAP", "Reviewed shared visit scope")}
+        with self.assertRaisesRegex(ValueError, "two shortlist slots"):
+            audit(pool, pool, resolved, {}, {}, {}, decision, (runtime, pts),
+                  reviewed_identities={"different-slug": "unesco:1"})
+
     def test_runtime_unpinned_names_are_reviewed(self):
         a, b = "runtime:achievement:a/spot", "runtime:achievement:b/spot"
         rows = {a: row(a, "Hidden Temple"), b: row(b, "Hidden Temple")}

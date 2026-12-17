@@ -11,6 +11,7 @@ import sys
 import unicodedata
 from urllib.parse import urlsplit, parse_qs, unquote
 
+from audit_coordinates import reviewed_identity_relations
 from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, resolve, unique_rows,
                                proximity_pairs, read_approvals, tsv, load_decisions, production_ids)
 from validate import inspect_shortlist, read_rows, normalized, experience_keys
@@ -197,7 +198,7 @@ def reviewed_child_runtime_relations(root, runtime, resolved, relations):
 
 
 def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, runtime=None, runtime_relations=None,
-          reviewed_runtime_pairs=None):
+          reviewed_runtime_pairs=None, reviewed_identities=None):
     selected = set(shortlist)
     pool_size, resolved_pool = len(pool), len(resolved)
     runtime_rows, runtime_points = runtime or ({}, {})
@@ -214,7 +215,8 @@ def audit(pool, shortlist, resolved, approvals, aliases, children, decisions, ru
     # mirror (not arbitrary nearby names or representative component anchors).
     mirrored_records = {}
     for key in pool.keys() - runtime_ids:
-        target = "runtime:curated:" + key
+        target = ("runtime:" + reviewed_identities[key] if reviewed_identities and key in reviewed_identities
+                  else "runtime:curated:" + key)
         if target not in runtime_ids and re.fullmatch(r"unesco-[0-9]+", key):
             target = "runtime:unesco:" + key[7:]
         if target in runtime_ids and identities[key] == identities[target]:
@@ -413,8 +415,10 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
     pool = read_rows(root / "candidates.tsv") | read_rows(root / "reserve.tsv")
     shortlist = read_rows(root / "shortlist.tsv")
     catalogue = load_catalogue(catalogue_dir)
-    resolved = resolve(pool, catalogue, unique_rows(root / "coordinate-mappings.tsv", "id"),
-                       unique_rows(root / "new-coordinates.tsv", "id"))
+    mappings = unique_rows(root / "coordinate-mappings.tsv", "id")
+    reviewed_identities = reviewed_identity_relations(root, mappings, catalogue)
+    resolved = resolve(pool, catalogue, mappings, unique_rows(root / "new-coordinates.tsv", "id"),
+                       reviewed_identities)
     aliases = experience_keys(pool, json.loads((root / "same-experience-review.json").read_text(encoding="utf-8")))
     children = {tuple(sorted((r["parent_id"], r["child_id"]))): r["reason"]
                 for r in tsv(root / "subattraction-links.tsv")}
@@ -427,7 +431,7 @@ def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
     relations = declared_runtime_relations(catalogue_dir, catalogue, runtime[0])
     reviewed_pairs = reviewed_child_runtime_relations(root, runtime, resolved, relations)
     return audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool),
-                 aliases, children, decisions, runtime, relations, reviewed_pairs)
+                 aliases, children, decisions, runtime, relations, reviewed_pairs, reviewed_identities)
 
 
 def publication_conflict(r):
@@ -458,15 +462,22 @@ def main():
         if args.require_no_high_priority:
             require_no_high_priority(report)
         report["publication_blockers"] = sum(publication_conflict(r) for r in report["pairs"])
+        report["pair_report_complete"] = not (args.summary or args.pending_only or args.publication_only
+                                              or args.scope or args.baseline or args.min_priority != "LOW")
+        report["pair_count"] = len(report["pairs"])
         if args.baseline:
             previous = json.loads(args.baseline.read_text(encoding="utf-8"))
-            if not isinstance(previous.get("pairs"), list):
-                raise ValueError("Baseline must contain pairs; use --min-priority LOW for a full report")
+            if (previous.get("pair_report_complete") is not True
+                    or not isinstance(previous.get("pairs"), list)
+                    or previous.get("pair_count") != len(previous["pairs"])):
+                raise ValueError("Baseline must be a complete report; use --min-priority LOW without filters")
             old = {(r["left_id"], r["right_id"]): r for r in previous["pairs"]}
             current = {(r["left_id"], r["right_id"]): r for r in report["pairs"]}
             report["delta"] = {"added": len(current.keys() - old.keys()),
                                "removed": len(old.keys() - current.keys()),
                                "changed": sum(current[k] != old[k] for k in current.keys() & old.keys())}
+            report["removed_pairs"] = [{"left_id": k[0], "right_id": k[1], "previous_decision": old[k]["decision"]}
+                                       for k in sorted(old.keys() - current.keys())]
             report["pairs"] = [r for k, r in current.items() if old.get(k) != r]
         if args.summary:
             del report["pairs"]
@@ -476,7 +487,7 @@ def main():
                                if (not args.pending_only or r["decision"] == "PENDING")
                                and (not args.publication_only or publication_conflict(r))
                                 and (not args.scope or r["scope"] == args.scope)
-                               and rank[r["priority"]] <= rank[args.min_priority]]
+                               and (args.publication_only or rank[r["priority"]] <= rank[args.min_priority])]
         print(json.dumps(report, ensure_ascii=False, indent=2))
     except (OSError, ValueError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

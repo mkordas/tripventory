@@ -58,6 +58,13 @@ class AttractionAchievementCatalogSyncService(
             val previous = parent(oldParent) to oldSlug
             val successor = parent(newParent) to newSlug
             require(previous != successor && seenPrevious.add(previous) && seenSuccessor.add(successor))
+            val published = jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM published_attraction_achievement WHERE parent_geo_entity_id = ? AND slug = ?)",
+                Boolean::class.java, successor.first, successor.second
+            ) == true
+            require(published == (columns[4] == "PUBLISHED")) {
+                "Declared successor state differs from catalogue: $newParent/$newSlug"
+            }
             require(jdbc.queryForObject(
                 "SELECT NOT EXISTS(SELECT 1 FROM published_attraction_achievement WHERE parent_geo_entity_id = ? AND slug = ?)",
                 Boolean::class.java, previous.first, previous.second

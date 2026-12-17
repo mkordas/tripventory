@@ -1,0 +1,9 @@
+curated_slug	unesco_ref	relation	reason
+yellowstone	28	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+everglades	76	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+serengeti	156	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+kakadu	147	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+virunga	63	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+lalibela	18	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+sagarmatha	120	SAME_ENTITY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.
+everest	120	RELATED_ONLY	Pending coordinated art ownership and historical UUID migration; do not activate by name or proximity.

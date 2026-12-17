@@ -48,7 +48,6 @@ class UnescoCatalogImporter(
     @Transactional
     fun importCatalog(): UnescoImportSummary {
         val sites = loader.sites
-        releaseIncorrectRelatedOwnership()
         val linkedCurated = reconcileCuratedLinks()
         val existing = HashMap<String, UUID>()
         jdbc.query("SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = ?", { rs ->
@@ -156,37 +155,6 @@ class UnescoCatalogImporter(
         )
         val retired = retireDropped(sites.map { it.unescoRef })
         return UnescoImportSummary(sites.size, created, sites.size - created, componentArgs.size, links, unresolved, linkedCurated, retired)
-    }
-
-    /**
-     * A reviewed geographic association is not ownership. Release the official
-     * source binding from an old, incorrectly linked curated feature before
-     * assigning the property to its reviewed canonical owner. Never move a
-     * visit, confirmation, user collection or curated geography.
-     */
-    private fun releaseIncorrectRelatedOwnership() {
-        loader.relatedRefsBySlug.forEach { (slug, refs) ->
-            val owner = jdbc.query(
-                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?",
-                { rs, _ -> rs.getObject(1, UUID::class.java) }, slug
-            ).singleOrNull() ?: return@forEach
-            refs.forEach { ref ->
-                val released = jdbc.update(
-                    "UPDATE place_detail SET unesco_ref = NULL, updated_at = now() WHERE geo_entity_id = ? AND unesco_ref = ?",
-                    owner, ref
-                )
-                val removed = jdbc.update(
-                    "DELETE FROM geo_entity_external_id WHERE source_code = ? AND external_id = ? AND geo_entity_id = ?",
-                    SOURCE_CODE, ref, owner
-                )
-                if (released > 0 || removed > 0) {
-                    // All these records are source-owned, not user evidence.
-                    jdbc.update("DELETE FROM geo_entity_geometry WHERE geo_entity_id = ? AND source_code = ?", owner, SOURCE_CODE)
-                    jdbc.update("DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = ?", owner, SOURCE_CODE)
-                    log.info("Released incorrect UNESCO ownership {} from related feature {}", ref, slug)
-                }
-            }
-        }
     }
 
     /**

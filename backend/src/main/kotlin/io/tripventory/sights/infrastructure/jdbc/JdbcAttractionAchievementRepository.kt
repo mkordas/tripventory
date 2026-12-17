@@ -77,6 +77,7 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
         // catalogue changes with writes to confirmations (normally startup only).
         jdbc.execute("LOCK TABLE attraction_achievement_confirmation IN SHARE ROW EXCLUSIVE MODE")
         val definitionsByKey = definitions.associateBy { AttractionAchievementKey(it.parentGeoEntityId, it.slug) }
+        val copyReviews = AchievementCriterionCopyReviews.load()
         jdbc.query(
             """SELECT a.parent_geo_entity_id, a.slug, a.tier, a.latitude, a.longitude,
                       t.language_tag, t.criterion
@@ -91,7 +92,8 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
                     check(current.tier.name == rs.getString("tier") &&
                         current.latitude == rs.nullableDouble("latitude") &&
                         current.longitude == rs.nullableDouble("longitude") &&
-                        current.criteria[rs.getString("language_tag")] == rs.getString("criterion")) {
+                        copyReviews.permits(key, rs.getString("language_tag"), rs.getString("criterion"),
+                            current.criteria.getValue(rs.getString("language_tag")))) {
                         "Confirmed achievement ${key.slug} changed criterion, rarity or point; use a new version key"
                     }
                 }

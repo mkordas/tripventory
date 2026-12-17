@@ -44,6 +44,16 @@ class CoordinatesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve(pool, {"curated:a": p(1, 2, countries="CAN")}, {}, {})
 
+    def test_explicit_semantic_identity_is_not_inferred_from_anchor(self):
+        target = p(1, 2, "unesco:1")
+        catalogue = {"unesco:1": target}
+        pool = {"a": row("a")}
+        mappings = {"a": {"target": "unesco:1", "source": "https://example.org/a", "reason": "Reviewed source"}}
+        self.assertEqual("research:a", resolve(pool, catalogue, mappings, {})["a"].entity_identity)
+        self.assertEqual("unesco:1", resolve(pool, catalogue, mappings, {}, {"a": "unesco:1"})["a"].entity_identity)
+        with self.assertRaisesRegex(ValueError, "differs from anchor"):
+            resolve(pool, catalogue, mappings, {}, {"a": "unesco:2"})
+
     def test_reviewed_achievement_territory_narrowing(self):
         target = p(45, 6, "achievement:mountain/view", countries="FRA|ITA")
         catalogue = {"achievement:mountain/view": target}
@@ -135,8 +145,8 @@ class CoordinatesTest(unittest.TestCase):
         self.assertEqual("catalogue:machu-picchu", catalogue["curated:machu-picchu"].source)
         self.assertEqual("unesco:274", catalogue["unesco:274"].source)
         self.assertNotEqual(catalogue["curated:everest"].countries, catalogue["unesco:120"].countries)
-        self.assertNotEqual(catalogue["curated:everest"].entity_identity, catalogue["unesco:120"].entity_identity)
-        self.assertEqual(catalogue["curated:sagarmatha"].entity_identity, catalogue["unesco:120"].entity_identity)
+        # Production binding is intentionally pinned until artwork and UUID migration is complete.
+        self.assertEqual(catalogue["curated:everest"].entity_identity, catalogue["unesco:120"].entity_identity)
         self.assertEqual("catalogue:everest", catalogue["curated:everest"].source)
         self.assertEqual("unesco:120", catalogue["unesco:120"].source)
 
