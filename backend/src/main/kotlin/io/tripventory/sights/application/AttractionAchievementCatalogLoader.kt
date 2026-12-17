@@ -40,7 +40,7 @@ class AttractionAchievementCatalogLoader(
 
     /** Offline validation uses the expected snapshot IDs; sync supplies the actual imported UNESCO owners. */
     fun load(importedUnescoParents: Map<String, UUID>? = null): List<AttractionAchievementDefinition> {
-        val parents = sights.catalogs.flatMap { it.entries }.associateBy { it.slug }
+        val parents = sights.allEntries.associateBy { it.slug }
         val knownUnesco = unesco.sites.mapTo(hashSetOf()) { it.unescoRef }
         val curatedUnesco = unesco.curatedLinks.associate { it.unescoRef to it.slug }
         fun parentId(parentSlug: String): UUID {

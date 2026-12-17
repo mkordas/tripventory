@@ -72,6 +72,24 @@ def main():
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines and lines[0].split("\t")[0] == "slug":
             parents.update(line.split("\t")[0] for line in lines[1:] if line.strip())
+    standalone = (CATALOGUE / "standalone-sights.tsv").read_text(encoding="utf-8").splitlines()
+    standalone_rows = [line.split("\t") for line in standalone[1:] if line.strip()]
+    if standalone[0] != "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key":
+        raise ValueError("Unexpected standalone-sights.tsv header")
+    standalone_slugs = set()
+    for rank, row in enumerate(standalone_rows, 1):
+        if (len(row) != 8 or not SLUG.fullmatch(row[0]) or row[0] in parents
+                or row[0] in standalone_slugs or re.fullmatch(r"unesco-[0-9]+", row[0])
+                or row[1] != str(rank) or not all(row[4:6])):
+            raise ValueError(f"Invalid standalone sight: {row}")
+        validate_point(row[0], row[0], row[4:6])
+        standalone_slugs.add(row[0])
+    expected = {f"{slug}.{field}" for slug in standalone_slugs for field in ("name", "description")}
+    for locale in LOCALES:
+        pack = parse_properties((CATALOGUE / "standalone-sights-i18n" / f"{locale}.properties").read_text(encoding="utf-8"))
+        if set(pack) != expected or not all(pack.values()):
+            raise ValueError(f"Standalone sight locale mismatch: {locale}")
+    parents.update(standalone_slugs)
     unesco = [line for line in (CATALOGUE / "sets/unesco-sites.tsv").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.startswith("#")]
     parents.update("unesco-" + line.split("\t")[0] for line in unesco[1:])

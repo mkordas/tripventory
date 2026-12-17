@@ -134,6 +134,15 @@ class CoordinatesTest(unittest.TestCase):
         self.assertEqual("catalogue:everest", catalogue["curated:everest"].source)
         self.assertEqual("unesco:120", catalogue["unesco:120"].source)
 
+    def test_promoted_standalone_keeps_exact_historical_source_point(self):
+        catalogue = {"curated:a": point(1, 2, "USA", "curated:a", "standalone:a")}
+        additions = {"a": {"latitude": "1", "longitude": "2", "source": "https://example.org/a"}}
+        result = resolve({"a": row("a")}, catalogue, {}, additions)["a"]
+        self.assertEqual("curated:a", result.identity)
+        self.assertEqual("https://example.org/a", result.source)
+        with self.assertRaises(ValueError):
+            resolve({"a": row("a")}, catalogue, {}, {"a": {**additions["a"], "latitude": "3"}})
+
 
 if __name__ == "__main__":
     unittest.main()

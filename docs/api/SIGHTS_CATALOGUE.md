@@ -35,3 +35,8 @@ An active confirmation contributes one parent attraction to collection and curat
 Personal archive exports include active and revoked confirmations. Account erasure deletes both.
 
 The editorial draft is excluded from publication. TV-238 covers the reviewed catalogue import and the Explore checklist.
+
+
+### Standalone attractions with subattractions
+
+Reviewed parents outside the fixed World Sets are declared in `catalogue/standalone-sights.tsv` and `standalone-sights-i18n/<lang>.properties`. They use the existing deterministic curated slug UUID, primary point, localized names and country relationships, but do not get a `sight_catalog_entry` or collection membership. The places snapshot includes the explicitly declared standalone IDs, so the existing attraction details and `/api/v1/sights/{id}/achievements` work without a new client contract. Historical research coordinates are retained as provenance and must match the runtime point exactly. Removal from this roster does not delete an entity or its visits; collection promotion requires removing the standalone declaration and retaining the same slug. No implicit UNESCO designation or automatic visit is introduced.

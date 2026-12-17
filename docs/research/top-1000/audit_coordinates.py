@@ -78,6 +78,13 @@ def load_catalogue(directory):
             if key in curated and curated[key] != p:
                 raise ValueError(f"Conflicting curated coordinates: {key}")
             curated[key] = p
+    standalone_file = directory.parent / "standalone-sights.tsv"
+    if standalone_file.exists():
+        for key, row in unique_rows(standalone_file, "slug").items():
+            if key in curated or re.fullmatch(r"unesco-[0-9]+", key):
+                raise ValueError(f"Standalone attraction duplicates existing identity: {key}")
+            curated[key] = point(row["latitude"], row["longitude"], row["countries"],
+                                 "curated:" + key, "standalone:" + key)
     properties = {}
     for ref, row in unique_rows(directory / "unesco-sites.tsv", "unesco_ref").items():
         properties[ref] = point(row["latitude"], row["longitude"], row["country_codes"],
@@ -148,12 +155,19 @@ def resolve(pool, catalogue, mappings, additions):
                 raise ValueError(f"Unknown coordinate target: {m['target']}")
         if key in additions:
             a = additions[key]
-            if existing is not None:
-                raise ValueError(f"Remove redundant copied coordinates: {key}")
             if not https(a["source"]):
                 raise ValueError(f"Missing coordinate source: {key}")
-            existing = point(a["latitude"], a["longitude"], row[2],
-                             "research:" + key, a["source"])
+            evidence = point(a["latitude"], a["longitude"], row[2], "research:" + key, a["source"])
+            if existing is not None:
+                # The historical source/anchor ledger survives promotion into the runtime catalogue.
+                if (existing.source != "standalone:" + key or
+                        (existing.latitude, existing.longitude, existing.countries) !=
+                        (evidence.latitude, evidence.longitude, evidence.countries)):
+                    raise ValueError(f"Redundant or conflicting coordinates: {key}")
+                existing = Point(existing.latitude, existing.longitude, existing.countries,
+                                 existing.identity, evidence.source)
+            else:
+                existing = evidence
         if existing is not None:
             countries = frozenset(row[2].split("|"))
             # UNESCO component records do not have individual territory codes;

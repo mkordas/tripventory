@@ -66,7 +66,7 @@ class AttractionAchievementIntegrationTest {
         // 8 approved Matterhorn milestones from the catalogue plus the "approach" fixture.
         assertEquals(9, listed.size())
         assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
-        assertEquals(354, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
         assertEquals(45.9833, reflection.path("latitude").asDouble(), 0.001)
         assertEquals(7.7622, reflection.path("longitude").asDouble(), 0.001)
@@ -110,7 +110,7 @@ class AttractionAchievementIntegrationTest {
 
         // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
         catalogSync.sync()
-        assertEquals(354, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
         jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")
@@ -155,6 +155,19 @@ class AttractionAchievementIntegrationTest {
         assertEquals(setOf("la-fortaleza", "castillo-san-cristobal", "castillo-san-felipe-del-morro"),
             forts.map { it.path("slug").asString() }.toSet())
         assertTrue(forts.all { it.path("confirmation").isNull || it.path("confirmation").isMissingNode })
+    }
+
+    @Test
+    fun `standalone parent exposes achievements without a ranked collection membership`() {
+        val parent = catalogue.standaloneEntries.single { it.slug == "ometepe-island" }.geoEntityId
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM sight_catalog_entry WHERE geo_entity_id = ?", Int::class.java, parent))
+        val response = request("GET", "/api/v1/sights/$parent/achievements")
+        assertEquals(200, response.statusCode())
+        val items = mapper.readTree(response.body())
+        assertEquals(setOf("concepcion-volcano", "ojo-de-agua"), items.map { it.path("slug").asString() }.toSet())
+        assertTrue(items.all { it.path("confirmation").isNull || it.path("confirmation").isMissingNode })
+        catalogSync.sync()
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE parent_geo_entity_id = ?", Int::class.java, parent))
     }
 
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {

@@ -107,8 +107,9 @@ class PlaceSnapshotIntegrationTest {
                    LEFT JOIN sight_catalog_entry s ON s.geo_entity_id = e.id
                    LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                    WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
-                     AND (s.active OR pd.unesco_ref IS NOT NULL)""",
-                UUID::class.java
+                     AND (s.active OR pd.unesco_ref IS NOT NULL OR e.id = ANY(?::uuid[]))""",
+                UUID::class.java,
+                io.tripventory.sights.application.CuratedSightCatalogLoader().standaloneEntries.map { it.geoEntityId }.toTypedArray()
             )
             assertEquals(expected.map { it.toString() }.toSet(), catalogue.map { it["geoEntityId"].asString() }.toSet())
             assertEquals(
@@ -135,6 +136,15 @@ class PlaceSnapshotIntegrationTest {
                 val expectedKind = kinds[ref]?.name
                 if (expectedKind == null) assertTrue(actual.isMissingNode || actual.isNull)
                 else assertEquals(expectedKind, actual.asString(), "UNESCO $ref")
+            }
+
+            val standalone = io.tripventory.sights.application.CuratedSightCatalogLoader().standaloneEntries
+            assertTrue(standalone.isNotEmpty())
+            standalone.forEach { sight ->
+                val item = byId.getValue(sight.geoEntityId.toString())
+                assertEquals(0, item["worldSetCodes"].size(), sight.slug)
+                assertEquals(sight.latitude, item["latitude"].asDouble(), 0.000001)
+                assertEquals(sight.longitude, item["longitude"].asDouble(), 0.000001)
             }
 
             // Seeded curated sights (World Icons / Nature sets) are present

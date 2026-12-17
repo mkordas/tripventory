@@ -259,11 +259,20 @@ def audit(root, as_of):
         r.get("elevationSource", {}).get("status") != "SOURCE_MATCHED" for r in provenance.values())
     record("ELEVATION_PROVENANCE", not metrics["unreviewed_elevations"], f"{metrics['unreviewed_elevations']} elevations lack matched source evidence", review=True)
 
+    standalone = tsv(cat / "standalone-sights.tsv")
+    standalone_slugs = unique(standalone, lambda r: r["slug"], "STANDALONE_SIGHT_ID")
+    record("STANDALONE_SIGHT_SCOPE", not (set(standalone_slugs) & set(places)), "Standalone sights must not duplicate ranked sets")
+    for row in standalone:
+        record("STANDALONE_SIGHT_POINT", point_ok(row), row["slug"])
+    locale_keys("standalone-sights-i18n",
+                {f"{slug}.{field}" for slug in standalone_slugs for field in ("name", "description")},
+                "STANDALONE_SIGHT_LOCALE")
+    metrics["standalone_sights"] = len(standalone)
     unesco_parents = {"unesco-" + r["unesco_ref"] for r in tsv(cat / "sets/unesco-sites.tsv")}
     subs = tsv(cat / "attraction-achievements.tsv")
     keys = unique(subs, lambda r: (r["parent_slug"], r["achievement_slug"]), "SUB_ACHIEVEMENT_ID")
     for row in subs:
-        record("SUB_PARENT", row["parent_slug"] in places or row["parent_slug"] in unesco_parents, row["parent_slug"])
+        record("SUB_PARENT", row["parent_slug"] in places or row["parent_slug"] in standalone_slugs or row["parent_slug"] in unesco_parents, row["parent_slug"])
         blank = not row["latitude"] and not row["longitude"]
         record("SUB_POINT", blank or point_ok(row), f'{row["parent_slug"]}.{row["achievement_slug"]}')
     locale_keys("attraction-achievements-i18n",

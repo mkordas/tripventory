@@ -8,6 +8,7 @@ abu-simbel	philae-temple	DISTINCT	Separate Nubian temple complexes within the se
 agar-qim	al-saflieni-hypogeum	DISTINCT	Different prehistoric temple and underground burial complex.
 agar-qim	blue-grotto-malta	DISTINCT	Megalithic temple complex and separate coastal sea cave.
 aguas-livres-aqueduct-alcantara	belem-tower	DISTINCT	Coastal fortification and historic aqueduct.
+aiguille-du-midi	lac-blanc-chamonix	DISTINCT	Alpine lake hike and distinct cable-car summit.
 aiguille-du-midi	mer-de-glace	DISTINCT	Separate cable-car summit and glacier destinations.
 aiguille-du-midi	mont-blanc	DISTINCT	Separate named summit/cable-car destination; Mont Blanc summit not implied.
 al-saflieni-hypogeum	blue-grotto-malta	DISTINCT	Underground archaeological site and coastal sea caves.
@@ -96,6 +97,7 @@ choeung-ek-memorial	tuol-sleng-genocide-museum	DISTINCT	Separate memorial and mu
 christ-the-redeemer	museum-of-tomorrow-rio	DISTINCT	Summit statue and science museum.
 christ-the-redeemer	selaron-steps	DISTINCT	Summit monument and public stairway artwork.
 christ-the-redeemer	sugarloaf-mountain	DISTINCT	Independent Rio landmarks on separate mountains.
+christ-the-redeemer	tijuca-national-park	DISTINCT	Iconic summit monument and park-wide forest experience; park visit does not establish statue visit.
 christ-the-redeemer	unesco-1548	DISTINCT	Summit statue and archaeological wharf.
 church-of-peace-jawor	church-of-peace-swidnica	DISTINCT	Separate Churches of Peace in different cities.
 church-of-the-holy-sepulchre	dome-of-the-rock	DISTINCT	Different religious monuments.
@@ -121,6 +123,7 @@ diamond-falls	pitons	DISTINCT	Waterfall gardens and volcanic mountain peaks.
 dome-of-the-rock	mount-of-olives	DISTINCT	Religious monument and geographically separate hill.
 dome-of-the-rock	western-wall	DISTINCT	Different religious monuments; proximity does not determine territorial classification.
 dome-of-the-rock	yad-vashem	DISTINCT	Religious shrine and memorial museum.
+dong-van-karst-plateau	ha-giang-loop-ma-pi-leng-pass	DISTINCT	Regional geopark and independently named road pass; distinct visitor scope.
 drakensberg-amphitheatre	tugela-falls	DISTINCT	Named cliff escarpment and distinct waterfall experience.
 dwejra-inland-sea	ggantija-temples	DISTINCT	Named sea inlet and megalithic temples.
 egyptian-museum-cairo	grand-egyptian-museum	DISTINCT	Separate museum institutions and buildings in Cairo and Giza.
@@ -176,6 +179,7 @@ herculaneum	pompeii	DISTINCT	Separate Roman archaeological cities within a seria
 herculaneum	vesuvius	DISTINCT	Volcano and separate archaeological city.
 high-line	statue-of-liberty	DISTINCT	Island monument and elevated urban park.
 hisham-s-palace	wadi-qelt	DISTINCT	Archaeological palace and named valley.
+hooker-valley	mount-cook	DISTINCT	Mountain summit and valley walk, not equivalent.
 huangshan-yellow-mountain	unesco-547	SCOPE_OVERLAP	Existing canonical coordinate identity and Yellow Mountain name correspond to Mount Huangshan. https://whc.unesco.org/en/list/547/
 hue-imperial-city	khai-dinh-tomb	DISTINCT	Imperial citadel and separate named royal tomb.
 humayun-s-tomb	jama-masjid-delhi	DISTINCT	Mughal tomb complex and mosque.
@@ -208,16 +212,19 @@ kumano-kodo	kumano-nachi-taisha	DISTINCT	Pilgrimage route and specifically visit
 kuranda-scenic-railway	kuranda-skyrail-rainforest-cableway	DISTINCT	Independent railway and aerial cableway experiences.
 la-boca-caminito	recoleta-cemetery	DISTINCT	Historic street district and cemetery.
 lac-blanc-chamonix	mer-de-glace	DISTINCT	Named alpine lake and glacier.
+lac-blanc-chamonix	mont-blanc	DISTINCT	Named alpine lake and mountain massif.
 laguna-69	laguna-paron	DISTINCT	Two separate named alpine lakes.
 laguna-verde	licancabur-volcano	DISTINCT	Lake and volcanic summit.
 lake-bogoria	lake-nakuru	DISTINCT	Separate Rift Valley lakes in serial property.
 lake-louise	moraine-lake	DISTINCT	Separate named lakes and visitor destinations.
 lanquin-caves	semuc-champey	DISTINCT	Named cave system and river limestone pools.
 las-cuevas-bay	maracas-bay	DISTINCT	Different named beaches.
+lauterbrunnen-valley	trummelbach-falls	DISTINCT	Valley landscape and separately accessed enclosed waterfall galleries; retain independent experience.
 leshan-giant-buddha	mount-emei	DISTINCT	Rock-cut Buddha and distinct sacred mountain.
 libo-karst	wulong-karst	DISTINCT	Different South China Karst regions.
 lion-rock	tsim-sha-tsui-waterfront	DISTINCT	Mountain viewpoint and waterfront promenade.
 living-root-bridges-meghalaya	nohkalikai-falls	DISTINCT	Living root bridge experience and separate named waterfall.
+los-chorros-de-la-calera	ruta-de-las-flores	DISTINCT	Waterfall trail and multi-town scenic route are different visitor experiences.
 lotte-world-tower	n-seoul-tower	DISTINCT	Separate named observation towers.
 lotte-world-tower	unesco-1319	DISTINCT	Skyscraper and serial royal tombs.
 manarola	vernazza	DISTINCT	Two named Cinque Terre villages.
@@ -277,6 +284,7 @@ seven-rila-lakes	unesco-216	DISTINCT	Alpine lakes and Rila Monastery.
 siguniang-mountain	wolong-panda-reserve	DISTINCT	Named mountain area and separate wildlife reserve destination.
 singapore-flyer	unesco-1483	DISTINCT	Observation wheel and Singapore Botanic Gardens.
 sint-eustatius-marine-park	sint-eustatius-the-quill	DISTINCT	Marine park and inland volcanic crater.
+siwa-oasis	siwa-salt-lakes	DISTINCT	Oasis landscape and specific salt pools are separately accessed experiences.
 slovak-paradise-sucha-bela	unesco-1273	DISTINCT	Named gorge hike and serial wooden churches property.
 socotra-arher-sand-dunes	socotra-hoq-cave	DISTINCT	Named dune landscape and separate cave.
 socotra-dragon-blood-trees	socotra-firmhin-dragon-blood-forest	SCOPE_OVERLAP	Selected alias explicitly identifies Firmhin forest; FAO identifies named forest. Other stands are not asserted identical. https://www.fao.org/yemen/stories/detail/conserving-the-firmihin-dragon-s-blood-tree-forest/en

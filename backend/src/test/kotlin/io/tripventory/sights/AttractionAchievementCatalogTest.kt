@@ -18,7 +18,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(354, definitions.size)
+        assertEquals(366, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -34,7 +34,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `parents resolve to canonical attraction ids`() {
-        val curatedIds = sights.catalogs.flatMap { it.entries }.associate { it.slug to it.geoEntityId }
+        val curatedIds = sights.allEntries.associate { it.slug to it.geoEntityId }
         val links = unesco.curatedLinks.associate { it.unescoRef to it.slug }
         val ids = curatedIds + unesco.sites.associate { site ->
             "unesco-${site.unescoRef}" to (links[site.unescoRef]?.let { curatedIds.getValue(it) }
@@ -62,6 +62,19 @@ class AttractionAchievementCatalogTest {
         val qadisha = definitions.filter { it.parentSlug == "unesco-850" }.associateBy { it.slug }
         assertEquals(setOf("cedars-of-god", "qadisha-valley"), qadisha.keys)
         assertEquals(2, qadisha.values.map { it.latitude to it.longitude }.toSet().size)
+    }
+
+    @Test
+    fun `standalone parents do not alter fixed set membership`() {
+        val standalone = sights.standaloneEntries
+        assertEquals(9, standalone.size)
+        assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
+        assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
+        standalone.forEach { parent ->
+            assertTrue(definitions.any { it.parentGeoEntityId == parent.geoEntityId })
+        }
+        assertEquals(setOf("alauddin-lakes", "kulikalon-lakes", "chimtarga-pass"),
+            definitions.filter { it.parentSlug == "fann-mountains" }.map { it.slug }.toSet())
     }
 
     @Test

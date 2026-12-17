@@ -290,7 +290,7 @@ class SightCatalogIntegrationTest {
 
         // Reconciliation is a full-snapshot operation. Always restore the complete catalogue after
         // this focused correction test, including when an assertion fails.
-        val completeCatalogue = sightCatalogLoader.catalogs.flatMap { it.entries }.distinctBy { it.slug }
+        val completeCatalogue = sightCatalogLoader.allEntries
         try {
             sightCatalogRepository.reconcileCountryRelationships(listOf(iguazu.copy(countryCodes = listOf("ARG"))))
             val correctedParents = jdbc.queryForList(
