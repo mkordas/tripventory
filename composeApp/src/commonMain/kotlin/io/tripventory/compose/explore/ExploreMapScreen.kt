@@ -3,7 +3,6 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -53,6 +52,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -85,6 +86,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
+
+/** Map camera offsets are physical pixels; compose the marker at their physical centre. */
+internal fun componentMarkerOffset(center: Offset, radiusPx: Float): IntOffset =
+    IntOffset((center.x - radiusPx).roundToInt(), (center.y - radiusPx).roundToInt())
 
 /**
  * Primary map-first Explore experience (`TV-808`):
@@ -629,13 +634,11 @@ private fun ExploreInteractiveMapPane(
     }
 
     val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
-    var previewDetail by remember { mutableStateOf<EntityDetailDto?>(null) }
-    var previewFailed by remember { mutableStateOf(false) }
+    val requestedId = uiState.selectedPlaceId
+    var previewDetail by remember(api, active, requestedId) { mutableStateOf<EntityDetailDto?>(null) }
+    var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
-    LaunchedEffect(api, active, uiState.selectedPlaceId) {
-        val requestedId = uiState.selectedPlaceId
-        previewDetail = null
-        previewFailed = false
+    LaunchedEffect(api, active, requestedId) {
         if (!active || requestedId == null) return@LaunchedEffect
 
         cancellableRunCatching { api.entityDetail(requestedId) }
@@ -651,6 +654,16 @@ private fun ExploreInteractiveMapPane(
                 }
             }
     }
+
+    val componentHitRadiusPx = with(LocalDensity.current) { 14.dp.toPx() }
+    val componentPoints = if (selectedPlace != null && selectedPlace.componentCount > 1 &&
+        viewModel.camera.zoom >= SERIAL_COMPONENT_MIN_ZOOM
+    ) {
+        previewDetail?.geometry?.components.orEmpty().mapIndexedNotNull { componentIndex, component ->
+            val point = GeoPoint(component.latitude, component.longitude)
+            if (point.isValid) componentIndex to point else null
+        }
+    } else emptyList()
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -683,36 +696,42 @@ private fun ExploreInteractiveMapPane(
                         is ExploreNodeTapOutcome.ShowOverlap, ExploreNodeTapOutcome.ZoomedCluster -> Unit
                     }
                 },
+                onAuxiliaryTap = { tap ->
+                    val hit = selectedPlace != null && componentPoints.any { (_, point) ->
+                        (viewModel.camera.project(point) - tap).getDistance() <= componentHitRadiusPx
+                    }
+                    if (hit) viewModel.selectPlace(selectedPlace?.id)
+                    hit
+                },
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
             val compactControls = maxWidth < 520.dp
-            if (selectedPlace != null && selectedPlace.componentCount > 1 &&
-                viewModel.camera.zoom >= SERIAL_COMPONENT_MIN_ZOOM && previewDetail?.geometry != null
-            ) {
+            if (selectedPlace != null && componentPoints.isNotEmpty()) {
                 val componentColor = when (state.inkStateOf(selectedPlace.id)) {
                     InkState.WANT -> MaterialTheme.colorScheme.tertiary
                     InkState.INKED, InkState.GO_AGAIN -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                val components = previewDetail?.geometry?.components.orEmpty()
                 Box(Modifier.fillMaxSize()) {
-                    components.forEachIndexed { componentIndex, component ->
-                        val point = GeoPoint(component.latitude, component.longitude)
-                        if (!point.isValid) return@forEachIndexed
+                    componentPoints.forEach { (componentIndex, point) ->
                         val position = viewModel.camera.project(point)
-                        if (position.x < -24f || position.x > viewModel.camera.viewportSize.width + 24f ||
-                            position.y < -24f || position.y > viewModel.camera.viewportSize.height + 24f
-                        ) {
-                            return@forEachIndexed
-                        }
+                        if (position.x < -componentHitRadiusPx ||
+                            position.x > viewModel.camera.viewportSize.width + componentHitRadiusPx ||
+                            position.y < -componentHitRadiusPx ||
+                            position.y > viewModel.camera.viewportSize.height + componentHitRadiusPx
+                        ) return@forEach
                         Box(
                             modifier = Modifier
-                                .offset { IntOffset((position.x - 14f).roundToInt(), (position.y - 14f).roundToInt()) }
+                                .absoluteOffset { componentMarkerOffset(position, componentHitRadiusPx) }
                                 .size(28.dp)
-                                .clickable { viewModel.selectPlace(selectedPlace.id) }
                                 .testTag("explore-component-${selectedPlace.id}-$componentIndex")
                                 .semantics {
+                                    // Touch is arbitrated by ExploreMap; this is the accessibility action only.
+                                    onClick {
+                                        viewModel.selectPlace(selectedPlace.id)
+                                        true
+                                    }
                                     contentDescription = "${selectedPlace.name} · " +
                                         strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, selectedPlace.componentCount)
                                 },

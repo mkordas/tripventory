@@ -134,6 +134,7 @@ internal fun ExplorePlacePreview(
                     kind = place.unescoKind,
                     visited = inkState == InkState.INKED || inkState == InkState.GO_AGAIN,
                     onPublishedArt = { artReady = it },
+                    artInkState = artState,
                 )
                 Column(
                     modifier = Modifier.weight(1f),

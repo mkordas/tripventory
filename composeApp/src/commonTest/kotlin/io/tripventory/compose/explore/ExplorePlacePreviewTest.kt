@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntOffset
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.EntitySetDto
@@ -13,6 +15,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class ExplorePlacePreviewTest {
+    @Test
+    fun `component marker remains centred at high pixel density`() {
+        val centre = Offset(124f, 260f)
+        assertEquals(IntOffset(110, 246), componentMarkerOffset(centre, radiusPx = 14f))
+        assertEquals(IntOffset(82, 218), componentMarkerOffset(centre, radiusPx = 42f))
+    }
+
     @Test
     fun `transboundary country sides are explicit and set preview shows at most three names`() {
         val detail = EntityDetailDto(

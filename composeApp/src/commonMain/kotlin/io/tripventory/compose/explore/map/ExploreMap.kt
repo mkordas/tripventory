@@ -107,11 +107,13 @@ fun ExploreMap(
     osmBasemapContent: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
     wheelZoomRequiresModifier: Boolean = false,
     showSinglePlaceLabel: Boolean = false,
+    onAuxiliaryTap: (Offset) -> Boolean = { false },
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val settleTracker = remember(camera) { MapSettleTracker() }
     val latestOnTap by rememberUpdatedState(onTap)
+    val latestOnAuxiliaryTap by rememberUpdatedState(onAuxiliaryTap)
     val latestOnSettled by rememberUpdatedState(onSettled)
     val latestNodes by rememberUpdatedState(nodes)
     val latestSelectedId by rememberUpdatedState(selectedId)
@@ -302,7 +304,8 @@ fun ExploreMap(
             // Single tap on nodes and double-tap zoom in
             .pointerInput(camera) {
                 detectTapGestures(
-                    onTap = { tap ->
+                    onTap = tap@{ tap ->
+                        if (latestOnAuxiliaryTap(tap)) return@tap
                         val ordered = orderNodesByProminence(latestNodes, latestNodeMetadata)
                         val hit = hitTestMapNode(
                             tapOffset = tap,
