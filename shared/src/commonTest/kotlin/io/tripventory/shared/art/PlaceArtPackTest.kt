@@ -53,7 +53,7 @@ class PlaceArtPackTest {
     }
 
     @Test
-    fun fixedFoliageTokenRoundTripsWithoutChangingAccentOrLegacyWireIds() {
+    fun fixedMaterialTokensRoundTripWithoutChangingAccentOrLegacyWireIds() {
         val drawing = PlaceArtSvgSubset.parse(
             "three-materials",
             """<svg viewBox="0 0 96 96" data-accents="copper,sand">
@@ -61,15 +61,19 @@ class PlaceArtPackTest {
                     <rect x="10" y="12" width="30" height="70" class="t-a1"/>
                     <rect x="40" y="12" width="30" height="70" class="t-a2"/>
                     <rect x="70" y="20" width="14" height="62" class="fill-t-foliage stroke-t-foliage" stroke-width="1.5"/>
+                    <rect x="84" y="20" width="6" height="62" class="fill-t-brick stroke-t-brick" stroke-width="1.5"/>
                 </g>
             </svg>"""
         )
         assertEquals(PlaceArtAccentHue.COPPER, drawing.accent1)
         assertEquals(PlaceArtAccentHue.SAND, drawing.accent2)
-        assertEquals((1..8).toList(), PlaceArtToken.entries.map { it.wireId })
-        val foliage = drawing.layer(PlaceArtLayerId.SUBJECT)!!.shapes.last()
+        assertEquals((1..9).toList(), PlaceArtToken.entries.map { it.wireId })
+        val shapes = drawing.layer(PlaceArtLayerId.SUBJECT)!!.shapes
+        val foliage = shapes[2]
         assertEquals(PlaceArtToken.FOLIAGE, foliage.fill)
         assertEquals(PlaceArtToken.FOLIAGE, foliage.stroke)
+        assertEquals(PlaceArtToken.BRICK, shapes.last().fill)
+        assertEquals(PlaceArtToken.BRICK, shapes.last().stroke)
         val pack = PlaceArtPack.write(listOf(drawing))
         val entry = PlaceArtPackIndex.decode(pack.indexBytes).entryFor(drawing.artKey)!!
         assertDrawingsClose(drawing, PlaceArtPack.decodeEntry(pack.chunks[entry.chunkIndex].bytes, entry))

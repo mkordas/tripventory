@@ -49,11 +49,17 @@ Local CairoSVG previews at 24, 36, 48 and 128 dp on both backgrounds were inspec
 
 This iteration raises only the pilot SVG source budget from 6 to 8 KiB. Pilot validation and contact sheets share the same explicit budget; production parsing, packing, artwork, geometry limits, allowed paint tokens and all visual quality gates remain unchanged. The new 6,912-byte Brugge SVG uses 50 paths, the existing copper and sand accents, finer masonry, stepped gables, Gothic openings, a clock tower and canal bridge. Local CairoSVG previews of the exact source show 87.2% glyph occupancy at 96 px and 222 solid pixels at 24 px, with contrast shares of about 98% (dark) and 94% (paper) in that proxy. These are not Compose G1 results. Current CI and independent visual/factual acceptance are pending; the owner has not accepted this vector as the final design. The richly detailed raster concept is inspiration, not an embedded asset or a claim of exact vector conversion.
 
-## Fixed natural foliage experiment (current Brugge)
+## Earlier fixed natural foliage experiment
 
 The owner authorized a minimal color extension. Keep the two configurable accents (copper and sand for Brugge), and add one optional fixed material token `t-foliage` for vegetation. This is cheaper than extending the pack's per-drawing accent header. The new token has wire ID 8; existing token IDs, accent definitions, binary layout and approved artwork are unchanged. Raw colors remain disallowed and all existing geometry and visual gates are retained.
 
 The updated 7,924-byte Brugge SVG uses 56 paths and 941 path commands. Its roofs and architecture are retained from the preceding study; a willow, low foliage, window boxes and small canal reflections use the new token. In a local CairoSVG proxy at the glyph inset, occupancy was 88.3%, with 224 solid pixels at 24 px and contrast shares of about 98.2% (dark) and 95.1% (paper). These are not official Compose results. The actual renderer source identity changes; fixture render equivalence and the existing review bindings must be independently verified before merge. The prior proof and production assets are not modified.
+
+## Warm architectural study (current Brugge)
+
+The composition now uses a receding row of canal houses, finer stepped gables, pitched roofs, arched window openings, the square brick stage and pale octagonal belfry lantern, a willow, and a quieter water plane. The view is an artistic synthesis, not a measured reconstruction of one specific canal frontage. Architectural references: [Visit Bruges, Belfort](https://www.visitbruges.be/en/things-to-do/culture-and-heritage/belfort-belfry) and [Rozenhoedkaai](https://accessbruges.com/rozenhoedkaai/).
+
+The owner-authorized fixed fired-brick material complements copper, sand and foliage; existing colors, two per-drawing accents and binary record layout remain unchanged. The SVG is 7,653 bytes, 52 paths and 999 explicit path commands. Local CairoSVG previews of the exact source at 24/36/48/128 px and larger were inspected. The glyph proxy measured 90.6% occupancy, 236 solid pixels at 24 px, one connected component and approximately 98.7%/100% contrast share on dark/paper. These are local proxy metrics, not official Compose G1 or independent design acceptance. Prior evidence is historical. The previous renderer identity already requires fresh independent fixture equivalence evidence; this change requires its own exact-version binding. Do not merge on a local proxy or reuse a previous-version proof.
 
 ## Earlier rendered comparison
 

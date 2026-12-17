@@ -32,7 +32,8 @@ enum class PlaceArtToken(val className: String, val wireId: Int) {
     PAPER("t-paper", 5),
     ACCENT_1("t-a1", 6),
     ACCENT_2("t-a2", 7),
-    FOLIAGE("t-foliage", 8);
+    FOLIAGE("t-foliage", 8),
+    BRICK("t-brick", 9);
 
     companion object {
         fun fromClassName(name: String): PlaceArtToken? = entries.firstOrNull { it.className == name }
