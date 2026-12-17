@@ -112,9 +112,22 @@ class AccessTest(unittest.TestCase):
         with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps([comment(m)])]) as gh:
             self.assertEqual(a.lookup(REPO, 42, 0)["status"], "ready")
             self.assertEqual(gh.call_count, 2)
-        with patch.object(a, "gh", side_effect=[json.dumps(s)] + [json.dumps([{}] * 100)] * 3) as gh:
+        pages = [json.dumps(s)] + [json.dumps([{}] * 100)] * 3
+        locator = {"schema": 1, "pr": 42, "comment_id": COMMENT_ID}
+        with patch.object(a, "gh", side_effect=pages + [subprocess.CalledProcessError(1, "gh")]) as gh:
             self.assertEqual(a.lookup(REPO, 42, 0)["status"], "unavailable")
-            self.assertEqual(gh.call_count, 4)
+            self.assertEqual(gh.call_count, 5)
+        with patch.object(a, "gh", side_effect=pages + [json.dumps(locator), json.dumps(comment(m))]) as gh:
+            self.assertEqual(a.lookup(REPO, 42, 0)["status"], "ready")
+            self.assertEqual(gh.call_count, 6)
+            self.assertEqual(gh.call_args_list[4].args[2], "contents/PR-42/review.json?ref=pr-evidence")
+            self.assertTrue(gh.call_args_list[4].kwargs["raw"])
+        with patch.object(a, "gh", side_effect=pages + [json.dumps(dict(locator, pr=99))]) as gh:
+            self.assertEqual(a.lookup(REPO, 42, 0)["status"], "unavailable")
+            self.assertEqual(gh.call_count, 5)
+        with patch.object(a, "gh", side_effect=[json.dumps(s), "[]"]) as gh:
+            self.assertEqual(a.lookup(REPO, 42, 0)["status"], "unavailable")
+            self.assertEqual(gh.call_count, 2)
         with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps(comment(m))]) as gh:
             self.assertEqual(a.lookup(REPO, 42, 0, COMMENT_ID)["status"], "ready")
             self.assertEqual(gh.call_args.args[2], f"issues/comments/{COMMENT_ID}")
@@ -122,6 +135,49 @@ class AccessTest(unittest.TestCase):
         with patch.object(a, "gh", side_effect=[json.dumps(s), json.dumps(wrong)]):
             with self.assertRaises(ValueError):
                 a.lookup(REPO, 42, 0, COMMENT_ID)
+
+    def test_adaptive_confirmation_budget(self):
+        self.assertEqual(a.confirmation_reserve(1, 2), 4)
+        self.assertEqual(a.confirmation_reserve(8, 2), 10)
+        self.assertEqual(a.confirmation_reserve(16, 2), 16)
+        self.assertEqual(a.confirmation_reserve(0, 0), 4)
+
+    def test_raw_locator_counts_as_metadata(self):
+        with patch.dict(a.METRICS, metadata_requests=0, image_requests=0, download_bytes=0), \
+                patch.object(a.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=b"{}")):
+            a.gh(REPO, a.time.monotonic() + 8, "contents/PR-42/review.json?ref=pr-evidence", raw=True)
+            self.assertEqual(a.METRICS["metadata_requests"], 1)
+            self.assertEqual(a.METRICS["image_requests"], 0)
+
+    def test_mixed_requested_views_and_metadata_handoff(self):
+        m = current()
+        with patch.object(a, "collect", return_value=([(VIEW, Path("/tmp/known.png"))], [], 1)) as collect:
+            code, out = self.cli(m, "--view", VIEW["id"], "--view", "missing")
+            self.assertEqual(code, 2)
+            self.assertEqual(collect.call_args.args[2], [VIEW])
+            self.assertIn("ACCESS=partial", out)
+            self.assertIn("/tmp/known.png", out)
+            self.assertIn("MISSING\tmissing\tunknown_view", out)
+            self.assertIn(f"selection={SELECTION}", out)
+            self.assertIn(f"comment_id={COMMENT_ID}", out)
+        with patch.object(a, "collect") as collect:
+            code, out = self.cli(m, "--json", "--view", VIEW["id"], "--view", "missing")
+            self.assertEqual(code, 2)
+            result = json.loads(out)
+            self.assertEqual(result["views"], [VIEW])
+            self.assertEqual(result["missing"], [{"id": "missing", "reason": "unknown_view"}])
+            self.assertEqual(result["access"], "partial")
+            code, out = self.cli(m, "--list", "--view", "missing")
+            self.assertEqual(code, 2)
+            self.assertNotIn(VIEW["id"], out)
+            empty = dict(m, status="none", views=[])
+            self.assertEqual(self.cli(empty, "--view", "missing")[0], 2)
+            self.assertEqual(self.cli(empty, "--json", "--view", "missing")[0], 2)
+            collect.assert_not_called()
+        s, manifest = fixture()
+        s["head"]["sha"] = "f" * 40
+        stale = a.evidence(s, [comment(manifest)], REPO, 42)
+        self.assertIn(f"comment_id={COMMENT_ID}", self.cli(stale, "--status")[1])
 
     def test_cache_integrity_and_exact_immutable_ref(self):
         _, m = fixture()
@@ -251,12 +307,18 @@ class AccessTest(unittest.TestCase):
                     self.assertEqual(hits, 1)
                 with Image.open(paths[0][1]) as image:
                     self.assertEqual(image.size, (500, 550) if sheet else (390, 844))
+            other = dict(VIEW, id="other-phone", sha256="f" * 64)
+            a.previews(images + [(other, original)], cache, False)
+            with patch.object(Image.Image, "save", side_effect=AssertionError("unexpected regeneration")):
+                _, hits = a.previews([(other, original)], cache, False)
+                self.assertEqual(hits, 1)
             with patch.object(a, "collect", return_value=(images, [], 1)), \
                     patch.object(a, "previews", return_value=([("contact-sheet", Path("/tmp/sheet.png"))], 1)):
                 code, out = self.cli(current(), "--contact-sheet")
                 self.assertEqual(code, 0)
                 self.assertIn("/tmp/sheet.png", out)
                 self.assertNotIn(str(original), out)
+                self.assertIn(f"SOURCE\t{VIEW['id']}\t{VIEW['sha256']}", out)
 
 
 if __name__ == "__main__":

@@ -50,12 +50,12 @@ def evidence(snapshot, comments, repo, pr):
         return result
     body = comment["body"]
     lines = body.splitlines()
-    if f"### UI evidence · PR #{pr} · {head}" not in lines:
-        return dict(result, status="stale")
     comment_id = comment.get("id")
     if type(comment_id) is not int or comment_id <= 0:
         raise ValueError("Missing evidence comment ID")
     result["comment_id"] = comment_id
+    if f"### UI evidence · PR #{pr} · {head}" not in lines:
+        return dict(result, status="stale")
     refresh = [state for state in ("Pending", "Failed")
                if any(line.startswith(f"**Status: {state}**") for line in lines)]
     if len(refresh) > 1:
@@ -109,7 +109,7 @@ def gh(repo, deadline, endpoint, output=None, raw=False):
     if raw:
         args += ["-H", "Accept: application/vnd.github.raw+json"]
     env = dict(os.environ, GH_PROMPT_DISABLED="1", GH_NO_UPDATE_NOTIFIER="1", GH_PAGER="cat")
-    METRICS["image_requests" if raw else "metadata_requests"] += 1
+    METRICS["image_requests" if output is not None else "metadata_requests"] += 1
     try:
         return subprocess.run(args, stdout=output if output is not None else subprocess.PIPE,
                               stderr=subprocess.DEVNULL, env=env, timeout=remaining, check=True).stdout
@@ -136,7 +136,16 @@ def lookup(repo, pr, deadline, comment_id=None):
         result = evidence(snapshot, comments, repo, pr)
         if result["status"] != "unavailable" or len(comments) < 100:
             return result
-    return result
+    # Only needed when all three pages are full and the bot comment is absent.
+    # A locator is a hint, not evidence. Never retry a failed API request.
+    try:
+        locator = json.loads(gh(repo, deadline, f"contents/PR-{pr}/review.json?ref=pr-evidence", raw=True))
+        comment_id = locator["comment_id"]
+        if locator["schema"] != 1 or locator["pr"] != pr or type(comment_id) is not int or comment_id <= 0:
+            return result
+        return evidence(snapshot, [get_comment(repo, pr, comment_id, deadline)], repo, pr)
+    except ERRORS:
+        return result
 
 
 def confirm(repo, manifest, deadline):
@@ -145,6 +154,12 @@ def confirm(repo, manifest, deadline):
         return "current" if lookup(repo, manifest["pr"], deadline, manifest["comment_id"]) == manifest else "stale"
     except ERRORS:
         return "unverified"
+
+
+def confirmation_reserve(lookup_seconds, requests):
+    # Two final metadata requests; estimate from observed lookup latency, with
+    # a floor for transient jitter and the original worst-case ceiling.
+    return min(16, max(4, 2 * lookup_seconds / max(1, requests) + 2))
 
 
 def valid(path, view):
@@ -260,11 +275,12 @@ def registry(query):
 def previews(images, cache, sheet):
     """Local derived images, cached by ordered content identity and mode."""
     from PIL import Image, ImageDraw
-    key = hashlib.sha256(json.dumps([sheet, [(v["id"], v["sha256"]) for v, _ in images]]).encode()).hexdigest()
-    directory = cache / "previews-v1" / key
-    directory.mkdir(parents=True, exist_ok=True)
-    targets = ([("contact-sheet", directory / "sheet.png")] if sheet else
-               [(v["id"], directory / f"{v['id']}.png") for v, _ in images])
+    def target_for(identity, filename):
+        key = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+        return cache / "previews-v1" / key / filename
+
+    targets = ([("contact-sheet", target_for(["sheet", [(v["id"], v["sha256"]) for v, _ in images]], "sheet.png"))]
+               if sheet else [(v["id"], target_for(["preview", 960, v["sha256"]], "preview.png")) for v, _ in images])
 
     def reusable(target):
         try:
@@ -284,7 +300,8 @@ def previews(images, cache, sheet):
         return image
 
     def save(image, target):
-        with tempfile.NamedTemporaryFile(dir=directory, suffix=".png", delete=False) as out:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".png", delete=False) as out:
             temp = Path(out.name)
         try:
             image.save(temp, format="PNG")
@@ -318,9 +335,10 @@ def previews(images, cache, sheet):
 def report(manifest, access, started, paths=(), missing=(), hits=0, derived_hits=0, freshness="initial"):
     print(f"PUBLICATION={manifest['status']} ACCESS={access} PR={manifest['pr']} HEAD={manifest.get('head', 'unknown')}"
           f" FRESHNESS={freshness}" + (" PREVIOUS=triage-only" if manifest.get("previous") else ""))
-    if "source" in manifest:
-        print(f"source={manifest['source']} revision={manifest['revision']} unmapped={manifest['unmapped']}"
-              f" comment={manifest['comment_id']}")
+    identity = [f"{key}={manifest[key]}" for key in ("comment_id", "source", "revision", "selection", "key", "request_run", "unmapped")
+                if key in manifest]
+    if identity:
+        print(" ".join(identity))
     hashes = {v["id"]: v["sha256"] for v in manifest.get("views", [])}
     for name, path in paths:
         digest = hashes.get(name.removeprefix("original:"))
@@ -363,36 +381,41 @@ def main():
     manifest = {"pr": args.pr, "status": "unavailable"}
     try:
         manifest = lookup(args.repo, args.pr, deadline, args.comment_id)
+        reserve = confirmation_reserve(time.monotonic() - started, METRICS["metadata_requests"])
         status = manifest["status"]
+        views = [v for v in manifest.get("views", []) if not args.view or v["id"] in args.view]
+        unknown = [(v, "unknown_view" if "views" in manifest else "no_manifest")
+                   for v in sorted(set(args.view) - {v["id"] for v in views})]
+        metadata_access = ("partial" if views else "unavailable") if unknown else "metadata"
+        metadata_ok = status in ("ready", "none") and not unknown
         if args.json:
-            print(json.dumps(dict(manifest, metrics=METRICS), separators=(",", ":")))
-            return 0 if status in ("ready", "none") else 2
+            result = dict(manifest, access=metadata_access, metrics=METRICS)
+            if args.view:
+                result.update(views=views, missing=[{"id": v, "reason": reason} for v, reason in unknown])
+            print(json.dumps(result, separators=(",", ":")))
+            return 0 if metadata_ok else 2
         if args.status or args.list:
-            report(manifest, "metadata", started)
+            report(manifest, metadata_access, started, missing=unknown)
             if args.list:
-                for v in manifest.get("views", []):
+                for v in views:
                     print(f"{v['id']}\t{v['viewport']}\t{v['sha256']}")
-            return 0 if status in ("ready", "none") else 2
+            return 0 if metadata_ok else 2
         if status not in ("ready", "incomplete") and not (args.previous and manifest.get("previous")):
-            report(manifest, "none", started)
-            return 0 if status == "none" else 2
-        if not manifest.get("views"):
-            report(manifest, "none", started)
-            return 2
-        views = [v for v in manifest["views"] if not args.view or v["id"] in args.view]
-        unknown = set(args.view) - {v["id"] for v in views}
-        if unknown:
-            report(manifest, "unavailable", started, missing=[(v, "unknown_view") for v in sorted(unknown)])
+            report(manifest, "none", started, missing=unknown)
+            return 0 if metadata_ok else 2
+        if not views:
+            report(manifest, "unavailable" if unknown else "none", started, missing=unknown)
             return 2
         if args.preview or args.contact_sheet:
             import PIL  # fail before any image downloads if optional tool is missing
         cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "tripventory" / "screenshots"
         prune_cache(cache)
         # Reserve time for one final PR/comment identity check after cold reads.
-        images, missing, hits = collect(args.repo, manifest, views, cache, deadline - 16)
+        images, missing, hits = collect(args.repo, manifest, views, cache, deadline - reserve)
         freshness = "initial"
         if METRICS["image_requests"]:
             freshness = "unverified" if missing else confirm(args.repo, manifest, deadline)
+        missing.extend(unknown)
         access = ("partial" if images else "unavailable") if missing else "ok"
         if not missing and (manifest.get("previous") or freshness in ("stale", "unverified")):
             access = "triage-only"
@@ -407,6 +430,9 @@ def main():
                 paths = [("original:" + name, path) for name, path in paths]
                 missing.append(("preview", type(error).__name__))
         report(manifest, access, started, paths, missing, hits, derived_hits, freshness)
+        if args.contact_sheet and paths and paths[0][0] == "contact-sheet":
+            for view, _ in images:
+                print(f"SOURCE\t{view['id']}\t{view['sha256']}")
         return 0 if status == "ready" and access == "ok" else 2
     except ERRORS as error:
         if args.json:
