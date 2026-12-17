@@ -803,7 +803,8 @@ private fun ExploreInteractiveMapPane(
                             .testTag("explore-map-reset"),
                     ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
                 }
-                if (compactControls) Row { controls() } else Column { controls() }
+                // A selected preview reserves only a 64 dp gutter at the trailing edge.
+                if (compactControls && selectedPlace == null) Row { controls() } else Column { controls() }
             }
         }
     }

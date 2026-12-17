@@ -680,6 +680,92 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `Explore shows the selected marker and serial parent in wide and phone layouts`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.setViewportSize(1440, 1000)
+        val markerPreview = openMatterhornMarkerPreview()
+        captureEvidence("explore-marker-preview-wide-dark")
+        page.locator("[id^='explore-preview-close-']").clickCompose()
+        markerPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        openGaudiComponents()
+        captureEvidence("explore-serial-components-wide-dark")
+
+        page.setViewportSize(390, 844)
+        val phonePreview = openMatterhornMarkerPreview()
+        val zoom = page.locator("#explore-map-zoom-in")
+        page.waitForCondition {
+            val card = phonePreview.boundingBox() ?: return@waitForCondition false
+            val control = zoom.boundingBox() ?: return@waitForCondition false
+            card.x + card.width <= control.x + 1.0
+        }
+        captureEvidence("explore-marker-preview-phone-dark")
+        page.locator("[id^='explore-preview-close-']").clickCompose()
+        phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        openGaudiComponents()
+        captureEvidence("explore-serial-components-phone-dark")
+    }
+
+    private fun openMatterhornMarkerPreview(): Locator {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("#explore-map-art-sight-matterhorn").clickCompose()
+        val preview = page.locator("[id^='explore-marker-preview-']").filter(
+            Locator.FilterOptions().setHasText("Matterhorn"),
+        )
+        preview.waitFor()
+        assertTrue(page.url().endsWith("#/explore"))
+        return preview
+    }
+
+    private fun openGaudiComponents() {
+        page.fillCompose("Search countries, cities, sights or airports", "Works of Antoni")
+        val item = page.locator("[id^='explore-map-art-unesco-0320'], [id^='explore-map-art-unesco-320'], " +
+            "[id^='explore-map-node-'][aria-label^='Works of Antoni']").first()
+        item.clickCompose()
+        val preview = page.locator("[id^='explore-marker-preview-']").filter(
+            Locator.FilterOptions().setHasText("Works of Antoni"),
+        )
+        preview.waitFor()
+        val pins = page.locator("[id^='explore-component-']")
+        val zoom = page.locator("#explore-map-zoom-in")
+        // A single search result normally arrives at close zoom; cover a wider initial camera too.
+        for (step in 0 until 8) {
+            if (pins.count() > 0) break
+            zoom.clickCompose()
+        }
+        pins.first().waitFor()
+        val map = page.locator("#explore-sight-map")
+        map.scrollComposeIntoView()
+
+        fun exposedPin(): Locator? {
+            val card = preview.boundingBox() ?: return null
+            return pins.all().firstOrNull { pin ->
+                val box = pin.boundingBox() ?: return@firstOrNull false
+                val x = box.x + box.width / 2
+                val y = box.y + box.height / 2
+                (x < card.x || x > card.x + card.width || y < card.y || y > card.y + card.height) &&
+                    x > 0 && x < page.viewportSize().width && y > 0 && y < page.viewportSize().height
+            }
+        }
+        if (exposedPin() == null) {
+            // Keep the selected parent and bring its pins above the compact preview with a real drag.
+            val box = checkNotNull(map.boundingBox())
+            val x = box.x + box.width * 0.4
+            val y = box.y + box.height * 0.18
+            page.mouse().move(x, y)
+            page.mouse().down()
+            page.mouse().move(x, y - 45)
+            page.mouse().up()
+        }
+        page.waitForCondition { exposedPin() != null }
+        checkNotNull(exposedPin()).clickCompose()
+        preview.waitFor()
+        assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
+        assertTrue(page.url().endsWith("#/explore"))
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
         resetDemoTravelData()
         page.navigate(webBaseUrl)
@@ -702,6 +788,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-sight-map").waitFor()
         marker.waitFor()
         marker.clickCompose()
+        page.locator("[id^='explore-preview-open-']").clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
@@ -906,6 +993,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             // Open from the visible phone map before resizing: a desktop row can move
             // under the pointer while the responsive Compose tree is being rebuilt.
             mapMarker.clickCompose()
+            page.locator("[id^='explore-preview-open-']").clickCompose()
             page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
             page.setViewportSize(1440, 1000)
             page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
