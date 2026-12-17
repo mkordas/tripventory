@@ -298,7 +298,8 @@ internal fun ExploreMapScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 640.dp * fontScale) {
+            // Keep search usable with five translated controls at intermediate widths.
+            if (maxWidth >= 960.dp * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

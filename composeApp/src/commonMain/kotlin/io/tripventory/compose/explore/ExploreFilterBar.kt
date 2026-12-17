@@ -184,16 +184,15 @@ private data class ExploreFacetOption(val code: String, val label: String, val s
 @Composable
 private fun ExploreFacetDialog(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
-    val focusManager = LocalFocusManager.current
-    val dismiss = { focusManager.clearFocus(force = true); onDismiss() }
     var query by remember(facet) { mutableStateOf("") }
     val needle = query.trim()
     val visible = options.filter { it.code.contains(needle, ignoreCase = true) || it.label.contains(needle, ignoreCase = true) }
     val radio = facet == ExploreFacet.STATUS
     AlertDialog(
-        onDismissRequest = dismiss,
+        onDismissRequest = onDismiss,
         title = { Text(strings.text(facet.labelKey)) },
         text = {
+            val dialogFocus = LocalFocusManager.current
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (facet == ExploreFacet.COUNTRY || options.size > 12) {
                     OutlinedTextField(
@@ -212,7 +211,7 @@ private fun ExploreFacetDialog(facet: ExploreFacet, options: List<ExploreFacetOp
                             Row(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     .toggleable(value = item.selected, role = if (radio) Role.RadioButton else Role.Checkbox,
-                                        onValueChange = { focusManager.clearFocus(force = true); item.toggle() })
+                                        onValueChange = { dialogFocus.clearFocus(); item.toggle() })
                                     .testTag("explore-filter-${facet.tag}-${item.code}"),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -227,7 +226,7 @@ private fun ExploreFacetDialog(facet: ExploreFacet, options: List<ExploreFacetOp
             }
         },
         confirmButton = {
-            TextButton(onClick = dismiss, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-done")) { Text(strings.text(UiText.DONE)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-done")) { Text(strings.text(UiText.DONE)) }
         },
         modifier = Modifier.testTag("explore-facet-picker-${facet.tag}"),
     )

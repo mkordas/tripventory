@@ -312,13 +312,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
 
-        // After the mobile evidence capture, the browser size is restored immediately,
-        // but Compose can still expose coordinates from the old layout for several frames.
-        // Wait for the wide search field and the Explore route before interacting.
-        page.waitForCondition {
-            page.url().endsWith("#/explore") &&
-                (page.locator("#explore-omni-search").boundingBox()?.width ?: 0.0) > 500.0
-        }
+        // The layout can wrap the tool bar without changing the route. The
+        // main-list click helper waits for stable canvas bounds after resize.
+        page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
