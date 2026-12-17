@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -100,7 +100,7 @@ internal fun ExploreFilterBar(
 
     fun open(facet: ExploreFacet) {
         focusManager.clearFocus(force = true)
-        group = facet
+        group = if (group == facet) null else facet
     }
 
     Surface(
@@ -167,7 +167,7 @@ internal fun ExploreFilterBar(
             ExploreFacetOption(code, strings.text("explore.continent_${code.lowercase()}"), code in filter.continentCodes) { onToggleContinent(code) }
         }
     }
-    ExploreFacetDialog(activeGroup, options, onDismiss = { group = null })
+    ExploreFacetPicker(activeGroup, options, onDismiss = { group = null })
 }
 
 private enum class ExploreFacet(val tag: String, val labelKey: String) {
@@ -181,55 +181,76 @@ private enum class ExploreFacet(val tag: String, val labelKey: String) {
 
 private data class ExploreFacetOption(val code: String, val label: String, val selected: Boolean, val toggle: () -> Unit)
 
+/**
+ * Keep the picker on the same canvas and in the same focus/scroll chain as the toolbar.
+ * A separate dialog surface intercepts pointer input over its mirrored web semantics.
+ */
 @Composable
-private fun ExploreFacetDialog(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
+private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
+    val focusManager = LocalFocusManager.current
     var query by remember(facet) { mutableStateOf("") }
     val needle = query.trim()
     val visible = options.filter { it.code.contains(needle, ignoreCase = true) || it.label.contains(needle, ignoreCase = true) }
     val radio = facet == ExploreFacet.STATUS
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(strings.text(facet.labelKey)) },
-        text = {
-            val dialogFocus = LocalFocusManager.current
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (facet == ExploreFacet.COUNTRY || options.size > 12) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it.take(100) },
-                        label = { Text(strings.text(UiTextWorld.EXPLORE_FILTER_FIND)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("explore-facet-search"),
-                    )
-                }
-                if (visible.isEmpty()) {
-                    Text(strings.text(UiText.STATE_EMPTY))
-                } else {
-                    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
-                        items(visible, key = { it.code }) { item ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                    .toggleable(value = item.selected, role = if (radio) Role.RadioButton else Role.Checkbox,
-                                        onValueChange = { dialogFocus.clearFocus(); item.toggle() })
-                                    .testTag("explore-filter-${facet.tag}-${item.code}"),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                if (radio) androidx.compose.material3.RadioButton(selected = item.selected, onClick = null)
-                                else Checkbox(checked = item.selected, onCheckedChange = null)
-                                Text(item.label, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-                            }
+    Surface(
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().testTag("explore-facet-picker-${facet.tag}"),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    strings.text(facet.labelKey),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        onDismiss()
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-done"),
+                ) { Text(strings.text(UiText.DONE)) }
+            }
+            if (facet == ExploreFacet.COUNTRY || options.size > 12) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it.take(100) },
+                    label = { Text(strings.text(UiTextWorld.EXPLORE_FILTER_FIND)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("explore-facet-search"),
+                )
+            }
+            if (visible.isEmpty()) {
+                Text(strings.text(UiText.STATE_EMPTY), modifier = Modifier.padding(vertical = 8.dp))
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 192.dp)) {
+                    items(visible, key = { it.code }) { item ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(value = item.selected, role = if (radio) Role.RadioButton else Role.Checkbox,
+                                    onValueChange = { focusManager.clearFocus(); item.toggle() })
+                                .testTag("explore-filter-${facet.tag}-${item.code}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (radio) androidx.compose.material3.RadioButton(selected = item.selected, onClick = null)
+                            else Checkbox(checked = item.selected, onCheckedChange = null)
+                            Text(item.label, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-done")) { Text(strings.text(UiText.DONE)) }
-        },
-        modifier = Modifier.testTag("explore-facet-picker-${facet.tag}"),
-    )
+        }
+    }
 }
 
 @Composable
