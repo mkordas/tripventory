@@ -28,6 +28,21 @@ run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
 
+# Check each helper independently so a mixed path cannot hide an unintended route.
+for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.py; do
+  run_case "Flyway digest local: $path" "scripts/check-digest.sh" "$path"
+  run_case "Flyway digest CI-only: $path" "scripts/check-digest.sh" "$path" --ci-only
+  run_case "Flyway digest already passed local: $path" "" "$path" --digest-already-passed
+  run_case "Flyway digest already passed CI-only: $path" "" "$path" --ci-only --digest-already-passed
+done
+
+run_case "Flyway digest plus migration preserves local backend checks" \
+  "scripts/check.sh backend" \
+  $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql' --digest-already-passed
+
+run_case "Flyway digest plus migration defers backend in CI-only" \
+  "" $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql' --ci-only --digest-already-passed
+
 run_case "backend only uses default backendOnly scope" \
   "scripts/check.sh backend" \
   $'backend/src/main/kotlin/io/tripventory/Service.kt'
