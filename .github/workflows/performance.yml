@@ -2,16 +2,6 @@ name: Continuous performance comparison
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'backend/**'
-      - 'shared/**'
-      - 'gradle/**'
-      - 'gradlew'
-      - 'gradle.properties'
-      - '*.gradle.kts'
-      - '.github/workflows/performance.yml'
-      - 'scripts/performance_compare.py'
-      - 'scripts/tests/test_performance_compare.py'
 permissions:
   contents: read
   actions: read
@@ -79,18 +69,26 @@ jobs:
           ref: ${{ steps.tested-base.outputs.sha }}
           path: baseline
           persist-credentials: false
-      - uses: actions/setup-java@v5
+      - name: Select benchmark scope from exact trees
+        id: scope
         if: steps.reuse.outputs.passed != 'true'
+        run: |
+          python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --scope-only
+          scope="$RUNNER_TEMP/performance-results/scope.json"
+          echo "selected=$(jq -r '.selected | length > 0' "$scope")" >> "$GITHUB_OUTPUT"
+          echo "calibrate=$(jq -r 'any(.changed_paths[]; . == "scripts/performance_compare.py" or . == "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt")' "$scope")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v5
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
         with:
           distribution: temurin
           java-version: '21'
       - uses: actions/cache@v5
-        if: steps.reuse.outputs.passed != 'true'
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
         with:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('candidate/gradle/wrapper/gradle-wrapper.properties', 'baseline/gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.reuse.outputs.passed != 'true'
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
       - name: Test comparison policy
         if: steps.reuse.outputs.passed != 'true'
         working-directory: candidate
@@ -105,7 +103,14 @@ jobs:
             echo "::error::Benchmark baseline checkout differs from the tested merge's first parent."
             exit 1
           fi
-          python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results"
+          python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --affected
+      - name: Calibrate changed comparison harness on identical revisions
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.calibrate == 'true'
+        run: |
+          calibration="$RUNNER_TEMP/perf-calibration"
+          git -C candidate worktree add --detach "$calibration" HEAD
+          trap 'git -C candidate worktree remove --force "$calibration"' EXIT
+          python3 candidate/scripts/performance_compare.py candidate "$calibration" "$RUNNER_TEMP/performance-results/calibration" --calibrate
       - name: Complete paired performance comparison [merge=${{ github.sha }}]
         if: steps.reuse.outputs.passed != 'true'
         run: "true"
