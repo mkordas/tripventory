@@ -1,0 +1,41 @@
+{
+  "pr": 301,
+  "head": "518e0aeb4ef0903f3c2b272b442afb989c05273f",
+  "revision": "518e0aeb4ef0903f3c2b272b442afb989c05273f",
+  "spec": "auto",
+  "views": [
+    "flight-list-wide",
+    "flight-list-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections",
+    "flight-detail-phone-dark",
+    "flight-detail-airport-details-wide-dark",
+    "flight-detail-source-phone-dark",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "preview-controls-wide-light",
+    "preview-controls-phone-dark",
+    "quick-capture-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AirlineArtworkAuditWebE2ETest.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/CountriesWebE2ETest.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "flight-detail-airport-details-wide-dark": "desktop",
+    "flight-detail-source-phone-dark": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "preview-controls-wide-light": "desktop",
+    "preview-controls-phone-dark": "mobile",
+    "quick-capture-wide": "desktop"
+  },
+  "key": "d73969a7906b2f5c"
+}
