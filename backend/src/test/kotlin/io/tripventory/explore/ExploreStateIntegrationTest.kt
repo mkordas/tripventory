@@ -119,6 +119,39 @@ class ExploreStateIntegrationTest {
     }
 
     @Test
+    fun `undo preserves the exact Want episode and rejects later edits`() {
+        val user = user()
+        val place = attractions().first()
+        try {
+            val set = command("0", WantAction.SET)
+            val first = explore.mutate(user, place, set)
+            val original = checkNotNull(placeState(user, place).currentIntent)
+            val clear = command(first.intentRevision, WantAction.CLEAR)
+            val cleared = explore.mutate(user, place, clear)
+            val undo = command(cleared.intentRevision, WantAction.UNDO, episode = clear.operationId)
+            val restored = explore.mutate(user, place, undo)
+            val current = checkNotNull(placeState(user, place).currentIntent)
+            assertEquals(original.episodeId, current.episodeId)
+            assertEquals(original.wantedAt, current.wantedAt)
+            assertEquals(original.linkedEvidenceId, current.linkedEvidenceId)
+            assertEquals(restored, explore.mutate(user, place, undo))
+            assertThrows(ConflictException::class.java) {
+                explore.mutate(user, place, command(restored.intentRevision, WantAction.UNDO, episode = set.operationId))
+            }
+
+            val clearAgain = explore.mutate(user, place, command(restored.intentRevision, WantAction.CLEAR))
+            val newSet = command(clearAgain.intentRevision, WantAction.SET)
+            val added = explore.mutate(user, place, newSet)
+            explore.mutate(user, place, command(added.intentRevision, WantAction.UNDO, episode = newSet.operationId))
+            assertNull(placeState(user, place).currentIntent)
+            assertEquals(1, count("place_want_episode", user))
+            assertEquals(0, count("activity", user))
+        } finally {
+            archives.eraseAccount(user)
+        }
+    }
+
+    @Test
     fun `canonical merge keeps one current intent and retires the source for writes`() {
         val user = user()
         val destination = attractions()[1]

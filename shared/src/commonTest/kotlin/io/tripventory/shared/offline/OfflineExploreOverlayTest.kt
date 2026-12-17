@@ -8,8 +8,11 @@ import io.tripventory.shared.api.ExplorePlaceStatus
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
+import io.tripventory.shared.api.WantUndoContextDto
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.explore.FulfilmentStatus
 import io.tripventory.shared.explore.InkState
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -284,6 +287,210 @@ class OfflineExploreOverlayTest {
         assertEquals(0, summary.conflicts)
         assertEquals(0, summary.remaining)
         assertEquals(listOf("0", "rev-1"), receivedRevisions)
+    }
+
+    @Test
+    fun `undo after a synced set reopens the server episode and does not add the pending snapshot`() {
+        val placeId = "p1"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed",
+            revision = "rev-2",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.WANT,
+                    intentRevision = "2",
+                    evidenceCount = 0,
+                    evidence = emptyList(),
+                    currentIntent = WantEpisodeDto("real-id", placeId, "2026-05-02T10:00:00Z"),
+                ),
+            ),
+        )
+        val clearId = nextId()
+        val clear = wantMutation(placeId, WantAction.CLEAR, expectedRev = "2", clientOccurredAt = "2026-05-02T10:01:00Z", id = clearId)
+        val undo = mutation(
+            "WANT_MUTATE",
+            json.encodeToString(
+                WantMutationEnvelope.serializer(),
+                WantMutationEnvelope(
+                    WantMutationPayload(
+                        placeId,
+                        "pending:$clearId",
+                        WantAction.UNDO,
+                        episodeId = clearId,
+                        clientOccurredAt = "2026-05-02T10:02:00Z",
+                        dependsOnMutationId = clearId,
+                    ),
+                ),
+            ),
+            id = nextId(),
+        )
+
+        val episodes = OfflineExploreOverlay.project(server, listOf(clear, undo)).state.wantEpisodesByPlace.getValue(placeId)
+
+        assertEquals(listOf("real-id"), episodes.map { it.episodeId })
+        assertTrue(episodes.single().isOpen)
+    }
+
+    @Test
+    fun `undo of a bulk set over a fulfilled dream leaves only that dream open`() {
+        val placeId = "p1"
+        val server = ExploreStateDto(
+            catalogueEdition = "ed",
+            revision = "rev-1",
+            places = listOf(
+                ExplorePlaceStateDto(
+                    geoEntityId = placeId,
+                    status = ExplorePlaceStatus.GO_AGAIN,
+                    intentRevision = "1",
+                    evidenceCount = 1,
+                    evidence = listOf(
+                        ExploreEvidenceDto(placeId, "visit-1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2026-06-01", "2026-06-01"),
+                    ),
+                    currentIntent = WantEpisodeDto("E1", placeId, "2026-05-01T00:00:00Z"),
+                ),
+            ),
+        )
+        val setId = nextId()
+        val set = wantMutation(placeId, WantAction.SET, expectedRev = "1", clientOccurredAt = "2026-06-02T10:00:00Z", id = setId)
+        val undo = mutation(
+            "WANT_MUTATE",
+            json.encodeToString(
+                WantMutationEnvelope.serializer(),
+                WantMutationEnvelope(
+                    WantMutationPayload(
+                        placeId,
+                        "pending:$setId",
+                        WantAction.UNDO,
+                        episodeId = setId,
+                        clientOccurredAt = "2026-06-02T10:05:00Z",
+                        dependsOnMutationId = setId,
+                    ),
+                ),
+            ),
+            id = nextId(),
+        )
+
+        val episodes = OfflineExploreOverlay.project(server, listOf(set, undo)).state.wantEpisodesByPlace.getValue(placeId)
+        val open = episodes.filter { it.isOpen }
+
+        assertEquals(listOf("E1"), open.map { it.episodeId })
+        assertTrue(episodes.none { it.episodeId == "pending:$setId" })
+    }
+
+    @Test
+    fun `synced clear undo restores canonical history even if it is absent from the current-state feed`() {
+        val place = "p1"
+        val previous = WantEpisodeDto("canonical-id", place, "2026-04-30T10:00:00Z",
+            linkedEvidenceId = "visit-id", wantedTimeUncertain = true)
+        val server = ExploreStateDto("ed", "server-clear", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.GHOST, "clear-rev", 0, emptyList()),
+        ))
+        val command = WantMutationPayload(place, "clear-rev", WantAction.UNDO, episodeId = nextId(),
+            undoContext = WantUndoContextDto(previous = previous))
+        val queued = mutation("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(command)))
+        val restored = OfflineExploreOverlay.project(server, listOf(queued)).state.wantEpisodesByPlace.getValue(place).single()
+        assertTrue(restored.isOpen)
+        assertEquals("canonical-id", restored.episodeId)
+        assertEquals(LocalDate(2026, 4, 30), restored.wantedOn)
+        assertEquals("visit-id", restored.explicitFulfilmentEvidenceId)
+        assertTrue(restored.wantedAtUncertain)
+    }
+
+    @Test
+    fun `newer authoritative Want survives a stale undo and stale pending predecessor`() {
+        val place = "p1"
+        val newer = WantEpisodeDto("newer-id", place, "2026-06-02T10:00:00Z")
+        val server = ExploreStateDto("ed", "server-newer", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "newer-rev", 0, emptyList(), newer),
+        ))
+        val clear = wantMutation(place, WantAction.CLEAR, expectedRev = "old-rev")
+        val old = WantEpisodeDto("old-id", place, "2026-04-30T10:00:00Z")
+        val stale = WantMutationPayload(place, "old-rev", WantAction.UNDO, episodeId = nextId(),
+            undoContext = WantUndoContextDto(previous = old))
+        val chained = WantMutationPayload(place, "pending:${clear.clientMutationId}", WantAction.UNDO,
+            episodeId = clear.clientMutationId, dependsOnMutationId = clear.clientMutationId)
+        for (command in listOf(stale, chained)) {
+            val undo = mutation("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(command)))
+            val queue = if (command.dependsOnMutationId != null) listOf(clear, undo) else listOf(undo)
+            val projected = OfflineExploreOverlay.project(server, queue)
+            assertEquals("newer-id", projected.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+            assertTrue(place in projected.uncertainPlaces)
+        }
+    }
+
+    @Test
+    fun `acknowledgement binds a queued or racing undo to the canonical receipt`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), namespace = "ack")
+        val originalId = nextId()
+        val previous = WantEpisodeDto("canonical-id", "p1", "2026-05-02T10:00:00Z")
+        val context = WantUndoContextDto(previous = previous)
+        fun undoPayload() = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(
+            WantMutationPayload("p1", "pending:$originalId", WantAction.UNDO,
+                episodeId = originalId, dependsOnMutationId = originalId),
+        ))
+        outbox.enqueue("WANT_MUTATE", undoPayload(), 1L)
+        outbox.advanceChainedWantRevision(originalId, "ack-rev", context)
+        outbox.enqueue("WANT_MUTATE", undoPayload(), 2L)
+        for (item in outbox.pending()) {
+            val decoded = json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation
+            assertEquals("ack-rev", decoded.expectedIntentRevision)
+            assertEquals(null, decoded.dependsOnMutationId)
+            assertEquals(context, decoded.undoContext)
+        }
+    }
+
+    @Test
+    fun `discard rejected original also removes only its dependent undo`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), "discard-undo")
+        val originalId = nextId()
+        val undoId = nextId()
+        val independentId = nextId()
+        val original = wantMutation("p", WantAction.SET, id = originalId)
+        val undo = wantMutation("p", WantAction.UNDO, expectedRev = "pending:$originalId",
+            episodeId = originalId, dependsOn = originalId, id = undoId)
+        val independent = wantMutation("q", WantAction.SET, id = independentId)
+        outbox.enqueueBatch(listOf(original, undo, independent))
+        outbox.markConflict(originalId, "stale")
+        outbox.discard(originalId)
+        assertEquals(listOf(independentId), outbox.pending().map { it.clientMutationId })
+    }
+
+    @Test
+    fun `batch with blocked stream is rejected before any durable write`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), "atomic-batch")
+        val rejected = wantMutation("p", WantAction.SET)
+        outbox.enqueueBatch(listOf(rejected))
+        outbox.markConflict(rejected.clientMutationId, "stale")
+        val before = outbox.pending()
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            outbox.enqueueBatch(listOf(wantMutation("q", WantAction.SET), wantMutation("p", WantAction.CLEAR)))
+        }
+        assertEquals(before, outbox.pending())
+    }
+
+    @Test
+    fun `durable acknowledgement advances dependent undo before process termination`() = runTest {
+        val settings = InMemorySettings()
+        val outbox = OfflineOutbox(settings, "durable")
+        val set = wantMutation("p", WantAction.SET)
+        val undo = wantMutation("p", WantAction.UNDO, expectedRev = "pending:${set.clientMutationId}",
+            episodeId = set.clientMutationId, dependsOn = set.clientMutationId)
+        outbox.enqueueBatch(listOf(set, undo))
+        val created = WantEpisodeDto("server-id", "p", "2026-05-02T10:00:00Z")
+        outbox.advanceChainedWantRevision(set.clientMutationId, "ack", WantUndoContextDto(createdEpisodeId = created.episodeId),
+            WantAppliedIntentDto("p", created))
+        // Simulate process death before syncOnce's remove callback.
+        val restarted = OfflineOutbox(settings, "durable")
+        assertEquals(listOf(undo.clientMutationId), restarted.pending().map { it.clientMutationId })
+        assertEquals(created, restarted.acknowledgedWantChanges().single().result.appliedIntent?.currentIntent)
+        val command = json.decodeFromString(WantMutationEnvelope.serializer(), restarted.pending().single().payloadJson).wantMutation
+        assertEquals("ack", command.expectedIntentRevision)
+        assertEquals("server-id", command.undoContext?.createdEpisodeId)
+        restarted.remove(set.clientMutationId)
+        assertEquals(1, restarted.acknowledgedWantChanges().size)
+        restarted.confirmWantRefresh(setOf(set.clientMutationId))
+        assertTrue(OfflineOutbox(settings, "durable").acknowledgedWantChanges().isEmpty())
     }
 
     @Test
