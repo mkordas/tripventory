@@ -3,6 +3,7 @@ package io.tripventory.compose
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
 import kotlinx.datetime.LocalDate
@@ -170,7 +171,12 @@ object DiscoveryPromptLogic {
     fun forRoadTrip(prompts: List<DiscoveryPromptDto>, roadTripId: String): List<DiscoveryPromptDto> =
         sourcePrompts(prompts) { it.roadTripId == roadTripId }
 
-    /** The unresolved prompts linked to exact GPX candidate entity ids supplied by the producer (TV-359). */
+    /** Only explicit source IDs can attach prior discovery questions to this import. */
+    fun gpxDiscoverySourceIds(preview: GpxPreviewDto): Set<String> = preview.suggestions
+        .flatMap { suggestion -> suggestion.candidateLandmarks.mapNotNull { it.discoverySourceId?.takeIf(String::isNotBlank) } }
+        .toSet()
+
+    /** The unresolved prompts linked to exact GPX candidate sources supplied by the producer (TV-359). */
     fun forGpxCandidates(prompts: List<DiscoveryPromptDto>, candidateIds: Set<String>): List<DiscoveryPromptDto> =
         sourcePrompts(prompts) { it.gpxCandidateId in candidateIds }
 

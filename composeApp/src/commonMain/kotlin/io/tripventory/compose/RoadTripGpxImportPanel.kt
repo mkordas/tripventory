@@ -194,9 +194,7 @@ internal fun RoadTripGpxImportPanel(
                     }
                 }
                 flightApi?.let { api ->
-                    val candidateIds = result.suggestions
-                        .flatMap { suggestion -> suggestion.candidateLandmarks.map { it.geoEntityId } }
-                        .toSet()
+                    val candidateIds = DiscoveryPromptLogic.gpxDiscoverySourceIds(result)
                     if (candidateIds.isNotEmpty()) {
                         FlightDiscoveryPrompts(
                             flightId = candidateIds.sorted().joinToString("|"),

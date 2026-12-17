@@ -22,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -115,7 +116,7 @@ class DiscoveryPromptIntegrationTest {
     }
 
     @Test
-    fun `an open jaw prompt links only a unique airport trip with the same stops`() {
+    fun `an open jaw prompt does not infer a trip from matching airports`() {
         flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
         flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
         fun airportId(iata: String) = jdbc.queryForObject(
@@ -123,31 +124,14 @@ class DiscoveryPromptIntegrationTest {
         ) ?: error("Missing airport $iata")
         val paris = airportId("CDG")
         val frankfurt = airportId("FRA")
-        val city = jdbc.queryForObject(
-            "SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Paris'", UUID::class.java
-        ) ?: error("Missing Paris city")
-
+        val unrelatedDate = LocalDate.of(2024, 4, 12)
         roadTrips.createHistorical(
-            userId, null, null, null,
-            listOf(HistoricalCityStopInput(paris), HistoricalCityStopInput(city), HistoricalCityStopInput(frankfurt)), null, TravelMode.CAR
-        )
-        assertTrue(prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }.roadTripId == null)
-        // Keep the mixed trip: it must neither match alone nor make the exact airport pair ambiguous.
-
-        val trip = roadTrips.createHistorical(
-            userId, null, null, null,
+            userId, null, unrelatedDate, unrelatedDate,
             listOf(HistoricalCityStopInput(paris), HistoricalCityStopInput(frankfurt)), null, TravelMode.CAR
         )
-        assertEquals(
-            trip.id.toString(),
-            prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }.roadTripId
-        )
-
-        roadTrips.createHistorical(
-            userId, null, null, null,
-            listOf(HistoricalCityStopInput(paris), HistoricalCityStopInput(frankfurt)), null, TravelMode.CAR
-        )
-        assertTrue(prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }.roadTripId == null)
+        val prompt = prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
+        assertEquals(null, prompt.roadTripId)
+        assertEquals(listOf(paris.toString(), frankfurt.toString()), prompt.airportIds)
     }
 
     @Test
