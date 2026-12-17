@@ -114,4 +114,4 @@ ROLLBACK;
 
 
 if __name__ == "__main__":
-    print(build_sql(ROOT / "pending-canonical-migrations.tsv"), end="")
+    print(build_sql(ROOT / "canonical-migrations.tsv"), end="")

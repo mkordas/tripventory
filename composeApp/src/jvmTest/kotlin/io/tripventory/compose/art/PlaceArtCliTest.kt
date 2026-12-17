@@ -80,6 +80,29 @@ class PlaceArtCliTest {
         }
     }
 
+    @Test
+    fun authoringPackCompilesEveryPilotWithoutTouchingProduction() {
+        val root = locateRepoRoot()
+        val tmp = Files.createTempDirectory("place-art-pilot-pack").toFile()
+        try {
+            val pilot = File(root, "catalogue-art/pilot/concept-3")
+            if (!pilot.isDirectory) return // Pilot edition is optional after its lifecycle ends.
+            val sources = pilot.listFiles().orEmpty().filter { it.extension == "svg" }
+            assertTrue(sources.isNotEmpty())
+            val preview = File(tmp, "preview")
+            assertEquals(0, runPlaceArtCli(listOf("pack", "--src", pilot.absolutePath, "--out", preview.path), root))
+            val index = io.tripventory.shared.art.PlaceArtPackIndex.decode(File(preview, "places-index.bin").readBytes())
+            assertEquals(sources.map { it.nameWithoutExtension }.sorted(), index.artKeys())
+            for (key in index.artKeys()) {
+                val entry = checkNotNull(index.entryFor(key))
+                val chunk = File(preview, io.tripventory.shared.art.PlaceArtPackIndex.chunkFileName(entry.chunkIndex))
+                assertEquals(key, io.tripventory.shared.art.PlaceArtPack.decodeEntry(chunk.readBytes(), entry).artKey)
+            }
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
+
     private fun locateRepoRoot(): File =
         listOf(File("."), File("..")).firstOrNull { File(it, "catalogue-art/manifest.json").isFile }
             ?: error("Could not locate repository root from ${File(".").absolutePath}")

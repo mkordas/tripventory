@@ -71,6 +71,20 @@ comment() {
   fi
 }
 mapfile -t views < <(jq -r '.views[]' "$dir/plan.json")
+# Compact reviewer index; never serialize image bytes or mutable URLs.
+manifest() {
+  local commit="$1" hashes='{}' view
+  if [[ -n "$commit" ]]; then
+    hashes="$(for view in "${views[@]}"; do
+      printf '%s\t%s\n' "$view" "$(sha256sum "$dir/$view.png" | cut -d' ' -f1)"
+    done | jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries')"
+  fi
+  jq -c --arg commit "$commit" --arg source "$source_mode" --arg revision "$revision" \
+    --arg selection "$selection_key" --argjson hashes "$hashes" \
+    '{schema: 1, pr, head, spec, key, selection: $selection, source: $source, revision: $revision,
+      commit: (if $commit == "" then null else $commit end), unmapped: (.unmapped | length),
+      views: [.views[] as $id | {id: $id, viewport: .viewports[$id], sha256: $hashes[$id]}]}' "$dir/plan.json"
+}
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
 if [[ "$source_mode" == merge ]]; then
   base="$(jq -er .merge.base "$dir/plan.json")"
@@ -94,10 +108,16 @@ fi
 if ((${#views[@]} == 0)); then
   if [[ -n "$(comment_id)" ]] || (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
     check
+    index="$(manifest '')"
+    body+="<!-- pr-screenshot-manifest: $index -->"$'\n'
     comment "$body"$'\n'"**Status: No screenshots** · No screenshots requested for this revision. This is not visual approval."
   fi
   exit 0
 fi
+# A small mutable locator points API-only reviewers to the existing authoritative
+# comment. It is not evidence; consumers still validate current HEAD/selector/status.
+locator_id="$(comment_id)"
+[[ "$locator_id" =~ ^[1-9][0-9]*$ ]]
 gh auth setup-git
 url="https://github.com/$repo.git"
 git init -q "$work/ev"
@@ -121,6 +141,8 @@ for attempt in 1 2 3 4 5; do
     cp "$dir/$view.png" "$work/ev/$prefix/$view.png"
   done
   cp "$dir/plan.json" "$work/ev/$prefix/plan.json"
+  jq -n --argjson pr "$pr" --argjson comment_id "$locator_id" \
+    '{schema: 1, pr: $pr, comment_id: $comment_id}' > "$work/ev/PR-$pr/review.json"
   jq -n --arg mode "$source_mode" --arg revision "$revision" '{mode: $mode, revision: $revision}' > "$work/ev/$prefix/source.json"
   git -C "$work/ev" add "PR-$pr"
   if ! git -C "$work/ev" diff --cached --quiet; then
@@ -133,6 +155,8 @@ for attempt in 1 2 3 4 5; do
 done
 "$pushed" || { echo "Evidence push failed" >&2; exit 1; }
 image_commit="$(git -C "$work/ev" rev-parse HEAD)"
+index="$(manifest "$image_commit")"
+body+="<!-- pr-screenshot-manifest: $index -->"$'\n'
 body+=$'\n'"**Status: Published**"$'\n'
 for view in "${views[@]}"; do
   body+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'

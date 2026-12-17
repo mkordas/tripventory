@@ -24,7 +24,7 @@ while IFS= read -r f; do
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/wait-ci.sh|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
-    scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py) ;; # changes job runs both screenshot test modules
+    scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py) ;; # changes job runs screenshot test modules
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/place-art.sh|scripts/check.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;

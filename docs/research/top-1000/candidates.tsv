@@ -1184,7 +1184,7 @@ darajani-market	Darajani Market	TZA	LANDMARK	nomination:editorial							market
 daranak-falls	Daranak Falls	PHL	NATURAL_SITE	nomination:editorial							waterfall
 dariali-waterfall	Dariali Waterfall	GEO	NATURAL_SITE	nomination:editorial							waterfall
 dark-cave-phong-nha	Dark Cave Phong Nha	VNM	NATURAL_SITE	nomination:editorial							cave
-dark-view-falls	Dark View Falls	VCT	WATERFALL	nomination:editorial							waterfall
+dark-view-falls	Dark View Falls	VCT	WATERFALL	https://nationalparks.gov.vc/nationalparks/index.php/hiking/11-dark-view-falls							waterfall
 darkwood-beach	Darkwood Beach	ATG	NATURAL_SITE	nomination:editorial							beach
 darvaza-gas-crater	Darvaza Gas Crater	TKM	NATURAL_SITE	https://en.wikipedia.org/?curid=37268324							geology
 darwin-museum-and-art-gallery-northern-territory	Darwin Museum and Art Gallery Northern Territory	AUS	LANDMARK	nomination:editorial							museum
@@ -1387,7 +1387,7 @@ el-mirador	El Mirador	GTM	LANDMARK	https://en.wikipedia.org/?curid=401649							
 el-nido-bacuit-bay	El Nido Bacuit Bay	PHL	NATURAL_SITE	https://www.tourism.gov.ph/explore/bacuit-bay/							coastal-landscape|karst-landscape
 el-nido-big-lagoon	El Nido Big Lagoon	PHL	NATURAL_SITE	nomination:editorial							lagoon
 el-questro-zebedee-springs	El Questro Zebedee Springs	AUS	NATURAL_SITE	nomination:editorial							hot-spring
-el-tatio-geysers	El Tatio Geysers	CHL	NATURAL_SITE	nomination:editorial							geyser
+el-tatio-geysers	El Tatio Geysers	CHL	NATURAL_SITE	https://chile.travel/en/attractions/tatio-geysers/							geyser
 el-tunco-beach	El Tunco Beach	SLV	NATURAL_SITE	nomination:editorial							beach
 el-tuparro-national-park	El Tuparro National Park	COL	NATURAL_SITE	nomination:editorial							national-park
 el-valle-de-anton-india-dormida	El Valle de Antón India Dormida	PAN	NATURAL_SITE	nomination:editorial							mountain-landform
@@ -2033,7 +2033,7 @@ immaculate-conception-cathedral-apia	Immaculate Conception Cathedral Apia	WSM	LA
 imperial-city-hue	Imperial City Huế	VNM	LANDMARK	nomination:editorial							historic-quarter
 in-salah-oasis	In Salah Oasis	DZA	NATURAL_SITE	nomination:editorial							oasis
 independence-palace-ho-chi-minh-city	Independence Palace Ho Chi Minh City	VNM	LANDMARK	nomination:editorial							palace
-indian-river-dominica	Indian River Dominica	DMA	NATURAL_SITE	nomination:editorial							water-feature
+indian-river-dominica	Indian River Dominica	DMA	NATURAL_SITE	https://discoverdominica.com/indian-river/							water-feature
 indio-maiz-biological-reserve	Indio Maíz Biological Reserve	NIC	NATURAL_SITE	https://en.wikipedia.org/?curid=10769342							protected-area
 inhaca-island	Inhaca Island	MOZ	NATURAL_SITE	nomination:editorial							island-landscape
 inhotim	Inhotim	BRA	LANDMARK	https://www.inhotim.org.br/en/institucional/sobre-o-inhotim/							art-museum
@@ -2082,7 +2082,7 @@ ivindo-national-park-kongou-falls	Ivindo National Park Kongou Falls	GAB	NATURAL_
 iwokrama-forest-canopy	Iwokrama Forest Canopy	GUY	NATURAL_SITE	https://luxaterra.com/iwokrama-canopy-walkway-guyana/							forest|scenic-trail
 iwokrama-rainforest	Iwokrama Rainforest	GUY	NATURAL_SITE	https://iwokrama.org/							forest
 iximche	Iximché	GTM	LANDMARK	https://en.wikipedia.org/?curid=8665643							ancient-settlement|maya-civilization
-jacmel-historic-houses	Jacmel Historic Houses	HTI	LANDMARK	https://whc.unesco.org/en/statesparties/ht/							architecture
+jacmel-historic-houses	Jacmel Historic Houses	HTI	LANDMARK	https://whc.unesco.org/en/tentativelists/1947/							architecture
 jaco-island	Jaco Island	TLS	NATURAL_SITE	nomination:editorial							island-landscape
 jagannath-temple-puri	Jagannath Temple Puri	IND	LANDMARK	https://en.wikipedia.org/?curid=4933968							hindu-temple
 jaipur-city-palace	Jaipur City Palace	IND	LANDMARK	nomination:editorial							palace
@@ -3677,7 +3677,7 @@ olveston-historic-home	Olveston Historic Home	NZL	LANDMARK	nomination:editorial	
 ometepe-concepcion-volcano	Ometepe Concepción Volcano	NIC	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 ometepe-island	Ometepe Island	NIC	ISLAND	https://www.visitanicaragua.com/en/islands/Ometepe-Island/							island-landscape
 ometepe-ojo-de-agua	Ometepe Ojo de Agua	NIC	NATURAL_SITE	https://www.visitanicaragua.com/en/islands/Ometepe-Island/							water-feature
-omo-valley	Omo Valley	ETH	NATURAL_SITE	nomination:editorial							cultural-landscape
+omo-valley	Omo Valley	ETH	NATURAL_SITE	https://www.visitethiopia.et/space/lower-omo-valley							cultural-landscape
 omo-valley-mursi-villages	Omo Valley Mursi Villages	ETH	NATURAL_SITE	nomination:editorial							historic-village
 one-foot-island	One Foot Island	COK	NATURAL_SITE	nomination:editorial							island-landscape
 one-tree-hill-auckland	One Tree Hill Auckland	NZL	NATURAL_SITE	nomination:editorial							notable-tree
@@ -4073,7 +4073,7 @@ quiver-tree-forest	Quiver Tree Forest	NAM	NATURAL_SITE	https://en.wikipedia.org/
 quiver-tree-forest-keetmanshoop	Quiver Tree Forest Keetmanshoop	NAM	NATURAL_SITE	nomination:editorial							forest
 qumran-archaeological-site	Qumran Archaeological Site	PSE	LANDMARK	https://en.parks.org.il/reserve-park/qumran-park	Qumran|Kumran						archaeology
 qutub-minar	Qutub Minar	IND	NATURAL_SITE	nomination:editorial							historic-tower
-raa-atoll-manta-reef	Raa Atoll Manta Reef	MDV	NATURAL_SITE	nomination:editorial							coral-reef|ray-watching
+raa-atoll-manta-reef	Raa Atoll Manta Reef	MDV	NATURAL_SITE	https://travel.padi.com/diving-in/raa-atoll-southern-maalhosmadulu-atoll/							coral-reef|ray-watching
 rabat-hassan-tower	Rabat Hassan Tower	MAR	LANDMARK	nomination:editorial							historic-tower
 rabaul-simpson-harbour	Rabaul Simpson Harbour	PNG	NATURAL_SITE	nomination:editorial							bay
 rabaul-tavurvur-volcano	Rabaul Tavurvur Volcano	PNG	NATURAL_SITE	nomination:editorial							volcanic-landform
@@ -4477,7 +4477,7 @@ shimba-hills-national-reserve	Shimba Hills National Reserve	KEN	NATURAL_SITE	nom
 shimizu-island	Shimizu Island	PHL	NATURAL_SITE	nomination:editorial							island-landscape
 ship-creek	Ship Creek	NZL	NATURAL_SITE	nomination:editorial							coastal-landscape
 shirakawa-go	Shirakawa-go	JPN	LANDMARK	https://whc.unesco.org/en/list/734/							historic-quarter
-shirley-heights-lookout	Shirley Heights Lookout	ATG	NATURAL_SITE	nomination:editorial							natural-viewpoint
+shirley-heights-lookout	Shirley Heights Lookout	ATG	NATURAL_SITE	https://www.nationalparksantigua.com/shirley-heights/							natural-viewpoint
 shishapangma	Shishapangma	CHN	PEAK	catalogue:shishapangma							mountain-peak
 shkhara-glacier	Shkhara Glacier	GEO	NATURAL_SITE	https://www.openstreetmap.org/way/174901570							glacier
 shoal-bay-east	Shoal Bay East	AIA	NATURAL_SITE	https://www.gov.ai/document/fisheries/AFMR%20Research%20Bulletin%2001%20%282016%29%20-%20The%20Anguilla%20Beach%20Monitoring%20Program%20Report%201992-2014.pdf#page=34							beach
@@ -5085,7 +5085,7 @@ tripoli-citadel	Tripoli Citadel	LBN	LANDMARK	https://en.wikipedia.org/?curid=213
 tripoli-red-castle	Tripoli Red Castle	LBY	LANDMARK	nomination:editorial							castle
 tristan-da-cunha-queen-mary-s-peak	Tristan da Cunha Queen Mary's Peak	SHN	NATURAL_SITE	nomination:editorial							mountain-peak
 trobriand-islands	Trobriand Islands	PNG	NATURAL_SITE	nomination:editorial							archipelago
-trogir-cathedral	Trogir Cathedral	HRV	LANDMARK	nomination:editorial							cathedral
+trogir-cathedral	Trogir Cathedral	HRV	LANDMARK	https://www.dalmatia.hr/destination/trogir/							cathedral
 trolltunga	Trolltunga	NOR	NATURAL_SITE	https://en.wikipedia.org/?curid=6051947							rock-formation
 trongsa-dzong	Trongsa Dzong	BTN	LANDMARK	https://en.wikipedia.org/?curid=23742539							fortress
 trou-aux-cerfs	Trou aux Cerfs	MUS	NATURAL_SITE	https://en.wikipedia.org/?curid=10112219							volcanic-crater

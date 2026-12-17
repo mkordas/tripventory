@@ -176,7 +176,8 @@ jobs:
           while IFS= read -r method; do args+=(--tests "$method"); done < "$RUNNER_TEMP/filters"
           (( ${#args[@]} > 0 ))
           [[ -f "$TRIPVENTORY_BACKEND_JAR" && -f "$TRIPVENTORY_WEB_DIST_DIR/index.html" ]]
-          # Older HEAD/merge revisions retry on CI=true; optional merge never retries.
+          # Current launchers preserve the first failure without retrying. Keep
+          # CI=false for optional merge captures of older, retry-capable revisions.
           if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi
           rc=0
           python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- bash scripts/run-web-e2e.sh "${args[@]}" || rc=$?

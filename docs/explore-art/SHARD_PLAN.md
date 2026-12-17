@@ -39,7 +39,7 @@ The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. 
 
 ## Tokens, 12-Hue Atlas Palette & Golden Set
 
-- **SVG token classes (`EXPLORE_ARCHITECTURE.md#asset-format`):** `t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`
+- **SVG token classes (`EXPLORE_ARCHITECTURE.md#asset-format`):** `t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`, `t-foliage`, `t-brick` (optional fixed natural material colors)
 - **Fixed 12-hue atlas accent palette (mapped to `t-a1` / `t-a2`, frozen by TV-890):**
   `ochre`, `terracotta`, `crimson`, `amber`, `olive`, `forest`, `teal`, `cobalt`, `slate`, `plum`, `copper`, `ice`
 - **Golden set (24 places, `hero = true`, confirmed in TV-871 & drawn in TV-890):**
@@ -140,3 +140,7 @@ All 40 shards now store draft visual features only in `candidate_features`; hist
 See [editorial concept review](audit/ICON_CONCEPT_REVIEW.md). One primary silhouette at 24 dp, one optional distinguishing clue at 48 dp and additional context at PLATE; do not require a photographic scene. HIGH-confidence familiar associations may be editorially accepted from general knowledge, MEDIUM need refinement and LOW require research. This is separate from factual READY, SVG integrity, independent recognition and rights review. Hollywood Sign may depict its physical letter shapes as original path outlines only; SVG text, fonts and unrelated labels remain forbidden.
 
 The [complete icon concept pass](audit/ICON_REVIEW_COMPLETE.md) covers all 1,480 canonical places, with 1,109 HIGH, 352 MEDIUM and 19 LOW editorial confidence records, 53 total refined briefs, and a targeted LOW research queue. These remain draft concepts, not verified READY checklists.
+
+## Pre-release canonical identity correction (PR #263)
+
+The current edition supersedes the earlier numerical snapshots above: 1,474 canonical places (201 non-UNESCO, 240 UNESCO natural, 1,033 UNESCO cultural/mixed), 100 aliases and 40 reserved shards. The six retired duplicate UNESCO keys remain reserved, not active registry rows. Everest is independent of Sagarmatha National Park (UNESCO 120). Seven canonical curated keys acquired a UNESCO designation and Everest lost the incorrect designation. Their exact eight classification changes preserve each existing storage shard and pack assignment, as required by the trusted-base ownership check. For these explicit exceptions, a physical storage shard's group need not match the current semantic UNESCO group; the manifest's `countsByGroup` counts semantic classification. No protected approved illustration is changed. The affected briefs remain DRAFT and must pass the normal factual and visual gates before drawing.

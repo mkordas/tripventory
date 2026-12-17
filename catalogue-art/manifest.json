@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "ticket": "TV-812",
-  "catalogueEditionSha256": "c06dc348d344f997dd63dfcca84a90ecdfa92e99a32f1c2084da761464e1265d",
-  "totalCanonicalPlaces": 1480,
+  "catalogueEditionSha256": "d09b4755634314890e6c3c91ceee1f8d035915a5f755d6ec065f42f75c9dd979",
+  "totalCanonicalPlaces": 1474,
   "countsByGroup": {
-    "non-unesco": 207,
+    "non-unesco": 201,
     "unesco-natural": 240,
     "unesco-cultural": 1033
   },
-  "totalAliases": 94,
+  "totalAliases": 100,
   "preservedIllustrationKeys": 16,
   "heroCount": 106,
   "maxShardSize": 45,
@@ -20,7 +20,9 @@
     "t-light",
     "t-paper",
     "t-a1",
-    "t-a2"
+    "t-a2",
+    "t-foliage",
+    "t-brick"
   ],
   "accentPalette": [
     "ochre",
@@ -218,7 +220,7 @@
       "registryFile": "catalogue-art/registry/unesco-natural-01.tsv",
       "briefsFile": "catalogue-art/briefs/unesco-natural-01.tsv",
       "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-09.bin",
-      "count": 40,
+      "count": 38,
       "heroCount": 0,
       "goldenCount": 0,
       "regions": [
@@ -293,7 +295,7 @@
       "registryFile": "catalogue-art/registry/unesco-natural-05.tsv",
       "briefsFile": "catalogue-art/briefs/unesco-natural-05.tsv",
       "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-13.bin",
-      "count": 40,
+      "count": 38,
       "heroCount": 3,
       "goldenCount": 3,
       "regions": [
@@ -329,7 +331,7 @@
       "registryFile": "catalogue-art/registry/unesco-cultural-01.tsv",
       "briefsFile": "catalogue-art/briefs/unesco-cultural-01.tsv",
       "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-15.bin",
-      "count": 40,
+      "count": 39,
       "heroCount": 0,
       "goldenCount": 0,
       "regions": [
@@ -402,7 +404,7 @@
       "registryFile": "catalogue-art/registry/unesco-cultural-05.tsv",
       "briefsFile": "catalogue-art/briefs/unesco-cultural-05.tsv",
       "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-19.bin",
-      "count": 40,
+      "count": 39,
       "heroCount": 3,
       "goldenCount": 1,
       "regions": [

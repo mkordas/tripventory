@@ -6,7 +6,7 @@ import json
 import sys
 
 from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, repository_report,
-                               coordinate_blockers, unique_rows)
+                               coordinate_blockers, unique_rows, tsv)
 from audit_duplicates import repository_audit, publication_conflict
 from validate_subattractions import validate as validate_children, pending_children
 from validate import inspect_shortlist, read_rows, experience_keys, experience_collisions
@@ -71,10 +71,36 @@ def repository_review(root=ROOT, catalogue_dir=CATALOGUE):
     report = review(pool, shortlist, catalogue, load("verified-sources.json"),
                     load("territory-review.json"), load("same-experience-review.json"))
     validate_children(root, catalogue_dir.parent)
+    verify_canonical_migrations(root, catalogue, catalogue_dir)
     duplicates = repository_audit(root, catalogue_dir)
     return complete_review(report, repository_report(root, catalogue_dir),
                            duplicates, pending_children(root),
                            pending_migrations(root, catalogue, duplicates))
+
+
+def verify_canonical_migrations(root, catalogue, catalogue_dir):
+    """Do not clear migration holds merely by deleting the pending roster."""
+    applied = unique_rows(root / "canonical-migrations.tsv", "curated_slug",
+                          ("curated_slug", "unesco_ref", "relation", "reason"))
+    pending = unique_rows(root / "pending-canonical-migrations.tsv", "curated_slug")
+    if applied.keys() & pending.keys():
+        raise ValueError("Canonical migration cannot be both applied and pending")
+    related = {(r["slug"], r["unesco_ref"]) for r in tsv(catalogue_dir / "unesco-curated-related.tsv")}
+    for slug, row in applied.items():
+        ref = row["unesco_ref"]
+        curated = catalogue.get("curated:" + slug)
+        prop = catalogue.get("unesco:" + ref)
+        if curated is None or prop is None or not row["reason"]:
+            raise ValueError(f"Unknown applied canonical migration: {slug}")
+        if row["relation"] == "SAME_ENTITY":
+            if curated.entity_identity != prop.entity_identity:
+                raise ValueError(f"Applied canonical identity not active: {slug}")
+        elif row["relation"] == "RELATED_ONLY":
+            if curated.entity_identity == prop.entity_identity or (slug, ref) not in related:
+                raise ValueError(f"Applied non-identity heritage association not active: {slug}")
+        else:
+            raise ValueError(f"Invalid applied canonical migration: {slug}")
+    return sorted(applied)
 
 
 def pending_migrations(root, catalogue, duplicates):

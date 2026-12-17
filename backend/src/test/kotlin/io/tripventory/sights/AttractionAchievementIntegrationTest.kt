@@ -66,7 +66,7 @@ class AttractionAchievementIntegrationTest {
         // 8 approved Matterhorn milestones from the catalogue plus the "approach" fixture.
         assertEquals(9, listed.size())
         assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
-        assertEquals(365, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
         assertEquals(45.9833, reflection.path("latitude").asDouble(), 0.001)
         assertEquals(7.7622, reflection.path("longitude").asDouble(), 0.001)
@@ -110,7 +110,7 @@ class AttractionAchievementIntegrationTest {
 
         // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
         catalogSync.sync()
-        assertEquals(365, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
         jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")
@@ -132,6 +132,30 @@ class AttractionAchievementIntegrationTest {
         assertEquals(1, archive.eraseAccount(otherUser).deletedCounts["attraction_achievement_confirmation"])
         assertTrue(achievements.list(otherUser, parent, "en").all { it.confirmation == null })
         assertEquals(2, archive.exportArchive(userId).attractionAchievements.size)
+    }
+
+    @Test
+    fun `Sagarmatha confirmation credits the Everest experience without a summit or UNESCO park visit`() {
+        val everest = catalogue.allEntries.first { it.slug == "everest" }.geoEntityId
+        val park = catalogue.allEntries.first { it.slug == "sagarmatha" }.geoEntityId
+        val user = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
+        try {
+            achievements.confirm(user, AttractionAchievementKey(everest, "sagarmatha-national-park"), AchievementObservation())
+            val items = achievements.list(user, everest, "en")
+            assertTrue(items.single { it.slug == "sagarmatha-national-park" }.confirmation != null)
+            assertNull(items.single { it.slug == "summit" }.confirmation)
+            val projected = footprint.footprint(user)
+            assertTrue(projected.places.getValue(everest.toString()).all { it.kind == BecauseKind.ATTRACTION_ACHIEVEMENT })
+            assertFalse(park.toString() in projected.places)
+            assertTrue(visits.list(user).isEmpty())
+            assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '120' AND geo_entity_id = ?",
+                Int::class.java, park
+            ))
+        } finally {
+            archive.eraseAccount(user)
+        }
     }
 
     @Test

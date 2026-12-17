@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    [
+      "signature-pilot-map-dark",
+      "desktop"
+    ],
+    [
+      "signature-pilot-inked-detail-dark",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/**/SignaturePilotWebE2ETest.kt"
+  ]
+}

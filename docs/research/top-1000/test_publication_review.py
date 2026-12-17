@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from publication_review import (review, complete_review, pending_migrations,
+from publication_review import (review, complete_review, pending_migrations, verify_canonical_migrations,
                                 require_publication_ready as require_complete_review)
 from test_generate_collections import row
 
@@ -50,6 +50,27 @@ class PublicationReviewTest(unittest.TestCase):
         }, complete["publication_blockers"])
         with self.assertRaisesRegex(ValueError, "pending_canonical_migrations"):
             require_complete_review(complete)
+
+    def test_applied_migration_roster_matches_the_live_catalogue(self):
+        from audit_coordinates import point
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            header = "curated_slug\tunesco_ref\trelation\treason\n"
+            (root / "pending-canonical-migrations.tsv").write_text(header, encoding="utf-8")
+            (root / "canonical-migrations.tsv").write_text(
+                header + "park\t120\tSAME_ENTITY\tReviewed\n"
+                + "mountain\t120\tRELATED_ONLY\tReviewed\n", encoding="utf-8")
+            (root / "unesco-curated-related.tsv").write_text(
+                "slug\tunesco_ref\tsource\nmountain\t120\thttps://whc.unesco.org/en/list/120/\n", encoding="utf-8")
+            prop = point(1, 2, "NPL", "unesco:120", "unesco:120")
+            catalogue = {"curated:park": prop, "unesco:120": prop,
+                         "curated:mountain": point(1, 3, "NPL", "curated:mountain", "catalogue:mountain")}
+            self.assertEqual(["mountain", "park"], verify_canonical_migrations(root, catalogue, root))
+            catalogue["curated:park"] = point(1, 2, "NPL", "curated:park", "catalogue:park")
+            with self.assertRaisesRegex(ValueError, "identity not active"):
+                verify_canonical_migrations(root, catalogue, root)
 
     def test_pending_migration_ledger_is_validated(self):
         header = "curated_slug\tunesco_ref\trelation\treason\n"
