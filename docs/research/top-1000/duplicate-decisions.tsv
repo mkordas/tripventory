@@ -1,41 +1,129 @@
 left_id	right_id	decision	reason
+aare-gorge	rosenlaui-glacier-gorge	DISTINCT	Two geographically separate named gorges.
+agar-qim	blue-grotto-malta	DISTINCT	Megalithic temple complex and separate coastal sea cave.
+amazon-meeting-of-waters	manaus-amazon-theatre	DISTINCT	River confluence and historic theatre.
+annandale-falls	moliniere-underwater-sculpture-park	DISTINCT	Inland waterfall and offshore sculpture dive site.
 anse-dufour	anse-noire	DISTINCT	Separate neighboring beaches.
+anse-georgette	anse-source-d-argent	DISTINCT	Separate beaches on different Seychelles islands.
+anse-lazio	anse-source-d-argent	DISTINCT	Separate beaches on different Seychelles islands.
+arashiyama-bamboo-grove	ryoan-ji-rock-garden	DISTINCT	Separate bamboo grove and temple garden.
+arc-de-triomphe	paris-catacombs	DISTINCT	Different Paris landmarks.
+ashgabat-monument-of-neutrality	ertugrul-gazi-mosque-ashgabat	DISTINCT	Separate monument and mosque.
+atomium	grand-place-brussels	DISTINCT	Separate monument and historic square.
+balkh-green-mosque	blue-mosque-mazar-i-sharif	DISTINCT	Different mosques in separate cities.
 banaue-rice-terraces	bangaan-rice-terraces	DISTINCT	Named Banaue viewpoint and separate Bangaan terrace settlement.
 banaue-rice-terraces	batad-rice-terraces	DISTINCT	Named Banaue viewpoint and separate Batad terrace amphitheatre.
 bangaan-rice-terraces	batad-rice-terraces	DISTINCT	Separate named rice-terrace settlements.
+bathsheba-beach	harrison-s-cave	DISTINCT	Coastal beach and inland cave.
 belur-chennakeshava-temple	halebidu-hoysaleswara-temple	DISTINCT	Separate named temple complexes in the serial Hoysala property.
+belvedere-palace-vienna	schonbrunn	DISTINCT	Two separate palace complexes.
+bhaktapur-durbar-square	boudhanath-stupa	DISTINCT	Bhaktapur royal square and separate stupa.
 bhaktapur-durbar-square	kathmandu-durbar-square	DISTINCT	Separate historic royal squares in different cities.
+bhaktapur-durbar-square	pashupatinath-temple	DISTINCT	Historic royal square and separate temple complex.
 bhaktapur-durbar-square	patan-durbar-square	DISTINCT	Separate historic royal squares in different cities.
+bhaktapur-durbar-square	swayambhunath	DISTINCT	Separate royal square and stupa complex.
+bioluminescent-bay-grand-cayman	stingray-city-cayman	DISTINCT	Nocturnal bioluminescence and separate shallow-water stingray experience.
+boudhanath-stupa	kathmandu-durbar-square	DISTINCT	Buddhist stupa and historic royal square.
+boudhanath-stupa	patan-durbar-square	DISTINCT	Stupa and royal square in different urban areas.
 boudhanath-stupa	swayambhunath	DISTINCT	Separate named Buddhist stupa complexes.
+brooklyn-bridge	grand-central-terminal	DISTINCT	Bridge and railway terminal.
+burano	grand-canal-venice	DISTINCT	Island settlement and central Venice canal.
+burano	venice-st-mark-s-basilica	DISTINCT	Separate island settlement and basilica.
 burj-al-arab	burj-khalifa	DISTINCT	Distinct hotel and skyscraper landmarks.
+casco-viejo-panama	panama-canal-miraflores-locks	DISTINCT	Historic urban district and working canal locks.
 casco-viejo-panama	panama-viejo	DISTINCT	Historic district and archaeological ruins of the earlier city at separate sites.
+cedars-of-god	tannourine-cedars-reserve	DISTINCT	Different named cedar groves.
+central-park	high-line	DISTINCT	Two distinct parks in New York.
+cerro-torre	fitz-roy	DISTINCT	Separate Patagonian summits.
 changbai-mountain-heavenly-lake	mount-paektu-heaven-lake	DUPLICATE	NASA identifies Paektu (Changbaishan) and the same transboundary crater lake. Keep the existing CHN|PRK nomination; retain the Chinese-side historical ID and anchor in the research pool. https://science.nasa.gov/earth/earth-observatory/mount-paektu-north-koreas-slumbering-giant-88020/
+chapultepec-castle	templo-mayor	DISTINCT	Castle and archaeological temple site.
+chapultepec-castle	zocalo-mexico-city	DISTINCT	Castle and historic city square.
+christ-the-redeemer	sugarloaf-mountain	DISTINCT	Independent Rio landmarks on separate mountains.
 church-of-the-holy-sepulchre	dome-of-the-rock	DISTINCT	Different religious monuments.
 church-of-the-holy-sepulchre	mount-of-olives	DISTINCT	Historic church and geographically separate hill.
 church-of-the-holy-sepulchre	western-wall	DISTINCT	Different religious monuments.
+comino-blue-lagoon	ggantija-temples	DISTINCT	Separate islands and natural lagoon / archaeological temple experience.
+crystal-cave-bermuda	royal-naval-dockyard-bermuda	DISTINCT	Limestone cave and historic dockyard.
+cuverville-island	danco-island	DISTINCT	Different named Antarctic islands.
 dachstein-five-fingers	dachstein-ice-cave	DISTINCT	Distinct viewpoint and cave experiences.
+dachstein-ice-cave	hallstatt-salt-mine	DISTINCT	Distinct natural ice cave and historic salt mine.
 dahshur-bent-pyramid	saqqara-step-pyramid	DISTINCT	Separate named pyramids at different necropolises.
+devil-s-bridge-antigua	stingray-city-antigua	DISTINCT	Coastal rock arch and separate wildlife experience.
 dome-of-the-rock	mount-of-olives	DISTINCT	Religious monument and geographically separate hill.
 dome-of-the-rock	western-wall	DISTINCT	Different religious monuments; proximity does not determine territorial classification.
 egyptian-museum-cairo	grand-egyptian-museum	DISTINCT	Separate museum institutions and buildings in Cairo and Giza.
+eiger	jungfrau	DISTINCT	Different named mountain summits.
+elephant-rock-alula	hegra-alula	DISTINCT	Natural sandstone formation and ancient archaeological site.
+emerald-lake-yoho	takakkaw-falls	DISTINCT	Named lake and waterfall in Yoho; both remain distinct visits.
+ertugrul-gazi-mosque-ashgabat	turkmenbashi-ruhy-mosque	DISTINCT	Separate mosque buildings.
+exuma-pig-beach	thunderball-grotto	DISTINCT	Beach wildlife encounter and separate limestone snorkeling cave.
+falls-of-baleine	la-soufriere-volcano	DISTINCT	Named coastal waterfall and separate volcano.
+fann-mountains-alauddin-lakes	kulikalon-lakes	DISTINCT	Different named lake groups in the Fann Mountains.
+florence-falls-litchfield	magnetic-termite-mounds-litchfield	DISTINCT	Separate waterfall and termite mound field; no inference of visits.
 fox-glacier	franz-josef-glacier	DISTINCT	Separate glaciers and visitor areas.
 fox-glacier	tasman-glacier	DISTINCT	Separate glaciers on different sides of the Southern Alps.
 franz-josef-glacier	tasman-glacier	DISTINCT	Separate glaciers on different sides of the Southern Alps.
+gardens-by-the-bay	unesco-1483	DISTINCT	Separate park complex and historic botanic gardens.
 gasherbrum-i	gasherbrum-ii	DISTINCT	Separate named mountain summits.
 gobustan-mud-volcanoes	gobustan-rock-art	DISTINCT	Distinct geological feature and rock-art archaeological site.
+granada-la-merced-church	isletas-de-granada	DISTINCT	Church in Granada and offshore islets.
 great-blue-hole	half-moon-caye	DISTINCT	Separate marine sinkhole and island visitor experience.
 great-saltworks-salins-les-bains	royal-saltworks-arc-et-senans	DISTINCT	Separate saltworks at separate named locations despite joint UNESCO property.
+grossglockner	grossglockner-high-alpine-road	DISTINCT	Mountain summit and independent scenic road; road visit does not imply summit.
+ha-giang-loop-ma-pi-leng-pass	nho-que-river-tu-san-canyon	DISTINCT	Mountain road/pass viewpoint and river canyon boat experience are independently visited.
+hakone-lake-ashi	hakone-open-air-museum	DISTINCT	Named lake and separate open-air art museum.
+half-dome	yosemite-falls	DISTINCT	Named granite formation and separate waterfall.
 hallstatt-salt-mine	hallstatt-village	DISTINCT	Distinct underground salt mine and historic village.
 hang-en-cave	son-doong	DISTINCT	Separate named cave systems.
+haw-par-villa	unesco-1483	DISTINCT	Separate theme park and botanic gardens.
+hue-imperial-city	khai-dinh-tomb	DISTINCT	Imperial citadel and separate named royal tomb.
+jama-masjid-delhi	lotus-temple-delhi	DISTINCT	Separate places of worship with different locations.
 jatiluwih-rice-terraces	tegallalang-rice-terraces	DISTINCT	Separate rice terrace visitor areas.
 jesus-de-tavarangue	trinidad-jesuit-mission	DISTINCT	Separate named Jesuit mission ruins.
+kleftiko-milos	sarakiniko-beach-milos	DISTINCT	Separate named coast formations.
+koh-kradan	koh-mook-emerald-cave	DISTINCT	Different islands and distinct beach/cave experiences.
+komodo-island-dragon-habitat	komodo-pink-beach	DISTINCT	Separate Loh Liang wildlife-viewing site and named Pink Beach.
+koytendag-dinosaur-plateau	kugitang-gap-gyrkgyz-cave	DISTINCT	Dinosaur track plateau and separate named cave.
 kuranda-scenic-railway	kuranda-skyrail-rainforest-cableway	DISTINCT	Independent railway and aerial cableway experiences.
+laguna-69	laguna-paron	DISTINCT	Two separate named alpine lakes.
 lake-louise	moraine-lake	DISTINCT	Separate named lakes and visitor destinations.
+lanquin-caves	semuc-champey	DISTINCT	Named cave system and river limestone pools.
+living-root-bridges-meghalaya	nohkalikai-falls	DISTINCT	Living root bridge experience and separate named waterfall.
+lotte-world-tower	n-seoul-tower	DISTINCT	Separate named observation towers.
+manarola	vernazza	DISTINCT	Two named Cinque Terre villages.
+maracana-stadium	selaron-steps	DISTINCT	Stadium and public stairway artwork.
+maras-salt-mines	moray-terraces	DISTINCT	Different named salt works and agricultural terraces.
+meiji-shrine	tokyo-skytree	DISTINCT	Shinto shrine and separate observation tower.
 monreale-cathedral	palermo-palatine-chapel	DISTINCT	Separate named religious buildings within a serial property.
+monte-alban	santo-domingo-de-guzman-oaxaca	DISTINCT	Archaeological hill site and urban church complex.
 moray-terraces	ollantaytambo-fortress	DISTINCT	Separate Inca archaeological complexes.
+naqsh-e-rostam	persepolis	DISTINCT	Separate ancient necropolis and palace complex.
+national-museum-of-anthropology-mexico-city	zocalo-mexico-city	DISTINCT	Museum in Chapultepec and historic city square.
 national-palace-museum-taipei	taipei-101	DISTINCT	Distinct museum and skyscraper.
+natural-history-museum-london	st-paul-s-cathedral-london	DISTINCT	Museum and cathedral.
+natural-history-museum-london	tate-modern	DISTINCT	Different museums.
+natural-history-museum-london	tower-of-london	DISTINCT	Separate museum and historic fortress.
+negril-rick-s-cafe-cliffs	negril-seven-mile-beach	DISTINCT	Cliff venue and distinct sandy beach.
+ninh-binh-hang-mua	tam-coc	DISTINCT	Mua Cave viewpoint and separate Tam Coc boat/cave experience.
+old-man-of-storr	quiraing	DISTINCT	Different named Skye landscapes and trail destinations.
+ometepe-concepcion-volcano	ometepe-ojo-de-agua	DISTINCT	Volcanic summit and freshwater swimming pools.
+orient-bay	pinel-island	DISTINCT	Main-island beach and offshore named island.
+panama-canal-miraflores-locks	panama-viejo	DISTINCT	Working canal locks and archaeological ruins.
+paris-catacombs	sacre-c-ur	DISTINCT	Separate underground site and basilica.
 pashupatinath-temple	swayambhunath	DISTINCT	Separate Hindu temple and Buddhist stupa complexes.
+patan-durbar-square	swayambhunath	DISTINCT	Patan royal square and separate Buddhist stupa.
+path-of-the-gods-amalfi	positano	DISTINCT	Named hiking trail and town; a town visit is not a trail completion.
+piva-canyon	tara-river-canyon	DISTINCT	Distinct river canyon systems.
+popocatepetl	unesco-702	DISTINCT	Volcano and serial historic monasteries; shared place name does not imply same experience.
 ring-of-brodgar	skara-brae	DISTINCT	Distinct stone circle and Neolithic settlement.
+rottnest-island-quokkas	rottnest-little-salmon-bay	DISTINCT	Named Thomson Bay wildlife encounter and separate Little Salmon Bay beach.
+seceda	val-di-funes-santa-maddalena	DISTINCT	Mountain viewpoint and valley village landscape.
+seven-rila-lakes	unesco-216	DISTINCT	Alpine lakes and Rila Monastery.
+singapore-flyer	unesco-1483	DISTINCT	Observation wheel and Singapore Botanic Gardens.
+sint-eustatius-marine-park	sint-eustatius-the-quill	DISTINCT	Marine park and inland volcanic crater.
+slovak-paradise-sucha-bela	unesco-1273	DISTINCT	Named gorge hike and serial wooden churches property.
+socotra-arher-sand-dunes	socotra-hoq-cave	DISTINCT	Named dune landscape and separate cave.
 tokyo-skytree	tokyo-tower	DISTINCT	Two independently built and visitable observation towers.
 wat-rong-khun	wat-rong-suea-ten	DISTINCT	Separate White Temple and Blue Temple sites.
 yazd-jameh-mosque	yazd-towers-of-silence	DISTINCT	Distinct religious building and funerary structures.
+yosemite	yosemite-falls	DISTINCT	Existing research policy explicitly retains world-class Yosemite Falls as independent selected experience; existing runtime sight kept.
