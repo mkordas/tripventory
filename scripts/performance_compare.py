@@ -8,6 +8,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 BENCHMARKS = {
@@ -23,7 +24,8 @@ BENCHMARKS = {
         "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt",
         "io.tripventory.shared.explore.ExploreIndexBenchmarkTest",
         "shared/build/test-results/jvmTest",
-        frozenset(("explore.build.p50", "explore.viewport.p50", "explore.global.p50")),
+        frozenset(("explore.build.p50", "explore.viewport.p50", "explore.global.p50",
+                    "explore.first.build.p50", "explore.first.viewport.p50", "explore.first.global.p50")),
     ),
 }
 MARKER = re.compile(r"^TRIPVENTORY_BENCHMARK ([a-z0-9.]+) (\S+)$")
@@ -120,13 +122,14 @@ def parse_report(path, class_name, expected):
 
 
 def verdict(base, pr):
-    """Every pair must corroborate a hard regression."""
+    """Confirm 3/4 initial signals; fail on 5/6 with median change >30%."""
     validate_series(base, pr)
     ratios = [p / b for b, p in zip(base, pr)]
     materially_slower = [ratio > MIN_RATIO and p - b >= MIN_DELTA_MS
                          for ratio, b, p in zip(ratios, base, pr)]
     median_ratio = statistics.median(ratios)
-    if all(materially_slower):
+    required = 3 if len(base) == len(ROUNDS) else 5
+    if sum(materially_slower) >= required and median_ratio > MIN_RATIO:
         return "REGRESSION", median_ratio
     if any(materially_slower) or (median_ratio > MIN_RATIO):
         return "INCONCLUSIVE", median_ratio
@@ -140,7 +143,9 @@ def budget_verdict(base, pr):
     validate_series(base, pr)
     base_misses = sum(value >= BACKEND_BUDGET_MS for value in base)
     pr_misses = sum(value >= BACKEND_BUDGET_MS for value in pr)
-    if base_misses == 0 and pr_misses == len(pr):
+    required = 3 if len(pr) == len(ROUNDS) else 5
+    new_misses = sum(b < BACKEND_BUDGET_MS <= p for b, p in zip(base, pr))
+    if new_misses >= required:
         return "NEW BUDGET BREACH"
     if base_misses or pr_misses:
         return f"50 ms misses: base {base_misses}/{len(base)}, PR {pr_misses}/{len(pr)}"
@@ -186,6 +191,7 @@ def revision(root):
 
 
 def compare(base, candidate, output, selected=None):
+    started = time.monotonic()
     output.mkdir(parents=True, exist_ok=True)
     base_sha, pr_sha = revision(base), revision(candidate)
     selected = set(BENCHMARKS) if selected is None else set(selected)
@@ -245,7 +251,7 @@ def compare(base, candidate, output, selected=None):
              "Selected suites: " + (", ".join(sorted(selected)) or "none (no affected benchmark inputs)"),
              "Not measured: " + (", ".join(sorted(BENCHMARKS.keys() - selected)) or "none"), "",
              "Same runner; four balanced paired rounds; two additional balanced pairs only "
-             "for a candidate hard regression or new budget breach. All samples are retained. "
+             "for a 3/4 material regression or new budget breach. All samples are retained. "
              "Median paired percentage change; times are median run-level metrics.", ""]
     if initial_flags:
         lines += ["Initial four-pair hard findings: " + ", ".join(
@@ -292,8 +298,10 @@ def compare(base, candidate, output, selected=None):
                 print(f"::error::{metric}: confirmed regression ({(ratio - 1) * 100:+.1f}%)")
             elif status in ("WARNING", "INCONCLUSIVE"):
                 print(f"::warning::{metric}: {status} ({(ratio - 1) * 100:+.1f}%)")
-    lines += ["", "Hard relative regression: >30% and >=1 ms slower in every pair. "
-              "A new 50 ms breach fails when all base runs meet the budget and all PR runs miss it. "
+    elapsed = time.monotonic() - started
+    lines += ["", f"Comparison runtime: {elapsed:.1f} s; pairs: {len(collected['base'])}.", "",
+              "Hard relative regression: >30% and >=1 ms slower in at least five of six pairs, with median change >30%. "
+              "A new 50 ms breach fails when at least five of six pairs cross from below to at or above 50 ms. "
               "Confirmation uses all six pairs; mixed evidence remains visible, never a retry-until-green. "
               "Normal CI still asserts the 50 ms budget on every run. "
               "Raw per-pair results, test XML and Gradle logs are in the performance-comparison artifact."]
@@ -303,23 +311,86 @@ def compare(base, candidate, output, selected=None):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write(report)
     print(report)
+    (output / "verdict.json").write_text(json.dumps({
+        "regressions": sorted(set(regressions)), "failures": failures,
+        "pairs": len(collected["base"]), "initial_flags": initial_flags, "elapsed_seconds": elapsed,
+    }, indent=2) + "\n")
     return 2 if baseline_blocked else int(hard_failure or bool(regressions))
 
 
+def write_scope(base, candidate, output):
+    paths = changed_paths(base, candidate)
+    selected = select_benchmarks(paths) if paths else set(BENCHMARKS)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "scope.json").write_text(json.dumps({
+        "changed_paths": sorted(paths), "selected": sorted(selected),
+        "not_measured": sorted(BENCHMARKS.keys() - selected),
+    }, indent=2) + "\n")
+    return selected
+
+
+def calibrate(base, candidate, output):
+    """Real A/A and controlled A/B on identical disposable checkouts."""
+    if revision(base) != revision(candidate):
+        raise ValueError("Calibration requires identical revisions")
+    for root in (base, candidate):
+        if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root):
+            raise ValueError("Calibration requires clean tracked files")
+    if output.exists():
+        raise ValueError("Use a new calibration output directory")
+    aa, ab = output / "aa", output / "ab"
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write("\n# Harness calibration (not PR comparison)\n\n")
+    if compare(base, candidate, aa, {"shared"}) != 0:
+        print("::error::A/A calibration failed")
+        return 1
+    metric = "explore.global.p50"
+    measured = [json.loads(path.read_text())["metrics"][metric]
+                for path in sorted(aa.glob("pair-*-base/result.json"))]
+    if len(measured) not in (4, 6):
+        raise ValueError("Missing A/A calibration samples")
+    # Add 50% of the observed baseline time to the actual query, not to reported numbers.
+    delay_ns = max(1_500_000, round(statistics.median(measured) * 500_000))
+    path = candidate / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
+    original = path.read_text()
+    anchor = "fun query(q: ExploreQuery, state: ExploreState): ExploreResult {"
+    if original.count(anchor) != 1:
+        raise ValueError("Calibration injection anchor changed")
+    injected = anchor + f"""
+        if (q.bounds == null) {{
+            val calibrationStart = kotlin.time.TimeSource.Monotonic.markNow()
+            while (calibrationStart.elapsedNow().inWholeNanoseconds < {delay_ns}L) {{ }}
+        }}"""
+    (output / "injection.txt").write_text(
+        f"Disposable candidate only; global query added delay {delay_ns} ns. Same committed SHA.\n")
+    try:
+        path.write_text(original.replace(anchor, injected, 1))
+        status = compare(base, candidate, ab, {"shared"})
+        evidence = json.loads((ab / "verdict.json").read_text())
+    finally:
+        path.write_text(original)
+    success = status == 1 and metric in evidence["regressions"] and not any(evidence["failures"].values())
+    message = (f"Calibration A/A: PASS; A/B injected {delay_ns / 1e6:.3f} ms into global query; "
+               f"expected regression {'detected' if success else 'NOT detected'}; "
+               f"A/A pairs={len(measured)}, A/B pairs={evidence['pairs']}.")
+    (output / "calibration.txt").write_text(message + "\n")
+    print(message)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write("\n" + message + "\n")
+    return int(not success)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) not in (4, 5) or (len(sys.argv) == 5 and sys.argv[4] != "--affected"):
-        sys.exit("usage: performance_compare.py BASE_DIR CANDIDATE_DIR OUTPUT_DIR [--affected]")
+    if len(sys.argv) not in (4, 5) or (len(sys.argv) == 5 and sys.argv[4] not in ("--affected", "--scope-only", "--calibrate")):
+        sys.exit("usage: performance_compare.py BASE_DIR CANDIDATE_DIR OUTPUT_DIR [--affected|--scope-only|--calibrate]")
     base, candidate, output = (Path(arg).resolve() for arg in sys.argv[1:4])
     if base == candidate:
         sys.exit("Use separate baseline and candidate checkouts")
-    selected = None
-    if len(sys.argv) == 5:
-        paths = changed_paths(base, candidate)
-        # Identical revisions are useful for deliberate A/A calibration.
-        selected = select_benchmarks(paths) if paths else set(BENCHMARKS)
-        output.mkdir(parents=True, exist_ok=True)
-        (output / "scope.json").write_text(json.dumps({
-            "changed_paths": sorted(paths), "selected": sorted(selected),
-            "not_measured": sorted(BENCHMARKS.keys() - selected),
-        }, indent=2) + "\n")
-    sys.exit(compare(base, candidate, output, selected))
+    mode = sys.argv[4] if len(sys.argv) == 5 else None
+    if mode == "--calibrate":
+        sys.exit(calibrate(base, candidate, output))
+    selected = write_scope(base, candidate, output) if mode in ("--affected", "--scope-only") else None
+    if mode != "--scope-only":
+        sys.exit(compare(base, candidate, output, selected))

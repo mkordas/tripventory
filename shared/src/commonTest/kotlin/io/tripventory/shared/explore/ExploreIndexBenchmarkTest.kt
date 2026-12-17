@@ -66,11 +66,13 @@ class ExploreIndexBenchmarkTest {
         }
         fun report(name: String, raw: List<Double>, ceiling: Double) {
             val sorted = raw.sorted()
-            val p50 = (sorted[49] + sorted[50]) / 2.0
-            val p95 = sorted[94]
+            val middle = sorted.size / 2
+            val p50 = if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2.0 else sorted[middle]
+            fun percentile(percent: Int) = sorted[(sorted.size * percent + 99) / 100 - 1]
+            val p95 = percentile(95)
             println("TRIPVENTORY_BENCHMARK explore.$name.p50 $p50")
             println("TRIPVENTORY_BENCHMARK explore.$name.p95 $p95")
-            println("TRIPVENTORY_DISTRIBUTION explore.$name n=${raw.size} p25=${sorted[24]} p75=${sorted[74]} samples=$raw")
+            println("TRIPVENTORY_DISTRIBUTION explore.$name n=${raw.size} p25=${percentile(25)} p75=${percentile(75)} samples=$raw")
             // Preserve the absolute CI ceilings; require the measured tail to meet them.
             assertTrue(p95 < ceiling, "20k $name p95=${p95}ms, ceiling=${ceiling}ms")
         }
@@ -99,6 +101,37 @@ class ExploreIndexBenchmarkTest {
         repeat(30) { assertEquals(20_000, ExploreIndex(places).size) }
         val buildSamples = List(100) { sample({ ExploreIndex(places) }) { assertEquals(20_000, it.size) } }
         report("build", buildSamples, 2_000.0)
+
+        // Warm JVM, but a fresh index and fresh state for each first-use query.
+        // Neither query shape may warm the other shape's lazy state.
+        val firstBuild = mutableListOf<Double>()
+        val firstViewport = mutableListOf<Double>()
+        val firstGlobal = mutableListOf<Double>()
+        fun firstQuery(isGlobal: Boolean) {
+            val freshState = syntheticState(places, seed = 20001)
+            val buildStart = clock.markNow()
+            val freshIndex = ExploreIndex(places)
+            val buildTime = buildStart.elapsedNow().inWholeNanoseconds / 1_000_000.0
+            if (firstBuild.isEmpty()) assertTrue(buildTime < 2_000.0, "First index build took ${buildTime}ms")
+            firstBuild += buildTime
+            assertEquals(20_000, freshIndex.size)
+            if (isGlobal) {
+                firstGlobal += sample({
+                    freshIndex.query(globalQuery, freshState) to freshIndex.nodes(globalQuery, freshState, zoom = 3)
+                }, ::checkGlobal)
+            } else {
+                firstViewport += sample({
+                    freshIndex.query(viewportQuery, freshState) to freshIndex.nodes(viewportQuery, freshState, zoom = 6)
+                }, ::checkViewport)
+            }
+        }
+        repeat(15) { iteration ->
+            firstQuery(isGlobal = iteration % 2 == 0)
+            firstQuery(isGlobal = iteration % 2 != 0)
+        }
+        report("first.build", firstBuild, 2_000.0)
+        report("first.viewport", firstViewport, 500.0)
+        report("first.global", firstGlobal, 500.0)
         println("Reference budgets (not a CI assertion): build <= 50ms; viewport <= 8ms; device qualification required")
     }
 }

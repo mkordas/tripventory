@@ -1,6 +1,7 @@
 from contextlib import redirect_stdout
 import importlib.util
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -15,6 +16,11 @@ spec.loader.exec_module(perf)
 class VerdictTest(unittest.TestCase):
     def test_confirmed_regression(self):
         self.assertEqual("REGRESSION", perf.verdict([10, 11, 9, 10], [15, 16, 14, 15])[0])
+
+    def test_majority_confirmation(self):
+        self.assertEqual("REGRESSION", perf.verdict([10] * 4, [15, 15, 15, 10])[0])
+        self.assertEqual("REGRESSION", perf.verdict([10] * 6, [15, 15, 15, 15, 15, 10])[0])
+        self.assertEqual("INCONCLUSIVE", perf.verdict([10] * 6, [15, 15, 15, 15, 10, 10])[0])
 
     def test_single_noisy_run_does_not_block(self):
         self.assertEqual("INCONCLUSIVE", perf.verdict([10] * 4, [20, 10, 10, 10])[0])
@@ -123,6 +129,8 @@ class ConfirmationTest(unittest.TestCase):
             ("clear", [10] * 4, 0, 8),
             ("confirmed", [15] * 6, 1, 12),
             ("mixed", [15] * 4 + [10] * 2, 0, 12),
+            ("one_outlier", [15] * 5 + [10], 1, 12),
+            ("initial_outlier", [15, 15, 10, 15, 15, 15], 1, 12),
         ]
         for label, series, exit_code, calls in cases:
             with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
@@ -160,10 +168,47 @@ class ConfirmationTest(unittest.TestCase):
 
     def test_confirmation_budget_rule_uses_all_six_pairs(self):
         self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 6, [51] * 6))
-        self.assertEqual("50 ms misses: base 0/6, PR 5/6",
-                         perf.budget_verdict([49] * 6, [51] * 5 + [49]))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 6, [51] * 5 + [49]))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 4, [51] * 3 + [49]))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 5 + [51], [51] * 6))
+        self.assertEqual("50 ms misses: base 2/6, PR 6/6",
+                         perf.budget_verdict([49] * 4 + [51] * 2, [51] * 6))
         self.assertEqual("50 ms misses: base 0/6, PR 4/6",
                          perf.budget_verdict([49] * 6, [51] * 4 + [49] * 2))
+
+
+class CalibrationTest(unittest.TestCase):
+    def test_calibration_injects_real_query_delay_and_restores_source(self):
+        for detected in (True, False):
+            with self.subTest(detected=detected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                base, pr, output = (root / side for side in ("base", "pr", "output"))
+                path = pr / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
+                path.parent.mkdir(parents=True)
+                original = "fun query(q: ExploreQuery, state: ExploreState): ExploreResult {"
+                path.write_text(original)
+                def compare(a, b, destination, selected):
+                    self.assertEqual((base, pr, {"shared"}), (a, b, selected))
+                    if destination.name == "aa":
+                        self.assertEqual(original, path.read_text())
+                        for pair in range(1, 5):
+                            result = destination / f"pair-{pair}-base/result.json"
+                            result.parent.mkdir(parents=True)
+                            result.write_text(json.dumps({"metrics": {"explore.global.p50": 5.0}}))
+                        return 0
+                    self.assertIn("2500000L", path.read_text())
+                    self.assertIn("q.bounds == null", path.read_text())
+                    destination.mkdir()
+                    (destination / "verdict.json").write_text(json.dumps({
+                        "regressions": ["explore.global.p50"] if detected else [],
+                        "failures": {"base": [], "pr": []}, "pairs": 6,
+                    }))
+                    return int(detected)
+                with (patch.object(perf, "revision", return_value="a" * 40),
+                      patch.object(perf.subprocess, "check_output", return_value=b""),
+                      patch.object(perf, "compare", side_effect=compare), redirect_stdout(io.StringIO())):
+                    self.assertEqual(int(not detected), perf.calibrate(base, pr, output))
+                self.assertEqual(original, path.read_text())
 
 
 class ParseTest(unittest.TestCase):
