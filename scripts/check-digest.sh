@@ -25,3 +25,4 @@ bash "$root/scripts/test-wait-ci.sh"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py

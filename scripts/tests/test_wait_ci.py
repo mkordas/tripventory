@@ -39,6 +39,14 @@ def green():
     return [run(i) for i in range(len(PATHS))]
 
 
+def performance_run(**changes):
+    return run(**dict(dict(id=21, name=ci.PERFORMANCE, path=ci.PERFORMANCE_PATH), **changes))
+
+
+def live_green():
+    return green() + [performance_run()]
+
+
 class WaitCiTest(unittest.TestCase):
     def test_title_only_cli_never_passes(self):
         with tempfile.TemporaryDirectory() as td:
@@ -90,23 +98,20 @@ class WaitCiTest(unittest.TestCase):
         self.assertEqual(2, ci.evaluate(pages(run(created_at=old), *green()[1:]), pr=PR, ready_since=ready)[0])
         self.assertEqual(0, ci.evaluate(pages(run(created_at=newer), *green()[1:]), pr=PR, ready_since=ready)[0])
 
-    def test_performance_path_contract_and_renames(self):
+    def test_performance_workflow_owns_scope_for_every_pr(self):
         workflow = (ROOT / ".github/workflows/performance.yml").read_text()
-        block = workflow.split("    paths:\n", 1)[1].split("permissions:", 1)[0]
-        patterns = {line.strip().removeprefix("- ").strip("'") for line in block.splitlines()}
-        self.assertEqual(patterns, {prefix + "**" for prefix in ci.PERFORMANCE_PREFIXES}
-                         | ci.PERFORMANCE_FILES | {"*.gradle.kts"})
-        with patch.object(ci, "gh", return_value=[[dict(filename="docs/new.md", previous_filename="shared/old.kt")]]):
-            self.assertIs(True, ci.performance_scope("mkordas/tripventory", 27))
-        with patch.object(ci, "gh", return_value=[[dict(filename="docs/new.md")]]):
-            self.assertIs(False, ci.performance_scope("mkordas/tripventory", 27))
+        trigger = workflow.split("  pull_request:\n", 1)[1].split("permissions:", 1)[0]
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
+        self.assertIn("ready_for_review", trigger)
+        self.assertIn("--scope-only", workflow)
+        self.assertIn("--affected", workflow)
 
-    def test_missing_applicable_performance_job_blocks_live_pass(self):
+    def test_missing_performance_job_blocks_every_live_pass(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
-             patch.object(ci, "performance_scope", return_value=True), \
              patch.object(ci, "merge_is_current", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci, "show") as show:
@@ -121,8 +126,7 @@ class WaitCiTest(unittest.TestCase):
             with self.subTest(changes=changes):
                 changed = ci.Snapshot(**dict(PR.__dict__, **changes))
                 with patch.object(ci, "get_pr", side_effect=[PR, changed]), \
-                     patch.object(ci, "gh", return_value=[pages(*green())]) as gh, \
-                     patch.object(ci, "performance_scope", return_value=False), \
+                     patch.object(ci, "gh", return_value=[pages(*live_green())]) as gh, \
                      patch.object(ci, "merge_is_current", return_value=True), \
                      patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci, "show") as show:
@@ -137,9 +141,8 @@ class WaitCiTest(unittest.TestCase):
         other = replace(PR, head="d" * 40)
         for snapshots in ([other], [PR, other], [PR, PR]):
             with self.subTest(snapshots=snapshots), patch.object(ci, "get_pr", side_effect=snapshots), \
-                 patch.object(ci, "gh", return_value=[pages(*green())]) as gh, \
+                 patch.object(ci, "gh", return_value=[pages(*live_green())]) as gh, \
                  patch.object(ci, "live_head", return_value=other.head), \
-                 patch.object(ci, "performance_scope", return_value=False), \
                  patch.object(ci, "merge_is_current", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show") as show:
                 self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
@@ -160,8 +163,7 @@ class WaitCiTest(unittest.TestCase):
             sleep.assert_not_called()
         opts.once = False
         with patch.object(ci, "get_pr", side_effect=[lagging, PR, PR]), \
-             patch.object(ci, "live_head", return_value=HEAD), patch.object(ci, "gh", return_value=[pages(*green())]), \
-             patch.object(ci, "performance_scope", return_value=False), \
+             patch.object(ci, "live_head", return_value=HEAD), patch.object(ci, "gh", return_value=[pages(*live_green())]), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci, "merge_is_current", return_value=True), \
              patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show"):
@@ -192,7 +194,6 @@ class WaitCiTest(unittest.TestCase):
                     return {f"{ci.MERGE_LABEL} [sha={sha}]"}
                 with patch.object(ci, "get_pr", return_value=PR), \
                      patch.object(ci, "gh", return_value=[runs]), \
-                     patch.object(ci, "performance_scope", return_value=True), \
                      patch.object(ci, "metadata_is_current", return_value=True), \
                      patch.object(ci, "executed_steps", side_effect=step_names), patch.object(ci, "show") as show:
                     self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
@@ -205,10 +206,8 @@ class WaitCiTest(unittest.TestCase):
 
         def api(endpoint, **kwargs):
             if "/actions/runs?" in endpoint:
-                return [pages(*green())]
-            if "/files?" in endpoint:
-                return [[]]
-            if "/1/attempts/1/jobs?" in endpoint:
+                return [pages(*live_green())]
+            if "/1/attempts/1/jobs?" in endpoint or "/21/attempts/1/jobs?" in endpoint:
                 return [{"jobs": [{"steps": [{"name": f"{ci.MERGE_LABEL} [sha={MERGE}]",
                                               "conclusion": "success"}]}]}]
             labels = list(ci.METADATA.values())
@@ -251,20 +250,20 @@ class WaitCiTest(unittest.TestCase):
             self.assertIn("Merge conflict", show.call_args.args[1][0])
             gh.assert_not_called()
 
-    def test_truncated_diff_requires_verified_benchmark_or_explicitly_reports_unknown(self):
-        self.assertIsNone(self.truncated_scope())
-        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
-                               no_fail_fast=False, once=False, summary_only=True)
-        perf = run(id=21, name=ci.PERFORMANCE, path=ci.PERFORMANCE_PATH)
-        for runs, expected in ((green(), 5), (green() + [perf], 0),
-                               (green() + [dict(perf, conclusion="skipped")], 1)):
+    def test_live_performance_gate_needs_no_changed_file_listing(self):
+        opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for runs, expected in ((green(), 2), (live_green(), 0),
+                               (green() + [performance_run(conclusion="skipped")], 1),
+                               (green() + [performance_run(conclusion="failure")], 1)):
             with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=PR), \
-                 patch.object(ci, "gh", return_value=[pages(*runs)]), \
-                 patch.object(ci, "performance_scope", return_value=None), \
+                 patch.object(ci, "gh", return_value=[pages(*runs)]) as gh, \
                  patch.object(ci, "merge_is_current", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show"):
                 self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
-
+                gh.assert_called_once_with(
+                    f"repos/mkordas/tripventory/actions/runs?event=pull_request&head_sha={HEAD}&per_page=100",
+                    paginate=True)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is required for the Actions benchmark shell test")
     def test_ready_benchmark_reuse_only_accepts_a_successful_real_comparison(self):
@@ -362,7 +361,6 @@ class WaitCiTest(unittest.TestCase):
              patch.object(ci, "gh", side_effect=[[page] for page in runs]), \
              patch.object(ci, "ready_event", side_effect=[
                  ("2026-12-17T14:10:00Z", 5), ("2026-12-17T14:15:00Z", 8)]), \
-             patch.object(ci, "performance_scope", return_value=True), \
              patch.object(ci, "merge_is_current", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci.time, "monotonic", side_effect=lambda: next(times)), \
@@ -374,7 +372,7 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
         stamp = "2026-12-17T14:10:00Z"
-        runs = pages(run(created_at=stamp), *green()[1:])
+        runs = pages(run(created_at=stamp), *live_green()[1:])
         for steps, final_event, expected in ((set(), (stamp, 5), 2),
                                               ({ci.READY_STEP}, (stamp, 6), 2),
                                               ({ci.READY_STEP}, (stamp, 5), 0)):
@@ -382,7 +380,6 @@ class WaitCiTest(unittest.TestCase):
                  patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
                  patch.object(ci, "gh", return_value=[runs]), \
                  patch.object(ci, "ready_event", side_effect=[(stamp, 5), final_event]), \
-                 patch.object(ci, "performance_scope", return_value=False), \
                  patch.object(ci, "merge_is_current", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), \
                  patch.object(ci, "executed_steps", return_value=steps), patch.object(ci, "show") as show:
@@ -394,7 +391,7 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
                                no_fail_fast=False, once=False, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
-             patch.object(ci, "gh", return_value=[pages(*green(), run(2, id=22, conclusion="failure"))]), \
+             patch.object(ci, "gh", return_value=[pages(*live_green(), run(2, id=22, conclusion="failure"))]), \
              patch.object(ci, "merge_is_current", return_value=True), \
              patch.object(ci, "metadata_is_current", side_effect=lambda repo, run, *args:
                           None if run["id"] == 22 else True), \
@@ -418,22 +415,17 @@ class WaitCiTest(unittest.TestCase):
                                       metadata=lambda r, *args: proof if r["id"] == 22 else True)
         self.assertEqual((1, [22]), (code, failed))
 
-    def test_explicit_performance_requirement_still_reports_truncation(self):
-        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[ci.PERFORMANCE],
-                               no_fail_fast=False, once=False, summary_only=True)
+    def test_explicit_performance_requirement_cannot_pass_without_evidence(self):
+        opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[ci.PERFORMANCE],
+                               no_fail_fast=False, once=True, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
-             patch.object(ci, "performance_scope", return_value=None), \
              patch.object(ci, "merge_is_current", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
-            self.assertEqual(5, ci.wait("mkordas/tripventory", opts))
-            self.assertIn("Performance scope unknown", " ".join(show.call_args.args[1]))
+            self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
+            self.assertIn(ci.PERFORMANCE, " ".join(show.call_args.args[1]))
             sleep.assert_not_called()
-
-    def truncated_scope(self):
-        with patch.object(ci, "gh", return_value=[[dict(filename=f"docs/{n}.md") for n in range(3000)]]):
-            return ci.performance_scope("mkordas/tripventory", 27)
 
 
 if __name__ == "__main__":

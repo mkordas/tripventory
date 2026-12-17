@@ -42,6 +42,7 @@ class RunWebE2ETest(unittest.TestCase):
             (evidence / "first-attempt.png").touch()
             calls = root / "calls"
             env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", CI=ci,
+                       TRIPVENTORY_VERIFY_MODE="local",
                        DISPLAY="fixture", CALLS=str(calls), TEST_STATUS=str(status),
                        TRIPVENTORY_BACKEND_JAR=str(jar), TRIPVENTORY_WEB_DIST_DIR=str(dist),
                        TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL="true",
@@ -54,6 +55,20 @@ class RunWebE2ETest(unittest.TestCase):
             self.assertEqual([":e2eTest:testClasses", ":e2eTest:test --tests ExampleTest"],
                              calls.read_text().splitlines())
             self.assertTrue((evidence / "first-attempt.png").exists())
+
+    def test_ci_only_stops_before_toolchain_or_service_startup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            shutil.copyfile(LAUNCHER, root / "scripts/run-web-e2e.sh")
+            result = subprocess.run(
+                ["bash", str(root / "scripts/run-web-e2e.sh")],
+                env=dict(os.environ, TRIPVENTORY_VERIFY_MODE="ci-only"),
+                capture_output=True, text=True, timeout=5,
+            )
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+            self.assertIn("local Playwright disabled", result.stderr)
+            self.assertFalse((root / "e2eTest").exists())
 
     def test_ci_failure_is_not_replayed_or_masked(self):
         self.launch(17, "true")

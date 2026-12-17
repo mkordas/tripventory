@@ -61,7 +61,7 @@ class Output:
         report("DETAIL", f"{label}: {actionable[:300]}")
 
 
-def verify(output, ci_integration=False):
+def verify(output, ci_integration=False, ci_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
             report("NOT_RUN", "preflight requires a clean committed checkout; commit intended changes first.")
@@ -114,7 +114,9 @@ def verify(output, ci_integration=False):
             return 1
         report("PASS", "scope " + " ".join(f"{key}={value}" for key, value in flags.items()))
         env = os.environ.copy()
-        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF", "CHECK_LOG_DIR"):
+        # Pass the mode as an explicit selector flag; local contract fixtures exercise both modes.
+        for key in ("TASK", "CHECK_GRADLE_SCOPE", "CHECK_INCLUDE_PERF", "CHECK_LOG_DIR",
+                    "TRIPVENTORY_VERIFY_MODE"):
             env.pop(key, None)
         env["CHECK_BASE"] = base
         if output.log:
@@ -125,7 +127,9 @@ def verify(output, ci_integration=False):
             return 1
         report("PASS", "repository integrity")
         selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
-        if ci_integration:
+        if ci_only:
+            selected_checks.append("--ci-only")
+        elif ci_integration:
             selected_checks.append("--ci-backend")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
@@ -166,7 +170,7 @@ def verify(output, ci_integration=False):
             report("NOT_RUN", "some selected tests were skipped or have no reports; fix local environment.")
         else:
             report("PASS", "selected local checks")
-        if flags["ui"] == "true" and flags["web"] == "true" and ci_integration:
+        if flags["ui"] == "true" and flags["web"] == "true" and (ci_integration or ci_only):
             report("CI_ONLY", "Chromium smoke (Tripventory CI); visual review still required")
         elif flags["ui"] == "true" and flags["web"] == "true":
             smoke_env = env.copy()
@@ -190,7 +194,10 @@ def verify(output, ci_integration=False):
             return 2
         if incomplete:
             return 2
-        report("PASS", "local preflight; CI/review still required")
+        if ci_only:
+            report("PASS", "lightweight preflight; draft push only, exact CI/review still required")
+        else:
+            report("PASS", "local preflight; CI/review still required")
         return 0
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         output.detail(str(exc) + "\n")
@@ -202,18 +209,22 @@ def verify(output, ci_integration=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
-    parser.add_argument("--ci-integration", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ci-only", action="store_true",
+                      help="no local Gradle or Chromium; require equivalent exact-merge CI before Ready")
+    mode.add_argument("--ci-integration", action="store_true",
                         help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
     opts = parser.parse_args()
+    ci_only = opts.ci_only or os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
     if not opts.summary_only:
-        return verify(Output(), opts.ci_integration)
+        return verify(Output(), opts.ci_integration, ci_only)
     try:
         # Keep logs out of the committed checkout and readable only by the caller.
         logs = Path(tempfile.mkdtemp(prefix="tripventory-preflight-"))
         with open(logs / "preflight.log", "w", encoding="utf-8",
                   opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             report("LOG", log.name)
-            return verify(Output(log), opts.ci_integration)
+            return verify(Output(log), opts.ci_integration, ci_only)
     except OSError as exc:
         report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2

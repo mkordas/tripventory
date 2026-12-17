@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Table test for scripts/check-changed.sh step selection via --dry-run --stdin.
 set -eu
+unset TRIPVENTORY_VERIFY_MODE
 root="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
 
@@ -27,6 +28,21 @@ run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
 
+# Check each helper independently so a mixed path cannot hide an unintended route.
+for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.py; do
+  run_case "Flyway digest local: $path" "scripts/check-digest.sh" "$path"
+  run_case "Flyway digest CI-only: $path" "scripts/check-digest.sh" "$path" --ci-only
+  run_case "Flyway digest already passed local: $path" "" "$path" --digest-already-passed
+  run_case "Flyway digest already passed CI-only: $path" "" "$path" --ci-only --digest-already-passed
+done
+
+run_case "Flyway digest plus migration preserves local backend checks" \
+  "scripts/check.sh backend" \
+  $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql' --digest-already-passed
+
+run_case "Flyway digest plus migration defers backend in CI-only" \
+  "" $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql' --ci-only --digest-already-passed
+
 run_case "backend only uses default backendOnly scope" \
   "scripts/check.sh backend" \
   $'backend/src/main/kotlin/io/tripventory/Service.kt'
@@ -50,6 +66,10 @@ run_case "wasmJsMain compiles wasm without backend" \
 run_case "shared tests only runs shared" \
   "scripts/check.sh shared" \
   $'shared/src/commonTest/kotlin/io/tripventory/shared/FooTest.kt'
+
+run_case "shared iOS changes do not require Wasm" \
+  "scripts/check.sh shared" \
+  $'shared/src/iosMain/kotlin/Platform.kt'
 
 run_case "shared main fans out with shared jvmOnly config cache" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
@@ -116,6 +136,37 @@ run_case "web launcher test edits run just the launcher tests" \
 run_case "Wasm cache helper edits run key contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py" \
   $'scripts/ci-wasm-cache-key.py\nscripts/tests/test_ci_wasm_cache_key.py'
+
+run_case "ci-only does not repeat preflight tests after digest" \
+  "" $'scripts/preflight.py\nbackend/src/main/kotlin/Service.kt\ncomposeApp/src/commonMain/kotlin/Main.kt\ne2eTest/src/test/kotlin/Spec.kt' --ci-only --digest-already-passed
+
+# Check each route in isolation: a mixed change can hide a missing CI group.
+for path in \
+  shared/src/commonMain/kotlin/Contract.kt \
+  shared/src/commonTest/kotlin/ContractTest.kt \
+  shared/src/jvmTest/kotlin/ContractTest.kt \
+  shared/src/iosMain/kotlin/Platform.kt \
+  composeApp/src/commonMain/kotlin/Main.kt \
+  composeApp/src/jvmMain/kotlin/Main.kt \
+  composeApp/src/jvmTest/kotlin/MainTest.kt \
+  composeApp/src/commonTest/kotlin/MainTest.kt \
+  composeApp/src/androidMain/kotlin/Main.kt \
+  composeApp/src/iosMain/kotlin/Main.kt \
+  composeApp/src/wasmJsMain/kotlin/Main.kt \
+  androidApp/src/main/AndroidManifest.xml \
+  iosApp/iosApp/App.swift \
+  backend/src/main/kotlin/Service.kt \
+  backend/src/test/kotlin/io/tripventory/performance/QueryBudgetPerformanceTest.kt \
+  e2eTest/src/test/kotlin/Spec.kt \
+  scripts/check.sh scripts/data-doctor.py scripts/validate-coordinate-provenance.py \
+  scripts/owner-decision-doctor.py settings.gradle.kts
+do
+  run_case "ci-only isolated route: $path" "" "$path" --ci-only --digest-already-passed
+done
+
+run_case "ci-only preserves web launcher contract tests" \
+  "python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py" \
+  "scripts/run-web-e2e.sh" --ci-only --digest-already-passed
 
 run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
