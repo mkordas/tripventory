@@ -202,8 +202,10 @@ internal fun ExplorePlacePreview(
                 )
             }
             if (setCodes.isNotEmpty()) {
+                val setNames = ArrayList<String>(setCodes.size)
+                for (code in setCodes) setNames.add(setDisplayName(code))
                 Text(
-                    text = setCodes.joinToString(" · ") { setDisplayName(it) },
+                    text = setNames.joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

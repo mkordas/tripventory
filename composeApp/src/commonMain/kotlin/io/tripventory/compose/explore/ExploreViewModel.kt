@@ -421,8 +421,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return UnescoKind.entries.associateWith { counts[it] ?: 0 }
     }
 
-    /** Records [placeId] as selected without changing camera bounds, preserving selection on return. */
-    fun selectPlace(placeId: String) {
+    /** Selects or clears a place without moving the camera. */
+    fun selectPlace(placeId: String?) {
         _uiState.value = _uiState.value.copy(selectedPlaceId = placeId, overlapCluster = null)
     }
 

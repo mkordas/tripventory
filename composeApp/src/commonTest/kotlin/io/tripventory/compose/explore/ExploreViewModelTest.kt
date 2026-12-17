@@ -419,6 +419,11 @@ class ExploreViewModelTest {
         assertNotEquals(vmA, vmB)
         assertNull(vmB.uiState.value.selectedPlaceId)
         assertNull(vmB.uiState.value.query.filter.queryText)
+
+        vmA.selectPlace(null)
+        assertNull(vmA.uiState.value.selectedPlaceId)
+        assertEquals(zoomedCenter, vmA.camera.center)
+        assertEquals(zoomedLevel, vmA.camera.zoom)
         ExploreViewModelStore.clear()
     }
 
