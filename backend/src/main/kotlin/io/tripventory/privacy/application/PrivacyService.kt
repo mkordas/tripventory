@@ -30,7 +30,13 @@ import java.util.UUID
 import kotlin.math.roundToLong
 
 interface RedactedSummarySource {
-    fun buildWrappedSummary(userId: UUID, year: Int?, timeZoneId: String?, acceptLanguage: String?): WrappedSnapshotSummaryDto
+    fun buildWrappedSummary(
+        userId: UUID,
+        year: Int?,
+        timeZoneId: String?,
+        acceptLanguage: String?,
+        fromWrappedStudio: Boolean,
+    ): WrappedSnapshotSummaryDto
     fun buildTrophySummary(userId: UUID): TrophySnapshotSummaryDto
 }
 
@@ -44,13 +50,15 @@ class LiveRedactedSummarySource(
         userId: UUID,
         year: Int?,
         timeZoneId: String?,
-        acceptLanguage: String?
+        acceptLanguage: String?,
+        fromWrappedStudio: Boolean,
     ): WrappedSnapshotSummaryDto {
         val stats = overviewStats.stats(
             userId = userId,
             requestedTimeZone = timeZoneId,
             year = year,
-            acceptLanguage = acceptLanguage
+            acceptLanguage = acceptLanguage,
+            studioFlightCalendar = fromWrappedStudio && year != null,
         )
         val totalTp = if (year == null) achievements.achievements(userId).totalTp.total else null
         return WrappedSnapshotSummaryDto(
@@ -158,7 +166,7 @@ class PrivacyService(
         request: CreateRedactedSnapshotRequestDto,
         timeZoneId: String? = null,
         acceptLanguage: String? = null,
-        requireExistingConsent: Boolean = false
+        fromWrappedStudio: Boolean = false
     ): CreatedRedactedSnapshotDto {
         val scope = request.scope
         if (!scope.supportsRedactedSnapshotLinks) {
@@ -186,7 +194,7 @@ class PrivacyService(
         // Settings' explicit Share retains its existing opt-in behavior.
         // The user can later switch it back to ONLY_ME in Settings to revoke all active links for this scope.
         if (effectiveVisibility(userId, scope) != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
-            if (requireExistingConsent) throw ConflictException("Turn on sharing for this scope in Privacy settings first.")
+            if (fromWrappedStudio) throw ConflictException("Turn on sharing for this scope in Privacy settings first.")
             repository.upsertScope(userId, scope, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT, now)
         }
         val generatedDate = now.atZone(ZoneOffset.UTC).toLocalDate().toString()
@@ -198,7 +206,7 @@ class PrivacyService(
                 title = resolvedTitle,
                 periodYear = request.year,
                 generatedDate = generatedDate,
-                wrappedSummary = summarySource.buildWrappedSummary(userId, request.year, timeZoneId, acceptLanguage)
+                wrappedSummary = summarySource.buildWrappedSummary(userId, request.year, timeZoneId, acceptLanguage, fromWrappedStudio)
             )
             PrivacyScopeDto.TROPHY_CABINET -> PublicRedactedSnapshotDto(
                 scope = scope,

@@ -210,6 +210,46 @@ class PrivacyVisibilityIntegrationTest {
     }
 
     @Test
+    fun `studio uses the scheduled origin day at New Year without changing Settings snapshots`() {
+        val root = "http://localhost:$port"
+        fun post(path: String, data: String): HttpResponse<String> = http.send(
+            HttpRequest.newBuilder(URI.create("$root$path"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(data)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        // 00:30 Jan 1 at the origin is still Dec 31 UTC. The Studio includes it in 2025.
+        val flight = post(
+            "/api/v1/flights/manual",
+            """{"clientMutationId":"${UUID.randomUUID()}","flight":{"flightNumber":"LO3912",
+                "originIata":"KRK","destinationIata":"FRA","departure":{"localDateTime":"2025-01-01T00:30"},
+                "arrival":{"localDateTime":"2025-01-01T02:05"},"status":"COMPLETED"}}""",
+        )
+        assertEquals(201, flight.statusCode())
+        fun snapshot(suffix: String, year: Int): PublicRedactedSnapshotDto {
+            val issued = post(
+                "/api/v1/privacy/snapshots$suffix",
+                objectMapper.writeValueAsString(CreateRedactedSnapshotRequestDto(PrivacyScopeDto.WRAPPED_SUMMARY, year)),
+            )
+            assertEquals(201, issued.statusCode())
+            val created = objectMapper.readValue(issued.body(), CreatedRedactedSnapshotDto::class.java)
+            val read = http.send(
+                HttpRequest.newBuilder(URI.create("$root${created.sharePath}")).GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, read.statusCode())
+            return objectMapper.readValue(read.body(), PublicRedactedSnapshotDto::class.java)
+        }
+        // Settings retains UTC/effective-departure semantics and its explicit opt-in behavior.
+        assertEquals(1, snapshot("", 2024).wrappedSummary?.flights)
+        assertEquals(0, snapshot("", 2025).wrappedSummary?.flights)
+        val studio = snapshot("/wrapped-studio", 2025)
+        assertEquals(2025, studio.periodYear)
+        assertEquals(1, studio.wrappedSummary?.flights)
+        assertEquals(0, snapshot("/wrapped-studio", 2024).wrappedSummary?.flights)
+    }
+
+    @Test
     fun `account erasure deletes privacy scopes and redacted snapshots`() {
         val tempUser = UUID.randomUUID()
         jdbc.update("INSERT INTO app_user(id) VALUES (?)", tempUser)

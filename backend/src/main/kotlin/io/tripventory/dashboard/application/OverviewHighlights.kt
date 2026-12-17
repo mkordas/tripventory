@@ -2,13 +2,15 @@ package io.tripventory.dashboard.application
 
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
 /** A flown (COMPLETED or DIVERTED) flight reduced to what the Overview figures need. */
 internal data class FlownFlight(
     val departure: Instant, val arrival: Instant, val originId: UUID, val destinationId: UUID,
-    val originIata: String, val destinationIata: String, val km: Double, val carrier: String?
+    val originIata: String, val destinationIata: String, val km: Double, val carrier: String?,
+    val scheduledDepartureDate: LocalDate
 )
 
 data class OverviewMonth(val month: Int, val flights: Int, val distanceKm: Double)
@@ -36,6 +38,7 @@ internal object OverviewHighlights {
         flights: Sequence<FlownFlight>,
         zone: ZoneId,
         inPeriod: (Int) -> Boolean = { true },
+        useScheduledLocalDate: Boolean = false,
     ): OverviewFlightSummary {
         val years = mutableSetOf<Int>()
         val airportIds = mutableSetOf<UUID>()
@@ -51,7 +54,8 @@ internal object OverviewHighlights {
         var shortest: FlownFlight? = null
 
         for (flight in flights) {
-            val departure = flight.departure.atZone(zone)
+            val departure = if (useScheduledLocalDate) flight.scheduledDepartureDate
+                else flight.departure.atZone(zone).toLocalDate()
             years.add(departure.year)
             if (!inPeriod(departure.year)) continue
 

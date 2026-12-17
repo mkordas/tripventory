@@ -70,7 +70,14 @@ class OverviewStatsService(
     private val footprint: UserFootprintService
 ) {
     @Transactional(readOnly = true)
-    fun stats(userId: UUID, requestedTimeZone: String?, year: Int?, acceptLanguage: String?, through: Int? = null): OverviewStats {
+    fun stats(
+        userId: UUID,
+        requestedTimeZone: String?,
+        year: Int?,
+        acceptLanguage: String?,
+        through: Int? = null,
+        studioFlightCalendar: Boolean = false,
+    ): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         require(through == null || through in 1900..2200) { "Through year must be between 1900 and 2200" }
         require(year == null || through == null) { "Use either year or through, not both" }
@@ -94,10 +101,11 @@ class OverviewStatsService(
                 ) ?: 0.0
             }
             FlownFlight(flight.departure, flight.arrival, origin.id, destination.id,
-                origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier)
+                origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier, flight.scheduledDepartureDate)
         }
         val sources = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
-        val flightStats = OverviewHighlights.summarize(flown, zone, inPeriod)
+        // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
+        val flightStats = OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar)
         val years = flightStats.availableYears.toMutableSet()
         sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
 

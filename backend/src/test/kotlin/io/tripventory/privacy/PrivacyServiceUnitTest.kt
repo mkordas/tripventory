@@ -89,7 +89,8 @@ class PrivacyServiceUnitTest {
             userId: UUID,
             year: Int?,
             timeZoneId: String?,
-            acceptLanguage: String?
+            acceptLanguage: String?,
+            fromWrappedStudio: Boolean,
         ) = WrappedSnapshotSummaryDto(
             year = year,
             visitedCountries = 42,
@@ -127,15 +128,15 @@ class PrivacyServiceUnitTest {
         val scope = PrivacyScopeDto.WRAPPED_SUMMARY
         val request = CreateRedactedSnapshotRequestDto(scope, year = 2025)
         assertThrows(ConflictException::class.java) {
-            service.createRedactedSnapshot(user, request, requireExistingConsent = true)
+            service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
         }
         assertTrue(repo.snapshots.isEmpty())
         service.updateScope(user, scope, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT)
-        val first = service.createRedactedSnapshot(user, request, requireExistingConsent = true)
+        val first = service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
         assertNotNull(service.resolvePublicSnapshot(first.shareToken))
         service.updateScope(user, scope, PrivacyVisibilityDto.ONLY_ME)
         assertThrows(ConflictException::class.java) {
-            service.createRedactedSnapshot(user, request, requireExistingConsent = true)
+            service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
         }
         assertEquals(PrivacyVisibilityDto.ONLY_ME, service.effectiveVisibility(user, scope))
         assertEquals(1, repo.snapshots.size)

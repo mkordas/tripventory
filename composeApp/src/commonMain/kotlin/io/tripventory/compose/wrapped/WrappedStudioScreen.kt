@@ -77,6 +77,7 @@ import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 /**
@@ -116,7 +117,8 @@ internal fun WrappedStudioScreen(
     val saveFiles = rememberSaveBinaryFiles()
     val webBaseUrl = sharedSnapshotOrigin(platformWebBaseUrl())
     val currentShareSelection by rememberUpdatedState(Triple(year, rangeMode, studioTab))
-    var manualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
+    var preparedShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
+    var showManualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     var shareMessage by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
@@ -285,13 +287,13 @@ internal fun WrappedStudioScreen(
                 val ok = files.size == slides.size && saveFiles(files, "image/png", archive)
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
-            fun copyLink() {
+            fun prepareLink() {
                 if (linkBusy || webBaseUrl == null || rangeMode) return
                 val requestedYear = year
                 val openSelection = Triple(requestedYear, false, WrappedStudioTab.CARDS)
                 linkBusy = true
                 shareMessage = null
-                manualShareLink = null
+                showManualShareLink = false
                 scope.launch {
                     try {
                         val settings = cancellableRunCatching { api.getPrivacySettings() }.getOrElse {
@@ -318,15 +320,26 @@ internal fun WrappedStudioScreen(
                         }?.shareToken
                         if (currentShareSelection != openSelection) return@launch
                         val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
-                        if (link == null) {
-                            shareMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
-                        } else {
-                            val copied = platformCopyTextConfirmed(link) ?:
-                                runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
-                            if (currentShareSelection == openSelection) {
-                                if (!copied) manualShareLink = link
-                                shareMessage = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
-                            }
+                        preparedShareLink = link
+                        shareMessage = strings.text(if (link == null) UiTextPrivacy.CREATE_LINK_FAILED else UiTextPrivacy.NEW_LINK_READY)
+                    } finally {
+                        linkBusy = false
+                    }
+                }
+            }
+            fun copyPreparedLink() {
+                val link = preparedShareLink ?: return
+                if (linkBusy || rangeMode) return
+                val openSelection = Triple(year, false, WrappedStudioTab.CARDS)
+                linkBusy = true
+                // The platform invokes navigator.clipboard before the first suspension, inside this click's activation.
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    try {
+                        val copied = platformCopyTextConfirmed(link) ?:
+                            runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
+                        if (currentShareSelection == openSelection) {
+                            showManualShareLink = !copied
+                            shareMessage = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
                         }
                     } finally {
                         linkBusy = false
@@ -346,11 +359,19 @@ internal fun WrappedStudioScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.widthIn(max = 420.dp).testTag("wrapped-share-disclosure"),
                     )
-                    OutlinedButton(
-                        onClick = { copyLink() },
-                        enabled = !linkBusy,
-                        modifier = Modifier.testTag("wrapped-copy-link")
-                    ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                    if (preparedShareLink == null) {
+                        OutlinedButton(
+                            onClick = { prepareLink() },
+                            enabled = !linkBusy,
+                            modifier = Modifier.testTag("wrapped-prepare-link")
+                        ) { Text(strings.text(if (linkBusy) UiTextPrivacy.CREATING_LINK else UiTextPrivacy.CREATE_WRAPPED_LINK)) }
+                    } else {
+                        OutlinedButton(
+                            onClick = { copyPreparedLink() },
+                            enabled = !linkBusy,
+                            modifier = Modifier.testTag("wrapped-copy-link")
+                        ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                    }
                     shareMessage?.let {
                         Text(
                             it,
@@ -358,7 +379,7 @@ internal fun WrappedStudioScreen(
                             modifier = Modifier.testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
-                    manualShareLink?.let { link ->
+                    preparedShareLink?.takeIf { showManualShareLink }?.let { link ->
                         OutlinedTextField(
                             value = link, onValueChange = {}, readOnly = true, singleLine = true,
                             label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },

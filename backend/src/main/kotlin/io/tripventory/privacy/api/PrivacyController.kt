@@ -78,7 +78,7 @@ class PrivacyController(
     ): ResponseEntity<CreatedRedactedSnapshotDto> {
         require(request.scope == PrivacyScopeDto.WRAPPED_SUMMARY) { "Wrapped Studio can share only its summary." }
         val created = service.createRedactedSnapshot(
-            currentUser.requireUserId(), request, timeZone, acceptLanguage, requireExistingConsent = true
+            currentUser.requireUserId(), request, timeZone, acceptLanguage, fromWrappedStudio = true
         )
         return ResponseEntity.status(HttpStatus.CREATED)
             .header(HttpHeaders.CACHE_CONTROL, "no-store")

@@ -1,6 +1,5 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.BrowserContext
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,18 +17,18 @@ import java.util.regex.Pattern
 class WrappedWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `wrapped studio copies a share link only after explicit privacy opt in`() = withFailureArtifact {
+    fun `wrapped studio copies a share link only after explicit privacy opt in`() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         setWrappedPrivacy("ONLY_ME")
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickCompose()
-        page.locator("#wrapped-copy-link").scrollComposeIntoView()
+        page.locator("#wrapped-prepare-link").scrollComposeIntoView()
 
         var snapshotRequests = 0
         page.onRequest { request ->
             if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
         }
-        page.locator("#wrapped-copy-link").clickCompose()
+        page.locator("#wrapped-prepare-link").clickCompose()
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
         page.locator("#wrapped-share-message").scrollComposeIntoView()
@@ -56,13 +55,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
             )
             val created = page.waitForResponse(
                 { response -> response.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && response.request().method() == "POST" },
-                { page.locator("#wrapped-copy-link").clickCompose() }
+                { page.locator("#wrapped-prepare-link").clickCompose() }
             )
             assertTrue(created.ok(), "Creating a consented Wrapped snapshot must succeed")
             val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
             assertTrue(tokenMatch.find(), "Snapshot response must contain a share token")
             val token = tokenMatch.group(1)
 
+            page.locator("#wrapped-copy-link").clickCompose()
             page.locator("#wrapped-share-link-fallback").waitFor()
             page.getByText("Could not copy the link.", Page.GetByTextOptions().setExact(true)).waitFor()
             assertEquals("", page.evaluate("() => window.__wrappedCopiedLink"))
@@ -83,12 +83,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `mobile wrapped explains link sharing and confirms a real clipboard write`() = withFailureArtifact {
-        assumeTrue(context.browser()?.browserType()?.name() == "chromium", "Browser clipboard permission is Chromium-specific")
-        context.grantPermissions(
-            listOf("clipboard-read", "clipboard-write"),
-            BrowserContext.GrantPermissionsOptions().setOrigin(webBaseUrl),
-        )
+    fun `mobile wrapped writes a prepared link to the real clipboard with a fresh click`() {
+        assumeTrue(context.browser()?.browserType()?.name() == "chromium", "Use the Chromium screenshot environment")
+        page.bringToFront()
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
         try {
@@ -96,10 +93,27 @@ class WrappedWebE2ETest : WebE2ESupport() {
             page.locator("#wrapped-open").clickCompose()
             page.locator("#wrapped-share-disclosure").waitFor()
             page.getByText("Anyone with the link can view it.", Page.GetByTextOptions().setExact(false)).waitFor()
+            // Observe the actual native write without either granting permission or reading back the bearer token.
+            page.evaluate(
+                """() => {
+                    const clipboard = navigator.clipboard;
+                    const write = clipboard.writeText.bind(clipboard);
+                    window.__wrappedClipboardAttempted = false;
+                    window.__wrappedClipboardVerified = false;
+                    clipboard.writeText = async text => {
+                        window.__wrappedClipboardAttempted = true;
+                        const activated = navigator.userActivation.isActive;
+                        await write(text);
+                        window.__wrappedClipboardVerified = activated && text.startsWith(location.origin + '/#/s/tvs_snap_');
+                    };
+                }"""
+            )
+            page.locator("#wrapped-prepare-link").clickCompose()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(false, page.evaluate("() => window.__wrappedClipboardAttempted"), "Preparing must not attempt a clipboard write")
             page.locator("#wrapped-copy-link").clickCompose()
             page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
-            val copied = page.evaluate("() => navigator.clipboard.readText()") as? String
-            assertTrue(copied?.startsWith("$webBaseUrl/#/s/tvs_snap_") == true, "Browser clipboard must contain a Wrapped share link")
+            assertEquals(true, page.evaluate("() => window.__wrappedClipboardVerified"), "A fresh gesture must write the public link")
             page.locator("#wrapped-share-message").scrollComposeIntoView()
             // The UI shows confirmation only; do not capture a token-bearing fallback input.
             assertEquals(0, page.locator("#wrapped-share-link-fallback").count())

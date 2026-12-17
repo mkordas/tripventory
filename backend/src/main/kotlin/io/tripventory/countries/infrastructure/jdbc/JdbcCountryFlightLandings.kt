@@ -145,7 +145,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val arrival = flight.arrival.at ?: return@mapNotNull null
             val origin = airports[flight.departure.airportId]?.read ?: return@mapNotNull null
             val destination = airports[flight.destinationId]?.read ?: return@mapNotNull null
-            TimedFlightRead(departure, arrival, origin, destination, flight.carrier)
+            TimedFlightRead(departure, arrival, origin, destination, flight.carrier, flight.scheduledDepartureDate)
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
         return CountryFlightOverview(landings, timed, footprintAirportIds, contacts)
