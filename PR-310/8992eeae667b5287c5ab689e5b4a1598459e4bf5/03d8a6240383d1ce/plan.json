@@ -1,0 +1,20 @@
+{
+  "pr": 310,
+  "head": "8992eeae667b5287c5ab689e5b4a1598459e4bf5",
+  "revision": "8992eeae667b5287c5ab689e5b4a1598459e4bf5",
+  "spec": "wrapped-studio-cards-wide, wrapped-studio-cards-phone, wrapped-studio-share-only-me-wide, wrapped-studio-share-copied-phone",
+  "views": [
+    "wrapped-studio-cards-wide",
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-share-only-me-wide",
+    "wrapped-studio-share-copied-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-share-only-me-wide": "desktop",
+    "wrapped-studio-share-copied-phone": "mobile",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "03d8a6240383d1ce"
+}
