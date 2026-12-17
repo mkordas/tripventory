@@ -41,6 +41,27 @@ tasks.test {
             includeTags(*includeTagsProp.split(",").map(String::trim).filter(String::isNotEmpty).toTypedArray())
         }
     }
+    // Three explicit class groups and one catch-all. New test classes are never
+    // silently omitted: the catalogue shard excludes only the explicit groups.
+    val shard = providers.environmentVariable("TRIPVENTORY_E2E_SHARD").orElse("all").get()
+    val shardGroups = providers.fileContents(layout.projectDirectory.file("ci-shards.tsv"))
+        .asText.get().lineSequence().filter { it.isNotBlank() }.map { line ->
+            val columns = line.split('\t')
+            require(columns.size == 2 && columns[1].matches(Regex("[A-Za-z][A-Za-z0-9]*")))
+            columns[0] to "io.tripventory.e2e.${columns[1]}"
+        }.toList().groupBy({ it.first }, { it.second })
+    require(shardGroups.keys == setOf("explore", "flights", "wrapped"))
+    val assigned = shardGroups.values.flatten()
+    require(assigned.distinct().size == assigned.size) { "A test class cannot belong to multiple E2E shards" }
+    require(shard == "all" || shard == "catalogue" || shard in shardGroups) { "Unknown E2E shard: $shard" }
+    filter {
+        when (shard) {
+            "all" -> Unit
+            "catalogue" -> assigned.forEach { excludeTestsMatching(it) }
+            else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }
+        }
+    }
+    inputs.property("e2eShard", shard)
     val workers = providers.environmentVariable("TRIPVENTORY_E2E_WORKERS").orElse("1").get()
     require(workers == "1" || workers == "2") { "TRIPVENTORY_E2E_WORKERS must be 1 or 2" }
     maxParallelForks = 1 // One test JVM; each concurrent class owns an isolated browser and fixture.

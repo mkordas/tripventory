@@ -63,6 +63,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     private val memory = HashMap<String, String>()
     private val queue = ArrayDeque<Pair<String, String?>>()
     private var flushing = false
+    private val persistenceWaiters = mutableListOf<() -> Unit>()
     private var opened = false
     private var failureDuringCall: String? = null
     private var inPut = false
@@ -82,6 +83,14 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         }
         opened = loaded
         return loaded
+    }
+
+    actual override suspend fun awaitPersistence() {
+        if (!flushing) return
+        suspendCancellableCoroutine<Unit> { cont ->
+            val waiter: () -> Unit = { if (cont.isActive) cont.resume(Unit) }
+            persistenceWaiters.add(waiter)
+        }
     }
 
     actual override fun getStringOrNull(key: String): String? = memory[key]
@@ -111,7 +120,13 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     }
 
     private fun flushNext() {
-        val (key, value) = queue.removeFirstOrNull() ?: run { flushing = false; return }
+        val (key, value) = queue.removeFirstOrNull() ?: run {
+            flushing = false
+            val waiters = persistenceWaiters.toList()
+            persistenceWaiters.clear()
+            waiters.forEach { it() }
+            return
+        }
         flushing = true
         idbWrite(name, key, value) { error ->
             // A failed delete only leaves a stale entry; it is not a lost write.

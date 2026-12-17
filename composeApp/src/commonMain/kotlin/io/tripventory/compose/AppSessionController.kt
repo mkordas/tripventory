@@ -70,7 +70,8 @@ internal class AppSessionController(
     private val offlineSync: OfflineSyncEngine,
     private val scope: CoroutineScope,
     private val strings: () -> UiStrings,
-    private val airportFallback: suspend (String) -> List<AirportOption> = { emptyList() }
+    private val airportFallback: suspend (String) -> List<AirportOption> = { emptyList() },
+    private val onOfflineSynced: suspend () -> Unit = {},
 ) {
     private var timedHistoryKnown = cachedFlightsOrNull() != null
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
@@ -387,6 +388,7 @@ internal class AppSessionController(
     suspend fun performOfflineSync() {
         val summary = offlineSync.syncOnce()
         refreshPendingMutations()
+        if (summary.applied > 0 || summary.conflicts > 0) onOfflineSynced()
         _syncMessage.value = syncMessage(summary).render(strings())
         runLoads(reloadsAfterSync(summary))
     }

@@ -33,6 +33,8 @@ import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.WantEpisode
+import kotlinx.datetime.LocalDate
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineOutbox
@@ -97,6 +99,47 @@ class ExploreMapLayoutJvmTest {
     @AfterTest
     fun cleanupSkiko() {
         clearSkikoComposeImplementation()
+    }
+
+    @Test
+    fun `large Polish type renders repeat Want and conflict actions on a narrow phone`() {
+        val placeId = "place"
+        val state = ExploreState(
+            footprintBeenIds = setOf(placeId),
+            wantEpisodesByPlace = mapOf(placeId to listOf(WantEpisode("want", placeId, LocalDate(2026, 5, 1)))),
+        )
+        val model = placeActionModel(state, placeId, conflictIds = listOf("conflict"))
+        val polish = UiStrings(UiLanguages.fromTag("pl"))
+        val width = 360
+        val height = 844
+        val scene = ImageComposeScene(width = width, height = height, density = Density(1f, 2f),
+            coroutineContext = Dispatchers.Unconfined) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides polish, LocalDensity provides Density(1f, 2f)) {
+                    Surface(Modifier.fillMaxSize()) {
+                        Box(Modifier.padding(16.dp)) {
+                            PlaceActions(model, placeId, "Machu Picchu", enabled = true, detailed = true,
+                                onBeen = {}, onWant = {}, onLink = {}, onUnlink = {}, onDeleteHistory = {},
+                                onRetryConflict = {}, onDiscardConflict = {})
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            val frame = scene.render(32_000_000L)
+            try {
+                Bitmap().use { bmp ->
+                    assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(width, height)))
+                    assertTrue(frame.readPixels(bmp))
+                }
+                System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
+                    val bytes = frame.encodeToData(EncodedImageFormat.PNG)?.bytes
+                    if (bytes != null) File(dir).apply { mkdirs() }.resolve("explore-polish-repeat-conflict-200.png").writeBytes(bytes)
+                }
+            } finally { frame.close() }
+        } finally { scene.close() }
     }
 
     private fun sampleSnapshot(): PlaceSnapshotDto {
@@ -187,15 +230,22 @@ class ExploreMapLayoutJvmTest {
             ?.let { File(it).apply { mkdirs() } }
 
         try {
-            suspend fun renderScenario(name: String, fontScale: Float, filteredMixed: Boolean) {
+            suspend fun renderScenario(
+                name: String, fontScale: Float, filteredMixed: Boolean, width: Int = 390, wanted: Boolean = false,
+            ) {
                 val vm = ExploreViewModel("pl-layout-$name")
-                vm.camera.updateViewport(IntSize(366, if (filteredMixed) 152 else 192), 1f)
-                vm.onViewportMeasured(366f)
+                vm.camera.updateViewport(IntSize(width - 24, if (filteredMixed) 152 else 192), 1f)
+                vm.onViewportMeasured((width - 24).toFloat())
                 vm.loadCatalogue(catalogue, "pl")
                 vm.updateExploreSnapshot(
                     ExploreStoreSnapshot(
                         accountNamespace = "pl-layout-$name",
-                        state = ExploreState.EMPTY,
+                        state = if (wanted) {
+                            val id = snapshot.places.first().geoEntityId
+                            ExploreState(wantEpisodesByPlace = mapOf(id to listOf(
+                                WantEpisode("wanted", id, LocalDate(2026, 5, 1)),
+                            )))
+                        } else ExploreState.EMPTY,
                         serverRevision = "rev-1",
                         freshness = ExploreFreshness.FRESH,
                     )
@@ -204,7 +254,6 @@ class ExploreMapLayoutJvmTest {
                     vm.applyUnescoBrowse(UnescoKind.MIXED)
                 }
 
-                val width = 390
                 val height = 844
                 val scene = ImageComposeScene(
                     width = width,
@@ -233,6 +282,7 @@ class ExploreMapLayoutJvmTest {
                                         countryPrefsVersion = 0,
                                         active = true,
                                         onOpenEntity = {},
+                                        onCheckIn = {},
                                     )
                                 }
                             }
@@ -275,6 +325,7 @@ class ExploreMapLayoutJvmTest {
             renderScenario("explore-polish-map-phone-100", fontScale = 1f, filteredMixed = false)
             renderScenario("explore-polish-map-phone-200", fontScale = 2f, filteredMixed = false)
             renderScenario("explore-polish-map-filtered-phone-100", fontScale = 1f, filteredMixed = true)
+            renderScenario("explore-polish-map-want-narrow-200", fontScale = 2f, filteredMixed = false, width = 360, wanted = true)
         } finally {
             client.close()
         }

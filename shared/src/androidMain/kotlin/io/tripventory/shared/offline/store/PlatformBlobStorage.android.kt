@@ -24,6 +24,8 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
 
     private fun directoryOrNull(): File? = directory
 
+    actual override suspend fun awaitPersistence() = Unit
+
     actual override fun getStringOrNull(key: String): String? =
         file(key)?.takeIf { it.isFile }?.readText(Charsets.UTF_8)
 

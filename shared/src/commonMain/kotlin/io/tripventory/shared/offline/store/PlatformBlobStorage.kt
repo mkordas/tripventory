@@ -19,6 +19,7 @@ expect class PlatformBlobStorage(name: String) : OfflineCacheStorage {
     var onDeferredFailure: ((key: String, reason: String) -> Unit)?
 
     suspend fun open(): Boolean
+    override suspend fun awaitPersistence()
     override fun getStringOrNull(key: String): String?
     override fun putString(key: String, value: String)
     override fun remove(key: String)
