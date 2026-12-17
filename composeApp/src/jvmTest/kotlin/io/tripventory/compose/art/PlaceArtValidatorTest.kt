@@ -83,6 +83,33 @@ class PlaceArtValidatorTest {
     }
 
     @Test
+    fun fixtureRendererTransitionsRequireExactAppendOnlyContinuityAndOriginalRowEvidence() {
+        val original = syntheticRendererProof()
+        val next = "tv-place-art-v2-" + "a".repeat(40)
+        val later = "tv-place-art-v2-" + "b".repeat(40)
+        val first = FixtureRendererTransition(original.activeRendererVersion, next,
+            "c".repeat(40), "d".repeat(40), 3L, 4L)
+        val second = first.copy(fromRendererVersion = next, toRendererVersion = later)
+        val proof = original.copy(rendererTransitions = listOf(first, second))
+        fun matches(candidate: FixtureRendererProof, version: String = later,
+                    rowHash: String = original.rowSha256.getValue("first"),
+                    blob: String = original.reviewGitBlobs.getValue("first")) =
+            FixtureRendererEquivalence.matchesRow(candidate, version, "first", blob, rowHash)
+
+        assertTrue(matches(proof))
+        assertFalse(matches(proof, next))
+        assertFalse(matches(proof, original.activeRendererVersion))
+        assertFalse(matches(proof, rowHash = "0".repeat(64)))
+        assertFalse(matches(proof, blob = "0".repeat(40)))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(second))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(artifactId = 0)))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(comparedRevision = "bad")))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(
+            toRendererVersion = original.activeRendererVersion))), original.activeRendererVersion))
+        assertFalse(matches(proof.copy(rowSha256 = emptyMap())))
+    }
+
+    @Test
     fun fixtureRowEquivalenceFollowsReviewLifecycleWithoutPinningRealEvidence() {
         val root = locateRepoRoot()
         val tmp = Files.createTempDirectory("synthetic-fixture-equivalence").toFile()
@@ -162,6 +189,27 @@ class PlaceArtValidatorTest {
             assertTrue(finalReport.errors.any { "fixtures/02" in it || "BRIEFED" in it }, finalReport.errors.toString())
         } finally {
             tmpRoot.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun authoringBudgetAllowsEightKiBAndRetainsLowLevelParserDefault() {
+        val dir = Files.createTempDirectory("place-art-pilot-budget").toFile()
+        try {
+            val source = """<svg viewBox="0 0 96 96"><g id="subject"><path d="M22 82 L48 12 L74 82 Z" class="t-ink"/></g></svg>"""
+            val file = File(dir, "pilot.svg")
+            file.writeText(source.padEnd(7 * 1024, ' '))
+            kotlin.test.assertFailsWith<io.tripventory.shared.art.PlaceArtParseException> {
+                io.tripventory.shared.art.PlaceArtSvgSubset.parse("low-level", file.readText())
+            }
+            val (_, authoring) = PlaceArtG1Gate.evaluate("authoring", file)
+            assertTrue(authoring.passed, authoring.errors.toString())
+            file.writeText(source.padEnd(8 * 1024 + 1, ' '))
+            val (_, tooLarge) = PlaceArtG1Gate.evaluate("authoring", file)
+            assertFalse(tooLarge.passed)
+            assertTrue(tooLarge.errors.any { "exceeding limit" in it })
+        } finally {
+            dir.deleteRecursively()
         }
     }
 

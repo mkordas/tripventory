@@ -95,6 +95,8 @@ internal data class PlaceArtPalette(
     val paper: Color,
     val accent1: Color,
     val accent2: Color,
+    val foliage: Color,
+    val brick: Color,
     val pencil: Color,
     val ribbon: Color,
     val ribbonBorder: Color,
@@ -109,6 +111,8 @@ internal data class PlaceArtPalette(
         PlaceArtToken.PAPER -> paper
         PlaceArtToken.ACCENT_1 -> accent1
         PlaceArtToken.ACCENT_2 -> accent2
+        PlaceArtToken.FOLIAGE -> foliage
+        PlaceArtToken.BRICK -> brick
     }
 
     companion object {
@@ -122,6 +126,8 @@ internal data class PlaceArtPalette(
                     paper = Color(0xFF1C2128),
                     accent1 = Color(accent1.darkArgb),
                     accent2 = Color(accent2.darkArgb),
+                    foliage = Color(0xFF78985C),
+                    brick = Color(0xFF94503F),
                     pencil = Color(0xFF9AA4B2),
                     ribbon = Color(0xFFF59E0B),
                     ribbonBorder = Color(0xFF1C2128),
@@ -137,6 +143,8 @@ internal data class PlaceArtPalette(
                     paper = Color(0xFFF7F4EC),
                     accent1 = Color(accent1.lightArgb),
                     accent2 = Color(accent2.lightArgb),
+                    foliage = Color(0xFF587743),
+                    brick = Color(0xFF783F30),
                     pencil = Color(0xFF6B7280),
                     ribbon = Color(0xFFD97706),
                     ribbonBorder = Color(0xFFF7F4EC),

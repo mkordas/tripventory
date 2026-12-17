@@ -55,7 +55,7 @@ ATLAS_PALETTE = (
 ATLAS_PALETTE_SET = frozenset(ATLAS_PALETTE)
 
 # Structural tokens from EXPLORE_ARCHITECTURE.md#asset-format.
-SVG_TOKENS = ("t-ink", "t-shade", "t-mid", "t-light", "t-paper", "t-a1", "t-a2")
+SVG_TOKENS = ("t-ink", "t-shade", "t-mid", "t-light", "t-paper", "t-a1", "t-a2", "t-foliage", "t-brick")
 
 VALID_STATUSES = frozenset({"BRIEFED", "DRAWN", "REVIEWED", "REJECTED"})
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")

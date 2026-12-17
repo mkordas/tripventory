@@ -1,6 +1,6 @@
 package io.tripventory.compose.art
 
-import io.tripventory.shared.art.PlaceArtSvgSubset
+import io.tripventory.shared.art.PlaceArtAuthoring
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -143,7 +143,7 @@ internal object PlaceArtRecognitionEngine {
             val brief = allBriefsByKey[row.artKey]
                 ?: throw IllegalArgumentException("Missing brief for '${row.artKey}'")
             val svgFile = edition.svgFile(shardName, row.artKey)
-            val drawing = PlaceArtSvgSubset.parse(row.artKey, svgFile.readText(Charsets.UTF_8))
+            val drawing = PlaceArtAuthoring.parse(row.artKey, svgFile.readText(Charsets.UTF_8))
 
             val promptMode = PlaceArtPromptAnswer.promptModeFor(place, brief)
             val expectedAnswer = PlaceArtPromptAnswer.expectedAnswer(place, brief, promptMode)
@@ -302,7 +302,7 @@ internal object PlaceArtRecognitionEngine {
                 errors += "${keyItem.artKey}: existing artwork author cannot be overridden during recognition"
                 continue
             }
-            val iconSha = iconFingerprint(PlaceArtSvgSubset.parse(keyItem.artKey, svgFile.readText(Charsets.UTF_8)))
+            val iconSha = iconFingerprint(PlaceArtAuthoring.parse(keyItem.artKey, svgFile.readText(Charsets.UTF_8)))
             if (previousAttempts.any { !it.correct && (it.inputBinding.firstOrNull() == actualSvgSha ||
                         it.iconSha256 == iconSha || it.reviewer.equals(cleanReviewer, ignoreCase = true)) }) {
                 errors += "${keyItem.artKey}: failed recognition requires revised SVG and a fresh independent reviewer"
@@ -539,7 +539,7 @@ internal object PlaceArtRecognitionEngine {
                 val drawing = if (row.artKey == targetKey) {
                     targetDrawing
                 } else {
-                    runCatching { PlaceArtSvgSubset.parse(row.artKey, svg.readText(Charsets.UTF_8)) }.getOrNull()
+                    runCatching { PlaceArtAuthoring.parse(row.artKey, svg.readText(Charsets.UTF_8)) }.getOrNull()
                 } ?: continue
                 drawings[row.artKey] = drawing
                 masks[row.artKey] = PlaceArtG2Gate.silhouetteMask32(drawing)
