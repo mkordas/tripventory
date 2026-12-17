@@ -115,8 +115,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.setViewportSize(1440, 1000)
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
-        page.locator("#wrapped-tab-cards").scrollComposeIntoView()
-        page.locator("#wrapped-tab-cards").clickCompose()
+        // The keyboard target is composed only in the wide layout. Wait for the
+        // actual desktop layout before sending pointer input to the canvas.
+        page.locator("#motion-keyboard").waitFor()
+        page.locator("#wrapped-tab-cards").clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-save").scrollComposeIntoView()

@@ -34,11 +34,20 @@ class WrappedMotionSnapshotTest {
     @Test
     fun localCombinedFlightCountsNeverChangeTheExportV1Contract() {
         val input = WrappedInput(flights = listOf(flight(2025)), motionCoverage = timedCache,
-            videoFlightCountsByYear = mapOf(2024 to 2L, 2025 to 3L))
+            videoFlightCountsByYear = mapOf(2024 to 2L, 2025 to 3L),
+            videoFlightDistancesByYear = mapOf(2024 to 200.0, 2025 to 300.0))
         val annual = build(input, 2025).snapshot.facts.first()
         assertEquals("motion.method.recordedFlights", annual.methodKey)
         assertEquals(MotionFactValue.Count(3), annual.value)
         assertEquals(MotionFactValue.Count(5), build(input).snapshot.facts.first().value)
+        val annualDistance = build(input, 2025).snapshot.facts[1]
+        assertEquals("motion.method.recordedFlightGreatCircle", annualDistance.methodKey)
+        assertEquals(MotionFactValue.Measure(300, "km"), annualDistance.value)
+        assertEquals(MotionFactPrecision.APPROXIMATE, annualDistance.precision)
+        assertEquals(MotionFactValue.Measure(500, "km"), build(input).snapshot.facts[1].value)
+        val partial = input.copy(videoFlightDistancesByYear = mapOf(2025 to 300.0))
+        assertEquals(MotionFactValue.Unknown, build(partial).snapshot.facts[1].value)
+        assertEquals(MotionFactValue.Measure(300, "km"), build(partial, 2025).snapshot.facts[1].value)
         val export = WrappedMotionSnapshot.buildExportFacts(input, 2025, "en", "catalogue-2026.12")
         assertEquals("motion.method.timedFlightsLocal", export.facts.first().methodKey)
         assertEquals(MotionFactValue.Count(1), export.facts.first().value)

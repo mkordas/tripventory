@@ -15,6 +15,7 @@ import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
+import kotlin.math.roundToLong
 
 enum class WrappedReadCoverage { UNAVAILABLE, CACHED, SUPPLIED }
 
@@ -132,7 +133,12 @@ object WrappedMotionSnapshot {
             } else {
                 add(fact("timedFlightsLocal", MotionFactKind.COUNT, scope, count(knownCount)))
             }
-            val kilometres = when {
+            val kilometres = if (completeLocalCounts != null) {
+                val years = completeLocalCounts.filter { (y, n) -> (year == null || y == year) && n > 0 }.keys
+                val distances = years.map { input.videoFlightDistancesByYear[it] }
+                if (distances.any { it == null || !it.isFinite() || it < 0 }) null
+                else distances.filterNotNull().sum().takeIf { it.isFinite() && it <= MotionFactLimits.MAX_COUNT.toDouble() }?.roundToLong()
+            } else when {
                 !flightsKnown -> null
                 flights.isEmpty() -> 0L
                 flights.all(::hasUsableDistance) -> distance?.value
@@ -140,7 +146,9 @@ object WrappedMotionSnapshot {
             }
             val measure = kilometres?.takeIf { it in 0..MotionFactLimits.MAX_COUNT }
                 ?.let { MotionFactValue.Measure(it, "km") } ?: MotionFactValue.Unknown
-            add(fact("timedFlightGreatCircle", MotionFactKind.DISTANCE, scope, measure, approximate = flights.isNotEmpty()))
+            val distanceMetric = if (completeLocalCounts != null) "recordedFlightGreatCircle" else "timedFlightGreatCircle"
+            add(fact(distanceMetric, MotionFactKind.DISTANCE, scope, measure,
+                approximate = if (completeLocalCounts != null) kilometres != null && kilometres > 0 else flights.isNotEmpty()))
             // Count distinct explicit attraction visits and completed trips with known source coverage.
             // Annual attribution is by recorded start year, not an inferred first visit or award.
             if (localPreview && coverage.places != WrappedReadCoverage.UNAVAILABLE) {

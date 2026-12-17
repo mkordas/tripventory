@@ -82,6 +82,8 @@ class WrappedMotionIntegrationTest {
         setProgress = (1..5).map { WrappedSetProgress("family$it", "collection.title$it", it, 10, null) },
         trophies = 2,
         motionCoverage = coverage,
+        videoFlightCountsByYear = mapOf(2024 to 1L, 2025 to 2L),
+        videoFlightDistancesByYear = mapOf(2024 to 800.0, 2025 to 1600.0),
     )
 
     @BeforeTest fun backend() = registerSkikoComposeImplementation()
@@ -89,7 +91,7 @@ class WrappedMotionIntegrationTest {
 
     @Test
     fun allGeneratedPresetsPassRealRegistryPreflight() {
-        for (input in listOf(WrappedInput(), rich.copy(flights = rich.flights.take(1)), rich)) {
+        for (input in listOf(WrappedInput(), rich.copy(flights = rich.flights.take(1), videoFlightCountsByYear = mapOf(2024 to 1L), videoFlightDistancesByYear = mapOf(2024 to 800.0)), rich)) {
             for (year in listOf(null, 2025)) for (duration in StoryDuration.entries) for (format in MotionFormat.entries) {
                 for (geo in listOf(false, true)) {
                     val story = WrappedMotionAssembler.story(input, year, "en", duration, format,
@@ -134,6 +136,31 @@ class WrappedMotionIntegrationTest {
         assertTrue(france.count { it == 0xFFFFFFFF.toInt() } > 500)
         assertTrue(france.indices.filter { it / 160 !in 20 until 140 || it % 160 !in 20 until 140 }
             .all { france[it] == 0xFF000000.toInt() })
+    }
+
+    @Test
+    fun stampFitsDatelineArchipelagoAndTinyCountryWithoutWorldScaleGaps() {
+        fun ring(key: String, west: Float, east: Float, south: Float, north: Float) =
+            WorldMapRing(key, floatArrayOf(west, south, east, south, east, north, west, north),
+                west, east, south, north)
+        val paths = MotionWorldPreviewPaths.build(listOf(
+            ring("FJI", 178f, 179f, -18f, -17f),
+            ring("FJI", -179f, -178f, -18f, -17f),
+            ring("MCO", 7.41f, 7.43f, 43.72f, 43.74f)
+        ), Size(320f, 160f))
+        val bitmap = ImageBitmap(160, 160)
+        fun filled(key: String): Int {
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(160f, 160f)) {
+                drawRect(Color.Black)
+                paths.drawStamp(this, key, androidx.compose.ui.geometry.Rect(20f, 20f, 140f, 140f), Color.White)
+            }
+            val pixels = IntArray(160 * 160).also { bitmap.readPixels(it) }
+            assertTrue(pixels.indices.filter { it / 160 !in 20 until 140 || it % 160 !in 20 until 140 }
+                .all { pixels[it] == 0xFF000000.toInt() })
+            return pixels.count { it == 0xFFFFFFFF.toInt() }
+        }
+        assertTrue(filled("FJI") > 500, "Both islands must fit at regional scale")
+        assertTrue(filled("MCO") > 500, "A tiny country must be fitted independently of the world map")
     }
 
     @Test

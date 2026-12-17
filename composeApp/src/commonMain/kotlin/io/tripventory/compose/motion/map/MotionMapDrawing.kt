@@ -76,6 +76,7 @@ internal class MotionWorldPreviewPaths private constructor(
     private val top: Float,
     private val width: Float,
     private val height: Float,
+    private val rings: List<WorldMapRing>,
 ) {
     // A prepared atlas serves many frames. Retain the reveal order and shared mask groups until
     // the selected key sequence changes, including when a caller supplies a new equal list.
@@ -122,20 +123,71 @@ internal class MotionWorldPreviewPaths private constructor(
         }
     }
 
-    fun hasStamp(key: String): Boolean = byCountry[key]?.getBounds()?.let { it.width > 0f && it.height > 0f } == true
+    private data class StampGeometry(val path: Path, val mask: Path?, val bounds: Rect)
+    private val stamps = mutableMapOf<String, StampGeometry?>()
 
-    /** A fitted silhouette of the same masked catalogue geometry, not an emoji or pin. */
+    private fun stamp(key: String): StampGeometry? = stamps.getOrPut(key) {
+        val members = rings.filter { it.countryKey == key && it.coordinates.size >= 6 }
+        if (members.isEmpty()) return@getOrPut null
+        // Put the cut in the largest empty longitude interval, rather than at Greenwich or 180°.
+        val longitudes = members.flatMap { ring ->
+            ring.coordinates.indices.filter { it % 2 == 0 }.map { index ->
+                ((ring.coordinates[index].toDouble() % 360.0) + 360.0) % 360.0
+            }
+        }.distinct().sorted()
+        if (longitudes.isEmpty()) return@getOrPut null
+        val gapIndex = longitudes.indices.maxByOrNull { i ->
+            (if (i == longitudes.lastIndex) longitudes.first() + 360.0 else longitudes[i + 1]) - longitudes[i]
+        } ?: return@getOrPut null
+        val next = if (gapIndex == longitudes.lastIndex) longitudes.first() + 360.0 else longitudes[gapIndex + 1]
+        val center = (next + longitudes[gapIndex] + 360.0) / 2.0
+        fun relative(lon: Double) = ((lon - center + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+        fun append(path: Path, ring: WorldMapRing) {
+            val coordinates = ring.coordinates
+            if (coordinates.size < 6) return
+            var previous = relative(coordinates[0].toDouble())
+            var i = 0
+            while (i + 1 < coordinates.size) {
+                var lon = relative(coordinates[i].toDouble())
+                while (lon - previous > 180.0) lon -= 360.0
+                while (lon - previous < -180.0) lon += 360.0
+                val (x, y) = WorldMapProjection.projectUnwrapped(lon, coordinates[i + 1].toDouble())
+                if (i == 0) path.moveTo(x * WorldMapProjection.ASPECT_RATIO, y)
+                else path.lineTo(x * WorldMapProjection.ASPECT_RATIO, y)
+                previous = lon
+                i += 2
+            }
+            path.close()
+        }
+        val path = Path()
+        members.forEach { append(path, it) }
+        val bounds = path.getBounds()
+        if (bounds.width <= 0f || bounds.height <= 0f) return@getOrPut null
+        val mask = if (key in WorldMapData.PRIORITY_OVERLAY_KEYS) null else Path().apply {
+            rings.filter { ring ->
+                ring.countryKey in WorldMapData.PRIORITY_OVERLAY_KEYS ||
+                    (key !in WorldMapData.SUBUNIT_KEYS && ring.countryKey in WorldMapData.SUBUNIT_KEYS)
+            }.forEach { ring ->
+                val candidate = Path()
+                append(candidate, ring)
+                if (candidate.getBounds().overlaps(bounds)) addPath(candidate)
+            }
+        }
+        StampGeometry(path, mask, bounds)
+    }
+
+    fun hasStamp(key: String): Boolean = stamp(key) != null
+
+    /** Fit the canonical country geometry in a locally centered projection, retaining overlay precedence. */
     fun drawStamp(scope: DrawScope, key: String, target: Rect, color: Color) = with(scope) {
-        val path = byCountry[key] ?: return@with
-        val source = path.getBounds()
-        if (source.width <= 0f || source.height <= 0f) return@with
+        val geometry = stamp(key) ?: return@with
+        val source = geometry.bounds
         val factor = minOf(target.width / source.width, target.height / source.height)
         clipRect(target.left, target.top, target.right, target.bottom) {
             translate(target.center.x - source.center.x, target.center.y - source.center.y) {
                 scale(factor, factor, source.center) {
-                    val mask = higherPriorityMasks[key]
-                    if (mask == null) drawPath(path, color)
-                    else clipPath(mask, ClipOp.Difference) { drawPath(path, color) }
+                    if (geometry.mask == null) drawPath(geometry.path, color)
+                    else clipPath(geometry.mask, ClipOp.Difference) { drawPath(geometry.path, color) }
                 }
             }
         }
@@ -227,7 +279,7 @@ internal class MotionWorldPreviewPaths private constructor(
                 )
                 key to Offset(left + x * width, top + y * height)
             }.toMap()
-            return MotionWorldPreviewPaths(countries, tinyMarkers, masks, base, left, top, width, height)
+            return MotionWorldPreviewPaths(countries, tinyMarkers, masks, base, left, top, width, height, rings)
         }
     }
 }

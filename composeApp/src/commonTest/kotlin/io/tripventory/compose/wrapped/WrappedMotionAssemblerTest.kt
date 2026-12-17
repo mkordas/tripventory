@@ -110,7 +110,10 @@ class WrappedMotionAssemblerTest {
     @Test
     fun yearComparisonUsesTwoRecordedYearsAndSameDefinition() {
         val base = input(3)
-        val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
+        val partial = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
+        val data = partial.copy(videoFlightCountsByYear = mapOf(2020 to 3L, 2019 to 2L))
+        assertTrue(WrappedMotionAssembler.story(partial, 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
+            currentYear = 2026).script!!.scenes.none { it is MotionScene.Comparison })
         for (duration in StoryDuration.entries) {
             val story = WrappedMotionAssembler.story(data, 2020, "en", duration, MotionFormat.STORY_9_16, currentYear = 2026)
             val comparison = story.script!!.scenes.filterIsInstance<MotionScene.Comparison>().single()
@@ -284,11 +287,12 @@ class WrappedMotionAssemblerTest {
     @Test
     fun ongoingYearDoesNotCompareUnequalCalendarPeriods() {
         val base = input(3)
-        val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
+        val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) },
+            videoFlightCountsByYear = mapOf(2020 to 3L, 2019 to 2L))
         val ongoing = WrappedMotionAssembler.story(data, 2020, "en", StoryDuration.SHORT_15S,
             MotionFormat.STORY_9_16, currentYear = 2020)
         assertTrue(ongoing.script!!.scenes.none { it is MotionScene.Comparison })
-        assertTrue(ongoing.script!!.scenes.any { it is MotionScene.Stat && it.headlineKey == "motion.story.year.timedFlightsLocal" })
+        assertTrue(ongoing.script!!.scenes.any { it is MotionScene.Stat && it.headlineKey == "motion.story.year.recordedFlights" })
         val closed = WrappedMotionAssembler.story(data, 2020, "en", StoryDuration.SHORT_15S,
             MotionFormat.STORY_9_16, currentYear = 2021)
         assertTrue(closed.script!!.scenes.any { it is MotionScene.Comparison })

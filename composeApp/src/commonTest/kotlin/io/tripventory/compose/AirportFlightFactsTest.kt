@@ -45,6 +45,29 @@ class AirportFlightFactsTest {
     }
 
     @Test
+    fun combinedVideoDistanceUsesSameUniqueSegmentsAndRejectsAmbiguousEndpoints() {
+        val completed = flight.copy(status = "DIVERTED", actualDestinationIata = "CDG")
+        val historical = DateOnlyFlightDto(id = "old", originIata = "CDG", destinationIata = "LHR",
+            departureDate = "2019-01-01", arrivalDate = "2019-01-01")
+        val duplicate = historical.copy(id = completed.id, originIata = "KRK", destinationIata = "CDG",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01")
+        fun distance(from: String, to: String): Double? = when (from to to) {
+            "KRK" to "CDG" -> 1100.0
+            "CDG" to "LHR" -> 350.0
+            else -> null
+        }
+        val history = io.tripventory.compose.wrapped.completedVideoFlightHistory(listOf(completed),
+            listOf(historical, duplicate), ::distance)!!
+        assertEquals(mapOf(2019 to 1L, 2020 to 1L), history.counts)
+        assertEquals(mapOf(2019 to 350.0, 2020 to 1100.0), history.distances)
+        val conflicting = io.tripventory.compose.wrapped.completedVideoFlightHistory(listOf(completed),
+            listOf(historical, duplicate.copy(destinationIata = "FRA")), ::distance)!!
+        assertEquals(history.counts, conflicting.counts)
+        assertEquals(null, conflicting.distances[2020])
+        assertEquals(350.0, conflicting.distances[2019])
+    }
+
+    @Test
     fun dateOnlyRecordsAddEndpointsWithoutInventingInstants() {
         val historical = DateOnlyFlightDto(id = "old", originIata = "CDG", destinationIata = "LHR", departureDate = "2019-01-01", arrivalDate = "2019-01-01")
         assertEquals(listOf(FlightEndpoints("COMPLETED", "CDG", "LHR")), airportFlightFacts(emptyList(), listOf(historical), emptyList()))

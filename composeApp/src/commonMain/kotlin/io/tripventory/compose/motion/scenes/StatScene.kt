@@ -30,7 +30,7 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         val caption = label(fact, input.locale)
         val editorial = fact.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights",
-            "motion.method.timedFlightGreatCircle", "motion.method.recentCountries", "motion.method.recordedAttractions", "motion.method.completedTrips")
+            "motion.method.timedFlightGreatCircle", "motion.method.recordedFlightGreatCircle", "motion.method.recentCountries", "motion.method.recordedAttractions", "motion.method.completedTrips")
         val inset = p.px(36f)
         val left = p.bounds.left + inset
         val width = p.bounds.width - inset * 2

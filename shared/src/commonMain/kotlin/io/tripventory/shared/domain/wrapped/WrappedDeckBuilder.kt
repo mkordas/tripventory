@@ -204,7 +204,9 @@ data class WrappedInput(
     val worldmarkAirportRing: AtlasRing? = null,
     /** Local Video only: completed timed and date-only records, grouped by departure year.
      * Null means either source is unavailable; an empty map is a known empty history. */
-    val videoFlightCountsByYear: Map<Int, Long>? = null
+    val videoFlightCountsByYear: Map<Int, Long>? = null,
+    /** Same deduplicated segments as videoFlightCountsByYear; null/missing year means unknown distance. */
+    val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap()
 )
 
 /**

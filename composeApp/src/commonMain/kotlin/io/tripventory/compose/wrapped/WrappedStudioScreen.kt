@@ -91,11 +91,11 @@ internal fun WrappedStudioScreen(
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
-    val years = remember(input, studioTab) {
+    val years = remember(input) {
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                 runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + if (studioTab == WrappedStudioTab.VIDEO) input.videoFlightCountsByYear?.keys.orEmpty() else emptySet())
+            } } + input.videoFlightCountsByYear?.keys.orEmpty())
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
     val rawSlides = remember(input, year, range, rangeMode, studioTab) {

@@ -113,18 +113,15 @@ internal object WrappedMotionAssembler {
 
     private fun withYearComparison(story: WrappedMotionStory, input: WrappedInput, year: Int): WrappedMotionStory {
         if (year <= 1900) return story
+        val countsByYear = input.videoFlightCountsByYear ?: return story
         val plan = story.plan ?: return story
         val scene = plan.script.scenes.filterIsInstance<MotionScene.Stat>().firstOrNull {
-            it.headlineKey == "motion.story.year.timedFlightsLocal" || it.headlineKey == "motion.story.year.recordedFlights"
+            it.headlineKey == "motion.story.year.recordedFlights"
         } ?: return story
         val snapshot = story.renderSnapshot
         if (snapshot.facts.size >= MotionFactLimits.MAX_FACTS) return story
         val current = snapshot.facts.firstOrNull { it.id == scene.factRefs.singleOrNull() } ?: return story
-        val allRecords = current.methodKey == "motion.method.recordedFlights"
-        val previousCount = if (allRecords) input.videoFlightCountsByYear?.get(year - 1) ?: 0L else {
-            if (input.motionCoverage.timedFlights == WrappedReadCoverage.UNAVAILABLE) return story
-            input.flights.count { it.year == year - 1 }.toLong()
-        }
+        val previousCount = countsByYear[year - 1] ?: 0L
         // Same completed-flight source and definition; an absent previous year is not evidence of a zero.
         if (previousCount == 0L || current.precision != MotionFactPrecision.EXACT || current.value !is MotionFactValue.Count) return story
         val previous = current.copy(

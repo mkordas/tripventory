@@ -103,7 +103,13 @@ internal suspend fun loadWrappedInput(
         (timeline != null || visits != null) && (airports.isNotEmpty() || (endpoints.isEmpty() && timeline?.all { it.entityType != null } == true))
     val airportRing = AtlasRings.airportRing(airports, endpoints, groundIds, airportCoverage)
     val more = loadMoreInput(dto, readCache, worldmarkOnly)
-    val videoCounts = if (worldmarkOnly) null else completedVideoFlightCounts(cachedFlights, dateOnly)
+    val videoHistory = if (worldmarkOnly) null else completedVideoFlightHistory(cachedFlights, dateOnly) { origin, destination ->
+        if (origin in ambiguousIata || destination in ambiguousIata) null else {
+            val from = byIata[origin]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+            val to = byIata[destination]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+            if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null
+        }
+    }
     val flightCoverage = if (cachedFlights != null && flights.size == flown.size) {
         WrappedReadCoverage.CACHED
     } else {
@@ -112,28 +118,46 @@ internal suspend fun loadWrappedInput(
     return more.copy(
         flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
         motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage),
-        videoFlightCountsByYear = videoCounts
+        videoFlightCountsByYear = videoHistory?.counts,
+        videoFlightDistancesByYear = videoHistory?.distances.orEmpty()
     )
 }
 
-/** Both local sources must be present. Count each recorded segment once, without inventing a clock time. */
-internal fun completedVideoFlightCounts(timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?): Map<Int, Long>? {
+internal data class VideoFlightHistory(val counts: Map<Int, Long>, val distances: Map<Int, Double?>)
+
+internal fun completedVideoFlightCounts(timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?): Map<Int, Long>? =
+    completedVideoFlightHistory(timed, dateOnly) { _, _ -> null }?.counts
+
+/** One deduplicated population for both local video metrics. Missing or conflicting routes invalidate only distance. */
+internal fun completedVideoFlightHistory(
+    timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?,
+    distance: (String, String) -> Double?,
+): VideoFlightHistory? {
     if (timed == null || dateOnly == null) return null
-    val yearsById = mutableMapOf<String, Int>()
-    fun add(id: String, date: String): Boolean {
+    data class Segment(val year: Int, val origin: String, val destination: String, val conflict: Boolean = false)
+    val byId = mutableMapOf<String, Segment>()
+    fun add(id: String, date: String, origin: String, destination: String): Boolean {
         val year = runCatching { kotlinx.datetime.LocalDate.parse(date.take(10)).year }.getOrNull()
             ?.takeIf { it in 1900..2100 } ?: return false
         if (id.isBlank()) return false
-        val old = yearsById[id]
-        if (old != null && old != year) return false
-        yearsById[id] = year
+        val old = byId[id]
+        if (old != null && old.year != year) return false
+        byId[id] = if (old == null) Segment(year, origin, destination)
+            else old.copy(conflict = old.conflict || old.origin != origin || old.destination != destination)
         return true
     }
     for (flight in timed) if (flight.status == "COMPLETED" || flight.status == "DIVERTED") {
-        if (!add(flight.id, flight.flight.scheduledDeparture.localDateTime)) return null
+        if (!add(flight.id, flight.flight.scheduledDeparture.localDateTime, flight.flight.originIata,
+                flight.actualDestinationIata ?: flight.flight.destinationIata)) return null
     }
     for (flight in dateOnly) if (flight.status == "COMPLETED" || flight.status == "DIVERTED") {
-        if (!add(flight.id, flight.departureDate)) return null
+        if (!add(flight.id, flight.departureDate, flight.originIata, flight.destinationIata)) return null
     }
-    return yearsById.values.groupingBy { it }.eachCount().mapValues { it.value.toLong() }
+    val years = byId.values.groupBy { it.year }
+    return VideoFlightHistory(years.mapValues { it.value.size.toLong() }, years.mapValues { (_, segments) ->
+        val distances = segments.map { segment ->
+            if (segment.conflict) null else distance(segment.origin, segment.destination)?.takeIf { it.isFinite() && it >= 0 }
+        }
+        if (distances.any { it == null }) null else distances.filterNotNull().sum()
+    })
 }

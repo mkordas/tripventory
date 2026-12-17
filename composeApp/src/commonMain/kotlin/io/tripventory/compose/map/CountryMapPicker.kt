@@ -44,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.pow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -406,6 +407,7 @@ internal fun CountryMapPicker(
                             description = strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS),
                             enabled = true,
                             inactive = !showLandmarks,
+                            selectedState = showLandmarks,
                             fontSize = 11.sp,
                             onClick = { showLandmarks = !showLandmarks }
                         )
@@ -441,6 +443,7 @@ private fun MapControlPill(
     enabled: Boolean,
     inactive: Boolean = !enabled,
     fontSize: TextUnit? = null,
+    selectedState: Boolean? = null,
     onClick: () -> Unit
 ) {
     Surface(
@@ -450,7 +453,10 @@ private fun MapControlPill(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .semantics { contentDescription = description }
+            .semantics {
+                contentDescription = description
+                selectedState?.let { selected = it }
+            }
     ) {
         val base = MaterialTheme.typography.labelLarge
         Text(
