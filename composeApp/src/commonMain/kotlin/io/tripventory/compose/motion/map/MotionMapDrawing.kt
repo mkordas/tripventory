@@ -1,6 +1,9 @@
 package io.tripventory.compose.motion.map
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
@@ -108,7 +111,49 @@ internal class MotionWorldPreviewPaths private constructor(
         }
     }
 
+    /** A detail crop reuses the same masked public geometry as the world overview. */
+    fun drawDetail(scope: DrawScope, keys: List<String>, progress: Int, colors: MotionMapColors, target: Rect, focus: Rect) = with(scope) {
+        val zoom = minOf(target.width / (focus.width * width), target.height / (focus.height * height)).coerceIn(1f, 6f)
+        val center = Offset(left + focus.center.x * width, top + focus.center.y * height)
+        clipRect(target.left, target.top, target.right, target.bottom) {
+            translate(target.center.x - center.x, target.center.y - center.y) {
+                scale(zoom, zoom, center) { draw(this, keys, progress, colors) }
+            }
+        }
+    }
+
     companion object {
+        /** Region of the selected atlas rings, never a point representing the user's location.
+         * Skip dispersed or seam-crossing selections rather than imply an incorrect region. */
+        fun detailFocus(rings: List<WorldMapRing>, keys: List<String>): Rect? {
+            val selected = keys.toSet()
+            val members = rings.filter { it.countryKey in selected }
+            if (members.isEmpty() || keys.size > 12) return null
+            var minX = 1f
+            var minY = 1f
+            var maxX = 0f
+            var maxY = 0f
+            for (ring in members) {
+                if (ring.maxLon - ring.minLon > 180f) return null
+                val points = ring.coordinates
+                var i = 0
+                while (i + 1 < points.size) {
+                    val (x, y) = WorldMapProjection.project(points[i].toDouble(), points[i + 1].toDouble())
+                    minX = minOf(minX, x)
+                    minY = minOf(minY, y)
+                    maxX = maxOf(maxX, x)
+                    maxY = maxOf(maxY, y)
+                    i += 2
+                }
+            }
+            if (maxX < minX || maxY < minY || maxX - minX > 0.42f || maxY - minY > 0.48f) return null
+            val cx = (minX + maxX) / 2f
+            val cy = (minY + maxY) / 2f
+            val halfX = maxOf((maxX - minX) * 0.72f, 0.08f)
+            val halfY = maxOf((maxY - minY) * 0.72f, 0.10f)
+            return Rect(cx - halfX, cy - halfY, cx + halfX, cy + halfY)
+        }
+
         fun build(rings: List<WorldMapRing>, size: Size): MotionWorldPreviewPaths {
             val width = minOf(size.width, size.height * WorldMapProjection.ASPECT_RATIO)
             val height = width / WorldMapProjection.ASPECT_RATIO

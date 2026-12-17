@@ -36,7 +36,8 @@ internal class RankedListMotionScene(private val env: MotionSceneEnvironment) : 
         p.background()
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         var y = p.bounds.top
-        if (headline != null) y = p.text(headline, y, 48f, 24f, FontWeight.Bold, p.muted(), 2, p.progress)
+        if (headline != null) y = p.text(headline, y, 72f, 32f, FontWeight.Bold, p.accent, 3,
+            floor = p.bounds.top + p.bounds.height * 0.24f)
         y += p.px(16f)
         // The local trip-mode ranking carries the original aggregate as its first fact.
         // Show it separately so the top three rows never look like an exhaustive total.
@@ -45,7 +46,8 @@ internal class RankedListMotionScene(private val env: MotionSceneEnvironment) : 
         if (total != null) {
             val label = total.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
             val value = MotionNumberFormat.display(total, input.locale, 1000)
-            y = p.text("$label: $value", y, 52f, 38f, FontWeight.Bold, p.accent, 2, p.progress)
+            y = p.text("$label: $value", y, 72f, 32f, FontWeight.ExtraBold, Color.White, 2,
+                floor = p.bounds.top + p.bounds.height * 0.42f)
             y += p.px(16f)
         }
         val rows = input.facts.filter { it.id != total?.id }.take(MotionLimits.MAX_RANKED_ROWS)
@@ -58,11 +60,24 @@ internal class RankedListMotionScene(private val env: MotionSceneEnvironment) : 
                 ((p.revealPermille - i * stagger) * 1000f / (1000 - (rows.size - 1).coerceAtLeast(0) * stagger)).coerceIn(0f, 1000f) / 1000f
             }
             val top = y + rowH * i
-            val shown = MotionNumberFormat.display(fact, input.locale, (reveal * 1000).toInt())
-            val after = p.text(shown, top, 76f, 48f, FontWeight.ExtraBold, Color.White, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
-            val label = fact.label ?: fact.labelKey?.let { env.text.resolve(it, input.locale) }
-            if (label != null) {
-                p.text(label, after, 48f, 38f, FontWeight.Medium, p.accent, 1, reveal, floor = (top + rowH).coerceAtMost(p.bounds.bottom))
+            val bottom = (top + rowH - p.px(10f)).coerceAtMost(p.bounds.bottom)
+            if (bottom > top) {
+                val rect = androidx.compose.ui.geometry.Rect(p.bounds.left, top, p.bounds.right, bottom)
+                p.panel(rect, i == 0)
+                val pad = p.px(20f)
+                val label = fact.label ?: fact.labelKey?.let { env.text.resolve(it, input.locale) }
+                if (label != null) p.text(label, top + (bottom - top) * 0.2f, 54f, 24f, FontWeight.Medium,
+                    p.muted(), 2, left = rect.left + pad, width = rect.width * 0.60f - pad * 2,
+                    align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom)
+                p.text(MotionNumberFormat.display(fact, input.locale, 1000), top + (bottom - top) * 0.15f,
+                    110f, 28f, FontWeight.ExtraBold, Color.White, 1, left = rect.left + rect.width * 0.60f,
+                    width = rect.width * 0.40f - pad, align = androidx.compose.ui.text.style.TextAlign.End, floor = bottom)
+                val barY = bottom - p.px(8f)
+                with(scope) {
+                    drawLine(p.accent.copy(alpha = 0.7f * reveal * input.opacityPermille / 1000f),
+                        androidx.compose.ui.geometry.Offset(rect.left + pad, barY),
+                        androidx.compose.ui.geometry.Offset(rect.left + pad + (rect.width - 2 * pad) * reveal, barY), p.px(3f))
+                }
             }
         }
     }

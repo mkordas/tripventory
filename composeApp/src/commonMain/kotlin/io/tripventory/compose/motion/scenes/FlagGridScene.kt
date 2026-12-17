@@ -107,17 +107,18 @@ internal class FlagGridScene(
         }
         if (tiles.isEmpty()) return
         val credit = scene.creditKey?.let { env.text.resolve(it, input.locale) }
-        val creditH = if (credit != null) p.px(110f) else 0f
-        val grid = Rect(p.bounds.left, p.bounds.top, p.bounds.right, p.bounds.bottom - creditH)
+        val headingBottom = if (credit != null) p.text(credit, p.bounds.top, 76f, 38f,
+            FontWeight.Bold, p.accent, 2, floor = p.bounds.top + p.bounds.height * 0.24f) else p.bounds.top
+        val grid = Rect(p.bounds.left, headingBottom + p.px(22f), p.bounds.right, p.bounds.bottom)
         val n = tiles.size
         val cols = FlagGridPlanner.columns(n)
         val rows = (n + cols - 1) / cols
-        val gap = p.px(12f)
+        val gap = p.px(20f)
         val tileW = (grid.width - gap * (cols - 1)) / cols
-        val tileH = (grid.height - gap * (rows - 1)) / rows
-        // Reserve two lines of readable country text before allocating artwork.
-        val flagH = minOf(tileW * 0.62f, (tileH - p.px(160f)).coerceAtLeast(p.px(32f)), tileH * 0.62f)
-        val flagW = minOf(tileW, flagH / 0.62f)
+        val tileH = minOf((grid.height - gap * (rows - 1)) / rows, tileW * if (n == 1) 1.0f else 1.15f)
+        val gridTop = grid.top + (grid.height - tileH * rows - gap * (rows - 1)) / 2f
+        val flagH = minOf(tileW * 0.52f, tileH * 0.57f)
+        val flagW = minOf(tileW * 0.86f, flagH / 0.62f)
         val animate = input.motion != CollectorMotion.REDUCED
         val alpha = input.opacityPermille / 1000f
         tiles.forEachIndexed { i, tile ->
@@ -127,28 +128,21 @@ internal class FlagGridScene(
                 val t = ((p.revealPermille - i * FlagGridPlanner.STAGGER) * 1000f / (1000 - (n - 1).coerceAtLeast(0) * FlagGridPlanner.STAGGER)).coerceIn(0f, 1000f)
                 t / 1000f
             }
-            val cellLeft = grid.left + col * (tileW + gap)
-            val cellTop = grid.top + row * (tileH + gap)
+            val rowCount = minOf(cols, n - row * cols)
+            val cellLeft = grid.left + (grid.width - rowCount * tileW - (rowCount - 1) * gap) / 2f + col * (tileW + gap)
+            val cellTop = gridTop + row * (tileH + gap)
             val cell = Rect(cellLeft, cellTop, cellLeft + tileW, cellTop + tileH)
             val flagLeft = cellLeft + (tileW - flagW) / 2f
-            val flagRect = Rect(flagLeft, cellTop, flagLeft + flagW, cellTop + flagH)
+            val flagTop = cellTop + tileH * 0.10f
+            val flagRect = Rect(flagLeft, flagTop, flagLeft + flagW, flagTop + flagH)
             drawTile(scope, p, tile, flagRect, cell, reveal, alpha)
         }
-        if (credit != null) {
-            p.text(credit, p.bounds.bottom - creditH + p.px(8f), 48f, 38f, FontWeight.Medium, p.muted(), 2, if (animate) p.progress else 1f)
-        }
-    }
+     }
 
     private fun drawTile(
         scope: DrawScope, p: MotionScenePainter, tile: FlagTile, flagRect: Rect, cell: Rect, reveal: Float, alpha: Float,
     ) {
-        val radius = p.px(8f)
-        with(scope) {
-            drawRoundRect(
-                Color.White.copy(alpha = 0.1f * alpha * reveal),
-                Offset(flagRect.left, flagRect.top), Size(flagRect.width, flagRect.height), CornerRadius(radius, radius),
-            )
-        }
+        p.panel(cell, emphasis = true)
         val fade = (reveal * alpha).coerceIn(0f, 1f)
         if (tile.showFlag && tile.customKey != null && flagRect.width > 2f && flagRect.height > 2f && fade > 0f) {
             with(scope) {
@@ -162,15 +156,16 @@ internal class FlagGridScene(
             }
         } else if (tile.showFlag && tile.emoji != null) {
             p.text(
-                tile.emoji, flagRect.top + flagRect.height * 0.12f, p.design(flagRect.height * 0.55f), 18f, FontWeight.Medium, Color.White, 1, reveal,
+                tile.emoji, flagRect.top, p.design(flagRect.height * 0.83f), 18f, FontWeight.Medium, Color.White, 1, reveal,
                 left = flagRect.left, width = flagRect.width, floor = flagRect.bottom,
             )
         }
         val name = tile.name
         if (name != null) {
             p.text(
-                name, flagRect.bottom + p.px(10f), 68f, 56f, FontWeight.Medium, p.muted(), 2, reveal,
-                left = cell.left, width = cell.width, floor = cell.bottom,
+                name, flagRect.bottom + p.px(8f), if (cell.width > p.bounds.width * 0.7f) 96f else 62f, 26f,
+                FontWeight.Bold, Color.White, 2, reveal,
+                left = cell.left + p.px(8f), width = cell.width - p.px(16f), floor = cell.bottom - p.px(8f),
             )
         }
     }

@@ -18,21 +18,20 @@ internal class HookScene(private val env: MotionSceneEnvironment, private val re
         val scene = input.scene as MotionScene.Hook
         val p = MotionScenePainter(scope, env, input)
         p.background()
-        // An extended sparse opening has a slow, deterministic graphic movement rather
-        // than a blank hold; reduced-motion renders the final state immediately.
-        with(scope) {
-            val center = androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.center.y)
-            val progress = p.progress
-            val radius = minOf(p.bounds.width, p.bounds.height) * (0.25f + 0.18f * progress)
-            drawCircle(p.accent.copy(alpha = 0.10f * input.opacityPermille / 1000f), radius, center,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(p.px(2f)))
-        }
+        p.passportFrame()
+        val h = p.bounds.height
+        val center = androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.29f)
+        p.orbit(center, minOf(p.bounds.width * 0.29f, h * 0.21f))
         val headline = env.text.resolve(scene.headlineKey, input.locale)
-        val top = p.bounds.top + p.bounds.height * 0.32f
-        p.text(MotionSceneStyle.BRAND.uppercase(), top - p.px(110f), 40f, 28f, FontWeight.Bold, p.accent, 1, spacing = 6f)
+        val brand = p.text(MotionSceneStyle.BRAND.uppercase(), p.bounds.top + h * 0.07f,
+            46f, 30f, FontWeight.Bold, p.accent, 1, spacing = 6f)
+        val top = maxOf(brand + p.px(16f), p.bounds.top + h * 0.49f)
         val headlineTop = reportingYear?.let { year ->
-            p.text(year.toString(), top, 160f, 100f, FontWeight.ExtraBold, p.accent, 1)
-        }?.plus(p.px(36f)) ?: top
-        if (headline != null) p.text(headline, headlineTop, 104f, 56f, FontWeight.ExtraBold, androidx.compose.ui.graphics.Color.White, 5, 0.65f + p.progress * 0.35f)
+            p.text(year.toString(), top, 180f, 90f, FontWeight.ExtraBold, p.accent, 1,
+                floor = p.bounds.top + h * 0.67f)
+        }?.plus(p.px(16f)) ?: top
+        if (headline != null) p.text(headline, headlineTop, 134f, 56f, FontWeight.ExtraBold,
+            androidx.compose.ui.graphics.Color.White, 4, floor = p.bounds.bottom - p.px(56f))
+        p.rule(p.bounds.bottom - p.px(30f))
     }
 }

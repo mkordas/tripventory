@@ -117,6 +117,34 @@ class WrappedMotionIntegrationTest {
     }
 
     @Test
+    fun regionalDetailRetainsWorldContextAndOnlyHighlightsSelectedGeometry() {
+        val focus = assertNotNull(MotionWorldPreviewPaths.detailFocus(atlas, listOf("FRA")))
+        assertNull(MotionWorldPreviewPaths.detailFocus(atlas, listOf("UNKNOWN")))
+        val (x, y) = WorldMapProjection.project(2.0, 46.0)
+        assertTrue(focus.contains(androidx.compose.ui.geometry.Offset(x, y)))
+        val distant = WorldMapRing("NZL", floatArrayOf(166f, -47f, 179f, -47f, 179f, -34f, 166f, -34f),
+            166f, 179f, -47f, -34f)
+        assertNull(MotionWorldPreviewPaths.detailFocus(atlas + distant, listOf("FRA", "NZL")))
+        val size = Size(320f, 340f)
+        val paths = MotionWorldPreviewPaths.build(atlas, Size(320f, 160f))
+        val colors = MotionMapColors(Color(0xFF335566), Color(0xFF00FF00), Color.White, Color.White)
+        val target = androidx.compose.ui.geometry.Rect(0f, 170f, 320f, 340f)
+        val bitmap = ImageBitmap(320, 340)
+        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), size) {
+            drawRect(Color.Black)
+            paths.draw(this, listOf("FRA"), 1000, colors)
+            paths.drawDetail(this, listOf("FRA"), 1000, colors, target, focus)
+        }
+        val pixels = IntArray(320 * 340).also { bitmap.readPixels(it) }
+        val highlight = 0xFF00FF00.toInt()
+        val overviewCount = pixels.take(320 * 160).count { it == highlight }
+        val detailCount = pixels.drop(320 * 170).count { it == highlight }
+        assertTrue(overviewCount > 0)
+        assertTrue(detailCount > overviewCount, "regional detail must improve the visibility of the selected country")
+        assertTrue(pixels.slice(320 * 160 until 320 * 170).all { it == 0xFF000000.toInt() })
+    }
+
+    @Test
     fun bundledAtlasHighlightsRealGeometryAndReportsCachedDrawTiming() {
         val rings = WorldMapData.visibleRings()
         val keys = rings.map { it.countryKey }.distinct().sorted().take(200)

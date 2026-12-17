@@ -117,28 +117,37 @@ internal class CollectionRevealScene(
         p.background()
         val items = RevealPlanner.plan(input.facts, metaSource)
         if (items.isEmpty()) return
-        val rowH = p.bounds.height / items.size
+        val gap = p.px(18f)
+        val rowH = (p.bounds.height - gap * (items.size - 1)) / items.size
         val unit = rowH / p.px(1f)
-        val radius = minOf(rowH * 0.16f, p.bounds.width * 0.2f)
+        val radius = minOf(rowH * 0.15f, p.bounds.width * 0.15f)
         val stagger = 150
         val alpha = input.opacityPermille / 1000f
         val animate = input.motion != CollectorMotion.REDUCED
-        val startY = p.bounds.top + (p.bounds.height - rowH * items.size) / 2f
         items.forEachIndexed { i, item ->
             val reveal = if (!animate) 1f else ((p.revealPermille - i * stagger) * 1000f / (1000 - (items.size - 1) * stagger)).coerceIn(0f, 1000f) / 1000f
-            val top = startY + rowH * i + rowH * 0.03f
-            val center = Offset(p.bounds.center.x, top + radius)
+            val top = p.bounds.top + (rowH + gap) * i
+            val bottom = top + rowH
+            val rect = androidx.compose.ui.geometry.Rect(p.bounds.left, top, p.bounds.right, bottom)
+            p.panel(rect, item.celebrates)
+            val pad = p.px(28f)
+            val center = Offset(rect.left + pad + radius, rect.center.y)
             AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)
-            var y = top + radius * 2f + rowH * 0.03f
+            val left = center.x + radius + pad
+            val width = rect.right - pad - left
             val name = metaSource.meta(item.fact.id)?.title ?: item.fact.label ?: item.fact.labelKey?.let { env.text.resolve(it, input.locale) }
-            if (name != null) y = p.text(name, y, (unit * 0.12f).coerceIn(44f, 56f), 36f, FontWeight.Medium, p.muted(), 1, reveal, floor = startY + rowH * (i + 1))
-            // A bare "present" membership has no figure; the caption carries it instead of a dash that would read as unknown.
+            var y = top + rowH * 0.10f
+            if (name != null) y = p.text(name, y, (unit * 0.14f).coerceIn(48f, 76f), 32f, FontWeight.Bold,
+                p.muted(), 2, left = left, width = width, align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom - pad)
             if (item.fact.value !is MotionFactValue.Present) {
-                val shown = MotionNumberFormat.display(item.fact, input.locale, (reveal * 1000).toInt())
-                y = p.text(shown, y, (unit * 0.15f).coerceIn(34f, 80f), 28f, FontWeight.ExtraBold, Color.White, 1, reveal, floor = startY + rowH * (i + 1))
+                val shown = MotionNumberFormat.display(item.fact, input.locale, 1000)
+                y = p.text(shown, y + p.px(6f), (unit * 0.27f).coerceIn(64f, 154f), 36f, FontWeight.ExtraBold,
+                    Color.White, 1, left = left, width = width, align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom - pad)
             }
             captions(item, input.locale).forEach {
-                y = p.text(it, y, (unit * 0.10f).coerceIn(38f, 48f), 34f, FontWeight.Bold, AchievementRevealScene.accentOf(item.tier), 1, reveal, floor = startY + rowH * (i + 1))
+                y = p.text(it, y, (unit * 0.10f).coerceIn(36f, 48f), 28f, FontWeight.Bold,
+                    AchievementRevealScene.accentOf(item.tier), 2, left = left, width = width,
+                    align = androidx.compose.ui.text.style.TextAlign.Start, floor = bottom - pad)
             }
         }
     }

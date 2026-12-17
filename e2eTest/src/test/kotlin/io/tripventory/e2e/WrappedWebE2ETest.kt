@@ -70,6 +70,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-video").clickComposeInMainList()
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
         page.locator("#motion-play").waitFor()
+        assertEquals(0, page.locator("#motion-keyboard").count(), "desktop keyboard hint must not occupy the phone preview")
         captureEvidence("wrapped-studio-video-phone")
         page.locator("#motion-play").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()

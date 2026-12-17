@@ -223,7 +223,8 @@ internal fun WrappedVideoPanel(
         } else playing = !playing
     }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("motion-studio")) {
-        val sideBySide = maxWidth >= 760.dp && !expandedPreview
+        val sideBySide = maxWidth >= 760.dp
+        val previewWidth = if (expandedPreview) 460.dp else 400.dp
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
@@ -261,7 +262,7 @@ internal fun WrappedVideoPanel(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A small, stable focus target above the preview avoids scrolling a full-height canvas
             // into view. Scope shortcuts to this target, not the slider or focused action buttons.
-            if (!rangeMode && !preparingGeography && timeline != null && total > 0 && unsupported == null) {
+            if (sideBySide && !rangeMode && !preparingGeography && timeline != null && total > 0 && unsupported == null) {
                 Text(
                     strings.text("motion.keysHint"),
                     style = MaterialTheme.typography.labelSmall,
@@ -401,7 +402,8 @@ internal fun WrappedVideoPanel(
                     }
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
-                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone, 300.dp)
+                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
+                                minOf(previewWidth, maxWidth * 0.53f), showDetails = expandedPreview)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Transport()
                                 Scrub()
@@ -415,7 +417,7 @@ internal fun WrappedVideoPanel(
                     } else {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                if (expandedPreview) 420.dp else 260.dp, showDetails = expandedPreview)
+                                if (expandedPreview) 420.dp else 300.dp, showDetails = expandedPreview)
                             Transport()
                         }
                         Scrub()

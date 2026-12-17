@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +50,7 @@ internal class MapSequenceScene(
     private var preparedPaths: MotionWorldPreviewPaths? = null
     private var preparedCountries: List<io.tripventory.compose.motion.map.MotionMapCountry>? = null
     private var preparedKeys: List<String> = emptyList()
+    private var preparedFocus: Rect? = null
 
     override val kind = MotionSceneKind.MAP_SEQUENCE
     override val capabilities: Set<MotionCapability> =
@@ -81,35 +84,59 @@ internal class MapSequenceScene(
         if (personal) {
             val fact = input.facts.firstOrNull()
             val heading = fact?.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
-            var y = p.text(heading, p.bounds.top, 54f, 40f, FontWeight.Bold, Color.White, 2)
+            var y = p.text(heading, p.bounds.top, 72f, 36f, FontWeight.Bold, Color.White, 2,
+                floor = p.bounds.top + p.bounds.height * 0.16f)
             val shown = fact?.let { MotionNumberFormat.display(it, input.locale, 1000) }
                 ?: MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)
-            y = p.text(shown, y + p.px(12f), 104f, 64f, FontWeight.ExtraBold, p.accent, 1)
+            y = p.text(shown, y + p.px(8f), 160f, 60f, FontWeight.ExtraBold, p.accent, 1,
+                floor = p.bounds.top + p.bounds.height * 0.29f)
             val mapLabel = env.text.resolve("motion.geo.mapCount", input.locale).orEmpty()
             p.text("$mapLabel: ${MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)}",
-                y + p.px(12f), 44f, 36f, FontWeight.Medium, p.muted(), 2, floor = p.bounds.top + p.px(380f))
+                y + p.px(8f), 48f, 28f, FontWeight.Medium, p.muted(), 2, floor = p.bounds.top + p.bounds.height * 0.40f)
         }
         val colors = MotionMapColors(
-            land = Color.White.copy(alpha = 0.12f * input.opacityPermille / 1000f),
-            fill = p.accent.copy(alpha = 0.85f * input.opacityPermille / 1000f),
+            land = Color.White.copy(alpha = 0.30f * input.opacityPermille / 1000f),
+            fill = p.accent.copy(alpha = input.opacityPermille / 1000f),
             route = p.accent,
             pin = Color.White,
         )
         if (personal) {
             with(scope) {
-                val top = p.bounds.top + p.px(390f)
+                val top = p.bounds.top + p.bounds.height * 0.42f
                 val bottom = p.bounds.bottom
-                if (bottom > top) inset(p.bounds.left, top, size.width - p.bounds.right, size.height - bottom) {
-                    if (preparedAtlas !== atlas || preparedSize != size || preparedPaths == null) {
+                if (bottom > top) {
+                    val w = p.bounds.width
+                    val h = bottom - top
+                    val worldH = minOf(w / WorldMapProjection.ASPECT_RATIO, h * 0.49f)
+                    val worldSize = Size(w, worldH)
+                    if (preparedAtlas !== atlas || preparedSize != worldSize || preparedPaths == null) {
                         preparedAtlas = atlas
-                        preparedSize = size
-                        preparedPaths = MotionWorldPreviewPaths.build(atlas, size)
+                        preparedSize = worldSize
+                        preparedPaths = MotionWorldPreviewPaths.build(atlas, worldSize)
+                        preparedCountries = null
                     }
                     if (preparedCountries !== spec.countries) {
                         preparedCountries = spec.countries
                         preparedKeys = spec.countries.map { it.key }
+                        preparedFocus = MotionWorldPreviewPaths.detailFocus(atlas, preparedKeys)
                     }
-                    preparedPaths?.draw(this, preparedKeys, if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille, colors)
+                    val reveal = if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille
+                    val focus = preparedFocus
+                    if (focus == null) {
+                        val mapTop = top + (h - worldH) / 2f
+                        inset(p.bounds.left, mapTop, size.width - p.bounds.right, size.height - mapTop - worldH) {
+                            preparedPaths?.draw(this, preparedKeys, reveal, colors)
+                        }
+                    } else {
+                        inset(p.bounds.left, top, size.width - p.bounds.right, size.height - bottom) {
+                            preparedPaths?.draw(this, preparedKeys, reveal, colors)
+                            val detailTop = worldH + p.px(18f)
+                            if (size.height > detailTop) {
+                                preparedPaths?.drawDetail(this, preparedKeys, reveal, colors,
+                                    Rect(0f, detailTop, size.width, size.height), focus)
+                            }
+                        }
+                    }
                 }
             }
             return

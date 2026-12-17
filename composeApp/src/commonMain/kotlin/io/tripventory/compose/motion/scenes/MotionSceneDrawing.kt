@@ -1,10 +1,13 @@
 package io.tripventory.compose.motion.scenes
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -78,6 +81,46 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
             }
         }
         return (top + placed.layout.size.height).coerceAtMost(floor)
+    }
+
+    /** Quiet passport-like frame and orbit motif; decoration never represents a recorded route. */
+    fun passportFrame() = with(scope) {
+        val corner = px(38f)
+        drawRoundRect(accent.copy(alpha = alpha * 0.30f), Offset(bounds.left, bounds.top),
+            Size(bounds.width, bounds.height), CornerRadius(corner), style = Stroke(px(3f)))
+        val length = px(68f)
+        drawLine(accent.copy(alpha = alpha * 0.85f),
+            Offset(bounds.left + corner, bounds.top), Offset(bounds.left + corner + length, bounds.top), px(5f))
+        drawLine(accent.copy(alpha = alpha * 0.85f),
+            Offset(bounds.right - corner - length, bounds.bottom), Offset(bounds.right - corner, bounds.bottom), px(5f))
+    }
+
+    fun orbit(center: Offset, radius: Float) = with(scope) {
+        if (radius <= 0f) return@with
+        val ink = accent.copy(alpha = alpha * 0.20f)
+        drawCircle(ink, radius, center, style = Stroke(px(3f)))
+        drawCircle(ink, radius * 0.72f, center, style = Stroke(px(2f)))
+        drawOval(ink, Offset(center.x - radius * 0.46f, center.y - radius),
+            Size(radius * 0.92f, radius * 2f), style = Stroke(px(2f)))
+        drawOval(ink, Offset(center.x - radius, center.y - radius * 0.35f),
+            Size(radius * 2f, radius * 0.7f), style = Stroke(px(2f)))
+        val angle = -0.8f + progress * 0.6f
+        val point = Offset(center.x + radius * kotlin.math.cos(angle), center.y + radius * kotlin.math.sin(angle))
+        drawCircle(accent.copy(alpha = alpha), px(8f), point)
+    }
+
+    fun rule(y: Float, fraction: Float = 0.22f) = with(scope) {
+        val half = bounds.width * fraction / 2f
+        drawLine(accent.copy(alpha = alpha * 0.8f), Offset(bounds.center.x - half, y),
+            Offset(bounds.center.x + half, y), px(4f))
+    }
+
+    fun panel(rect: Rect, emphasis: Boolean = false) = with(scope) {
+        val radius = CornerRadius(px(24f))
+        val top = Offset(rect.left, rect.top)
+        val size = Size(rect.width, rect.height)
+        drawRoundRect(Color.White.copy(alpha = alpha * if (emphasis) 0.09f else 0.045f), top, size, radius)
+        drawRoundRect(accent.copy(alpha = alpha * 0.23f), top, size, radius, style = Stroke(px(2f)))
     }
 
     fun muted() = CollectorTextTokens.Muted

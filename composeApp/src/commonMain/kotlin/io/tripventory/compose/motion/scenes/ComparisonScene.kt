@@ -197,23 +197,23 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
 
     private fun card(scope: DrawScope, p: MotionScenePainter, input: MotionFrameInput, side: ComparisonSide, permille: Int, rect: Rect) {
         val radius = p.px(20f)
-        val reveal = (permille / 1000f).coerceIn(0f, 1f).let { if (it == 0f && side.fact != null) 0.35f else it.coerceAtLeast(0.35f) }
+        val reveal = (permille / 1000f).coerceIn(0f, 1f)
         with(scope) {
             drawRoundRect(
-                Color.White.copy(alpha = 0.08f * input.opacityPermille / 1000f),
+                Color.White.copy(alpha = (0.05f + 0.04f * reveal) * input.opacityPermille / 1000f),
                 Offset(rect.left, rect.top), Size(rect.width, rect.height), CornerRadius(radius, radius),
             )
         }
         val pad = p.px(16f)
         val fact = side.fact
-        val shown = if (fact == null) MotionSceneStyle.UNKNOWN else MotionNumberFormat.display(fact, input.locale, permille)
+        val shown = if (fact == null) MotionSceneStyle.UNKNOWN else MotionNumberFormat.display(fact, input.locale, 1000)
         var y = rect.top + pad
-        y = p.text(shown, y, 88f, 36f, FontWeight.ExtraBold, Color.White, 1, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
+        y = p.text(shown, y, 128f, 36f, FontWeight.ExtraBold, Color.White, 1, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
         val label = if ((input.scene as MotionScene.Comparison).methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD)
             fact?.scope?.year?.toString()
         else fact?.label ?: fact?.labelKey?.let { env.text.resolve(it, input.locale) }
         if (label != null) {
-            p.text(label, y + p.px(8f), 52f, 40f, FontWeight.Medium, p.accent, 2, reveal, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
+            p.text(label, y + p.px(8f), 52f, 40f, FontWeight.Medium, p.accent, 2, left = rect.left + pad, width = rect.width - pad * 2, floor = rect.bottom)
         }
     }
 }
