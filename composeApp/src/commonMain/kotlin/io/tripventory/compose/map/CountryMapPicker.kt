@@ -5,6 +5,7 @@ import io.tripventory.compose.countries.CountryCategorySelection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.pow
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +110,7 @@ internal fun CountryMapPicker(
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
     val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
-    var tappedLandmark by remember(landmarkPins, showLandmarks) { mutableStateOf<CollectedLandmarkPin?>(null) }
+    var tappedLandmark by remember(landmarkPins) { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
     }
@@ -209,7 +211,7 @@ internal fun CountryMapPicker(
                         }
                         .pointerInput(
                             countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
-                            flightRoutes, landmarkPoints, landmarkGlyphs, showLandmarks, zoom, panX, panY
+                            flightRoutes, landmarkPoints, landmarkGlyphs, zoom, panX, panY
                         ) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
@@ -407,7 +409,13 @@ internal fun CountryMapPicker(
                             enabled = true,
                             inactive = !showLandmarks,
                             fontSize = 11.sp,
-                            onClick = { showLandmarks = !showLandmarks }
+                            checked = showLandmarks,
+                            onClick = {
+                                // Keep the tap detector alive when only layer visibility changes.
+                                // Its callback reads the current state; clear the popup explicitly.
+                                showLandmarks = !showLandmarks
+                                tappedLandmark = null
+                            }
                         )
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {
@@ -441,6 +449,7 @@ private fun MapControlPill(
     enabled: Boolean,
     inactive: Boolean = !enabled,
     fontSize: TextUnit? = null,
+    checked: Boolean? = null,
     onClick: () -> Unit
 ) {
     Surface(
@@ -449,7 +458,15 @@ private fun MapControlPill(
         tonalElevation = 2.dp,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .then(
+                if (checked == null) Modifier.clickable(enabled = enabled, onClick = onClick)
+                else Modifier.toggleable(
+                    value = checked,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = { onClick() }
+                )
+            )
             .semantics { contentDescription = description }
     ) {
         val base = MaterialTheme.typography.labelLarge

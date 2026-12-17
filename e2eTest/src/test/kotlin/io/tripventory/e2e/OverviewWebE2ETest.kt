@@ -476,7 +476,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
-        resetDemoTravelData()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
@@ -526,18 +525,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         landmarks.waitFor()
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
+        fun waitForLandmarks(visible: Boolean) {
+            page.waitForCondition { landmarks.isChecked() == visible }
+        }
         fun tapColosseum() {
+            canvas.scrollComposeInMainList()
             val box = checkNotNull(canvas.boundingBox())
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
             page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+            // Allow Compose to process the pointer input and publish the resulting semantics,
+            // including the negative case when the underlying country is selected instead.
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
+        waitForLandmarks(true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
-        landmarks.clickCompose()
+        landmarks.clickComposeInMainList()
+        waitForLandmarks(false)
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         tapColosseum()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        landmarks.clickCompose()
+        landmarks.clickComposeInMainList()
+        waitForLandmarks(true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
@@ -567,9 +576,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -663,9 +670,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
@@ -733,7 +738,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `signature art is visible for the three approved sights`() = withFailureArtifact {
-        resetDemoTravelData()
         for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
             // Each artwork scenario starts on the canonical hub at a known viewport.
             page.setViewportSize(1440, 1000)
@@ -792,9 +796,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -851,9 +853,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -881,10 +881,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
-        resetDemoTravelData()
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import java.nio.file.Files
 import java.util.regex.Pattern
 
@@ -597,6 +598,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("airline-visual")
     @Tag("mobile")
+    @EnabledIfEnvironmentVariable(named = "TRIPVENTORY_AIRLINE_VISUAL_AUDIT", matches = "true")
     fun `airline artwork audit on narrow phone at one physical pixel per dp`() = withFailureArtifact {
         auditAirlineArtwork(1)
     }
@@ -605,13 +607,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("hidpi")
     @Tag("airline-visual")
+    @EnabledIfEnvironmentVariable(named = "TRIPVENTORY_AIRLINE_VISUAL_AUDIT", matches = "true")
     fun `airline artwork audit on narrow phone at three physical pixels per dp`() = withFailureArtifact {
         auditAirlineArtwork(3)
     }
 
     private fun auditAirlineArtwork(dpr: Int) {
-        org.junit.jupiter.api.Assumptions.assumeTrue(System.getenv("TRIPVENTORY_AIRLINE_VISUAL_AUDIT") == "true",
-            "Enable only for airline artwork/renderer changes or explicit local review")
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         assertEquals(dpr.toDouble(), (page.evaluate("window.devicePixelRatio") as Number).toDouble())
         page.route("https://api.open-meteo.com/**") { route ->
