@@ -48,6 +48,20 @@ All calls are GETs on GitHub (authenticated if required). Prefer a known comment
 
 After validating current HEAD/selector/status, fetch only relevant PNGs at the immutable ref using the repository Contents API raw media type (or decode in a tool and pass binary directly to vision). Never return encoded bytes as model text. On cold retrieval recheck current PR/comment identity before treating images as current; recheck before approval as usual. Preserve the comment ID, revision, selection and inspected hashes in the handoff so later reviewers can avoid unnecessary downloads and image ingestion.
 
+### Re-review without reopening unchanged screenshots
+
+After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; an independent reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:
+
+```bash
+receipt="$(mktemp -d)/review.json"
+scripts/screenshots.sh 123 --record-review "$receipt" --reviewer review-a \
+  --evidence-key <key> --inspected <view-id>=<sha256>
+scripts/screenshots.sh 123 --since-review "$receipt" --reviewer review-a \
+  --reuse-view <view-id>
+```
+
+Record only originals actually inspected, not previews; repeat `--inspected` for several. Receipts are local and never uploaded. On re-review acknowledge each view whose relevant UI inputs and behavior are unchanged. The command checks current publication, PR, reviewer, selector, view coverage, source kind, viewport and exact PNG digest; it opens the other originals and reports the reused ones separately. A changed selector/source, changed bytes, another reviewer, pending publication or unknown evidence cannot reuse that receipt. Never substitute identical pixels for interaction checks, skip CI capture by comparing SHA, or mark design approved based on a receipt alone.
+
 ### Result and cache contract
 
 CLI separates `PUBLICATION=ready|none|incomplete|pending|failed|stale|legacy|unavailable` from `ACCESS=metadata|ok|partial|triage-only|none|unavailable`. Ready means published, not design approval. Incomplete/partial, stale/unverified, unavailable or missing required review remains pending. With a first download error, no further network requests are attempted; already acquired/cached paths and missing IDs are reported together. Unknown requested IDs do not block known IDs; metadata modes filter identically. Report includes comment ID, selection, key, run, source and hashes when available. Cold successful retrieval confirms HEAD/selector/reservation after downloading; changed or unverified results are triage-only. Cache-only retrieval uses the initial check; confirm current identity before approval.
