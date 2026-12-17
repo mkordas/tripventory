@@ -1047,20 +1047,24 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · High · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** shared `records/PersonalRecordsCalculator` (`RecordSite`, `Extreme`, `RecordEntry`), `achievements/PersonalRecordsGrid.buildPersonalRecords`, `AttractionAchievementChecklist` data.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
 - **Accept:** Deterministic tie display; missing height/coordinate and partial cache never become zero. Mountain viewpoint vs recorded elevation, diverted flight actual endpoint, undo feat, independent source. Extend existing cards; no new rank.
+- **Execution:** Reuse `PersonalRecordsCalculator`, `buildPersonalRecords` and the existing Record Book cards. Carry catalogue site elevation and confirmed observation elevation as separate inputs. Keep the existing catalogue-highest card explicitly labelled as a site fact; compute personal max/min only from non-null observed metres on active TV-238 confirmations. Negative and explicitly observed zero are valid; no observation means no personal elevation card. Compare unrounded source values; deduplicate by canonical site for displayed ties, order ties by localized name with stable canonical ID as the final tiebreaker, and link only to available existing source evidence. Preserve current distance bases, flight actual-endpoint logic and unknown/partial handling; no new query per card, API, ranking, or score.
+- **Regression fixtures:** Add fixture cases: site pin 2,500 m vs observation 1,900 m; observed −430 m and 0 m; duplicate evidence for one site vs a tie across two sites; undo removes only that observation; no observation with partial cache must not display 0 m. Cover existing distance labels, source link/fallback and seven locales. Use the existing record-grid layout and current desktop/mobile evidence for catalogue vs observed records, including long labels.
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · High · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** airports controller/service, `catalogue/airport-historic-vault.tsv` (read only: `ident`, `closed_on`, `source`), `AirportExplorerPanel`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
 - **Accept:** A 1997 HKG flight stored on Kai Tak shows; a modern HKG flight (Chek Lap Kok) and a ground-only visit do not. Closure day itself, last flight deleted/restored, missing `closed_on`. One bounded read.
-- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp`
+- **Execution:** Reuse the user-scoped TV-325 flown-endpoint evidence and the existing canonical airport vault lookup before rendering the existing Flights/Airport Explorer surface. Join by stored airport GeoEntity ID, not current IATA or fuzzy names. Only eligible completed/diverted flights count; use actual landing airport and recorded endpoint-local day, with the whole known interval strictly before `closed_on`. Missing or straddling date, missing cutoff, non-CLOSED airport or non-flight evidence never creates a pre-closure contact. Return only the signed-in user's bounded, deterministically ordered airport/flight evidence with closure date/source when known. Deduplicate repeated contacts for the same airport and flight without losing departure/arrival provenance. Link via existing flight navigation. Use a single bounded indexed read or existing batched projection, never one query per row; do not write visits, points or new catalogue entities.
+- **Regression fixtures:** Add fixtures for Kai Tak vs Chek Lap Kok, actual diversion vs scheduled airport, cutoff minus one local day vs cutoff day, a date span that crosses cutoff, ground/plan/unconfirmed, another account, and deleting/restoring the last event. Verify the existing vault-only state remains distinct; capture desktop/mobile shelf and its flight link with fixture data.
+- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp '*Airport*'` and the targeted Flights/Airport Explorer smoke and visual review.
 
 ### TV-348 - Validate the proposed country-seal edition without publishing it
 **PLANNED** · High · M · P1 · Depends: TV-231 · Lanes: backend-places/seal-catalogue
@@ -1693,11 +1697,13 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-606 - Propose Regional Voices completion trophy rules
-**PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-606
+**PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/collections-606
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed regional fixed criterion completion proposal.
 - **Spec:** Under OD-44 prepare exact fixed-criterion Regional Voices completion trophy rules, roster, canonical IDs, sources and rights, evidence precision, overlap/revocation, proposed tier and TP under OD-05. No individual regional TP or regional entities; no runtime scoring or publication. Approval TV-609.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
+- **Execution:** Publish a docs-only proposal for TV-609; start with the reviewed criteria and evidence model in [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md), treating example locations as research leads, not approved members. For each proposal pin edition/trophy key, stable criterion IDs, localized title keys with seven labels, reviewed typed canonical alternatives, qualifying evidence and exclusions, source URL/date/boundary version/rights, rationale, and proposed OD-05 trophy tier and matching bonus TP. Use OR within a criterion and AND across the complete fixed roster. Qualify through existing FootprintPolicy/RegionalPresenceEvaluator evidence, never by marketing name, centroid, proximity or country alone for a subregion. Flag whole-territory fixed-ISO only where independently supported. Record overlap against existing seals and comparable criteria; an identical completion is a linked reference or withheld, not a second award. Keep unresolved membership in a withheld appendix with the denominator intact.
+- **Regression fixtures:** Include table-driven examples: valid STAY vs TRANSIT/take-off/PLAN/ground-only, two qualifying alternatives for one criterion, ambiguous/missing canonical ID, duplicate completion, loss of last source and restore with no duplicate award. No code, flags, telemetry, region rows, synthetic visits, scoring rules or published awards; TV-609 approves exact roster/key/tier/TP and TV-612 owns publishing.
 - **Verify:** Reviewed manifest and rule fixtures.
 
 ### TV-609 - Approve exact regional fixed criterion completion scoring and editions
