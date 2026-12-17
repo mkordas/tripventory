@@ -96,6 +96,16 @@ class MotionCompositionRendererTest {
     }
 
     @Test
+    fun `counter displays intermediate values and reduced motion displays final value`() {
+        val value = MotionCounterValue(120, 10, 4, "km")
+        assertEquals("0 km", formatMotionCount(value, 9, false))
+        assertEquals("60 km", formatMotionCount(value, 12, false))
+        assertEquals("120 km", formatMotionCount(value, 14, false))
+        assertEquals("120 km", formatMotionCount(value, 0, true))
+        assertEquals("1000000", formatMotionCount(MotionCounterValue(1_000_000, 0, 2700), 2700, false))
+    }
+
+    @Test
     fun `editorial example reflows in every supported locale and output format`() {
         for (format in MotionFormat.entries) {
             for (locale in MotionLimits.locales) {

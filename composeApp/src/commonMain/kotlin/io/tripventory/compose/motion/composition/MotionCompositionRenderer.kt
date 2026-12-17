@@ -41,6 +41,7 @@ import io.tripventory.shared.domain.motion.MotionFrameNode
 import io.tripventory.shared.domain.motion.MotionNodeContent
 import io.tripventory.shared.domain.motion.MotionRankedRoute
 import io.tripventory.shared.domain.motion.MotionSampledValue
+import io.tripventory.shared.domain.motion.MotionTextStyle
 import io.tripventory.shared.domain.motion.MotionTrackProperty
 import kotlin.math.atan2
 import kotlin.math.PI
@@ -65,6 +66,7 @@ internal class MotionCompositionRenderer(
     private val safeArea = MotionSafeArea.REELS_V1.bounds(canvas.size)
     private val textLayouts = mutableMapOf<Pair<String, String>, MotionCompositionText>()
     private val worldMapHeight = canvas.width / WorldMapProjection.ASPECT_RATIO
+    private val dynamicTextLayouts = mutableMapOf<Pair<String, String>, Pair<String, MotionCompositionText>>()
     private val mapTexts = mutableMapOf<Triple<String, String, String>, MotionCompositionText>()
     private val shapes = mutableMapOf<Pair<String, String>, MotionCompositionGeometry>()
 
@@ -285,7 +287,7 @@ internal class MotionCompositionRenderer(
                         val cacheId = "${label.id}:${labelBox.width}:${labelBox.height}"
                         val layout = mapTexts.getOrPut(Triple(cacheId, frame.viewport.toString(), label.text)) {
                             MotionCompositionText(
-                                listOf(ResolvedMotionSpan(label.text)),
+                                listOf(ResolvedMotionSpan(label.text, MotionTextStyle.BODY)),
                                 labelBox,
                                 env,
                                 MotionColor.INK.resolve(),
@@ -367,9 +369,9 @@ internal class MotionCompositionRenderer(
                 Size(box.width * progress, box.height), CornerRadius(box.height / 2f),
             )
         }
-        clipRect(box.left, box.top, box.left + box.width * progress, box.bottom) {
-            drawResolvedText(sceneId, nodeId, box)
-        }
+        drawAnimatedCounterText(
+            sceneId, nodeId, box, formatMotionCount(value.value, localFrame, reducedMotion),
+        )
     }
 
     private fun DrawScope.drawComparison(
@@ -394,7 +396,26 @@ internal class MotionCompositionRenderer(
                 )
             }
         }
-        drawResolvedText(sceneId, nodeId, box)
+        val completed = counterProgress(value.left, localFrame, reducedMotion) == 1f &&
+            counterProgress(value.right, localFrame, reducedMotion) == 1f
+        val suffix = if (completed) {
+            (content.getValue(sceneId to nodeId) as CompositionContent.Text).spans.getOrNull(3)?.text.orEmpty()
+        } else ""
+        val text = formatMotionCount(value.left, localFrame, reducedMotion) + " / " +
+            formatMotionCount(value.right, localFrame, reducedMotion) + suffix
+        drawAnimatedCounterText(sceneId, nodeId, box, text)
+    }
+
+    private fun DrawScope.drawAnimatedCounterText(sceneId: String, nodeId: String, box: Rect, text: String) {
+        val key = sceneId to nodeId
+        val cached = dynamicTextLayouts[key]
+        val layout = if (cached != null && cached.first == text) cached.second else {
+            MotionCompositionText(
+                listOf(ResolvedMotionSpan(text, MotionTextStyle.EMPHASIS)),
+                box, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
+            ).also { dynamicTextLayouts[key] = text to it }
+        }
+        layout.draw(this, 1f)
     }
 
     private fun DrawScope.drawFlagLabel(
@@ -436,6 +457,13 @@ private fun MotionGeoCoordinate.toCoordinate() = GeoCoordinate(
     latitudeMicroDegrees / 1_000_000.0,
     longitudeMicroDegrees / 1_000_000.0,
 )
+
+internal fun formatMotionCount(value: MotionCounterValue, localFrame: Int, reducedMotion: Boolean): String {
+    val progressFrames = if (reducedMotion) value.durationFrames
+        else (localFrame - value.startFrame).coerceIn(0, value.durationFrames)
+    val amount = value.amount.toLong() * progressFrames / value.durationFrames
+    return value.unit?.let { "$amount $it" } ?: amount.toString()
+}
 
 private fun counterProgress(value: MotionCounterValue, localFrame: Int, reducedMotion: Boolean): Float {
     if (reducedMotion) return 1f
