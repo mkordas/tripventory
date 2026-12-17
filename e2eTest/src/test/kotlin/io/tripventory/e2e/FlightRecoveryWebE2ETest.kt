@@ -140,8 +140,12 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-ics-retry").waitFor()
         assertTrue(commit.isDisabled)
 
-        page.locator("#flight-ics-row-2").getByText("Skip row", Locator.GetByTextOptions().setExact(true)).clickComposeInMainList()
+        val skip = page.locator("#flight-ics-row-2").getByText("Skip row", Locator.GetByTextOptions().setExact(true))
+        skip.clickComposeInMainList()
         page.locator("#flight-ics-retry").waitFor(hidden())
+        page.locator("#flight-ics-loading").waitFor(hidden())
+        // The retry disappears at request start. The action only disappears once the row is skipped.
+        skip.waitFor(hidden())
         assertTrue(commit.isDisabled, "A row-review response cannot grant passenger consent")
         confirm.clickComposeInMainList()
         page.waitForCondition { commit.isEnabled }
@@ -207,7 +211,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-$kind-preview").clickComposeInMainList()
         val support = page.locator("#error-banner-support-code")
         support.waitFor()
-        page.locator("#screen-state-retry").scrollComposeIntoView(bottomInset = 90.0)
+        page.locator("#screen-state-retry").scrollComposeInMainList()
         assertTrue(support.textContent().orEmpty().contains("TEST-RECOVERY"))
         return requests
     }

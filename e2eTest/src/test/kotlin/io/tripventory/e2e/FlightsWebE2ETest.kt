@@ -1295,10 +1295,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(390, requireNotNull(page.viewportSize()).width)
         assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        // A first-render header and its loading notice can move the canvas action as history resolves.
+        // Wait for this isolated account's loaded empty state before clicking its real scroll surface.
+        page.locator("#flight-history-empty").waitFor()
+        page.locator("#open-flight-editor").clickComposeInMainList()
+        page.locator("#close-flight-editor").waitFor()
         page.locator("#origin-airport-field").waitFor()
-        val addFlightButton = page.locator("#close-flight-editor")
-        assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
         val origin = page.getByLabel("Origin airport")
