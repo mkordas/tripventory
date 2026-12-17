@@ -1,7 +1,7 @@
 {
   "pr": 305,
-  "head": "00b15d2ecfa5779ae492edfefff58f849eeaf119",
-  "revision": "00b15d2ecfa5779ae492edfefff58f849eeaf119",
+  "head": "ca7cc1caee8ce3591d800bffd80c6afe7a445c71",
+  "revision": "ca7cc1caee8ce3591d800bffd80c6afe7a445c71",
   "spec": "auto",
   "views": [
     "collections-explore-header-phone",
@@ -42,5 +42,5 @@
     "collections-visited-phone": "mobile",
     "collections-personal-edit-wide": "desktop"
   },
-  "key": "58209c1392e2b7ae"
+  "key": "4b3f0d7e041befc9"
 }
