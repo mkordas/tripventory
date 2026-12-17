@@ -117,6 +117,7 @@ internal fun WrappedStudioScreen(
     val webBaseUrl = sharedSnapshotOrigin(platformWebBaseUrl())
     val currentShareSelection by rememberUpdatedState(Triple(year, rangeMode, studioTab))
     var manualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
+    var shareMessage by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
@@ -289,19 +290,19 @@ internal fun WrappedStudioScreen(
                 val requestedYear = year
                 val openSelection = Triple(requestedYear, false, WrappedStudioTab.CARDS)
                 linkBusy = true
-                message = null
+                shareMessage = null
                 manualShareLink = null
                 scope.launch {
                     try {
                         val settings = cancellableRunCatching { api.getPrivacySettings() }.getOrElse {
-                            if (currentShareSelection == openSelection) message = strings.text(UiTextPrivacy.LOAD_FAILED)
+                            if (currentShareSelection == openSelection) shareMessage = strings.text(UiTextPrivacy.LOAD_FAILED)
                             return@launch
                         }
                         if (currentShareSelection != openSelection) return@launch
                         val scopeSetting = settings.scopes.firstOrNull { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }
                         if (scopeSetting?.visibility != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
                             sharedSnapshot = null
-                            message = strings.text(UiTextPrivacy.LINK_ONLY_ME)
+                            shareMessage = strings.text(UiTextPrivacy.LINK_ONLY_ME)
                             return@launch
                         }
                         val reusableSnapshot = sharedSnapshot?.takeIf { snapshot ->
@@ -318,13 +319,13 @@ internal fun WrappedStudioScreen(
                         if (currentShareSelection != openSelection) return@launch
                         val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
                         if (link == null) {
-                            message = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                            shareMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
                         } else {
                             val copied = platformCopyTextConfirmed(link) ?:
                                 runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
                             if (currentShareSelection == openSelection) {
                                 if (!copied) manualShareLink = link
-                                message = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
+                                shareMessage = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
                             }
                         }
                     } finally {
@@ -338,17 +339,32 @@ internal fun WrappedStudioScreen(
                 OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
             }
             if (webBaseUrl != null && !rangeMode) {
-                OutlinedButton(
-                    onClick = { copyLink() },
-                    enabled = !linkBusy,
-                    modifier = Modifier.testTag("wrapped-copy-link")
-                ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
-                manualShareLink?.let { link ->
-                    OutlinedTextField(
-                        value = link, onValueChange = {}, readOnly = true, singleLine = true,
-                        label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
-                        modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-share-link-fallback"),
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.widthIn(max = 420.dp).testTag("wrapped-share-disclosure"),
                     )
+                    OutlinedButton(
+                        onClick = { copyLink() },
+                        enabled = !linkBusy,
+                        modifier = Modifier.testTag("wrapped-copy-link")
+                    ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                    shareMessage?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    manualShareLink?.let { link ->
+                        OutlinedTextField(
+                            value = link, onValueChange = {}, readOnly = true, singleLine = true,
+                            label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
+                            modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).testTag("wrapped-share-link-fallback"),
+                        )
+                    }
                 }
             }
             if (slide.rings.isNotEmpty()) {

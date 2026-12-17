@@ -1,9 +1,11 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.BrowserContext
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.URI
@@ -30,7 +32,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-copy-link").clickCompose()
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
-        page.locator("#wrapped-message").scrollComposeIntoView()
+        page.locator("#wrapped-share-message").scrollComposeIntoView()
         captureEvidence("wrapped-studio-share-only-me-wide")
 
         setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
@@ -73,6 +75,35 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
             page.navigate(requireNotNull(copiedLink))
             page.locator("#shared-snapshot-card").waitFor()
+        } finally {
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `mobile wrapped explains link sharing and confirms a real clipboard write`() = withFailureArtifact {
+        assumeTrue(context.browser()?.browserType()?.name() == "chromium", "Browser clipboard permission is Chromium-specific")
+        context.grantPermissions(
+            listOf("clipboard-read", "clipboard-write"),
+            BrowserContext.GrantPermissionsOptions().setOrigin(webBaseUrl),
+        )
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
+        try {
+            page.navigate("$webBaseUrl/#/achievements")
+            page.locator("#wrapped-open").clickCompose()
+            page.locator("#wrapped-share-disclosure").waitFor()
+            page.getByText("Anyone with the link can view it.", Page.GetByTextOptions().setExact(false)).waitFor()
+            page.locator("#wrapped-copy-link").clickCompose()
+            page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
+            val copied = page.evaluate("() => navigator.clipboard.readText()") as? String
+            assertTrue(copied?.startsWith("$webBaseUrl/#/s/tvs_snap_") == true, "Browser clipboard must contain a Wrapped share link")
+            page.locator("#wrapped-share-message").scrollComposeIntoView()
+            // The UI shows confirmation only; do not capture a token-bearing fallback input.
+            assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
+            captureEvidence("wrapped-studio-share-copied-phone")
         } finally {
             setWrappedPrivacy("ONLY_ME")
         }
@@ -262,7 +293,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
-        page.getByText("Nothing leaves this device.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Your travel cards are private by default.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.locator("#global-quick-capture").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()

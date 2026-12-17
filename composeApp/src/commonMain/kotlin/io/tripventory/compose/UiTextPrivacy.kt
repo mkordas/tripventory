@@ -23,6 +23,7 @@ object UiTextPrivacy {
     const val NEW_LINK_READY = "privacy.new_link_ready"
     const val NEW_LINK_HINT = "privacy.new_link_hint"
     const val COPY_LINK = "privacy.copy_link"
+    const val WRAPPED_LINK_DISCLOSURE = "privacy.wrapped_link_disclosure"
     const val LINK_COPIED = "privacy.link_copied"
     const val LINK_ONLY_ME = "privacy.link_only_me"
     const val COPY_LINK_FAILED = "privacy.copy_link_failed"
