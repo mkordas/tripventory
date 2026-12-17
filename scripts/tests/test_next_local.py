@@ -129,6 +129,35 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn("[verification=local]", self.events()[1])
         self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[1])
 
+    def test_resume_rejects_legacy_ci_only_checkout_without_starting_model(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree))
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("worktree nie obsługuje w pełni ci-only", resumed.stderr)
+        self.assertEqual(before, self.events())
+        local = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, local.returncode, local.stderr)
+        self.assertIn("resume --last [verification=local]", self.events()[-1])
+        self.assertEqual(before, self.events()[:-1])
+
+    def test_resume_accepts_compatible_ci_only_checkout_without_reselection(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        source = LAUNCHER.parent
+        for name in ("preflight.py", "check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            shutil.copyfile(source / name, worktree / "scripts" / name)
+        shutil.copyfile(source.parent / ".agents/skills/next/SKILL.md",
+                        worktree / ".agents/skills/next/SKILL.md")
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree))
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("resume --last [verification=ci-only]", self.events()[-1])
+        self.assertEqual(before, self.events()[:-1])
+
     def test_empty_selection_removes_worktree_without_model(self):
         result = self.launch("/next", "med", NO_TICKET="1")
         self.assertEqual(1, result.returncode, result.stderr)

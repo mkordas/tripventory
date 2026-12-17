@@ -118,6 +118,10 @@ while IFS= read -r f; do
     shared/src/commonTest/*|shared/src/jvmTest/*)
       need_shared=true
       ;;
+    # iOS-specific shared code cannot affect Wasm; native validation stays in CI.
+    shared/src/iosMain/*)
+      need_shared=true
+      ;;
     shared/*)
       need_shared=true
       need_compose=true
@@ -203,7 +207,7 @@ fi
 if ! $digest_already_passed && $need_local_next_tests; then
     steps+=("python3 -m unittest discover -s scripts/tests -p test_next_local.py")
 fi
-if $need_preflight_tests; then
+if ! $digest_already_passed && $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
 fi
 if $need_screenshot_tests; then

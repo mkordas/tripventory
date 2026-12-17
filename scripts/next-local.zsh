@@ -215,9 +215,21 @@ else
     die 'nie jest to katalog tego poziomu utworzony przez launcher.'
   [[ "$(git -C "$worktree" rev-parse --show-toplevel)" == "$worktree" ]] ||
     die 'nie ma poprawnego worktree do wznowienia.'
+  # An older worktree may silently ignore the exported mode and start Gradle.
+  # Never update or discard an operator's in-progress checkout automatically.
+  if [[ "$verify_mode" == ci-only ]] && ! (
+    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
+  ); then
+    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
+  fi
 fi
 cd "$worktree"
 printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
+printf 'Weryfikacja: %s\n' "$verify_mode"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
 local_model="$(model_for "$tier")"
 args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")

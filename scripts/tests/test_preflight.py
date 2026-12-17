@@ -13,6 +13,11 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 class PreflightTest(unittest.TestCase):
     def setUp(self):
+        # The launcher environment must not change fixtures that exercise local mode.
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("TRIPVENTORY_VERIFY_MODE", None)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)

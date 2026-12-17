@@ -52,6 +52,10 @@ run_case "shared tests only runs shared" \
   "scripts/check.sh shared" \
   $'shared/src/commonTest/kotlin/io/tripventory/shared/FooTest.kt'
 
+run_case "shared iOS changes do not require Wasm" \
+  "scripts/check.sh shared" \
+  $'shared/src/iosMain/kotlin/Platform.kt'
+
 run_case "shared main fans out with shared jvmOnly config cache" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
   $'shared/src/commonMain/kotlin/io/tripventory/shared/Contract.kt'
@@ -118,9 +122,36 @@ run_case "Wasm cache helper edits run key contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py" \
   $'scripts/ci-wasm-cache-key.py\nscripts/tests/test_ci_wasm_cache_key.py'
 
-run_case "ci-only preserves light tests but schedules no Gradle" \
-  "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
-  $'scripts/preflight.py\nbackend/src/main/kotlin/Service.kt\ncomposeApp/src/commonMain/kotlin/Main.kt\ne2eTest/src/test/kotlin/Spec.kt' --ci-only --digest-already-passed
+run_case "ci-only does not repeat preflight tests after digest" \
+  "" $'scripts/preflight.py\nbackend/src/main/kotlin/Service.kt\ncomposeApp/src/commonMain/kotlin/Main.kt\ne2eTest/src/test/kotlin/Spec.kt' --ci-only --digest-already-passed
+
+# Check each route in isolation: a mixed change can hide a missing CI group.
+for path in \
+  shared/src/commonMain/kotlin/Contract.kt \
+  shared/src/commonTest/kotlin/ContractTest.kt \
+  shared/src/jvmTest/kotlin/ContractTest.kt \
+  shared/src/iosMain/kotlin/Platform.kt \
+  composeApp/src/commonMain/kotlin/Main.kt \
+  composeApp/src/jvmMain/kotlin/Main.kt \
+  composeApp/src/jvmTest/kotlin/MainTest.kt \
+  composeApp/src/commonTest/kotlin/MainTest.kt \
+  composeApp/src/androidMain/kotlin/Main.kt \
+  composeApp/src/iosMain/kotlin/Main.kt \
+  composeApp/src/wasmJsMain/kotlin/Main.kt \
+  androidApp/src/main/AndroidManifest.xml \
+  iosApp/iosApp/App.swift \
+  backend/src/main/kotlin/Service.kt \
+  backend/src/test/kotlin/io/tripventory/performance/QueryBudgetPerformanceTest.kt \
+  e2eTest/src/test/kotlin/Spec.kt \
+  scripts/check.sh scripts/data-doctor.py scripts/validate-coordinate-provenance.py \
+  scripts/owner-decision-doctor.py settings.gradle.kts
+do
+  run_case "ci-only isolated route: $path" "" "$path" --ci-only --digest-already-passed
+done
+
+run_case "ci-only preserves web launcher contract tests" \
+  "python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py" \
+  "scripts/run-web-e2e.sh" --ci-only --digest-already-passed
 
 run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
