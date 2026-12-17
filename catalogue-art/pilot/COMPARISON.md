@@ -45,6 +45,10 @@ The new proposal uses the actual Rozenhoedkaai view as its compositional cue: ta
 
 Local CairoSVG previews at 24, 36, 48 and 128 dp on both backgrounds were inspected. A local raster proxy using the glyph inset measured 87.2% occupancy (previous CI reported 94%, above the 92% limit), 217 solid pixels at 24 dp, one connected component and 18/26 surviving subject shapes. These are not Compose G1 results; CI and independent visual review remain required. Earlier sheets do not represent the current Brugge asset. The owner has not accepted the design.
 
+## Pilot-only source budget experiment (current Brugge)
+
+This iteration raises only the pilot SVG source budget from 6 to 8 KiB. Pilot validation and contact sheets share the same explicit budget; production parsing, packing, artwork, geometry limits, allowed paint tokens and all visual quality gates remain unchanged. The new 6,912-byte Brugge SVG uses 50 paths, the existing copper and sand accents, finer masonry, stepped gables, Gothic openings, a clock tower and canal bridge. Local CairoSVG previews of the exact source show 87.2% glyph occupancy at 96 px and 222 solid pixels at 24 px, with contrast shares of about 98% (dark) and 94% (paper) in that proxy. These are not Compose G1 results. Current CI and independent visual/factual acceptance are pending; the owner has not accepted this vector as the final design. The richly detailed raster concept is inspiration, not an embedded asset or a claim of exact vector conversion.
+
 ## Earlier rendered comparison
 
 The following stamp sheet predates the latest focused refinement and palette compatibility fix and uses the shipped renderer at 24, 48 and 128 dp. The column labels mark ghost and inked as G and I, and dark and paper as D and L. The 24 dp glyph uses its largest planes. Explore renders those same glyph layers on a dedicated 36 dp raster and map backdrop. At 48 dp, arches, masonry, water and vegetation gain detail. The 128 dp plate adds the setting.

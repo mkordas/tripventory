@@ -166,6 +166,27 @@ class PlaceArtValidatorTest {
     }
 
     @Test
+    fun pilotSourceBudgetAllowsEightKiBWithoutChangingProductionOrG1() {
+        val dir = Files.createTempDirectory("place-art-pilot-budget").toFile()
+        try {
+            val source = """<svg viewBox="0 0 96 96"><g id="subject"><path d="M22 82 L48 12 L74 82 Z" class="t-ink"/></g></svg>"""
+            val file = File(dir, "pilot.svg")
+            file.writeText(source.padEnd(7 * 1024, ' '))
+            val (_, production) = PlaceArtG1Gate.evaluate("production", file)
+            assertFalse(production.passed)
+            assertTrue(production.errors.any { "exceeding limit" in it })
+            val (_, pilot) = PlaceArtG1Gate.evaluate("pilot", file, budget = pilotSvgBudget)
+            assertTrue(pilot.passed, pilot.errors.toString())
+            file.writeText(source.padEnd(8 * 1024 + 1, ' '))
+            val (_, tooLarge) = PlaceArtG1Gate.evaluate("pilot", file, budget = pilotSvgBudget)
+            assertFalse(tooLarge.passed)
+            assertTrue(tooLarge.errors.any { "exceeding limit" in it })
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun g1RejectsIllegibleSilhouettesAndExemptsFinePlateDetails() {
         val dir = Files.createTempDirectory("place-art-g1").toFile()
         try {

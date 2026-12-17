@@ -150,7 +150,7 @@ internal object PlaceArtContactSheetGenerator {
                 .sortedBy { it.invariantSeparatorsPath }
                 .map { svg ->
                     val rel = svg.relativeTo(pilotDir).invariantSeparatorsPath.removeSuffix(".svg")
-                    val drawing = PlaceArtSvgSubset.parse(rel, svg.readText(Charsets.UTF_8))
+                    val drawing = PlaceArtSvgSubset.parse(rel, svg.readText(Charsets.UTF_8), pilotSvgBudget)
                     ContactSheetItem(key = rel, statusLabel = "PILOT", drawing = drawing)
                 }
                 .toList()

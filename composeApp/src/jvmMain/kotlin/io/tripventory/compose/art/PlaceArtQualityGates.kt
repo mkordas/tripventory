@@ -1,6 +1,7 @@
 package io.tripventory.compose.art
 
 import androidx.compose.ui.graphics.ImageBitmap
+import io.tripventory.shared.art.PlaceArtBudget
 import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.art.PlaceArtLayer
 import io.tripventory.shared.art.PlaceArtLayerId
@@ -58,6 +59,9 @@ internal data class ValidationReport(
     val passed: Boolean get() = errors.isEmpty()
 }
 
+// Pilot authoring experiment only; production compilation and validation retain the default budget.
+internal val pilotSvgBudget = PlaceArtBudget(maxSourceBytes = 8 * 1024)
+
 internal object PlaceArtG1Gate {
     const val MIN_OCCUPANCY = 0.70
     const val MAX_OCCUPANCY = 0.92
@@ -76,7 +80,8 @@ internal object PlaceArtG1Gate {
         artKey: String,
         svgFile: File,
         brief: ArtBriefRow? = null,
-        canonicalPalette: Set<String> = emptySet()
+        canonicalPalette: Set<String> = emptySet(),
+        budget: PlaceArtBudget = PlaceArtBudget()
     ): Pair<PlaceArtDrawing?, G1Result> {
         val errors = mutableListOf<String>()
         if (!svgFile.isFile) {
@@ -84,7 +89,7 @@ internal object PlaceArtG1Gate {
         }
         val svgSource = svgFile.readText(Charsets.UTF_8)
         val drawing = try {
-            PlaceArtSvgSubset.parse(artKey, svgSource)
+            PlaceArtSvgSubset.parse(artKey, svgSource, budget)
         } catch (e: Exception) {
             return null to G1Result(artKey, false, null, listOf("$artKey: G1 SVG subset failed: ${e.message}"))
         }
@@ -948,7 +953,7 @@ internal object PlaceArtValidator {
             val drawings = linkedMapOf<String, PlaceArtDrawing>()
             for (file in files) {
                 val key = "$dirName/${file.nameWithoutExtension}"
-                val (drawing, g1) = PlaceArtG1Gate.evaluate(key, file)
+                val (drawing, g1) = PlaceArtG1Gate.evaluate(key, file, budget = pilotSvgBudget)
                 errors += g1.errors
                 if (g1.metrics != null) metrics[key] = g1.metrics
                 if (drawing != null) {
