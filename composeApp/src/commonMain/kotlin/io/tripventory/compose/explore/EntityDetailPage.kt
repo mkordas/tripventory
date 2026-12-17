@@ -49,6 +49,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
@@ -97,9 +98,8 @@ internal fun EntityDetailPage(
     backLabel: String? = null,
     openCheckIn: Boolean = false,
     onCheckInOpened: () -> Unit = {},
-    readCache: io.tripventory.shared.offline.OfflineReadCache? = null,
-    offlineOutbox: io.tripventory.shared.offline.OfflineOutbox? = null,
-    accountNamespace: String = "local",
+    exploreStore: ExploreStateStore? = null,
+    refreshOfflineQueue: suspend () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -120,15 +120,10 @@ internal fun EntityDetailPage(
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
-    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
-        val cache = readCache
-        val box = offlineOutbox
-        if (cache != null && box != null) ExploreStateStore(accountNamespace, api, cache, box) else null
-    }
     LaunchedEffect(exploreStore, entityId) {
         val store = exploreStore ?: return@LaunchedEffect
-        store.loadCached()
-        runCatching { store.refresh() }
+        if (store.snapshot.value.serverRevision == null) store.loadCached()
+        store.refresh()
     }
 
     LaunchedEffect(entityId, reload) {
@@ -257,13 +252,13 @@ internal fun EntityDetailPage(
                                                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
                                                 if (!sheetOpen) {
                                                     val store = exploreStore
-                                                    if (store != null) {
+                                                    if (store != null && card.lifecycleStatus == "ACTIVE" && (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())) {
                                                         EntityWantActions(
                                                             store = store,
                                                             entityId = card.id,
                                                             placeName = card.name,
                                                             onBeen = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
-                                                            onChanged = onChanged,
+                                                            afterChange = refreshOfflineQueue,
                                                             visitedOnCard = card.visited,
                                                         )
                                                     } else {
@@ -321,7 +316,7 @@ internal fun EntityDetailPage(
                                                 try {
                                                     api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
                                                         countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
-                                                    runCatching { exploreStore?.refresh() }
+                                                    cancellableRunCatching { exploreStore?.refresh() }
                                                     sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
                                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                                     throw cancelled
@@ -374,7 +369,7 @@ internal fun EntityDetailPage(
                                     scope.launch {
                                         runCatching { api.deleteVisit(visit.id) }
                                             .onSuccess {
-                                                runCatching { exploreStore?.refresh() }
+                                                cancellableRunCatching { exploreStore?.refresh() }
                                                 deleted = visit; notice = null; reload++; onChanged()
                                             }
                                             .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
@@ -386,7 +381,7 @@ internal fun EntityDetailPage(
                         // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
                         if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { editing = null }, onSaved = {
                             editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++
-                            scope.launch { runCatching { exploreStore?.refresh() } }
+                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
                             onChanged()
                         })
                     }
@@ -396,7 +391,7 @@ internal fun EntityDetailPage(
                         scope.launch {
                             runCatching { api.restoreActivity(gone.activityId) }
                                 .onSuccess {
-                                    runCatching { exploreStore?.refresh() }
+                                    cancellableRunCatching { exploreStore?.refresh() }
                                     deleted = null; reload++; onChanged()
                                 }
                                 .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
@@ -414,42 +409,57 @@ private fun EntityWantActions(
     entityId: String,
     placeName: String,
     onBeen: () -> Unit,
-    onChanged: () -> Unit,
+    afterChange: suspend () -> Unit,
     visitedOnCard: Boolean,
 ) {
+    val strings = LocalUiStrings.current
     val snap by store.snapshot.collectAsState()
-    val model = placeActionModel(snap.state, entityId, wantConflictIds(snap.conflicts, entityId))
     val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    fun change(block: suspend () -> Unit) {
-        if (busy) return
-        busy = true
-        scope.launch {
-            try {
-                runCatching { block() }
-                runCatching { store.syncAndRefresh() }
-                onChanged()
-            } finally {
-                busy = false
-            }
-        }
+    val session = remember(store, entityId, scope) { ExploreActionSession(store, scope) }
+    session.onBeen = { onBeen() }
+    session.afterChange = afterChange
+    var history by remember(store, entityId, snap.serverRevision) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
+    var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
+    var historyRetry by remember(store, entityId) { mutableStateOf(0) }
+    LaunchedEffect(store, entityId, snap.serverRevision, historyRetry) {
+        val revision = snap.serverRevision ?: return@LaunchedEffect
+        historyFailed = false
+        cancellableRunCatching { store.closedHistory(entityId, revision) }
+            .onSuccess { history = it }
+            .onFailure { historyFailed = true }
     }
-    PlaceActions(
-        model = model,
-        placeId = entityId,
-        placeName = placeName,
-        enabled = !busy,
-        detailed = true,
-        beenTestTag = "entity-mark-visited",
-        visitedOnCard = visitedOnCard,
-        onBeen = onBeen,
-        onWant = { change { store.enqueueWant(entityId, model.wantAction) } },
-        onLink = { evidenceId -> change { store.enqueueWant(entityId, WantAction.LINK, evidenceId = evidenceId) } },
-        onUnlink = { change { store.enqueueWant(entityId, WantAction.UNLINK) } },
-        onDeleteHistory = { episodeId -> change { store.enqueueWant(entityId, WantAction.DELETE_HISTORY, episodeId = episodeId) } },
-        onRetryConflict = { conflictId -> change { store.retryConflictWithLatestRevision(conflictId) } },
-        onDiscardConflict = { conflictId -> change { store.discardConflict(conflictId) } },
-    )
+    if (snap.serverRevision == null || snap.editionMismatch) {
+        ActionPill(
+            text = strings.text(if (visitedOnCard) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED),
+            icon = StatIcons.Check, filled = true,
+            modifier = Modifier.testTag("entity-mark-visited"),
+            onClick = onBeen,
+        )
+        Text(strings.text(UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall)
+        TextButton(onClick = { scope.launch { store.refresh() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+    } else {
+        val model = session.model(snap, entityId)
+        PlaceActions(
+            model = model,
+            placeId = entityId,
+            placeName = placeName,
+            enabled = !session.busy,
+            detailed = true,
+            beenTestTag = "entity-mark-visited",
+            visitedOnCard = visitedOnCard,
+            closedHistory = history,
+            onBeen = onBeen,
+            onWant = { session.launch { session.want(entityId, model.wantAction) } },
+            onLink = { evidenceId -> session.launch { session.want(entityId, WantAction.LINK, evidenceId = evidenceId) } },
+            onUnlink = { session.launch { session.want(entityId, WantAction.UNLINK) } },
+            onDeleteHistory = { episodeId -> session.launch { session.want(entityId, WantAction.DELETE_HISTORY, episodeId = episodeId) } },
+            onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+            onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
+        )
+        if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
+        if (historyFailed) TextButton(onClick = { historyRetry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
+        ExploreActionError(session)
+    }
 }
 
 /** The shape [VisitEditSheet] (TV-216) edits; only the visit id and its current values matter, the sheet reloads the row itself. */

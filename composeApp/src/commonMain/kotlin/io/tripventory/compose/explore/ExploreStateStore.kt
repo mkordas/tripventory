@@ -7,6 +7,10 @@ import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.WantEpisode
+import io.tripventory.shared.api.WantEpisodeDto
+import io.tripventory.shared.offline.MutationStream
+import io.tripventory.shared.offline.streamOf
 import io.tripventory.shared.offline.ExploreOverlayResult
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.OfflineExploreOverlay
@@ -148,15 +152,25 @@ class ExploreStateStore(
         episodeId: String? = null,
         evidenceId: String? = null,
         operationId: String = outbox.newClientMutationId(),
+        undoPrevious: WantEpisode? = null,
     ): PendingMutation = mutex.withLock {
         if (cachedServerState == null) {
             cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
         }
         val nowMs = clockEpochMillis()
-        val existingPendingForPlace = outbox.pending().lastOrNull { item ->
+        val pending = outbox.pending()
+        require(pending.none { it.state == MutationState.CONFLICT && streamOf(it) == MutationStream.entity(geoEntityId) }) {
+            "Resolve the pending conflict before changing this Want."
+        }
+        val existingPendingForPlace = pending.lastOrNull { item ->
             if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return@lastOrNull false
             val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
             env?.wantMutation?.geoEntityId == geoEntityId
+        }
+        if (action == WantAction.UNDO) {
+            require(existingPendingForPlace == null || existingPendingForPlace.clientMutationId == episodeId) {
+                "A later Want operation is pending."
+            }
         }
         val serverIntentRevision = cachedServerState?.places
             ?.firstOrNull { it.geoEntityId == geoEntityId }
@@ -176,6 +190,7 @@ class ExploreStateStore(
                 evidenceId = evidenceId,
                 clientOccurredAt = Instant.fromEpochMilliseconds(nowMs).toString(),
                 dependsOnMutationId = dependsOn,
+                undoPrevious = undoPrevious,
             )
         )
         val payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), envelope)
@@ -187,6 +202,21 @@ class ExploreStateStore(
         )
         emitProjectedLocked()
         queued
+    }
+
+    /** Read one place's revision-bound private history, not the global history feed. */
+    suspend fun closedHistory(placeId: String, revision: String): List<WantEpisodeDto> {
+        val result = mutableListOf<WantEpisodeDto>()
+        var offset = 0
+        do {
+            val page = api.explorePlaceHistory(placeId, revision, offset, 100)
+            check(page.revision == revision)
+            result += page.entries.mapNotNull { it.intent }.filter { it.geoEntityId == placeId && it.closedAt != null }
+            val next = page.nextOffset ?: break
+            check(next > offset)
+            offset = next
+        } while (true)
+        return result.sortedByDescending { it.wantedAt }
     }
 
     /** Re-projects [snapshot] from cached server state and the latest outbox contents (e.g. after visit/trip edits). */

@@ -68,6 +68,7 @@ internal fun ExploreScreen(
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a place. */
     onOpenEntity: ((String) -> Unit)? = null,
     onCheckInPlace: ((String) -> Unit)? = null,
+    exploreStore: ExploreStateStore? = null,
     onSearchEntity: ((String) -> Unit)? = onOpenEntity,
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
@@ -167,6 +168,7 @@ internal fun ExploreScreen(
                 active = true,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+                sharedStore = exploreStore,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
         }

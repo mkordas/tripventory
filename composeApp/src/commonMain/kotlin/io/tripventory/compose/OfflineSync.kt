@@ -46,7 +46,12 @@ class KtorOfflineMutationTransport(
             val request = buildJsonObject {
                 put("clientMutationId", mutation.clientMutationId)
                 put("mutationType", mutation.mutationType)
-                payload.forEach { (key, value) -> put(key, value) }
+                payload.forEach { (key, value) ->
+                    // Undo's local projection snapshot is not part of the server command.
+                    put(key, if (key == "wantMutation") {
+                        kotlinx.serialization.json.JsonObject(value.jsonObject - "undoPrevious")
+                    } else value)
+                }
             }
             val responseBody = withAccessTokenRetry(accessTokens) { token ->
                 http.post("$baseUrl/api/v1/sync/mutations") {
@@ -69,6 +74,8 @@ class KtorOfflineMutationTransport(
             } else MutationSendResult.RetryableFailure(message)
         } catch (error: ServerResponseException) {
             MutationSendResult.RetryableFailure("Server is temporarily unavailable (${error.response.status.value})")
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             MutationSendResult.RetryableFailure(error.message ?: "Network is unavailable")
         }

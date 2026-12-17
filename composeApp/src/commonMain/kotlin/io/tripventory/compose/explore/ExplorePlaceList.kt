@@ -25,12 +25,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +62,6 @@ import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.InkState
 import io.tripventory.compose.art.InkState as ArtInkState
-import kotlinx.coroutines.launch
 
 private fun InkState.toArtInkState(): ArtInkState = when (this) {
     InkState.GHOST -> ArtInkState.GHOST
@@ -331,7 +331,6 @@ private fun ExplorePlaceRow(
 ) {
     val strings = LocalUiStrings.current
     val session = LocalExploreActions.current
-    val scope = rememberCoroutineScope()
     val bulkOn = session?.selecting == true
     val bulkMarked = session != null && session.selecting && place.id in session.selected
     val model = if (session != null && stateKnown) session.model(snapshot, place.id) else null
@@ -339,7 +338,7 @@ private fun ExplorePlaceRow(
     val artState = inkState.toArtInkState()
     val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
     val category = CollectibleCategory.fromPlaceCode(place.categoryCode) ?: place.unescoKind?.emblem() ?: CollectibleCategory.LANDMARK
-    val marked = isSelected || bulkMarked
+    val marked = if (bulkOn) bulkMarked else isSelected
     val containerColor = if (marked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -356,9 +355,10 @@ private fun ExplorePlaceRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clickable(role = Role.Button, onClick = {
-                    if (bulkOn && session != null) session.toggle(place.id) else onRowClick()
-                })
+                .then(if (bulkOn && session != null) {
+                    Modifier.toggleable(value = bulkMarked, enabled = !session.busy, role = Role.Checkbox,
+                        onValueChange = { session.toggle(place.id) })
+                } else Modifier.clickable(role = Role.Button, onClick = onRowClick))
                 .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -416,7 +416,8 @@ private fun ExplorePlaceRow(
                     }
                 }
             }
-            IconButton(
+            if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
+            else IconButton(
                 onClick = onOpenClick,
                 modifier = Modifier.size(48.dp).testTag("explore-place-open-${place.id}"),
             ) {
@@ -428,7 +429,7 @@ private fun ExplorePlaceRow(
             }
         }
     }
-    if (model != null && session != null) {
+    if (model != null && session != null && !bulkOn) {
         PlaceActions(
             model = model,
             placeId = place.id,
@@ -436,14 +437,14 @@ private fun ExplorePlaceRow(
             enabled = !session.busy,
             detailed = false,
             onBeen = { session.been(place.id) },
-            onWant = { scope.launch { session.want(place.id, model.wantAction) } },
-            onLink = { evidenceId -> scope.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
-            onUnlink = { scope.launch { session.want(place.id, WantAction.UNLINK) } },
+            onWant = { session.launch { session.want(place.id, model.wantAction) } },
+            onLink = { evidenceId -> session.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
+            onUnlink = { session.launch { session.want(place.id, WantAction.UNLINK) } },
             onDeleteHistory = { episodeId ->
-                scope.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                session.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
             },
-            onRetryConflict = { conflictId -> scope.launch { session.retry(conflictId) } },
-            onDiscardConflict = { conflictId -> scope.launch { session.discard(conflictId) } },
+            onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+            onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
         )
     }
     }

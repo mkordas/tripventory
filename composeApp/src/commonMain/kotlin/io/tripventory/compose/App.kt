@@ -255,8 +255,16 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
-    val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
+    val offlineTransport = remember(tokenProvider, offlineOutbox) {
+        KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
+            io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
+        }
+    }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
+    val exploreStore = remember(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync) {
+        io.tripventory.compose.explore.ExploreStateStore(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync)
+    }
+    val latestExploreStore by rememberUpdatedState(exploreStore)
     val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope) {
         AppSessionController(
             flightApi = activeFlightApi,
@@ -265,7 +273,11 @@ fun App(
             offlineSync = offlineSync,
             scope = scope,
             strings = { latestStrings },
-            airportFallback = { airportCatalogue.searchOptions(it) }
+            airportFallback = { airportCatalogue.searchOptions(it) },
+            onOfflineSynced = {
+                val store = latestExploreStore
+                if (store.snapshot.value.serverRevision != null) store.refresh()
+            },
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
@@ -785,7 +797,8 @@ fun App(
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
-                            readCache = readCache, offlineOutbox = offlineOutbox, accountNamespace = accountNamespace,
+                            exploreStore = exploreStore,
+                            refreshOfflineQueue = { controller.refreshPendingMutations() },
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
@@ -835,6 +848,7 @@ fun App(
                             section = (route as? AppRoute.Explore)?.section,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            exploreStore = exploreStore,
                             onCheckInPlace = { id ->
                                 navigate(AppRoute.EntityCard(id))
                                 captureCheckInEntity = id

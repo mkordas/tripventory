@@ -62,8 +62,8 @@ internal class ExploreProjection(
         return ExplorePlaceStateDto(placeId, status, intentRevision(placeId), facts.size, facts.take(2), intent, fulfilled)
     }
 
-    fun history(): Sequence<ExploreHistoryEntryDto> = sequence {
-        for (place in (evidence.keys + episodes.keys).sorted()) {
+    fun history(placeId: String? = null): Sequence<ExploreHistoryEntryDto> = sequence {
+        for (place in (evidence.keys + episodes.keys).filter { placeId == null || it == canonicalId(placeId) }.sorted()) {
             val facts = evidence[place].orEmpty()
             val index = FulfilmentIndex(facts)
             for (record in facts) yield(ExploreHistoryEntryDto(evidence = record))

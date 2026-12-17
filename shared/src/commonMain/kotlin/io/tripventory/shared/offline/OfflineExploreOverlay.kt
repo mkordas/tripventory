@@ -387,6 +387,14 @@ object OfflineExploreOverlay {
                     episodes[currentIdx] = current.copy(explicitFulfilmentEvidenceId = null)
                 }
             }
+            WantAction.UNDO -> {
+                // Restore the previous intent, not an inverse SET/CLEAR with a new date.
+                if (currentIdx >= 0) episodes.removeAt(currentIdx)
+                command.undoPrevious?.let { previous ->
+                    episodes.removeAll { it.episodeId == previous.episodeId }
+                    episodes.add(previous)
+                }
+            }
             WantAction.DELETE_HISTORY -> {
                 val episodeId = command.episodeId ?: return
                 if (current != null && current.episodeId == episodeId) return

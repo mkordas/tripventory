@@ -42,13 +42,13 @@ class ExploreService(
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun history(userId: UUID, revision: String, offset: Int, limit: Int): ExploreHistoryDto {
+    fun history(userId: UUID, revision: String, offset: Int, limit: Int, placeId: UUID? = null): ExploreHistoryDto {
         require(offset >= 0 && limit in 1..100) { "History requires a nonnegative offset and a limit from 1 to 100." }
         val projection = project(userId)
         if (projection.revision(userId.toString()) != revision) {
             throw ConflictException("Explore state changed. Refresh it before reading more history.")
         }
-        val entries = projection.history().drop(offset).take(limit + 1).toList()
+        val entries = projection.history(placeId?.toString()).drop(offset).take(limit + 1).toList()
         return ExploreHistoryDto(projection.edition, revision, entries.take(limit), (offset + limit).takeIf { entries.size > limit })
     }
 
@@ -83,7 +83,10 @@ class ExploreService(
         val rawEpisodes = projection.rawEpisodesByPlace[canonical].orEmpty()
         val lastBoundary = rawEpisodes.maxOfOrNull { Instant.parse(it.closedAt ?: it.wantedAt) }
         val at = if (lastBoundary == null) now else maxOf(now, lastBoundary.plus(1, ChronoUnit.MICROS))
-        val changed = applyAction(userId, canonicalId, command, projection, episodes, at, uncertain)
+        val reversible = command.action == WantAction.SET || command.action == WantAction.CLEAR
+        val previous = episodes.lastOrNull()?.takeIf { it.closedAt == null }
+        val createdId = if (command.action == WantAction.SET) UUID.randomUUID() else null
+        val changed = applyAction(userId, canonicalId, command, projection, episodes, at, uncertain, createdId)
         val revised = if (changed) {
             repository.advanceRevision(userId, canonicalId)
             val revisions = repository.revisions(userId)
@@ -92,14 +95,19 @@ class ExploreService(
         } else {
             projection.intentRevision(canonical)
         }
-        repository.remember(userId, operationId, WantReceipt(digest, revised))
+        repository.remember(userId, operationId, WantReceipt(
+            digest, revised,
+            undoPlaceId = canonical.takeIf { reversible },
+            previousEpisodeId = previous?.episodeId?.takeIf { reversible && changed },
+            createdEpisodeId = createdId?.toString()?.takeIf { changed },
+        ))
         return WantMutationResultDto(revised)
     }
 
     private fun validate(command: WantMutationDto) {
         val hasEpisode = command.episodeId != null
         val hasEvidence = command.evidenceId != null
-        require(hasEpisode == (command.action == WantAction.DELETE_HISTORY) && hasEvidence == (command.action == WantAction.LINK)) {
+        require(hasEpisode == (command.action in setOf(WantAction.DELETE_HISTORY, WantAction.UNDO)) && hasEvidence == (command.action == WantAction.LINK)) {
             "Want action has missing or unexpected fields."
         }
         command.episodeId?.let(UUID::fromString)
@@ -119,6 +127,7 @@ class ExploreService(
         episodes: List<WantEpisodeDto>,
         at: Instant,
         uncertain: Boolean,
+        createdId: UUID?,
     ): Boolean {
         val place = placeId.toString()
         val current = episodes.lastOrNull()?.takeIf { it.closedAt == null && place in projection.activePlaces }
@@ -128,7 +137,7 @@ class ExploreService(
                 if (current != null && fulfilment(current, facts) == null) return false
                 persistMergeBoundaries(userId, projection.rawEpisodesByPlace[place].orEmpty(), episodes)
                 current?.let { repository.close(userId, it.episodeId, at, uncertain) }
-                repository.create(userId, placeId, at, uncertain)
+                repository.create(userId, placeId, at, uncertain, checkNotNull(createdId))
             }
             WantAction.CLEAR -> {
                 if (current == null) return false
@@ -142,6 +151,25 @@ class ExploreService(
                 }
                 if (episode.linkedEvidenceId == evidenceId) return false
                 repository.link(userId, episode.episodeId, evidenceId)
+            }
+            WantAction.UNDO -> {
+                val receipt = repository.receipt(userId, UUID.fromString(checkNotNull(command.episodeId)))
+                    ?: throw NotFoundException("Original Want operation was not found.")
+                if (receipt.undoPlaceId != place || receipt.resultRevision != projection.intentRevision(place)) {
+                    throw ConflictException("The original Want operation is no longer the latest change.")
+                }
+                val created = receipt.createdEpisodeId
+                val previous = receipt.previousEpisodeId
+                if (created == null && previous == null) return false
+                if (created != null && current?.episodeId != created ||
+                    created == null && current != null ||
+                    previous != null && episodes.none { it.episodeId == previous && it.closedAt != null }
+                ) throw ConflictException("The original Want episode has changed.")
+                // Remove only the episode created by the original SET, then reopen its predecessor.
+                // No visit, footprint or TP is written; dates and evidence links are preserved.
+                persistMergeBoundaries(userId, projection.rawEpisodesByPlace[place].orEmpty(), episodes)
+                created?.let { repository.delete(userId, it) }
+                previous?.let { repository.reopen(userId, it) }
             }
             WantAction.DELETE_HISTORY -> {
                 val episode = episodes.firstOrNull { it.episodeId == command.episodeId }

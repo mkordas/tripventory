@@ -1,6 +1,7 @@
 package io.tripventory.shared.explore
 
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 /**
  * Precision of an active qualifying visit or non-transit stop's actual occurrence interval
@@ -76,6 +77,7 @@ data class PlaceEvidence(
  * A new Want after an earlier fulfilled or cleared intent closes the previous open episode
  * and starts a new one. Want never writes a visit, activity, TP, or footprint.
  */
+@Serializable
 data class WantEpisode(
     val episodeId: String,
     val placeId: String,

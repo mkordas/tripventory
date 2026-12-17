@@ -199,7 +199,9 @@ data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int)
  * keep syncing past a conflict; a transient failure (usually the network) stops the whole run.
  */
 class OfflineSyncEngine(private val outbox: PendingMutationStore, private val transport: MutationTransport) {
-    suspend fun syncOnce(): SyncSummary {
+    private val syncMutex = Mutex()
+
+    suspend fun syncOnce(): SyncSummary = syncMutex.withLock {
         var applied = 0
         var conflicts = 0
         val blocked = mutableSetOf<MutationStream>()
@@ -218,6 +220,6 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 is MutationSendResult.RetryableFailure -> break
             }
         }
-        return SyncSummary(applied, conflicts, outbox.pending().size)
+        SyncSummary(applied, conflicts, outbox.pending().size)
     }
 }

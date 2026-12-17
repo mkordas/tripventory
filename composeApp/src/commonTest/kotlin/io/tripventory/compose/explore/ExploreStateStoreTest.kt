@@ -163,11 +163,13 @@ class ExploreStateStoreTest {
         api.mutateWant(placeId, WantMutationDto(opId, "rev-2", WantAction.CLEAR))
         api.mutateWant(placeId, WantMutationDto(opId, "rev-2", WantAction.LINK, evidenceId = opId))
         api.mutateWant(placeId, WantMutationDto(opId, "rev-2", WantAction.DELETE_HISTORY, episodeId = opId))
+        api.mutateWant(placeId, WantMutationDto(opId, "rev-2", WantAction.UNDO, episodeId = opId))
 
         assertTrue(requests.contains(HttpMethod.Put to "/api/v1/explore/want/$placeId"))
         assertTrue(requests.contains(HttpMethod.Delete to "/api/v1/explore/want/$placeId"))
         assertTrue(requests.contains(HttpMethod.Post to "/api/v1/explore/want/$placeId/fulfilment"))
         assertTrue(requests.contains(HttpMethod.Delete to "/api/v1/explore/want/$placeId/history"))
+        assertTrue(requests.contains(HttpMethod.Post to "/api/v1/explore/want/$placeId/undo"))
     }
 
     @Test
@@ -337,6 +339,32 @@ class ExploreStateStoreTest {
         assertEquals(1, recovered.applied)
         assertEquals(0, recovered.conflicts)
         assertEquals(0, recovered.remaining)
+    }
+
+    @Test
+    fun `bulk undo restores original offline chronology and does not enqueue a new SET`() = runTest {
+        val place = "place"
+        val api = FakeExploreApi {
+            ExploreStateFetch.Updated(ExploreStateDto("ed", "rev", listOf(
+                ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "1", 0, emptyList(),
+                    WantEpisodeDto("original", place, "2026-01-01T10:00:00Z")),
+            )))
+        }
+        val outbox = OfflineOutbox(MapSettingsFake(), "undo")
+        val store = ExploreStateStore("undo", api, OfflineReadCache(TestCacheStorage(), "undo"), outbox)
+        store.refresh()
+        val session = ExploreActionSession(store, this)
+        session.selected = setOf(place)
+        val before = store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single()
+        session.applyBulk(WantAction.CLEAR)
+        assertEquals(InkState.GHOST, store.snapshot.value.state.inkStateOf(place))
+        val operation = outbox.pending().single().clientMutationId
+        session.undo()
+        assertEquals(before, store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single())
+        val undo = json.decodeFromString(WantMutationEnvelope.serializer(), outbox.pending().last().payloadJson).wantMutation
+        assertEquals(WantAction.UNDO, undo.action)
+        assertEquals(operation, undo.episodeId)
+        assertTrue(session.undoSteps.isEmpty())
     }
 
     @Test

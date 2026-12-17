@@ -64,13 +64,14 @@ data class ExploreHistoryDto(
 )
 
 @Serializable
-enum class WantAction { SET, CLEAR, LINK, UNLINK, DELETE_HISTORY }
+enum class WantAction { SET, CLEAR, LINK, UNLINK, DELETE_HISTORY, UNDO }
 
 @Serializable
 data class WantMutationDto(
     val operationId: String,
     val expectedIntentRevision: String,
     val action: WantAction,
+    /** History episode for DELETE_HISTORY; original SET/CLEAR operation ID for UNDO. */
     val episodeId: String? = null,
     val evidenceId: String? = null,
     val clientOccurredAt: String? = null,

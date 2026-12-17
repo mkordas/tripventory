@@ -49,7 +49,8 @@ class ExploreStateController(
         @RequestParam revision: String,
         @RequestParam(defaultValue = "0") offset: Int,
         @RequestParam(defaultValue = "50") limit: Int,
-    ) = service.history(currentUser.requireUserId(), revision, offset, limit)
+        @RequestParam(required = false) geoEntityId: UUID? = null,
+    ) = service.history(currentUser.requireUserId(), revision, offset, limit, geoEntityId)
 
     @PutMapping("/want/{geoEntityId}")
     fun want(@PathVariable geoEntityId: UUID, @RequestBody command: WantMutationDto) =
@@ -62,6 +63,10 @@ class ExploreStateController(
     @PostMapping("/want/{geoEntityId}/fulfilment")
     fun fulfilment(@PathVariable geoEntityId: UUID, @RequestBody command: WantMutationDto) =
         act(geoEntityId, command, setOf(WantAction.LINK, WantAction.UNLINK))
+
+    @PostMapping("/want/{geoEntityId}/undo")
+    fun undo(@PathVariable geoEntityId: UUID, @RequestBody command: WantMutationDto) =
+        act(geoEntityId, command, setOf(WantAction.UNDO))
 
     @DeleteMapping("/want/{geoEntityId}/history")
     fun deleteHistory(@PathVariable geoEntityId: UUID, @RequestBody command: WantMutationDto) =

@@ -43,6 +43,7 @@ internal fun PlaceActions(
     beenTestTag: String? = null,
     /** Entity card already knows a saved visit; keep the Been label in step with that card. */
     visitedOnCard: Boolean = false,
+    closedHistory: List<io.tripventory.shared.api.WantEpisodeDto> = emptyList(),
     onBeen: () -> Unit,
     onWant: () -> Unit,
     onLink: (String) -> Unit,
@@ -63,7 +64,7 @@ internal fun PlaceActions(
     val beenKnown = model.been || visitedOnCard
     val beenLabel = strings.text(if (beenKnown) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED)
     val wantLabel = strings.text(
-        if (model.wantControl == WantControl.GO_AGAIN) UiTextWorld.EXPLORE_STATE_GO_AGAIN else UiTextWorld.EXPLORE_STATE_WANT,
+        if (model.wantControl == WantControl.GO_AGAIN || visitedOnCard) UiTextWorld.EXPLORE_STATE_GO_AGAIN else UiTextWorld.EXPLORE_STATE_WANT,
     )
     val wantDescription = if (model.wantSelected) strings.text(UiTextWorld.EXPLORE_ACTION_CLEAR_WANT) else wantLabel
     Column(
@@ -155,15 +156,16 @@ internal fun PlaceActions(
             ) { Text(strings.text(UiTextWorld.EXPLORE_ACTION_KEEP_OPEN)) }
         }
         if (detailed) {
-            model.closedEpisodeIds.forEach { episodeId ->
+            closedHistory.forEach { episode ->
+                val episodeId = episode.episodeId
                 TextButton(
                     onClick = {
                         focus.clearFocus(force = true)
                         onDeleteHistory(episodeId)
                     },
-                    enabled = enabled,
+                    enabled = enabled && !model.wantBlocked,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("explore-want-history-$episodeId"),
-                ) { Text(strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)) }
+                ) { Text("${strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)} · ${episode.wantedAt.take(10)}") }
             }
         }
     }
