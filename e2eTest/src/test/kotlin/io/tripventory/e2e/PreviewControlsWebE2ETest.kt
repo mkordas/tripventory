@@ -55,7 +55,11 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                 }
                 else -> {
                     val origin = if (path.startsWith("/api/")) api else webBaseUrl
-                    val response = route.fetch(Route.FetchOptions().setUrl(origin + path))
+                    val options = Route.FetchOptions().setUrl(origin + path)
+                    if (path.startsWith("/api/")) {
+                        fixtureOrigin?.let { options.setHeaders(route.request().headers() + ("origin" to it)) }
+                    }
+                    val response = route.fetch(options)
                     route.fulfill(Route.FulfillOptions().setResponse(response))
                 }
             }

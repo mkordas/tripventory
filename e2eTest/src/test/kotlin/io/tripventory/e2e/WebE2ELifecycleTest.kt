@@ -1,0 +1,142 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Isolated
+import org.junit.jupiter.api.TestInfo
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+@Tag("smoke")
+@Isolated
+class WebE2ELifecycleTest {
+    @TempDir
+    lateinit var artifacts: Path
+
+    @Test
+    fun resetFailureIsMeasuredWithoutBrowser(info: TestInfo) {
+        val fixture = Fixture(artifacts, failReset = true)
+        fixture.beginLifecycle("fixture", "reset failure")
+        val failure = assertFailsWith<IllegalStateException> { fixture.openBrowserContext(info) }
+        assertEquals("reset failed", failure.message)
+        fixture.closeBrowserContext()
+        fixture.finishLifecycle(true)
+        val timing = Files.readString(fixture.evidenceDirectory().resolve("timing.tsv")).trim().split('\t')
+        assertEquals("failed", timing[1])
+        assertEquals("0", timing[4])
+        assertFalse(Files.exists(fixture.evidenceDirectory().resolve("trace.zip")))
+    }
+
+    @Test
+    fun contextsAreIsolatedEvidenceRetainedAndBrowserRecovers(info: TestInfo) {
+        BrowserSessionPool("regression", artifacts).use { pool ->
+            val session = pool.acquire()
+            val first = openFixture(session, info, "failed")
+            try {
+                first.browserPage().evaluate("() => localStorage.setItem('test', 'private')")
+                assertEquals(12.0, requestWeather(first.browserPage()))
+                first.browserPage().route("https://api.open-meteo.com/v1/forecast?**") { route ->
+                    route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                        .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                        .setBody("""{"current":{"temperature_2m":4.0}}"""))
+                }
+                assertEquals(4.0, requestWeather(first.browserPage()))
+                first.bodyFinished(true)
+            } finally {
+                first.closeBrowserContext()
+                first.finishLifecycle(true)
+            }
+            assertTrue(Files.size(first.evidenceDirectory().resolve("trace.zip")) > 0)
+            assertTrue(Files.size(first.evidenceDirectory().resolve("final.png")) > 0)
+            assertSame(session, pool.acquire())
+
+            val second = openFixture(session, info, "passed")
+            try {
+                assertEquals(null, second.browserPage().evaluate("() => localStorage.getItem('test')"))
+                assertEquals(12.0, requestWeather(second.browserPage()))
+                second.bodyFinished(false)
+            } finally {
+                second.closeBrowserContext()
+                second.finishLifecycle(false)
+            }
+            assertFalse(Files.exists(second.evidenceDirectory().resolve("trace.zip")))
+            assertFalse(Files.exists(second.evidenceDirectory().resolve("final.png")))
+
+            val late = openFixture(session, info, "late error")
+            // Emulate an API diagnostic delivered by Playwright during context shutdown.
+            late.browserPage().onClose { late.recordLateApiError() }
+            late.bodyFinished(false)
+            val failure = assertFailsWith<AssertionError> { late.closeBrowserContext() }
+            assertTrue(failure.message.orEmpty().contains("API 5xx"))
+            late.finishLifecycle(true)
+            assertTrue(Files.size(late.evidenceDirectory().resolve("trace.zip")) > 0)
+
+            session.browser.close()
+            val recovered = pool.acquire()
+            assertNotSame(session, recovered)
+            assertTrue(recovered.browser.isConnected)
+            val afterCrash = openFixture(recovered, info, "recovered")
+            try {
+                assertEquals("fixture", afterCrash.browserPage().title())
+                afterCrash.bodyFinished(false)
+            } finally {
+                afterCrash.closeBrowserContext()
+                afterCrash.finishLifecycle(false)
+            }
+        }
+    }
+
+    private fun requestWeather(page: Page): Double =
+        (page.evaluate("""async () => {
+            const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50&longitude=19');
+            if (!response.ok) throw new Error('Weather fixture returned ' + response.status);
+            return (await response.json()).current.temperature_2m;
+        }""") as Number).toDouble()
+
+    private fun openFixture(session: BrowserSession, info: TestInfo, name: String): Fixture =
+        Fixture(artifacts).also { fixture ->
+            fixture.beginLifecycle("fixture", name)
+            fixture.sessionBrowser = session.browser
+            fixture.httpClient = session.httpClient
+            try {
+                fixture.openBrowserContext(info)
+                fixture.bodyStarted()
+                fixture.browserPage().route("https://fixture.invalid/**") { route ->
+                    route.fulfill(Route.FulfillOptions().setContentType("text/html")
+                        .setBody("<html><title>fixture</title><body>fixture</body></html>"))
+                }
+                fixture.browserPage().navigate("https://fixture.invalid/")
+            } catch (failure: Throwable) {
+                try {
+                    fixture.closeBrowserContext()
+                } catch (cleanup: Throwable) {
+                    failure.addSuppressed(cleanup)
+                } finally {
+                    fixture.finishLifecycle(true)
+                }
+                throw failure
+            }
+        }
+
+    private class Fixture(private val root: Path, private val failReset: Boolean = false) : WebE2ESupport() {
+        override fun resetDemoTravelData() {
+            if (failReset) error("reset failed")
+        }
+        override fun artifactsDirectory(): Path = root
+        override fun evidenceMode(): E2eEvidenceMode = E2eEvidenceMode.STANDARD
+        fun evidenceDirectory(): Path = root.resolve(currentTestName)
+        fun browserPage(): Page = page
+        fun recordLateApiError() {
+            serverErrorResponses += "500 GET /api/fixture"
+        }
+    }
+}
