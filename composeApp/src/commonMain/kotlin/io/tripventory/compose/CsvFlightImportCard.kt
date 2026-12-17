@@ -55,10 +55,15 @@ import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
 private sealed interface CsvRetryAction {
+    data class Preview(val text: String) : CsvRetryAction
     data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : CsvRetryAction
     data class ResetReview(val batchId: String) : CsvRetryAction
     data class Commit(val batchId: String) : CsvRetryAction
@@ -85,7 +90,7 @@ internal fun CsvFlightImportCard(
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
     var busy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
-    var errorMessage by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var importError by remember(accountNamespace) { mutableStateOf<UserFacingError?>(null) }
     var retryAction by remember(accountNamespace) { mutableStateOf<CsvRetryAction?>(null) }
     var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
     var page by remember(accountNamespace) { mutableStateOf(0) }
@@ -131,7 +136,7 @@ internal fun CsvFlightImportCard(
 
     LaunchedEffect(strings.language.code) {
         message = null
-        errorMessage = null
+        importError = null
     }
 
     LaunchedEffect(api, accountNamespace) {
@@ -153,7 +158,7 @@ internal fun CsvFlightImportCard(
         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
         val validSelectable = updated.rows.filter { isReviewableRow(it, updated.status) }.map { it.rowNumber }.toSet()
         selectedRows = selectedRows.intersect(validSelectable)
-        errorMessage = null
+        importError = null
         retryAction = null
         if (statusMessage != null) message = statusMessage
     }
@@ -161,7 +166,7 @@ internal fun CsvFlightImportCard(
     fun submitCsvPreview(text: String = csvText) {
         busy = true
         message = null
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
             runCatching { api.previewFlightCsv(text) }
@@ -182,7 +187,10 @@ internal fun CsvFlightImportCard(
                     )
                     refreshQualityCount()
                 }
-                .onFailure { errorMessage = strings.text(UiTextWorld.PREVIEW_FAILED) }
+                .onFailure {
+                    importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
+                    retryAction = CsvRetryAction.Preview(text)
+                }
             busy = false
         }
     }
@@ -197,7 +205,7 @@ internal fun CsvFlightImportCard(
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
         if (decisions.isEmpty() || busy) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
             runCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
@@ -206,7 +214,7 @@ internal fun CsvFlightImportCard(
                     applyPreviewUpdate(it)
                 }
                 .onFailure {
-                    errorMessage = strings.text(failureKey)
+                    importError = userFacingError(it, strings.text(failureKey))
                     retryAction = CsvRetryAction.Review(batchId, decisions, failureKey)
                 }
             busy = false
@@ -216,7 +224,7 @@ internal fun CsvFlightImportCard(
     fun submitResetReview(batchId: String) {
         if (busy) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
             runCatching { api.resetFlightCsvReview(batchId) }
@@ -225,7 +233,7 @@ internal fun CsvFlightImportCard(
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_DONE))
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiTextAviation.CSV_RESET_REVIEW_FAILED)
+                    importError = userFacingError(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_FAILED))
                     retryAction = CsvRetryAction.ResetReview(batchId)
                 }
             busy = false
@@ -235,7 +243,7 @@ internal fun CsvFlightImportCard(
     fun submitCommit(batchId: String) {
         if (busy) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
             runCatching { api.commitFlightCsv(batchId) }
@@ -251,7 +259,7 @@ internal fun CsvFlightImportCard(
                     }
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
+                    importError = userFacingError(it, strings.text(UiTextAviation.IMPORT_FAILED))
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
             busy = false
@@ -319,7 +327,7 @@ internal fun CsvFlightImportCard(
                             filter = CsvRowFilter.ALL
                             page = 0
                             message = null
-                            errorMessage = null
+                            importError = null
                             retryAction = null
                             worldReveal = null
                             showWorldReveal = false
@@ -355,23 +363,25 @@ internal fun CsvFlightImportCard(
                     modifier = Modifier.testTag("flight-csv-open-reveal")
                 ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
             }
-            errorMessage?.let { err ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(err, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                    val pendingRetry = retryAction
-                    if (pendingRetry != null) {
-                        OutlinedButton(
-                            onClick = {
-                                when (pendingRetry) {
-                                    is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
-                                    is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
-                                    is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
-                                }
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.testTag("flight-csv-retry")
-                        ) { Text(strings.text(UiTextAviation.CSV_RETRY)) }
-                    }
+            if (busy) {
+                LoadingState(tag = "flight-csv-loading")
+            }
+            importError?.let { error ->
+                val pendingRetry = retryAction
+                if (pendingRetry != null) {
+                    RetryState(
+                        error = error,
+                        onRetry = {
+                            when (pendingRetry) {
+                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text)
+                                is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
+                                is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
+                                is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
+                            }
+                        }
+                    )
+                } else {
+                    Text(error.message, color = MaterialTheme.colorScheme.error)
                 }
             }
 
