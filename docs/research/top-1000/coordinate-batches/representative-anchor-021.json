@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "021",
+  "baseline_commit": "788a032230cf1ff553ccb19df814ca0c52645122",
+  "cohort_size": 2,
+  "nomination_ids": [
+    "herodium",
+    "kourion-ancient-theatre"
+  ],
+  "decision_counts": {
+    "named-feature": 2
+  },
+  "decisions": {
+    "herodium": {
+      "status": "SOURCE_POINT",
+      "latitude": "31.6308",
+      "longitude": "35.2786",
+      "source": "https://whc.unesco.org/en/tentativelists/6951",
+      "anchor_type": "named-feature",
+      "reason": "UNESCO Tentative List reference point for Herodium, corroborated by the park authority. Location is in the West Bank; existing ISR staging classification is unchanged pending separate territory review. This map pin does not imply sovereignty, access, or visit credit."
+    },
+    "kourion-ancient-theatre": {
+      "status": "SOURCE_POINT",
+      "latitude": "34.664284",
+      "longitude": "32.887833",
+      "source": "https://vici.org/vici/24750",
+      "anchor_type": "named-feature",
+      "reason": "Archaeological atlas pin for the named theatre, not the entire Kourion site; corroborated by Oxford archaeological mapping and the mapped theatre footprint. On Cyprus island within the Western Sovereign Base Area; existing CYP staging classification is unchanged pending separate territory review. No visit credit change."
+    }
+  },
+  "proximity_followups": []
+}
