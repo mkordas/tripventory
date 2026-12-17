@@ -1,7 +1,7 @@
 {
   "pr": 308,
-  "head": "58e2dbe1b2f3802c0a6d45a5815df3d79c525ba3",
-  "revision": "58e2dbe1b2f3802c0a6d45a5815df3d79c525ba3",
+  "head": "b32cba631ac68011796a25b837b9dfebb4f96345",
+  "revision": "b32cba631ac68011796a25b837b9dfebb4f96345",
   "spec": "auto",
   "views": [
     "wrapped-studio-cards-wide",
@@ -30,5 +30,5 @@
     "wrapped-studio-cards-phone": "mobile",
     "wrapped-studio-video-phone": "mobile"
   },
-  "key": "a7c8543f08bc734e"
+  "key": "1733934e757c14f9"
 }
