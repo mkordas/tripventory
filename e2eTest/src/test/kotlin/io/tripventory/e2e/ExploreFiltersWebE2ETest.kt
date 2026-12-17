@@ -21,7 +21,9 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-country-filter-phone")
         page.locator("#explore-filter-country-FRA").clickCompose()
         page.locator("#explore-facet-done").clickCompose()
-        assertThat(picker).hasCount(0)
+        assertThat(picker).isHidden()
+        assertThat(page.locator("#explore-facet-country")).containsText("1")
+        captureEvidence("explore-filter-applied-phone")
         val clear = page.locator("#explore-filter-clear")
         assertThat(clear).isVisible()
         clear.clickCompose()
@@ -32,10 +34,12 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
+        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        page.locator("#explore-set-map-unesco-sights-missing").clickCompose()
         assertThat(page.locator("#explore-map-screen")).isVisible()
         page.locator("#explore-filter-toggle").clickCompose()
         assertThat(page.locator("#explore-facet-status")).containsText("Not been")
         assertThat(page.locator("#explore-facet-set")).containsText("1")
+        captureEvidence("explore-set-scope-wide")
     }
 }

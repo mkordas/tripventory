@@ -658,7 +658,14 @@ class ExploreViewModelTest {
                 "p-fjord" -> listOf("SA")
                 else -> emptyList()
             }
-            row.copy(explore = row.explore?.copy(continentCodes = continents))
+            row.copy(
+                categoryCode = if (row.geoEntityId == "p-fjord") "PEAK" else row.categoryCode,
+                rarityTier = if (row.geoEntityId == "p-fjord") "MYTHIC" else row.rarityTier,
+                explore = row.explore?.copy(
+                    continentCodes = continents,
+                    countryIso3s = if (row.geoEntityId in setOf("p-eiffel", "p-louvre")) listOf("FRA") else listOf("TST"),
+                ),
+            )
         }
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
         val vm = ExploreViewModel("acct-filters")
@@ -699,14 +706,18 @@ class ExploreViewModelTest {
         assertFiltered(setOf("p-fjord"))
         vm.setUnescoKinds(setOf(UnescoKind.MIXED))
         assertFiltered(setOf("p-kotor-mixed", "p-st-kilda"))
-        vm.toggleCategory("LANDMARK")
-        assertFiltered(places.map { it.geoEntityId }.toSet())
-        vm.toggleRarity(RarityTier.RARE)
-        assertFiltered(places.map { it.geoEntityId }.toSet())
+        vm.toggleCategory("PEAK")
+        assertFiltered(setOf("p-fjord"))
+        vm.toggleRarity(RarityTier.MYTHIC)
+        assertFiltered(setOf("p-fjord"))
         vm.toggleSet("WORLD_ICONS_250")
         assertFiltered(setOf("p-eiffel", "p-colosseum"))
+        vm.toggleCountry("FRA")
+        assertFiltered(setOf("p-eiffel", "p-louvre"))
+        vm.toggleCountry("FRA")
         vm.toggleCountry("TST")
-        assertFiltered(places.map { it.geoEntityId }.toSet())
+        vm.toggleCategory("PEAK")
+        assertFiltered(setOf("p-fjord"))
         vm.toggleContinent("EU")
         assertFiltered(setOf("p-eiffel", "p-colosseum"))
         vm.toggleContinent("EU")
@@ -925,7 +936,9 @@ class ExploreViewModelTest {
         val before = vm.uiState.value
 
         vm.loadCityLayer(cat)
+        assertTrue(vm.uiState.value.cityLayerPoints.isEmpty())
         vm.setCityLayerVisible(true)
+        vm.loadCityLayer(cat)
         val after = vm.uiState.value
         assertEquals(listOf(ExploreCityPoint("c-paris", "Paris", GeoPoint(48.8566, 2.3522))), after.cityLayerPoints)
         assertTrue(after.cityLayerVisible)
@@ -933,4 +946,28 @@ class ExploreViewModelTest {
         assertEquals(before.displayedIds, after.displayedIds)
         assertEquals(before.nodes, after.nodes)
     }
+
+    @Test
+    fun `missing scope waits for known history and then uses real membership`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-unknown")
+        assertTrue(vm.supportsSystemSetScope("WORLD_NATIONAL_PARKS"))
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        assertTrue(vm.applySystemSetScope("WORLD_ICONS_250", SetMemberFilter.MISSING))
+        vm.searchEverywhere()
+        assertTrue(vm.uiState.value.statusFilterPending)
+        assertTrue(vm.uiState.value.displayedIds.isEmpty())
+        assertTrue(vm.uiState.value.nodes.isEmpty())
+        vm.updateExploreSnapshot(ExploreStoreSnapshot(
+            accountNamespace = "acct-unknown",
+            serverRevision = "rev",
+            state = ExploreState(footprintBeenIds = setOf("p-eiffel")),
+            freshness = ExploreFreshness.FRESH,
+        ))
+        assertFalse(vm.uiState.value.statusFilterPending)
+        assertEquals(listOf("p-colosseum"), vm.uiState.value.displayedIds)
+    }
+
 }

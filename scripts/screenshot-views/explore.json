@@ -11,6 +11,34 @@
     [
       "explore-country-filter-phone",
       "mobile"
+    ],
+    [
+      "explore-want-phone",
+      "mobile"
+    ],
+    [
+      "explore-bulk-phone",
+      "mobile"
+    ],
+    [
+      "explore-place-phone",
+      "mobile"
+    ],
+    [
+      "explore-go-again-phone",
+      "mobile"
+    ],
+    [
+      "explore-conflict-phone",
+      "mobile"
+    ],
+    [
+      "explore-filter-applied-phone",
+      "mobile"
+    ],
+    [
+      "explore-set-scope-wide",
+      "desktop"
     ]
   ],
   "paths": [],

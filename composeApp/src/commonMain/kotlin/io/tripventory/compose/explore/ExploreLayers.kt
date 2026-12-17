@@ -29,7 +29,7 @@ internal data class ExploreCityPoint(
 /** Optional city context; it is off by default and never affects attraction counts or progress. */
 @Composable
 internal fun ExploreLayers(
-    cityCount: Int,
+    cityCount: Int?,
     cityLayerVisible: Boolean,
     onToggleCities: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -39,7 +39,7 @@ internal fun ExploreLayers(
     FilterChip(
         selected = cityLayerVisible,
         onClick = { onToggleCities(!cityLayerVisible) },
-        label = { Text(if (cityLayerVisible) "$label · $cityCount" else label) },
+        label = { Text(if (cityLayerVisible && cityCount != null) "$label · $cityCount" else label) },
         modifier = modifier.heightIn(min = 48.dp).testTag("explore-layer-cities"),
     )
 }

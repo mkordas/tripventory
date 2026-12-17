@@ -312,11 +312,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
 
-        page.locator("#explore-toggle-map").clickCompose()
+        // After the mobile evidence capture, the browser size is restored immediately,
+        // but Compose can still expose coordinates from the old layout for several frames.
+        // Wait for the wide search field and the Explore route before interacting.
+        page.waitForCondition {
+            page.url().endsWith("#/explore") &&
+                (page.locator("#explore-omni-search").boundingBox()?.width ?: 0.0) > 500.0
+        }
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("everywhere")
-        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-sight-map").waitFor()
 
         val firstRow = page.locator("[id^=explore-result-]").first()
@@ -529,8 +536,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fun tapColosseum() {
             canvas.scrollComposeInMainList()
             val box = checkNotNull(canvas.boundingBox())
+            val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val x = box.x + box.width * 0.531
+            val y = box.y + box.height * 0.253
+            assertTrue(x >= viewport.x && x <= viewport.x + viewport.width &&
+                y >= viewport.y && y <= viewport.y + viewport.height, "Rome must be inside the actual scroll viewport")
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
-            page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+            page.mouse().click(x, y)
         }
         val landmarksOn = landmarks.and(page.locator("[aria-selected=true]"))
         val landmarksOff = landmarks.and(page.locator("[aria-selected=false]"))
@@ -699,6 +711,131 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-omni-search").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
             .containsText("Matterhorn")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone bulk Want undo keeps place action state and detail consistent`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        val before = want.getAttribute("aria-selected") == "true"
+        fun captureWanted() {
+            want.scrollComposeIntoView(bottomInset = 90.0)
+            captureEvidence("explore-want-phone")
+        }
+        if (before) captureWanted()
+
+        val select = page.locator("#explore-bulk-select")
+        select.clickCompose(bottomInset = 90.0)
+        // The header toggle replaces the action row and inserts the selection toolbar.
+        // Wait for that new layout before targeting the now-shorter checkbox row.
+        val count = page.locator("#explore-bulk-count")
+        count.waitFor()
+        want.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("0")
+        row.scrollComposeIntoView(bottomInset = 90.0)
+        row.clickCompose(bottomInset = 90.0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("1")
+        page.waitForCondition {
+            row.getAttribute("aria-checked") == "true" || row.getAttribute("aria-selected") == "true"
+        }
+        assertTrue(want.isHidden(), "Individual actions must not compete with bulk selection")
+        captureEvidence("explore-bulk-phone")
+        val apply = page.locator(if (before) "#explore-bulk-clear" else "#explore-bulk-want")
+        page.waitForCondition { apply.isEnabled() }
+        apply.clickCompose(bottomInset = 90.0)
+        val undo = page.locator("#explore-bulk-undo")
+        undo.waitFor()
+        page.waitForCondition { undo.isEnabled() && select.isEnabled() }
+        select.clickCompose(bottomInset = 90.0)
+        count.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        want.waitFor()
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
+        if (!before) captureWanted()
+        undo.clickCompose(bottomInset = 90.0)
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
+
+        row.clickCompose(bottomInset = 90.0)
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        page.locator("#entity-mark-visited").waitFor()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+        // Geographic context must be available even when no single art anchor exists.
+        val countryContext = page.locator("#entity-map-country-context")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(countryContext).containsText("Peru")
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-place-phone")
+        page.reload()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone repeat Want and conflicting change are clear and recoverable`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val id = page.url().substringAfterLast("/")
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        if (want.getAttribute("aria-selected") == "true") {
+            want.clickComposeInMainList()
+            page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        }
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+        page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.getByText("Marked as visited").waitFor()
+        // Check-in replaces the inline form and reloads the detail card. Wait for the
+        // persisted visit and the enabled repeat action before clicking inside the actual main viewport.
+        page.locator("#entity-visit").first().waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        want.clickComposeInMainList()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-go-again-phone")
+        // A deterministic server conflict exercises the real queue, blocked action and discard UI.
+        val mutationRoute = "**/api/v1/sync/mutations"
+        var injected = 0
+        page.route(mutationRoute) { route ->
+            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+                injected++
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(409).setContentType("application/json")
+                    .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
+            } else route.resume()
+        }
+        want.clickComposeInMainList()
+        val conflict = page.locator("#explore-want-conflict-$id")
+        conflict.waitFor()
+        assertTrue(!want.isEnabled(), "A conflicting edit must block another Want edit")
+        conflict.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-conflict-phone")
+        page.unroute(mutationRoute)
+        val discard = page.locator("[id^='explore-want-discard-']").first()
+        page.waitForCondition { discard.isEnabled() }
+        discard.clickComposeInMainList()
+        page.waitForCondition { conflict.isHidden() && want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        assertEquals(1, injected)
+        // The expected 409 is the only browser diagnostic allowed for this deliberate injection.
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+        want.clickComposeInMainList()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
     }
 
     @Test

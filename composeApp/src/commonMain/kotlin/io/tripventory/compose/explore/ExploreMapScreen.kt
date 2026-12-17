@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,14 +92,17 @@ internal fun ExploreMapScreen(
     countryPrefsVersion: Int,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
+    onCheckIn: (String) -> Unit,
+    refreshOfflineQueue: suspend () -> Unit = {},
+    sharedStore: ExploreStateStore? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
 
-    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
-        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
+        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
@@ -120,14 +124,17 @@ internal fun ExploreMapScreen(
     LaunchedEffect(placeCatalogue, strings.language.code, active) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
-            viewModel.loadCityLayer(placeCatalogue)
         }
+    }
+
+    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, uiState.catalogue?.version) {
+        if (active && uiState.cityLayerVisible) viewModel.loadCityLayer(placeCatalogue)
     }
 
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
         if (active) {
             val edition = uiState.catalogue?.version
-            exploreStore.loadCached(expectedCatalogueEdition = edition)
+            if (exploreStore.snapshot.value.serverRevision == null) exploreStore.loadCached(expectedCatalogueEdition = edition)
             storeInitialized = true
             exploreStore.refresh(expectedCatalogueEdition = edition)
         }
@@ -148,6 +155,9 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
+    val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
+    actionSession.onBeen = onCheckIn
+    actionSession.afterChange = refreshOfflineQueue
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     val queryState = rememberTextFieldState(initialText = searchInput)
@@ -276,7 +286,7 @@ internal fun ExploreMapScreen(
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
         )
         ExploreLayers(
-            cityCount = uiState.cityLayerPoints.size,
+            cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
         )
@@ -354,9 +364,11 @@ internal fun ExploreMapScreen(
         val retryLoad: () -> Unit = {
             scope.launch {
                 viewModel.loadCatalogue(placeCatalogue, strings.language.code, forceRefresh = true)
+                viewModel.loadCityLayer(placeCatalogue)
             }
         }
 
+        CompositionLocalProvider(LocalExploreActions provides actionSession) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide) {
@@ -376,8 +388,10 @@ internal fun ExploreMapScreen(
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                 isGlobalScope = true,
                                 stateKnown = uiState.stateKnown,
+                                statusFilterPending = uiState.statusFilterPending,
                                 showingUnmapped = false,
                                 onToggleUnmapped = {},
+                                showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
                             ExplorePlaceList(
                                 uiState = uiState,
@@ -419,8 +433,10 @@ internal fun ExploreMapScreen(
                                     unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                     isGlobalScope = uiState.showUnmapped,
                                     stateKnown = uiState.stateKnown,
+                                    statusFilterPending = uiState.statusFilterPending,
                                     showingUnmapped = uiState.showUnmapped,
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
+                                    showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
                                 ExplorePlaceList(
                                     uiState = uiState,
@@ -445,6 +461,7 @@ internal fun ExploreMapScreen(
                     filterBarVisible = filterBarVisible,
                 )
             }
+        }
         }
     }
 }
@@ -555,9 +572,12 @@ private fun PhoneExploreSheetLayout(
                             unmappedCount = uiState.viewportResult.unmappedCounts.total,
                             isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped,
                             stateKnown = uiState.stateKnown,
+                            statusFilterPending = uiState.statusFilterPending,
                             showingUnmapped = uiState.showUnmapped,
                             onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                             modifier = Modifier.weight(1f),
+                            showBulkSelect = showList && !uiState.stateSnapshot.editionMismatch,
+                            compactBulkSelect = true,
                         )
                         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
                             IconButton(

@@ -25,6 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +58,7 @@ import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.InkState
 import io.tripventory.compose.art.InkState as ArtInkState
@@ -89,6 +92,7 @@ internal fun ExplorePlaceList(
     val listState = rememberLazyListState()
 
     val isGlobal = uiState.isGlobalListScope
+    val globalUnmapped = remember(uiState.viewportResult.unmappedIds) { uiState.viewportResult.unmappedIds.toSet() }
     val mappedPlaces: List<ExplorePlace>
     val unmappedPlaces: List<ExplorePlace>
     if (index == null) {
@@ -98,15 +102,9 @@ internal fun ExplorePlaceList(
         mappedPlaces = emptyList()
         unmappedPlaces = uiState.activeUnmappedIds.mapNotNull { index.findById(it) }
     } else if (isGlobal) {
-        val unmappedSet = uiState.viewportResult.unmappedIds.toSet()
-        val mapped = ArrayList<ExplorePlace>(uiState.viewportResult.mappedIds.size)
-        val unmapped = ArrayList<ExplorePlace>(unmappedSet.size)
-        for (id in uiState.displayedIds) {
-            val place = index.findById(id) ?: continue
-            if (id in unmappedSet) unmapped.add(place) else mapped.add(place)
-        }
-        mappedPlaces = mapped
-        unmappedPlaces = unmapped
+        // The global index already orders mapped and unmapped rows together.
+        mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
+        unmappedPlaces = emptyList()
     } else {
         mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
         unmappedPlaces = emptyList()
@@ -141,7 +139,7 @@ internal fun ExplorePlaceList(
         userFacingError(it, strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE))
     }
     val totalVisibleCount = mappedPlaces.size + unmappedPlaces.size + if (showOverlap) overlapPlaces.size else 0
-    val screenState = resolveScreenState(
+    val screenState = if (uiState.statusFilterPending && catalogue != null) ScreenStateKind.UNKNOWN else resolveScreenState(
         count = if (catalogue != null) totalVisibleCount else null,
         loading = catalogue == null && uiState.catalogueLoading,
         error = if (catalogue == null) catError.takeUnless { uiState.catalogueOffline } else null,
@@ -192,7 +190,7 @@ internal fun ExplorePlaceList(
             }
             ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> {
                 EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
-                if (catalogue != null && screenState == ScreenStateKind.EMPTY) {
+                if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
                     if (uiState.hasActiveFilters) {
                         TextButton(
                             onClick = {
@@ -204,7 +202,7 @@ internal fun ExplorePlaceList(
                             Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR))
                         }
                     }
-                    if (!isGlobal) {
+                    if (!isGlobal && !uiState.statusFilterPending) {
                         TextButton(
                             onClick = {
                                 focusManager.clearFocus(force = true)
@@ -218,11 +216,13 @@ internal fun ExplorePlaceList(
                 }
             }
             ScreenStateKind.CONTENT -> {
+                Column(Modifier.fillMaxWidth().weight(1f)) {
+                LocalExploreActions.current?.let { if (uiState.stateKnown || it.selecting) ExploreBulkWantBar(it) }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     contentPadding = PaddingValues(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (showOverlap) {
                         item(key = "__overlap_header__") {
@@ -261,6 +261,7 @@ internal fun ExplorePlaceList(
                         items(overlapPlaces, key = { "overlap-${it.id}" }) { place ->
                             ExplorePlaceRow(
                                 place = place,
+                                snapshot = uiState.stateSnapshot,
                                 inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
@@ -283,9 +284,11 @@ internal fun ExplorePlaceList(
                             isSelected
                         ExplorePlaceRow(
                             place = place,
+                            snapshot = uiState.stateSnapshot,
                             inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                             stateKnown = uiState.stateKnown,
                             isSelected = isSelected,
+                            unmapped = isGlobal && place.id in globalUnmapped,
                             onRowClick = {
                                 if (shouldOpenDirectly) {
                                     focusManager.clearFocus(force = true)
@@ -317,6 +320,7 @@ internal fun ExplorePlaceList(
                         items(unmappedPlaces, key = { "unmapped-${it.id}" }) { place ->
                             ExplorePlaceRow(
                                 place = place,
+                                snapshot = uiState.stateSnapshot,
                                 inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
@@ -332,6 +336,7 @@ internal fun ExplorePlaceList(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -341,34 +346,50 @@ internal fun ExplorePlaceList(
 @Composable
 private fun ExplorePlaceRow(
     place: ExplorePlace,
+    snapshot: ExploreStoreSnapshot,
     inkState: InkState,
     stateKnown: Boolean,
     isSelected: Boolean,
+    unmapped: Boolean = false,
     onRowClick: () -> Unit,
     onOpenClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
+    val session = LocalExploreActions.current
+    val bulkOn = session?.selecting == true
+    val bulkMarked = session != null && session.selecting && place.id in session.selected
+    val model = if (session != null && stateKnown && !snapshot.editionMismatch) session.model(snapshot, place.id) else null
     var artReady by remember(place.id, place.artKey) { mutableStateOf(false) }
     val artState = inkState.toArtInkState()
     val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
     val category = CollectibleCategory.fromPlaceCode(place.categoryCode) ?: place.unescoKind?.emblem() ?: CollectibleCategory.LANDMARK
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
+    val marked = if (bulkOn) bulkMarked else isSelected
+    val containerColor = if (marked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surfaceContainer
 
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
-        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { selected = isSelected }
-            .testTag(rowTag),
+        border = if (bulkMarked) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else if (!bulkOn && isSelected) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
+        modifier = Modifier.fillMaxWidth(),
     ) {
+        Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .clickable(role = Role.Button, onClick = onRowClick)
-                .padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                .heightIn(min = 48.dp)
+                .semantics { selected = marked }
+                .testTag(rowTag)
+                .then(if (bulkOn && session != null) {
+                    Modifier.toggleable(value = bulkMarked, enabled = !session.busy, role = Role.Checkbox,
+                        onValueChange = { session.toggle(place.id) })
+                } else Modifier.clickable(role = Role.Button, onClick = onRowClick))
+                .padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -391,9 +412,13 @@ private fun ExplorePlaceRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                place.unescoKind?.let { UnescoKindLabel(it) }
-                UnescoAttractionMetadata(place.categoryCode, place.setCodes)
+                // The card detail retains all collection/category metadata. Avoid repeating
+                // the generic landmark/set line under a recognisable UNESCO label in the map list.
+                val unescoKind = place.unescoKind
+                if (unescoKind != null) UnescoKindLabel(unescoKind)
+                else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                 val secondaryMeta = buildList {
+                    if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
                     place.rarity?.let { add(strings.text(it.labelKey())) }
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
                 }.joinToString(" · ")
@@ -413,6 +438,7 @@ private fun ExplorePlaceRow(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = stateColor,
+                            modifier = Modifier.testTag("explore-ink-${place.id}-${inkState.name}"),
                         )
                     }
                     if (secondaryMeta.isNotEmpty()) {
@@ -424,7 +450,8 @@ private fun ExplorePlaceRow(
                     }
                 }
             }
-            IconButton(
+            if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
+            else IconButton(
                 onClick = onOpenClick,
                 modifier = Modifier.size(48.dp).testTag("explore-place-open-${place.id}"),
             ) {
@@ -434,6 +461,26 @@ private fun ExplorePlaceRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        if (model != null && session != null && !bulkOn) {
+            PlaceActions(
+                model = model,
+                placeId = place.id,
+                placeName = place.name,
+                enabled = !session.busy,
+                detailed = false,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                onBeen = { session.been(place.id) },
+                onWant = { session.launch { session.want(place.id, model.wantAction) } },
+                onLink = { evidenceId -> session.launch { session.want(place.id, WantAction.LINK, evidenceId = evidenceId) } },
+                onUnlink = { session.launch { session.want(place.id, WantAction.UNLINK) } },
+                onDeleteHistory = { episodeId ->
+                    session.launch { session.want(place.id, WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                },
+                onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+                onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
+            )
+        }
         }
     }
 }

@@ -61,6 +61,7 @@ internal data class ExploreUiState(
     val unescoBarVisible: Boolean = false,
     val cityLayerVisible: Boolean = false,
     val cityLayerPoints: List<ExploreCityPoint> = emptyList(),
+    val cityLayerVersion: String? = null,
     val systemSetScope: String? = null,
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
@@ -68,7 +69,8 @@ internal data class ExploreUiState(
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
-    val stateKnown: Boolean get() = stateSnapshot.serverRevision != null
+    val stateKnown: Boolean get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch
+    val statusFilterPending: Boolean get() = query.filter.status != ExploreStatusFilter.ALL && !stateKnown
     val activeUnmappedIds: List<String> get() = viewportResult.unmappedIds
     val hasActiveFilters: Boolean
         get() = query.filter.status != ExploreStatusFilter.ALL ||
@@ -106,6 +108,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var preFilterCamera: Pair<GeoPoint, Double>? = null
     private var preFilterWasOverview: Boolean = false
     private var pendingFilterFit: Boolean = false
+    private val canonicalAttractionSetCodes = setOf(
+        "WORLD_ICONS_250", "WORLD_UNESCO", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
+        "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS",
+    )
 
     /**
      * Loads ONLY validated [ExploreCatalogue] editions via [PlaceOfflineCatalogue.exploreCatalogue].
@@ -266,6 +272,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             return
         }
         updateState { copy(stateSnapshot = snapshot) }
+        _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
     }
 
     /** Updates visited countries and territory overlay rules for the `ATLAS` basemap. */
@@ -319,7 +326,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Recomputes synchronized list + map nodes when the map settles on a new viewport/zoom. */
     fun onMapSettled(bounds: GeoBounds, zoom: Int) {
         hasUserCameraPosition = true
-        pendingFilterFit = false
+        if (!_uiState.value.statusFilterPending) pendingFilterFit = false
         updateState {
             copy(
                 query = query.copy(bounds = bounds),
@@ -390,8 +397,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** The built-in attraction sets are known before the map has loaded its catalogue. */
     fun supportsSystemSetScope(code: String): Boolean =
-        code == "WORLD_ICONS_250" || code == "WORLD_UNESCO" ||
-            _uiState.value.catalogue?.places?.any { code in it.setCodes } == true
+        code.trim().uppercase() in canonicalAttractionSetCodes ||
+            _uiState.value.catalogue?.places?.any { code.trim().uppercase() in it.setCodes } == true
 
     /**
      * Accepts a canonical system-set handoff from Collection Passport/TV-336 without accepting personal collection IDs.
@@ -425,13 +432,19 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Loads only visible curated cities (capitals and Top Cities 250), independently of the attraction index. */
     suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?) {
-        val rows = cancellableRunCatching { placeCatalogue?.all().orEmpty() }.getOrDefault(emptyList())
+        val current = _uiState.value
+        val version = current.catalogue?.version ?: return
+        if (!current.cityLayerVisible || current.cityLayerVersion == version) return
+        val rows = cancellableRunCatching { placeCatalogue?.curatedCities(version) }.getOrNull() ?: return
         val cities = rows.mapNotNull(::cityPoint).sortedWith(compareBy({ it.name }, { it.id }))
-        updateState { copy(cityLayerPoints = cities) }
+        val latest = _uiState.value
+        if (latest.catalogue?.version == version && latest.cityLayerVisible) {
+            _uiState.value = latest.copy(cityLayerPoints = cities, cityLayerVersion = version)
+        }
     }
 
     fun setCityLayerVisible(visible: Boolean) {
-        updateState { copy(cityLayerVisible = visible) }
+        _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
     }
 
     private fun <T> toggleFacet(
@@ -490,7 +503,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
         val current = _uiState.value
         val catalogue = current.catalogue
-        if (catalogue == null || current.mapHidden || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) {
+        if (catalogue == null || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) {
             pendingFilterFit = true
             return
         }
@@ -515,6 +528,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Computes per-kind UNESCO counts matching the current viewport/global scope and other active filters. */
     fun unescoKindCounts(): Map<UnescoKind, Int> {
         val current = _uiState.value
+        if (current.statusFilterPending) return emptyMap()
         val index = current.catalogue?.index ?: return emptyMap()
         val scopeBounds = if (current.isGlobalListScope) null else current.query.bounds
         val baseQuery = current.query.copy(
@@ -689,7 +703,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     private fun applyInitialFilterFramingIfNeeded(catalogue: ExploreCatalogue) {
         val current = _uiState.value
-        if (!pendingFilterFit || current.mapHidden || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
+        if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
         if (!filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
@@ -700,7 +714,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState) {
-        val globalMatches = index.query(ExploreQuery(bounds = null, filter = filter, sort = _uiState.value.query.sort), state)
+        if (_uiState.value.statusFilterPending) return
+        val globalMatches = index.query(ExploreQuery(bounds = null, filter = filter), state)
         val anchors = globalMatches.mappedIds.mapNotNull { id -> index.anchorFor(id, null) }
         if (anchors.isEmpty()) return
         if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
@@ -710,13 +725,20 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     private inline fun updateState(transform: ExploreUiState.() -> ExploreUiState) {
-        val next = _uiState.value.transform()
+        val transformed = _uiState.value.transform()
+        val next = if (transformed.cityLayerVersion != transformed.catalogue?.version) {
+            transformed.copy(cityLayerPoints = emptyList(), cityLayerVersion = null)
+        } else transformed
         val origin = camera.center.takeIf { next.query.sort == ExploreSort.DISTANCE }
         _uiState.value = recompute(next.copy(query = next.query.copy(origin = origin)))
     }
 
     private fun recompute(base: ExploreUiState): ExploreUiState {
         val index = base.catalogue?.index ?: return base
+        if (base.statusFilterPending) return base.copy(
+            viewportResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
+            displayedIds = emptyList(), nodes = emptyList(), overlapCluster = null,
+        )
         val exploreState = base.stateSnapshot.state
         val scopeBounds = if (base.isGlobalListScope) null else base.query.bounds
         val scopedQuery = base.query.copy(bounds = scopeBounds)

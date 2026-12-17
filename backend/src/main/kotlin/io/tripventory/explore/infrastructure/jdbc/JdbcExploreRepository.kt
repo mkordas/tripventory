@@ -21,7 +21,13 @@ data class ExploreOccurrence(
 
 data class ExploreCanonicalPlace(val id: String, val active: Boolean)
 
-data class WantReceipt(val commandDigest: String, val resultRevision: String)
+data class WantReceipt(
+    val commandDigest: String,
+    val resultRevision: String,
+    val undoPlaceId: String? = null,
+    val previousEpisodeId: String? = null,
+    val createdEpisodeId: String? = null,
+)
 
 @Repository
 class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
@@ -31,6 +37,13 @@ class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
              FROM place_want_episode WHERE user_id = ? ORDER BY wanted_at, id""",
         { rs, _ -> rs.wantEpisode() }, userId,
     )
+
+    fun episode(userId: UUID, episodeId: String): WantEpisodeDto? = jdbc.query(
+        """SELECT id, geo_entity_id, wanted_at, closed_at, row_version, linked_evidence_id,
+                  wanted_time_uncertain, closed_time_uncertain
+             FROM place_want_episode WHERE user_id = ? AND id = ?""",
+        { rs, _ -> rs.wantEpisode() }, userId, UUID.fromString(episodeId),
+    ).singleOrNull()
 
     fun revisions(userId: UUID): Map<String, Long> = jdbc.query(
         "SELECT geo_entity_id, revision FROM place_want_revision WHERE user_id = ? ORDER BY geo_entity_id",
@@ -85,11 +98,11 @@ class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
         }, userId, ids.map(UUID::fromString).toTypedArray()).associateBy { it.evidenceId }
     }
 
-    fun create(userId: UUID, placeId: UUID, at: Instant, uncertain: Boolean) {
+    fun create(userId: UUID, placeId: UUID, at: Instant, uncertain: Boolean, episodeId: UUID) {
         jdbc.update(
             """INSERT INTO place_want_episode (id, user_id, geo_entity_id, wanted_at, wanted_time_uncertain)
                VALUES (?, ?, ?, ?, ?)""",
-            UUID.randomUUID(), userId, placeId, at.atOffset(ZoneOffset.UTC), uncertain,
+            episodeId, userId, placeId, at.atOffset(ZoneOffset.UTC), uncertain,
         )
     }
 
@@ -99,6 +112,15 @@ class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
                   SET closed_at = ?, closed_time_uncertain = ?, row_version = row_version + 1
                 WHERE user_id = ? AND id = ?""",
             at.atOffset(ZoneOffset.UTC), uncertain, userId, UUID.fromString(episodeId),
+        )
+    }
+
+    fun reopen(userId: UUID, episodeId: String) {
+        jdbc.update(
+            """UPDATE place_want_episode
+                  SET closed_at = NULL, closed_time_uncertain = FALSE, row_version = row_version + 1
+                WHERE user_id = ? AND id = ?""",
+            userId, UUID.fromString(episodeId),
         )
     }
 
@@ -123,15 +145,20 @@ class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
     }
 
     fun receipt(userId: UUID, operationId: UUID): WantReceipt? = jdbc.query(
-        "SELECT command_digest, result_revision FROM place_want_operation WHERE user_id = ? AND operation_id = ?",
-        { rs, _ -> WantReceipt(rs.getString(1), rs.getString(2)) }, userId, operationId,
+        """SELECT command_digest, result_revision, undo_place_id, previous_episode_id, created_episode_id
+             FROM place_want_operation WHERE user_id = ? AND operation_id = ?""",
+        { rs, _ -> WantReceipt(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5)) },
+        userId, operationId,
     ).singleOrNull()
 
     fun remember(userId: UUID, operationId: UUID, receipt: WantReceipt) {
         jdbc.update(
-            """INSERT INTO place_want_operation (user_id, operation_id, command_digest, result_revision)
-               VALUES (?, ?, ?, ?)""",
+            """INSERT INTO place_want_operation
+                   (user_id, operation_id, command_digest, result_revision, undo_place_id, previous_episode_id, created_episode_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             userId, operationId, receipt.commandDigest, receipt.resultRevision,
+            receipt.undoPlaceId?.let(UUID::fromString), receipt.previousEpisodeId?.let(UUID::fromString),
+            receipt.createdEpisodeId?.let(UUID::fromString),
         )
     }
 
