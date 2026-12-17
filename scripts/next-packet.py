@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Read one ticket and its pinned repository references; never claim or implement."""
+import argparse
+from pathlib import Path, PurePosixPath
+import posixpath
+import re
+import subprocess
+import sys
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKLOG = PurePosixPath("docs/implementation/NEXT_BACKLOG.md")
+LINK = re.compile(r"\[[^\]\n]+\]\(([^ )]+)\)")
+WIRE_CONTRACT = "docs/architecture/ROADMAP_ARCHITECTURE.md"
+HEADING = re.compile(r"^(#{1,6}) (.+?)\s*#*\s*$")
+CAP = 1800
+
+
+def slug(value):
+    return re.sub(r"[^\w -]", "", value.lower()).replace(" ", "-")
+
+
+def resolve_link(url, root, source=BACKLOG):
+    path, _, anchor = unquote(url).partition("#")
+    if ":" in path or path.startswith("/") or not path:
+        return None
+    relative = posixpath.normpath(str(source.parent / path))
+    if not relative.startswith("docs/") or not relative.endswith(".md"):
+        return None
+    document = (root / relative).resolve()
+    if not document.is_relative_to(root.resolve()) or not document.is_file():
+        return relative, None, None
+    if not anchor:
+        return relative, None, None  # Don't guess which part of a document is binding.
+    lines = document.read_text(encoding="utf-8").splitlines()
+    headings = [(i, len(m[1]), slug(m[2])) for i, line in enumerate(lines) if (m := HEADING.match(line))]
+    matches = [(i, level) for i, level, title in headings if title == anchor]
+    if len(matches) != 1:
+        return relative + "#" + anchor, None, None
+    start, level = matches[0]
+    end = next((i for i, depth, _ in headings if i > start and depth <= level), len(lines))
+    return f"{relative}:{start + 1}-{end}", "\n".join(lines[start:end]).strip(), anchor
+
+
+def touch_hints(ticket, tracked):
+    for line in ticket.splitlines():
+        if "**Touch:**" not in line:
+            continue
+        for hint in re.findall(r"`([A-Za-z0-9._/-]+)`", line):
+            if "..." in hint:
+                continue
+            candidates = [p for p in tracked if p == hint or p.endswith("/" + hint)
+                          or PurePosixPath(p).stem == hint]
+            if len(candidates) == 1:
+                yield "OPEN " + candidates[0]
+            elif "/" not in hint:
+                yield "SEARCH_SYMBOL " + hint
+
+
+def packet(ticket, root=ROOT, tracked=()):
+    print(ticket.rstrip())
+    blocks = 0
+    used = 0
+    next_id = re.match(r"^### (TV-[0-9]+) - ", ticket)
+    architecture = root / WIRE_CONTRACT
+    if next_id and architecture.is_file() and architecture.resolve().is_relative_to(root.resolve()):
+        matches = [(index, row) for index, row in enumerate(architecture.read_text(encoding="utf-8").splitlines(), 1)
+                   if row.startswith("| ") and re.search(r"\b" + next_id[1] + r"\b", row.split("|", 2)[1])]
+        if len(matches) == 1:
+            line, row = matches[0]
+            if len(row.encode("utf-8")) <= CAP:
+                print(f"CONTRACT {WIRE_CONTRACT}:{line}\n{row}")
+                blocks += 1
+                used += len(row.encode("utf-8"))
+            else:
+                print(f"READ_RANGE {WIRE_CONTRACT}:{line}-{line}")
+    for url in dict.fromkeys(LINK.findall(ticket)):
+        resolved = resolve_link(url, root)
+        if resolved is None:
+            continue
+        location, content, _ = resolved
+        if not content:
+            print(f"READ_IF_BINDING {location}")
+        elif len(content.encode("utf-8")) + used > CAP or blocks == 3:
+            print(f"READ_RANGE {location}")
+        else:
+            print(f"CONTRACT {location}\n{content}")
+            blocks += 1
+            used += len(content.encode("utf-8"))
+    # Hints are not scope authority; the original ticket remains intact.
+    for hint in list(dict.fromkeys(touch_hints(ticket, tracked)))[:8]:
+        print(hint)
+    print("PRECLAIM Confirm scope, acceptance and applicable contracts; for UI, pin an existing reference and views. "
+          "If a decision, prerequisite or evidence plan is missing, stop before claim. No automatic alternate ticket.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--next", choices=("low", "med", "high"))
+    source.add_argument("--ticket", metavar="TV-N")
+    args = parser.parse_args()
+    if args.ticket and not re.fullmatch(r"TV-[0-9]+", args.ticket):
+        parser.error("expected a TV-N ticket")
+    command = ["--next", args.next] if args.next else [args.ticket]
+    result = subprocess.run(["bash", "scripts/backlog-item.sh", *command], cwd=ROOT, text=True,
+                            stdout=subprocess.PIPE, check=False)
+    if result.returncode:
+        return result.returncode
+    if not re.match(r"^### TV-[0-9]+ - ", result.stdout):
+        print("No single ticket resolved; no claim was attempted.", file=sys.stderr)
+        return 2
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True,
+                             stdout=subprocess.PIPE, check=False)
+    packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

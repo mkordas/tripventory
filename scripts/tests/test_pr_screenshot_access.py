@@ -179,6 +179,56 @@ class AccessTest(unittest.TestCase):
         stale = a.evidence(s, [comment(manifest)], REPO, 42)
         self.assertIn(f"comment_id={COMMENT_ID}", self.cli(stale, "--status")[1])
 
+    def save_receipt(self, target, manifest):
+        return self.cli(manifest, "--record-review", str(target), "--reviewer", "review-a",
+                        "--evidence-key", manifest["key"], "--inspected", f"{VIEW['id']}={VIEW['sha256']}")
+
+    def test_receipt_reuses_exact_original_for_same_reviewer_across_revisions(self):
+        m = current()
+        new = dict(m, head="b" * 40, key="1" * 16, revision="a" * 40, selection="2" * 64)
+        with tempfile.TemporaryDirectory() as td, patch.object(a, "collect") as collect:
+            target = Path(td) / "receipt.json"
+            code, out = self.save_receipt(target, m)
+            self.assertEqual(0, code, out)
+            self.assertEqual(0o600, target.stat().st_mode & 0o777)
+            self.assertEqual(2, self.save_receipt(target, m)[0])  # never overwrite a receipt
+            args = ("--since-review", str(target), "--reviewer", "review-a", "--reuse-view", VIEW["id"])
+            code, out = self.cli(new, *args)
+            self.assertEqual(0, code, out)
+            self.assertIn("ALREADY_INSPECTED", out)
+            self.assertIn("not a design verdict", out)
+            collect.assert_not_called()
+            with patch.object(a, "confirm", return_value="stale"):
+                code, out = self.cli(new, *args)
+                self.assertEqual(2, code, out)
+                self.assertNotIn("ALREADY_INSPECTED", out)
+
+    def test_review_delta_loads_changed_views_and_never_uses_another_reviewers_receipt(self):
+        m = current()
+        second = dict(VIEW, id="overview-wide", viewport="desktop")
+        m["views"].append(second)
+        new_second = dict(second, sha256="f" * 64)
+        new = dict(m, views=[VIEW, new_second])
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "receipt.json"
+            self.assertEqual(0, self.save_receipt(target, m)[0])
+            for reviewer, expected in (("review-a", [new_second]), ("review-b", [VIEW, new_second])):
+                with self.subTest(reviewer=reviewer), patch.object(a, "collect", return_value=(
+                    [(v, Path("/tmp") / (v["id"] + ".png")) for v in expected], [], 0
+                )) as collect:
+                    code, out = self.cli(new, "--since-review", str(target), "--reviewer", reviewer,
+                                         "--reuse-view", VIEW["id"], "--reuse-view", second["id"])
+                    self.assertEqual(0, code, out)
+                    self.assertEqual(expected, collect.call_args.args[2])
+
+    def test_receipt_cannot_be_recorded_for_incomplete_or_changed_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "receipt.json"
+            self.assertEqual(2, self.save_receipt(target, dict(current(), status="incomplete"))[0])
+            with patch.object(a, "confirm", return_value="stale"):
+                self.assertEqual(2, self.save_receipt(target, current())[0])
+            self.assertFalse(target.exists())
+
     def test_cache_integrity_and_exact_immutable_ref(self):
         _, m = fixture()
         def raw(repo, deadline, endpoint, output, raw):

@@ -86,7 +86,7 @@ if [ $status -eq 0 ]; then
       else detail=" (${total} tests, ${skipped} skipped)"; fi ;;
     *) detail=""; skipped=0 ;;
   esac
-  if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}" ] && docker info >/dev/null 2>&1; then
+  if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}${CHECK_NO_RETRY:-}" ] && docker info >/dev/null 2>&1; then
     echo "(${skipped} skipped but Docker is running: re-running to replace stale cached results)"
     CHECK_RERUN=1 exec "$0" "$@"
   fi

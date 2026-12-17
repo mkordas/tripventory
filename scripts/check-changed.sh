@@ -58,7 +58,7 @@ while IFS= read -r f; do
       ;;
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml)
       ;;
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/check-digest.sh)
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh)
       need_digest=true
       ;;
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/ci-failures.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)

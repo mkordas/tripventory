@@ -51,10 +51,10 @@ class PreflightTest(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-m", message)
 
-    def preflight(self, expected):
+    def preflight(self, expected, *args):
         before = self.git("rev-parse", "HEAD")
         status = self.git("status", "--porcelain")
-        result = subprocess.run(["bash", "scripts/preflight.sh"], cwd=self.repo,
+        result = subprocess.run(["bash", "scripts/preflight.sh", *args], cwd=self.repo,
                                 text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=30)
         self.assertEqual(expected, result.returncode, result.stdout)
@@ -74,6 +74,34 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("PASS local preflight", output)
         self.assertIn("local-checks-executed", output)
         self.assertIn("digest-executed", output)
+
+    def test_summary_retains_full_log_and_disables_reruns(self):
+        self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
+echo noisy-local-check
+test "${CHECK_NO_RETRY:-}" = 1 || exit 1
+echo 'WARNING: 1 test(s) were skipped'
+""")
+        self.commit("session-specific test launcher")
+        output = self.preflight(2, "--summary-only")
+        self.assertIn("NOT_RUN some selected tests", output)
+        self.assertNotIn("noisy-local-check", output)
+        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
+        self.addCleanup(log.unlink, missing_ok=True)
+        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        self.assertIn("noisy-local-check", log.read_text())
+
+    def test_summary_keeps_first_actionable_failure(self):
+        self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
+for i in 1 2 3 4 5 6 7 8 9; do echo noise; done
+echo 'e: broken-contract.kt:42'
+exit 1
+""")
+        self.commit("failing test")
+        output = self.preflight(1, "--summary-only")
+        self.assertIn("DETAIL selected local checks: e: broken-contract.kt:42", output)
+        self.assertNotIn("noise", output)
+        log = Path(next(line[4:] for line in output.splitlines() if line.startswith("LOG ")))
+        self.addCleanup(log.unlink, missing_ok=True)
 
     def test_conflict_blocks_expensive_checks(self):
         self.advance_main("file.txt", "conflict\n")
