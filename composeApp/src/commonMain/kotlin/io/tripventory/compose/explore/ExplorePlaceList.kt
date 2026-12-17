@@ -78,6 +78,8 @@ internal fun ExplorePlaceList(
     onOpenPlace: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
     onDismissOverlap: () -> Unit,
+    onClearFilters: () -> Unit,
+    onSearchEverywhere: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -188,7 +190,33 @@ internal fun ExplorePlaceList(
                     onRetry = onRetryCatalogue,
                 )
             }
-            ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+            ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> {
+                EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+                if (catalogue != null && screenState == ScreenStateKind.EMPTY) {
+                    if (uiState.hasActiveFilters) {
+                        TextButton(
+                            onClick = {
+                                focusManager.clearFocus(force = true)
+                                onClearFilters()
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-clear-filters"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR))
+                        }
+                    }
+                    if (!isGlobal) {
+                        TextButton(
+                            onClick = {
+                                focusManager.clearFocus(force = true)
+                                onSearchEverywhere()
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-search-everywhere"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SEARCH_EVERYWHERE))
+                        }
+                    }
+                }
+            }
             ScreenStateKind.CONTENT -> {
                 LazyColumn(
                     state = listState,
