@@ -101,6 +101,47 @@ class ExploreMapLayoutJvmTest {
         clearSkikoComposeImplementation()
     }
 
+    @Test
+    fun `large Polish type renders repeat Want and conflict actions on a narrow phone`() {
+        val placeId = "place"
+        val state = ExploreState(
+            footprintBeenIds = setOf(placeId),
+            wantEpisodesByPlace = mapOf(placeId to listOf(WantEpisode("want", placeId, LocalDate(2026, 5, 1)))),
+        )
+        val model = placeActionModel(state, placeId, conflictIds = listOf("conflict"))
+        val polish = UiStrings(UiLanguages.fromTag("pl"))
+        val width = 360
+        val height = 844
+        val scene = ImageComposeScene(width = width, height = height, density = Density(1f, 2f),
+            coroutineContext = Dispatchers.Unconfined) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides polish, LocalDensity provides Density(1f, 2f)) {
+                    Surface(Modifier.fillMaxSize()) {
+                        Box(Modifier.padding(16.dp)) {
+                            PlaceActions(model, placeId, "Machu Picchu", enabled = true, detailed = true,
+                                onBeen = {}, onWant = {}, onLink = {}, onUnlink = {}, onDeleteHistory = {},
+                                onRetryConflict = {}, onDiscardConflict = {})
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            val frame = scene.render(32_000_000L)
+            try {
+                Bitmap().use { bmp ->
+                    assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(width, height)))
+                    assertTrue(frame.readPixels(bmp))
+                }
+                System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
+                    val bytes = frame.encodeToData(EncodedImageFormat.PNG)?.bytes
+                    if (bytes != null) File(dir).apply { mkdirs() }.resolve("explore-polish-repeat-conflict-200.png").writeBytes(bytes)
+                }
+            } finally { frame.close() }
+        } finally { scene.close() }
+    }
+
     private fun sampleSnapshot(): PlaceSnapshotDto {
         val entries = listOf(
             PlaceSnapshotEntryDto(

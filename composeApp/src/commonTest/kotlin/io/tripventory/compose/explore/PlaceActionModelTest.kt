@@ -168,6 +168,25 @@ class PlaceActionModelTest {
         assertEquals(listOf("closed"), visibleClosedHistory(history, snapshot, "p").map { it.episodeId })
     }
 
+    @Test
+    fun historyIncludesProjectedAndAcknowledgedClosuresWithoutDuplicates() {
+        val known = io.tripventory.shared.api.WantEpisodeDto("known", "p", "2026-05-01T10:00:00Z", "2026-05-02T10:00:00Z")
+        val acknowledged = known.copy(episodeId = "ack")
+        val local = WantEpisode("local", "p", LocalDate(2026, 5, 1),
+            wantedAtEpochMs = kotlin.time.Instant.parse("2026-05-01T10:00:00Z").toEpochMilliseconds(),
+            closedOn = LocalDate(2026, 5, 2),
+            closedAtEpochMs = kotlin.time.Instant.parse("2026-05-02T10:00:00Z").toEpochMilliseconds())
+        val snapshot = ExploreStoreSnapshot(
+            accountNamespace = "test",
+            state = ExploreState(wantEpisodesByPlace = mapOf("p" to listOf(local))),
+            acknowledgedClosedHistory = listOf(known, acknowledged),
+        )
+        val visible = visibleClosedHistory(listOf(known), snapshot, "p")
+        assertEquals(setOf("known", "ack", "local"), visible.map { it.episodeId }.toSet())
+        assertEquals(3, visible.size)
+        assertTrue(visible.single { it.episodeId == "local" }.closedTimeUncertain)
+    }
+
     private fun state(been: Boolean = false, want: Boolean = false): ExploreState = ExploreState(
         footprintBeenIds = if (been) setOf("p") else emptySet(),
         wantEpisodesByPlace = if (want) mapOf("p" to listOf(WantEpisode("w", "p", wantedOn = wantDay))) else emptyMap(),

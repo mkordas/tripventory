@@ -187,9 +187,9 @@ internal fun PlaceActions(
                         focus.clearFocus(force = true)
                         onDeleteHistory(episodeId)
                     },
-                    enabled = enabled && !model.wantBlocked,
+                    enabled = enabled && !model.wantBlocked && !episodeId.startsWith("pending:"),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("explore-want-history-$episodeId"),
-                ) { Text("${strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)} · ${episode.wantedAt.take(16).replace('T', ' ')}") }
+                ) { Text("${strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)} · ${if (episode.wantedTimeUncertain) episode.wantedAt.take(10) else episode.wantedAt.take(16).replace('T', ' ')}") }
             }
         }
     }

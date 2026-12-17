@@ -174,6 +174,9 @@ class OfflineSyncMutationsIntegrationTest {
         assertEquals(original.wantedAt, previous["wantedAt"].asString())
         assertEquals(place.toString(), cleared["appliedIntent"]["geoEntityId"].asString())
         assertTrue(cleared["appliedIntent"]["currentIntent"]?.isNull != false)
+        assertEquals(original.episodeId, cleared["closedIntent"]["episodeId"].asString())
+        assertEquals(original.wantedAt, cleared["closedIntent"]["wantedAt"].asString())
+        assertTrue(cleared["closedIntent"]["closedAt"].asString().isNotBlank())
         assertEquals(original.wantedAt, sync.apply(userId, clearOp)["undoContext"]["previous"]["wantedAt"].asString())
         val durable = jdbc.queryForObject(
             "SELECT response_body::text FROM sync_mutation WHERE user_id = ? AND client_mutation_id = ?",

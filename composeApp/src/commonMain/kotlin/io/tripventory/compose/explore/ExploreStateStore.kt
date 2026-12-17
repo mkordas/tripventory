@@ -15,6 +15,7 @@ import io.tripventory.shared.offline.MutationStream
 import io.tripventory.shared.offline.streamOf
 import io.tripventory.shared.offline.ExploreOverlayResult
 import io.tripventory.shared.offline.MutationState
+import io.tripventory.shared.offline.AcknowledgedWant
 import io.tripventory.shared.offline.OfflineExploreOverlay
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -59,6 +60,7 @@ data class ExploreStoreSnapshot(
     val editionMismatch: Boolean = false,
     val lastError: String? = null,
     val pendingHistoryDeletes: Set<String> = emptySet(),
+    val acknowledgedClosedHistory: List<WantEpisodeDto> = emptyList(),
 ) {
     val isStale: Boolean get() = freshness != ExploreFreshness.FRESH
 }
@@ -133,7 +135,23 @@ class ExploreStateStore(
                     quotaExceeded = saveResult is LocalWriteResult.QuotaExceeded || saveResult is LocalWriteResult.Failed
                 }
             }
-            outbox.confirmWantRefresh(observedAcks)
+            if (observedAcks.isNotEmpty()) {
+                val current = cachedServerState
+                if (current != null) {
+                    var persisted = !quotaExceeded && readCache.confirmsPersisted(
+                        OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current,
+                    )
+                    // A previous cache write may have failed even if this GET was NotModified.
+                    if (!persisted) {
+                        val saved = readCache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current)
+                        persisted = saved == LocalWriteResult.Stored && readCache.confirmsPersisted(
+                            OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current,
+                        )
+                    }
+                    quotaExceeded = !persisted
+                    if (persisted) outbox.confirmWantRefresh(observedAcks)
+                }
+            }
             emitProjectedLocked()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -298,6 +316,7 @@ class ExploreStateStore(
 
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */
     suspend fun clearPrivateState() = mutex.withLock {
+        outbox.clearWantAcknowledgements()
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
         cachedServerState = null
         offlineStale = true
@@ -308,29 +327,40 @@ class ExploreStateStore(
 
     // Do not advance the global ETag: acknowledgements only replace the known per-place intent.
     // Reconcile in causal order and never replay over a different, possibly newer revision.
-    private suspend fun acknowledgedServerState(): ExploreStateDto? {
-        val base = cachedServerState ?: return null
-        val changes = outbox.acknowledgedWantChanges()
-        if (changes.isEmpty()) return base
+    private suspend fun acknowledgedServerState(): ExploreStateDto? =
+        reconcileAcknowledgements(outbox.acknowledgedWantChanges()).first
+
+    private fun reconcileAcknowledgements(changes: List<AcknowledgedWant>): Pair<ExploreStateDto?, List<AcknowledgedWant>> {
+        val base = cachedServerState ?: return null to emptyList()
+        if (changes.isEmpty()) return base to emptyList()
         val places = base.places.associateByTo(linkedMapOf()) { it.geoEntityId }
+        val applicable = mutableListOf<AcknowledgedWant>()
         for (change in changes) {
             val applied = change.result.appliedIntent ?: continue
             val existing = places[applied.geoEntityId]
-            if ((existing?.intentRevision ?: "0") != change.baseRevision) continue
+            val revision = existing?.intentRevision ?: "0"
+            if (revision == change.result.intentRevision) {
+                // Cache already contains this acknowledgement; its history hint is still valid.
+                applicable += change
+                continue
+            }
+            if (revision != change.baseRevision) continue
             val seed = existing ?: ExplorePlaceStateDto(applied.geoEntityId, ExplorePlaceStatus.GHOST, "0", 0, emptyList())
             places[applied.geoEntityId] = seed.copy(
                 intentRevision = change.result.intentRevision,
                 currentIntent = applied.currentIntent,
             )
+            applicable += change
         }
-        return base.copy(places = places.values.toList())
+        return base.copy(places = places.values.toList()) to applicable
     }
 
     private suspend fun emitProjectedLocked(): ExploreStoreSnapshot {
         val pending = outbox.pending()
         val activityIndex = buildActivityEvidenceIndex()
+        val (base, acknowledgements) = reconcileAcknowledgements(outbox.acknowledgedWantChanges())
         val overlay = OfflineExploreOverlay.project(
-            serverState = acknowledgedServerState(),
+            serverState = base,
             outbox = pending,
             knownActivityToEvidence = activityIndex,
             expectedCatalogueEdition = expectedEdition,
@@ -355,7 +385,8 @@ class ExploreStateStore(
                 if (item.state != MutationState.PENDING || item.mutationType != "WANT_MUTATE") null
                 else runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation }
                     .getOrNull()?.takeIf { it.action == WantAction.DELETE_HISTORY }?.episodeId
-            }.toSet() + outbox.acknowledgedWantChanges().mapNotNull { it.deletedEpisodeId },
+            }.toSet() + acknowledgements.mapNotNull { it.deletedEpisodeId },
+            acknowledgedClosedHistory = acknowledgements.mapNotNull { it.result.closedIntent },
         )
         _snapshot.value = next
         return next
@@ -398,7 +429,7 @@ class ExploreStateStore(
             if (mutation.mutationType != "WANT_MUTATE") return
             val result = responseJson.decodeFromString(WantMutationResultDto.serializer(), responseBody)
             require(result.intentRevision.isNotBlank())
-            outbox.advanceChainedWantRevision(mutation.clientMutationId, result.intentRevision, result.undoContext, result.appliedIntent)
+            outbox.advanceChainedWantRevision(mutation.clientMutationId, result.intentRevision, result.undoContext, result.appliedIntent, result.closedIntent)
         }
     }
 }

@@ -183,7 +183,8 @@ internal fun EntityDetailPage(
                     LaunchedEffect(card.artKey, artStore) {
                         publishedArt = artStore.get(card.artKey) != null
                     }
-                    val hasArt = card.entityType == "ATTRACTION" && (publishedArt || card.unescoKind != null)
+                    // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
+                    val hasArt = card.entityType == "ATTRACTION" && publishedArt
                     val sideMap = maxWidth >= 880.dp && hasArt && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
                         card.geometry?.let { geometry ->

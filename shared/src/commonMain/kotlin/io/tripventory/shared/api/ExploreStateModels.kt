@@ -93,6 +93,8 @@ data class WantMutationResultDto(
     val intentRevision: String,
     val undoContext: WantUndoContextDto? = null,
     val appliedIntent: WantAppliedIntentDto? = null,
+    /** Canonical predecessor closed by this operation, for local history until the next durable GET. */
+    val closedIntent: WantEpisodeDto? = null,
 )
 
 sealed interface ExploreStateFetch {

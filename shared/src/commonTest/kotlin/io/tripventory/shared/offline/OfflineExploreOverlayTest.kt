@@ -9,6 +9,7 @@ import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.api.WantUndoContextDto
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.explore.FulfilmentStatus
 import io.tripventory.shared.explore.InkState
 import kotlinx.datetime.LocalDate
@@ -466,6 +467,30 @@ class OfflineExploreOverlayTest {
             outbox.enqueueBatch(listOf(wantMutation("q", WantAction.SET), wantMutation("p", WantAction.CLEAR)))
         }
         assertEquals(before, outbox.pending())
+    }
+
+    @Test
+    fun `durable acknowledgement advances dependent undo before process termination`() = runTest {
+        val settings = InMemorySettings()
+        val outbox = OfflineOutbox(settings, "durable")
+        val set = wantMutation("p", WantAction.SET)
+        val undo = wantMutation("p", WantAction.UNDO, expectedRev = "pending:${set.clientMutationId}",
+            episodeId = set.clientMutationId, dependsOn = set.clientMutationId)
+        outbox.enqueueBatch(listOf(set, undo))
+        val created = WantEpisodeDto("server-id", "p", "2026-05-02T10:00:00Z")
+        outbox.advanceChainedWantRevision(set.clientMutationId, "ack", WantUndoContextDto(createdEpisodeId = created.episodeId),
+            WantAppliedIntentDto("p", created))
+        // Simulate process death before syncOnce's remove callback.
+        val restarted = OfflineOutbox(settings, "durable")
+        assertEquals(listOf(undo.clientMutationId), restarted.pending().map { it.clientMutationId })
+        assertEquals(created, restarted.acknowledgedWantChanges().single().result.appliedIntent?.currentIntent)
+        val command = json.decodeFromString(WantMutationEnvelope.serializer(), restarted.pending().single().payloadJson).wantMutation
+        assertEquals("ack", command.expectedIntentRevision)
+        assertEquals("server-id", command.undoContext?.createdEpisodeId)
+        restarted.remove(set.clientMutationId)
+        assertEquals(1, restarted.acknowledgedWantChanges().size)
+        restarted.confirmWantRefresh(setOf(set.clientMutationId))
+        assertTrue(OfflineOutbox(settings, "durable").acknowledgedWantChanges().isEmpty())
     }
 
     @Test

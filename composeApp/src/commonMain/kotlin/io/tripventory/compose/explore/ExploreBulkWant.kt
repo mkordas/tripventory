@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
@@ -225,7 +226,7 @@ internal fun ExploreBulkSelectButton(session: ExploreActionSession, compact: Boo
     if (compact) {
         IconButton(onClick = toggle, enabled = !session.busy, modifier = modifier.size(48.dp)) {
             Icon(
-                if (session.selecting) StatIcons.Close else StatIcons.CheckCircle,
+                if (session.selecting) StatIcons.Close else StatIcons.SelectMultiple,
                 contentDescription = label,
                 tint = MaterialTheme.colorScheme.primary,
             )
@@ -258,7 +259,7 @@ internal fun ExploreBulkWantBar(session: ExploreActionSession) {
                 text = strings.text(UiText.SELECTED, session.selected.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("explore-bulk-count"),
+                modifier = Modifier.align(Alignment.CenterVertically).testTag("explore-bulk-count"),
             )
             TextButton(
                 onClick = {

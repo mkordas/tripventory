@@ -75,6 +75,10 @@ private class MapSettingsFake : Settings {
 }
 
 private class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCacheStorage {
+    var discardOnPersistence = false
+    override suspend fun awaitPersistence() {
+        if (discardOnPersistence) map.clear()
+    }
     private val map = linkedMapOf<String, String>()
     override fun getStringOrNull(key: String): String? = map[key]
     override fun putString(key: String, value: String) {
@@ -453,6 +457,55 @@ class ExploreStateStoreTest {
         store.refresh()
         assertEquals(InkState.GHOST, store.snapshot.value.state.inkStateOf(place))
         assertTrue(outbox.acknowledgedWantChanges().isEmpty())
+    }
+
+    @Test
+    fun `acknowledgement survives restart and is retired only after persisted refresh`() = runTest {
+        val place = "place"
+        val settings = MapSettingsFake()
+        val storage = TestCacheStorage()
+        val original = WantEpisodeDto("canonical", place, "2026-05-01T10:00:00Z")
+        var failGet = false
+        var server = ExploreStateDto("ed", "before", emptyList())
+        val api = FakeExploreApi {
+            if (failGet) error("offline")
+            ExploreStateFetch.Updated(server)
+        }
+        val outbox = OfflineOutbox(settings, "restart")
+        val engine = OfflineSyncEngine(outbox) { item ->
+            outbox.advanceChainedWantRevision(item.clientMutationId, "1",
+                WantUndoContextDto(createdEpisodeId = original.episodeId), WantAppliedIntentDto(place, original))
+            failGet = true
+            MutationSendResult.Applied
+        }
+        val store = ExploreStateStore("restart", api, OfflineReadCache(storage, "restart"), outbox, engine)
+        store.refresh()
+        store.enqueueWant(place, WantAction.SET)
+        store.syncAndRefresh()
+        assertTrue(outbox.pending().isEmpty())
+        val restartedOutbox = OfflineOutbox(settings, "restart")
+        val restarted = ExploreStateStore("restart", api, OfflineReadCache(storage, "restart"), restartedOutbox)
+        restarted.loadCached()
+        assertEquals("canonical", restarted.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+        assertEquals("1", restarted.snapshot.value.intentRevisionsByPlace[place])
+        assertTrue(restartedOutbox.pending().isEmpty())
+        assertTrue(OfflineOutbox(settings, "other-account").acknowledgedWantChanges().isEmpty())
+        failGet = false
+        server = ExploreStateDto("ed", "after", listOf(ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "1", 0, emptyList(), original)))
+        storage.failWithQuota = true
+        restarted.refresh()
+        assertEquals(1, OfflineOutbox(settings, "restart").acknowledgedWantChanges().size)
+        storage.failWithQuota = false
+        storage.discardOnPersistence = true
+        restarted.refresh()
+        assertEquals(1, OfflineOutbox(settings, "restart").acknowledgedWantChanges().size)
+        storage.discardOnPersistence = false
+        api.handler = { ExploreStateFetch.NotModified }
+        restarted.refresh()
+        assertTrue(OfflineOutbox(settings, "restart").acknowledgedWantChanges().isEmpty())
+        val restored = ExploreStateStore("restart", api, OfflineReadCache(storage, "restart"), OfflineOutbox(settings, "restart"))
+        restored.loadCached()
+        assertEquals("canonical", restored.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
     }
 
     @Test

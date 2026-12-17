@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantEpisodeDto
+import kotlin.time.Instant
 import io.tripventory.shared.explore.EvidenceChronology
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.FulfilmentStatus
@@ -127,9 +129,20 @@ internal fun visibleClosedHistory(
     snapshot: ExploreStoreSnapshot,
     placeId: String,
 ): List<io.tripventory.shared.api.WantEpisodeDto> {
-    val open = snapshot.state.wantEpisodesByPlace[placeId].orEmpty().filter { it.isOpen }.mapTo(hashSetOf()) { it.episodeId }
-    return history.filter { it.geoEntityId == placeId && it.closedAt != null &&
-        it.episodeId !in open && it.episodeId !in snapshot.pendingHistoryDeletes }
+    val episodes = snapshot.state.wantEpisodesByPlace[placeId].orEmpty()
+    val open = episodes.filter { it.isOpen }.mapTo(hashSetOf()) { it.episodeId }
+    val locallyClosed = episodes.filterNot { it.isOpen }.mapNotNull { episode ->
+        // These are projected timestamps, not fabricated authoritative chronology.
+        val wanted = episode.wantedAtEpochMs?.let { Instant.fromEpochMilliseconds(it).toString() } ?: return@mapNotNull null
+        val closed = episode.closedAtEpochMs?.let { Instant.fromEpochMilliseconds(it).toString() } ?: return@mapNotNull null
+        WantEpisodeDto(episode.episodeId, episode.placeId, wanted, closed, episode.version,
+            episode.explicitFulfilmentEvidenceId, episode.wantedAtUncertain, closedTimeUncertain = true)
+    }
+    return (history + snapshot.acknowledgedClosedHistory + locallyClosed)
+        .filter { it.geoEntityId == placeId && it.closedAt != null &&
+            it.episodeId !in open && it.episodeId !in snapshot.pendingHistoryDeletes }
+        .distinctBy { it.episodeId }
+        .sortedByDescending { it.wantedAt }
 }
 
 private fun openEpisode(episodes: List<WantEpisode>, fulfilment: FulfilmentStatus): WantEpisode? {

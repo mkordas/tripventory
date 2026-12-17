@@ -36,6 +36,8 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     private fun path(key: String): String? =
         directory?.let { "$it/${key.encodeToByteArray().joinToString("") { b -> (b.toInt() and 0xff).toString(16).padStart(2, '0') }}.blob" }
 
+    actual override suspend fun awaitPersistence() = Unit
+
     actual override fun getStringOrNull(key: String): String? {
         val file = path(key) ?: return null
         if (!NSFileManager.defaultManager.fileExistsAtPath(file)) return null

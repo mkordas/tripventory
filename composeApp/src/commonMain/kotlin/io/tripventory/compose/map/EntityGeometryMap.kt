@@ -110,7 +110,8 @@ internal fun EntityGeometryMap(
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
     val all = shape.all
-    val markerPoint = shape.singleLandmarkAnchor().takeIf { !artKey.isNullOrBlank() }
+    val landmarkAnchor = shape.singleLandmarkAnchor().takeIf { placeLabel != null || !artKey.isNullOrBlank() }
+    val markerPoint = landmarkAnchor.takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
@@ -131,10 +132,10 @@ internal fun EntityGeometryMap(
     val mapCaption = countryContext.ifBlank { placeLabel.orEmpty() }
     val captionStyle = MaterialTheme.typography.labelMedium
     val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
-    val labelRegions = remember(visible, markerPoint != null) { if (markerPoint != null) countryLabelRegions(visible) else emptyList() }
+    val labelRegions = remember(visible, landmarkAnchor != null) { if (landmarkAnchor != null) countryLabelRegions(visible) else emptyList() }
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (sidePanel) 224.dp else if (markerPoint != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
+        val height = if (sidePanel) 224.dp else if (landmarkAnchor != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -145,12 +146,12 @@ internal fun EntityGeometryMap(
             mapCaption, style = captionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, markerPoint) {
+        val viewport = remember(shape, widthPx, heightPx, landmarkAnchor) {
             if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
                 val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
                 val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
-                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 3.5 else MIN_HALF_SPAN_LAT)
-                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 5.0 else MIN_HALF_SPAN_LON)
+                val halfLat = maxOf((maxLat - minLat) / 2, if (landmarkAnchor != null) 3.5 else MIN_HALF_SPAN_LAT)
+                val halfLon = maxOf((maxLon - minLon) / 2, if (landmarkAnchor != null) 5.0 else MIN_HALF_SPAN_LON)
                 val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
                 val corners = listOf(
                     WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
@@ -182,7 +183,7 @@ internal fun EntityGeometryMap(
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
                         }
                     }
-                    if (markerPoint != null) {
+                    if (landmarkAnchor != null) {
                         val avoided = listOf(
                             Rect(size.width / 2f - 28.dp.toPx(), size.height / 2f - 28.dp.toPx(),
                                 size.width / 2f + 28.dp.toPx(), size.height / 2f + 28.dp.toPx()),
@@ -190,7 +191,7 @@ internal fun EntityGeometryMap(
                                 size.width.coerceAtMost((captionSize?.width ?: 0) + 34.dp.toPx()), size.height),
                         )
                         drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
-                            val lon = point.lon + 360.0 * kotlin.math.round((markerPoint.longitude - point.lon) / 360.0)
+                            val lon = point.lon + 360.0 * kotlin.math.round((landmarkAnchor.longitude - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
                         }
@@ -215,7 +216,7 @@ internal fun EntityGeometryMap(
                     }
                 }
             }
-            if (markerPoint != null && mapCaption.isNotBlank()) {
+            if (landmarkAnchor != null && mapCaption.isNotBlank()) {
                 Surface(
                     modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).widthIn(max = 240.dp),
                     shape = RoundedCornerShape(9.dp),

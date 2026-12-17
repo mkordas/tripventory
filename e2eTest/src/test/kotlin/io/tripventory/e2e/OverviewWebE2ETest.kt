@@ -760,6 +760,61 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `phone repeat Want and conflicting change are clear and recoverable`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val id = page.url().substringAfterLast("/")
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        if (want.getAttribute("aria-selected") == "true") {
+            want.clickCompose()
+            page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        }
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
+        want.clickCompose()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-go-again-phone")
+        // A deterministic server conflict exercises the real queue, blocked action and discard UI.
+        val mutationRoute = "**/api/v1/sync/mutations"
+        var injected = 0
+        page.route(mutationRoute) { route ->
+            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+                injected++
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(409).setContentType("application/json")
+                    .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
+            } else route.resume()
+        }
+        want.clickCompose()
+        val conflict = page.locator("#explore-want-conflict-$id")
+        conflict.waitFor()
+        assertTrue(!want.isEnabled(), "A conflicting edit must block another Want edit")
+        conflict.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-conflict-phone")
+        page.unroute(mutationRoute)
+        val discard = page.locator("[id^='explore-want-discard-']").first()
+        page.waitForCondition { discard.isEnabled() }
+        discard.clickCompose(bottomInset = 90.0)
+        page.waitForCondition { conflict.isHidden() && want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        assertEquals(1, injected)
+        // The expected 409 is the only browser diagnostic allowed for this deliberate injection.
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+        want.clickCompose()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `phone Show map from Full list restores the map and frames a query entered in full list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-map-screen").waitFor()

@@ -89,7 +89,10 @@ class ExploreService(
             val applied = if (latest && canonical != null) {
                 WantAppliedIntentDto(canonical, currentEpisodes.lastOrNull()?.takeIf { episode -> episode.closedAt == null })
             } else null
-            return WantMutationResultDto(it.resultRevision, undo, applied)
+            val closed = if (latest) it.previousEpisodeId?.let { id ->
+                currentEpisodes.firstOrNull { episode -> episode.episodeId == id && episode.closedAt != null }
+            } else null
+            return WantMutationResultDto(it.resultRevision, undo, applied, closed)
         }
         val requestedId = placeId.toString()
         val projection = project(userId, requestedId)
@@ -141,7 +144,10 @@ class ExploreService(
                 checkNotNull(repository.episode(userId, id)).copy(geoEntityId = canonical)
             })
         } else null
-        return WantMutationResultDto(revised, undo, applied)
+        val closed = if (includeUndoContext && reversible && changed) previous?.episodeId?.let { id ->
+            repository.episode(userId, id)?.takeIf { it.closedAt != null }?.copy(geoEntityId = canonical)
+        } else null
+        return WantMutationResultDto(revised, undo, applied, closed)
     }
 
     private fun validate(command: WantMutationDto) {
