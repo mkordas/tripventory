@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Table test for scripts/check-changed.sh step selection via --dry-run --stdin.
 set -eu
+unset TRIPVENTORY_VERIFY_MODE
 root="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
 
@@ -116,6 +117,10 @@ run_case "web launcher test edits run just the launcher tests" \
 run_case "Wasm cache helper edits run key contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py" \
   $'scripts/ci-wasm-cache-key.py\nscripts/tests/test_ci_wasm_cache_key.py'
+
+run_case "ci-only preserves light tests but schedules no Gradle" \
+  "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
+  $'scripts/preflight.py\nbackend/src/main/kotlin/Service.kt\ncomposeApp/src/commonMain/kotlin/Main.kt\ne2eTest/src/test/kotlin/Spec.kt' --ci-only --digest-already-passed
 
 run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
