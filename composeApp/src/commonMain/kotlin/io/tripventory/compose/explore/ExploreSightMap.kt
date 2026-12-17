@@ -94,6 +94,14 @@ internal fun fitSightSearch(camera: MapCameraState, points: List<GeoPoint>) {
     }
 }
 
+/** A viewport-only change must not take control of a camera the user has moved. */
+internal fun fitChangedSightSearch(
+    camera: MapCameraState, previousKey: String, previousPoints: List<GeoPoint>,
+    key: String, points: List<GeoPoint>,
+) {
+    if (key.isNotEmpty() && (key != previousKey || points != previousPoints)) fitSightSearch(camera, points)
+}
+
 @Composable
 internal fun ExploreSightMap(
     sights: List<SightCatalogItemDto>,
@@ -132,6 +140,7 @@ internal fun ExplorePlaceMap(
     val camera = remember { MapCameraState(center = GeoPoint(15.0, 0.0), zoom = 1.0, preventRepeatedWorld = true) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var previousQuery by remember { mutableStateOf("") }
+    var previousSearchPoints by remember { mutableStateOf(emptyList<GeoPoint>()) }
     var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
     var beforeSearchWasOverview by remember { mutableStateOf(true) }
     var overviewWidthDp by remember { mutableStateOf(0f) }
@@ -157,8 +166,10 @@ internal fun ExplorePlaceMap(
                 beforeSearchWasOverview = overviewWidthDp == 0f || atSightOverview(camera, overviewWidthDp)
                 beforeSearch = camera.center to camera.zoom
             }
-            fitSightSearch(camera, mappedPoints)
+            fitChangedSightSearch(camera, previousQuery, previousSearchPoints, currentQuery, mappedPoints)
+            previousSearchPoints = mappedPoints
         } else {
+            previousSearchPoints = emptyList()
             if (previousQuery.isNotEmpty()) {
                 if (beforeSearchWasOverview) resetSightOverview(camera)
                 else camera.moveTo(beforeSearch.first, beforeSearch.second)
