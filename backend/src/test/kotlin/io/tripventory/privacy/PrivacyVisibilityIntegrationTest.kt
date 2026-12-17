@@ -172,6 +172,44 @@ class PrivacyVisibilityIntegrationTest {
     }
 
     @Test
+    fun `studio HTTP route cannot re-enable revoked sharing or create another scope`() {
+        val root = "http://localhost:$port/api/v1/privacy"
+        fun json(path: String, method: String, body: Any): HttpResponse<String> = http.send(
+            HttpRequest.newBuilder(URI.create("$root/$path"))
+                .header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        fun visibility(value: PrivacyVisibilityDto) = json(
+            "scopes/WRAPPED_SUMMARY", "PUT", UpdatePrivacyScopeRequestDto(value)
+        )
+        val route = "snapshots/wrapped-studio"
+        val wrapped = CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = 2025)
+        assertEquals(409, json(route, "POST", wrapped).statusCode())
+        assertEquals(400, json(route, "POST", CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)).statusCode())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM redacted_share_snapshot WHERE user_id = ?", Int::class.java, localUserId))
+
+        assertEquals(200, visibility(PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT).statusCode())
+        val issued = json(route, "POST", wrapped)
+        assertEquals(201, issued.statusCode())
+        assertEquals("no-store", issued.headers().firstValue("Cache-Control").orElse(""))
+        val snapshot = objectMapper.readValue(issued.body(), CreatedRedactedSnapshotDto::class.java)
+        assertEquals(2025, snapshot.snapshot.periodYear)
+
+        assertEquals(200, visibility(PrivacyVisibilityDto.ONLY_ME).statusCode())
+        assertEquals(409, json(route, "POST", wrapped).statusCode())
+        val replay = http.send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port${snapshot.sharePath}")).GET().build(),
+            HttpResponse.BodyHandlers.discarding()
+        )
+        assertEquals(404, replay.statusCode())
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT count(*) FROM redacted_share_snapshot WHERE user_id = ? AND revoked_at IS NULL", Int::class.java, localUserId
+        ))
+    }
+
+    @Test
     fun `account erasure deletes privacy scopes and redacted snapshots`() {
         val tempUser = UUID.randomUUID()
         jdbc.update("INSERT INTO app_user(id) VALUES (?)", tempUser)
