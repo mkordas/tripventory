@@ -79,6 +79,7 @@ import io.tripventory.shared.domain.formatUtcOffset
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
@@ -630,18 +631,22 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     val scope = rememberCoroutineScope()
     var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
+    var loadError by remember(flight.id, flight.rowVersion) { mutableStateOf<UserFacingError?>(null) }
     var reload by remember(flight.id) { mutableStateOf(0) }
     if (flight.status == "CANCELLED") return
     LaunchedEffect(flight.id, flight.rowVersion, flight.status, reload, stayRevision, api) {
         if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
             landing = null
+            loadError = null
             loading = false
             return@LaunchedEffect
         }
         loading = true
-        val result = runCatching { api.flightLanding(flight.id) }.getOrNull()
+        loadError = null
+        val result = cancellableRunCatching { api.flightLanding(flight.id) }
         currentCoroutineContext().ensureActive()
-        landing = result
+        landing = result.getOrNull()
+        loadError = result.exceptionOrNull()?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
         loading = false
     }
     fun change(mode: String) {
@@ -658,7 +663,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
                 LoadingState(tag = "flight-detail-stay-loading")
             } else {
                 RetryState(
-                    error = UserFacingError(strings.text(UiText.GENERIC_ERROR)),
+                    error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
                     onRetry = { reload++ }
                 )
             }

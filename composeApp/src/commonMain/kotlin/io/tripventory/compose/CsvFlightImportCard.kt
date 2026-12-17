@@ -59,6 +59,8 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.imports.canCommitCurrentImport
+import io.tripventory.compose.imports.isCurrentImportBatch
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
@@ -169,7 +171,7 @@ internal fun CsvFlightImportCard(
         importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.previewFlightCsv(text) }
+            cancellableRunCatching { api.previewFlightCsv(text) }
                 .onSuccess {
                     filter = CsvRowFilter.ALL
                     page = 0
@@ -203,12 +205,12 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
-        if (decisions.isEmpty() || busy) return
+        if (decisions.isEmpty() || busy || !isCurrentImportBatch(preview, batchId)) return
         busy = true
         importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
+            cancellableRunCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
                 .onSuccess {
                     selectedRows = emptySet()
                     applyPreviewUpdate(it)
@@ -222,12 +224,12 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitResetReview(batchId: String) {
-        if (busy) return
+        if (busy || !isCurrentImportBatch(preview, batchId)) return
         busy = true
         importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.resetFlightCsvReview(batchId) }
+            cancellableRunCatching { api.resetFlightCsvReview(batchId) }
                 .onSuccess {
                     selectedRows = emptySet()
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_DONE))
@@ -241,12 +243,12 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitCommit(batchId: String) {
-        if (busy) return
+        if (!canCommitCurrentImport(preview, busy, batchId)) return
         busy = true
         importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.commitFlightCsv(batchId) }
+            cancellableRunCatching { api.commitFlightCsv(batchId) }
                 .onSuccess { committed ->
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
@@ -371,6 +373,7 @@ internal fun CsvFlightImportCard(
                 if (pendingRetry != null) {
                     RetryState(
                         error = error,
+                        actionTag = "flight-csv-retry",
                         onRetry = {
                             when (pendingRetry) {
                                 is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text)
@@ -753,7 +756,7 @@ internal fun CsvFlightImportCard(
 
                 Button(
                     onClick = { submitCommit(current.batchId) },
-                    enabled = !busy && summary.ready > 0 && current.status != "COMMITTED",
+                    enabled = canCommitCurrentImport(current, busy, current.batchId),
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
                 ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }

@@ -54,6 +54,7 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvReviewRequestDto
@@ -70,11 +71,7 @@ private sealed interface IcsRetryAction {
     data class Preview(val text: String) : IcsRetryAction
     data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : IcsRetryAction
     data class Confirm(val batchId: String, val checked: Boolean, val passengerName: String?) : IcsRetryAction
-    data class Commit(
-        val batchId: String,
-        val passengerConfirmed: Boolean,
-        val passengerName: String?
-    ) : IcsRetryAction
+    data class Commit(val attempt: IcsCommitAttempt) : IcsRetryAction
 }
 
 /**
@@ -211,7 +208,7 @@ private fun IcsFlightImportCard(
     fun submitIcsPreview(text: String = icsText) {
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
-            runCatching { api.previewFlightIcs(text) }
+            cancellableRunCatching { api.previewFlightIcs(text) }
                 .onSuccess {
                     filter = CsvRowFilter.ALL
                     passengerName = it.passengerConfirmedName
@@ -242,10 +239,10 @@ private fun IcsFlightImportCard(
     }
 
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
-        if (decisions.isEmpty() || busy) return
+        if (decisions.isEmpty() || busy || !isCurrentImportBatch(preview, batchId)) return
         busy = true; importError = null; retryAction = null
         scope.launch {
-            runCatching { api.reviewFlightIcs(batchId, CsvReviewRequestDto(decisions)) }
+            cancellableRunCatching { api.reviewFlightIcs(batchId, CsvReviewRequestDto(decisions)) }
                 .onSuccess { applyPreviewUpdate(it) }
                 .onFailure {
                     importError = userFacingError(it, strings.text(failureKey))
@@ -256,18 +253,20 @@ private fun IcsFlightImportCard(
     }
 
     fun submitPassengerConfirmation(batchId: String, checked: Boolean, confirmedPassengerName: String?) {
-        if (busy) return
+        if (busy || !isCurrentImportBatch(preview, batchId) ||
+            confirmedPassengerName != passengerName.trim().takeIf(String::isNotEmpty)) return
         passengerConfirmed = checked
         busy = true; importError = null; retryAction = null
         scope.launch {
-            runCatching {
+            cancellableRunCatching {
                 api.confirmFlightIcsPassenger(
                     batchId,
                     IcsPassengerConfirmRequestDto(checked, confirmedPassengerName)
                 )
             }.onSuccess { applyPreviewUpdate(it) }
                 .onFailure {
-                    passengerConfirmed = !checked
+                    // An unsuccessful confirmation or revocation must not authorize a commit.
+                    passengerConfirmed = false
                     importError = userFacingError(it, strings.text(UiText.GENERIC_ERROR))
                     retryAction = IcsRetryAction.Confirm(batchId, checked, confirmedPassengerName)
                 }
@@ -275,22 +274,17 @@ private fun IcsFlightImportCard(
         }
     }
 
-    fun submitCommit(
-        batchId: String,
-        confirmedPassenger: Boolean = passengerConfirmed,
-        confirmedPassengerName: String? = passengerName.trim().takeIf(String::isNotEmpty)
-    ) {
-        if (busy) return
+    fun commitAttempt(batchId: String) = IcsCommitAttempt(
+        batchId,
+        IcsCommitRequestDto(passengerConfirmed, passengerName.trim().takeIf(String::isNotEmpty)),
+    )
+
+    fun submitCommit(attempt: IcsCommitAttempt) {
+        if (!attempt.canSubmit(preview, busy, passengerConfirmed, passengerName)) return
         busy = true; importError = null; retryAction = null
         scope.launch {
-            runCatching {
-                api.commitFlightIcs(
-                    batchId,
-                    IcsCommitRequestDto(
-                        passengerConfirmed = confirmedPassenger,
-                        passengerName = confirmedPassengerName
-                    )
-                )
+            cancellableRunCatching {
+                attempt.send(api::commitFlightIcs)
             }.onSuccess { committed ->
                 applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                 onFlightChanged?.invoke()
@@ -302,7 +296,7 @@ private fun IcsFlightImportCard(
                 }
             }.onFailure {
                 importError = userFacingError(it, strings.text(UiTextAviation.IMPORT_FAILED))
-                retryAction = IcsRetryAction.Commit(batchId, confirmedPassenger, confirmedPassengerName)
+                retryAction = IcsRetryAction.Commit(attempt)
             }
             busy = false
         }
@@ -359,10 +353,19 @@ private fun IcsFlightImportCard(
                 LoadingState(tag = "flight-ics-loading")
             }
             importError?.let { error ->
-                val pendingRetry = retryAction
+                val pendingRetry = retryAction?.takeIf { action ->
+                    when (action) {
+                        is IcsRetryAction.Preview -> !busy
+                        is IcsRetryAction.Review -> !busy && isCurrentImportBatch(preview, action.batchId)
+                        is IcsRetryAction.Confirm -> !busy && isCurrentImportBatch(preview, action.batchId) &&
+                            action.passengerName == passengerName.trim().takeIf(String::isNotEmpty)
+                        is IcsRetryAction.Commit -> action.attempt.canSubmit(preview, busy, passengerConfirmed, passengerName)
+                    }
+                }
                 if (pendingRetry != null) {
                     RetryState(
                         error = error,
+                        actionTag = "flight-ics-retry",
                         onRetry = {
                             when (pendingRetry) {
                                 is IcsRetryAction.Preview -> submitIcsPreview(pendingRetry.text)
@@ -372,11 +375,7 @@ private fun IcsFlightImportCard(
                                     pendingRetry.checked,
                                     pendingRetry.passengerName
                                 )
-                                is IcsRetryAction.Commit -> submitCommit(
-                                    pendingRetry.batchId,
-                                    pendingRetry.passengerConfirmed,
-                                    pendingRetry.passengerName
-                                )
+                                is IcsRetryAction.Commit -> submitCommit(pendingRetry.attempt)
                             }
                         }
                     )
@@ -537,7 +536,17 @@ private fun IcsFlightImportCard(
                             Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_TITLE), fontWeight = FontWeight.SemiBold)
                             OutlinedTextField(
                                 value = passengerName,
-                                onValueChange = { passengerName = it },
+                                onValueChange = {
+                                    if (passengerName.trim() != it.trim()) {
+                                        passengerConfirmed = false
+                                        if (retryAction is IcsRetryAction.Commit || retryAction is IcsRetryAction.Confirm) {
+                                            retryAction = null
+                                            importError = null
+                                        }
+                                    }
+                                    passengerName = it
+                                },
+                                enabled = !busy,
                                 label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_NAME)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("flight-ics-passenger-name")
@@ -568,18 +577,10 @@ private fun IcsFlightImportCard(
                     }
                 }
 
-                val canCommit = canCommitImport(
-                    busy = busy,
-                    readyRows = summary.ready,
-                    status = current.status,
-                    requiresPassengerConfirmation = current.requiresPassengerConfirmation,
-                    passengerConfirmed = passengerConfirmed
-                )
+                val attempt = commitAttempt(current.batchId)
                 Button(
-                    onClick = {
-                        submitCommit(current.batchId)
-                    },
-                    enabled = canCommit,
+                    onClick = { submitCommit(attempt) },
+                    enabled = attempt.canSubmit(current, busy, passengerConfirmed, passengerName),
                     modifier = Modifier.fillMaxWidth().testTag("flight-ics-commit")
                 ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }

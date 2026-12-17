@@ -42,7 +42,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
-import io.tripventory.compose.common.OfflineOrStaleNotice
+import io.tripventory.compose.common.ScreenStateNotice
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
@@ -57,9 +57,16 @@ internal fun flightHistoryStateKind(flightCount: Int, availability: FlightHistor
         count = flightCount.takeIf { it > 0 || availability.hasKnownTotal },
         loading = availability == FlightHistoryAvailability.LOADING,
         error = if (availability == FlightHistoryAvailability.UNAVAILABLE) UserFacingError("") else null,
-        offline = availability == FlightHistoryAvailability.CACHED ||
-            availability == FlightHistoryAvailability.PARTIAL,
+        offline = availability == FlightHistoryAvailability.CACHED,
     )
+
+/** A non-ready history may still contain rows; its recovery notice is independent of content. */
+internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): String? = when (availability) {
+    FlightHistoryAvailability.CACHED -> "flight.list.cached"
+    FlightHistoryAvailability.PARTIAL -> "flight.list.partial"
+    FlightHistoryAvailability.UNAVAILABLE -> "flight.list.unavailable"
+    FlightHistoryAvailability.LOADING, FlightHistoryAvailability.READY -> null
+}
 
 /** The root Flights screen is a history first; capture and airport tools are explicit actions. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -102,26 +109,26 @@ internal fun FlightHistoryHeader(
         if (availability.hasKnownTotal) {
             Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (availability == FlightHistoryAvailability.CACHED || availability == FlightHistoryAvailability.PARTIAL) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OfflineOrStaleNotice(
-                    offline = true,
-                    lastUpdated = null,
-                    modifier = Modifier.weight(1f).testTag("flight-history-availability")
-                )
-                TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) {
-                    Text(strings.text(UiText.STATE_RETRY))
+        when (availability) {
+            FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ScreenStateNotice(
+                        message = strings.text(requireNotNull(flightHistoryNoticeKey(availability))),
+                        tag = "flight-history-availability",
+                    )
+                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
                 }
             }
-        } else when (flightHistoryStateKind(flights.size, availability)) {
-            ScreenStateKind.LOADING -> LoadingState(tag = "flight-history-loading")
-            ScreenStateKind.ERROR -> RetryState(
-                error = UserFacingError(strings.text("flight.list.unavailable")),
+            FlightHistoryAvailability.UNAVAILABLE -> RetryState(
+                error = UserFacingError(strings.text(requireNotNull(flightHistoryNoticeKey(availability)))),
                 onRetry = onRetry,
-                modifier = Modifier.testTag("flight-history-availability")
+                tag = "flight-history-availability",
+                actionTag = "flight-history-retry",
             )
-            ScreenStateKind.UNKNOWN -> EmptyState(unknown = true)
-            ScreenStateKind.EMPTY, ScreenStateKind.OFFLINE, ScreenStateKind.CONTENT -> Unit
+            FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
+            FlightHistoryAvailability.READY -> Unit
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
@@ -153,7 +160,7 @@ internal fun LazyListScope.flightHistoryItems(
     val countryOf = { iata: String -> airports[iata]?.countryName }
     val shown = filter.apply(flights, countryOf)
     if (flights.isEmpty()) {
-        if (availability == FlightHistoryAvailability.READY) {
+        if (flightHistoryStateKind(flights.size, availability) == ScreenStateKind.EMPTY) {
             item("flight-history-empty") {
                 Box(Modifier.testTag("flight-history-empty")) { EmptyState() }
             }
