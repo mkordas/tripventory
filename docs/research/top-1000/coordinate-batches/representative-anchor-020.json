@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "020",
+  "baseline_commit": "b8f6e0fb6ce1351e830b2580b605a7373ff629e7",
+  "cohort_size": 4,
+  "nomination_ids": [
+    "naryn-eki-naryn-canyon",
+    "panmunjom-joint-security-area"
+  ],
+  "decision_counts": {
+    "representative-feature": 1,
+    "visitor-centre": 1
+  },
+  "decisions": {
+    "naryn-eki-naryn-canyon": {
+      "status": "SOURCE_POINT",
+      "latitude": "41.495495",
+      "longitude": "76.422048",
+      "source": "https://www.cbt-naryn.com/narynik.html",
+      "anchor_type": "representative-feature",
+      "reason": "The local community tourism operator explicitly identifies Eki Naryn gorge with the junction of the two named Naryn rivers. The river network joins at OSM node 254373673. This is a geographic reference, not the village point or a claim about safe river access."
+    },
+    "panmunjom-joint-security-area": {
+      "status": "SOURCE_POINT",
+      "latitude": "37.892043",
+      "longitude": "126.744793",
+      "source": "https://tour.paju.go.kr/user/tour/place/BD_tourPlaceInfoView.do?cntntsSn=222&menuCode=",
+      "anchor_type": "visitor-centre",
+      "reason": "Paju City's map pins the dedicated Panmunjeom tour information office at the public Imjingak eco-tourism centre; the national tour support site confirms the same address. The point is outside the JSA, does not imply current tour access, and does not change either existing territory code."
+    }
+  },
+  "proximity_followups": []
+}
