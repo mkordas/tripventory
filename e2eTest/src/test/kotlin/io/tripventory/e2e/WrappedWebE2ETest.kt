@@ -79,7 +79,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-play").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-9] / 0:15"))).waitFor()
-        page.locator("#wrapped-tab-cards").clickComposeInMainList()
+        // Stop frame updates before scrolling back from the scrubber to the mode selector.
+        // Switching away during active playback is covered independently by the desktop keyboard scenario.
+        page.locator("#motion-pause").clickComposeInMainList()
+        page.locator("#motion-play").waitFor()
+        val cardsTab = page.locator("#wrapped-tab-cards")
+        cardsTab.scrollComposeIntoView(bottomInset = 112.0)
+        cardsTab.clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-save").scrollComposeIntoView(bottomInset = 112.0)
