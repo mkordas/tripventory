@@ -54,7 +54,10 @@ import io.tripventory.shared.domain.motion.MotionTrack
 import io.tripventory.shared.domain.motion.MotionTrackProperty
 import io.tripventory.shared.domain.motion.MotionTrackValue
 import io.tripventory.shared.domain.motion.MotionTransition
+import java.awt.image.BufferedImage
 import java.io.File
+import java.util.Properties
+import javax.imageio.ImageIO
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -73,16 +76,16 @@ class MotionCompositionRendererTest {
     private val direction = LayoutDirection.Ltr
     private val fixtureText = mapOf(
         "motion.fixture.title" to "Scenic route",
-        "motion.travel.demo.hook" to "Two routes, one question.",
-        "motion.travel.demo.question" to "Which two synthetic routes tie for the longest flight?",
-        "motion.travel.demo.title" to "Synthetic long-haul ranking",
-        "motion.travel.demo.source" to "Synthetic data · great-circle distance · rounded kilometres",
-        "motion.travel.demo.end" to "Tripventory · synthetic demonstration",
-        "motion.compare.equality" to "Same definition",
     )
+    private val localeStrings by lazy {
+        MotionLimits.locales.associateWith { locale ->
+            val file = File("src/commonMain/composeResources/files/i18n/$locale.properties")
+            Properties().apply { file.reader(Charsets.UTF_8).use { load(it) } }
+        }
+    }
     private val env by lazy {
         MotionSceneEnvironment(
-            { key, _ -> fixtureText[key] },
+            { key, locale -> if (key.startsWith("motion.fixture.")) fixtureText[key] else localeStrings[locale]?.getProperty(key) },
             TextMeasurer(createFontFamilyResolver(), density, direction), density, null,
         )
     }
@@ -202,6 +205,43 @@ class MotionCompositionRendererTest {
             assertEquals("Two routes, one question.", renderer.transcriptAt(0).first().text)
             assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
             assertContentEquals(draw(renderer, 2699).pixels(), draw(renderer, 2699, reduced = true).pixels())
+        }
+    }
+
+    @Test
+    fun `publish exact demo frames for direct visual review in both formats`() {
+        val samples = linkedMapOf(
+            "opening" to 45,
+            "first-route-and-count-in-progress" to 90,
+            "comparison-in-progress" to 1170,
+            "tie-complete" to 1290,
+            "finale" to 2699,
+        )
+        for (format in MotionFormat.entries) {
+            val renderer = prepare(source.copy(format = format))
+            assertEquals(2700, renderer.totalFrames)
+            assertEquals("9452 km / 9452 km · Tie", renderer.transcriptAt(1290).single { it.nodeId == "comparison" }.text)
+            assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
+            val raster = MotionCompositionRasterizer(renderer)
+            val width = format.width / 2
+            val height = format.height / 2
+            val output = File("build/reports/tests/motion-editorial/${format.name.lowercase()}").apply { mkdirs() }
+            val frames = samples.mapValues { (label, frame) ->
+                val bitmap = raster.render(frame, width = width, height = height)
+                val pixels = bitmap.pixels()
+                val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+                image.setRGB(0, 0, width, height, pixels, 0, width)
+                check(ImageIO.write(image, "png", output.resolve("${frame}_$label.png")))
+                pixels
+            }
+            assertFalse(
+                frames.getValue("opening").contentEquals(frames.getValue("first-route-and-count-in-progress")),
+                "Opening and progress should not render identically in $format",
+            )
+            assertFalse(
+                frames.getValue("comparison-in-progress").contentEquals(frames.getValue("tie-complete")),
+                "Intermediate and completed comparison should not render identically in $format",
+            )
         }
     }
 
@@ -348,7 +388,9 @@ class MotionCompositionRendererTest {
         )
 
     private fun prepare(script: MotionComposition) =
-        assertIs<MotionCompositionPreparation.Ready>(MotionCompositionRegistry().prepare(decode(script), env, snapshot(script))).renderer
+        MotionCompositionRegistry().prepare(decode(script), env, snapshot(script)).let {
+            assertIs<MotionCompositionPreparation.Ready>(it, "${script.format}/${script.locale}: $it").renderer
+        }
 
     private fun draw(renderer: MotionCompositionRenderer, frame: Int, reduced: Boolean = false): ImageBitmap {
         val w = renderer.format.width / 10
