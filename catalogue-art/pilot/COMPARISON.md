@@ -1,6 +1,6 @@
 # Living Atlas · Concept #3 pilot
 
-Matterhorn is the principal reference for silhouette, large light and shadow planes, and depth. The first three rows in both sheets use the exact approved Eiffel Tower, Matterhorn and Taj Mahal artwork from PR #249. The six remaining studies are proposals in PR #285. [Production vectors](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [Original experiment and evidence](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md)
+Matterhorn is the principal reference for silhouette, large light and shadow planes, and depth. The first three rows in both sheets use the exact approved Eiffel Tower, Matterhorn and Taj Mahal artwork from PR #249. The six remaining studies are proposals in PR #285. A focused follow-up refines three of them without touching the renderer or approved artwork. [Production vectors](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [Original experiment and evidence](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md)
 
 ## Drawing and photo references
 
@@ -15,13 +15,21 @@ The photo references informed the palette and structure. The focused color pass 
 | Historic Centre of Brugge | The Belfry’s square shaft and narrower crown rise above unequal canal houses. Warm brick fronts and umber roof planes reflect in darker canal water. [Belfry](https://whc.unesco.org/uploads/thumbs/site_0996_0004-360-360-20260220112605.jpg) · [Canal-side buildings and tower](https://whc.unesco.org/uploads/thumbs/site_0996_0005-360-360-20260220112606.jpg) · [Canal reflections](https://whc.unesco.org/uploads/thumbs/site_0996_0003-360-360-20260220112605.jpg) |
 | Struve Geodetic Arc | The Fuglenes Meridian Column at Hammerfest has a patinated globe, cradle, tapered granite column and stepped plinth. The wider plate includes the real waterfront setting and two quiet survey triangles near the ground. [Monument and plinth](https://whc.unesco.org/uploads/thumbs/site_1187_0001-360-360-20151104154840.jpg) · [Fjord setting](https://whc.unesco.org/uploads/thumbs/site_1187_0002-360-360-20151104154840.jpg) · [Globe and cradle](https://whc.unesco.org/uploads/thumbs/site_1187_0003-360-360-20151104154841.jpg) |
 
-## Rendered comparison
+## Latest focused refinement
 
-The stamp sheet uses the shipped renderer at 24, 48 and 128 dp. The column labels mark ghost and inked as G and I, and dark and paper as D and L. The 24 dp glyph uses its largest planes. Explore renders those same glyph layers on a dedicated 36 dp raster and map backdrop. At 48 dp, arches, masonry, water and vegetation gain detail. The 128 dp plate adds the setting.
+Iguazú has a deeper, asymmetric gorge and separated descending curtains, with the existing ice accent keeping the main water planes blue on both backgrounds. Honghe uses broader stepped paddy surfaces and darker risers rather than continuous thin waves. Struve uses a predominantly neutral granite shaft and base with restrained sand-colored highlights and a patinated globe. Colosseum, Chartres and Brugge are unchanged in this pass.
+
+![Local dark-palette vector preview, from left: Iguazú, Honghe, Struve](focused-preview.png)
+
+This compact preview is rendered from the current SVGs using CairoSVG, the existing dark palette and plate layer order, then resized and color-quantized for review. It is not a Compose screenshot. Local XML, path-count, command-count and source-size checks and visual inspection at 24, 48 and 128 dp passed for the three revised sources. The repository validator, official contact sheet regeneration, current map captures and independent recognition review remain pending. No production approval is implied.
+
+## Earlier rendered comparison
+
+The following stamp sheet predates the latest focused refinement and uses the shipped renderer at 24, 48 and 128 dp. The column labels mark ghost and inked as G and I, and dark and paper as D and L. The 24 dp glyph uses its largest planes. Explore renders those same glyph layers on a dedicated 36 dp raster and map backdrop. At 48 dp, arches, masonry, water and vegetation gain detail. The 128 dp plate adds the setting.
 
 ![Approved production artwork and six pilot illustrations at 24, 48 and 128 dp in ghost and inked](stamp-sheet.png)
 
-The maps document the marker prototype from before the color pass. The original-size crops come from desktop Chromium Explore screenshots with a temporary nine-place pack, paired at the same location and state. The first pair uses the current 36 dp raster and 1.5 dp outline. The second uses a 42 dp raster, a dark 48 dp backing, a borderless ghost marker, and a 0.75 dp low-opacity outline and dot for inked. Selection keeps the existing halo. The prototype was built for local capture.
+The maps document the marker prototype from before both color and focused refinement passes. The original-size crops come from desktop Chromium Explore screenshots with a temporary nine-place pack, paired at the same location and state. The first pair uses the current 36 dp raster and 1.5 dp outline. The second uses a 42 dp raster, a dark 48 dp backing, a borderless ghost marker, and a 0.75 dp low-opacity outline and dot for inked. Selection keeps the existing halo. The prototype was built for local capture.
 
 ![Actual Explore captures comparing current 36 dp and quieter 42 dp marker presentations](map-sheet.png)
 
@@ -29,7 +37,7 @@ The maps document the marker prototype from before the color pass. The original-
 
 ## Earlier pilot review
 
-These observations and scores describe the drawings before the focused color pass. **Earlier design verdict: fail for owner approval.** The independent reviewer found that the quieter map marker gives the illustration more room. The dot is less salient than the current bright ring, and the captures represent a single highlighted landmark at a time. At 128 dp, the deeper Iguazú foreground and the Colosseum’s arcade are visible. At map size, Iguazú still reads as a general waterfall, and the Struve globe and plinth are easy to mistake for another monument.
+These observations and scores describe the drawings before the color and focused refinement passes. **Earlier design verdict: fail for owner approval.** The independent reviewer found that the quieter map marker gives the illustration more room. The dot is less salient than the current bright ring, and the captures represent a single highlighted landmark at a time. At 128 dp, the deeper Iguazú foreground and the Colosseum’s arcade are visible. At map size, Iguazú still reads as a general waterfall, and the Struve globe and plinth are easy to mistake for another monument.
 
 A separate reviewer received shuffled, unlabeled, actual-size inked crops at 24, 48 and 128 dp in that order. The reviewer committed guesses before seeing the next size. Earlier versions went through two separate blind passes that informed revisions to waterfall depth, terrace contours, and architecture. The final pass is reported below, including wrong first choices.
 
