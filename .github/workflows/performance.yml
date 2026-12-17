@@ -105,7 +105,7 @@ jobs:
             echo "::error::Benchmark baseline checkout differs from the tested merge's first parent."
             exit 1
           fi
-          python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results"
+          python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --affected
       - name: Complete paired performance comparison [merge=${{ github.sha }}]
         if: steps.reuse.outputs.passed != 'true'
         run: "true"
