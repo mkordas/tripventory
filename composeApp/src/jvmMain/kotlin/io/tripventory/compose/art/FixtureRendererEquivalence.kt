@@ -16,12 +16,23 @@ internal data class FixtureRendererProof(
     val artifactId: Long,
     val sheetSha256: String,
     val reviewGitBlobs: Map<String, String>,
-    val rowSha256: Map<String, String> = emptyMap()
+    val rowSha256: Map<String, String> = emptyMap(),
+    val rendererTransitions: List<FixtureRendererTransition> = emptyList()
+)
+
+@Serializable
+internal data class FixtureRendererTransition(
+    val fromRendererVersion: String,
+    val toRendererVersion: String,
+    val validatedBase: String,
+    val comparedRevision: String,
+    val workflowRunId: Long,
+    val artifactId: Long
 )
 
 /**
  * The fixture edition is a regression test input, not a production release.
- * Accept one exact renderer transition only when the reviewed evidence is
+ * Accept an append-only chain of exact renderer transitions only when the reviewed evidence is
  * unchanged and the corresponding 12-column row (or legacy complete sheet)
  * is identical to the independently validated baseline. No human review is created or renewed.
  */
@@ -29,6 +40,25 @@ internal object FixtureRendererEquivalence {
     private val sha1 = Regex("[0-9a-f]{40}")
     private val sha256 = Regex("[0-9a-f]{64}")
     private val renderer = Regex("tv-place-art-v2-[0-9a-f]{40}")
+
+    private fun acceptsRendererVersion(proof: FixtureRendererProof, activeVersion: String): Boolean {
+        var current = proof.activeRendererVersion
+        val seen = mutableSetOf(proof.reviewedRendererVersion, current)
+        if (proof.rendererTransitions.isNotEmpty() &&
+            (proof.rowSha256.isEmpty() || proof.rowSha256.keys != proof.reviewGitBlobs.keys)
+        ) return false
+        for (transition in proof.rendererTransitions) {
+            if (transition.fromRendererVersion != current ||
+                !renderer.matches(transition.toRendererVersion) ||
+                !seen.add(transition.toRendererVersion) ||
+                !sha1.matches(transition.validatedBase) ||
+                !sha1.matches(transition.comparedRevision) ||
+                transition.workflowRunId <= 0 || transition.artifactId <= 0
+            ) return false
+            current = transition.toRendererVersion
+        }
+        return activeVersion == current
+    }
 
     fun matches(
         proof: FixtureRendererProof,
@@ -40,7 +70,7 @@ internal object FixtureRendererEquivalence {
             renderer.matches(proof.reviewedRendererVersion) &&
             renderer.matches(proof.activeRendererVersion) &&
             proof.reviewedRendererVersion != proof.activeRendererVersion &&
-            activeVersion == proof.activeRendererVersion &&
+            acceptsRendererVersion(proof, activeVersion) &&
             sha1.matches(proof.validatedBase) && sha1.matches(proof.comparedRevision) &&
             proof.workflowRunId > 0 && proof.artifactId > 0 &&
             proof.reviewGitBlobs.isNotEmpty() &&
@@ -71,7 +101,7 @@ internal object FixtureRendererEquivalence {
         if (!file.isFile) return emptyMap()
         return runCatching {
             val proof = Json.decodeFromString<FixtureRendererProof>(file.readText(Charsets.UTF_8))
-            if (proof.activeRendererVersion != activeVersion) return emptyMap()
+            if (!acceptsRendererVersion(proof, activeVersion)) return emptyMap()
             val rows = edition.shards.getValue("fixtures/01").registryRows
             val candidates = rows.filter { it.status == "REVIEWED" && it.artKey in proof.reviewGitBlobs }
             val blobs = candidates.mapNotNull { row ->

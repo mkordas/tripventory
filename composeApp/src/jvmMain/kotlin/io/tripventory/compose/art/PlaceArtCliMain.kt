@@ -3,7 +3,7 @@ package io.tripventory.compose.art
 import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.art.PlaceArtPack
 import io.tripventory.shared.art.PlaceArtPackIndex
-import io.tripventory.shared.art.PlaceArtSvgSubset
+import io.tripventory.shared.art.PlaceArtAuthoring
 import java.io.File
 import java.time.LocalDate
 import kotlin.system.exitProcess
@@ -79,7 +79,7 @@ internal fun runPackCommand(args: List<String>, repoRoot: File = File(".")): Int
         val artKey = file.nameWithoutExtension
         try {
             val source = file.readText(Charsets.UTF_8)
-            drawings += PlaceArtSvgSubset.parse(artKey, source)
+            drawings += PlaceArtAuthoring.parse(artKey, source)
         } catch (e: Exception) {
             errors += "${file.invariantSeparatorsPath}: ${e.message}"
         }

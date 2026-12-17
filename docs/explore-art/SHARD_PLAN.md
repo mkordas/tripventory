@@ -39,7 +39,7 @@ The authoritative `catalogue-art/assignments.tsv` pins ownership and row order. 
 
 ## Tokens, 12-Hue Atlas Palette & Golden Set
 
-- **SVG token classes (`EXPLORE_ARCHITECTURE.md#asset-format`):** `t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`
+- **SVG token classes (`EXPLORE_ARCHITECTURE.md#asset-format`):** `t-ink`, `t-shade`, `t-mid`, `t-light`, `t-paper`, `t-a1`, `t-a2`, `t-foliage`, `t-brick` (optional fixed natural material colors)
 - **Fixed 12-hue atlas accent palette (mapped to `t-a1` / `t-a2`, frozen by TV-890):**
   `ochre`, `terracotta`, `crimson`, `amber`, `olive`, `forest`, `teal`, `cobalt`, `slate`, `plum`, `copper`, `ice`
 - **Golden set (24 places, `hero = true`, confirmed in TV-871 & drawn in TV-890):**

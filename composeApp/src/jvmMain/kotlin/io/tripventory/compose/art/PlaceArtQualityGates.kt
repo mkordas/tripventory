@@ -1,10 +1,10 @@
 package io.tripventory.compose.art
 
 import androidx.compose.ui.graphics.ImageBitmap
+import io.tripventory.shared.art.PlaceArtAuthoring
 import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.art.PlaceArtLayer
 import io.tripventory.shared.art.PlaceArtLayerId
-import io.tripventory.shared.art.PlaceArtSvgSubset
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -84,7 +84,7 @@ internal object PlaceArtG1Gate {
         }
         val svgSource = svgFile.readText(Charsets.UTF_8)
         val drawing = try {
-            PlaceArtSvgSubset.parse(artKey, svgSource)
+            PlaceArtAuthoring.parse(artKey, svgSource)
         } catch (e: Exception) {
             return null to G1Result(artKey, false, null, listOf("$artKey: G1 SVG subset failed: ${e.message}"))
         }
@@ -606,7 +606,7 @@ internal object PlaceArtValidator {
             for (row in shardData.registryRows) {
                 val svgFile = edition.svgFile(shardName, row.artKey)
                 if (svgFile.isFile) {
-                    runCatching { PlaceArtSvgSubset.parse(row.artKey, svgFile.readText(Charsets.UTF_8)) }
+                    runCatching { PlaceArtAuthoring.parse(row.artKey, svgFile.readText(Charsets.UTF_8)) }
                         .onSuccess { drawing ->
                             svgHashesByKey[row.artKey] = sha256Hex(svgFile)
                             drawingsByKey[row.artKey] = drawing
@@ -906,7 +906,7 @@ internal object PlaceArtValidator {
             if (failures.isNotEmpty()) {
                 val currentIcon = runCatching {
                     val svg = edition.svgFile(shardName, row.artKey)
-                    PlaceArtRecognitionEngine.iconFingerprint(PlaceArtSvgSubset.parse(row.artKey, svg.readText(Charsets.UTF_8)))
+                    PlaceArtRecognitionEngine.iconFingerprint(PlaceArtAuthoring.parse(row.artKey, svg.readText(Charsets.UTF_8)))
                 }.getOrNull()
                 if (currentIcon == null || finalAttempt.iconSha256 != currentIcon || failures.any {
                         it.inputBinding.firstOrNull() == finalAttempt.inputBinding.firstOrNull() ||

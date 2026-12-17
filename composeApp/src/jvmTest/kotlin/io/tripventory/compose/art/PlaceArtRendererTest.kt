@@ -102,6 +102,42 @@ class PlaceArtRendererTest {
     }
 
     @Test
+    fun fixedMaterialsUseThemeColorsAndRespectPaperTintedGhostState() {
+        val materials = listOf(
+            Triple("t-foliage", 0xFF78985C.toInt(), 0xFF587743.toInt()),
+            Triple("t-brick", 0xFF94503F.toInt(), 0xFF783F30.toInt())
+        )
+        fun channel(argb: Int, shift: Int): Int = (argb ushr shift) and 255
+        for ((token, darkColor, paperColor) in materials) {
+            val drawing = PlaceArtSvgSubset.parse(
+                token,
+                """<svg viewBox="0 0 96 96" data-accents="copper,sand">
+                    <g id="subject"><rect x="12" y="12" width="72" height="72" class="$token"/></g>
+                </svg>"""
+            )
+            for ((dark, expected) in listOf(true to darkColor, false to paperColor)) {
+                fun centerPixel(state: InkState): Int {
+                    val bitmap = PlaceArtRasterizer.renderDrawing(drawing, state, 48, darkTheme = dark, lod = ArtLod.ICON)
+                    val pixels = IntArray(48 * 48)
+                    bitmap.readPixels(pixels)
+                    return pixels[24 * 48 + 24]
+                }
+                assertEquals(expected, centerPixel(InkState.INKED))
+                val ghost = centerPixel(InkState.GHOST)
+                assertEquals(255, ghost ushr 24)
+                val grey = channel(expected, 16) * 0.2126 +
+                    channel(expected, 8) * 0.7152 + channel(expected, 0) * 0.0722
+                val paper = if (dark) 0xFF1C2128.toInt() else 0xFFF7F4EC.toInt()
+                for (shift in listOf(16, 8, 0)) {
+                    val tinted = grey * 0.80 + channel(paper, shift) * 0.20
+                    assertTrue(kotlin.math.abs(channel(ghost, shift) - tinted) <= 1.0,
+                        "Ghost must retain the existing paper tint: $token, dark=$dark, channel=$shift")
+                }
+            }
+        }
+    }
+
+    @Test
     fun goldenRendersAcrossThreeLodsFourStatesAndLightDarkAreDeterministicAndDistinct() {
         val store = productionSourceStore()
         val lodSizes = listOf(ArtLod.GLYPH to 24, ArtLod.ICON to 48, ArtLod.PLATE to 128)
