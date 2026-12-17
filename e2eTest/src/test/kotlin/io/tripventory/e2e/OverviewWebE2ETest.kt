@@ -293,6 +293,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.reload()
+        page.locator("#visit-place-search").waitFor()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
         if (evidenceRequested("visits-wide") || evidenceRequested("visits-phone")) {
@@ -300,7 +301,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.locator("#explore-tab-map").clickCompose()
+        // Screenshot review temporarily changes the responsive layout and may
+        // scroll the content. Reacquire the tab inside the actual main list.
+        assertTrue(page.url().endsWith("#/explore/visits"), page.url())
+        page.locator("#explore-tab-map").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-map-screen").waitFor()
         page.locator("#explore-sight-map").waitFor()
@@ -312,7 +316,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
 
-        page.locator("#explore-toggle-map").clickCompose()
+        assertTrue(page.url().endsWith("#/explore"), page.url())
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("everywhere")
@@ -328,7 +333,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
 
-        page.locator("#explore-tab-collections").clickCompose()
+        page.locator("#explore-tab-collections").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/collections") }
         page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()

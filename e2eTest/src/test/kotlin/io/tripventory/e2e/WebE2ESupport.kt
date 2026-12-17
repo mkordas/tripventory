@@ -600,11 +600,37 @@ abstract class WebE2ESupport {
         }
         if (evidenceRequested(phone)) {
             val viewport = requireNotNull(page.viewportSize())
+            val mainList = page.locator("#main-scroll-list")
+            // Dialog checkpoints may not expose the underlying main list. For
+            // ordinary screens record the actual Compose layout, not the browser
+            // viewport alone: resizing the browser does not synchronously remeasure
+            // the canvas or replace the mobile navigation with the desktop rail.
+            val originalListBounds = if (mainList.isVisible) mainList.boundingBox() else null
             page.setViewportSize(390, 844)
+            if (originalListBounds != null && viewport.width != 390) {
+                page.waitForCondition {
+                    val bounds = mainList.boundingBox()
+                    bounds != null && bounds.width <= 391.0
+                }
+            }
             ready.scrollComposeIntoView()
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
+            if (originalListBounds != null) {
+                var stableFrames = 0
+                page.waitForCondition {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                    val bounds = mainList.boundingBox()
+                    val restored = bounds != null &&
+                        kotlin.math.abs(bounds.x - originalListBounds.x) < 1.0 &&
+                        kotlin.math.abs(bounds.y - originalListBounds.y) < 1.0 &&
+                        kotlin.math.abs(bounds.width - originalListBounds.width) < 1.0 &&
+                        kotlin.math.abs(bounds.height - originalListBounds.height) < 1.0
+                    stableFrames = if (restored) stableFrames + 1 else 0
+                    stableFrames >= 3
+                }
+            }
         }
     }
 
