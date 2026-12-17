@@ -121,13 +121,17 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     /** Quiet passport-like frame and orbit motif; decoration never represents a recorded route. */
     fun passportFrame() = with(scope) {
         val corner = px(38f)
-        drawRoundRect(accent.copy(alpha = alpha * 0.30f), Offset(bounds.left, bounds.top),
-            Size(bounds.width, bounds.height), CornerRadius(corner), style = Stroke(px(3f)))
+        // The stroke is centered on its path. Keep even the thicker corner accents inside the safe area.
+        val inset = px(4f)
+        val frame = Rect(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+        if (frame.width <= 0f || frame.height <= 0f) return@with
+        drawRoundRect(accent.copy(alpha = alpha * 0.30f), frame.topLeft,
+            frame.size, CornerRadius(corner), style = Stroke(px(3f)))
         val length = px(68f)
         drawLine(accent.copy(alpha = alpha * 0.85f),
-            Offset(bounds.left + corner, bounds.top), Offset(bounds.left + corner + length, bounds.top), px(5f))
+            Offset(frame.left + corner, frame.top), Offset(frame.left + corner + length, frame.top), px(5f))
         drawLine(accent.copy(alpha = alpha * 0.85f),
-            Offset(bounds.right - corner - length, bounds.bottom), Offset(bounds.right - corner, bounds.bottom), px(5f))
+            Offset(frame.right - corner - length, frame.bottom), Offset(frame.right - corner, frame.bottom), px(5f))
     }
 
     fun orbit(center: Offset, radius: Float) = with(scope) {
