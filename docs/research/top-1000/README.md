@@ -866,3 +866,8 @@ python3 docs/research/top-1000/publication_review.py --summary
 
 
 Follow-up: Herodium's staging territory is corrected from ISR to PSE under the existing West Bank geographic attribution policy in `docs/data/UNESCO_SOURCES.md`; UNESCO Tentative List 6951 supplies the named identity. Kourion Ancient Theatre now has the official Visit Cyprus identity source but retains its explicit territory hold pending a supported Sovereign Base Area code. Both identity reviews are recorded individually. No coordinate, runtime catalogue, scoring or visit-rule changes.
+
+
+### Multi-signal duplicate audit
+
+Run `python3 docs/research/top-1000/audit_duplicates.py --summary` for cumulative 5/10/20 km counts. Use `--pending-only --scope shortlist --min-priority MEDIUM` for the focused queue; omit the filters for the full pool, including nominations without points. Name/alias, shared entity/property references and spatial signals are independent. Shared UNESCO property URLs or proximity do not prove identity. Decisions reuse the existing alias groups, child links and proximity approvals, plus `duplicate-decisions.tsv` for wider or non-spatial reviews. No automatic deletion or merge. Preserve historical nominations and publish only one shortlist slot for a confirmed duplicate or a demoted child.

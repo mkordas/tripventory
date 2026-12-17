@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Read-only, multi-signal duplicate review across all nominations and resolved points."""
+import argparse
+from collections import Counter, defaultdict
+from itertools import combinations
+import json
+import re
+import sys
+import unicodedata
+from urllib.parse import urlsplit, parse_qs, unquote
+
+from audit_coordinates import (ROOT, CATALOGUE, load_catalogue, resolve, unique_rows,
+                               proximity_pairs, read_approvals, tsv)
+from validate import inspect_shortlist, read_rows, normalized, experience_keys
+
+RADII = (5000, 10000, 20000)
+STOP = set("the of de la le el los las der des du and und in at national park mountain mount island temple cathedral cave waterfall falls lake river beach bay valley museum palace castle ancient old historic city church monastery fort fortress volcano reef natural nature reserve centre center ruins site area viewpoint point scenic world heritage".split())
+
+
+def tokens(value):
+    text = unicodedata.normalize("NFKD", value.casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return frozenset(t for t in re.findall(r"[^\W_]+", text) if len(t) >= 3 and t not in STOP)
+
+
+def entity_source(value):
+    """Only specific entity/page identifiers; broad source URLs are not identity keys."""
+    u = urlsplit(value)
+    host = u.hostname or ""
+    if host in {"www.wikidata.org", "wikidata.org"}:
+        match = re.fullmatch(r"/wiki/(Q[0-9]+)/?", u.path, re.I)
+        return "wikidata:" + match[1].upper() if match else None
+    if host == "wikipedia.org" or host.endswith(".wikipedia.org"):
+        curid = parse_qs(u.query).get("curid", [""])[0]
+        if curid.isdigit():
+            return host + ":curid:" + curid
+        if u.path.startswith("/wiki/") and ":" not in u.path[6:]:
+            return host + ":" + unquote(u.path[6:]).replace(" ", "_").rstrip("/")
+    if host == "whc.unesco.org":
+        match = re.fullmatch(r"/(?:[a-z]{2}/)?list/([0-9]+)/?", u.path)
+        if match:
+            return "unesco-property:" + match[1]
+    return None
+
+
+def audit(pool, shortlist, resolved, approvals, aliases, children, decisions):
+    selected = set(shortlist)
+    signals = defaultdict(set)
+    distances = {}
+    groups = defaultdict(set)
+    name_tokens = defaultdict(set)
+    for key, row in pool.items():
+        labels = [row[1], *row[5].split("|")]
+        for label in labels:
+            if normalized(label):
+                groups[("exact_name", normalized(label))].add(key)
+            words = tokens(label)
+            if words:
+                groups[("same_name_tokens", tuple(sorted(words)))].add(key)
+                name_tokens[key].add(words)
+        for source in (row[4], resolved[key].source if key in resolved else ""):
+            entity = entity_source(source)
+            if entity:
+                groups[("shared_property_source" if entity.startswith("unesco-property:")
+                        else "shared_entity_source", entity)].add(key)
+        if key in resolved:
+            groups[("same_catalogue_identity", resolved[key].identity)].add(key)
+    for (signal, _), ids in groups.items():
+        for left, right in combinations(sorted(ids), 2):
+            # Name homonyms anywhere are useful in the selected list, but avoid
+            # flooding the reserve-only queue with unrelated global names.
+            overlap = set(pool[left][2].split("|")) & set(pool[right][2].split("|"))
+            if signal.startswith(("exact_name", "same_name")) and not overlap and not (
+                    left in selected and right in selected):
+                continue
+            signals[left, right].add(signal)
+    for left, right, metres in proximity_pairs(resolved, RADII[-1]):
+        pair = left, right
+        distances[pair] = metres
+        signals[pair].add("within_20km")
+        if metres <= RADII[1]:
+            signals[pair].add("within_10km")
+        if metres <= RADII[0]:
+            signals[pair].add("within_5km")
+        if metres <= 100:
+            signals[pair].add("within_100m")
+        left_words = name_tokens[left]
+        right_words = name_tokens[right]
+        if any(len(a & b) >= 1 and len(a & b) / len(a | b) >= .5
+               for a in left_words for b in right_words):
+            signals[pair].add("similar_name")
+    for pair in set(approvals) | set(children) | set(decisions):
+        signals[pair]  # retain prior decisions even outside the radius
+    alias_groups = defaultdict(list)
+    for key, canonical in aliases.items():
+        alias_groups[canonical].append(key)
+    for ids in alias_groups.values():
+        for pair in combinations(sorted(ids), 2):
+            signals[pair].add("reviewed_alias_group")
+    results = []
+    radius_counts = {str(r // 1000): Counter() for r in RADII}
+    for (left, right), evidence in sorted(signals.items()):
+        pair = left, right
+        both = left in selected and right in selected
+        scope = "shortlist" if both else "shortlist_pool" if left in selected or right in selected else "pool"
+        if pair in children:
+            decision, reason = "SUBATTRACTION", children[pair]
+        elif pair in decisions:
+            decision, reason = decisions[pair]
+        elif aliases.get(left, left) == aliases.get(right, right):
+            decision, reason = "SAME_EXPERIENCE", "Existing provisional identity group"
+        elif pair in approvals:
+            decision, reason = "DISTINCT", approvals[pair]
+        else:
+            decision, reason = "PENDING", ""
+        if both and decision in {"SUBATTRACTION", "SAME_EXPERIENCE", "DUPLICATE"}:
+            raise ValueError(f"Resolved duplicate or child still occupies two shortlist slots: {pair}")
+        metres = distances.get(pair)
+        if both and metres is not None:
+            for radius in RADII:
+                if metres <= radius:
+                    radius_counts[str(radius // 1000)]["total"] += 1
+                    radius_counts[str(radius // 1000)]["pending" if decision == "PENDING" else "reviewed"] += 1
+        strong = {"same_catalogue_identity", "exact_name", "shared_entity_source"} & evidence
+        moderate = {"same_name_tokens", "similar_name", "shared_property_source", "within_100m"} & evidence
+        priority = "HIGH" if strong else "MEDIUM" if moderate else "LOW"
+        results.append({"left_id": left, "right_id": right, "left_name": pool[left][1],
+                        "right_name": pool[right][1], "scope": scope,
+                        "distance_m": round(metres, 2) if metres is not None else None,
+                        "signals": sorted(evidence), "priority": priority,
+                        "decision": decision, "reason": reason})
+    order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+    scopes = {"shortlist": 0, "shortlist_pool": 1, "pool": 2}
+    results.sort(key=lambda r: (r["decision"] != "PENDING", scopes[r["scope"]],
+                                order[r["priority"]], r["distance_m"] is None,
+                                r["distance_m"] or 0, r["left_id"], r["right_id"]))
+    return {"pool_size": len(pool), "shortlist_size": len(selected),
+            "resolved_pool": len(resolved), "resolved_shortlist": len(selected & resolved.keys()),
+            "shortlist_radius_counts": {r: dict(c) for r, c in radius_counts.items()},
+            "pending_by_scope_priority": dict(sorted(Counter(
+                r["scope"] + ":" + r["priority"] for r in results if r["decision"] == "PENDING").items())),
+            "pairs": results}
+
+
+def load_decisions(path, pool):
+    decisions = {}
+    for row in tsv(path, ("left_id", "right_id", "decision", "reason")):
+        pair = row["left_id"], row["right_id"]
+        if (pair[0] >= pair[1] or pair in decisions or not set(pair) <= pool.keys()
+                or row["decision"] not in {"DISTINCT", "DUPLICATE"} or not row["reason"]):
+            raise ValueError(f"Invalid duplicate decision: {pair}")
+        decisions[pair] = row["decision"], row["reason"]
+    return decisions
+
+
+def repository_audit(root=ROOT, catalogue_dir=CATALOGUE):
+    errors, _, _, _, _ = inspect_shortlist(root)
+    if errors:
+        raise ValueError("; ".join(errors))
+    pool = read_rows(root / "candidates.tsv") | read_rows(root / "reserve.tsv")
+    shortlist = read_rows(root / "shortlist.tsv")
+    catalogue = load_catalogue(catalogue_dir)
+    resolved = resolve(pool, catalogue, unique_rows(root / "coordinate-mappings.tsv", "id"),
+                       unique_rows(root / "new-coordinates.tsv", "id"))
+    aliases = experience_keys(pool, json.loads((root / "same-experience-review.json").read_text(encoding="utf-8")))
+    children = {tuple(sorted((r["parent_id"], r["child_id"]))): r["reason"]
+                for r in tsv(root / "subattraction-links.tsv")}
+    return audit(pool, shortlist, resolved, read_approvals(root / "approved-proximity-pairs.tsv", pool),
+                 aliases, children, load_decisions(root / "duplicate-decisions.tsv", pool))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summary", action="store_true", help="Omit pair details")
+    parser.add_argument("--pending-only", action="store_true", help="Include only unresolved pairs")
+    parser.add_argument("--scope", choices=("shortlist", "shortlist_pool", "pool"))
+    parser.add_argument("--min-priority", choices=("HIGH", "MEDIUM", "LOW"), default="LOW")
+    args = parser.parse_args()
+    try:
+        report = repository_audit()
+        if args.summary:
+            del report["pairs"]
+        else:
+            rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+            report["pairs"] = [r for r in report["pairs"]
+                               if (not args.pending_only or r["decision"] == "PENDING")
+                               and (not args.scope or r["scope"] == args.scope)
+                               and rank[r["priority"]] <= rank[args.min_priority]]
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

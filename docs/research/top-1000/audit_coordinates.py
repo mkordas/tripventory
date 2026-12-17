@@ -179,17 +179,20 @@ def distance(a, b):
     return 2 * EARTH_RADIUS_M * math.asin(min(1.0, chord / 2))
 
 
-def proximity_pairs(resolved):
+def proximity_pairs(resolved, max_distance_m=MAX_DISTANCE_M):
     """3D spatial hash: 27 neighboring cells, exact spherical distance check."""
+    if not 0 < max_distance_m <= 20000:
+        raise ValueError("Radius must be in (0, 20000] metres")
+    cell_size = 2 * math.sin(max_distance_m / (2 * EARTH_RADIUS_M))
     grid = defaultdict(list)
     for key, p in sorted(resolved.items()):
         vector = xyz(p)
-        cell = tuple(math.floor(v / CELL) for v in vector)
+        cell = tuple(math.floor(v / cell_size) for v in vector)
         for offset in NEIGHBORS:
             neighbor = tuple(a + b for a, b in zip(cell, offset))
             for other, other_vector in grid[neighbor]:
                 meters = distance(vector, other_vector)
-                if meters <= MAX_DISTANCE_M:
+                if meters <= max_distance_m:
                     yield other, key, meters
         grid[cell].append((key, vector))
 
