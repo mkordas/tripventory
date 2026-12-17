@@ -1,1 +1,41 @@
 left_id	right_id	decision	reason
+anse-dufour	anse-noire	DISTINCT	Separate neighboring beaches.
+banaue-rice-terraces	bangaan-rice-terraces	DISTINCT	Named Banaue viewpoint and separate Bangaan terrace settlement.
+banaue-rice-terraces	batad-rice-terraces	DISTINCT	Named Banaue viewpoint and separate Batad terrace amphitheatre.
+bangaan-rice-terraces	batad-rice-terraces	DISTINCT	Separate named rice-terrace settlements.
+belur-chennakeshava-temple	halebidu-hoysaleswara-temple	DISTINCT	Separate named temple complexes in the serial Hoysala property.
+bhaktapur-durbar-square	kathmandu-durbar-square	DISTINCT	Separate historic royal squares in different cities.
+bhaktapur-durbar-square	patan-durbar-square	DISTINCT	Separate historic royal squares in different cities.
+boudhanath-stupa	swayambhunath	DISTINCT	Separate named Buddhist stupa complexes.
+burj-al-arab	burj-khalifa	DISTINCT	Distinct hotel and skyscraper landmarks.
+casco-viejo-panama	panama-viejo	DISTINCT	Historic district and archaeological ruins of the earlier city at separate sites.
+changbai-mountain-heavenly-lake	mount-paektu-heaven-lake	DUPLICATE	NASA identifies Paektu (Changbaishan) and the same transboundary crater lake. Keep the existing CHN|PRK nomination; retain the Chinese-side historical ID and anchor in the research pool. https://science.nasa.gov/earth/earth-observatory/mount-paektu-north-koreas-slumbering-giant-88020/
+church-of-the-holy-sepulchre	dome-of-the-rock	DISTINCT	Different religious monuments.
+church-of-the-holy-sepulchre	mount-of-olives	DISTINCT	Historic church and geographically separate hill.
+church-of-the-holy-sepulchre	western-wall	DISTINCT	Different religious monuments.
+dachstein-five-fingers	dachstein-ice-cave	DISTINCT	Distinct viewpoint and cave experiences.
+dahshur-bent-pyramid	saqqara-step-pyramid	DISTINCT	Separate named pyramids at different necropolises.
+dome-of-the-rock	mount-of-olives	DISTINCT	Religious monument and geographically separate hill.
+dome-of-the-rock	western-wall	DISTINCT	Different religious monuments; proximity does not determine territorial classification.
+egyptian-museum-cairo	grand-egyptian-museum	DISTINCT	Separate museum institutions and buildings in Cairo and Giza.
+fox-glacier	franz-josef-glacier	DISTINCT	Separate glaciers and visitor areas.
+fox-glacier	tasman-glacier	DISTINCT	Separate glaciers on different sides of the Southern Alps.
+franz-josef-glacier	tasman-glacier	DISTINCT	Separate glaciers on different sides of the Southern Alps.
+gasherbrum-i	gasherbrum-ii	DISTINCT	Separate named mountain summits.
+gobustan-mud-volcanoes	gobustan-rock-art	DISTINCT	Distinct geological feature and rock-art archaeological site.
+great-blue-hole	half-moon-caye	DISTINCT	Separate marine sinkhole and island visitor experience.
+great-saltworks-salins-les-bains	royal-saltworks-arc-et-senans	DISTINCT	Separate saltworks at separate named locations despite joint UNESCO property.
+hallstatt-salt-mine	hallstatt-village	DISTINCT	Distinct underground salt mine and historic village.
+hang-en-cave	son-doong	DISTINCT	Separate named cave systems.
+jatiluwih-rice-terraces	tegallalang-rice-terraces	DISTINCT	Separate rice terrace visitor areas.
+jesus-de-tavarangue	trinidad-jesuit-mission	DISTINCT	Separate named Jesuit mission ruins.
+kuranda-scenic-railway	kuranda-skyrail-rainforest-cableway	DISTINCT	Independent railway and aerial cableway experiences.
+lake-louise	moraine-lake	DISTINCT	Separate named lakes and visitor destinations.
+monreale-cathedral	palermo-palatine-chapel	DISTINCT	Separate named religious buildings within a serial property.
+moray-terraces	ollantaytambo-fortress	DISTINCT	Separate Inca archaeological complexes.
+national-palace-museum-taipei	taipei-101	DISTINCT	Distinct museum and skyscraper.
+pashupatinath-temple	swayambhunath	DISTINCT	Separate Hindu temple and Buddhist stupa complexes.
+ring-of-brodgar	skara-brae	DISTINCT	Distinct stone circle and Neolithic settlement.
+tokyo-skytree	tokyo-tower	DISTINCT	Two independently built and visitable observation towers.
+wat-rong-khun	wat-rong-suea-ten	DISTINCT	Separate White Temple and Blue Temple sites.
+yazd-jameh-mosque	yazd-towers-of-silence	DISTINCT	Distinct religious building and funerary structures.
