@@ -47,6 +47,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         captureEvidence("candidate-preview-detail-phone")
         page.locator("#candidate-preview-detail-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
 
     private fun openPreview() {

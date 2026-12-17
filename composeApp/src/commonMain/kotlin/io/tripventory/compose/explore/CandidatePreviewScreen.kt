@@ -6,10 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -91,6 +95,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     var query by remember(accountNamespace) { mutableStateOf("") }
     var category by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var selected by remember(accountNamespace) { mutableStateOf<CandidatePreviewPlaceDto?>(null) }
+    val resultListState = rememberLazyListState()
 
     LaunchedEffect(accountNamespace, api, retry) {
         loading = true
@@ -126,16 +131,16 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             return@Column
         }
         OutlinedTextField(
-            value = query, onValueChange = { query = it }, singleLine = true,
+            value = query, onValueChange = { query = it; selected = null }, singleLine = true,
             label = { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_SEARCH)) },
             modifier = Modifier.fillMaxWidth().testTag("candidate-preview-search"),
         )
         val categories = remember(current) { current.places.map { it.categoryCode }.distinct().sorted() }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = category == null, onClick = { focus.clearFocus(); category = null },
+            FilterChip(selected = category == null, onClick = { focus.clearFocus(); selected = null; category = null },
                 label = { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_ALL)) })
             categories.forEach { code ->
-                FilterChip(selected = category == code, onClick = { focus.clearFocus(); category = if (category == code) null else code },
+                FilterChip(selected = category == code, onClick = { focus.clearFocus(); selected = null; category = if (category == code) null else code },
                     label = { Text(previewCategoryLabel(code, strings)) })
             }
         }
@@ -157,10 +162,32 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                 else -> ""
             },
         )
-        if (filtered.isEmpty()) {
+        // Keep details in the same scroll and pointer surface as the result list on web and mobile.
+        val selectedResult = selected?.takeIf { byMapId["preview:" + it.id] != null }
+        if (selectedResult != null) {
+            val detailPosition = remember { BringIntoViewRequester() }
+            LaunchedEffect(selectedResult.id) { detailPosition.bringIntoView() }
+            Card(Modifier.fillMaxWidth().bringIntoViewRequester(detailPosition).testTag("candidate-preview-detail")) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(selectedResult.name, style = MaterialTheme.typography.titleMedium)
+                    Text(selectedResult.countries.joinToString(" · ") + " · " +
+                        previewCategoryLabel(selectedResult.categoryCode, strings))
+                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_NOTE))
+                    TextButton(
+                        onClick = { selected = null },
+                        modifier = Modifier.testTag("candidate-preview-detail-close"),
+                    ) {
+                        Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE))
+                    }
+                }
+            }
+        } else if (filtered.isEmpty()) {
             Text(strings.text(UiText.STATE_EMPTY), modifier = Modifier.testTag("candidate-preview-empty"))
         } else {
-            LazyColumn(Modifier.fillMaxWidth().height(288.dp).testTag("candidate-preview-list")) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().height(288.dp).testTag("candidate-preview-list"),
+                state = resultListState,
+            ) {
                 items(filtered, key = { it.id }) { place ->
                     TextButton(onClick = { focus.clearFocus(); selected = place }, modifier = Modifier.fillMaxWidth().testTag("candidate-preview-item-${place.id}")) {
                         Column(Modifier.fillMaxWidth()) {
@@ -172,26 +199,5 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                 }
             }
         }
-    }
-    selected?.let { place ->
-        AlertDialog(
-            onDismissRequest = { selected = null },
-            title = { Text(place.name) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(place.countries.joinToString(" · ") + " · " + previewCategoryLabel(place.categoryCode, strings))
-                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_NOTE))
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { selected = null },
-                    modifier = Modifier.testTag("candidate-preview-detail-close"),
-                ) {
-                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE))
-                }
-            },
-            modifier = Modifier.testTag("candidate-preview-detail"),
-        )
     }
 }
