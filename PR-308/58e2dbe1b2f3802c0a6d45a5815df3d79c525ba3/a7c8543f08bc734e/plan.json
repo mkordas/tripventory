@@ -1,0 +1,34 @@
+{
+  "pr": 308,
+  "head": "58e2dbe1b2f3802c0a6d45a5815df3d79c525ba3",
+  "revision": "58e2dbe1b2f3802c0a6d45a5815df3d79c525ba3",
+  "spec": "auto",
+  "views": [
+    "wrapped-studio-cards-wide",
+    "wrapped-studio-video-wide",
+    "wrapped-studio-video-stat-wide",
+    "wrapped-studio-video-map-wide",
+    "wrapped-studio-video-flags-wide",
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-video-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties"
+  ],
+  "viewports": {
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-video-wide": "desktop",
+    "wrapped-studio-video-stat-wide": "desktop",
+    "wrapped-studio-video-map-wide": "desktop",
+    "wrapped-studio-video-flags-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile",
+    "wrapped-studio-video-phone": "mobile"
+  },
+  "key": "a7c8543f08bc734e"
+}
