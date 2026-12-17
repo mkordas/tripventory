@@ -111,18 +111,20 @@ class WrappedWebE2ETest : WebE2ESupport() {
             page.locator("#wrapped-prepare-link").clickComposeInMainList()
             page.getByText("Share link ready, with private details hidden", Page.GetByTextOptions().setExact(true)).waitFor()
             assertEquals(false, page.evaluate("() => window.__wrappedClipboardAttempted"), "Preparing must not attempt a clipboard write")
-            verifyMobileShareFeedback("wrapped-studio-share-prepared-phone")
+            verifyMobileShareFeedback()
+            captureEvidence("wrapped-studio-share-prepared-phone")
 
             page.locator("#wrapped-copy-link").clickComposeInMainList()
             page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
             assertEquals(true, page.evaluate("() => window.__wrappedClipboardVerified"), "A fresh gesture must write the public link")
-            verifyMobileShareFeedback("wrapped-studio-share-copied-phone")
+            verifyMobileShareFeedback()
+            captureEvidence("wrapped-studio-share-copied-phone")
         } finally {
             setWrappedPrivacy("ONLY_ME")
         }
     }
 
-    private fun verifyMobileShareFeedback(view: String) {
+    private fun verifyMobileShareFeedback() {
         // Check the production scroll behavior before capture; don't scroll with test helpers to mask a clipped state.
         page.waitForCondition {
             val list = page.locator("#main-scroll-list").boundingBox()
@@ -136,7 +138,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         }
         // A bearer link is shown only in the manual fallback, never in the published success checkpoints.
         assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
-        captureEvidence(view)
     }
 
     private fun setWrappedPrivacy(visibility: String) {
