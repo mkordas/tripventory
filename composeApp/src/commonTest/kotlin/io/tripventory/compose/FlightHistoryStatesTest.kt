@@ -4,6 +4,7 @@ import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.imports.canCommitImport
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.IcsCommitAttempt
+import io.tripventory.compose.imports.IcsPassengerApproval
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvImportRowDto
 import io.tripventory.shared.api.IcsCommitRequestDto
@@ -56,6 +57,24 @@ class FlightHistoryStatesTest {
         assertFalse(attempt.canSubmit(current, true, true, "Passenger A"))
         assertFalse(attempt.canSubmit(current, false, false, "Passenger A"))
         assertFalse(attempt.canSubmit(current, false, true, "Passenger B"))
+    }
+
+    @Test
+    fun `failed revoke and subsequent row review cannot reauthorize commit`() {
+        val confirmed = preview().copy(passengerConfirmedName = "Passenger A")
+        val attempt = IcsCommitAttempt(confirmed.batchId, IcsCommitRequestDto(true, "Passenger A"))
+        val approved = IcsPassengerApproval.acknowledge(confirmed, confirmed.batchId, true, "Passenger A")
+        assertTrue(attempt.canSubmit(confirmed, false, approved?.matches(confirmed, "Passenger A") == true, "Passenger A"))
+
+        // Starting revocation drops the local acknowledgment, even if the request fails.
+        val afterFailedRevoke = IcsPassengerApproval.acknowledge(confirmed, confirmed.batchId, false, "Passenger A")
+        // Row review still returns the last confirmed name from the server.
+        val reviewed = confirmed.copy(rows = listOf(CsvImportRowDto(3, "LO200", "READY")))
+        assertFalse(attempt.canSubmit(reviewed, false, afterFailedRevoke?.matches(reviewed, "Passenger A") == true, "Passenger A"))
+        val reconfirmed = IcsPassengerApproval.acknowledge(reviewed, reviewed.batchId, true, "Passenger A")
+        assertTrue(attempt.canSubmit(reviewed, false, reconfirmed?.matches(reviewed, "Passenger A") == true, "Passenger A"))
+        assertFalse(reconfirmed?.matches(reviewed, "Passenger B") == true)
+        assertFalse(reconfirmed?.matches(reviewed.copy(batchId = "batch-2"), "Passenger A") == true)
     }
 
     @Test

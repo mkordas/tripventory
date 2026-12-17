@@ -178,18 +178,20 @@ private fun IcsFlightImportCard(
     var retryAction by remember(accountNamespace) { mutableStateOf<IcsRetryAction?>(null) }
     var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
-    var passengerConfirmed by remember(accountNamespace) { mutableStateOf(false) }
+    var passengerApproval by remember(accountNamespace) { mutableStateOf<IcsPassengerApproval?>(null) }
     var passengerName by remember(accountNamespace) { mutableStateOf("") }
     var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
     var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
+    fun hasPassengerApproval() = passengerApproval?.matches(preview, passengerName) == true
+
     fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
-        preview = updated
-        passengerConfirmed = updated.passengerConfirmed
-        if (passengerName.isBlank()) {
+        if (preview?.batchId != updated.batchId && passengerName.isBlank()) {
             passengerName = updated.passengerConfirmedName
                 ?: updated.rows.firstNotNullOfOrNull { it.passengerHint }.orEmpty()
         }
+        preview = updated
+        passengerApproval = passengerApproval?.takeIf { it.matches(updated, passengerName) }
         readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
         importError = null
         retryAction = null
@@ -197,15 +199,22 @@ private fun IcsFlightImportCard(
     }
 
     LaunchedEffect(api, accountNamespace) {
-        if (preview != null) return@LaunchedEffect
+        if (preview != null || pendingImport != null) return@LaunchedEffect
         val savedBatchId = readCache.load(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer())
             ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
-        runCatching { api.getFlightIcsPreview(savedBatchId) }
-            .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
-            .onFailure { readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "") }
+        busy = true
+        try {
+            cancellableRunCatching { api.getFlightIcsPreview(savedBatchId) }
+                .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
+                .onFailure { readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "") }
+        } finally {
+            busy = false
+        }
     }
 
     fun submitIcsPreview(text: String = icsText) {
+        if (busy) return
+        passengerApproval = null
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
             cancellableRunCatching { api.previewFlightIcs(text) }
@@ -231,7 +240,8 @@ private fun IcsFlightImportCard(
         }
     }
 
-    LaunchedEffect(pendingImport) {
+    LaunchedEffect(pendingImport, busy) {
+        if (busy) return@LaunchedEffect
         val pending = pendingImport ?: return@LaunchedEffect
         icsText = pending.text
         onPendingImportConsumed()
@@ -255,7 +265,7 @@ private fun IcsFlightImportCard(
     fun submitPassengerConfirmation(batchId: String, checked: Boolean, confirmedPassengerName: String?) {
         if (busy || !isCurrentImportBatch(preview, batchId) ||
             confirmedPassengerName != passengerName.trim().takeIf(String::isNotEmpty)) return
-        passengerConfirmed = checked
+        passengerApproval = null
         busy = true; importError = null; retryAction = null
         scope.launch {
             cancellableRunCatching {
@@ -263,24 +273,24 @@ private fun IcsFlightImportCard(
                     batchId,
                     IcsPassengerConfirmRequestDto(checked, confirmedPassengerName)
                 )
-            }.onSuccess { applyPreviewUpdate(it) }
-                .onFailure {
-                    // An unsuccessful confirmation or revocation must not authorize a commit.
-                    passengerConfirmed = false
-                    importError = userFacingError(it, strings.text(UiText.GENERIC_ERROR))
-                    retryAction = IcsRetryAction.Confirm(batchId, checked, confirmedPassengerName)
-                }
+            }.onSuccess {
+                passengerApproval = IcsPassengerApproval.acknowledge(it, batchId, checked, confirmedPassengerName)
+                applyPreviewUpdate(it)
+            }.onFailure {
+                importError = userFacingError(it, strings.text(UiText.GENERIC_ERROR))
+                retryAction = IcsRetryAction.Confirm(batchId, checked, confirmedPassengerName)
+            }
             busy = false
         }
     }
 
     fun commitAttempt(batchId: String) = IcsCommitAttempt(
         batchId,
-        IcsCommitRequestDto(passengerConfirmed, passengerName.trim().takeIf(String::isNotEmpty)),
+        IcsCommitRequestDto(hasPassengerApproval(), passengerName.trim().takeIf(String::isNotEmpty)),
     )
 
     fun submitCommit(attempt: IcsCommitAttempt) {
-        if (!attempt.canSubmit(preview, busy, passengerConfirmed, passengerName)) return
+        if (!attempt.canSubmit(preview, busy, hasPassengerApproval(), passengerName)) return
         busy = true; importError = null; retryAction = null
         scope.launch {
             cancellableRunCatching {
@@ -289,7 +299,7 @@ private fun IcsFlightImportCard(
                 applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                 onFlightChanged?.invoke()
                 if (committed.rows.any { it.state == "COMMITTED" }) {
-                    runCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
+                    cancellableRunCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
                         worldReveal = reveal
                         showWorldReveal = true
                     }
@@ -332,7 +342,7 @@ private fun IcsFlightImportCard(
                     OutlinedButton(
                         onClick = {
                             preview = null; icsText = ""; message = null; importError = null; retryAction = null
-                            passengerConfirmed = false; passengerName = ""; filter = CsvRowFilter.ALL
+                            passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
                             worldReveal = null; showWorldReveal = false
                             readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
                         },
@@ -359,7 +369,7 @@ private fun IcsFlightImportCard(
                         is IcsRetryAction.Review -> !busy && isCurrentImportBatch(preview, action.batchId)
                         is IcsRetryAction.Confirm -> !busy && isCurrentImportBatch(preview, action.batchId) &&
                             action.passengerName == passengerName.trim().takeIf(String::isNotEmpty)
-                        is IcsRetryAction.Commit -> action.attempt.canSubmit(preview, busy, passengerConfirmed, passengerName)
+                        is IcsRetryAction.Commit -> action.attempt.canSubmit(preview, busy, hasPassengerApproval(), passengerName)
                     }
                 }
                 if (pendingRetry != null) {
@@ -538,7 +548,7 @@ private fun IcsFlightImportCard(
                                 value = passengerName,
                                 onValueChange = {
                                     if (passengerName.trim() != it.trim()) {
-                                        passengerConfirmed = false
+                                        passengerApproval = null
                                         if (retryAction is IcsRetryAction.Commit || retryAction is IcsRetryAction.Confirm) {
                                             retryAction = null
                                             importError = null
@@ -553,7 +563,7 @@ private fun IcsFlightImportCard(
                             )
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Checkbox(
-                                    checked = passengerConfirmed,
+                                    checked = hasPassengerApproval(),
                                     onCheckedChange = { checked ->
                                         submitPassengerConfirmation(
                                             current.batchId,
@@ -566,7 +576,7 @@ private fun IcsFlightImportCard(
                                 )
                                 Text(strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_CHECKBOX), style = MaterialTheme.typography.bodyMedium)
                             }
-                            if (!passengerConfirmed) {
+                            if (!hasPassengerApproval()) {
                                 Text(
                                     strings.text(UiTextImportCleanup.IMPORT_ICS_PASSENGER_REQUIRED),
                                     style = MaterialTheme.typography.bodySmall,
@@ -580,7 +590,7 @@ private fun IcsFlightImportCard(
                 val attempt = commitAttempt(current.batchId)
                 Button(
                     onClick = { submitCommit(attempt) },
-                    enabled = attempt.canSubmit(current, busy, passengerConfirmed, passengerName),
+                    enabled = attempt.canSubmit(current, busy, hasPassengerApproval(), passengerName),
                     modifier = Modifier.fillMaxWidth().testTag("flight-ics-commit")
                 ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }

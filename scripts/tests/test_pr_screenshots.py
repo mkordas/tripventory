@@ -109,6 +109,26 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
                          ["collections-personal-edit-phone"])
 
+    def test_flight_recovery_has_desktop_and_mobile_scenarios_within_image_budget(self):
+        names, unknown = screens.select("flights, flight-detail, flight-recovery", [])
+        recovery = [name for name, _ in screens.VIEWS["flight-recovery"]]
+        self.assertEqual(len(recovery), 5)
+        self.assertLessEqual(len(names), screens.MAX_IMAGES)
+        self.assertEqual(unknown, [])
+        self.assertEqual(names[-5:], recovery)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        methods = screens.scenario_filters(root, recovery)
+        self.assertEqual(len(methods), len(recovery))
+        self.assertTrue(all(".FlightRecoveryWebE2ETest." in method for method in methods))
+
+    def test_flight_import_changes_select_recovery_scenarios(self):
+        prefix = "composeApp/src/commonMain/kotlin/io/tripventory/compose/"
+        for changed in ("CsvFlightImportCard.kt", "imports/FlightImportHubScreen.kt",
+                        "imports/ImportCommitGuard.kt"):
+            with self.subTest(changed=changed):
+                self.assertEqual(screens.select("auto", [prefix + changed]),
+                                 ([name for name, _ in screens.VIEWS["flight-recovery"]], []))
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)

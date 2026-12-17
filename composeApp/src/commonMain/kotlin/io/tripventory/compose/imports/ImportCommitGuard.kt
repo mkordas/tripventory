@@ -16,6 +16,27 @@ internal fun canCommitCurrentImport(
     canCommitImport(busy, summarizeCsvPreview(current).ready, current.status,
         current.requiresPassengerConfirmation, passengerConfirmed)
 
+/**
+ * Acknowledgment of one explicit confirmation in this import session.
+ * A row review or reloaded preview can return old server metadata; it cannot grant consent.
+ */
+internal data class IcsPassengerApproval private constructor(val batchId: String, val name: String?) {
+    fun matches(current: CsvImportPreviewDto?, passengerName: String): Boolean =
+        current != null && isCurrentImportBatch(current, batchId) && current.passengerConfirmed &&
+            current.passengerConfirmedName == name && passengerName.trim().takeIf(String::isNotEmpty) == name
+
+    companion object {
+        fun acknowledge(
+            updated: CsvImportPreviewDto,
+            batchId: String,
+            checked: Boolean,
+            requestedName: String?,
+        ): IcsPassengerApproval? = if (checked && isCurrentImportBatch(updated, batchId) &&
+            updated.passengerConfirmed && updated.passengerConfirmedName == requestedName
+        ) IcsPassengerApproval(batchId, requestedName) else null
+    }
+}
+
 /** Immutable API intent shared by the initial commit and retry; never replay against changed confirmation. */
 internal data class IcsCommitAttempt(val batchId: String, val request: IcsCommitRequestDto) {
     fun canSubmit(
