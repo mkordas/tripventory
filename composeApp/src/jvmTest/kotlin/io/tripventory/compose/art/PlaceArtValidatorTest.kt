@@ -83,6 +83,33 @@ class PlaceArtValidatorTest {
     }
 
     @Test
+    fun fixtureRendererTransitionsRequireExactAppendOnlyContinuityAndOriginalRowEvidence() {
+        val original = syntheticRendererProof()
+        val next = "tv-place-art-v2-" + "a".repeat(40)
+        val later = "tv-place-art-v2-" + "b".repeat(40)
+        val first = FixtureRendererTransition(original.activeRendererVersion, next,
+            "c".repeat(40), "d".repeat(40), 3L, 4L)
+        val second = first.copy(fromRendererVersion = next, toRendererVersion = later)
+        val proof = original.copy(rendererTransitions = listOf(first, second))
+        fun matches(candidate: FixtureRendererProof, version: String = later,
+                    rowHash: String = original.rowSha256.getValue("first"),
+                    blob: String = original.reviewGitBlobs.getValue("first")) =
+            FixtureRendererEquivalence.matchesRow(candidate, version, "first", blob, rowHash)
+
+        assertTrue(matches(proof))
+        assertFalse(matches(proof, next))
+        assertFalse(matches(proof, original.activeRendererVersion))
+        assertFalse(matches(proof, rowHash = "0".repeat(64)))
+        assertFalse(matches(proof, blob = "0".repeat(40)))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(second))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(artifactId = 0)))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(comparedRevision = "bad")))))
+        assertFalse(matches(proof.copy(rendererTransitions = listOf(first, second.copy(
+            toRendererVersion = original.activeRendererVersion))), original.activeRendererVersion))
+        assertFalse(matches(proof.copy(rowSha256 = emptyMap())))
+    }
+
+    @Test
     fun fixtureRowEquivalenceFollowsReviewLifecycleWithoutPinningRealEvidence() {
         val root = locateRepoRoot()
         val tmp = Files.createTempDirectory("synthetic-fixture-equivalence").toFile()
