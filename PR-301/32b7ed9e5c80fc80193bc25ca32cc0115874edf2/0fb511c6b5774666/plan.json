@@ -1,7 +1,7 @@
 {
   "pr": 301,
-  "head": "7b1734cc74059a35c27abeb3a5e455707c8c2a0c",
-  "revision": "7b1734cc74059a35c27abeb3a5e455707c8c2a0c",
+  "head": "32b7ed9e5c80fc80193bc25ca32cc0115874edf2",
+  "revision": "32b7ed9e5c80fc80193bc25ca32cc0115874edf2",
   "spec": "quick-capture-wide, quick-capture-phone, flight-list-wide, flight-list-phone, explore-wide, explore-phone, signature-explore-eiffel-map-dark, wrapped-studio-video-stat-wide",
   "views": [
     "quick-capture-wide",
@@ -24,5 +24,5 @@
     "signature-explore-eiffel-map-dark": "desktop",
     "wrapped-studio-video-stat-wide": "desktop"
   },
-  "key": "39c28950759f9d0c"
+  "key": "0fb511c6b5774666"
 }
