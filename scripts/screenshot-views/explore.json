@@ -7,6 +7,18 @@
     [
       "explore-phone",
       "mobile"
+    ],
+    [
+      "explore-want-phone",
+      "mobile"
+    ],
+    [
+      "explore-bulk-phone",
+      "mobile"
+    ],
+    [
+      "explore-place-phone",
+      "mobile"
     ]
   ],
   "paths": [],

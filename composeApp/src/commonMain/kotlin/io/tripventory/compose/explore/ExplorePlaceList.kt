@@ -346,7 +346,7 @@ private fun ExplorePlaceRow(
         color = containerColor,
         border = if (bulkMarked) {
             BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        } else if (isSelected) {
+        } else if (!bulkOn && isSelected) {
             BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
         } else {
             null
@@ -387,8 +387,11 @@ private fun ExplorePlaceRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                place.unescoKind?.let { UnescoKindLabel(it) }
-                UnescoAttractionMetadata(place.categoryCode, place.setCodes)
+                // The card detail retains all collection/category metadata. Avoid repeating
+                // the generic landmark/set line under a recognisable UNESCO label in the map list.
+                val unescoKind = place.unescoKind
+                if (unescoKind != null) UnescoKindLabel(unescoKind)
+                else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                 val secondaryMeta = buildList {
                     place.rarity?.let { add(strings.text(it.labelKey())) }
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))

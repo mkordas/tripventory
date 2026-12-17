@@ -77,9 +77,17 @@ data class WantMutationDto(
     val clientOccurredAt: String? = null,
 )
 
+/** Transient owner-only context for an exact local Undo; bound to the returned intent revision. */
+@Serializable
+data class WantUndoContextDto(
+    val createdEpisodeId: String? = null,
+    val previous: WantEpisodeDto? = null,
+)
+
 @Serializable
 data class WantMutationResultDto(
     val intentRevision: String,
+    val undoContext: WantUndoContextDto? = null,
 )
 
 sealed interface ExploreStateFetch {

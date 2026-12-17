@@ -6,6 +6,7 @@ import io.tripventory.shared.api.ExploreStateFetch
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.WantEpisode
 import io.tripventory.shared.api.WantEpisodeDto
@@ -29,9 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -176,10 +174,20 @@ class ExploreStateStore(
             ?.firstOrNull { it.geoEntityId == geoEntityId }
             ?.intentRevision
             ?: "0"
+        val receipt = if (action == WantAction.UNDO && existingPendingForPlace == null) {
+            val acknowledged = requireNotNull(outbox.appliedWantReceipts()[checkNotNull(episodeId)]) {
+                "The original Want operation has not been applied."
+            }
+            require(acknowledged.undoContext != null) { "The original Want operation is no longer reversible." }
+            require(offlineStale || serverIntentRevision == acknowledged.intentRevision) {
+                "A later Want operation has changed this place."
+            }
+            acknowledged
+        } else null
         val (expectedRev, dependsOn) = if (existingPendingForPlace != null) {
             "pending:${existingPendingForPlace.clientMutationId}" to existingPendingForPlace.clientMutationId
         } else {
-            serverIntentRevision to null
+            (receipt?.intentRevision ?: serverIntentRevision) to null
         }
         val envelope = WantMutationEnvelope(
             WantMutationPayload(
@@ -190,7 +198,8 @@ class ExploreStateStore(
                 evidenceId = evidenceId,
                 clientOccurredAt = Instant.fromEpochMilliseconds(nowMs).toString(),
                 dependsOnMutationId = dependsOn,
-                undoPrevious = undoPrevious,
+                undoPrevious = undoPrevious.takeIf { receipt == null },
+                undoContext = receipt?.undoContext,
             )
         )
         val payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), envelope)
@@ -202,6 +211,24 @@ class ExploreStateStore(
         )
         emitProjectedLocked()
         queued
+    }
+
+    /** Only the latest pending or acknowledged original operation can be reversed. */
+    internal suspend fun eligibleUndoOperations(operations: Map<String, String>): Set<String> = mutex.withLock {
+        val pending = outbox.pending().filter { it.mutationType == "WANT_MUTATE" }
+        val latestByPlace = pending.mapNotNull { item ->
+            runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation.geoEntityId }
+                .getOrNull()?.let { it to item }
+        }.toMap()
+        val receipts = outbox.appliedWantReceipts()
+        operations.filter { (operationId, placeId) ->
+            val latest = latestByPlace[placeId]
+            if (latest != null) latest.clientMutationId == operationId && latest.state == MutationState.PENDING
+            else receipts[operationId]?.let { receipt ->
+                receipt.undoContext != null && (offlineStale ||
+                    receipt.intentRevision == (_snapshot.value.intentRevisionsByPlace[placeId] ?: "0"))
+            } == true
+        }.keys
     }
 
     /** Read one place's revision-bound private history, not the global history feed. */
@@ -253,6 +280,7 @@ class ExploreStateStore(
                 it.clientMutationId == clientMutationId && it.state == MutationState.CONFLICT && it.mutationType == "WANT_MUTATE"
             } ?: throw IllegalArgumentException("Conflicted Want mutation was not found")
             val env = json.decodeFromString(WantMutationEnvelope.serializer(), target.payloadJson)
+            require(env.wantMutation.action != WantAction.UNDO) { "Undo cannot be rebased over a newer change." }
             val latestRev = cachedServerState?.places
                 ?.firstOrNull { it.geoEntityId == env.wantMutation.geoEntityId }
                 ?.intentRevision
@@ -346,10 +374,9 @@ class ExploreStateStore(
          */
         suspend fun onWantMutationApplied(outbox: OfflineOutbox, mutation: PendingMutation, responseBody: String) {
             if (mutation.mutationType != "WANT_MUTATE") return
-            val newRevision = runCatching {
-                responseJson.parseToJsonElement(responseBody).jsonObject["intentRevision"]?.jsonPrimitive?.contentOrNull
-            }.getOrNull()?.takeIf(String::isNotBlank) ?: return
-            outbox.advanceChainedWantRevision(mutation.clientMutationId, newRevision)
+            val result = responseJson.decodeFromString(WantMutationResultDto.serializer(), responseBody)
+            require(result.intentRevision.isNotBlank())
+            outbox.advanceChainedWantRevision(mutation.clientMutationId, result.intentRevision, result.undoContext)
         }
     }
 }

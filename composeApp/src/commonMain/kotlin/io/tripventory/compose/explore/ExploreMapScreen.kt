@@ -101,8 +101,8 @@ internal fun ExploreMapScreen(
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
 
-    val exploreStore = sharedStore ?: remember(accountNamespace, api, readCache, offlineOutbox) {
-        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
+        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
@@ -340,6 +340,7 @@ internal fun ExploreMapScreen(
                                 stateKnown = uiState.stateKnown,
                                 showingUnmapped = false,
                                 onToggleUnmapped = {},
+                                showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
                             ExplorePlaceList(
                                 uiState = uiState,
@@ -381,6 +382,7 @@ internal fun ExploreMapScreen(
                                     stateKnown = uiState.stateKnown,
                                     showingUnmapped = uiState.showUnmapped,
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
+                                    showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
                                 ExplorePlaceList(
                                     uiState = uiState,
@@ -515,6 +517,8 @@ private fun PhoneExploreSheetLayout(
                             showingUnmapped = uiState.showUnmapped,
                             onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                             modifier = Modifier.weight(1f),
+                            showBulkSelect = showList && !uiState.stateSnapshot.editionMismatch,
+                            compactBulkSelect = true,
                         )
                         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
                             IconButton(

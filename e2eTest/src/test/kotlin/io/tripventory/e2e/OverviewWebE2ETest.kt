@@ -698,6 +698,60 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `phone bulk Want undo keeps place action state and detail consistent`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        val before = want.getAttribute("aria-selected") == "true"
+        fun captureWanted() {
+            want.scrollComposeIntoView(bottomInset = 90.0)
+            captureEvidence("explore-want-phone")
+        }
+        if (before) captureWanted()
+
+        val select = page.locator("#explore-bulk-select")
+        select.clickCompose()
+        row.clickCompose()
+        page.waitForCondition {
+            row.getAttribute("aria-checked") == "true" || row.getAttribute("aria-selected") == "true"
+        }
+        page.locator("#explore-bulk-count").waitFor()
+        assertTrue(want.isHidden(), "Individual actions must not compete with bulk selection")
+        captureEvidence("explore-bulk-phone")
+        val apply = page.locator(if (before) "#explore-bulk-clear" else "#explore-bulk-want")
+        page.waitForCondition { apply.isEnabled() }
+        apply.clickCompose()
+        val undo = page.locator("#explore-bulk-undo")
+        undo.waitFor()
+        page.waitForCondition { undo.isEnabled() && select.isEnabled() }
+        select.clickCompose()
+        want.waitFor()
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
+        if (!before) captureWanted()
+        undo.clickCompose()
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
+
+        row.clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        page.locator("#entity-mark-visited").waitFor()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-place-phone")
+        page.reload()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `phone Show map from Full list restores the map and frames a query entered in full list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-map-screen").waitFor()

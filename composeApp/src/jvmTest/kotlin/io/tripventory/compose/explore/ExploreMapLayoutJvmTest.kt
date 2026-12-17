@@ -33,6 +33,8 @@ import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.WantEpisode
+import kotlinx.datetime.LocalDate
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineOutbox
@@ -187,15 +189,22 @@ class ExploreMapLayoutJvmTest {
             ?.let { File(it).apply { mkdirs() } }
 
         try {
-            suspend fun renderScenario(name: String, fontScale: Float, filteredMixed: Boolean) {
+            suspend fun renderScenario(
+                name: String, fontScale: Float, filteredMixed: Boolean, width: Int = 390, wanted: Boolean = false,
+            ) {
                 val vm = ExploreViewModel("pl-layout-$name")
-                vm.camera.updateViewport(IntSize(366, if (filteredMixed) 152 else 192), 1f)
-                vm.onViewportMeasured(366f)
+                vm.camera.updateViewport(IntSize(width - 24, if (filteredMixed) 152 else 192), 1f)
+                vm.onViewportMeasured((width - 24).toFloat())
                 vm.loadCatalogue(catalogue, "pl")
                 vm.updateExploreSnapshot(
                     ExploreStoreSnapshot(
                         accountNamespace = "pl-layout-$name",
-                        state = ExploreState.EMPTY,
+                        state = if (wanted) {
+                            val id = snapshot.places.first().geoEntityId
+                            ExploreState(wantEpisodesByPlace = mapOf(id to listOf(
+                                WantEpisode("wanted", id, LocalDate(2026, 5, 1)),
+                            )))
+                        } else ExploreState.EMPTY,
                         serverRevision = "rev-1",
                         freshness = ExploreFreshness.FRESH,
                     )
@@ -204,7 +213,6 @@ class ExploreMapLayoutJvmTest {
                     vm.applyUnescoBrowse(UnescoKind.MIXED)
                 }
 
-                val width = 390
                 val height = 844
                 val scene = ImageComposeScene(
                     width = width,
@@ -276,6 +284,7 @@ class ExploreMapLayoutJvmTest {
             renderScenario("explore-polish-map-phone-100", fontScale = 1f, filteredMixed = false)
             renderScenario("explore-polish-map-phone-200", fontScale = 2f, filteredMixed = false)
             renderScenario("explore-polish-map-filtered-phone-100", fontScale = 1f, filteredMixed = true)
+            renderScenario("explore-polish-map-want-narrow-200", fontScale = 2f, filteredMixed = false, width = 360, wanted = true)
         } finally {
             client.close()
         }

@@ -1,12 +1,10 @@
 package io.tripventory.compose.explore
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,20 +16,22 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
@@ -80,58 +80,42 @@ internal fun PlaceActions(
         modifier = modifier.semantics { contentDescription = "$placeName. $stateLabel" }.testTag("explore-actions-$placeId"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (detailed) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ActionButton(
-                    text = beenLabel,
-                    selected = beenKnown,
-                    enabled = enabled,
-                    tag = beenTestTag ?: "explore-been-$placeId",
-                    description = "$beenLabel. $stateLabel",
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        onBeen()
-                    },
-                )
-                ActionButton(
-                    text = wantLabel,
-                    selected = model.wantSelected,
-                    enabled = enabled && !model.wantBlocked,
-                    tag = "explore-want-$placeId",
-                    description = "$wantDescription. $stateLabel",
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        onWant()
-                    },
-                )
-            }
-        } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(
-                    text = beenLabel,
-                    selected = beenKnown,
-                    enabled = enabled,
-                    tag = beenTestTag ?: "explore-been-$placeId",
-                    description = "$beenLabel. $stateLabel",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        onBeen()
-                    },
-                )
-                ActionButton(
-                    text = wantLabel,
-                    selected = model.wantSelected,
-                    enabled = enabled && !model.wantBlocked,
-                    tag = "explore-want-$placeId",
-                    description = "$wantDescription. $stateLabel",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        onWant()
-                    },
-                )
-            }
+        val stacked = LocalDensity.current.fontScale >= 1.5f
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            maxItemsInEachRow = if (stacked) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            val actionModifier = if (!detailed || stacked) Modifier.weight(1f) else Modifier
+            ActionButton(
+                text = beenLabel,
+                selected = beenKnown,
+                icon = if (beenKnown) StatIcons.CheckCircle else StatIcons.Place,
+                activeColor = TripventorySemanticColors.success,
+                enabled = enabled,
+                tag = beenTestTag ?: "explore-been-$placeId",
+                description = "$beenLabel. $stateLabel",
+                modifier = actionModifier,
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onBeen()
+                },
+            )
+            ActionButton(
+                text = wantLabel,
+                selected = model.wantSelected,
+                icon = if (model.wantSelected) StatIcons.Check else if (beenKnown) StatIcons.Repeat else StatIcons.Flag,
+                activeColor = TripventorySemanticColors.warning,
+                enabled = enabled && !model.wantBlocked,
+                tag = "explore-want-$placeId",
+                description = "$wantDescription. $stateLabel",
+                modifier = actionModifier,
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onWant()
+                },
+            )
         }
         if (model.beenUncertain) {
             Text(
@@ -205,7 +189,7 @@ internal fun PlaceActions(
                     },
                     enabled = enabled && !model.wantBlocked,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("explore-want-history-$episodeId"),
-                ) { Text("${strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)} · ${episode.wantedAt.take(10)}") }
+                ) { Text("${strings.text(UiTextWorld.EXPLORE_ACTION_REMOVE_DREAM)} · ${episode.wantedAt.take(16).replace('T', ' ')}") }
             }
         }
     }
@@ -215,6 +199,8 @@ internal fun PlaceActions(
 private fun ActionButton(
     text: String,
     selected: Boolean,
+    icon: ImageVector,
+    activeColor: Color,
     enabled: Boolean,
     tag: String,
     description: String,
@@ -229,13 +215,11 @@ private fun ActionButton(
         }
         .testTag(tag)
     val label: @Composable RowScope.() -> Unit = {
-        if (selected) {
-            Icon(StatIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, fill = false))
     }
-    val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    val padding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
     val shape = RoundedCornerShape(12.dp)
     if (selected) {
         FilledTonalButton(
@@ -244,19 +228,18 @@ private fun ActionButton(
             shape = shape,
             contentPadding = padding,
             colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                contentColor = MaterialTheme.colorScheme.primary,
+                containerColor = activeColor.copy(alpha = 0.14f),
+                contentColor = activeColor,
             ),
             modifier = buttonModifier,
             content = label,
         )
     } else {
-        OutlinedButton(
+        TextButton(
             onClick = onClick,
             enabled = enabled,
             shape = shape,
             contentPadding = padding,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
             modifier = buttonModifier,
             content = label,
         )

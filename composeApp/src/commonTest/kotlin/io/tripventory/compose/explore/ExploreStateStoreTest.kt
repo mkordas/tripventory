@@ -24,6 +24,7 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.api.WantMutationDto
+import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.offline.ActivitySoftDeletePayload
 import io.tripventory.shared.offline.MutationSendResult
@@ -41,6 +42,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -365,6 +367,78 @@ class ExploreStateStoreTest {
         assertEquals(WantAction.UNDO, undo.action)
         assertEquals(operation, undo.episodeId)
         assertTrue(session.undoSteps.isEmpty())
+    }
+
+    @Test
+    fun `bulk undo after acknowledged clear restores canonical previous episode offline`() = runTest {
+        val place = "place"
+        val original = WantEpisodeDto("original", place, "2026-01-01T10:00:00Z")
+        var state = ExploreStateDto("ed", "rev-1", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "1", 0, emptyList(), original),
+        ))
+        val api = FakeExploreApi { ExploreStateFetch.Updated(state) }
+        val outbox = OfflineOutbox(MapSettingsFake(), "ack-undo")
+        val engine = OfflineSyncEngine(outbox) { item ->
+            val payload = json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation
+            if (payload.action == WantAction.CLEAR) {
+                outbox.advanceChainedWantRevision(item.clientMutationId, "2", WantUndoContextDto(previous = original))
+                state = ExploreStateDto("ed", "rev-2", listOf(
+                    ExplorePlaceStateDto(place, ExplorePlaceStatus.GHOST, "2", 0, emptyList()),
+                ))
+                MutationSendResult.Applied
+            } else MutationSendResult.RetryableFailure("offline")
+        }
+        val store = ExploreStateStore("ack-undo", api, OfflineReadCache(TestCacheStorage(), "ack-undo"), outbox, engine)
+        store.refresh()
+        val session = ExploreActionSession(store, this)
+        session.selected = setOf(place)
+        session.applyBulk(WantAction.CLEAR)
+        val originalOperation = session.undoSteps.single().operationId
+        assertTrue(outbox.pending().isEmpty())
+        assertEquals(InkState.GHOST, store.snapshot.value.state.inkStateOf(place))
+        session.undo()
+        val queued = outbox.pending().single()
+        val payload = json.decodeFromString(WantMutationEnvelope.serializer(), queued.payloadJson).wantMutation
+        assertEquals("2", payload.expectedIntentRevision)
+        assertEquals(originalOperation, payload.episodeId)
+        assertEquals(original, payload.undoContext?.previous)
+        assertEquals("original", store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+
+        // A refresh from another device after the queued undo must not hide that newer episode.
+        val newer = WantEpisodeDto("newer", place, "2026-12-01T10:00:00Z")
+        state = ExploreStateDto("ed", "rev-3", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "3", 0, emptyList(), newer),
+        ))
+        store.refresh()
+        assertEquals("newer", store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+        assertTrue(place in store.snapshot.value.uncertainPlaces)
+        outbox.markConflict(queued.clientMutationId, "stale")
+        store.recompute()
+        assertFailsWith<IllegalArgumentException> { store.retryConflictWithLatestRevision(queued.clientMutationId) }
+    }
+
+    @Test
+    fun `acknowledged undo is pruned when a later device revision is known`() = runTest {
+        val place = "place"
+        var state = ExploreStateDto("ed", "rev-1", emptyList())
+        val api = FakeExploreApi { ExploreStateFetch.Updated(state) }
+        val outbox = OfflineOutbox(MapSettingsFake(), "stale-undo")
+        val store = ExploreStateStore("stale-undo", api, OfflineReadCache(TestCacheStorage(), "stale-undo"), outbox)
+        store.refresh()
+        val original = store.enqueueWant(place, WantAction.SET)
+        outbox.advanceChainedWantRevision(original.clientMutationId, "2", WantUndoContextDto(createdEpisodeId = "original"))
+        outbox.remove(original.clientMutationId)
+        state = ExploreStateDto("ed", "rev-3", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "3", 0, emptyList(),
+                WantEpisodeDto("newer", place, "2026-12-01T10:00:00Z")),
+        ))
+        store.refresh()
+        assertTrue(store.eligibleUndoOperations(mapOf(original.clientMutationId to place)).isEmpty())
+        assertFailsWith<IllegalArgumentException> {
+            store.enqueueWant(place, WantAction.UNDO, episodeId = original.clientMutationId)
+        }
+        assertTrue(outbox.pending().isEmpty())
+        assertEquals("newer", store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
     }
 
     @Test

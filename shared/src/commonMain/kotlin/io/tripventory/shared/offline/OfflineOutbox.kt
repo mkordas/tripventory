@@ -1,6 +1,9 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantMutationResultDto
+import io.tripventory.shared.api.WantUndoContextDto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -43,6 +46,9 @@ class OfflineOutbox(
 ) : PendingMutationStore {
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    // Session-local acknowledgements; only queued undo commands persist their context.
+    private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
+
     init {
         require(namespace.matches(Regex("[A-Za-z0-9._-]{1,200}"))) {
             "Offline outbox namespace must be a non-empty opaque account identifier"
@@ -60,7 +66,9 @@ class OfflineOutbox(
         val current = read()
         current.firstOrNull { it.clientMutationId == clientMutationId }?.let { return@withLock it }
         requirePendingQueueCapacity(current.size)
-        val item = PendingMutation(clientMutationId, mutationType, payloadJson, baseVersion, createdAtEpochMillis)
+        val item = resolveAppliedWantDependency(
+            PendingMutation(clientMutationId, mutationType, payloadJson, baseVersion, createdAtEpochMillis)
+        )
         write(current + item)
         item
     }
@@ -120,21 +128,35 @@ class OfflineOutbox(
      * After a `WANT_MUTATE` applies and returns [newIntentRevision], advance any still-pending Want mutation
      * that was explicitly chained onto [completedMutationId] so it sends the authoritative revision.
      */
-    suspend fun advanceChainedWantRevision(completedMutationId: String, newIntentRevision: String) = mutex.withLock {
+    suspend fun advanceChainedWantRevision(
+        completedMutationId: String,
+        newIntentRevision: String,
+        undoContext: WantUndoContextDto? = null,
+    ) = mutex.withLock {
+        wantReceipts[completedMutationId] = WantMutationResultDto(newIntentRevision, undoContext)
+        if (wantReceipts.size > MAX_PENDING_MUTATIONS) wantReceipts.remove(wantReceipts.keys.first())
         val current = read()
-        var changed = false
-        val updated = current.map { item ->
-            if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return@map item
-            val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
-                ?: return@map item
-            if (env.wantMutation.dependsOnMutationId != completedMutationId) return@map item
-            changed = true
-            val next = WantMutationEnvelope(
-                env.wantMutation.copy(expectedIntentRevision = newIntentRevision, dependsOnMutationId = null)
-            )
-            item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), next))
-        }
-        if (changed) write(updated)
+        val updated = current.map(::resolveAppliedWantDependency)
+        if (updated != current) write(updated)
+    }
+
+    /** In-memory acknowledgements also cover Undo queued just after a sync completed. */
+    suspend fun appliedWantReceipts(): Map<String, WantMutationResultDto> = mutex.withLock { wantReceipts.toMap() }
+
+    private fun resolveAppliedWantDependency(item: PendingMutation): PendingMutation {
+        if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return item
+        val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
+            ?: return item
+        val command = env.wantMutation
+        val dependency = command.dependsOnMutationId ?: return item
+        val receipt = wantReceipts[dependency] ?: return item
+        val next = command.copy(
+            expectedIntentRevision = receipt.intentRevision,
+            dependsOnMutationId = null,
+            undoPrevious = null,
+            undoContext = if (command.action == WantAction.UNDO) receipt.undoContext else null,
+        )
+        return item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(next)))
     }
 
     private fun read(): List<PendingMutation> {

@@ -8,6 +8,7 @@ import io.tripventory.shared.api.ExplorePlaceStatus
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
+import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.explore.FulfilmentStatus
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.WantEpisode
@@ -384,6 +385,68 @@ class OfflineExploreOverlayTest {
 
         assertEquals(listOf("E1"), open.map { it.episodeId })
         assertTrue(episodes.none { it.episodeId == "pending:$setId" })
+    }
+
+    @Test
+    fun `synced clear undo restores canonical history even if it is absent from the current-state feed`() {
+        val place = "p1"
+        val previous = WantEpisodeDto("canonical-id", place, "2026-04-30T10:00:00Z",
+            linkedEvidenceId = "visit-id", wantedTimeUncertain = true)
+        val server = ExploreStateDto("ed", "server-clear", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.GHOST, "clear-rev", 0, emptyList()),
+        ))
+        val command = WantMutationPayload(place, "clear-rev", WantAction.UNDO, episodeId = nextId(),
+            undoContext = WantUndoContextDto(previous = previous))
+        val queued = mutation("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(command)))
+        val restored = OfflineExploreOverlay.project(server, listOf(queued)).state.wantEpisodesByPlace.getValue(place).single()
+        assertTrue(restored.isOpen)
+        assertEquals("canonical-id", restored.episodeId)
+        assertEquals(LocalDate(2026, 4, 30), restored.wantedOn)
+        assertEquals("visit-id", restored.explicitFulfilmentEvidenceId)
+        assertTrue(restored.wantedAtUncertain)
+    }
+
+    @Test
+    fun `newer authoritative Want survives a stale undo and stale pending predecessor`() {
+        val place = "p1"
+        val newer = WantEpisodeDto("newer-id", place, "2026-06-02T10:00:00Z")
+        val server = ExploreStateDto("ed", "server-newer", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.WANT, "newer-rev", 0, emptyList(), newer),
+        ))
+        val clear = wantMutation(place, WantAction.CLEAR, expectedRev = "old-rev")
+        val old = WantEpisodeDto("old-id", place, "2026-04-30T10:00:00Z")
+        val stale = WantMutationPayload(place, "old-rev", WantAction.UNDO, episodeId = nextId(),
+            undoContext = WantUndoContextDto(previous = old))
+        val chained = WantMutationPayload(place, "pending:${clear.clientMutationId}", WantAction.UNDO,
+            episodeId = clear.clientMutationId, dependsOnMutationId = clear.clientMutationId)
+        for (command in listOf(stale, chained)) {
+            val undo = mutation("WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(command)))
+            val queue = if (command.dependsOnMutationId != null) listOf(clear, undo) else listOf(undo)
+            val projected = OfflineExploreOverlay.project(server, queue)
+            assertEquals("newer-id", projected.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+            assertTrue(place in projected.uncertainPlaces)
+        }
+    }
+
+    @Test
+    fun `acknowledgement binds a queued or racing undo to the canonical receipt`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), namespace = "ack")
+        val originalId = nextId()
+        val previous = WantEpisodeDto("canonical-id", "p1", "2026-05-02T10:00:00Z")
+        val context = WantUndoContextDto(previous = previous)
+        fun undoPayload() = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(
+            WantMutationPayload("p1", "pending:$originalId", WantAction.UNDO,
+                episodeId = originalId, dependsOnMutationId = originalId),
+        ))
+        outbox.enqueue("WANT_MUTATE", undoPayload(), 1L)
+        outbox.advanceChainedWantRevision(originalId, "ack-rev", context)
+        outbox.enqueue("WANT_MUTATE", undoPayload(), 2L)
+        for (item in outbox.pending()) {
+            val decoded = json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation
+            assertEquals("ack-rev", decoded.expectedIntentRevision)
+            assertEquals(null, decoded.dependsOnMutationId)
+            assertEquals(context, decoded.undoContext)
+        }
     }
 
     @Test

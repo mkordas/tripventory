@@ -62,11 +62,14 @@ object OfflineExploreOverlay {
         val intentRevisions = LinkedHashMap<String, String>()
         val uncertainPlaces = LinkedHashSet<String>()
         val pendingActivityToEvidence = LinkedHashMap<String, MutableSet<String>>()
+        val projectedWantRevisions = LinkedHashMap<String, String>()
+        val replayedUndo = HashMap<String, LocalUndoContext>()
 
         // 1. Seed from authoritative server snapshot.
         for (place in serverState?.places.orEmpty()) {
             val placeId = place.geoEntityId
             intentRevisions[placeId] = place.intentRevision
+            projectedWantRevisions[placeId] = place.intentRevision
             val seeded = ArrayList<PlaceEvidence>(place.evidence.size + 1)
             val seenIds = HashSet<String>()
             for (ev in place.evidence) {
@@ -103,7 +106,10 @@ object OfflineExploreOverlay {
                 "ACTIVITY_RESTORE" -> applyRestore(
                     payload, evidencesByPlace, knownActivityToEvidence, pendingActivityToEvidence, uncertainPlaces
                 )
-                "WANT_MUTATE" -> applyWantMutate(mutation, payload, evidencesByPlace, wantEpisodesByPlace)
+                "WANT_MUTATE" -> applyWantMutate(
+                    mutation, payload, evidencesByPlace, wantEpisodesByPlace,
+                    projectedWantRevisions, replayedUndo, uncertainPlaces,
+                )
             }
         }
 
@@ -330,15 +336,28 @@ object OfflineExploreOverlay {
         }
     }
 
+    private data class LocalUndoContext(val createdEpisodeId: String?, val previous: WantEpisode?)
+
     private fun applyWantMutate(
         mutation: PendingMutation,
         payload: JsonObject,
         evidencesByPlace: Map<String, List<PlaceEvidence>>,
         wantEpisodesByPlace: MutableMap<String, MutableList<WantEpisode>>,
+        projectedRevisions: MutableMap<String, String>,
+        replayedUndo: MutableMap<String, LocalUndoContext>,
+        uncertainPlaces: MutableSet<String>,
     ) {
         val raw = payload["wantMutation"] ?: return
         val command = runCatching { json.decodeFromJsonElement(WantMutationPayload.serializer(), raw) }.getOrNull() ?: return
         val placeId = command.geoEntityId
+        // A stale base or missing causal predecessor must not overwrite newer authoritative intent.
+        if (command.expectedIntentRevision != (projectedRevisions[placeId] ?: "0") ||
+            command.dependsOnMutationId?.let { command.expectedIntentRevision != "pending:$it" } == true
+        ) {
+            uncertainPlaces.add(placeId)
+            return
+        }
+        projectedRevisions[placeId] = "pending:${mutation.clientMutationId}"
         val episodes = wantEpisodesByPlace.getOrPut(placeId) { mutableListOf() }
         val currentIdx = episodes.indexOfLast { it.isOpen }
         val current = if (currentIdx >= 0) episodes[currentIdx] else null
@@ -356,10 +375,12 @@ object OfflineExploreOverlay {
                     val closeMs = maxOf(current.wantedAtEpochMs ?: occurredMs, occurredMs)
                     episodes[currentIdx] = current.copy(closedOn = closeDate, closedAtEpochMs = closeMs)
                 }
+                val createdId = "pending:${mutation.clientMutationId}"
+                replayedUndo[mutation.clientMutationId] = LocalUndoContext(createdId, current)
                 // Offline client clock is always uncertain until the server records canonical order/time.
                 episodes.add(
                     WantEpisode(
-                        episodeId = "pending:${mutation.clientMutationId}",
+                        episodeId = createdId,
                         placeId = placeId,
                         wantedOn = occurredDate,
                         wantedAtEpochMs = occurredMs,
@@ -370,6 +391,7 @@ object OfflineExploreOverlay {
             }
             WantAction.CLEAR -> {
                 if (current != null) {
+                    replayedUndo[mutation.clientMutationId] = LocalUndoContext(null, current)
                     val closeDate = if (occurredDate >= current.wantedOn) occurredDate else current.wantedOn
                     val closeMs = maxOf(current.wantedAtEpochMs ?: occurredMs, occurredMs)
                     episodes[currentIdx] = current.copy(closedOn = closeDate, closedAtEpochMs = closeMs)
@@ -388,48 +410,35 @@ object OfflineExploreOverlay {
                 }
             }
             WantAction.UNDO -> {
-                // A bulk SET over a fulfilled dream stores that dream as undoPrevious and
-                // opens a new episode. Drop the episode the SET created, then reopen the dream.
-                // A CLEAR has no created episode, so only the closed dream is reopened.
-                // Never insert a stale pending: snapshot after that id has synced.
-                val previous = command.undoPrevious
-                val createdPendingId = command.episodeId?.let { "pending:$it" }
-                val createdIdx = if (createdPendingId == null) -1 else episodes.indexOfLast { it.episodeId == createdPendingId }
-                if (createdIdx >= 0) {
-                    episodes.removeAt(createdIdx)
-                } else if (previous == null) {
-                    val openIdx = episodes.indexOfLast { it.isOpen }
-                    if (openIdx >= 0) episodes.removeAt(openIdx)
-                } else {
-                    val openIdx = episodes.indexOfLast { it.isOpen }
-                    if (openIdx >= 0 && episodes[openIdx].episodeId != previous.episodeId) {
-                        episodes.removeAt(openIdx)
-                    }
+                // Pending originals are reversible from this replay, never from a stale UI snapshot.
+                // Synced originals use the server's canonical episode IDs and predecessor chronology.
+                val context = if (command.dependsOnMutationId != null && command.dependsOnMutationId == command.episodeId) {
+                    replayedUndo[command.dependsOnMutationId]
+                } else if (command.dependsOnMutationId == null) {
+                    command.undoContext?.let { LocalUndoContext(it.createdEpisodeId, it.previous?.toWantEpisode()) }
+                } else null
+                if (context == null) {
+                    uncertainPlaces.add(placeId)
+                    return
                 }
-                if (previous != null) reopenUndoneEpisode(episodes, previous)
+                val previous = context.previous
+                if (current?.episodeId != context.createdEpisodeId ||
+                    previous?.let { it.placeId != placeId || !it.isOpen || it.episodeId == context.createdEpisodeId } == true
+                ) {
+                    uncertainPlaces.add(placeId)
+                    return
+                }
+                if (currentIdx >= 0) episodes.removeAt(currentIdx)
+                if (previous != null) {
+                    episodes.removeAll { it.episodeId == previous.episodeId }
+                    episodes.add(previous)
+                }
             }
             WantAction.DELETE_HISTORY -> {
                 val episodeId = command.episodeId ?: return
                 if (current != null && current.episodeId == episodeId) return
                 episodes.removeAll { it.episodeId == episodeId }
             }
-        }
-    }
-
-    /**
-     * Reopen the episode a CLEAR actually closed. A `pending:` id that is no longer in the
-     * list was replaced by the server episode when that earlier SET synced.
-     */
-    private fun reopenUndoneEpisode(episodes: MutableList<WantEpisode>, previous: WantEpisode) {
-        val same = episodes.indexOfLast { it.episodeId == previous.episodeId }
-        val target = when {
-            same >= 0 -> same
-            previous.episodeId.startsWith("pending:") -> episodes.indexOfLast { !it.isOpen }
-            else -> -1
-        }
-        if (target >= 0) {
-            val episode = episodes[target]
-            episodes[target] = episode.copy(closedOn = null, closedAtEpochMs = null)
         }
     }
 
