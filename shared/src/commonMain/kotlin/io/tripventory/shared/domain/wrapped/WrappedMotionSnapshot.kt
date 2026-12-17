@@ -125,7 +125,13 @@ object WrappedMotionSnapshot {
                 flights.isEmpty() -> 0L
                 else -> flightCount?.value
             }
-            add(fact("timedFlightsLocal", MotionFactKind.COUNT, scope, count(knownCount)))
+            val completeLocalCounts = input.videoFlightCountsByYear.takeIf { localPreview }
+            if (completeLocalCounts != null) {
+                val total = if (year == null) completeLocalCounts.values.sum() else completeLocalCounts[year] ?: 0L
+                add(fact("recordedFlights", MotionFactKind.COUNT, scope, count(total)))
+            } else {
+                add(fact("timedFlightsLocal", MotionFactKind.COUNT, scope, count(knownCount)))
+            }
             val kilometres = when {
                 !flightsKnown -> null
                 flights.isEmpty() -> 0L
@@ -186,7 +192,8 @@ object WrappedMotionSnapshot {
         require(MotionFactValidator.validate(snapshot).isEmpty()) { "Invalid Wrapped motion context" }
         return WrappedMotionPreview(
             snapshot,
-            coverage.timedFlights == WrappedReadCoverage.CACHED ||
+            (localPreview && input.videoFlightCountsByYear != null) ||
+                coverage.timedFlights == WrappedReadCoverage.CACHED ||
                 coverage.places == WrappedReadCoverage.CACHED || coverage.trips == WrappedReadCoverage.CACHED ||
                 coverage.countries == WrappedReadCoverage.CACHED,
             geography,

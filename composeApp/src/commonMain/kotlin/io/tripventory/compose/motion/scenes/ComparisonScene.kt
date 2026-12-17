@@ -110,7 +110,7 @@ internal object ComparisonPlanner {
         fun missing(f: MotionFact?) = f == null || f.value is MotionFactValue.Unknown || f.value is MotionFactValue.Present
         val consecutiveFlightYears = methodKey == FLIGHT_YEARS_METHOD && left != null && right != null &&
             left.kind == MotionFactKind.COUNT && right.kind == MotionFactKind.COUNT &&
-            left.methodKey == "motion.method.timedFlightsLocal" && right.methodKey == left.methodKey &&
+            left.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights") && right.methodKey == left.methodKey &&
             left.scope.kind == MotionFactScopeKind.YEAR && right.scope.kind == MotionFactScopeKind.YEAR &&
             left.scope.year != null && right.scope.year != null && left.scope.year == right.scope.year!! + 1 &&
             left.precision == MotionFactPrecision.EXACT && right.precision == MotionFactPrecision.EXACT &&
@@ -176,7 +176,8 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
         y += p.px(16f)
         val stacked = p.bounds.width / p.bounds.height < 0.7f
         val gap = p.px(24f)
-        val creditH = p.px(126f)
+        val editorialFlightYears = scene.methodKey == ComparisonPlanner.FLIGHT_YEARS_METHOD
+        val creditH = if (editorialFlightYears) 0f else p.px(126f)
         val bodyBottom = p.bounds.bottom - creditH
         if (stacked) {
             val h = ((bodyBottom - y) - gap) / 2f
@@ -187,7 +188,7 @@ internal class ComparisonScene(private val env: MotionSceneEnvironment) : Motion
             card(scope, p, input, plan.left, lp, Rect(p.bounds.left, y, mid, bodyBottom))
             card(scope, p, input, plan.right, rp, Rect(mid + gap, y, p.bounds.right, bodyBottom))
         }
-        val method = env.text.resolve(scene.methodKey, input.locale)
+        val method = if (editorialFlightYears) null else env.text.resolve(scene.methodKey, input.locale)
         val tie = env.text.resolve(ComparisonPlanner.TIE_KEY, input.locale).takeIf { plan.showTie(lp, rp) }
         val credit = listOfNotNull(method, tie).joinToString(" · ")
         if (credit.isNotEmpty()) {

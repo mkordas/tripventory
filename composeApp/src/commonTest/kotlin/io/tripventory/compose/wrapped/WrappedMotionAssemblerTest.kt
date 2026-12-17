@@ -26,6 +26,16 @@ class WrappedMotionAssemblerTest {
     )
 
     @Test
+    fun combinedLocalFlightHistoryDrivesBothSidesOfAnnualComparison() {
+        val data = input().copy(videoFlightCountsByYear = mapOf(2024 to 2L, 2025 to 7L))
+        val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
+        val comparison = story.script!!.scenes.filterIsInstance<MotionScene.Comparison>().single()
+        val facts = comparison.factRefs.map { id -> story.renderSnapshot.facts.single { it.id == id } }
+        assertEquals(listOf(7L, 2L), facts.map { (it.value as io.tripventory.shared.domain.motion.MotionFactValue.Count).n })
+        assertTrue(facts.all { it.methodKey == "motion.method.recordedFlights" })
+    }
+
+    @Test
     fun yearAndLifetimeStoriesAreExactPresets() {
         val year = WrappedMotionAssembler.story(input(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
         val life = WrappedMotionAssembler.story(input(), null, "en", StoryDuration.STANDARD_30S, MotionFormat.PORTRAIT_4_5, currentYear = 2026)

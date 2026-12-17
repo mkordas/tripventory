@@ -129,7 +129,8 @@ internal class CollectionRevealScene(
             val top = p.bounds.top + (rowH + gap) * i
             val bottom = top + rowH
             val rect = androidx.compose.ui.geometry.Rect(p.bounds.left, top, p.bounds.right, bottom)
-            p.panel(rect, item.celebrates)
+            // Editorial spacing and a fine divider instead of a dashboard-style card.
+            if (i > 0) p.rule(top - gap / 2f, 0.90f)
             val pad = p.px(28f)
             val center = Offset(rect.left + pad + radius, rect.center.y)
             AchievementRevealScene.drawBadge(scope, item, center, radius, reveal, alpha, input.sceneSeed, i, scene.particles, animate)

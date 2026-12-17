@@ -28,6 +28,23 @@ class AirportFlightFactsTest {
             version, 0, state)
 
     @Test
+    fun videoCountsCombineCompletedSourcesAndFailClosedOnMissingOrConflictingRecords() {
+        val historical = DateOnlyFlightDto(id = "old", originIata = "CDG", destinationIata = "LHR",
+            departureDate = "2019-01-01", arrivalDate = "2019-01-01")
+        val completed = flight.copy(status = "COMPLETED")
+        val duplicate = historical.copy(id = completed.id, departureDate = "2020-05-01", arrivalDate = "2020-05-01")
+        val planned = flight.copy(id = "planned")
+        val cancelled = historical.copy(id = "cancelled", status = "CANCELLED")
+        val counts = io.tripventory.compose.wrapped.completedVideoFlightCounts(
+            listOf(completed, planned), listOf(historical, duplicate, cancelled))
+        assertEquals(mapOf(2019 to 1L, 2020 to 1L), counts)
+        assertEquals(emptyMap<Int, Long>(), io.tripventory.compose.wrapped.completedVideoFlightCounts(emptyList(), emptyList()))
+        assertEquals(null, io.tripventory.compose.wrapped.completedVideoFlightCounts(listOf(completed), null))
+        assertEquals(null, io.tripventory.compose.wrapped.completedVideoFlightCounts(listOf(completed), listOf(historical.copy(id = completed.id))))
+        assertEquals(null, io.tripventory.compose.wrapped.completedVideoFlightCounts(emptyList(), listOf(historical.copy(departureDate = "unknown"))))
+    }
+
+    @Test
     fun dateOnlyRecordsAddEndpointsWithoutInventingInstants() {
         val historical = DateOnlyFlightDto(id = "old", originIata = "CDG", destinationIata = "LHR", departureDate = "2019-01-01", arrivalDate = "2019-01-01")
         assertEquals(listOf(FlightEndpoints("COMPLETED", "CDG", "LHR")), airportFlightFacts(emptyList(), listOf(historical), emptyList()))

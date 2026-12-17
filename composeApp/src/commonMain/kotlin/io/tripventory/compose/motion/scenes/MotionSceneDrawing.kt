@@ -27,7 +27,7 @@ import io.tripventory.shared.domain.motion.MotionFactValue
 internal object MotionSceneStyle {
     val palette = CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
     // A coherent dark brand palette, with different accents per narrative phase.
-    private val opening = CollectorPalette(Color(0xFF111A36), Color(0xFF17445B), Color(0xFF91E4E8))
+    private val opening = CollectorPalette(Color(0xFF101A32), Color(0xFF243E62), Color(0xFFFFD597))
     private val collection = CollectorPalette(Color(0xFF202039), Color(0xFF3C3654), Color(0xFFFFD597))
     private val ranking = CollectorPalette(Color(0xFF14263D), Color(0xFF264D67), Color(0xFFA8DFFF))
     private val finale = CollectorPalette(Color(0xFF10283A), Color(0xFF144E49), Color(0xFF81E5BD))
@@ -97,13 +97,14 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
 
     fun orbit(center: Offset, radius: Float) = with(scope) {
         if (radius <= 0f) return@with
-        val ink = accent.copy(alpha = alpha * 0.20f)
-        drawCircle(ink, radius, center, style = Stroke(px(3f)))
-        drawCircle(ink, radius * 0.72f, center, style = Stroke(px(2f)))
-        drawOval(ink, Offset(center.x - radius * 0.46f, center.y - radius),
-            Size(radius * 0.92f, radius * 2f), style = Stroke(px(2f)))
-        drawOval(ink, Offset(center.x - radius, center.y - radius * 0.35f),
-            Size(radius * 2f, radius * 0.7f), style = Stroke(px(2f)))
+        val ink = accent.copy(alpha = alpha * 0.22f)
+        // Warm light and sweeping editorial arcs, not a technical wireframe or a recorded route.
+        drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = alpha * 0.16f), Color.Transparent),
+            center, radius), radius, center)
+        val top = Offset(center.x - radius, center.y - radius)
+        val size = Size(radius * 2f, radius * 2f)
+        drawArc(ink, 200f, 138f, false, top, size, style = Stroke(px(3f)))
+        drawArc(ink, 18f, 118f, false, top, size, style = Stroke(px(2f)))
         val angle = -0.8f + progress * 0.6f
         val point = Offset(center.x + radius * kotlin.math.cos(angle), center.y + radius * kotlin.math.sin(angle))
         drawCircle(accent.copy(alpha = alpha), px(8f), point)

@@ -32,6 +32,20 @@ class WrappedMotionSnapshotTest {
     }
 
     @Test
+    fun localCombinedFlightCountsNeverChangeTheExportV1Contract() {
+        val input = WrappedInput(flights = listOf(flight(2025)), motionCoverage = timedCache,
+            videoFlightCountsByYear = mapOf(2024 to 2L, 2025 to 3L))
+        val annual = build(input, 2025).snapshot.facts.first()
+        assertEquals("motion.method.recordedFlights", annual.methodKey)
+        assertEquals(MotionFactValue.Count(3), annual.value)
+        assertEquals(MotionFactValue.Count(5), build(input).snapshot.facts.first().value)
+        val export = WrappedMotionSnapshot.buildExportFacts(input, 2025, "en", "catalogue-2026.12")
+        assertEquals("motion.method.timedFlightsLocal", export.facts.first().methodKey)
+        assertEquals(MotionFactValue.Count(1), export.facts.first().value)
+        assertEquals(MotionFactValue.Count(1), build(input.copy(videoFlightCountsByYear = null), 2025).snapshot.facts.first().value)
+    }
+
+    @Test
     fun yearUsesDepartureLocalPeriodAndDoesNotInventAnnualAwards() {
         val input = WrappedInput(
             flights = listOf(flight(2024), flight(2025), flight(2025, km = null)),

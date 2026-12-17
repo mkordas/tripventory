@@ -5,6 +5,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import androidx.compose.ui.text.font.FontWeight
@@ -83,16 +89,16 @@ internal class MapSequenceScene(
         val personal = spec.audience == MotionMapAudience.PERSONAL_AGGREGATE && spec.countries.isNotEmpty() && scene.camera == MotionCamera.WORLD
         if (personal) {
             val fact = input.facts.firstOrNull()
-            val heading = fact?.labelKey?.let { env.text.resolve(it, input.locale) }.orEmpty()
-            var y = p.text(heading, p.bounds.top, 72f, 36f, FontWeight.Bold, Color.White, 2,
-                floor = p.bounds.top + p.bounds.height * 0.16f)
+            val headingKey = if (fact?.scope?.year != null) "motion.story.year.recentCountries" else "motion.story.lifetime.selectedCountryList"
+            val heading = env.text.resolve(headingKey, input.locale).orEmpty()
             val shown = fact?.let { MotionNumberFormat.display(it, input.locale, 1000) }
                 ?: MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)
-            y = p.text(shown, y + p.px(8f), 160f, 60f, FontWeight.ExtraBold, p.accent, 1,
-                floor = p.bounds.top + p.bounds.height * 0.29f)
-            val mapLabel = env.text.resolve("motion.geo.mapCount", input.locale).orEmpty()
-            p.text("$mapLabel: ${MotionNumberFormat.format(spec.countries.size.toLong(), input.locale)}",
-                y + p.px(8f), 48f, 28f, FontWeight.Medium, p.muted(), 2, floor = p.bounds.top + p.bounds.height * 0.40f)
+            val h = p.bounds.height
+            val y = p.text(shown, p.bounds.top + h * 0.04f, 208f, 60f, FontWeight.ExtraBold, Color.White, 1,
+                floor = p.bounds.top + h * 0.25f)
+            p.text(heading, y + p.px(12f), 68f, 32f, FontWeight.Bold, p.accent, 2,
+                floor = p.bounds.top + h * 0.36f)
+            // Map coverage and annual attribution remain in accessible scene details.
         }
         val colors = MotionMapColors(
             land = Color.White.copy(alpha = 0.30f * input.opacityPermille / 1000f),
@@ -102,17 +108,17 @@ internal class MapSequenceScene(
         )
         if (personal) {
             with(scope) {
-                val top = p.bounds.top + p.bounds.height * 0.42f
+                val top = p.bounds.top + p.bounds.height * 0.38f
                 val bottom = p.bounds.bottom
                 if (bottom > top) {
                     val w = p.bounds.width
                     val h = bottom - top
-                    val worldH = minOf(w / WorldMapProjection.ASPECT_RATIO, h * 0.49f)
+                    val worldH = minOf(w / WorldMapProjection.ASPECT_RATIO, h * 0.82f)
                     val worldSize = Size(w, worldH)
                     if (preparedAtlas !== atlas || preparedSize != worldSize || preparedPaths == null) {
                         preparedAtlas = atlas
                         preparedSize = worldSize
-                        preparedPaths = MotionWorldPreviewPaths.build(atlas, worldSize)
+                        preparedPaths = MotionWorldPreviewPaths.build(atlas, worldSize, quietPolarBackdrop = true)
                         preparedCountries = null
                     }
                     if (preparedCountries !== spec.countries) {
@@ -122,21 +128,44 @@ internal class MapSequenceScene(
                     }
                     val reveal = if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille
                     val focus = preparedFocus
-                    if (focus == null) {
-                        val mapTop = top + (h - worldH) / 2f
-                        inset(p.bounds.left, mapTop, size.width - p.bounds.right, size.height - mapTop - worldH) {
-                            preparedPaths?.draw(this, preparedKeys, reveal, colors)
-                        }
-                    } else {
-                        inset(p.bounds.left, top, size.width - p.bounds.right, size.height - bottom) {
-                            preparedPaths?.draw(this, preparedKeys, reveal, colors)
-                            val detailTop = worldH + p.px(18f)
-                            if (size.height > detailTop) {
+                    val rect = Rect(p.bounds.left, top, p.bounds.right, bottom)
+                    val radius = CornerRadius(p.px(42f))
+                    val mask = Path().apply { addRoundRect(RoundRect(rect, radius)) }
+                    drawRoundRect(Color(0xFF102F3D).copy(alpha = input.opacityPermille / 1000f),
+                        rect.topLeft, rect.size, radius)
+                    clipPath(mask) {
+                        inset(rect.left, rect.top, size.width - rect.right, size.height - rect.bottom) {
+                            if (focus == null) {
+                                val mapTop = (size.height - worldH) / 2f
+                                inset(0f, mapTop, 0f, size.height - mapTop - worldH) {
+                                    preparedPaths?.draw(this, preparedKeys, reveal, colors)
+                                }
+                            } else {
                                 preparedPaths?.drawDetail(this, preparedKeys, reveal, colors,
-                                    Rect(0f, detailTop, size.width, size.height), focus)
+                                    Rect(0f, 0f, size.width, size.height), focus)
+                                // One coherent composition: a small inset preserves global context.
+                                val margin = p.px(24f)
+                                val miniW = size.width * 0.38f
+                                val miniH = worldH * miniW / w
+                                val mini = Rect(margin, size.height - miniH - margin, margin + miniW, size.height - margin)
+                                val miniRadius = CornerRadius(p.px(16f))
+                                drawRoundRect(Color(0xFF092330).copy(alpha = input.opacityPermille / 1000f), mini.topLeft, mini.size, miniRadius)
+                                val miniMask = Path().apply { addRoundRect(RoundRect(mini, miniRadius)) }
+                                clipPath(miniMask) {
+                                    withTransform({
+                                        translate(mini.left, mini.top)
+                                        scale(miniW / w, miniW / w, androidx.compose.ui.geometry.Offset.Zero)
+                                    }) {
+                                        preparedPaths?.draw(this, preparedKeys, reveal, colors)
+                                    }
+                                }
+                                drawRoundRect(p.accent.copy(alpha = 0.60f * input.opacityPermille / 1000f),
+                                    mini.topLeft, mini.size, miniRadius, style = Stroke(p.px(2f)))
                             }
                         }
                     }
+                    drawRoundRect(p.accent.copy(alpha = 0.35f * input.opacityPermille / 1000f), rect.topLeft,
+                        rect.size, radius, style = Stroke(p.px(2f)))
                 }
             }
             return

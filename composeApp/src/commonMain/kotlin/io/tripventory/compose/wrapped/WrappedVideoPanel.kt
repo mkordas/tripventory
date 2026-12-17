@@ -69,6 +69,7 @@ import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.motion.map.MotionMapAudience
 import io.tripventory.compose.motion.map.MotionMapCountry
 import io.tripventory.compose.motion.map.MotionMapSpec
+import io.tripventory.compose.motion.scenes.FlagGridScene
 import io.tripventory.compose.motion.scenes.MotionFlagMeta
 import io.tripventory.compose.motion.scenes.MotionFlagMetaSource
 import io.tripventory.compose.motion.scenes.MotionMapSpecSource
@@ -260,6 +261,13 @@ internal fun WrappedVideoPanel(
             }
             if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
+        @Composable
+        fun VideoSettings() {
+            WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
+                settings()
+                LengthAndPreview()
+            }
+        }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A small, stable focus target above the preview avoids scrolling a full-height canvas
             // into view. Scope shortcuts to this target, not the slider or focused action buttons.
@@ -302,18 +310,15 @@ internal fun WrappedVideoPanel(
             }
             when {
                 rangeMode -> {
-                    settings()
-                    LengthAndPreview()
+                    VideoSettings()
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
                 preparingGeography -> {
                     Text(strings.text("motion.geo.preparing"), modifier = Modifier.testTag("motion-preparing"))
-                    settings()
-                    LengthAndPreview()
+                    VideoSettings()
                 }
                 story == null || timeline == null || total <= 0 || unsupported != null -> {
-                    settings()
-                    LengthAndPreview()
+                    VideoSettings()
                     Text(strings.text(if (unsupported == null) UiTextMotion.EMPTY else "motion.unsupported"),
                         modifier = Modifier.testTag("motion-empty"))
                 }
@@ -410,22 +415,20 @@ internal fun WrappedVideoPanel(
                                 Scrub()
                                 SceneNavigation()
                                 ExpandPreview()
-                                settings()
-                                LengthAndPreview()
+                                VideoSettings()
                                 Notices()
                             }
                         }
                     } else {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                if (expandedPreview) 420.dp else 300.dp, showDetails = expandedPreview)
+                                if (expandedPreview) 320.dp else 250.dp, showDetails = expandedPreview)
                             Transport()
                         }
                         Scrub()
                         SceneNavigation()
                         ExpandPreview()
-                        settings()
-                        LengthAndPreview()
+                        VideoSettings()
                         Notices()
                     }
                 }
@@ -462,22 +465,31 @@ internal fun wrappedPreviewRegistry(
     val flags = story?.flagCountries.orEmpty()
     val collections = story?.preview?.collections.orEmpty()
     val locale = story?.script?.locale ?: "en"
+    val flagSource = MotionFlagMetaSource { id ->
+        flags[id]?.takeIf { story?.script?.privacy?.showNames == true }?.let {
+            MotionFlagMeta(it.mapKey, it.flagAssetKey, it.flagEmoji, name = it.name)
+        }
+    }
     return MotionSceneRegistry.previewSlots(
         env,
-        flags = MotionFlagMetaSource { id ->
-            flags[id]?.takeIf { story?.script?.privacy?.showNames == true }?.let {
-                MotionFlagMeta(it.mapKey, it.flagAssetKey, it.flagEmoji, name = it.name)
-            }
-        },
+        flags = flagSource,
         reveal = MotionRevealMetaSource { id ->
-            collections[id]?.let { MotionRevealMeta(tier = it.tier, title = env.text.resolve(it.titleKey, locale)) }
+            collections[id]?.let {
+                val titleKey = when (it.titleKey) {
+                    "achievement.family.un193.title" -> "motion.story.collection.un193"
+                    "achievement.family.iso249.title" -> "motion.story.collection.iso249"
+                    else -> it.titleKey
+                }
+                MotionRevealMeta(tier = it.tier, title = env.text.resolve(titleKey, locale))
+            }
         },
         maps = MotionMapSpecSource { _ ->
             if (countries.isEmpty() || story?.script?.privacy?.showNames != true) null
             else MotionMapSpec(MotionMapAudience.PERSONAL_AGGREGATE, countries, redactNames = true, fitToCountries = false)
         },
         rings = { atlas },
-    ).with(hook = HookScene(env, story?.script?.context?.year)).registry()
+    ).with(hook = HookScene(env, story?.script?.context?.year),
+        flagGrid = FlagGridScene(env, flagSource, stampAtlas = { atlas })).registry()
 }
 
 /** Composites complete leaf frames; the caller must preflight the story before drawing. */
@@ -542,6 +554,8 @@ private fun MotionPreviewCanvas(
                 script.context.year?.toString()?.takeIf { scene is MotionScene.Hook },
                 scene.headlineKeyOrNull?.let { strings.text(it) },
                 (scene as? MotionScene.Comparison)?.methodKey?.let { strings.text(it) },
+                strings.text("motion.fact.timedFlightsLocal").takeIf { scene is MotionScene.Comparison &&
+                    scene.factRefList.any { factIndex[it]?.methodKey == "motion.method.timedFlightsLocal" } },
             ) +
                 scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
                     val country = story.flagCountries[fact.id]

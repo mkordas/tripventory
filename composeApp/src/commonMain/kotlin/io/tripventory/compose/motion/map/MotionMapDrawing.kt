@@ -122,6 +122,25 @@ internal class MotionWorldPreviewPaths private constructor(
         }
     }
 
+    fun hasStamp(key: String): Boolean = byCountry[key]?.getBounds()?.let { it.width > 0f && it.height > 0f } == true
+
+    /** A fitted silhouette of the same masked catalogue geometry, not an emoji or pin. */
+    fun drawStamp(scope: DrawScope, key: String, target: Rect, color: Color) = with(scope) {
+        val path = byCountry[key] ?: return@with
+        val source = path.getBounds()
+        if (source.width <= 0f || source.height <= 0f) return@with
+        val factor = minOf(target.width / source.width, target.height / source.height)
+        clipRect(target.left, target.top, target.right, target.bottom) {
+            translate(target.center.x - source.center.x, target.center.y - source.center.y) {
+                scale(factor, factor, source.center) {
+                    val mask = higherPriorityMasks[key]
+                    if (mask == null) drawPath(path, color)
+                    else clipPath(mask, ClipOp.Difference) { drawPath(path, color) }
+                }
+            }
+        }
+    }
+
     companion object {
         /** Region of the selected atlas rings, never a point representing the user's location.
          * Skip dispersed or seam-crossing selections rather than imply an incorrect region. */
@@ -154,7 +173,7 @@ internal class MotionWorldPreviewPaths private constructor(
             return Rect(cx - halfX, cy - halfY, cx + halfX, cy + halfY)
         }
 
-        fun build(rings: List<WorldMapRing>, size: Size): MotionWorldPreviewPaths {
+        fun build(rings: List<WorldMapRing>, size: Size, quietPolarBackdrop: Boolean = false): MotionWorldPreviewPaths {
             val width = minOf(size.width, size.height * WorldMapProjection.ASPECT_RATIO)
             val height = width / WorldMapProjection.ASPECT_RATIO
             val left = (size.width - width) / 2f
@@ -178,7 +197,10 @@ internal class MotionWorldPreviewPaths private constructor(
                     path.close()
                 }
             }
-            countries.values.forEach { base.addPath(it) }
+            countries.forEach { (key, path) ->
+                // Keep all selected geometry; suppress only the unhighlighted polar backdrop.
+                if (!quietPolarBackdrop || (key != "ATA" && key != "ANTARCTICA")) base.addPath(path)
+            }
             // Same precedence as WorldMapData.countriesAt: even an unvisited enclave must mask
             // its visited surrounding territory. Build public geometry masks once, not every frame.
             val priority = Path()

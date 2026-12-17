@@ -25,21 +25,26 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         val scene = input.scene as MotionScene.Stat
         val p = MotionScenePainter(scope, env, input)
         p.background()
-        p.passportFrame()
         val fact = input.facts.firstOrNull() ?: return
         val h = p.bounds.height
         val headline = env.text.resolve(scene.headlineKey, input.locale)
         val caption = label(fact, input.locale)
+        val editorial = fact.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights",
+            "motion.method.timedFlightGreatCircle", "motion.method.recentCountries", "motion.method.recordedAttractions", "motion.method.completedTrips")
+        val inset = p.px(36f)
+        val left = p.bounds.left + inset
+        val width = p.bounds.width - inset * 2
         // Keep the factual target and context readable even on the first paused frame.
         // Animation belongs to the decorative orbit, not an ambiguous intermediate count.
         p.orbit(androidx.compose.ui.geometry.Offset(p.bounds.center.x, p.bounds.top + h * 0.52f),
             minOf(p.bounds.width * 0.43f, h * 0.34f))
-        if (headline != null) p.text(headline, p.bounds.top + h * 0.12f, 82f, 42f,
-            FontWeight.Bold, p.accent, 3, floor = p.bounds.top + h * 0.36f)
-        p.text(MotionNumberFormat.display(fact, input.locale, 1000), p.bounds.top + h * 0.38f,
-            280f, 60f, FontWeight.ExtraBold, Color.White, 2, floor = p.bounds.top + h * 0.70f)
-        if (caption != null && caption != headline) p.text(caption, p.bounds.top + h * 0.73f,
-            64f, 32f, FontWeight.Medium, p.muted(), 3, floor = p.bounds.bottom - p.px(48f))
-        p.rule(p.bounds.bottom - p.px(28f))
+        p.text(MotionNumberFormat.display(fact, input.locale, 1000), p.bounds.top + h * 0.25f,
+            310f, 56f, FontWeight.ExtraBold, Color.White, 2, left = left, width = width,
+            floor = p.bounds.top + h * 0.62f)
+        if (headline != null) p.text(headline, p.bounds.top + h * 0.64f, 90f, 40f,
+            FontWeight.Bold, p.accent, 3, left = left, width = width, floor = p.bounds.top + h * 0.87f)
+        if (!editorial && caption != null && caption != headline) p.text(caption, p.bounds.top + h * 0.88f,
+            42f, 28f, FontWeight.Medium, p.muted(), 2, left = left, width = width)
+        p.rule(p.bounds.top + h * 0.16f)
     }
 }

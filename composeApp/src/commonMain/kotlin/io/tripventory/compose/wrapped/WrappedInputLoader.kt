@@ -103,6 +103,7 @@ internal suspend fun loadWrappedInput(
         (timeline != null || visits != null) && (airports.isNotEmpty() || (endpoints.isEmpty() && timeline?.all { it.entityType != null } == true))
     val airportRing = AtlasRings.airportRing(airports, endpoints, groundIds, airportCoverage)
     val more = loadMoreInput(dto, readCache, worldmarkOnly)
+    val videoCounts = if (worldmarkOnly) null else completedVideoFlightCounts(cachedFlights, dateOnly)
     val flightCoverage = if (cachedFlights != null && flights.size == flown.size) {
         WrappedReadCoverage.CACHED
     } else {
@@ -110,6 +111,29 @@ internal suspend fun loadWrappedInput(
     }
     return more.copy(
         flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
-        motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage)
+        motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage),
+        videoFlightCountsByYear = videoCounts
     )
+}
+
+/** Both local sources must be present. Count each recorded segment once, without inventing a clock time. */
+internal fun completedVideoFlightCounts(timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?): Map<Int, Long>? {
+    if (timed == null || dateOnly == null) return null
+    val yearsById = mutableMapOf<String, Int>()
+    fun add(id: String, date: String): Boolean {
+        val year = runCatching { kotlinx.datetime.LocalDate.parse(date.take(10)).year }.getOrNull()
+            ?.takeIf { it in 1900..2100 } ?: return false
+        if (id.isBlank()) return false
+        val old = yearsById[id]
+        if (old != null && old != year) return false
+        yearsById[id] = year
+        return true
+    }
+    for (flight in timed) if (flight.status == "COMPLETED" || flight.status == "DIVERTED") {
+        if (!add(flight.id, flight.flight.scheduledDeparture.localDateTime)) return null
+    }
+    for (flight in dateOnly) if (flight.status == "COMPLETED" || flight.status == "DIVERTED") {
+        if (!add(flight.id, flight.departureDate)) return null
+    }
+    return yearsById.values.groupingBy { it }.eachCount().mapValues { it.value.toLong() }
 }

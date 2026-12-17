@@ -117,6 +117,26 @@ class WrappedMotionIntegrationTest {
     }
 
     @Test
+    fun countryStampPaintsOnlyAvailableCanonicalGeometry() {
+        val paths = MotionWorldPreviewPaths.build(atlas, Size(320f, 160f))
+        assertTrue(paths.hasStamp("FRA"))
+        assertTrue(!paths.hasStamp("UNKNOWN"))
+        val bitmap = ImageBitmap(160, 160)
+        fun render(key: String): IntArray {
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(160f, 160f)) {
+                drawRect(Color.Black)
+                paths.drawStamp(this, key, androidx.compose.ui.geometry.Rect(20f, 20f, 140f, 140f), Color.White)
+            }
+            return IntArray(160 * 160).also { bitmap.readPixels(it) }
+        }
+        assertTrue(render("UNKNOWN").all { it == 0xFF000000.toInt() })
+        val france = render("FRA")
+        assertTrue(france.count { it == 0xFFFFFFFF.toInt() } > 500)
+        assertTrue(france.indices.filter { it / 160 !in 20 until 140 || it % 160 !in 20 until 140 }
+            .all { france[it] == 0xFF000000.toInt() })
+    }
+
+    @Test
     fun regionalDetailRetainsWorldContextAndOnlyHighlightsSelectedGeometry() {
         val focus = assertNotNull(MotionWorldPreviewPaths.detailFocus(atlas, listOf("FRA")))
         assertNull(MotionWorldPreviewPaths.detailFocus(atlas, listOf("UNKNOWN")))

@@ -201,7 +201,10 @@ data class WrappedInput(
     /** False when one or more achievement families could not be resolved. */
     val worldmarkSetsComplete: Boolean? = null,
     /** Airport identity count from the complete local history, including date-only and ground visits. */
-    val worldmarkAirportRing: AtlasRing? = null
+    val worldmarkAirportRing: AtlasRing? = null,
+    /** Local Video only: completed timed and date-only records, grouped by departure year.
+     * Null means either source is unavailable; an empty map is a known empty history. */
+    val videoFlightCountsByYear: Map<Int, Long>? = null
 )
 
 /**

@@ -91,11 +91,11 @@ internal fun WrappedStudioScreen(
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
-    val years = remember(input) {
+    val years = remember(input, studioTab) {
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                 runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } })
+            } } + if (studioTab == WrappedStudioTab.VIDEO) input.videoFlightCountsByYear?.keys.orEmpty() else emptySet())
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
     val rawSlides = remember(input, year, range, rangeMode, studioTab) {
@@ -136,7 +136,8 @@ internal fun WrappedStudioScreen(
 
     @Composable
     fun PeriodAndFormat() {
-        WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
+        @Composable
+        fun Groups() {
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
                 WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
                 years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
@@ -163,6 +164,9 @@ internal fun WrappedStudioScreen(
                 }
             }
         }
+        if (studioTab == WrappedStudioTab.CARDS) {
+            WrappedFilterCard(Modifier.testTag("wrapped-controls")) { Groups() }
+        } else Groups()
     }
 
     Column(
