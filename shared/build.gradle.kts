@@ -6,8 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false) ||
-    providers.gradleProperty("tripventory.ciWebOnly").map(String::toBoolean).getOrElse(false)
+val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
 val backendOnly = providers.gradleProperty("tripventory.backendOnly").map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)

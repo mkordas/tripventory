@@ -480,7 +480,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
-          printf 'key=ci-production-wasm-v3-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
+          printf 'key=ci-production-wasm-v4-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
       - name: Restore exact production Wasm distribution
         id: wasm-cache
         uses: actions/cache/restore@v5
@@ -516,15 +516,18 @@ jobs:
         run: |
           # Test classes are compiled in verify-browser, not consumed from this job.
           tasks=(:backend:bootJar)
-          scope=-Ptripventory.backendOnly=true
-          if [[ "$WASM_REUSE" != true ]]; then
-            scope=-Ptripventory.ciWebOnly=true
+          scope=()
+          if [[ "$WASM_REUSE" == true ]]; then
+            scope+=(-Ptripventory.backendOnly=true)
+          else
+            # Keep the canonical full Kotlin target graph. The paired benchmark
+            # found that the experimental web-only graph changed delivered bytes.
             tasks+=(:composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
           # Retain Yarn package downloads across source changes without restoring node_modules.
           export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
-          ./gradlew --stacktrace "$scope" "${tasks[@]}"
+          ./gradlew --stacktrace "${scope[@]}" "${tasks[@]}"
           printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
           dist=composeApp/build/dist/wasmJs/productionExecutable
           test -s "$dist/index.html"

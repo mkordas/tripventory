@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/wasm-build-comparison.yml'
+      - '.github/workflows/ci.yml'
       - 'settings.gradle.kts'
       - 'composeApp/build.gradle.kts'
       - 'shared/build.gradle.kts'
@@ -35,7 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - name: Compare scoped and standard production builds on the same runner
+      - name: Compare original and streamlined production builds on the same runner
         shell: bash
         run: |
           report="$RUNNER_TEMP/wasm-build-comparison"
@@ -47,20 +48,20 @@ jobs:
             echo
             echo "Revision: $(git rev-parse HEAD)"
             echo
-            echo 'Fresh project outputs and disabled Gradle build/configuration caches for both modes.'
-            echo 'Scoped first; the standard build benefits from warmed dependency downloads. Timings are directional.'
+            echo 'Fresh project outputs and disabled Gradle build/configuration caches for both modes. Both use the canonical full Kotlin target graph.'
+            echo 'Original first; streamlined builds omit only redundant E2E class compilation. The second benefits from warmed dependencies; timings are directional.'
             echo
             echo '| Mode | Gradle wall time (s) | Distribution bytes | Wasm bytes |'
             echo '|---|---:|---:|---:|'
           } >> "$GITHUB_STEP_SUMMARY"
-          for mode in scoped standard; do
+          for mode in original streamlined; do
             # This is an isolated CI checkout. Retain only external tool/dependency caches.
             rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
-            args=()
-            if [[ "$mode" == scoped ]]; then args+=(-Ptripventory.ciWebOnly=true); fi
+            tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
+            if [[ "$mode" == original ]]; then tasks+=(:e2eTest:testClasses); fi
             SECONDS=0
             ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace \
-              "${args[@]}" :backend:bootJar :composeApp:wasmJsBrowserDistribution
+              "${tasks[@]}"
             elapsed=$SECONDS
             mkdir -p "$report/$mode"
             cp -a build/reports/profile/. "$report/$mode/"
@@ -73,10 +74,11 @@ jobs:
             # Ensure the second invocation uses the identical tracked inputs.
             git diff --exit-code HEAD --
           done
-          if diff -u "$report/standard/manifest.sha256" "$report/scoped/manifest.sha256" > "$report/distribution.diff"; then
+          if diff -u "$report/original/manifest.sha256" "$report/streamlined/manifest.sha256" > "$report/distribution.diff"; then
             echo 'All delivered production files are byte-identical.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Production distributions differ; inspect the uploaded manifests before approval.' >> "$GITHUB_STEP_SUMMARY"
+            cat "$report/distribution.diff"
             exit 1
           fi
       - uses: actions/upload-artifact@v5
