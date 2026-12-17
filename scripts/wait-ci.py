@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Quiet REST-only CI status, not a merge or visual-review verdict."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,10 +20,15 @@ CORE = {
 }
 FAILURES = {"failure", "timed_out", "action_required", "startup_failure"}
 OPTIONAL_OK = {"success", "neutral", "skipped"}
+PERFORMANCE_PATH = ".github/workflows/performance.yml"
 PERFORMANCE = "Continuous performance comparison"
+METADATA = {
+    ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
+    ".github/workflows/pr-body.yml": ("body", "Check PR body"),
+}
 PERFORMANCE_PREFIXES = ("backend/", "shared/", "gradle/")
 PERFORMANCE_FILES = {
-    "gradlew", "gradle.properties", ".github/workflows/performance.yml",
+    "gradlew", "gradle.properties", PERFORMANCE_PATH,
     "scripts/performance_compare.py", "scripts/tests/test_performance_compare.py",
 }
 
@@ -37,16 +43,23 @@ class Snapshot:
     draft: bool
     mergeable: object
     mergeable_state: str
+    title: str = ""
+    body: str = ""
 
     @classmethod
     def from_pr(cls, data):
         return cls(data["number"], data["state"], data["head"]["sha"],
                    data["base"]["sha"], data.get("merge_commit_sha") or "",
-                   data["draft"], data.get("mergeable"), data.get("mergeable_state") or "unknown")
+                   data["draft"], data.get("mergeable"), data.get("mergeable_state") or "unknown",
+                   data["title"], data["body"] or "")
 
     @property
     def revision(self):
         return self.state, self.head, self.base, self.merge, self.draft
+
+    @property
+    def evidence(self):
+        return self.revision, self.mergeable, self.mergeable_state, self.title, self.body
 
     def summary(self):
         return (f"PR #{self.number} (head={self.head[:8]} base={self.base[:8]} "
@@ -54,57 +67,99 @@ class Snapshot:
                 f"mergeable_state={self.mergeable_state}")
 
 
-def belongs_to(run, pr):
+def workflow_path(run):
+    return str(run.get("path") or "").split("@", 1)[0]
+
+
+def belongs_to(run, pr, *, current_base=True):
     return (
         run.get("event") == "pull_request"
         and run.get("head_sha") == pr.head
         and any(link.get("number") == pr.number
                 and (link.get("head") or {}).get("sha") == pr.head
-                and (link.get("base") or {}).get("sha") == pr.base
+                and (not current_base or (link.get("base") or {}).get("sha") == pr.base)
                 for link in run.get("pull_requests") or [])
     )
 
 
-def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since=""):
+def latest_runs(pages, pr=None, ready_since=""):
     if isinstance(pages, dict):
         pages = [pages]
     latest = {}
-    seen_core = set()
     for page in pages:
         for run in page["workflow_runs"]:
             if pr and not belongs_to(run, pr):
                 continue
-            path = str(run.get("path") or "").split("@", 1)[0]
+            path = workflow_path(run)
             if ready_since and path == ".github/workflows/ci.yml" and (run.get("created_at") or "") < ready_since:
                 continue
             key = path or run.get("workflow_id") or run["name"]
-            if path in CORE:
-                seen_core.add(path)
             order = (run.get("created_at") or "", run["id"])
             if key not in latest or order > latest[key][0]:
                 latest[key] = order, run
-    runs = [run for _, run in latest.values()]
+    return [run for _, run in latest.values()]
+
+
+def base_blockers(pages, pr):
+    current = {workflow_path(run) for run in latest_runs(pages, pr)}
+    historical = {workflow_path(run) for page in pages for run in page["workflow_runs"]
+                  if belongs_to(run, pr, current_base=False) and not belongs_to(run, pr)}
+    # These PR workflows don't start when main alone advances. Waiting for the
+    # already-started checks of a different base cannot repair the missing run.
+    return sorted(CORE[path] for path in (historical - current) & CORE.keys()
+                  if path in (".github/workflows/pr-title.yml", ".github/workflows/backlog-doctor.yml"))
+
+
+def metadata_is_current(repo, run, field, label, pr, cache):
+    value = getattr(pr, field)
+    expected = f"{label} [sha256={hashlib.sha256(value.encode('utf-8')).hexdigest()}]"
+    identity = run["id"], run["run_attempt"]
+    if identity not in cache:
+        endpoint = f"repos/{repo}/actions/runs/{identity[0]}/attempts/{identity[1]}/jobs?per_page=100"
+        cache[identity] = {step["name"]
+                           for page in gh(endpoint, paginate=True) for job in page["jobs"]
+                           for step in (job.get("steps") or [])
+                           if step.get("conclusion") in ("success", "failure")}
+    return expected in cache[identity]
+
+
+def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
+             require_performance=False):
+    runs = latest_runs(pages, pr, ready_since)
+    seen_core = {workflow_path(run) for run in runs}
+    missing_metadata = []
+    if metadata:
+        for run in runs:
+            path = workflow_path(run)
+            if path in METADATA and run.get("status") == "completed" and not metadata(run, *METADATA[path]):
+                missing_metadata.append(run)
+    # Don't read obsolete job failures or accept a green run for old metadata.
+    runs = [run for run in runs if run not in missing_metadata]
     # Only the offline, legacy fixture format may omit workflow paths.
     names = {run.get("name") for run in runs}
     missing = {name for path, name in CORE.items()
                if path not in seen_core and (pr is not None or name not in names)}
     missing.update(set(extra) - names)
+    if require_performance and not any(workflow_path(run) == PERFORMANCE_PATH for run in runs):
+        missing.add(PERFORMANCE)
 
     lines, failed = [], []
-    waiting = bool(missing)
+    waiting = bool(missing or missing_metadata)
     hard_fail = False
     for run in sorted(runs, key=lambda x: (x.get("name", ""), x["id"])):
         status, conclusion = run.get("status"), run.get("conclusion")
         name, rid = run.get("name", "workflow"), run["id"]
-        core = str(run.get("path") or "").split("@", 1)[0] in CORE or (
+        core = workflow_path(run) in CORE or (
             pr is None and name in CORE.values())
-        required = core or name in extra
+        required = core or name in extra or (require_performance and workflow_path(run) == PERFORMANCE_PATH)
         if status != "completed":
             waiting = True
         elif conclusion not in ({"success"} if required else OPTIONAL_OK):
             failed.append(rid)
             hard_fail |= conclusion in FAILURES or (required and conclusion in OPTIONAL_OK)
         lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid})")
+    for run in missing_metadata:
+        lines.append(f"Awaiting {run['name']} for the current PR metadata (run {run['id']} does not prove it).")
     if missing:
         lines.append("Awaiting workflows: " + ", ".join(sorted(missing)))
         if pr:
@@ -140,21 +195,22 @@ def is_performance_path(path):
             or ("/" not in path and path.endswith(".gradle.kts")))
 
 
-def required_for_paths(repo, number):
+def performance_scope(repo, number):
     listing = gh(f"repos/{repo}/pulls/{number}/files?per_page=100", paginate=True)
     files = [entry for page in listing for entry in page]
     if len(files) >= 3000:
-        # GitHub truncates this endpoint after 3,000 files; absence is inconclusive.
-        return (PERFORMANCE,)
+        # GitHub truncates this endpoint after 3,000 files. Neither waiting for
+        # a possibly nonexistent run nor claiming not applicable is safe.
+        return None
     for entry in files:
         if any(is_performance_path(path)
                for path in (entry["filename"], entry.get("previous_filename") or "")):
-            return (PERFORMANCE,)
-    return ()
+            return True
+    return False
 
 
 def show(code, lines, failed):
-    print("STATUS " + {0: "PASS", 1: "FAIL", 2: "PENDING"}[code])
+    print("STATUS " + {0: "PASS", 1: "FAIL", 2: "PENDING", 4: "UPDATE_REQUIRED", 5: "SCOPE_UNKNOWN"}[code])
     if failed:
         print("FAILED_IDS " + " ".join(map(str, failed)))
     if code == 0:
@@ -169,31 +225,56 @@ def wait(repo, opts):
     pr = get_pr(repo, opts.pr)
     scoped = {}
     ready_events = {}
+    proofs = {}
     while True:
         if pr.state != "open":
             raise ValueError(f"PR #{opts.pr} is {pr.state}, not open")
-        pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
-                   paginate=True)
-        identity = (pr.head, pr.base)
-        required = (*opts.require_workflow, *scoped.get(identity, ()))
-        ready = ready_events.get(pr.revision, "")
-        code, lines, failed = evaluate(pages, required, not opts.no_fail_fast, pr, ready)
-        if code in (0, 1) and not pr.draft and pr.revision not in ready_events:
-            ready_events = {pr.revision: ready_since(repo, opts.pr)}
-            ready = ready_events[pr.revision]
-            code, lines, failed = evaluate(pages, required, not opts.no_fail_fast, pr, ready)
-        if code == 0 and identity not in scoped:
-            scoped = {identity: required_for_paths(repo, opts.pr)}
-            required = (*opts.require_workflow, *scoped[identity])
-            code, lines, failed = evaluate(pages, required, not opts.no_fail_fast, pr, ready)
-        if code == 0 and (pr.mergeable is not True or not re.fullmatch(r"[a-f0-9]{40}", pr.merge)):
-            code = 2
-            lines.append("Awaiting a current mergeable PR revision.")
+        code, lines, failed = 2, [], []
+        if pr.mergeable is False:
+            code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+        else:
+            pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
+                       paginate=True)
+            blockers = base_blockers(pages, pr)
+            if blockers:
+                code, lines = 4, ["Base changed; no current run for: " + ", ".join(blockers)
+                                  + ". Update the PR branch from its base, push, then check again."]
+            else:
+                identity = (pr.head, pr.base)
+                ready = ready_events.get(pr.revision, "")
+
+                def verdict(scope=False, verify_metadata=False):
+                    check = (lambda run, field, label: metadata_is_current(
+                        repo, run, field, label, pr, proofs)) if verify_metadata else None
+                    return evaluate(pages, opts.require_workflow, not opts.no_fail_fast,
+                                    pr, ready, check, require_performance=scope)
+
+                code, lines, failed = verdict()
+                if code in (0, 1) and not pr.draft:
+                    if pr.revision not in ready_events:
+                        ready_events = {pr.revision: ready_since(repo, opts.pr)}
+                    ready = ready_events[pr.revision]
+                    code, lines, failed = verdict()
+                if code == 0 and identity not in scoped:
+                    scoped = {identity: performance_scope(repo, opts.pr)}
+                scope = scoped.get(identity, False)
+                observed_perf = any(workflow_path(run) == PERFORMANCE_PATH
+                                    for run in latest_runs(pages, pr))
+                if code in (0, 1):
+                    code, lines, failed = verdict(scope is True or (scope is None and observed_perf),
+                                                  verify_metadata=True)
+                if code == 0 and scope is None and not observed_perf:
+                    code = 5
+                    lines.append("Performance scope unknown: changed-file listing reached GitHub's 3000-file limit. "
+                                 "Verify benchmark applicability and evidence from the full diff, or split the PR.")
+                if code == 0 and (pr.mergeable is not True or not re.fullmatch(r"[a-f0-9]{40}", pr.merge)):
+                    code = 2
+                    lines.append("Awaiting a current mergeable PR revision.")
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
-            if current.revision != pr.revision or current.mergeable != pr.mergeable:
+            if current.evidence != pr.evidence:
                 pr = current
-                code, lines, failed = 2, ["PR revision changed; previous evidence discarded."], []
+                code, lines, failed = 2, ["PR revision or metadata changed; previous evidence discarded."], []
                 if not opts.once and time.monotonic() < deadline:
                     interval = opts.interval
                     continue
