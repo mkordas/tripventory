@@ -1,6 +1,22 @@
 # Living Atlas · Concept #3 pilot
 
-Matterhorn is the principal reference for silhouette, large light and shadow planes, and depth. The first three rows in both sheets use the exact approved Eiffel Tower, Matterhorn and Taj Mahal artwork from PR #249. The six remaining studies are proposals in PR #285. Earlier iterations used the original palette; the current accepted Brugge study adds the fixed foliage and fired-brick material tokens. See the current study below. All embedded earlier previews are historical. [Production vectors](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [Original experiment and evidence](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md)
+Matterhorn is the principal reference for silhouette, large light and shadow planes, and depth. The first three rows in both sheets use the exact approved Eiffel Tower, Matterhorn and Taj Mahal artwork from PR #249. The other six studies originated in PR #285; the owner accepted their exact pilot designs below. Earlier iterations used the original palette; the current accepted Brugge study adds the fixed foliage and fired-brick material tokens. See the current study below. All embedded earlier previews are historical. [Production vectors](../places/production) · [Approval and hashes](../places/production/owner-approved.json) · [Original experiment and evidence](https://github.com/mkordas/tripventory/blob/63f0af4ae7cd2a973752088355764b378799902a/catalogue-art/pilot/COMPARISON.md)
+
+
+## Owner acceptance of pilot designs
+
+On 2026-12-17 the owner approved the five remaining Concept #3 pilot designs as style references for TV-890. Brugge was already accepted separately. The decision applies to the exact SVG blobs at `a0f87e171170d9f831598e8b3c2a9df492b6e947`, not to later edits or historical preview images.
+
+| Study | Accepted SVG | Git blob |
+| --- | --- | --- |
+| Colosseum | [`sight-colosseum`](concept-3/sight-colosseum.svg) | `6ceadf0cbaee8f214d2b70b401197c1d0c3e3e55` |
+| Iguazú Falls | [`sight-iguazu-falls`](concept-3/sight-iguazu-falls.svg) | `c7f964a7ec95f750d47db6e5703f16548ab79877` |
+| Honghe Hani Rice Terraces | [`unesco-1111`](concept-3/unesco-1111.svg) | `341d5ac8e7f3cb100175218396349ce1bd40bf7d` |
+| Struve Geodetic Arc | [`unesco-1187`](concept-3/unesco-1187.svg) | `9f9a61e17ff9f644eff818d61d05c479d54cfa16` |
+| Chartres Cathedral | [`unesco-81`](concept-3/unesco-81.svg) | `553e0b5b5ec6801aec0fd7f7c7e5cf76aec78288` |
+| Historic Centre of Brugge | [`unesco-996`](concept-3/unesco-996.svg) | `8a1351a39f1f791caaef40e9d93f1aa53d31cda5` |
+
+This is owner design acceptance, not promotion to production, new pack approval, or a G1–G4 pass. It does not erase the earlier pilot failures or change any catalogue status. Independent factual and blind recognition evidence is still required on the exact artwork used for TV-890. The three protected production vectors and pack stay unchanged.
 
 ## Drawing and photo references
 

@@ -2254,10 +2254,11 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Owner selection from rendered pilot.
 
 ### TV-890 - Draw the golden set and freeze the style guide
-**PLANNED** · High · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
-- **Contract:** [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
+**PLANNED** · Med · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
+- **Contract:** [Golden-set execution](../explore-art/GOLDEN_SET_EXECUTION.md#execution-order) · [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
 - **Touch:** New `catalogue-art/STYLE.md`; golden sources in their assigned shard folders; pinned budgets in `EXPLORE_ARCHITECTURE.md`.
-- **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards.
+- **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards. Use the fixed 24 and existing approved direction; Brugge is a style reference, not a 25th golden place.
+- **Execution:** Reuse the protected originals unchanged; use vetted pilot studies as references only. Verify each brief before drawing, calibrate on the first contrasting batch, then finish the same ticket in small batches. MED covers execution; independent visual review stays MED+, HIGH for unresolved visual choices.
 - **Accept:** Golden 24 pass G1–G4; one further icon drawn from `STYLE.md` alone by a different session is indistinguishable in style (recorded); golden renders committed as the reference for later review.
 - **Verify:** `scripts/place-art.sh validate --shard golden`
 
