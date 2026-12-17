@@ -4,6 +4,7 @@
 #   scripts/check-changed.sh --dry-run   print the flags and the checks, run nothing
 #   scripts/check-changed.sh --stdin     read changed paths from stdin (combinable with --dry-run)
 #   --ci-backend                       compile backend tests; run the full suite in CI
+#   --ci-only                          keep script/data checks; defer Gradle to selected CI jobs
 #   --digest-already-passed             used by preflight after the digest succeeds
 # Mapping prints the CI job flags from scripts/ci-changes.sh, while local execution selects only the
 # actually impacted modules (:shared, :composeApp, :backend, WasmJs, e2e compile, or script tests).
@@ -15,16 +16,21 @@ dry=false
 use_stdin=false
 digest_already_passed=false
 ci_backend=false
+ci_only=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) dry=true ;;
     --stdin) use_stdin=true ;;
     --digest-already-passed) digest_already_passed=true ;;
     --ci-backend) ci_backend=true ;;
+    --ci-only) ci_only=true ;;
     *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
   shift
 done
+if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then ci_only=true; fi
+# Keep launcher mode out of subprocess contract fixtures; dispatch above owns the mode.
+unset TRIPVENTORY_VERIFY_MODE
 
 base="${CHECK_BASE:-origin/main}"
 if $use_stdin; then
@@ -112,6 +118,10 @@ while IFS= read -r f; do
     shared/src/commonTest/*|shared/src/jvmTest/*)
       need_shared=true
       ;;
+    # iOS-specific shared code cannot affect Wasm; native validation stays in CI.
+    shared/src/iosMain/*)
+      need_shared=true
+      ;;
     shared/*)
       need_shared=true
       need_compose=true
@@ -197,7 +207,7 @@ fi
 if ! $digest_already_passed && $need_local_next_tests; then
     steps+=("python3 -m unittest discover -s scripts/tests -p test_next_local.py")
 fi
-if $need_preflight_tests; then
+if ! $digest_already_passed && $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
 fi
 if $need_screenshot_tests; then
@@ -212,29 +222,45 @@ fi
 if $need_art_registry && [ -f "catalogue-art/manifest.json" ]; then
   steps+=("python3 scripts/generate-art-registry.py --check --base-ref $mb")
 fi
-if $need_shared; then
-  steps+=("${scope_prefix}scripts/check.sh shared")
-fi
-if $need_compose; then
-  steps+=("${scope_prefix}scripts/check.sh composeApp")
-elif $need_compose_art; then
-  steps+=("scripts/check.sh composeApp '*PlaceArt*'")
-fi
-if $need_backend; then
-  if $ci_backend && flag jvm; then
-    steps+=("${scope_prefix}TASK=testClasses scripts/check.sh backend")
-    echo "DEFER backend tests / PostGIS (Tripventory CI)"
-  elif $need_backend_perf; then
-    steps+=("${scope_prefix}CHECK_INCLUDE_PERF=1 scripts/check.sh backend")
-  else
-    steps+=("${scope_prefix}scripts/check.sh backend")
+if $ci_only; then
+  # The same path classifier also selects the required CI jobs on the tested merge.
+  # Never report a deferral to a job which this change does not select.
+  if $need_shared || $need_compose || $need_compose_art || $need_backend; then
+    flag jvm || { echo "FAIL cannot defer Gradle JVM checks: JVM CI not selected." >&2; exit 1; }
+    echo "DEFER JVM compilation/tests and backend/PostGIS where applicable (Tripventory CI)"
   fi
-fi
-if $need_wasm; then
-  steps+=("TASK=compileKotlinWasmJs scripts/check.sh composeApp")
-fi
-if $need_e2e_compile; then
-  steps+=("TASK=testClasses scripts/check.sh e2eTest")
+  if $need_backend_perf; then
+    echo "DEFER paired JVM/PostGIS benchmarks (Continuous performance comparison)"
+  fi
+  if $need_wasm || $need_e2e_compile; then
+    flag web || { echo "FAIL cannot defer Wasm/E2E checks: web CI not selected." >&2; exit 1; }
+    echo "DEFER Wasm build and E2E compilation where applicable (Tripventory CI)"
+  fi
+else
+  if $need_shared; then
+    steps+=("${scope_prefix}scripts/check.sh shared")
+  fi
+  if $need_compose; then
+    steps+=("${scope_prefix}scripts/check.sh composeApp")
+  elif $need_compose_art; then
+    steps+=("scripts/check.sh composeApp '*PlaceArt*'")
+  fi
+  if $need_backend; then
+    if $ci_backend && flag jvm; then
+      steps+=("${scope_prefix}TASK=testClasses scripts/check.sh backend")
+      echo "DEFER backend tests / PostGIS (Tripventory CI)"
+    elif $need_backend_perf; then
+      steps+=("${scope_prefix}CHECK_INCLUDE_PERF=1 scripts/check.sh backend")
+    else
+      steps+=("${scope_prefix}scripts/check.sh backend")
+    fi
+  fi
+  if $need_wasm; then
+    steps+=("TASK=compileKotlinWasmJs scripts/check.sh composeApp")
+  fi
+  if $need_e2e_compile; then
+    steps+=("TASK=testClasses scripts/check.sh e2eTest")
+  fi
 fi
 if ! $digest_already_passed && [ "${#steps[@]}" -eq 0 ] && { $need_digest || { ! flag android && ! flag ios; }; }; then
   steps+=("scripts/check-digest.sh")
@@ -243,7 +269,7 @@ fi
 if flag android || flag ios; then
   echo "Note: android/ios selected; those targets are verified by CI only."
 fi
-if flag ui && ! $ci_backend; then
+if flag ui && ! $ci_backend && ! $ci_only; then
   echo "Note: for UI changes also run TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh"
 fi
 

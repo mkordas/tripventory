@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
+  echo "NOT_RUN local Playwright disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
+  exit 2
+fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"

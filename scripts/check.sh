@@ -8,6 +8,10 @@
 # Set CHECK_GRADLE_SCOPE=auto|full|jvmOnly|backendOnly|webOnly (default: auto).
 # Set CHECK_INCLUDE_PERF=1 to include @Tag("perf") tests during unfiltered backend runs.
 set -u
+if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
+  echo "NOT_RUN local Gradle disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 
 module="${1:-}"
