@@ -172,18 +172,7 @@ run_e2e() {
   fi
 }
 
-# Compose Wasm text entry is timing-sensitive on Firefox/WebKit; in CI retry once
-# (fresh browser contexts, reset database) before reporting a failure.
-FILTER_ARGS=("$@")
-if ! run_e2e "${FILTER_ARGS[@]}"; then
-  if [[ "${CI:-}" == "true" ]]; then
-    printf 'E2E failed; retrying once to filter timing flakes...\n'
-    # Retry must not mix images from the failed attempt with the fresh run.
-    if [[ -n "${TRIPVENTORY_SCREENSHOT_DIR:-}" ]]; then
-      find "$TRIPVENTORY_SCREENSHOT_DIR" -maxdepth 1 -type f -name '*.png' -delete
-    fi
-    run_e2e --rerun "${FILTER_ARGS[@]}"
-  else
-    exit 1
-  fi
-fi
+# Preserve the first failure and its evidence. Replaying a whole suite for one
+# failure wastes CI time and can turn a flaky test green. For diagnosis callers
+# can explicitly select a test with Gradle's --tests filter.
+run_e2e "$@"
