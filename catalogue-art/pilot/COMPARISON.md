@@ -23,11 +23,15 @@ Iguazú has a deeper, asymmetric gorge and separated descending curtains, with t
 
 This compact preview was rendered from the earlier SVGs using CairoSVG, the existing dark palette and plate layer order, then resized and color-quantized for review. It is not a Compose screenshot. Local XML, path-count, command-count and source-size checks and visual inspection at 24, 48 and 128 dp passed for the three revised sources. The repository validator, official contact sheet regeneration, current map captures and independent recognition review remain pending. No production approval is implied.
 
-## Current refinement
+## Earlier refinement
 
 The final pilot polish preserves the existing palette and renderer. Brugge retains its stepped gable and belfry roof geometry, while broader copper façades, arched openings and quieter canal reflections reduce visual noise. Chartres is widened to improve optical size; the Struve monument is enlarged proportionally. Honghe adds paddy boundary cues at detail size, and Iguazú gains subtle rainforest contours in the plate. Colosseum and all approved production drawings are unchanged.
 
 A local palette-resolved Brugge preview was inspected at 24, 36, 48 and 128 dp on dark and paper backgrounds. Static checks cover the five revised SVGs. The contact sheets and local preview below and above are historical; current official renderer captures and independent recognition review are still required.
+
+## Current Brugge redesign
+
+A new interpretation of the Rozenhoedkaai canal view uses an offset, slender stone Belfry behind overlapping brick houses, stepped gables with finer masonry-scale increments, visible sloping roof planes, Gothic openings and quieter reflections. The tall front gable has eight rises on each side and the smaller gable seven on its left side; these are illustrative proportions rather than surveyed counts of a specific façade. Existing copper and sand palette accents are used without renderer changes. Photo reference: [Rozenhoedkaai](https://universes.art/en/triennale-brugge/rozenhoedkaai). Earlier previews do not show this redesign. Current official render and independent review remain pending.
 
 ## Earlier rendered comparison
 
