@@ -109,6 +109,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
                          ["collections-personal-edit-phone"])
 
+    def test_road_discovery_requires_the_handoff_and_real_gpx_checkpoints(self):
+        names = ["flight-open-jaw-prompt-wide", "flight-open-jaw-draft-phone", "road-gpx-preview-phone"]
+        self.assertEqual(screens.select("discovery-road", [])[0], names)
+        self.assertEqual(screens.select("discovery-road mobile", [])[0], names[1:])
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        self.assertEqual(len(screens.scenario_filters(root, names)), 2)
+
     def test_artifacts_must_be_exact(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
