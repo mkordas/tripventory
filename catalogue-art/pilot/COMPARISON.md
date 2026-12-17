@@ -39,6 +39,12 @@ The canal composition now includes a curved stone bridge, taller articulated bel
 
 Local palette-resolved renders were inspected on both backgrounds at 24, 36, 48 and 128 dp and enlarged. XML, layer, coordinate, source-size and path/command budgets were checked. The official Compose captures and independent recognition and factual review are still outstanding. All other drawings and renderer sources remain unchanged.
 
+## Current canal-view exploration (Brugge)
+
+The new proposal uses the actual Rozenhoedkaai view as its compositional cue: tall offset Belfry, receding canal-side houses, fine stepped gables, a foreground willow and canal reflections. [Reference photographs](https://commons.wikimedia.org/wiki/Category:Views_on_Belfry_from_Rozenhoedkaai). Copper and forest are existing palette accents; no renderer change is included. This is a stylized pilot, not an exact measured façade reconstruction.
+
+Local CairoSVG previews at 24, 36, 48 and 128 dp on both backgrounds were inspected. A local raster proxy using the glyph inset measured 87.2% occupancy (previous CI reported 94%, above the 92% limit), 217 solid pixels at 24 dp, one connected component and 18/26 surviving subject shapes. These are not Compose G1 results; CI and independent visual review remain required. Earlier sheets do not represent the current Brugge asset. The owner has not accepted the design.
+
 ## Earlier rendered comparison
 
 The following stamp sheet predates the latest focused refinement and palette compatibility fix and uses the shipped renderer at 24, 48 and 128 dp. The column labels mark ghost and inked as G and I, and dark and paper as D and L. The 24 dp glyph uses its largest planes. Explore renders those same glyph layers on a dedicated 36 dp raster and map backdrop. At 48 dp, arches, masonry, water and vegetation gain detail. The 128 dp plate adds the setting.
