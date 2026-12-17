@@ -101,7 +101,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
-        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        // Wait for the loaded Cards studio, not just its initial mode selector. The
+        // navigation and loaded Wrapped data can otherwise move the canvas target.
+        page.locator("#wrapped-preview").waitFor()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        val videoTab = page.locator("#wrapped-tab-video")
+        videoTab.scrollComposeIntoView()
+        videoTab.clickCompose()
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
         page.setViewportSize(390, 844)
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
