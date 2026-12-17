@@ -182,6 +182,53 @@ class WrappedMotionAssemblerTest {
     }
 
     @Test
+    fun geographyChangesPresentationButNotSelectedMetricsOrBaseFacts() {
+        val flights = input(20)
+        val data = flights.copy(
+            countries = listOf(WrappedCountry("France", "2020-05-01", mapKey = "FRA")),
+            countriesTotal = 195,
+            places = (1..25).map { io.tripventory.shared.domain.wrapped.WrappedPlace("id$it", "Place $it", 2020) },
+            motionCoverage = flights.motionCoverage.copy(countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false),
+                places = WrappedReadCoverage.CACHED)
+        )
+        for (year in listOf(null, 2020)) for (duration in StoryDuration.entries) {
+            val hidden = WrappedMotionAssembler.story(data, year, "en", duration, MotionFormat.STORY_9_16)
+            val shown = WrappedMotionAssembler.story(data, year, "en", duration, MotionFormat.STORY_9_16,
+                showGeography = true, atlasAvailable = true)
+            assertEquals(hidden.preview.snapshot.facts, shown.preview.snapshot.facts)
+            assertEquals(hidden.plan!!.beats.map { it.metric }.distinct(), shown.plan!!.beats.map { it.metric }.distinct())
+            assertTrue(shown.script!!.scenes.any { it is MotionScene.MapSequence })
+        }
+    }
+
+    @Test
+    fun missingCountryDenominatorKeepsKnownAggregateAndGeography() {
+        val data = WrappedInput(countries = listOf(WrappedCountry("France", mapKey = "FRA")),
+            motionCoverage = WrappedMotionCoverage(countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false)))
+        val story = WrappedMotionAssembler.story(data, null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
+            showGeography = true, atlasAvailable = true)
+        val map = story.script!!.scenes.filterIsInstance<MotionScene.MapSequence>().single()
+        assertEquals(io.tripventory.shared.domain.motion.MotionFactValue.Count(1),
+            story.renderSnapshot.facts.single { it.id == map.factRefs.single() }.value)
+        assertTrue(story.preview.incomplete)
+    }
+
+    @Test
+    fun ongoingYearDoesNotCompareUnequalCalendarPeriods() {
+        val base = input(3)
+        val data = base.copy(flights = base.flights + base.flights.take(2).map { it.copy(year = 2019) })
+        val ongoing = WrappedMotionAssembler.story(data, 2020, "en", StoryDuration.SHORT_15S,
+            MotionFormat.STORY_9_16, currentYear = 2020)
+        assertTrue(ongoing.script!!.scenes.none { it is MotionScene.Comparison })
+        assertTrue(ongoing.script!!.scenes.any { it is MotionScene.Stat && it.headlineKey == "motion.story.year.timedFlightsLocal" })
+        val closed = WrappedMotionAssembler.story(data, 2020, "en", StoryDuration.SHORT_15S,
+            MotionFormat.STORY_9_16, currentYear = 2021)
+        assertTrue(closed.script!!.scenes.any { it is MotionScene.Comparison })
+    }
+
+    @Test
     fun unknownCacheIsNotZeroFlights() {
         val story = WrappedMotionAssembler.story(WrappedInput(), 2020, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16)
         assertTrue(story.fallback)

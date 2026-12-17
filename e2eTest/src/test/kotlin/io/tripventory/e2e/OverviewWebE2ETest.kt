@@ -43,13 +43,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("overview-polish-phone")
         page.locator("#navigation-explore").clickCompose()
+        page.locator("#explore-map-screen").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-counter-line").waitFor()
+        page.locator("[id^=explore-result-]").first().waitFor()
+        page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("explore-polish-phone")
+        page.locator("#explore-tab-collections").clickCompose()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
         page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
         val unesco = page.locator("#world-set-unesco-heritage")
         val description = page.locator("#world-set-description-unesco-heritage")
         description.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         assertTrue(description.innerText().contains("kulturowe, przyrodnicze i mieszane"))
-        captureEvidence("explore-polish-phone")
         page.setViewportSize(1440, 1000)
         page.waitForCondition {
             val box = unesco.boundingBox() ?: return@waitForCondition false
@@ -57,6 +64,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val cultural = page.locator("#unesco-filter-cultural")
         val natural = page.locator("#unesco-filter-natural")
+        assertEquals(0, cultural.count(), "UNESCO breakdown is collapsed by default")
+        page.locator("#world-set-toggle-unesco-heritage").clickComposeInMainList()
         page.waitForCondition {
             val first = cultural.boundingBox() ?: return@waitForCondition false
             val second = natural.boundingBox() ?: return@waitForCondition false
@@ -291,12 +300,39 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.locator("#explore-tab-discover").clickCompose()
+        page.locator("#explore-tab-map").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("#explore-map-screen").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-counter-line").waitFor()
+        page.locator("#explore-place-list").waitFor()
+        page.locator("#explore-toggle-map").waitFor()
+        page.locator("#explore-omni-search").waitFor()
+        page.getByLabel("Search sights and UNESCO places").waitFor()
+        page.locator("[id^=explore-result-]").first().waitFor()
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
+
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
+            .containsText("everywhere")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-sight-map").waitFor()
+
+        val firstRow = page.locator("[id^=explore-result-]").first()
+        firstRow.clickCompose()
+        page.waitForCondition { page.locator("[id^=explore-result-][aria-selected=true]").count() >= 1 }
+        page.locator("[id^=explore-result-][aria-selected=true]").first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        page.locator("#entity-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
+
+        page.locator("#explore-tab-collections").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/collections") }
         page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#explore-world-collections-title").waitFor()
-        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-omni-search"))
     }
 
     private fun assertDarkCanvas() {
@@ -639,6 +675,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         marker.waitFor()
         prepareSignatureEvidence(page.locator("#explore-sight-map"))
         captureEvidence("signature-explore-matterhorn-map-phone-dark")
+        page.locator("#explore-sheet-expand").clickComposeAndDismiss()
+        page.locator("#explore-sight-map").waitFor(
+            Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        )
+        page.locator("#explore-sheet-collapse").clickCompose()
+        page.locator("#explore-sheet-expand").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        marker.waitFor()
         marker.clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-place-art-ready-ghost").waitFor()
@@ -647,6 +691,43 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-omni-search").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
+            .containsText("Matterhorn")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Show map from Full list restores the map and frames a query entered in full list`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-map-screen").waitFor()
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-counter-line").waitFor()
+        page.locator("[id^=explore-result-]").first().waitFor()
+
+        // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
+        page.fillCompose("Search sights and UNESCO places", "Colosseum")
+        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
+            .containsText("0 of 1 here")
+
+        page.locator("#explore-sheet-expand").clickComposeAndDismiss()
+        page.locator("#explore-sight-map").waitFor(
+            Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        )
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+
+        // Returning via Show map must exit FULL sheet stop so the map is visible and fitted onto Machu Picchu.
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-sheet-expand").waitFor()
+        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
+            .containsText("0 of 1 here")
     }
 
     @Test
@@ -816,9 +897,63 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-flag-IT").clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
-
+        val factsToggle = page.locator("#overview-country-facts-toggle")
+        val facts = page.locator("#overview-country-facts-toggle-content")
+        assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        val card = page.locator("#overview-country-panel")
+        val hover = page.locator("#overview-flag-hover-name")
+        assertTrue(hover.count() == 0 || !hover.innerText().contains("Italy"), "Selected flag must not repeat the card identity")
+        fun frameCountryCard(bottomInset: Double) {
+            factsToggle.scrollComposeIntoView(bottomInset)
+            card.scrollComposeIntoView(bottomInset)
+            val title = checkNotNull(page.locator("#overview-country-name").boundingBox())
+            val bottom = checkNotNull(factsToggle.boundingBox())
+            assertTrue(title.y >= 0 && bottom.y + bottom.height <= checkNotNull(page.viewportSize()).height - bottomInset,
+                "Country screenshot must include both identity and the final disclosure")
+        }
+        if (evidenceRequested("country-card-summary-wide")) {
+            frameCountryCard(10.0)
+            captureEvidence("country-card-summary-wide")
+        }
+        if (evidenceRequested("country-card-summary-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            frameCountryCard(160.0)
+            captureEvidence("country-card-summary-phone")
+            page.setViewportSize(wide.width, wide.height)
+        }
+        factsToggle.clickComposeInMainList()
+        facts.waitFor()
+        factsToggle.clickComposeInMainList()
+        facts.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
+        val definitionToggle = page.locator("#overview-country-definition-toggle")
+        val definitionContent = page.locator("#overview-country-definition-toggle-content")
+        // A DOM .focus() on the semantics overlay does not establish Compose canvas focus.
+        // Establish focus via a real pointer activation, then exercise the actual keyboard
+        // behavior without moving focus programmatically between keys.
+        definitionToggle.clickComposeInMainList()
+        definitionContent.waitFor()
+        page.keyboard().press("Space")
+        definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
+        // Italy has no quick definition switches: Tab must enter the read-only comparison.
+        assertEquals(0, definitionContent.locator("[id^='overview-country-definition-']").count(),
+            "Keyboard fixture must have only the comparison action")
+        page.keyboard().press("Tab")
+        page.keyboard().press("Enter")
+        val compare = page.locator("#overview-country-compare")
+        compare.waitFor()
+        page.keyboard().press("Space")
+        compare.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Shift+Tab")
+        page.keyboard().press("Space")
+        definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.keyboard().press("Enter")
+        definitionContent.waitFor()
         page.locator("#overview-country-compare-toggle").clickComposeInMainList()
-        page.locator("#overview-country-compare").waitFor()
+        compare.waitFor()
         assertEquals(0, page.locator("#overview-country-compare-unavailable").count())
         page.locator("#overview-country-compare-saved").waitFor()
         page.locator("#overview-country-compare-other").waitFor()

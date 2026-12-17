@@ -182,6 +182,8 @@ private fun AirportProfileContent(
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AirportProfileHeader(profile, collectorView, onOpenUrl)
+        // Provenance is not part of the equal-height identity/weather header.
+        AirportPassengerStatisticsCard(profile, onOpenUrl)
 
         val board = profile.flightBoard
         if (board != null) {
@@ -252,6 +254,33 @@ private fun AirportProfileContent(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
+    val statistics = profile.passengerStatistics ?: return
+    val strings = LocalUiStrings.current
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().testTag("airport-passenger-statistics")
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(strings.passengersLine(statistics.passengers, statistics.year), style = MaterialTheme.typography.bodySmall)
+            statistics.sourceUrl?.takeIf { it.startsWith("https://") }?.let { source ->
+                val attribution = when {
+                    source.startsWith("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?") ->
+                        strings.text(UiTextAviation.AIRPORT_EUROSTAT_ATTRIBUTION)
+                    source == "https://doi.org/10.25318/2310025301-eng" ->
+                        strings.text(UiTextAviation.AIRPORT_STATCAN_ATTRIBUTION, statistics.year)
+                    else -> strings.text(UiTextAviation.AIRPORT_PASSENGER_DATA_SOURCE, statistics.year)
+                }
+                TextButton(onClick = { onOpenUrl(source) }, modifier = Modifier.testTag("airport-passenger-source")) {
+                    Text(attribution, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

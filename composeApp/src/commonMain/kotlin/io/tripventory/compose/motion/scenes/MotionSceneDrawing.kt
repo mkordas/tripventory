@@ -14,6 +14,7 @@ import io.tripventory.compose.motion.CollectorPalette
 import io.tripventory.compose.motion.CollectorTextMeasurer
 import io.tripventory.compose.motion.CollectorTextTokens
 import io.tripventory.compose.motion.MotionFrameInput
+import io.tripventory.compose.motion.MotionSceneKind
 import io.tripventory.compose.motion.MotionSafeArea
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactPrecision
@@ -22,6 +23,18 @@ import io.tripventory.shared.domain.motion.MotionFactValue
 /** Shared look of the basic scenes (TV-503 tokens): palette, safe zone, fitted text. */
 internal object MotionSceneStyle {
     val palette = CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
+    // A coherent dark brand palette, with different accents per narrative phase.
+    private val opening = CollectorPalette(Color(0xFF111A36), Color(0xFF17445B), Color(0xFF91E4E8))
+    private val collection = CollectorPalette(Color(0xFF202039), Color(0xFF3C3654), Color(0xFFFFD597))
+    private val ranking = CollectorPalette(Color(0xFF14263D), Color(0xFF264D67), Color(0xFFA8DFFF))
+    private val finale = CollectorPalette(Color(0xFF10283A), Color(0xFF144E49), Color(0xFF81E5BD))
+    fun paletteFor(kind: MotionSceneKind): CollectorPalette = when (kind) {
+        MotionSceneKind.HOOK -> opening
+        MotionSceneKind.COLLECTION_REVEAL, MotionSceneKind.FLAG_GRID -> collection
+        MotionSceneKind.COMPARISON, MotionSceneKind.RANKED_LIST -> ranking
+        MotionSceneKind.END_CARD -> finale
+        else -> palette
+    }
     const val BRAND = "Tripventory"
     const val UNKNOWN = "—"
 }
@@ -39,7 +52,7 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     val progress: Float get() = revealPermille / 1000f
 
     fun background() = with(scope) {
-        val p = MotionSceneStyle.palette
+        val p = MotionSceneStyle.paletteFor(input.kind)
         drawRect(Brush.verticalGradient(listOf(p.top, p.bottom)), alpha = alpha)
     }
 
@@ -68,7 +81,7 @@ internal class MotionScenePainter(private val scope: DrawScope, private val env:
     }
 
     fun muted() = CollectorTextTokens.Muted
-    val accent: Color get() = MotionSceneStyle.palette.accent
+    val accent: Color get() = MotionSceneStyle.paletteFor(input.kind).accent
     fun px(designPx: Float) = designPx * scale
     /** Canvas pixels back to the 1080-wide design space [text] expects. */
     fun design(canvasPx: Float) = if (scale == 0f) canvasPx else canvasPx / scale

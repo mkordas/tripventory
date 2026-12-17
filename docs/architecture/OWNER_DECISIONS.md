@@ -140,6 +140,17 @@ All 20 quiz responses are recorded below: 18 answered and two unanswered. Condit
 - Owner gate: ask only for a concrete missing decision (rendered art comparison, calibrated rank table, audited collection editions/scoring, real paid plan or GCP budget, unresolved rights/privacy, unapproved Gmail/telemetry changes). Keep unrelated work dispatchable.
 - Rejected scope: do not implement Memory Scan or dispatch TV-886. Keep its ID for history; a new explicit owner decision is needed to reopen.
 
+## Owner decisions — static catalogue audit (2026-12-16, PR #264)
+
+| ID | Binding owner decision | Implementation boundary |
+|---|---|---|
+| OD-52 | Correct incorrect historical aircraft codes; preserve raw codes on recorded flights and never infer ambiguous aircraft types. | Catalogue correction and read-time resolution only; no automatic flight rewrites, invented ICAO designators or false rarity. |
+| OD-53 | Merge overlapping UNESCO and curated attractions only when manually verified to be the identical object. | No automatic or name/proximity-only merges. Distinct components, overlapping footprints and transboundary sides are not identity equivalence; preserve visit history, facets, artwork, set counts and canonical TP. |
+| OD-54 | Resolve reused airline designators by flight date; do not guess if the identity remains ambiguous. | Preserve explicit recorded code and show unresolved code when dates or carrier evidence cannot disambiguate. No default to newest operator. |
+| OD-55 | Retain existing country safety ratings as indicative estimates. | Do not remove ratings or certify them as live official advisories; preserve honest unknowns and distinguish dated advisory information. |
+| OD-56 | Continue all remaining material static-audit corrections in PR #264. | Supersedes earlier close-out scope decision for this PR only; no forced airport or tourist-arrival coverage targets, no duplicated concurrent attraction work, no bypass of CI or visual/identity gates. |
+| OD-57 | Owner accepts the residual data-rights risk for the static catalogue audit. | Owner acceptance is not third-party licence clearance and does not authorize distribution prohibited by source terms. Retain attribution, provenance and any actual external rights constraints. |
+
 ### TV-511 local Wrapped geography (owner approval, 2026-12-17)
 
 The owner approved changing the previous blanket exclusion of identifying geography from Wrapped preview. The on-device personal Video preview may explicitly opt in to canonical visited-country map keys, catalogue names and flag artwork. This projection is typed, transient, separate from the serialized aggregate fact snapshot, and never sent to a server, AI or export by TV-511. Switching it off removes the projection and resets the story. Annual detail is limited to countries whose last recorded visit falls within the selected year and is labeled accordingly. OD-07 fail-closed sharing and the prohibition on raw GPS, detailed routes, exact activity times and flight identifiers remain unchanged. Future export or publication of geography requires its own authorized projection and explicit preview confirmation.

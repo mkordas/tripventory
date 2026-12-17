@@ -94,6 +94,24 @@ class AirportSearchIndexTest {
     }
 
     @Test
+    fun `concurrent Basel aliases find one verified physical airport offline`() {
+        val basel = airport("BSL", icao = "LFSB")
+        val unrelated = airport("KRK", icao = "EPKK")
+        val index = AirportSearchIndex(listOf(basel, unrelated))
+        for (code in listOf("BSL", "MLH", " eap ")) {
+            assertEquals(listOf(basel), index.search(code))
+        }
+        assertEquals(2, index.size)
+        assertTrue(AirportSearchIndex(listOf(basel.copy(icaoCode = "LSZH"))).search("MLH").isEmpty())
+        assertTrue(AirportSearchIndex(listOf(basel, airport("MLH", icao = "TEST"))).search("MLH").isEmpty())
+        assertEquals(setOf(basel.geoEntityId, unrelated.geoEntityId),
+            VisitedAirports.ids(listOf(basel, unrelated), listOf(FlightEndpoints("COMPLETED", "MLH", "KRK"),
+                FlightEndpoints("COMPLETED", "EAP", "BSL")), emptyList()))
+        assertTrue(VisitedAirports.ids(listOf(basel, airport("MLH", icao = "TEST")),
+            listOf(FlightEndpoints("COMPLETED", "MLH", "ZZZ")), emptyList()).isEmpty())
+    }
+
+    @Test
     fun `an empty index finds nothing`() {
         assertTrue(AirportSearchIndex(emptyList()).search("krk").isEmpty())
     }

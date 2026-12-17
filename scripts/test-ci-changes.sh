@@ -50,6 +50,7 @@ run_case "screenshot plus unknown script" "true true true true true" $'scripts/p
 run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
 run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
 run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
+run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "other Python test" "true false false false false" $'scripts/tests/test_data_doctor.py'
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'

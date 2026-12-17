@@ -78,9 +78,118 @@ class AircraftCatalogTest {
     }
 
     @Test
+    fun original737VariantsHaveSeparateDesignatorsAndProductionCounts() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        assertEquals("737-100", types.getValue("B731").model)
+        assertEquals(30, types.getValue("B731").produced)
+        assertEquals("737-200", types.getValue("B732").model)
+        assertEquals(1114, types.getValue("B732").produced)
+    }
+
+    @Test
+    fun md80ProductionIsPartitionedByVariantRatherThanRepeated() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).filter { it.family == "MD-80" }
+        assertEquals(mapOf("MD81" to 132, "MD82" to 569, "MD83" to 265, "MD87" to 75, "MD88" to 150),
+            types.associate { it.icao to it.produced })
+        assertEquals(1191, types.sumOf { it.produced })
+        assertTrue(types.all { it.productionStatus == "OUT_OF_PRODUCTION" && it.source.startsWith("https://") })
+    }
+
+    @Test
+    fun a220AndDreamlinerHaveDatedVariantDeliveryProxies() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        val expected = mapOf("BCS1" to 75, "BCS3" to 494, "B788" to 401, "B789" to 782, "B78X" to 146)
+        expected.forEach { (icao, count) ->
+            assertEquals(count, types.getValue(icao).produced)
+            assertEquals("IN_PRODUCTION", types.getValue(icao).productionStatus)
+            assertTrue(types.getValue(icao).source.startsWith("https://"))
+        }
+        assertEquals(569, types.getValue("BCS1").produced + types.getValue("BCS3").produced)
+        assertEquals(1329, listOf("B788", "B789", "B78X").sumOf { types.getValue(it).produced })
+    }
+
+    @Test
+    fun charterCarriersHaveCanonicalOperatorRecords() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv")).associateBy { it.icao }
+        val expected = mapOf("ENT" to "E4", "RYS" to "RR", "TVS" to "QS", "SQP" to "PQ", "SEH" to "GQ",
+            "CAI" to "XC", "FHY" to "FH", "SXS" to "XQ", "EAF" to "3E")
+        expected.forEach { (icao, iata) -> assertEquals(iata, airlines.getValue(icao).iata) }
+    }
+
+    @Test
+    fun continentalAndChinaAirlinesHaveDistinctDesignators() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
+        assertEquals("CO", airlines.single { it.icao == "COA" }.iata)
+        assertEquals("CI", airlines.single { it.icao == "CAL" }.iata)
+        assertEquals(2, airlines.count { it.iata == "KM" })
+        assertEquals(2, airlines.count { it.iata == "D8" })
+    }
+
+    @Test
+    fun supplementalOperatorsHaveDistinctIataAndIcaoIdentities() {
+        val airlines = AirlineCatalog.parse(resource("airlines.tsv")).associateBy { it.icao }
+        val expected = mapOf(
+            "SKW" to "OO", "CQH" to "9C", "FAD" to "F3", "SVR" to "U6", "OCN" to "4Y",
+            "EDW" to "WK", "WIF" to "WF", "XAX" to "D7", "TAX" to "XJ", "BTK" to "ID",
+            "MXD" to "OD", "CTV" to "QG", "CSH" to "FM", "FDX" to "FX", "RPA" to "YX",
+            "ENY" to "MQ", "MSC" to "SM", "LBT" to "BJ", "SDM" to "FV", "PBD" to "DP"
+        )
+        expected.forEach { (icao, iata) ->
+            assertEquals(iata, airlines.getValue(icao).iata)
+            assertTrue(airlines.getValue(icao).source.startsWith("https://"))
+        }
+        assertEquals("ID", airlines.getValue("BTK").country)
+        assertEquals("MY", airlines.getValue("MXD").country)
+    }
+
+    @Test
     fun shippedAirlineCatalogueHasHistoricAndActiveCarriers() {
         val airlines = AirlineCatalog.parse(resource("airlines.tsv"))
         assertTrue(airlines.any { it.name == "Pan American World Airways" && it.activeTo == 1991 })
         assertTrue(airlines.any { it.name == "Lufthansa" && it.activeTo == null })
+    }
+
+    @Test
+    fun dc8Series50UsesItsOwnOriginalDeliveryCount() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        assertEquals(142, types.getValue("DC85").produced)
+        assertEquals(262, types.getValue("DC86").produced)
+        // Series 70 is a conversion of Series 60 aircraft, not additional original production.
+        assertEquals(110, types.getValue("DC87").produced)
+        assertEquals(556, listOf(29, 34, 57, 32, types.getValue("DC85").produced, types.getValue("DC86").produced).sum())
+    }
+
+    @Test
+    fun classic707And720HaveDistinctTypeEntriesAndDeliveryProxies() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associateBy { it.icao }
+        val expected = mapOf("B701" to 146, "B703" to 617, "B720" to 154)
+        expected.forEach { (code, produced) ->
+            val type = types.getValue(code)
+            assertEquals(produced, type.produced, code)
+            assertEquals("OUT_OF_PRODUCTION", type.productionStatus, code)
+            assertTrue(type.classic, code)
+            assertEquals("https://www.howmany.travel/pages/prod/boeing707pl.php", type.source, code)
+        }
+        // The separate military-designator series are outside these three commercial model groups.
+        assertEquals(1010, expected.keys.sumOf { types.getValue(it).produced } + 93)
+        assertEquals(AircraftRarity.EPIC, AircraftRarity.of(types.getValue("B701").produced, true))
+        assertEquals(AircraftRarity.UNCOMMON, AircraftRarity.of(types.getValue("B703").produced, true))
+        assertEquals(AircraftRarity.RARE, AircraftRarity.of(types.getValue("B720").produced, true))
+    }
+
+    @Test
+    fun unsupportedHistoricalCodesRemainRawAndDoNotAwardInventedRarity() {
+        val types = AircraftCatalog.parse(resource("aircraft-types.tsv")).associate {
+            it.icao to io.tripventory.shared.flight.AircraftTypeInfo(it.icao, "${it.manufacturer} ${it.model}", it.produced, it.classic)
+        }
+        val flights = listOf("TU95", "DC82").map { io.tripventory.shared.flight.FlownAircraft(it, "TEST-TAIL") }
+        val fleet = io.tripventory.shared.flight.PersonalFleet.build(flights, types).associateBy { it.typeCode }
+        assertEquals(setOf("TU95", "DC82"), fleet.keys)
+        fleet.values.forEach {
+            assertEquals(it.typeCode, it.label)
+            assertNull(it.rarity)
+            assertEquals(1, it.flights)
+            assertEquals(listOf("TEST-TAIL" to 1), it.tails)
+        }
     }
 }

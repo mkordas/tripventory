@@ -58,6 +58,94 @@ def point_ok(row):
         return False
 
 
+def country_metric_evidence_errors(rows, catalogues):
+    """Check that each claimed source is bound to the exact shipped figure."""
+    errors = []
+    seen = set()
+    allowed = {"OFFICIAL", "OFFICIAL_ROUNDED", "OFFICIAL_DERIVED", "OFFICIAL_PROVISIONAL", "OFFICIAL_ESTIMATE", "NO_PERMANENT_RESIDENTS"}
+    for row in rows:
+        metric, key = row["metric"], row["key"]
+        identity = (metric, key)
+        if identity in seen:
+            errors.append(f"{metric}/{key}: duplicate provenance")
+        seen.add(identity)
+        if catalogues.get(metric, {}).get(key) != row["value"]:
+            errors.append(f"{metric}/{key}: value differs from catalogue or key is unknown")
+        if row["status"] not in allowed or not row["scope"].strip() or not re.fullmatch(r"https://[^\s]+", row["source"]):
+            errors.append(f"{metric}/{key}: invalid evidence metadata")
+        try:
+            reviewed = datetime.date.fromisoformat(row["reviewed_on"])
+            period = row["period"]
+            if period == "undated":
+                if row["status"] != "NO_PERMANENT_RESIDENTS":
+                    raise ValueError("undated numerical observation")
+            else:
+                observed = datetime.date(int(period), 12, 31) if re.fullmatch(r"[0-9]{4}", period) else datetime.date.fromisoformat(period)
+                if observed > reviewed:
+                    raise ValueError("observation after review")
+        except ValueError:
+            errors.append(f"{metric}/{key}: invalid observation/review date")
+        if row["status"] == "NO_PERMANENT_RESIDENTS" and (metric != "POPULATION" or row["value"] != "0"):
+            errors.append(f"{metric}/{key}: invalid no-permanent-residents claim")
+    return errors
+
+
+def coordinate_evidence_errors(places, records):
+    """Check that the sidecar still describes the shipped feature, not a stale coordinate.
+
+    Source-matched points remain distinct from final reviewer approval. This is
+    an offline consistency check, not an external geographic verification.
+    """
+    errors = []
+    for slug, facts in places.items():
+        record = records.get(slug)
+        if record is None:
+            continue  # Coverage is checked separately.
+        coordinates = record.get("coordinates") or {}
+        if not point_ok({"latitude": coordinates.get("latitude"), "longitude": coordinates.get("longitude")}):
+            errors.append(f"{slug}: invalid sidecar point")
+            continue
+        if (float(coordinates["latitude"]), float(coordinates["longitude"])) != (float(facts[2]), float(facts[3])):
+            errors.append(f"{slug}: sidecar point differs from catalogue")
+        if str(record.get("elevationMeters") if record.get("elevationMeters") is not None else "") != facts[4]:
+            errors.append(f"{slug}: sidecar elevation differs from catalogue")
+        verification = record.get("verification") or {}
+        status = verification.get("status")
+        if status not in {"UNVERIFIED", "SOURCE_MATCHED", "VERIFIED"}:
+            errors.append(f"{slug}: invalid coordinate evidence status")
+        if status in {"SOURCE_MATCHED", "VERIFIED"}:
+            source = verification.get("source") or {}
+            source_point = source.get("coordinates") or {}
+            tolerance = source.get("matchToleranceMeters")
+            if (not source.get("system") or not source.get("featureId")
+                    or not re.fullmatch(r"https://[^\s]+", source.get("url") or "")
+                    or not source.get("crs")
+                    or not point_ok({"latitude": source_point.get("latitude"), "longitude": source_point.get("longitude")})
+                    or type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0):
+                errors.append(f"{slug}: incomplete matched coordinate evidence")
+            elif source["crs"] in {"EPSG:4326", "EPSG:4269", "EPSG:6668"}:
+                if source["crs"] != "EPSG:4326" and not source.get("coordinateTransform"):
+                    errors.append(f"{slug}: missing datum transform documentation")
+                lat1, lon1 = map(math.radians, (float(facts[2]), float(facts[3])))
+                lat2, lon2 = map(math.radians, (float(source_point["latitude"]), float(source_point["longitude"])))
+                h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+                distance = 6_371_008.8 * 2 * math.asin(math.sqrt(min(1, max(0, h))))
+                # NAD83/JGD2011 coordinate comparison here is a consistency check on the
+                # documented near-identity transformation, not a new CRS conversion.
+                if distance > tolerance:
+                    errors.append(f"{slug}: source point exceeds recorded tolerance")
+            else:
+                errors.append(f"{slug}: unsupported matched source CRS")
+        elevation = record.get("elevationSource") or {}
+        if elevation.get("status") == "SOURCE_MATCHED":
+            if (type(elevation.get("valueMeters")) is not int
+                    or str(elevation["valueMeters"]) != facts[4]
+                    or not re.fullmatch(r"https://[^\s]+", elevation.get("url") or "")
+                    or elevation.get("semantics") != record.get("elevationSemantics")):
+                errors.append(f"{slug}: elevation evidence differs from catalogue or has incomplete metadata")
+    return errors
+
+
 def audit(root, as_of):
     cat = root / CAT
     findings = []
@@ -187,8 +275,20 @@ def audit(root, as_of):
            "Leisure or safety record references an unknown country")
     record("LEISURE_ESTIMATES", not (set(arrivals) - set(shares)),
            f"{len(set(arrivals) - set(shares))} territories rely on a default leisure share", review=True)
-    record("COUNTRY_METRIC_PROVENANCE", False,
-           "Population, arrivals, leisure and safety snapshots lack per-record observation dates and citations", review=True)
+    evidence_catalogues = {"POPULATION": population, "ARRIVALS": arrivals, "LEISURE_SHARE": {k: v for k, v in shares.items() if k != "DEFAULT"}, "SAFETY": safety}
+    evidence = tsv(root / "scripts/data/country-metric-provenance.tsv")
+    evidence_errors = country_metric_evidence_errors(evidence, evidence_catalogues)
+    record("COUNTRY_METRIC_EVIDENCE", not evidence_errors, "; ".join(evidence_errors))
+    proven = {(row["metric"], row["key"]) for row in evidence}
+    for metric, figures in evidence_catalogues.items():
+        covered = sum((metric, key) in proven for key in figures)
+        metrics[f"{metric.lower()}_sourced_records"] = covered
+        missing_keys = sorted(key for key in figures if (metric, key) not in proven)
+        missing = len(missing_keys)
+        if metric == "POPULATION":
+            metrics["population_unsourced_keys"] = missing_keys
+        record("COUNTRY_METRIC_PROVENANCE", missing == 0,
+               f"{metric}: {missing}/{len(figures)} records without reviewed per-record evidence", review=True)
 
     capitals = tsv(cat / "sets/world-capitals.tsv")
     top_cities = tsv(cat / "sets/top-cities.tsv")
@@ -253,6 +353,10 @@ def audit(root, as_of):
     record("COORDINATE_COVERAGE", set(provenance) == set(places), "Coordinate sidecar does not match canonical sights")
     states = collections.Counter(r["verification"]["status"] for r in provenance.values())
     metrics["coordinate_status"] = dict(states)
+    coordinate_errors = coordinate_evidence_errors(places, provenance)
+    record("COORDINATE_EVIDENCE_MATCH", not coordinate_errors, "; ".join(coordinate_errors))
+    metrics["coordinate_source_matched_records"] = states.get("SOURCE_MATCHED", 0) + states.get("VERIFIED", 0)
+    metrics["coordinate_sidecar_consistent_records"] = len(set(provenance) & set(places)) - len({error.split(":", 1)[0] for error in coordinate_errors})
     record("COORDINATE_VERIFICATION", states.get("VERIFIED", 0) == len(places),
            f"{len(places) - states.get('VERIFIED', 0)} coordinates lack final verification", review=True)
     metrics["unreviewed_elevations"] = sum(bool(r.get("elevationMeters")) and
@@ -275,14 +379,20 @@ def audit(root, as_of):
     unesco = tsv(cat / "sets/unesco-sites.tsv")
     components = tsv(cat / "sets/unesco-components.tsv")
     refs = unique(unesco, lambda r: r["unesco_ref"], "UNESCO_ID")
-    unique(components, lambda r: (r["unesco_ref"], r["component_ref"]), "UNESCO_COMPONENT_ID")
+    unique(components, lambda r: r["component_ref"], "UNESCO_COMPONENT_ID")
     component_counts = collections.Counter(r["unesco_ref"] for r in components)
     for row in unesco:
         record("UNESCO_COUNTRY", set(row["country_codes"].split("|")) <= (iso3 | {"KOSOVO"}), row["unesco_ref"])
         record("UNESCO_POINT", point_ok(row), row["unesco_ref"])
         record("UNESCO_COMPONENT_COUNT", int(row["component_count"]) == component_counts[row["unesco_ref"]], row["unesco_ref"])
+    # Independent official count: do not certify a self-consistent empty serial property.
+    western_front_refs = {row["component_ref"] for row in components if row["unesco_ref"] == "1567"}
+    record("UNESCO_COMPONENT_EXTERNAL_COUNT", component_counts["1567"] == 139 and
+           western_front_refs == {f"1567-{index:03d}" for index in range(1, 140)},
+           "UNESCO 1567: WHC/23/45.COM/8B, pp.150-154 defines 139 component IDs")
     for row in components:
-        record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row), row["component_ref"])
+        record("UNESCO_COMPONENT", row["unesco_ref"] in refs and point_ok(row) and
+               bool(re.fullmatch(re.escape(row["unesco_ref"]) + r"-[0-9]+", row["component_ref"])), row["component_ref"])
     meta = properties(cat / "sets/unesco-source.properties")
     record("UNESCO_SNAPSHOT", len(refs) == int(meta["record_count"]) == int(meta["official_record_count"]), "Snapshot counts disagree")
     record("UNESCO_ATTRIBUTION", all(meta.get(k) for k in ("publisher", "source_url", "license", "attribution")), "Missing source metadata")
@@ -312,19 +422,40 @@ def audit(root, as_of):
 
     passengers = tsv(cat / "airport-passengers.tsv")
     unique(passengers, lambda r: r["iata"], "PASSENGER_IATA")
+    record("PASSENGER_BASEL_ALIASES", not any(r["iata"] in {"MLH", "EAP"} for r in passengers),
+           "Basel-Mulhouse has one physical passenger count, keyed by BSL/LFSB")
     record("PASSENGER_EMPTY", bool(passengers), "Passenger snapshot is empty")
     for row in passengers:
-        record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) > 0
+        record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) >= 0
+               and (int(row["passengers"]) != 0 or bool(re.fullmatch(r"https://[^\s]+", row["source"])))
                and 1990 <= int(row["year"]) <= as_of.year and bool(row["source"]), row["iata"])
     metrics["airport_passenger_records"] = len(passengers)
     metrics["airport_passenger_years"] = dict(collections.Counter(int(r["year"]) for r in passengers))
     stale = sum(int(r["year"]) < as_of.year - 3 for r in passengers)
-    very_low = sum(int(r["passengers"]) <= 10 for r in passengers)
+    very_low = sum(0 < int(r["passengers"]) <= 10 for r in passengers)
+    metrics["airport_passenger_documented_zero_rows"] = sum(int(r["passengers"]) == 0 for r in passengers)
     metrics["airport_passenger_stale"] = stale
     metrics["airport_passenger_at_most_ten"] = very_low
     record("PASSENGER_FRESHNESS", not stale, f"{stale} passenger figures are more than three calendar years old", review=True)
-    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} figures have at most ten annual passengers; verify metric and service", review=True)
-    record("PASSENGER_PROVENANCE", False, "Wikidata query date is not a measurement source, scope or airport identity", review=True)
+    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive figures have at most ten annual passengers; verify metric and service", review=True)
+    direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
+    metrics["airport_passenger_direct_source_rows"] = direct_sources
+    metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources
+    eurostat_prefix = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?"
+    eurostat = {r["iata"]: r for r in passengers if r["source"].startswith(eurostat_prefix)}
+    evidence = tsv(root / "scripts/data/eurostat-airport-provenance.tsv")
+    unique(evidence, lambda r: r["iata"], "EUROSTAT_EVIDENCE_IATA")
+    unique(evidence, lambda r: r["reporting_airport"].split("_")[-1], "EUROSTAT_EVIDENCE_ICAO")
+    record("EUROSTAT_EVIDENCE_KEYS", set(eurostat) == {r["iata"] for r in evidence}, "Eurostat evidence must cover exactly the shipped Eurostat rows")
+    for r in evidence:
+        expected = eurostat_prefix + "lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=" + r["year"] + "&rep_airp=" + r["reporting_airport"]
+        record("EUROSTAT_EVIDENCE_ROW", all(eurostat.get(r["iata"], {}).get(key) == r[key] for key in ("passengers", "year", "source"))
+               and r["source"] == expected and bool(re.fullmatch(r"[A-Z]{2}_[A-Z]{4}", r["reporting_airport"]))
+               and all(re.fullmatch(r"[0-9a-f]{64}", r[key]) for key in ("snapshot_sha256", "airport_snapshot_sha256"))
+               and bool(r["source_updated"]) and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["retrieved_on"])), r["iata"])
+    metrics["airport_passenger_eurostat_rows"] = len(eurostat)
+    record("PASSENGER_PROVENANCE", direct_sources == len(passengers),
+           f"{len(passengers) - direct_sources} rows lack a direct report URL; a URL alone does not certify scope or airport identity", review=True)
 
     aircraft = tsv(cat / "aircraft-types.tsv")
     airlines = tsv(cat / "airlines.tsv")
@@ -332,6 +463,15 @@ def audit(root, as_of):
     unique(airlines, lambda r: (r["icao"], r["active_from"]), "AIRLINE_ID")
     record("AVIATION_EMPTY", bool(aircraft) and bool(airlines), "Empty aviation catalogue")
     metrics.update(aircraft_types=len(aircraft), airlines=len(airlines))
+    by_icao = {r["icao"]: r for r in aircraft}
+    record("AIRCRAFT_ORIGINAL_737", all(by_icao.get(code, {}).get("model") == model and
+           by_icao.get(code, {}).get("produced") == count for code, model, count in
+           (("B731", "737-100", "30"), ("B732", "737-200", "1114"))), "Original 737 variants must remain distinct")
+    airline_client = properties(root / "catalogue-art/airlines/airlines.properties")
+    missing_airline_codes = sorted(set(airline_client) - {r["iata"] for r in airlines})
+    metrics["client_airline_codes_without_backend"] = len(missing_airline_codes)
+    record("AIRLINE_CLIENT_COVERAGE", not missing_airline_codes,
+           "Client codes missing canonical airline records: " + ", ".join(missing_airline_codes), review=True)
     record("AIRCRAFT_PROVENANCE", all(r["source"].startswith("https://") for r in aircraft),
            "Aircraft counts lack per-type primary source URLs and measurement dates", review=True)
     record("AIRLINE_COVERAGE", False, "Airlines are an editorial subset, not a complete global operator/code history", review=True)
@@ -399,15 +539,35 @@ def audit(root, as_of):
     return {"as_of": as_of.isoformat(), "metrics": metrics, "findings": findings}
 
 
+def quality_floor_errors(metrics, baseline):
+    """Minimum verified source coverage. Corrections may lower floors only with explicit reviewed baseline changes."""
+    floors = baseline.get("minimum_counts")
+    if not isinstance(floors, dict) or not floors:
+        raise ValueError("quality baseline must contain minimum_counts")
+    failures = []
+    for key, floor in sorted(floors.items()):
+        if type(floor) is not int or floor < 0:
+            raise ValueError("invalid quality floor " + key)
+        actual = metrics.get(key)
+        if type(actual) is not int or actual < floor:
+            failures.append(f"{key}: {actual!r} below required {floor}")
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--as-of", type=datetime.date.fromisoformat, default=datetime.date.today())
     parser.add_argument("--strict", action="store_true", help="Fail on unresolved review findings as well as structural errors")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable metrics and findings")
+    parser.add_argument("--baseline", type=Path, help="Enforce reviewed minimum source coverage")
     args = parser.parse_args()
     try:
         report = audit(args.root, args.as_of)
+        if args.baseline:
+            baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+            for message in quality_floor_errors(report["metrics"], baseline):
+                report["findings"].append({"severity": "ERROR", "code": "QUALITY_FLOOR", "message": message})
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Data Doctor could not read the catalogue: {error}", file=sys.stderr)
         return 2

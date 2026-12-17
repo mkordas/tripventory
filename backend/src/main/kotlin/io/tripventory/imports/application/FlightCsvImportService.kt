@@ -17,6 +17,7 @@ import io.tripventory.imports.domain.CsvSchema
 import io.tripventory.imports.domain.CsvSchemaDetector
 import io.tripventory.imports.domain.CsvSourceAdapter
 import io.tripventory.imports.domain.Rfc4180Parser
+import io.tripventory.shared.offline.airports.AirportIataAliases
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.FlightQualityRuleEvaluator
 import io.tripventory.shared.domain.GeoCoordinate
@@ -144,8 +145,8 @@ class FlightCsvImportService(
                 val destination = rs.getString("destination_iata")?.trim()?.uppercase() ?: return@query
                 val depInstant = rs.getTimestamp("scheduled_departure_at").toInstant()
                 val depDate = rs.getObject("departure_date", LocalDate::class.java)
-                existingExactByKey.putIfAbsent("$flightNumber|$origin|$destination|$depInstant", activityId)
-                existingSameDayByKey.putIfAbsent("$flightNumber|$origin|$destination|$depDate", activityId)
+                existingExactByKey.putIfAbsent(routeKey(flightNumber, origin, destination, depInstant), activityId)
+                existingSameDayByKey.putIfAbsent(routeKey(flightNumber, origin, destination, depDate), activityId)
             },
             userId
         )
@@ -182,6 +183,18 @@ class FlightCsvImportService(
             var state = parsed.state
             val issues = parsed.issues.toMutableList()
             var duplicateOf: Int? = null
+            if (state != "INVALID" && parsed.origin != null && parsed.destination != null) {
+                val departureDate = parsed.departure?.localDateTime?.toLocalDate() ?: parsed.departureDate
+                val arrivalDate = parsed.arrival?.localDateTime?.toLocalDate() ?: parsed.arrivalDate
+                if (departureDate != null && arrivalDate != null) {
+                    val originId = resolveCached(resolveCache, parsed.origin, departureDate, "Origin")?.airport?.geoEntityId
+                    val destinationId = resolveCached(resolveCache, parsed.destination, arrivalDate, "Destination")?.airport?.geoEntityId
+                    if (originId != null && originId == destinationId) {
+                        state = "INVALID"
+                        issues += CsvImportIssue("INVALID_DESTINATION", "Origin and destination must be different physical airports", sourceRowNumber = record.rowNumber)
+                    }
+                }
+            }
             if (parsed.dateOnly && state != "INVALID" && parsed.origin != null && parsed.destination != null) {
                 val key = dateOnlyKey(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departureDate)
                 val earlier = priorDateOnly[key]
@@ -202,9 +215,9 @@ class FlightCsvImportService(
                     }
                 }
             }
-            if (parsed.departure != null && parsed.arrival != null && parsed.flightNumber != null && parsed.origin != null && parsed.destination != null) {
-                val fingerprint = listOf(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departure.instant).joinToString("|")
-                val sameDayKey = listOf(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departure.localDateTime.toLocalDate()).joinToString("|")
+            if (state != "INVALID" && parsed.departure != null && parsed.arrival != null && parsed.flightNumber != null && parsed.origin != null && parsed.destination != null) {
+                val fingerprint = routeKey(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departure.instant)
+                val sameDayKey = routeKey(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departure.localDateTime.toLocalDate())
                 val sameBatch = priorFingerprints[fingerprint]
                 if (sameBatch != null) {
                     state = "DUPLICATE"
@@ -450,6 +463,7 @@ class FlightCsvImportService(
             } catch (error: IllegalArgumentException) {
                 throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
             }
+            if (route.first == route.second) throw ConflictException("Row ${row.rowNumber}: origin and destination must be different physical airports. Nothing was imported; review the preview again.")
             val saved = flightRepository.saveWithAirports(
                 FlightActivity(UUID.randomUUID(), userId, candidate, FlightStatus.UNCONFIRMED, java.time.Instant.now()), route.first, route.second
             )
@@ -563,8 +577,14 @@ class FlightCsvImportService(
             if (cache.containsKey(key)) cache[key] else runCatching { airports.resolve(iata, date, label) }.getOrNull().also { cache[key] = it }
         }
 
+    // Concurrent aliases share a duplicate key. Keep original input in the preview and resolve physical IDs at commit.
+    private fun comparisonIata(code: String): String = AirportIataAliases.target(code)?.iata ?: code
+
+    private fun routeKey(number: String?, origin: String, destination: String, time: Any?) =
+        listOf(number ?: "-", comparisonIata(origin), comparisonIata(destination), time).joinToString("|")
+
     private fun dateOnlyKey(number: String?, origin: String, destination: String, date: LocalDate?) =
-        listOf(number ?: "-", origin, destination, date).joinToString("|")
+        routeKey(number, origin, destination, date)
 
     /** A third-party export row: exact when both clock times and a zone for each airport are known, otherwise `DATE_ONLY`. */
     private fun validateAdaptedRow(
@@ -648,6 +668,9 @@ class FlightCsvImportService(
             resolveOrThrow(cache, row.originIata, departureDate, "Origin") to resolveOrThrow(cache, row.destinationIata, arrivalDate, "Destination")
         } catch (error: IllegalArgumentException) {
             throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
+        }
+        if (route.first.airport.geoEntityId == route.second.airport.geoEntityId) {
+            throw ConflictException("Row ${row.rowNumber}: origin and destination must be different physical airports. Nothing was imported; review the preview again.")
         }
         val flight = DateOnlyFlight(UUID.randomUUID(), userId, "$refPrefix:$batchId:${row.rowNumber}", row.flightNumber, null, route.first.iata, route.second.iata, departureDate, arrivalDate, java.time.Instant.now())
         return flightRepository.saveDateOnly(flight, route.first.airport.geoEntityId, route.second.airport.geoEntityId, provider, "USER_IMPORTED_UNCONFIRMED")

@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,6 +86,10 @@ import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
 import io.tripventory.compose.motion.scenes.MotionSceneRegistry
 import io.tripventory.compose.motion.scenes.MotionSceneText
+import io.tripventory.compose.motion.scenes.HookScene
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import io.tripventory.shared.domain.motion.story.StoryDuration
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
@@ -134,15 +140,17 @@ internal fun WrappedVideoPanel(
     val atlasKeys = remember(visibleAtlas) { visibleAtlas.mapTo(hashSetOf()) { it.countryKey } }
     val locale = strings.language.code
     val motionFormat = format.toMotion()
-    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography) {
+    val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
+    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
         if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
-            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys)
+            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear)
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
     var playing by remember(story) { mutableStateOf(false) }
     var frame by remember(story) { mutableIntStateOf(0) }
     var playbackEpoch by remember(story) { mutableIntStateOf(0) }
+    var expandedPreview by remember { mutableStateOf(false) }
     val fonts = collectorFontFamily()
     val registry = rememberPreviewRegistry(fonts, story, visibleAtlas)
     val motion = if (reduced || systemReduced) CollectorMotion.REDUCED else CollectorMotion.STANDARD
@@ -204,7 +212,7 @@ internal fun WrappedVideoPanel(
             }
             .focusRequester(focus).focusable(),
     ) {
-        val sideBySide = maxWidth >= 760.dp
+        val sideBySide = maxWidth >= 760.dp && !expandedPreview
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
@@ -301,9 +309,40 @@ internal fun WrappedVideoPanel(
                         }
                         if (duration == StoryDuration.STANDARD_30S && (story.plan?.beats?.size ?: 0) <= 1) {
                             Text(strings.text("motion.shortRecommended"), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = { onPreferencesChange(preferences.copy(duration = StoryDuration.SHORT_15S)) },
+                                modifier = Modifier.testTag("motion-use-short")) { Text(strings.text(UiTextMotion.LENGTH_SHORT)) }
                         }
                         if (story.fallback) {
                             Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
+                        }
+                    }
+                    @Composable
+                    fun SceneNavigation() {
+                        val index by remember(story) {
+                            derivedStateOf {
+                                timeline.scenes.indexOfLast { frame >= it.startFrame + it.overlapFrames }.coerceAtLeast(0)
+                            }
+                        }
+                        fun jump(target: Int) {
+                            val scene = timeline.scenes[target.coerceIn(timeline.scenes.indices)]
+                            playing = false
+                            playbackEpoch++
+                            // A paused scene jump lands on fully revealed content, not a blank first frame.
+                            val next = timeline.scenes.getOrNull(scene.index + 1)
+                            frame = minOf(scene.endFrame - 1, (next?.startFrame ?: scene.endFrame) - 1,
+                                scene.startFrame + maxOf(scene.overlapFrames, scene.scene.frames * 3 / 4)).coerceIn(0, last)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(onClick = { jump(index - 1) }, enabled = index > 0,
+                                modifier = Modifier.testTag("motion-scene-previous")) { Text(strings.text("motion.scene.previous")) }
+                            TextButton(onClick = { jump(index + 1) }, enabled = index < timeline.scenes.lastIndex,
+                                modifier = Modifier.testTag("motion-scene-next")) { Text(strings.text("motion.scene.next")) }
+                        }
+                    }
+                    @Composable
+                    fun ExpandPreview() {
+                        TextButton(onClick = { expandedPreview = !expandedPreview }, modifier = Modifier.testTag("motion-expand")) {
+                            Text(strings.text(if (expandedPreview) "motion.preview.compact" else "motion.preview.expand"))
                         }
                     }
                     if (sideBySide) {
@@ -312,6 +351,8 @@ internal fun WrappedVideoPanel(
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Transport()
                                 Scrub()
+                                SceneNavigation()
+                                ExpandPreview()
                                 settings()
                                 LengthAndPreview()
                                 Notices()
@@ -319,10 +360,13 @@ internal fun WrappedVideoPanel(
                         }
                     } else {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone, 220.dp)
+                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
+                                if (expandedPreview) 420.dp else 260.dp, showDetails = expandedPreview)
                             Transport()
                         }
                         Scrub()
+                        SceneNavigation()
+                        ExpandPreview()
                         settings()
                         LengthAndPreview()
                         Notices()
@@ -361,7 +405,7 @@ internal fun wrappedPreviewRegistry(
     val flags = story?.flagCountries.orEmpty()
     val collections = story?.preview?.collections.orEmpty()
     val locale = story?.script?.locale ?: "en"
-    return MotionSceneRegistry.preview(
+    return MotionSceneRegistry.previewSlots(
         env,
         flags = MotionFlagMetaSource { id ->
             flags[id]?.takeIf { story?.script?.privacy?.showNames == true }?.let {
@@ -376,7 +420,7 @@ internal fun wrappedPreviewRegistry(
             else MotionMapSpec(MotionMapAudience.PERSONAL_AGGREGATE, countries, redactNames = true, fitToCountries = false)
         },
         rings = { atlas },
-    )
+    ).with(hook = HookScene(env, story?.script?.context?.year)).registry()
 }
 
 /** Composites complete leaf frames; the caller must preflight the story before drawing. */
@@ -414,6 +458,7 @@ private fun MotionPreviewCanvas(
     motion: CollectorMotion,
     safeZone: Boolean,
     maxPreviewWidth: Dp,
+    showDetails: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
@@ -435,7 +480,12 @@ private fun MotionPreviewCanvas(
                     "$heading: ${story.mapCountries.size}",
                     strings.text("motion.geo.recentSubtitle").takeIf { script.context.year != null }) +
                     story.mapCountries.map { it.name }
-            } else listOfNotNull(scene.headlineKeyOrNull?.let { strings.text(it) }) +
+            } else listOfNotNull(
+                if (scene is MotionScene.FlagGrid) strings.text("motion.geo.flagSample") else null,
+                script.context.year?.toString()?.takeIf { scene is MotionScene.Hook },
+                scene.headlineKeyOrNull?.let { strings.text(it) },
+                (scene as? MotionScene.Comparison)?.methodKey?.let { strings.text(it) },
+            ) +
                 scene.factRefList.mapNotNull { factIndex[it] }.map { fact ->
                     val country = story.flagCountries[fact.id]
                     if (country != null) country.name else {
@@ -449,18 +499,31 @@ private fun MotionPreviewCanvas(
         }.distinct().joinToString(". ")
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
-    Box(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
-        contentDescription = accessibleText
-    }) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
-            if (safeZone) {
-                val safe = MotionSafeArea.REELS_V1.bounds(size)
-                val dim = Color.Black.copy(alpha = 0.45f)
-                drawRect(dim, Offset.Zero, Size(size.width, safe.top))
-                drawRect(dim, Offset(0f, safe.bottom), Size(size.width, size.height - safe.bottom))
-                drawRect(dim, Offset(0f, safe.top), Size(safe.left, safe.height))
-                drawRect(dim, Offset(safe.right, safe.top), Size(size.width - safe.right, safe.height))
+    Column(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
+            if (!showDetails) contentDescription = accessibleText
+        }) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
+                if (safeZone) {
+                    val safe = MotionSafeArea.REELS_V1.bounds(size)
+                    val dim = Color.Black.copy(alpha = 0.45f)
+                    drawRect(dim, Offset.Zero, Size(size.width, safe.top))
+                    drawRect(dim, Offset(0f, safe.bottom), Size(size.width, size.height - safe.bottom))
+                    drawRect(dim, Offset(0f, safe.top), Size(safe.left, safe.height))
+                    drawRect(dim, Offset(safe.right, safe.top), Size(size.width - safe.right, safe.height))
+                }
+            }
+        }
+        if (showDetails && accessibleText.isNotBlank()) {
+            var showAllDetails by remember(story, visibleScenes) { mutableStateOf(false) }
+            Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (showAllDetails) Int.MAX_VALUE else 4,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("motion-scene-details"))
+            if (accessibleText.length > 200) {
+                TextButton(onClick = { showAllDetails = !showAllDetails }) {
+                    Text(strings.text(if (showAllDetails) "motion.details.less" else "motion.details.more"))
+                }
             }
         }
     }

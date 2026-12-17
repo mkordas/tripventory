@@ -116,12 +116,7 @@ class UnescoCatalogLoader {
         )) { "Unexpected unesco-sites.tsv header" }
         val compRows = rows("catalogue/sets/unesco-components.tsv")
         require(compRows.first() == listOf("unesco_ref", "component_ref", "latitude", "longitude")) { "Unexpected unesco-components.tsv header" }
-        val components = compRows.drop(1).groupBy({ it[0] }) { cols ->
-            val lat = requireNotNull(cols[2].toDoubleOrNull()) { "bad latitude for component ${cols[1]}" }
-            val lon = requireNotNull(cols[3].toDoubleOrNull()) { "bad longitude for component ${cols[1]}" }
-            require(lat in -90.0..90.0 && lon in -180.0..180.0) { "component ${cols[1]} out of range" }
-            UnescoComponent(cols[1], lat, lon)
-        }
+        val components = parseComponents(siteRows.drop(1), compRows.drop(1))
         val kindRows = rows("catalogue/sets/unesco-kinds.tsv")
         require(kindRows.first() == listOf("unesco_ref", "unesco_kind")) { "Unexpected unesco-kinds.tsv header" }
         val kinds = mutableMapOf<String, UnescoKind>()
@@ -152,5 +147,41 @@ class UnescoCatalogLoader {
                 kind = kinds.getValue(ref)
             )
         }
+    }
+
+    /** The importer derives geometry UUIDs from component IDs alone; enforce global uniqueness before any writes. */
+    internal fun parseComponents(
+        siteRows: List<List<String>>,
+        componentRows: List<List<String>>
+    ): Map<String, List<UnescoComponent>> {
+        val expected = mutableMapOf<String, Int>()
+        siteRows.forEach { cols ->
+            require(cols.size == 7) { "Malformed UNESCO site row: $cols" }
+            val ref = cols[0]
+            val count = cols[6].toIntOrNull()
+            require(count != null && count >= 0) { "Invalid component count for UNESCO $ref" }
+            require(expected.put(ref, count) == null) { "Duplicate UNESCO site $ref" }
+        }
+        val seen = hashSetOf<String>()
+        val components = componentRows.groupBy({ cols ->
+            require(cols.size == 4) { "Malformed UNESCO component row: $cols" }
+            val ref = cols[0]
+            require(ref in expected) { "Unknown UNESCO component parent $ref" }
+            ref
+        }) { cols ->
+            val component = cols[1]
+            require(component.startsWith("${cols[0]}-") && component.substringAfter('-').let { it.isNotEmpty() && it.all(Char::isDigit) }) {
+                "Invalid UNESCO component identity $component for ${cols[0]}"
+            }
+            require(seen.add(component)) { "Duplicate UNESCO component $component" }
+            val lat = requireNotNull(cols[2].toDoubleOrNull()) { "bad latitude for component $component" }
+            val lon = requireNotNull(cols[3].toDoubleOrNull()) { "bad longitude for component $component" }
+            require(lat in -90.0..90.0 && lon in -180.0..180.0) { "component $component out of range" }
+            UnescoComponent(component, lat, lon)
+        }
+        expected.forEach { (ref, count) ->
+            require(components[ref].orEmpty().size == count) { "UNESCO $ref component count mismatch: expected $count" }
+        }
+        return components
     }
 }

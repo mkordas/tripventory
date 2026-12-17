@@ -97,7 +97,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.selectPlacesTab("visits")
         page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("discover")
+        page.selectPlacesTab("collections")
         val collectionId = createParisCollection()
         assertParisMembership(collectionId, visited = false)
 
@@ -113,7 +113,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("discover")
+        page.selectPlacesTab("collections")
         assertCollectionProgress("1 / 1")
         assertParisMembership(collectionId, visited = true)
     }
@@ -203,7 +203,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("discover")
+        page.selectPlacesTab("collections")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
@@ -246,7 +246,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
         // Take-off alone never collects a country: Poland stays a departure-only contact.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/explore")
+        page.navigate("$webBaseUrl/#/explore/countries")
         val shelf = page.locator("#airport-contacts-shelf")
         shelf.waitFor()
         val rows = shelf.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")

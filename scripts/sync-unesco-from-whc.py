@@ -2726,6 +2726,17 @@ def component_points(record, site_id, old_components):
         ("22", "22-002", "32.52043", "36.49125"),
     ]:
         output[0] = ("22", "22-001", "32.51917", "36.48417")
+    # UNESCO 1567rev has 139 official component centre points (WHC/23/45.COM/8B,
+    # pp. 150-154). DataHub may omit the component list. Keep the reviewed
+    # fallback; never replace it with a partial list or renumber its identities.
+    if site_id == "1567":
+        expected_refs = {f"1567-{index:03d}" for index in range(1, 140)}
+        if {row[1] for row in output} != expected_refs or len(output) != 139:
+            raise ValueError("UNESCO 1567: incomplete official component inventory; review WHC source before updating")
+        if candidates and {candidate[0] for candidate in candidates} != {
+            f"1567rev-{index:03d}" for index in range(1, 140)
+        }:
+            raise ValueError("UNESCO 1567: changed upstream component identifiers; review crosswalk before updating")
     return output
 
 

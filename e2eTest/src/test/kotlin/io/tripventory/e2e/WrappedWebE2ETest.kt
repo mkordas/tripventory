@@ -12,6 +12,101 @@ import java.util.regex.Pattern
 class WrappedWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {
+        enableManualCountryMarking()
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-explore").clickCompose()
+        page.selectPlacesTab("collections")
+        page.fillCompose("Search country or territory", "France")
+        page.getByLabel("France, France flag, Not visited").clickCompose()
+        page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
+        if (!page.locator("#country-visit-when-step-year").isVisible) page.locator("#country-visit-when").clickCompose()
+        page.locator("#country-visit-when-year-2025").clickCompose()
+        val visit = page.waitForResponse(
+            { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+            { page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName("Save visit").setExact(true)).clickCompose() },
+        )
+        assertTrue(visit.ok(), "Country visit must be stored")
+        page.getByText("Add another visit", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickCompose()
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        page.locator("#motion-preview").waitFor()
+        page.locator("#motion-geography").clickComposeInMainList()
+        page.locator("#motion-geography[aria-selected=true]").waitFor()
+        page.locator("#motion-preview").waitFor()
+        page.locator("#motion-expand").clickComposeInMainList()
+        page.locator("#motion-scene-details").waitFor()
+        // The only recorded travel fact in this fixture is a country; other catalogue progress may follow.
+        page.locator("#motion-scene-next").clickComposeInMainList()
+        page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Countries shown on map")).waitFor()
+        page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
+        page.locator("#motion-preview").scrollComposeIntoView()
+        captureEvidence("wrapped-studio-video-map-wide")
+        page.locator("#motion-scene-next").clickComposeInMainList()
+        page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
+        page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
+        page.locator("#motion-preview").scrollComposeIntoView()
+        captureEvidence("wrapped-studio-video-flags-wide")
+        page.locator("#motion-geography").clickComposeInMainList()
+        page.locator("#motion-geography[aria-selected=true]").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#motion-preview").waitFor()
+        page.locator("#motion-scene-next").clickComposeInMainList()
+        page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `mobile wrapped has unobstructed player and returns to cards`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence("wrapped-studio-cards-phone")
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
+        page.locator("#motion-play").waitFor()
+        captureEvidence("wrapped-studio-video-phone")
+        page.locator("#motion-play").clickComposeInMainList()
+        page.locator("#motion-pause").waitFor()
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-9] / 0:15"))).waitFor()
+        page.locator("#wrapped-tab-cards").clickComposeInMainList()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#wrapped-save").scrollComposeIntoView(bottomInset = 112.0)
+        page.locator("#wrapped-save").waitFor()
+        page.locator("#wrapped-back").clickComposeInMainList()
+        page.getByText("Trophy Cabinet").waitFor()
+        page.locator("#global-quick-capture").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `responsive wrapped preserves mode while resizing and returns to cards`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/achievements")
+        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        page.locator("#motion-preview").waitFor()
+        page.setViewportSize(390, 844)
+        page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.setViewportSize(1440, 1000)
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.locator("#wrapped-tab-cards").scrollComposeIntoView()
+        page.locator("#wrapped-tab-cards").clickCompose()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#wrapped-save").scrollComposeIntoView()
+        page.locator("#wrapped-save").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
@@ -56,22 +151,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.mouse().click(scrub.x + scrub.width * 0.55, scrub.y + scrub.height / 2)
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[5-9] / 0:15"))).waitFor()
         captureEvidence("wrapped-studio-video-stat-wide")
-        page.setViewportSize(390, 844)
-        page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
-        captureEvidence("wrapped-studio-video-phone")
-        page.setViewportSize(1440, 1000)
+        // Desktop functional coverage must not depend on a preceding mobile resize.
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#wrapped-tab-cards").clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-save").scrollComposeIntoView()
         page.locator("#wrapped-save").waitFor()
-        page.setViewportSize(390, 844)
-        page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
-        captureEvidence("wrapped-studio-cards-phone")
-        page.setViewportSize(1440, 1000)
-        page.locator("#wrapped-save").scrollComposeIntoView()
-        page.locator("#wrapped-save").waitFor()
+        // Mobile screenshots and tab navigation have their own fresh browser context below.
 
         // Arrow keys browse the cards (only when the deck has more than one).
         val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().textContent().orEmpty()

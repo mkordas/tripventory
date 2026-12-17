@@ -226,7 +226,7 @@ internal fun WorldSetCard(
             }
             WorldSetProgressBar(summary.fraction(), tint)
 
-            if (classified) {
+            if (classified && expanded) {
                 val counts = remember(summary.members) {
                     summary.members.groupBy { it.unescoKind }.mapValues { (_, rows) -> rows.count { it.visited } to rows.size }
                 }
@@ -274,7 +274,6 @@ internal fun WorldSetCard(
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
                                                 }
                                             }
-                                            WorldSetProgressBar(if (total == 0) 0f else collected.toFloat() / total, color)
                                         }
                                     }
                                 }
@@ -285,7 +284,7 @@ internal fun WorldSetCard(
                 val unknownCount = counts[null]?.second ?: 0
                 if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
             }
-            val hasActions = (classified && (selectedKind != null || onBrowseUnesco != null)) ||
+            val hasActions = (classified && ((expanded && selectedKind != null) || onBrowseUnesco != null)) ||
                 (onAction != null && summary.actionLabel != null)
             val showTopPager = expanded && filteredMembers.size > WORLD_SET_PAGE_SIZE
             val topPager: @Composable (Modifier) -> Unit = { pagerModifier ->
@@ -314,11 +313,11 @@ internal fun WorldSetCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.Start),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    if (classified && selectedKind != null) TextButton(
+                    if (classified && expanded && selectedKind != null) TextButton(
                         onClick = { focus.clearFocus(force = true); selectedKind = null; pageIndex = 0 }
                     ) { Text(strings.text(UiTextWorld.UNESCO_ALL)) }
                     if (classified && onBrowseUnesco != null) TextButton(
-                        onClick = { focus.clearFocus(force = true); onBrowseUnesco(selectedKind) },
+                        onClick = { focus.clearFocus(force = true); onBrowseUnesco(if (expanded) selectedKind else null) },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier.testTag("unesco-browse-explore")
                     ) { Text(strings.text(UiTextWorld.UNESCO_BROWSE), style = MaterialTheme.typography.labelMedium) }
@@ -438,7 +437,8 @@ private fun WorldSetMemberRow(
                     countryName = member.countryName,
                     countriesByName = countriesByName
                 )
-                member.unescoKind?.let {
+                // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
+                if (memberId == null || onOpenMember == null) member.unescoKind?.let {
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
                         member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                 }

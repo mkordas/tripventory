@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -112,6 +113,7 @@ internal fun WrappedStudioScreen(
     val current = index.coerceIn(0, (slides.size - 1).coerceAtLeast(0))
     val shownName = displayName.takeUnless { redaction.numbersOnly }
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     // Keep the arrow keys working after a click on a period chip or a card change by taking the focus back.
     LaunchedEffect(year, rangeMode, index) {
         if (studioTab == WrappedStudioTab.CARDS) runCatching { focus.requestFocus() }
@@ -190,9 +192,12 @@ internal fun WrappedStudioScreen(
         }
         WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
             WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
+                focusManager.clearFocus(force = true)
+                typing = false
                 studioTab = WrappedStudioTab.CARDS
             }
             WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                focusManager.clearFocus(force = true)
                 typing = false
                 studioTab = WrappedStudioTab.VIDEO
             }

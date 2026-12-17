@@ -5,9 +5,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import io.tripventory.compose.map.WorldMapProjection
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 
 internal data class MotionMapColors(val land: Color, val fill: Color, val route: Color, val pin: Color)
@@ -64,6 +67,7 @@ internal fun DrawScope.drawMotionMap(frame: MotionMapFrame, rings: List<WorldMap
 internal class MotionWorldPreviewPaths private constructor(
     private val byCountry: Map<String, Path>,
     private val tinyMarkers: Map<String, Offset>,
+    private val higherPriorityMasks: Map<String, Path>,
     private val base: Path,
     private val left: Float,
     private val top: Float,
@@ -74,16 +78,24 @@ internal class MotionWorldPreviewPaths private constructor(
         clipRect(left, top, left + width, top + height) {
             drawPath(base, colors.land)
             val count = keys.size.coerceAtLeast(1)
-            keys.forEachIndexed { index, key ->
-                // Reveal all countries by 1000; large histories reveal several countries per frame.
-                val start = index * 1000 / count
-                val end = (index + 1) * 1000 / count
-                val alpha = ((progress - start).toFloat() / (end - start).coerceAtLeast(1)).coerceIn(0f, 1f)
-                if (alpha > 0f) {
+            // Group by shared mask: at most two difference clips for the entire frame.
+            // Retain original reveal order even when painting different priority bands.
+            val groups = keys.withIndex().groupBy { higherPriorityMasks[it.value] }
+            fun DrawScope.drawGroup(items: List<IndexedValue<String>>) {
+                items.forEach { (index, key) ->
+                    val start = index * 1000 / count
+                    val end = (index + 1) * 1000 / count
+                    val alpha = ((progress - start).toFloat() / (end - start).coerceAtLeast(1)).coerceIn(0f, 1f)
+                    if (alpha <= 0f) return@forEach
+                    val path = byCountry[key] ?: return@forEach
                     val color = colors.fill.copy(alpha = colors.fill.alpha * alpha)
-                    byCountry[key]?.let { drawPath(it, color) }
+                    drawPath(path, color)
                     tinyMarkers[key]?.let { drawCircle(color, (width * 0.006f).coerceAtLeast(1.5f), it) }
                 }
+            }
+            groups.forEach { (mask, items) ->
+                if (mask == null) drawGroup(items)
+                else clipPath(mask, ClipOp.Difference) { drawGroup(items) }
             }
         }
     }
@@ -114,6 +126,23 @@ internal class MotionWorldPreviewPaths private constructor(
                 }
             }
             countries.values.forEach { base.addPath(it) }
+            // Same precedence as WorldMapData.countriesAt: even an unvisited enclave must mask
+            // its visited surrounding territory. Build public geometry masks once, not every frame.
+            val priority = Path()
+            val priorityAndSubunits = Path()
+            countries.forEach { (key, path) ->
+                if (key in WorldMapData.PRIORITY_OVERLAY_KEYS) {
+                    priority.addPath(path)
+                    priorityAndSubunits.addPath(path)
+                } else if (key in WorldMapData.SUBUNIT_KEYS) priorityAndSubunits.addPath(path)
+            }
+            val masks = countries.keys.mapNotNull { key ->
+                when {
+                    key in WorldMapData.PRIORITY_OVERLAY_KEYS -> null
+                    key in WorldMapData.SUBUNIT_KEYS -> key to priority
+                    else -> key to priorityAndSubunits
+                }
+            }.toMap()
             val tinyMarkers = rings.groupBy { it.countryKey }.mapNotNull { (key, members) ->
                 val largest = members.maxByOrNull { it.spanDegrees } ?: return@mapNotNull null
                 if (largest.spanDegrees >= 0.8f) return@mapNotNull null
@@ -123,7 +152,7 @@ internal class MotionWorldPreviewPaths private constructor(
                 )
                 key to Offset(left + x * width, top + y * height)
             }.toMap()
-            return MotionWorldPreviewPaths(countries, tinyMarkers, base, left, top, width, height)
+            return MotionWorldPreviewPaths(countries, tinyMarkers, masks, base, left, top, width, height)
         }
     }
 }

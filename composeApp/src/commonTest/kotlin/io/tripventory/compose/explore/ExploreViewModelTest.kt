@@ -1,0 +1,646 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.ui.unit.IntSize
+import io.tripventory.shared.api.ExploreEdition
+import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.api.PlaceSnapshotDto
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.api.SnapshotPoint
+import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.GeoBounds
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.explore.UnescoKind
+import io.tripventory.shared.explore.WantEpisode
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineExploreOverlay
+import io.tripventory.shared.offline.places.PlaceCatalogSync
+import io.tripventory.shared.offline.places.PlaceLocalStore
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import io.tripventory.shared.offline.places.PlaceSnapshotFetch
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+private class ExploreVmTestStorage : OfflineCacheStorage {
+    private val map = linkedMapOf<String, String>()
+    override fun getStringOrNull(key: String): String? = map[key]
+    override fun putString(key: String, value: String) { map[key] = value }
+    override fun remove(key: String) { map.remove(key) }
+}
+
+class ExploreViewModelTest {
+
+    private fun attraction(
+        id: String,
+        name: String,
+        lat: Double?,
+        lon: Double?,
+        prominence: Int,
+        unescoRef: String? = null,
+        unescoKind: UnescoKind? = null,
+        componentPoints: List<SnapshotPoint> = emptyList(),
+        worldSetCodes: List<String> = emptyList(),
+    ): PlaceSnapshotEntryDto {
+        val sets = buildList {
+            addAll(worldSetCodes)
+            if (unescoRef != null && "WORLD_UNESCO" !in this) add("WORLD_UNESCO")
+        }
+        return PlaceSnapshotEntryDto(
+            geoEntityId = id,
+            entityType = "ATTRACTION",
+            name = name,
+            countryName = "Testland",
+            countryIso3 = "TST",
+            lifecycleStatus = "ACTIVE",
+            latitude = lat,
+            longitude = lon,
+            categoryCode = "LANDMARK",
+            rarityTier = "RARE",
+            worldSetCodes = sets,
+            explore = ExploreMetadata(
+                prominence = prominence,
+                artKey = "art-$id",
+                unescoKind = unescoKind?.name,
+                countryIso3s = listOf("TST"),
+                componentPoints = componentPoints,
+                unescoRef = unescoRef,
+            ),
+        )
+    }
+
+    private fun validSnapshot(
+        version: String,
+        places: List<PlaceSnapshotEntryDto>,
+    ): PlaceSnapshotDto {
+        val activeAttractions = places.filter { it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
+        val unescoMap = activeAttractions.mapNotNull { row ->
+            val ref = row.explore?.unescoRef
+            val kind = row.explore?.unescoKind
+            if (ref != null && kind != null) ref to kind else null
+        }.toMap()
+        return PlaceSnapshotDto(
+            version = version,
+            places = places,
+            exploreEdition = ExploreEdition(
+                activeAttractionCount = activeAttractions.size,
+                unescoKindsByRef = unescoMap,
+            ),
+        )
+    }
+
+    private fun testCatalogue(
+        initialFetch: suspend (String?) -> PlaceSnapshotFetch,
+    ): Pair<PlaceOfflineCatalogue, (suspend (String?) -> PlaceSnapshotFetch) -> Unit> {
+        var handler = initialFetch
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        val sync = PlaceCatalogSync({ known -> handler(known) }, store)
+        val catalogue = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+        return catalogue to { next -> handler = next }
+    }
+
+    private fun basePlaces(): List<PlaceSnapshotEntryDto> = listOf(
+        attraction("p-eiffel", "Eiffel Tower", 48.8584, 2.2945, prominence = 1, unescoRef = "600", unescoKind = UnescoKind.CULTURAL, worldSetCodes = listOf("WORLD_ICONS_250")),
+        attraction("p-louvre", "Louvre Wing", 48.8606, 2.3376, prominence = 2),
+        attraction("p-colosseum", "Colosseum", 41.8902, 12.4922, prominence = 3, worldSetCodes = listOf("WORLD_ICONS_250")),
+        attraction("p-fjord", "Geiranger Fjord", 62.1008, 7.0940, prominence = 4, unescoRef = "1195", unescoKind = UnescoKind.NATURAL),
+        attraction("p-kotor-mixed", "Ibiza Mixed Fjord", 38.9067, 1.4206, prominence = 5, unescoRef = "417", unescoKind = UnescoKind.MIXED),
+        attraction("p-st-kilda", "St Kilda Mixed", 57.8167, -8.5833, prominence = 6, unescoRef = "387", unescoKind = UnescoKind.MIXED),
+        attraction("p-unmapped", "Lost Atlantis Sanctuary", lat = null, lon = null, prominence = 7),
+    )
+
+    @Test
+    fun `list counts and map counting nodes agree across zooms and ink states`() = runTest {
+        val places = basePlaces()
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-parity")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+
+        val state = ExploreState(
+            footprintBeenIds = setOf("p-eiffel", "p-fjord"),
+            wantEpisodesByPlace = mapOf(
+                "p-louvre" to listOf(WantEpisode("w-louvre", "p-louvre", LocalDate(2026, 2, 1))),
+                "p-fjord" to listOf(WantEpisode("w-fjord", "p-fjord", LocalDate(2026, 3, 1))),
+            ),
+        )
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-parity",
+                state = state,
+                serverRevision = "rev-1",
+                freshness = ExploreFreshness.FRESH,
+            )
+        )
+
+        for (zoom in listOf(1, 6, 12, 16)) {
+            vm.onMapSettled(GeoBounds.WORLD, zoom)
+            val ui = vm.uiState.value
+            val expectedIds = ui.viewportResult.mappedIds
+            assertEquals(6, expectedIds.size, "Only mappable places should count in viewport at zoom $zoom")
+            assertEquals(expectedIds, ui.displayedIds)
+
+            var nodeTotal = 0
+            var nodeBeen = 0
+            var nodeWant = 0
+            val coveredIds = mutableListOf<String>()
+            for (node in ui.nodes) {
+                when (node) {
+                    is MapNode.Place -> {
+                        coveredIds += node.id
+                        nodeTotal += 1
+                        val ink = state.inkStateOf(node.id)
+                        if (ink == io.tripventory.shared.explore.InkState.INKED || ink == io.tripventory.shared.explore.InkState.GO_AGAIN) nodeBeen++
+                        if (ink == io.tripventory.shared.explore.InkState.WANT || ink == io.tripventory.shared.explore.InkState.GO_AGAIN) nodeWant++
+                    }
+                    is MapNode.Cluster -> {
+                        coveredIds += node.memberIds
+                        nodeTotal += node.total
+                        nodeBeen += node.been
+                        nodeWant += node.want
+                    }
+                }
+            }
+            assertEquals(ui.viewportResult.mappedCounts.total, nodeTotal, "Total mismatch at zoom $zoom")
+            assertEquals(ui.viewportResult.mappedCounts.been, nodeBeen, "Been mismatch at zoom $zoom")
+            assertEquals(ui.viewportResult.mappedCounts.want, nodeWant, "Want mismatch at zoom $zoom")
+            assertEquals(expectedIds.size, coveredIds.size, "No duplicate or missing nodes at zoom $zoom")
+            assertEquals(expectedIds.toSet(), coveredIds.toSet(), "Covered node IDs must equal mappedIds at zoom $zoom")
+        }
+    }
+
+    @Test
+    fun `unmapped entries are omitted from map nodes and visible in toggle and global list`() = runTest {
+        val places = basePlaces()
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-unmapped")
+        vm.camera.updateViewport(IntSize(600, 480), 1f)
+        vm.loadCatalogue(cat, "en")
+        vm.onMapSettled(GeoBounds.WORLD, 2)
+
+        val defaultState = vm.uiState.value
+        assertEquals(listOf("p-unmapped"), defaultState.viewportResult.unmappedIds)
+        assertEquals(1, defaultState.viewportResult.unmappedCounts.total)
+        assertFalse("p-unmapped" in defaultState.displayedIds)
+        assertFalse(defaultState.nodes.any { node ->
+            when (node) {
+                is MapNode.Place -> node.id == "p-unmapped"
+                is MapNode.Cluster -> "p-unmapped" in node.memberIds
+            }
+        })
+
+        vm.setShowUnmapped(true)
+        assertEquals(listOf("p-unmapped"), vm.uiState.value.displayedIds)
+
+        vm.setMapHidden(true)
+        val hiddenMapState = vm.uiState.value
+        assertTrue(hiddenMapState.isGlobalListScope)
+        assertFalse(hiddenMapState.showUnmapped)
+        assertTrue("p-unmapped" in hiddenMapState.displayedIds)
+        assertTrue(hiddenMapState.nodes.isEmpty())
+
+        vm.setMapHidden(false)
+        vm.setSheetStop(ExploreSheetStop.FULL)
+        val fullSheetState = vm.uiState.value
+        assertFalse(fullSheetState.isGlobalListScope)
+        assertFalse("p-unmapped" in fullSheetState.displayedIds)
+        vm.setShowUnmapped(true)
+        assertEquals(listOf("p-unmapped"), vm.uiState.value.displayedIds)
+    }
+
+    @Test
+    fun `serial UNESCO property inside viewport via component counts once and centers on visible component`() = runTest {
+        val serial = attraction(
+            id = "p-serial",
+            name = "Primeval Beech Forests",
+            lat = 10.0,
+            lon = 10.0,
+            prominence = 8,
+            unescoRef = "1133",
+            unescoKind = UnescoKind.NATURAL,
+            componentPoints = listOf(SnapshotPoint(49.1, 22.4), SnapshotPoint(50.0, 20.0)),
+        )
+        val outside = attraction("p-far", "Far Sight", lat = -33.86, lon = 151.21, prominence = 9)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-serial", listOf(serial, outside))) }
+        val vm = ExploreViewModel("acct-serial")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+
+        val europeBounds = GeoBounds(south = 45.0, west = 18.0, north = 53.0, east = 25.0)
+        vm.onMapSettled(europeBounds, 6)
+
+        val ui = vm.uiState.value
+        assertEquals(listOf("p-serial"), ui.viewportResult.mappedIds)
+        assertEquals(1, ui.viewportResult.mappedCounts.total)
+        val node = ui.nodes.single() as MapNode.Place
+        assertEquals("p-serial", node.id)
+        val anchor = assertNotNull(node.anchor)
+        assertTrue(abs(anchor.lat - 49.1) < 0.001)
+        assertTrue(abs(anchor.lon - 22.4) < 0.001)
+
+        vm.selectPlaceAndCenter("p-serial")
+        assertTrue(abs(vm.camera.center.lat - 49.1) < 0.01)
+        assertTrue(abs(vm.camera.center.lon - 22.4) < 0.01)
+    }
+
+    @Test
+    fun `maximum zoom collision opens overlap cluster member list and dismisses cleanly`() = runTest {
+        val a = attraction("p-col-a", "Monument A", lat = 48.8566, lon = 2.3522, prominence = 1, unescoRef = "600", unescoKind = UnescoKind.CULTURAL)
+        val b = attraction("p-col-b", "Monument B", lat = 48.856601, lon = 2.352201, prominence = 2)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-overlap", listOf(a, b))) }
+        val vm = ExploreViewModel("acct-overlap")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+
+        vm.camera.moveTo(GeoPoint(48.8566, 2.3522), 18.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+
+        val cluster = vm.uiState.value.nodes.filterIsInstance<MapNode.Cluster>().single()
+        assertTrue(cluster.isOverlap)
+        assertEquals(setOf("p-col-a", "p-col-b"), cluster.memberIds.toSet())
+
+        val outcome = vm.onMapNodeTapped(cluster)
+        assertTrue(outcome is ExploreNodeTapOutcome.ShowOverlap)
+        assertEquals(cluster, vm.uiState.value.overlapCluster)
+        assertEquals("p-col-a", vm.uiState.value.selectedPlaceId)
+
+        vm.dismissOverlap()
+        assertNull(vm.uiState.value.overlapCluster)
+    }
+
+    @Test
+    fun `antimeridian bounds include places on both sides in list and map nodes`() = runTest {
+        val fiji = attraction("p-fiji", "Levuka Port", lat = -17.68, lon = 178.83, prominence = 1, unescoRef = "1399", unescoKind = UnescoKind.CULTURAL)
+        val samoa = attraction("p-samoa", "Fagatele", lat = -14.36, lon = -178.12, prominence = 2)
+        val paris = attraction("p-paris", "Eiffel Tower", lat = 48.8584, lon = 2.2945, prominence = 3)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-pacific", listOf(fiji, samoa, paris))) }
+        val vm = ExploreViewModel("acct-pacific")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+
+        val antimeridian = GeoBounds(south = -25.0, west = 170.0, north = 0.0, east = -170.0)
+        assertTrue(antimeridian.crossesAntimeridian)
+        vm.onMapSettled(antimeridian, 4)
+
+        val ui = vm.uiState.value
+        assertEquals(setOf("p-fiji", "p-samoa"), ui.viewportResult.mappedIds.toSet())
+        val nodeIds = ui.nodes.flatMap { node ->
+            when (node) {
+                is MapNode.Place -> listOf(node.id)
+                is MapNode.Cluster -> node.memberIds
+            }
+        }.toSet()
+        assertEquals(setOf("p-fiji", "p-samoa"), nodeIds)
+    }
+
+    @Test
+    fun `loads only validated exploreCatalogue and retains previous valid copy on refresh failure or incomplete edition`() = runTest {
+        val legacyOnly = PlaceSnapshotDto(version = "v-legacy", places = basePlaces(), exploreEdition = null)
+        val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(legacyOnly) }
+        val vm = ExploreViewModel("acct-edition")
+        vm.loadCatalogue(cat, "en")
+        assertNull(vm.uiState.value.catalogue, "Snapshots without ExploreEdition must not be loaded into map view")
+
+        val v1 = validSnapshot("v1", basePlaces())
+        setFetch { PlaceSnapshotFetch.Updated(v1) }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+
+        // Network failure retains previous validated v1 copy and labels offline
+        setFetch { error("offline timeout") }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueOffline)
+        assertFalse(vm.uiState.value.catalogueFresh)
+
+        // Incomplete replacement edition retains previous validated v1 copy
+        val incompleteV2 = PlaceSnapshotDto(
+            version = "v2-bad",
+            places = basePlaces(),
+            exploreEdition = ExploreEdition(activeAttractionCount = 999, unescoKindsByRef = emptyMap()),
+        )
+        setFetch { PlaceSnapshotFetch.Updated(incompleteV2) }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertNotNull(vm.uiState.value.catalogueError)
+    }
+
+    @Test
+    fun `UNESCO browse preserves search query and clearing search restores prior camera`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-unesco")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        val overviewZoom = vm.camera.zoom
+        val overviewCenter = vm.camera.center
+
+        vm.setQueryText("Fjord")
+        assertTrue(vm.camera.zoom > overviewZoom || vm.camera.center != overviewCenter)
+
+        vm.applyUnescoBrowse(UnescoKind.MIXED)
+        var ui = vm.uiState.value
+        assertEquals("Fjord", ui.query.filter.queryText)
+        assertEquals(setOf(UnescoKind.MIXED), ui.query.filter.unescoKinds)
+        assertTrue(ui.unescoBarVisible)
+        assertEquals(listOf("p-kotor-mixed"), ui.viewportResult.ids)
+
+        vm.setUnescoKinds(emptySet())
+        ui = vm.uiState.value
+        assertEquals("Fjord", ui.query.filter.queryText)
+        assertTrue(ui.query.filter.unescoKinds.isEmpty())
+        assertEquals(setOf("p-fjord", "p-kotor-mixed"), ui.viewportResult.ids.toSet())
+
+        vm.setQueryText("")
+        assertTrue(abs(vm.camera.zoom - overviewZoom) < 0.01)
+    }
+
+    @Test
+    fun `selection and camera persist across detail navigation and viewport resyncs while accounts stay isolated`() = runTest {
+        ExploreViewModelStore.clear()
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vmA = ExploreViewModelStore.getOrCreate("acct-a")
+        vmA.camera.updateViewport(IntSize(400, 300), 1f)
+        vmA.onViewportMeasured(400f)
+        vmA.loadCatalogue(cat, "en")
+
+        vmA.selectPlaceAndCenter("p-colosseum")
+        val zoomedCenter = vmA.camera.center
+        val zoomedLevel = vmA.camera.zoom
+        assertTrue(zoomedLevel >= 5.0)
+        assertEquals("p-colosseum", vmA.uiState.value.selectedPlaceId)
+
+        // Direct open updates selected ID without overriding camera
+        vmA.selectPlace("p-eiffel")
+        assertEquals("p-eiffel", vmA.uiState.value.selectedPlaceId)
+        assertEquals(zoomedCenter, vmA.camera.center)
+
+        // Same-width height change (e.g. sheet PEEK <-> HALF) resyncs visibleBounds without resetting zoom
+        vmA.camera.updateViewport(IntSize(400, 180), 1f)
+        vmA.onViewportMeasured(400f)
+        assertEquals(zoomedLevel, vmA.camera.zoom)
+        assertEquals(vmA.camera.visibleBounds, vmA.uiState.value.query.bounds)
+
+        // Same account reuses state; different account isolates cleanly
+        val sameVmA = ExploreViewModelStore.getOrCreate("acct-a")
+        assertSame(vmA, sameVmA)
+        assertEquals("p-eiffel", sameVmA.uiState.value.selectedPlaceId)
+
+        val vmB = ExploreViewModelStore.getOrCreate("acct-b")
+        assertNotEquals(vmA, vmB)
+        assertNull(vmB.uiState.value.selectedPlaceId)
+        assertNull(vmB.uiState.value.query.filter.queryText)
+        ExploreViewModelStore.clear()
+    }
+
+    @Test
+    fun `selecting a row from FULL sheet stop drops back to HALF and centres map`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-sheet-center")
+        vm.camera.updateViewport(IntSize(390, 208), 1f)
+        vm.onViewportMeasured(390f)
+        vm.loadCatalogue(cat, "en")
+
+        vm.setSheetStop(ExploreSheetStop.FULL)
+        assertEquals(ExploreSheetStop.FULL, vm.uiState.value.sheetStop)
+
+        vm.selectPlaceAndCenter("p-colosseum")
+        val ui = vm.uiState.value
+        assertEquals(ExploreSheetStop.HALF, ui.sheetStop)
+        assertEquals("p-colosseum", ui.selectedPlaceId)
+        assertTrue(vm.camera.zoom >= 5.0)
+    }
+
+    @Test
+    fun `HTTP 304 Unchanged without a valid cached edition keeps catalogueFresh false and surfaces error`() = runTest {
+        val storage = ExploreVmTestStorage()
+        val store = PlaceLocalStore(storage)
+        // Store a legacy snapshot (no ExploreEdition) directly so exploreCatalogue returns null on read.
+        store.save(PlaceSnapshotDto(version = "v-legacy", places = basePlaces(), exploreEdition = null))
+        val sync = PlaceCatalogSync({ PlaceSnapshotFetch.NotModified }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-unchanged-bad")
+        vm.loadCatalogue(cat, "en")
+        val ui = vm.uiState.value
+        assertNull(ui.catalogue)
+        assertFalse(ui.catalogueFresh)
+        assertNotNull(ui.catalogueError)
+    }
+
+    @Test
+    fun `updateExploreSnapshot ignores empty uninitialized snapshot after serverRevision is loaded`() = runTest {
+        val vm = ExploreViewModel("acct-remount-guard")
+        val hydrated = ExploreStoreSnapshot(
+            accountNamespace = "acct-remount-guard",
+            state = ExploreState(footprintBeenIds = setOf("p-colosseum")),
+            serverRevision = "rev-42",
+            catalogueEdition = "v1",
+            freshness = ExploreFreshness.FRESH,
+        )
+        vm.updateExploreSnapshot(hydrated)
+        assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
+
+        // Real OfflineExploreOverlay.project(serverState = null) produces isStale = true (!= ExploreState.EMPTY).
+        val uninitializedProjection = OfflineExploreOverlay.project(serverState = null, outbox = emptyList())
+        assertTrue(uninitializedProjection.state.isStale)
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-remount-guard",
+                state = uninitializedProjection.state,
+                serverRevision = null,
+                freshness = ExploreFreshness.STALE_OFFLINE,
+            )
+        )
+        assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
+        assertEquals(setOf("p-colosseum"), vm.uiState.value.stateSnapshot.state.footprintBeenIds)
+
+        // Genuine offline transition with known serverRevision must still apply.
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-remount-guard",
+                state = ExploreState(footprintBeenIds = setOf("p-colosseum"), isStale = true),
+                serverRevision = "rev-42",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.STALE_OFFLINE,
+            )
+        )
+        assertEquals(ExploreFreshness.STALE_OFFLINE, vm.uiState.value.stateSnapshot.freshness)
+
+        // Switching account namespace replaces the snapshot even when uninitialized.
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-other",
+                state = uninitializedProjection.state,
+                serverRevision = null,
+                freshness = ExploreFreshness.STALE_OFFLINE,
+            )
+        )
+        assertEquals("acct-other", vm.uiState.value.stateSnapshot.accountNamespace)
+        assertNull(vm.uiState.value.stateSnapshot.serverRevision)
+    }
+
+    @Test
+    fun `cancelling loadCatalogue mid-refresh while cached edition is shown rethrows cancellation and retries on return`() = runTest {
+        val v1 = validSnapshot("v1", basePlaces())
+        val v2 = validSnapshot("v2", basePlaces() + attraction("p-taj", "Taj Mahal", 27.1751, 78.0421, prominence = 10))
+        val gate = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        var fetchCalls = 0
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(v1)
+        val sync = PlaceCatalogSync({ _ ->
+            fetchCalls++
+            if (fetchCalls == 1) gate.await() else PlaceSnapshotFetch.Updated(v2)
+        }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-cancel-retry")
+        val firstJob = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat, "en")
+        }
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        firstJob.cancel()
+        firstJob.join()
+
+        // Cancellation must not leave the screen marked offline or prevent retrying on return.
+        assertFalse(vm.uiState.value.catalogueOffline)
+        assertNull(vm.uiState.value.catalogueError)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+
+        vm.loadCatalogue(cat, "en")
+        assertEquals(2, fetchCalls)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+        assertFalse(vm.uiState.value.catalogueOffline)
+    }
+
+    @Test
+    fun `304 Unchanged reloads valid edition written concurrently during refresh`() = runTest {
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(PlaceSnapshotDto(version = "v-legacy", places = basePlaces(), exploreEdition = null))
+        val sync = PlaceCatalogSync({ _ ->
+            store.save(validSnapshot("v2", basePlaces()))
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-unchanged-concurrent")
+        vm.loadCatalogue(cat, "en")
+        val ui = vm.uiState.value
+        assertEquals("v2", ui.catalogue?.version)
+        assertTrue(ui.catalogueFresh)
+        assertFalse(ui.catalogueOffline)
+        assertNull(ui.catalogueError)
+    }
+
+    @Test
+    fun `QuotaExceeded with empty cache keeps catalogueOffline false and surfaces error`() = runTest {
+        val quotaStorage = object : OfflineCacheStorage {
+            override fun getStringOrNull(key: String): String? = null
+            override fun putString(key: String, value: String) {
+                throw IllegalStateException("QuotaExceededError: storage limit reached")
+            }
+            override fun remove(key: String) = Unit
+        }
+        val store = PlaceLocalStore(quotaStorage)
+        val sync = PlaceCatalogSync({ _ -> PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-quota-empty")
+        vm.loadCatalogue(cat, "en")
+        val ui = vm.uiState.value
+        assertNull(ui.catalogue)
+        assertFalse(ui.catalogueOffline)
+        assertFalse(ui.catalogueFresh)
+        assertNotNull(ui.catalogueError)
+    }
+
+    @Test
+    fun `late Unchanged and Updated responses do not undo manual map pan during search`() = runTest {
+        val v1 = validSnapshot("v1", basePlaces())
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(v1)
+        val deferred = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        val sync = PlaceCatalogSync({ _ -> deferred.await() }, store)
+        val cat = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+        val vm = ExploreViewModel("acct-late-304")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.onViewportMeasured(800f)
+
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat, "en")
+        }
+        vm.setQueryText("Mixed")
+
+        // User manually pans to Ibiza (omitting St Kilda) while refresh is still in flight.
+        val ibizaBounds = GeoBounds(south = 38.0, west = 0.5, north = 40.0, east = 2.5)
+        vm.camera.fit(ibizaBounds)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val settledCenter = vm.camera.center
+        val settledZoom = vm.camera.zoom
+        val settledIds = vm.uiState.value.displayedIds
+        assertEquals(listOf("p-kotor-mixed"), settledIds)
+
+        deferred.complete(PlaceSnapshotFetch.NotModified)
+        job.join()
+
+        assertEquals(settledCenter, vm.camera.center)
+        assertEquals(settledZoom, vm.camera.zoom)
+        assertEquals(settledIds, vm.uiState.value.displayedIds)
+
+        // Repeat with a late Updated response during a second manual search pan.
+        val updatedDeferred = kotlinx.coroutines.CompletableDeferred<PlaceSnapshotFetch>()
+        val sync2 = PlaceCatalogSync({ _ -> updatedDeferred.await() }, store)
+        val cat2 = PlaceOfflineCatalogue(store = store, sync = sync2, dispatcher = Dispatchers.Unconfined)
+        val v2 = validSnapshot("v2", basePlaces())
+        val job2 = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat2, "en", forceRefresh = true)
+        }
+        updatedDeferred.complete(PlaceSnapshotFetch.Updated(v2))
+        job2.join()
+
+        assertEquals(settledCenter, vm.camera.center)
+        assertEquals(settledZoom, vm.camera.zoom)
+        assertEquals(settledIds, vm.uiState.value.displayedIds)
+    }
+
+    @Test
+    fun `returning from full list mode restores a map-visible sheet stop and fits query entered while map was hidden`() = runTest {
+        val sydney = attraction("p-sydney", "Sydney Opera House", -33.8568, 151.2153, prominence = 8)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces() + sydney)) }
+        val vm = ExploreViewModel("acct-show-map")
+        vm.camera.updateViewport(IntSize(390, 208), 1f)
+        vm.onViewportMeasured(390f)
+        vm.loadCatalogue(cat, "en")
+
+        // Zoom onto Rome first, expand phone sheet to FULL, switch to Full list, search Sydney, then tap Show map.
+        vm.camera.moveTo(GeoPoint(41.8902, 12.4922), 7.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        vm.setSheetStop(ExploreSheetStop.FULL)
+        vm.setMapHidden(true)
+        vm.setQueryText("Sydney")
+        assertTrue("p-sydney" in vm.uiState.value.displayedIds)
+
+        vm.setMapHidden(false)
+        val restored = vm.uiState.value
+        assertFalse(restored.mapHidden)
+        assertEquals(ExploreSheetStop.HALF, restored.sheetStop)
+        assertTrue(abs(vm.camera.center.lat - (-33.8568)) < 2.0, "Expected camera fitted near Sydney, got ${vm.camera.center}")
+        assertTrue("p-sydney" in restored.displayedIds)
+        assertTrue(restored.nodes.any { it is MapNode.Place && it.id == "p-sydney" })
+    }
+}

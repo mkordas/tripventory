@@ -75,6 +75,7 @@ internal object WrappedMotionAssembler {
         showGeography: Boolean = false,
         atlasAvailable: Boolean = false,
         atlasKeys: Set<String>? = null,
+        currentYear: Int? = null,
     ): WrappedMotionStory {
         val preview = WrappedMotionSnapshot.build(input, year, locale, WrappedMotionCatalogue.VERSION, showGeography)
         val context = if (year == null) {
@@ -90,10 +91,9 @@ internal object WrappedMotionAssembler {
                 duration = duration,
                 format = format,
                 explorerRankEnabled = explorerRankEnabled,
-                preferredMetrics = if (preview.geography.isEmpty()) emptySet()
-                    else setOf(if (year == null && preview.snapshot.facts.any {
-                        it.labelKey == "motion.fact.selectedCountryList" && it.value is MotionFactValue.Count
-                    }) "selectedCountryList" else if (year == null) "mappedCountries" else "recentCountries"),
+                // The selected story topics must not depend on permission to display names.
+                // A country beat has the same priority in anonymous and identifying previews.
+                preferredMetrics = setOf(if (year == null) "selectedCountryList" else "recentCountries"),
             ),
         )
         val plan = (result as? StoryPlanResult.Planned)?.plan
@@ -103,7 +103,8 @@ internal object WrappedMotionAssembler {
         val used = plan?.script?.scenes.orEmpty().flatMap { it.factRefList }.toSet()
         val base = WrappedMotionStory(preview, plan, timeline,
             renderSnapshot = preview.snapshot.copy(facts = preview.snapshot.facts.filter { it.id in used }))
-        val original = if (year != null) withYearComparison(base, input, year) else base
+        val original = if (year != null && (currentYear == null || year < currentYear))
+            withYearComparison(base, input, year) else base
         return withGeography(withTravelModes(original, input, year), input, atlasAvailable, atlasKeys)
     }
 
@@ -174,8 +175,9 @@ internal object WrappedMotionAssembler {
                 runCatching { kotlinx.datetime.LocalDate.parse(date) }.getOrNull()
             } }.maxOrNull()
         }
+        val flagLimit = if (flagFrames in 1 until 90) 4 else 6
         val sample = preview.geography.sortedWith(compareByDescending<WrappedMotionCountry> { visitDates[it.mapKey] }
-            .thenBy { it.mapKey }).take(minOf(6, available))
+            .thenBy { it.mapKey }).take(minOf(flagLimit, available))
         // Positional render slots, never hashes of a country identity.
         val flags = sample.mapIndexed { index, country ->
             MotionFactIds.derive("wrapped-local-flag-slot", index.toString()) to country

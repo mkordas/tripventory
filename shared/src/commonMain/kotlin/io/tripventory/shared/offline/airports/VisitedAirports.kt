@@ -16,9 +16,17 @@ object VisitedAirports {
     fun ids(airports: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, visitedEntityIds: Collection<String>): Set<String> {
         // A code can belong to several entities (a closed airport and a newer one that reuses it); a flight cannot tell which, so all count.
         val byIata = airports.groupBy({ it.iataCode.uppercase() }, { it.geoEntityId })
+        fun idsFor(code: String): List<String> {
+            val normalized = code.trim().uppercase()
+            val target = AirportIataAliases.target(normalized) ?: return byIata[normalized].orEmpty()
+            val airport = airports.singleOrNull { target.matches(it.iataCode, it.icaoCode, it.lifecycleStatus) }
+                ?: return emptyList()
+            if (byIata[normalized].orEmpty().any { it != airport.geoEntityId }) return emptyList()
+            return listOf(airport.geoEntityId)
+        }
         val fromFlights = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .flatMap { listOfNotNull(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
-            .flatMap { byIata[it.trim().uppercase()].orEmpty() }
+            .flatMap(::idsFor)
         return (fromFlights + visitedEntityIds).toSet()
     }
 }

@@ -121,6 +121,49 @@ class ExploreIndexPropertyTest : FunSpec({
         assertEquals("mapped-1", (nodes.single() as MapNode.Place).id)
     }
 
+    test("global prominence order interleaves mapped and unmapped ties and retains filtered counts") {
+        val places = listOf(
+            place(id = "z", name = "Z", lat = 0.0, lon = 0.0, prominence = 1),
+            place(id = "b", name = "B", lat = null, lon = null, prominence = 1),
+            place(id = "a", name = "A", lat = 0.0, lon = 0.0, prominence = 1),
+            place(id = "c", name = "C", lat = null, lon = null, prominence = 2),
+        )
+        val index = ExploreIndex(places)
+        val state = ExploreState(footprintBeenIds = setOf("b", "z"))
+        val all = index.query(ExploreQuery(), state)
+        assertEquals(listOf("a", "b", "z", "c"), all.ids)
+        assertEquals(listOf("a", "z"), all.mappedIds)
+        assertEquals(listOf("b", "c"), all.unmappedIds)
+        assertEquals(Counts(total = 4, been = 2, want = 0), all.counts)
+
+        val been = index.query(ExploreQuery(filter = ExploreFilter(status = ExploreStatusFilter.BEEN)), state)
+        assertEquals(listOf("b", "z"), been.ids)
+        assertEquals(Counts(total = 2, been = 2, want = 0), been.counts)
+
+        val unmapped = index.query(ExploreQuery(filter = ExploreFilter(onlyUnmapped = true)), state)
+        assertEquals(listOf("b", "c"), unmapped.ids)
+        assertTrue(unmapped.mappedIds.isEmpty())
+        assertEquals(Counts(total = 2, been = 1, want = 0), unmapped.counts)
+    }
+
+    test("merged collapsed cells retain sorted members when prominence orders interleave") {
+        val zoom = 10
+        val worldDp = 256.0 * (1L shl zoom)
+        val boundaryLon = (64.0 / worldDp) * 360.0 - 180.0
+        val deltaLon = (0.3 / worldDp) * 360.0
+        val places = listOf(
+            place(id = "left-late", name = "Left late", lat = 0.0, lon = boundaryLon - deltaLon, prominence = 4),
+            place(id = "right-first", name = "Right first", lat = 0.0, lon = boundaryLon + deltaLon, prominence = 2),
+            place(id = "left-first", name = "Left first", lat = 0.0, lon = boundaryLon - deltaLon, prominence = 1),
+            place(id = "right-late", name = "Right late", lat = 0.0, lon = boundaryLon + deltaLon, prominence = 3),
+        )
+        val nodes = ExploreIndex(places).nodes(ExploreQuery(), ExploreState.EMPTY, zoom)
+        val cluster = nodes.single() as MapNode.Cluster
+        assertEquals(listOf("left-first", "right-first", "right-late", "left-late"), cluster.memberIds)
+        assertEquals("left-first", cluster.topPlaceId)
+        assertEquals(4, cluster.total)
+    }
+
     test("component-only viewport matches serial property once with deterministic visible anchor and non-counting detail markers") {
         val serial = ExplorePlace(
             id = "unesco-serial-1",

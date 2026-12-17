@@ -4,6 +4,8 @@
 icao	iata	name	country	active_from	active_to	source
 AAA	AN	Ansett Australia	AU	1936	2002	curated-public-record-approx-2026
 AAL	AA	American Airlines	US	1930		curated-public-record-approx-2026
+AAR	OZ	Asiana Airlines	KR	1988		https://airplanedb.com/operators
+ABY	G9	Air Arabia	AE	2003		https://airplanedb.com/operators
 ACA	AC	Air Canada	CA	1937		curated-public-record-approx-2026
 AEE	A3	Aegean Airlines	GR	1999		curated-public-record-approx-2026
 AFL	SU	Aeroflot	RU	1923		curated-public-record-approx-2026
@@ -11,43 +13,65 @@ AFR	AF	Air France	FR	1933		curated-public-record-approx-2026
 AIC	AI	Air India	IN	1932		curated-public-record-approx-2026
 AIJ	4O	Interjet	MX	2005	2020	https://centreforaviation.com/data/profiles/airlines/interjet-4o
 AIZ	IZ	Arkia Israeli Airlines	IL	1950		https://www.iata.org/en/about/members/airline-list/arkia-israeli-airlines-/286/
+ALK	UL	SriLankan Airlines	LK	1979		https://www.srilankan.com/EN_UK/corporate/news-details/564
 AMC	KM	Air Malta	MT	1974	2024	https://cdn.centreforaviation.com/data/profiles/airlines/air-malta-km
 AMX	AM	Aeromexico	MX	1934		curated-public-record-approx-2026
 ANA	NH	All Nippon Airways	JP	1952		curated-public-record-approx-2026
 ANZ	NZ	Air New Zealand	NZ	1940		curated-public-record-approx-2026
 ARG	AR	Aerolineas Argentinas	AR	1950		curated-public-record-approx-2026
 ASA	AS	Alaska Airlines	US	1932		curated-public-record-approx-2026
+ASL	JU	Air Serbia	RS	2013		https://airplanedb.com/operators
 AUA	OS	Austrian Airlines	AT	1957		curated-public-record-approx-2026
 AVA	AV	Avianca	CO	1919		curated-public-record-approx-2026
+AXB	IX	Air India Express	IN	2005		https://airplanedb.com/operators
 AXE	ED	AirExplore	SK	2010		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
 AXM	AK	AirAsia	MY	1996		https://pmc.ncbi.nlm.nih.gov/articles/PMC7149895/
 AZA	AZ	Alitalia	IT	1946	2021	curated-public-record-approx-2026
+AZU	AD	Azul Brazilian Airlines	BR	2008		https://airplanedb.com/operators
 BAW	BA	British Airways	GB	1974		curated-public-record-approx-2026
 BEA	BE	British European Airways	GB	1946	1974	curated-public-record-approx-2026
 BER	AB	Air Berlin	DE	1978	2017	curated-public-record-approx-2026
+BKP	PG	Bangkok Airways	TH	1986		https://www.bangkokair.com/about-bangkokairways/company-profile
 BNF	BN	Braniff International Airways	US	1928	1982	curated-public-record-approx-2026
 BOA	BA	British Overseas Airways Corporation	GB	1939	1974	curated-public-record-approx-2026
 BTI	BT	airBaltic	LV	1995		https://centreforaviation.com/data/profiles/airlines/airbaltic-bt
+BTK	ID	Batik Air	ID	2013		https://www.thejakartapost.com/news/2013/04/10/lion-s-full-service-batik-air-launch-maiden-flights
 BWA	BW	Caribbean Airlines	TT	2007		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
-CAL	CO	Continental Airlines	US	1934	2012	curated-public-record-approx-2026
+CAI	XC	Corendon Airlines	TR	2005		https://www.planespotters.net/airline/Corendon-Airlines
+CAL	CI	China Airlines	TW	1959		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
 CAY	KX	Cayman Airways	KY	1968		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
 CCA	CA	Air China	CN	1988		curated-public-record-approx-2026
 CES	MU	China Eastern Airlines	CN	1988		curated-public-record-approx-2026
+CMP	CM	Copa Airlines	PA	1947		https://airplanedb.com/operators
+COA	CO	Continental Airlines	US	1934	2012	https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
 CPA	CX	Cathay Pacific	HK	1946		curated-public-record-approx-2026
+CQH	9C	Spring Airlines	CN	2005		https://en.ch.com/about-spring-airlines
 CSA	OK	Czech Airlines	CZ	1923	2024	https://centreforaviation.com/data/profiles/airlines/csa-czech-airlines-ok
+CSH	FM	Shanghai Airlines	CN	1985		https://www.lreis.ac.cn/xsyj/kycg/scilw/201610/P020250317377809037063.pdf
 CSN	CZ	China Southern Airlines	CN	1988		curated-public-record-approx-2026
+CTN	OU	Croatia Airlines	HR	1991		https://mmpi.gov.hr/print.aspx?id=20644&url=print
+CTV	QG	Citilink	ID	2012		https://www.citilink.id/docs/default-source/default-document-library/annual-report-2021-pt-citilink-indonesia.pdf?sfvrsn=0
+DAH	AH	Air Algérie	DZ	1953		https://airplanedb.com/operators
 DAL	DL	Delta Air Lines	US	1929		curated-public-record-approx-2026
 DLH	LH	Lufthansa	DE	1953		curated-public-record-approx-2026
 DRK	KB	Drukair	BT	1983		https://www.planespotters.net/airline/Druk-Air-Royal-Bhutan-Airlines
 DVR	3R	Divi Divi Air	CW	2000		https://bonaireisland.com/flight-schedule/
 EAF	3E	Electra Airways	BG	2017		https://www.iata.org/en/about/members/airline-list/electra-airways/639/
 EAL	EA	Eastern Air Lines	US	1926	1991	curated-public-record-approx-2026
+EDW	WK	Edelweiss Air	CH	1996		https://www.flyedelweiss.com/us/en/about-edelweiss/company/history.html
 EIN	EI	Aer Lingus	IE	1936		curated-public-record-approx-2026
 ELY	LY	El Al	IL	1948		curated-public-record-approx-2026
 ENT	E4	Enter Air	PL	2010		https://fly.enterair.pl/aktualnosci/10-lat-enter-air/
+ENY	MQ	Envoy Air	US	1998		https://www.aa.com/web/i18n/customer-service/about-us/american-airlines-group.html
 ETD	EY	Etihad Airways	AE	2003		curated-public-record-approx-2026
 ETH	ET	Ethiopian Airlines	ET	1945		curated-public-record-approx-2026
+EVA	BR	EVA Air	TW	1991		https://airplanedb.com/operators
+EWG	EW	Eurowings	DE	1993		https://airplanedb.com/operators
+EZS	DS	easyJet Switzerland	CH	1988		https://airplanedb.com/operators
 EZY	U2	easyJet	GB	1995		curated-public-record-approx-2026
+FAD	F3	flyadeal	SA	2017		https://centreforaviation.com/news/flyadeal-formally-launches-commercial-operations-718759
+FDB	FZ	flydubai	AE	2009		https://news.flydubai.com/14-years-of-flydubai
+FDX	FX	FedEx Express	US	1973		https://investors.fedex.com/company-overview/financial-timeline/default.aspx
 FHM	MI	Freebird Airlines Europe	MT	2019		https://www.iata.org/en/publications/directories/code-search/
 FHY	FH	Freebird Airlines	TR	2001		https://www.iata.org/en/about/members/airline-list/freebird-airlines/383/
 FIN	AY	Finnair	FI	1923		curated-public-record-approx-2026
@@ -56,14 +80,19 @@ FPO	5O	ASL Airlines France	FR	2015		https://www.iata.org/en/publications/directo
 FPY	OG	PLAY	IS	2021	2025	https://centreforaviation.com/data/profiles/airlines/play-og
 FWI	TX	Air Caraïbes	GP	2000		https://www.passrider.com/destination-information/everything-you-need-to-know-about-the-caribbean/
 GAO	5L	LIAT Air (LIAT 2020)	AG	2024		https://www.flightradar24.com/data/airlines/gao/routes
+GFA	GF	Gulf Air	BH	1950		https://airplanedb.com/operators
 GIA	GA	Garuda Indonesia	ID	1949		curated-public-record-approx-2026
 GJT	GW	GetJet Airlines	LT	2016		https://www.iata.org/en/about/members/airline-list/getjet-airlines/622/
 GLO	G3	Gol Linhas Aereas	BR	2001		curated-public-record-approx-2026
 GOW	G8	GoAir / Go First	IN	2005	2023	https://www.planespotters.net/airline/Go-First
 GRL	GL	Air Greenland	GL	1960		https://www.airgreenland.com/about-us/
 HAL	HA	Hawaiian Airlines	US	1929		curated-public-record-approx-2026
+HVN	VN	Vietnam Airlines	VN	1956		https://airplanedb.com/operators
 IBE	IB	Iberia	ES	1927		curated-public-record-approx-2026
+IBK	D8	Norwegian Air International	IE	2014	2021	https://centreforaviation.com/data/profiles/airlines/norwegian-air-international-d8
+ICE	FI	Icelandair	IS	1938		https://www.icelandair.com/about/history/flying-since-1937/
 IGA	TE	SkyTaxi	PL	2000		https://www.iata.org/en/publications/directories/code-search/?airline.search=TE
+IGO	6E	IndiGo	IN	2006		https://www.goindigo.in/press-releases/indigo-celebrates-20-years-of-giving-wings-to-the-nation.html
 ITY	AZ	ITA Airways	IT	2021		curated-public-record-approx-2026
 JAI	9W	Jet Airways	IN	1993	2019	https://centreforaviation.com/data/profiles/airlines/jet-airways-9w
 JAL	JL	Japan Airlines	JP	1951		curated-public-record-approx-2026
@@ -71,54 +100,82 @@ JBU	B6	JetBlue Airways	US	2000		curated-public-record-approx-2026
 KAL	KE	Korean Air	KR	1969		curated-public-record-approx-2026
 KAP	9K	Cape Air	US	1989		https://www.capeair.com/press_room/index.html
 KLM	KL	KLM Royal Dutch Airlines	NL	1919		curated-public-record-approx-2026
+KMM	KM	KM Malta Airlines	MT	2024		https://centreforaviation.com/data/profiles/airlines/km-malta-airlines-km
 KQA	KQ	Kenya Airways	KE	1977		curated-public-record-approx-2026
 LAN	LA	LATAM Airlines	CL	1929		curated-public-record-approx-2026
 LAV		AlbaStar	ES	2010		https://www.iata.org/en/about/members/airline-list/albastar/535/
+LBT	BJ	Nouvelair	TN	1990		https://centreforaviation.com/data/profiles/airlines/nouvelair-tunisie-bj
 LIL		Fly Lili	RO	2021		https://www.avcodes.co.uk/details.asp?ID=29543
 LNK	4Z	Airlink	ZA	1992		https://www.sainthelena.gov.sh/airlink-flight-schedule-to-march-2027-announced/
+LOG	LM	Loganair	GB	1962		https://airplanedb.com/operators
 LOT	LO	LOT Polish Airlines	PL	1929		curated-public-record-approx-2026
+LZB	FB	Bulgaria Air	BG	2002		https://airplanedb.com/operators
 MAS	MH	Malaysia Airlines	MY	1947		curated-public-record-approx-2026
 MGH	4M	Mavi Gök Airlines	TR	2022		https://www.iata.org/en/about/members/airline-list/mavi-gok-airlines-mga/630/
 MNT	5M	FlyMontserrat	MS	2009		https://www.visitmontserrat.com/air/
 MON	ZB	Monarch Airlines	GB	1968	2017	https://www.planespotters.net/airline/Monarch-Airlines
+MSC	SM	Air Cairo	EG	2003		https://aircairo.com/en-eg/about-air-cairo/
 MSR	MS	EgyptAir	EG	1932		curated-public-record-approx-2026
+MXD	OD	Batik Air Malaysia	MY	2013		https://en.wikipedia.org/wiki/Batik_Air_Malaysia
 NBT	N0	Norse Atlantic Airways	NO	2022	2026	https://www.flightradar24.com/blog/aviation-news/airline-news/norse-atlantic-airways-ceases-operations/
 NIA	NP	Nile Air	EG	2011		https://www.iata.org/en/about/members/airline-list/nile-air/431/
 NKS	NK	Spirit Airlines	US	1992	2026	https://centreforaviation.com/data/profiles/airlines/spirit-airlines-nk
 NMA	NE	Nesma Airlines / flyplus	EG	2010		https://www.aena.es/en/palma-de-mallorca/airlines/nesma-airlines.html
 NOS	NO	Neos	IT	2002		https://www.iata.org/en/about/members/airline-list/neos/493/
+NOZ	DY	Norwegian Air Shuttle	NO	1993		https://airplanedb.com/operators
+NSZ	D8	Norwegian Air Sweden AOC	SE	2021		https://centreforaviation.com/data/profiles/airlines/norwegian-air-sweden-aoc-d8
 NTR	NM	Air Moana	PF	2023		https://en.airmoana.com/en/air-moana/our-company/our-story
 NWA	NW	Northwest Airlines	US	1926	2010	curated-public-record-approx-2026
+OCN	4Y	Discover Airlines	DE	2021		https://newsroom-en.discover-airlines.com/pressreleases/hip-hip-hooray-eurowings-discover-celebrates-its-first-birthday-3195590
+OMA	WY	Oman Air	OM	1993		https://airplanedb.com/operators
 PAA	PA	Pan American World Airways	US	1927	1991	curated-public-record-approx-2026
 PAL	PR	Philippine Airlines	PH	1941		curated-public-record-approx-2026
+PBD	DP	Pobeda	RU	2014		https://www.aeroflot.ru/en/about/history_10_19/2014
+PGT	PC	Pegasus Airlines	TR	1990		https://airplanedb.com/operators
 PUE	PU	Plus Ultra Líneas Aéreas	ES	2015		https://www.iata.org/en/publications/directories/code-search/
 QFA	QF	Qantas	AU	1920		curated-public-record-approx-2026
 QTR	QR	Qatar Airways	QA	1993		curated-public-record-approx-2026
+RAM	AT	Royal Air Maroc	MA	1957		https://airplanedb.com/operators
+RJA	RJ	Royal Jordanian	JO	1963		https://www.rj.com/en/meet-rj/our-standards/profile
+ROT	RO	TAROM	RO	1954		https://airplanedb.com/operators
+RPA	YX	Republic Airways	US	2005		https://www.sec.gov/Archives/edgar/data/1159154/000115915405000081/exhibit99_1.htm
 RYR	FR	Ryanair	IE	1984		curated-public-record-approx-2026
 RYS	RR	Buzz (Ryanair Sun)	PL	2018		https://corporate.ryanair.com/news/ryanair-sun-to-be-rebranded-as-buzz-in-autumn-2019/
 SAA	SA	South African Airways	ZA	1934		curated-public-record-approx-2026
 SAB	SN	Sabena	BE	1923	2001	curated-public-record-approx-2026
 SAR		SprintAir Cargo	PL	2006		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
 SAS	SK	Scandinavian Airlines	SE	1946		curated-public-record-approx-2026
+SDM	FV	Rossiya Airlines	RU	2006		https://centreforaviation.com/data/profiles/airlines/rossiya---russian-airlines-fv
 SDR	SR	Sundair	DE	2017		https://www.iata.org/en/publications/directories/code-search/
 SEH	GQ	SKY express	GR	2005		https://www.iata.org/en/publications/directories/code-search/
 SEU	U5	SkyUp MT	MT	2023		https://skyup.aero/en/acmi
 SEY	HM	Air Seychelles	SC	1978		https://www.transport.gov.sc/entities/air-seychelles
 SIA	SQ	Singapore Airlines	SG	1947		curated-public-record-approx-2026
+SKW	OO	SkyWest Airlines	US	1972		https://skywest.com/about-skywest-airlines/skywest-history
 SPM	PJ	Air Saint-Pierre	PM	1964		https://www.airsaintpierre.com/
 SQP	PQ	SkyUp Airlines	UA	2018		https://skyup.aero/en/acmi
 SRN	I8	SprintAir	PL	2008		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+SUS	EZ	SUN-AIR of Scandinavia	DK	1991	2025	https://www.sun-air.dk/en/about-sun-air/
+SVA	SV	Saudia	SA	1947		https://airplanedb.com/operators
 SVI		Sky Vision Airlines	EG	2023		https://centreforaviation.com/data/profiles/airlines/sky-vision-airlines-svi
+SVR	U6	Ural Airlines	RU	1993		https://www.uralairlines.ru/en/about_us/
 SWA	WN	Southwest Airlines	US	1967		curated-public-record-approx-2026
 SWR	SR	Swissair	CH	1931	2002	curated-public-record-approx-2026
 SWR	LX	Swiss International Air Lines	CH	2002		curated-public-record-approx-2026
+SXS	XQ	SunExpress	TR	1990		https://centreforaviation.com/data/profiles/airlines/sunexpress-xq
+TAM	JJ	LATAM Airlines Brasil	BR	1961		https://centreforaviation.com/data/profiles/airlines/latam-airlines-brasil-jj
 TAP	TP	TAP Air Portugal	PT	1945		curated-public-record-approx-2026
+TAR	TU	Tunisair	TN	1948		https://airplanedb.com/operators
+TAX	XJ	Thai AirAsia X	TH	2014		https://www.tatnews.org/2014/09/thai-airasia-x-launches-flights-to-japan/
 TCX	MT	Thomas Cook Airlines	GB	2003	2019	https://centreforaviation.com/data/profiles/airlines/thomas-cook-airlines-mt
 THA	TG	Thai Airways	TH	1960		curated-public-record-approx-2026
 THY	TK	Turkish Airlines	TR	1933		curated-public-record-approx-2026
+TRA	HV	Transavia	NL	1966		https://airplanedb.com/operators
+TVF	TO	Transavia France	FR	2007		https://airplanedb.com/operators
 TVL	7O	Smartwings Hungary	HU	2001		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
 TVP	3Z	Smartwings Poland	PL	2012		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
 TVQ	6D	Smartwings Slovakia	SK	2010		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_3.html
+TVS	QS	Smartwings	CZ	1997		https://www.aeropuertos.net/en/airline/smartwings/
 TWA	TW	Trans World Airlines	US	1925	2001	curated-public-record-approx-2026
 TWI	TI	Tailwind Airlines	TR	2009		https://www.iata.org/en/publications/directories/code-search/
 UAE	EK	Emirates	AE	1985		curated-public-record-approx-2026
@@ -128,13 +185,17 @@ USA	US	US Airways	US	1937	2015	curated-public-record-approx-2026
 UTA	UT	UTA French Airlines	FR	1963	1992	curated-public-record-approx-2026
 UTN	QU	Skyline Express Airlines	UA	2023		https://centreforaviation.com/data/profiles/airlines/skyline-express-qu
 VIR	VS	Virgin Atlantic	GB	1984		curated-public-record-approx-2026
+VLG	VY	Vueling	ES	2004		https://airplanedb.com/operators
+VOZ	VA	Virgin Australia	AU	2000		https://airplanedb.com/operators
 VRG	RG	VARIG	BR	1927	2006	curated-public-record-approx-2026
 VTI	UK	Vistara	IN	2015	2024	https://www.airindia.com/in/en/vistara-air-india-merger.html
 WCG		Warsaw Cargo	PL	2025		https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/chap3_section_2.html
 WFL	2W	World2Fly	ES	2021		https://www.iata.org/en/about/members/airline-list/world2fly/568/
 WIA	WM	Winair	SX	1962		https://www.planespotters.net/airline/Winair
+WIF	WF	Widerøe	NO	1934		https://www.europeanairlines.no/1934-wideroe-service-opened/
 WJA	WS	WestJet	CA	1996		curated-public-record-approx-2026
 WMT	W4	Wizz Air Malta	MT	2022		https://centreforaviation.com/data/profiles/airlines/wizz-air-malta-w4
 WOW	WW	WOW air	IS	2012	2019	https://centreforaviation.com/data/profiles/airlines/wow-air-ww
 WPT	3P	World2Fly Portugal	PT	2021		https://centreforaviation.com/data/profiles/airlines/world2fly-portugal-3p
 WZZ	W6	Wizz Air	HU	2004		https://centreforaviation.com/data/profiles/airlines/wizz-air-w6
+XAX	D7	AirAsia X	MY	2007		https://pmc.ncbi.nlm.nih.gov/articles/PMC7149895/

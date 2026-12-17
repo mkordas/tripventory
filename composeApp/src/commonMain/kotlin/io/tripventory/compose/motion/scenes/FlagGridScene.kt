@@ -54,6 +54,7 @@ internal object FlagGridPlanner {
     fun columns(n: Int): Int = when {
         n <= 1 -> 1
         n <= 4 -> 2
+        n <= 6 -> 2
         n <= 9 -> 3
         else -> 4
     }
@@ -114,9 +115,9 @@ internal class FlagGridScene(
         val gap = p.px(12f)
         val tileW = (grid.width - gap * (cols - 1)) / cols
         val tileH = (grid.height - gap * (rows - 1)) / rows
-        val size = minOf(tileW, tileH * 1.4f, grid.width / cols)
-        val flagH = size * 0.62f
-        val flagW = size
+        // Reserve two lines of readable country text before allocating artwork.
+        val flagH = minOf(tileW * 0.62f, (tileH - p.px(160f)).coerceAtLeast(p.px(32f)), tileH * 0.62f)
+        val flagW = minOf(tileW, flagH / 0.62f)
         val animate = input.motion != CollectorMotion.REDUCED
         val alpha = input.opacityPermille / 1000f
         tiles.forEachIndexed { i, tile ->
@@ -130,7 +131,7 @@ internal class FlagGridScene(
             val cellTop = grid.top + row * (tileH + gap)
             val cell = Rect(cellLeft, cellTop, cellLeft + tileW, cellTop + tileH)
             val flagLeft = cellLeft + (tileW - flagW) / 2f
-            val flagRect = Rect(flagLeft, cellTop, flagLeft + flagW, cellTop + minOf(flagH, tileH * 0.62f))
+            val flagRect = Rect(flagLeft, cellTop, flagLeft + flagW, cellTop + flagH)
             drawTile(scope, p, tile, flagRect, cell, reveal, alpha)
         }
         if (credit != null) {
@@ -168,7 +169,7 @@ internal class FlagGridScene(
         val name = tile.name
         if (name != null) {
             p.text(
-                name, flagRect.bottom + p.px(10f), 56f, 44f, FontWeight.Medium, p.muted(), 2, reveal,
+                name, flagRect.bottom + p.px(10f), 68f, 56f, FontWeight.Medium, p.muted(), 2, reveal,
                 left = cell.left, width = cell.width, floor = cell.bottom,
             )
         }

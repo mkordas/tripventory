@@ -2772,6 +2772,13 @@ Forty disjoint drawing batches, all P0 and all blocked by TV-890 (golden set, af
 - **Accept:** At 390 px and a smaller phone viewport, actual flight/place content dominates the first viewport, no duplicate headers/actions, no empty FAB clearance, 48 dp targets and safe-area handling. Preserve all actions, desktop routes, native/browser back, keyboard access, long localized text, 200% text and error/recording states. No API/domain change. Track separate screen-specific density fixes only where still needed.
 - **Verify:** Focused route/layout and existing navigation/Quick Capture tests; web smoke including root-to-detail/back and direct-link paths; V3 current-head captures for flight/place detail and representative root/wide states, independent HIGH design verdict.
 
+### TV-895 - Simplify crowded collectible cards with progressive disclosure
+**PLANNED** · Med · M · P1 · Depends: TV-235 · Lanes: compose-ui/country-cards, compose-ui/airport-previews, compose-ui/explore/collections
+- **Contract:** [PRODUCT_PRINCIPLES §5.2](../architecture/PRODUCT_PRINCIPLES.md#52-visual-composition-and-interaction-craft).
+- **Spec:** Keep identity, rarity, visit status, safety warnings and primary actions visible. Move secondary country facts and definition configuration, rare airport collector detail and UNESCO breakdown behind accessible inline disclosures. Preserve complete entity detail, counts and existing actions; no API or domain changes.
+- **Accept:** Phone-first default cards, accessible 48 dp disclosure controls, per-entity state, no hidden warnings, no loss of taxonomy or statistics; retain existing compact Memory Hunt and search rows.
+- **Verify:** Existing country comparison and collection smoke paths extended for collapsed and expanded states; current-head visual gate on phone and desktop.
+
 ### TV-896 - Put flight history first
 **PLANNED** · Med · M · P1 · Depends: TV-236, TV-277 · Lanes: compose-ui/flights, file/App.kt, file/flight-list-screen
 - **Spec:** Root Flights opens on saved history; compact full-history counts, search, collapsed advanced filters, local departure month groups. Explicit add and import actions; airport tools remain reachable above the list. Reuse shared Compose, existing capture and detail flows, no backend changes.

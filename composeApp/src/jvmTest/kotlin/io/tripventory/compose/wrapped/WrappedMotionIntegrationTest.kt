@@ -4,6 +4,7 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
@@ -14,6 +15,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.WorldMapProjection
+import io.tripventory.compose.motion.MotionSceneKind
+import io.tripventory.compose.motion.scenes.MotionSceneStyle
 import io.tripventory.compose.motion.map.MotionWorldPreviewPaths
 import io.tripventory.compose.motion.map.MotionMapColors
 import io.tripventory.compose.motion.CollectorMotion
@@ -135,6 +139,42 @@ class WrappedMotionIntegrationTest {
     }
 
     @Test
+    fun unvisitedPriorityEnclaveDoesNotInheritParentHighlight() {
+        // Deliberately overlapping synthetic geometry: existing atlas priority rules decide the winner.
+        val rings = listOf(
+            WorldMapRing("ITA", floatArrayOf(0f, -20f, 40f, -20f, 40f, 20f, 0f, 20f), 0f, 40f, -20f, 20f),
+            WorldMapRing("SMR", floatArrayOf(10f, -5f, 20f, -5f, 20f, 5f, 10f, 5f), 10f, 20f, -5f, 5f),
+        )
+        val width = 394
+        val height = 200
+        val size = Size(width.toFloat(), height.toFloat())
+        val bitmap = ImageBitmap(width, height)
+        val paths = MotionWorldPreviewPaths.build(rings, size)
+        val colors = MotionMapColors(Color.Blue, Color.Green, Color.White, Color.White)
+        fun pixel(lon: Double, lat: Double): Int {
+            val (nx, ny) = WorldMapProjection.project(lon, lat)
+            val mapWidth = minOf(width.toFloat(), height * WorldMapProjection.ASPECT_RATIO)
+            val mapHeight = mapWidth / WorldMapProjection.ASPECT_RATIO
+            val x = ((width - mapWidth) / 2f + nx * mapWidth).toInt()
+            val y = ((height - mapHeight) / 2f + ny * mapHeight).toInt()
+            val pixels = IntArray(width * height).also { bitmap.readPixels(it) }
+            return pixels[y * width + x]
+        }
+        fun draw(keys: List<String>) = CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), size) {
+            drawRect(Color.Black)
+            paths.draw(this, keys, 1000, colors)
+        }
+        draw(listOf("ITA"))
+        assertEquals(0xFF00FF00.toInt(), pixel(30.0, 0.0))
+        assertEquals(0xFF0000FF.toInt(), pixel(15.0, 0.0))
+        draw(listOf("SMR"))
+        assertEquals(0xFF0000FF.toInt(), pixel(30.0, 0.0))
+        assertEquals(0xFF00FF00.toInt(), pixel(15.0, 0.0))
+        draw(listOf("ITA", "SMR"))
+        assertEquals(0xFF00FF00.toInt(), pixel(15.0, 0.0))
+    }
+
+    @Test
     fun productionFramesAreOpaqueAndDeterministicAcrossSeekOrder() {
         for (year in listOf(null, 2025)) for (format in MotionFormat.entries) {
             val story = WrappedMotionAssembler.story(rich, year, "en", StoryDuration.STANDARD_30S, format,
@@ -146,8 +186,8 @@ class WrappedMotionIntegrationTest {
             val timeline = assertNotNull(story.timeline)
             val registry = wrappedPreviewRegistry(env, story, atlas)
             val factIndex = story.renderSnapshot.facts.associateBy { it.id }
-            val w = 108
-            val h = format.height / 10
+            val w = 216
+            val h = format.height / 5
             fun pixels(frame: Int, motion: CollectorMotion): IntArray {
                 val bitmap = ImageBitmap(w, h)
                 CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(bitmap), Size(w.toFloat(), h.toFloat())) {
@@ -159,12 +199,26 @@ class WrappedMotionIntegrationTest {
                 listOf(scene.startFrame, (scene.startFrame + scene.endFrame - 1) / 2, scene.endFrame - 1)
             }.distinct()
             for (motion in listOf(CollectorMotion.STANDARD, CollectorMotion.REDUCED)) {
+                for (ts in timeline.scenes) {
+                    val next = timeline.scenes.getOrNull(ts.index + 1)
+                    val settled = minOf(ts.endFrame - 1, (next?.startFrame ?: ts.endFrame) - 1)
+                    val palette = MotionSceneStyle.paletteFor(MotionSceneKind.of(ts.scene))
+                    val background = ImageBitmap(w, h)
+                    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(background), Size(w.toFloat(), h.toFloat())) {
+                        drawRect(Brush.verticalGradient(listOf(palette.top, palette.bottom)))
+                    }
+                    val bg = IntArray(w * h).also { background.readPixels(it) }
+                    val actual = pixels(settled, motion)
+                    assertTrue(actual.indices.count { actual[it] != bg[it] } > w * h / 200,
+                        "scene ${ts.scene.id} must draw visible content over its own gradient")
+                }
                 val first = frames.associateWith { pixels(it, motion) }
                 for (frame in frames.reversed()) {
                     val rendered = pixels(frame, motion)
                     assertContentEquals(first.getValue(frame), rendered, "$format $year $motion $frame")
                     assertTrue(rendered.all { (it ushr 24) == 255 }, "transparent frame at $frame")
-                    assertTrue(rendered.toSet().size > 8, "visually empty frame at $frame")
+                    // Determinism alone cannot distinguish a valid scene from an empty gradient.
+                    // Check each fully revealed scene against its own exact background below.
                 }
             }
         }

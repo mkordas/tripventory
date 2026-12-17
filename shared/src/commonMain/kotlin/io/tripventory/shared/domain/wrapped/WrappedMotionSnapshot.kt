@@ -135,8 +135,6 @@ object WrappedMotionSnapshot {
             // Count all eligible records, including those without usable geometry, independently of the names opt-in.
             if (year != null && countriesKnown) {
                 add(fact("recentCountries", MotionFactKind.COUNT, scope, count(periodCountries.size.toLong()), coverage.countryDefinition?.identity().orEmpty()))
-            } else if (geography.isNotEmpty()) {
-                add(fact("mappedCountries", MotionFactKind.COUNT, scope, count(geography.size.toLong()), coverage.countryDefinition?.identity().orEmpty()))
             }
             if (year != null) return@buildList
 
@@ -146,7 +144,13 @@ object WrappedMotionSnapshot {
             } else {
                 MotionFactValue.Unknown
             }
-            add(fact("selectedCountryList", MotionFactKind.SET_PROGRESS, lifetime, countryProgress, definition?.identity().orEmpty()))
+            // A missing denominator does not erase the known visited count. Keep the same topic
+            // and count it without implying a completion percentage.
+            if (countriesKnown && countryProgress == MotionFactValue.Unknown) {
+                add(fact("selectedCountryList", MotionFactKind.COUNT, lifetime, count(input.countries.size.toLong()), definition?.identity().orEmpty()))
+            } else {
+                add(fact("selectedCountryList", MotionFactKind.SET_PROGRESS, lifetime, countryProgress, definition?.identity().orEmpty()))
+            }
             add(fact("currentResolvedTrophies", MotionFactKind.COUNT, current, count(input.trophies?.toLong())))
             input.setProgress
                 .filter { it.familyId.isNotBlank() }
@@ -178,6 +182,7 @@ object WrappedMotionSnapshot {
                 coverage.places == WrappedReadCoverage.UNAVAILABLE || coverage.trips == WrappedReadCoverage.UNAVAILABLE ||
                 (year != null && (input.places.any { it.year == null } || input.trips.any { it.year == null })) ||
                 (year == null && input.worldmarkSetsComplete != true) ||
+                (year == null && countriesKnown && progress(input.countries.size, input.countriesTotal) == MotionFactValue.Unknown) ||
                 (year != null && countriesKnown && input.countries.any { country ->
                     country.lastVisitedOn?.let { runCatching { kotlinx.datetime.LocalDate.parse(it) }.getOrNull() } == null
                 }) ||

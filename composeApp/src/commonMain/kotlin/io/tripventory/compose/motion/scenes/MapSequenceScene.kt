@@ -97,13 +97,13 @@ internal class MapSequenceScene(
             with(scope) {
                 val top = p.bounds.top + p.px(390f)
                 val bottom = p.bounds.bottom
-                if (bottom > top) inset(0f, top, 0f, size.height - bottom) {
+                if (bottom > top) inset(p.bounds.left, top, size.width - p.bounds.right, size.height - bottom) {
                     if (preparedAtlas !== atlas || preparedSize != size || preparedPaths == null) {
                         preparedAtlas = atlas
                         preparedSize = size
                         preparedPaths = MotionWorldPreviewPaths.build(atlas, size)
                     }
-                    preparedPaths?.draw(this, spec.countries.map { it.key }, if (reduced) 1000 else p.revealPermille, colors)
+                    preparedPaths?.draw(this, spec.countries.map { it.key }, if (reduced || scene.reveal == MotionReveal.SIMULTANEOUS) 1000 else p.revealPermille, colors)
                 }
             }
             return

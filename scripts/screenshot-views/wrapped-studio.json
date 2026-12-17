@@ -3,6 +3,8 @@
     ["wrapped-studio-cards-wide", "desktop"],
     ["wrapped-studio-video-wide", "desktop"],
     ["wrapped-studio-video-stat-wide", "desktop"],
+    ["wrapped-studio-video-map-wide", "desktop"],
+    ["wrapped-studio-video-flags-wide", "desktop"],
     ["wrapped-studio-cards-phone", "mobile"],
     ["wrapped-studio-video-phone", "mobile"]
   ],
