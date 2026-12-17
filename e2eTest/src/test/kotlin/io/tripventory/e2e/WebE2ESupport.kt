@@ -2,20 +2,17 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserContext
-import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Playwright
 import com.microsoft.playwright.Route
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInfo
+import org.junit.jupiter.api.extension.ExtendWith
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -30,12 +27,27 @@ import java.util.regex.Pattern
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
  */
+@ExtendWith(WebE2ERunExtension::class)
 abstract class WebE2ESupport {
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
     protected open val recordBrowserEvidence: Boolean = true
-    private var captureBrowserEvidence = true
+    internal lateinit var sessionBrowser: Browser
+    internal lateinit var httpClient: HttpClient
+    private var evidence = BrowserEvidencePlan(false, false, false)
+    private var traceStarted = false
+    private var failed = true
+    private var startedNs = 0L
+    private var resetNs = 0L
+    private var bodyStartNs = 0L
+    private var bodyEndNs = 0L
+    private var timingLabel = "unnamed"
+
+    internal fun bodyFinished(testFailed: Boolean) {
+        failed = testFailed
+        bodyEndNs = System.nanoTime()
+    }
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -44,20 +56,31 @@ abstract class WebE2ESupport {
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
-        resetDemoTravelData()
+        startedNs = System.nanoTime()
+        timingLabel = "${testInfo.testClass.orElseThrow().simpleName}.${testInfo.testMethod.orElseThrow().name}"
+            .replace(Regex("[\\t\\r\\n]"), " ")
+        currentTestName = "${testInfo.testClass.orElseThrow().simpleName}-${System.nanoTime()}"
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        Files.createDirectories(artifacts)
+        val resetStart = System.nanoTime()
+        try {
+            resetDemoTravelData()
+        } finally {
+            resetNs = System.nanoTime() - resetStart
+        }
         pageErrors.clear()
         consoleErrors.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
         allowExpectedConflictConsoleError = false
-        currentTestName = "add-flight-${System.nanoTime()}"
-        val artifacts = artifactsDirectory().resolve(currentTestName)
-        Files.createDirectories(artifacts.resolve("video"))
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
         // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
-        captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
+        evidence = BrowserEvidencePlan.forTest(
+            E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE")),
+            recordBrowserEvidence && "airline-visual" !in testInfo.tags
+        )
         val options = Browser.NewContextOptions()
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
@@ -68,39 +91,78 @@ abstract class WebE2ESupport {
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
-        if (captureBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
-        context = browser.newContext(options)
-        if (captureBrowserEvidence) {
+        if (evidence.video) options.setRecordVideoDir(Files.createDirectories(artifacts.resolve("video")))
+        context = sessionBrowser.newContext(options)
+        if (evidence.trace) {
             context.tracing().start(
                 com.microsoft.playwright.Tracing.StartOptions()
-                    .setScreenshots(true)
-                    .setSnapshots(true)
-                    .setSources(true)
+                    .setScreenshots(evidence.fullTrace)
+                    .setSnapshots(evidence.fullTrace)
+                    .setSources(evidence.fullTrace)
             )
+            traceStarted = true
         }
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
+        bodyStartNs = System.nanoTime()
+        failed = false
     }
 
     @AfterEach
     fun closeBrowserContext() {
+        val teardownStart = System.nanoTime()
         val artifacts = artifactsDirectory().resolve(currentTestName)
-        bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        if (captureBrowserEvidence) {
-            bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        try {
+            if (!::context.isInitialized) return
+            val capturedPageErrors = pageErrors.toList()
+            val unexpectedConsoleErrors = consoleErrors.filterNot {
+                allowExpectedConflictConsoleError && it.contains("409")
+            }
+            val capturedFailedApiRequests = failedApiRequests.toList()
+            val capturedServerErrorResponses = serverErrorResponses.toList()
+            failed = failed || capturedPageErrors.isNotEmpty() || unexpectedConsoleErrors.isNotEmpty() ||
+                capturedFailedApiRequests.isNotEmpty() || capturedServerErrorResponses.isNotEmpty()
+            try {
+                if (::page.isInitialized && evidence.retain(failed)) {
+                    bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
+                }
+                if (traceStarted) {
+                    bestEffortCapture {
+                        if (evidence.retain(failed)) {
+                            context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip")))
+                        } else {
+                            context.tracing().stop()
+                        }
+                    }
+                }
+            } finally {
+                context.close()
+            }
+            assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
+            assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
+            assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
+            assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
+        } catch (failure: Throwable) {
+            failed = true
+            throw failure
+        } finally {
+            if (startedNs != 0L) {
+                val setupEnd = if (bodyStartNs == 0L) teardownStart else bodyStartNs
+                val bodyEnd = if (bodyEndNs == 0L) teardownStart else bodyEndNs
+                val end = System.nanoTime()
+                val timing = listOf(
+                    timingLabel,
+                    if (failed) "failed" else "passed",
+                    resetNs / 1_000_000,
+                    (setupEnd - startedNs) / 1_000_000,
+                    (bodyEnd - setupEnd) / 1_000_000,
+                    (end - teardownStart) / 1_000_000,
+                    (end - startedNs) / 1_000_000
+                ).joinToString("\t")
+                println("E2E_TIMING $timing")
+                bestEffortCapture { Files.writeString(artifacts.resolve("timing.tsv"), "$timing\n") }
+            }
         }
-        val capturedPageErrors = pageErrors.toList()
-        val capturedConsoleErrors = consoleErrors.toList()
-        val capturedFailedApiRequests = failedApiRequests.toList()
-        val capturedServerErrorResponses = serverErrorResponses.toList()
-        context.close()
-        val unexpectedConsoleErrors = capturedConsoleErrors.filterNot {
-            allowExpectedConflictConsoleError && it.contains("409")
-        }
-        assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
-        assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
-        assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
-        assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
     }
 
 
@@ -374,7 +436,7 @@ abstract class WebE2ESupport {
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
         assertEquals(204, response.statusCode(), "Local test hook must switch on marking countries by hand")
     }
 
@@ -386,7 +448,7 @@ abstract class WebE2ESupport {
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
         assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
     }
 
@@ -395,7 +457,7 @@ abstract class WebE2ESupport {
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
         assertEquals(204, response.statusCode(), "E2E test isolation endpoint must clear the local demo user's travel data")
     }
 
@@ -493,51 +555,8 @@ abstract class WebE2ESupport {
     ).toAbsolutePath().normalize()
 
     companion object {
-        private lateinit var playwright: Playwright
-        internal lateinit var browser: Browser
         internal val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
         internal val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
-
-        @JvmStatic
-        @BeforeAll
-        fun launchBrowser() {
-            playwright = Playwright.create()
-            val browserName = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
-            val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
-            val options = BrowserType.LaunchOptions().setHeadless(true)
-            if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
-            if (System.getProperty("os.name").lowercase().contains("linux") &&
-                System.getProperty("user.name") == "root" &&
-                browserName.equals("chromium", ignoreCase = true)
-            ) {
-                options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
-            }
-            if (browserName.equals("firefox", ignoreCase = true)) {
-                options.setFirefoxUserPrefs(
-                    mapOf(
-                        "webgl.force-enabled" to true,
-                        "webgl.disabled" to false,
-                        "layers.acceleration.force-enabled" to true,
-                        "gfx.webrender.software" to true
-                    )
-                )
-            }
-            browser = browserType(playwright, browserName).launch(options)
-        }
-
-        private fun browserType(playwright: Playwright, name: String): BrowserType = when (name.lowercase()) {
-            "chromium" -> playwright.chromium()
-            "firefox" -> playwright.firefox()
-            "webkit" -> playwright.webkit()
-            else -> error("Unsupported E2E browser '$name'. Use chromium, firefox or webkit.")
-        }
-
-        @JvmStatic
-        @AfterAll
-        fun closeBrowser() {
-            if (::browser.isInitialized) browser.close()
-            if (::playwright.isInitialized) playwright.close()
-        }
     }
 }
 

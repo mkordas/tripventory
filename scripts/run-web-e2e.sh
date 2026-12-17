@@ -84,20 +84,30 @@ fi
 BACKEND_JAR="${TRIPVENTORY_BACKEND_JAR:-}"
 WEB_DIST_DIR="${TRIPVENTORY_WEB_DIST_DIR:-}"
 
-PREPARE_TASKS=()
-if [[ -z "$BACKEND_JAR" ]] || [[ ! -f "$BACKEND_JAR" ]]; then
-  PREPARE_TASKS+=(":backend:bootJar")
+# Prebuilt CI runs can install the browser and compile test classes as dependencies of :test.
+# Local builds still prepare the backend/UI before starting their servers.
+export TRIPVENTORY_E2E_INSTALL_ON_TEST=false
+if [[ -n "$BACKEND_JAR" && -f "$BACKEND_JAR" && -n "$WEB_DIST_DIR" && -d "$WEB_DIST_DIR" ]]; then
+  if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
+    export TRIPVENTORY_E2E_INSTALL_ON_TEST=true
+  fi
+  printf 'Using prebuilt backend and web distribution; preparing tests in one Gradle invocation.\n'
+else
+  PREPARE_TASKS=()
+  if [[ -z "$BACKEND_JAR" ]] || [[ ! -f "$BACKEND_JAR" ]]; then
+    PREPARE_TASKS+=(":backend:bootJar")
+  fi
+  if [[ -z "$WEB_DIST_DIR" ]] || [[ ! -d "$WEB_DIST_DIR" ]]; then
+    PREPARE_TASKS+=(":composeApp:wasmJsBrowserDevelopmentExecutableDistribution")
+  fi
+  if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
+    PREPARE_TASKS+=(":e2eTest:installPlaywrightBrowsers")
+  fi
+  PREPARE_TASKS+=(":e2eTest:testClasses")
+  
+  printf 'Preparing E2E artifacts and browser (%s)...\n' "${PREPARE_TASKS[*]}"
+  ./gradlew "${PREPARE_TASKS[@]}"
 fi
-if [[ -z "$WEB_DIST_DIR" ]] || [[ ! -d "$WEB_DIST_DIR" ]]; then
-  PREPARE_TASKS+=(":composeApp:wasmJsBrowserDevelopmentExecutableDistribution")
-fi
-if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
-  PREPARE_TASKS+=(":e2eTest:installPlaywrightBrowsers")
-fi
-PREPARE_TASKS+=(":e2eTest:testClasses")
-
-printf 'Preparing E2E artifacts and browser (%s)...\n' "${PREPARE_TASKS[*]}"
-./gradlew "${PREPARE_TASKS[@]}"
 
 if [[ -z "$BACKEND_JAR" ]]; then
   BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"

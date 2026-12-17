@@ -31,6 +31,10 @@ tasks.register<JavaExec>("installPlaywrightBrowsers") {
 }
 
 tasks.test {
+    // Prebuilt CI bundles need no separate Gradle preparation invocation.
+    if (providers.environmentVariable("TRIPVENTORY_E2E_INSTALL_ON_TEST").orElse("false").get() == "true") {
+        dependsOn("installPlaywrightBrowsers")
+    }
     val includeTagsProp = providers.environmentVariable("TRIPVENTORY_E2E_INCLUDE_TAGS").orElse("").get().trim()
     useJUnitPlatform {
         if (includeTagsProp.isNotEmpty()) {
