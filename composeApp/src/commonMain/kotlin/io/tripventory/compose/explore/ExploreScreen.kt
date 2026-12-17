@@ -196,6 +196,10 @@ internal fun ExploreScreen(
                                         exploreViewModel.applyUnescoBrowse(kind)
                                         selectSection(ExploreSection.MAP)
                                     },
+                                    canBrowseSystemSet = exploreViewModel::supportsSystemSetScope,
+                                    onBrowseSystemSet = { code, members ->
+                                        if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
+                                    },
                                     refreshOfflineQueue = refreshOfflineQueue,
                                 )
                                 ExploreSection.VISITS -> VisitHistoryCard(

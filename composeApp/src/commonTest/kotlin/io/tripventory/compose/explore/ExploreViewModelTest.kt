@@ -651,7 +651,15 @@ class ExploreViewModelTest {
 
     @Test
     fun `every map filter narrows the synchronized view model result and clear restores all places`() = runTest {
-        val places = basePlaces()
+        val places = basePlaces().map { row ->
+            val continents = when (row.geoEntityId) {
+                "p-eiffel" -> listOf("EU")
+                "p-colosseum" -> listOf("EU", "SA")
+                "p-fjord" -> listOf("SA")
+                else -> emptyList()
+            }
+            row.copy(explore = row.explore?.copy(continentCodes = continents))
+        }
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
         val vm = ExploreViewModel("acct-filters")
         vm.camera.updateViewport(IntSize(800, 560), 1f)
@@ -700,7 +708,11 @@ class ExploreViewModelTest {
         vm.toggleCountry("TST")
         assertFiltered(places.map { it.geoEntityId }.toSet())
         vm.toggleContinent("EU")
-        assertFiltered(emptySet())
+        assertFiltered(setOf("p-eiffel", "p-colosseum"))
+        vm.toggleContinent("EU")
+        vm.toggleContinent("SA")
+        assertEquals(setOf("p-eiffel", "p-colosseum", "p-fjord"), ids())
+        vm.clearFilters()
         vm.setQueryText("Mixed")
         assertFiltered(setOf("p-kotor-mixed", "p-st-kilda"))
     }
@@ -790,6 +802,54 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `distance order follows map centre when panning and after switching sorts`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-moving-origin")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setMapHidden(true)
+
+        vm.camera.moveTo(GeoPoint(48.8584, 2.2945), 5.0)
+        vm.setSort(ExploreSort.DISTANCE)
+        assertEquals("p-eiffel", vm.uiState.value.displayedIds.first())
+
+        vm.camera.moveTo(GeoPoint(41.8902, 12.4922), 5.0)
+        vm.onMapSettled(GeoBounds.WORLD, 5)
+        assertEquals("p-colosseum", vm.uiState.value.displayedIds.first())
+        vm.setSort(ExploreSort.NAME)
+        assertNull(vm.uiState.value.query.origin)
+        vm.setSort(ExploreSort.DISTANCE)
+        assertEquals("p-colosseum", vm.uiState.value.displayedIds.first())
+    }
+
+    @Test
+    fun `clear restores camera before both facets and text even if cleared in list mode`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-clear-camera")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.camera.moveTo(GeoPoint(-34.0, 150.0), 5.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val original = vm.camera.center to vm.camera.zoom
+
+        vm.toggleSet("WORLD_ICONS_250")
+        assertNotEquals(original.first, vm.camera.center)
+        vm.setQueryText("Colosseum")
+        vm.setQueryText("")
+        assertEquals(setOf("WORLD_ICONS_250"), vm.uiState.value.query.filter.setCodes)
+        assertNotEquals(original.first, vm.camera.center)
+
+        vm.searchEverywhere()
+        vm.clearFilters()
+        assertTrue(vm.uiState.value.isGlobalListScope)
+        assertEquals(original, vm.camera.center to vm.camera.zoom)
+        vm.setMapHidden(false)
+        assertEquals(original, vm.camera.center to vm.camera.zoom)
+    }
+
+    @Test
     fun `canonical set scope survives map and list switches without personal collection state`() = runTest {
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
         val vm = ExploreViewModel("acct-scope")
@@ -805,12 +865,18 @@ class ExploreViewModelTest {
             )
         )
 
-        vm.applySystemSetScope("world_icons_250", SetMemberFilter.MISSING)
+        vm.setQueryText("Fjord")
+        val unrelated = vm.uiState.value
+        assertFalse(vm.applySystemSetScope("71173449-b692-476c-a2e4-af41e8b34192"))
+        assertFalse(vm.applySystemSetScope("UNKNOWN_WORLD_SET"))
+        assertSame(unrelated, vm.uiState.value)
+        assertTrue(vm.applySystemSetScope("world_icons_250", SetMemberFilter.MISSING))
         val scoped = vm.uiState.value
         assertEquals("WORLD_ICONS_250", scoped.systemSetScope)
         assertEquals(SetMemberFilter.MISSING, scoped.systemSetMemberFilter)
         assertEquals(setOf("WORLD_ICONS_250"), scoped.query.filter.setCodes)
         assertEquals(ExploreStatusFilter.NOT_BEEN, scoped.query.filter.status)
+        assertNull(scoped.query.filter.queryText)
         assertEquals(setOf("p-colosseum"), scoped.displayedIds.toSet())
 
         vm.setMapHidden(true)
