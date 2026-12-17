@@ -1,7 +1,7 @@
 {
   "pr": 301,
-  "head": "518e0aeb4ef0903f3c2b272b442afb989c05273f",
-  "revision": "518e0aeb4ef0903f3c2b272b442afb989c05273f",
+  "head": "0fa0aba55bcc8a2629724eaab96d873b4cd57c41",
+  "revision": "0fa0aba55bcc8a2629724eaab96d873b4cd57c41",
   "spec": "auto",
   "views": [
     "flight-list-wide",
@@ -11,11 +11,11 @@
     "flight-detail-phone-dark",
     "flight-detail-airport-details-wide-dark",
     "flight-detail-source-phone-dark",
-    "dark-only-overview-wide",
-    "dark-only-overview-phone",
-    "preview-controls-wide-light",
-    "preview-controls-phone-dark",
-    "quick-capture-wide"
+    "visits-wide",
+    "visits-phone",
+    "visits-filled-wide",
+    "visits-filled-phone",
+    "explore-wide"
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
@@ -24,6 +24,7 @@
     "Automatic selection exceeds image budget; specify affected views."
   ],
   "viewports": {
+    "explore-wide": "desktop",
     "flight-detail-wide-dark": "desktop",
     "flight-detail-wide-dark-sections": "desktop",
     "flight-detail-phone-dark": "mobile",
@@ -31,11 +32,10 @@
     "flight-detail-source-phone-dark": "mobile",
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile",
-    "dark-only-overview-wide": "desktop",
-    "dark-only-overview-phone": "mobile",
-    "preview-controls-wide-light": "desktop",
-    "preview-controls-phone-dark": "mobile",
-    "quick-capture-wide": "desktop"
+    "visits-wide": "desktop",
+    "visits-phone": "mobile",
+    "visits-filled-wide": "desktop",
+    "visits-filled-phone": "mobile"
   },
-  "key": "d73969a7906b2f5c"
+  "key": "3959f297a8a925e7"
 }
