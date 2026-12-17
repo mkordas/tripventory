@@ -1,19 +1,24 @@
 package io.tripventory.sights
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.AttractionAchievementCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 /** Pure resource tests for the approved attraction-achievement catalogue (TV-238): no database. */
 class AttractionAchievementCatalogTest {
     private val sights = CuratedSightCatalogLoader()
-    private val definitions = AttractionAchievementCatalogLoader(sights).definitions
+    private val unesco = UnescoCatalogLoader()
+    private val loader = AttractionAchievementCatalogLoader(sights, unesco)
+    private val definitions = loader.definitions
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(323, definitions.size)
+        assertEquals(337, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -29,8 +34,23 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `parents resolve to canonical attraction ids`() {
-        val ids = sights.catalogs.flatMap { it.entries }.associate { it.slug to it.geoEntityId }
+        val curatedIds = sights.catalogs.flatMap { it.entries }.associate { it.slug to it.geoEntityId }
+        val links = unesco.curatedLinks.associate { it.unescoRef to it.slug }
+        val ids = curatedIds + unesco.sites.associate { site ->
+            "unesco-${site.unescoRef}" to (links[site.unescoRef]?.let { curatedIds.getValue(it) }
+                ?: UnescoCatalogLoader.entityId(site.unescoRef))
+        }
         definitions.forEach { assertEquals(ids.getValue(it.parentSlug), it.parentGeoEntityId) }
+    }
+
+    @Test
+    fun `UNESCO parents follow the imported owner rather than assuming a generated UUID`() {
+        val actual = UUID.randomUUID()
+        val imported = unesco.sites.associate { it.unescoRef to UnescoCatalogLoader.entityId(it.unescoRef) } + ("640" to actual)
+        val loaded = loader.load(imported)
+        assertTrue(loaded.any { it.parentSlug == "unesco-640" && it.slug == "bailong-elevator" })
+        loaded.filter { it.parentSlug == "unesco-640" }.forEach { assertEquals(actual, it.parentGeoEntityId) }
+        assertThrows(IllegalArgumentException::class.java) { loader.load(imported - "640") }
     }
 
     @Test

@@ -194,7 +194,6 @@ bahia-palace	Bahia Palace	MAR	LANDMARK	nomination:editorial							palace
 bahrain-tree-of-life	Bahrain Tree of Life	BHR	NATURAL_SITE	https://www.bahrain.com/en/tree-of-life	Tree of Life Bahrain						notable-tree
 baidicheng-white-emperor-city	White Emperor City, Qutang Gorge	CHN	LANDMARK	https://english.cq.gov.cn/aboutchongqing/travel/5ALevelTouristAttraction/202606/t20260611_15745310.html							ancient-settlement
 baikonur-cosmodrome	Baikonur Cosmodrome	KAZ	LANDMARK	https://kazakhstan.travel/en/attractions/275	Baykonur Cosmodrome						spaceport
-bailong-elevator	Bailong Elevator	CHN	LANDMARK	https://www.guinnessworldrecords.com/world-records/106876-tallest-outdoor-elevator	Hundred Dragons Elevator						elevator|engineering
 bako-national-park	Bako National Park	MYS	PARK	nomination:editorial							national-park|primate-watching
 balabac-islands	Balabac Islands	PHL	ISLAND	nomination:editorial							archipelago
 baldan-bereeven-monastery	Baldan Bereeven Monastery	MNG	LANDMARK	nomination:editorial							buddhist-temple|monastery
@@ -215,7 +214,6 @@ bandelier-national-monument	Bandelier National Monument	USA	LANDMARK	https://www
 bandhavgarh-national-park	Bandhavgarh National Park	IND	PARK	nomination:editorial							national-park|safari-site
 bangaan-rice-terraces	Bangaan Rice Terraces	PHL	NATURAL_SITE	https://whc.unesco.org/en/list/722/							rice-terraces
 bangweulu-wetlands	Bangweulu Wetlands	ZMB	NATURAL_SITE	https://www.africanparks.org/the-parks/bangweulu/visit-bangweulu							birdwatching|wetland
-banteay-srei	Banteay Srei	KHM	NATURAL_SITE	https://apsaraauthority.gov.kh/2021/08/04/banteay-srei/							hindu-temple|khmer-civilization
 baptism-site-bethany-beyond-the-jordan	Baptism Site Bethany Beyond the Jordan	JOR	LANDMARK	https://whc.unesco.org/en/list/1446/							religious-shrine
 barbuda-pink-sand-beach	Barbuda Pink Sand Beach	ATG	NATURAL_SITE	nomination:editorial							beach
 bardenas-reales	Bardenas Reales	ESP	NATURAL_SITE	nomination:editorial							desert-formation
@@ -241,7 +239,6 @@ bay-of-fires	Bay of Fires	AUS	NATURAL_SITE	nomination:editorial							coastal-la
 bay-of-fundy-burntcoat-head	Bay of Fundy Burntcoat Head	CAN	NATURAL_SITE	https://www.burntcoatheadpark.ca/							coastal-landscape
 bay-of-islands-hole-in-the-rock	Motukōkako (Hole in the Rock)	NZL	NATURAL_SITE	https://www.exploregroup.co.nz/bay-of-islands/discover-the-bay/	Piercy Island|Hole in the Rock						natural-arch
 bay-of-pigs-punta-perdiz	Bay of Pigs Punta Perdiz	CUB	NATURAL_SITE	nomination:editorial							dive-site
-bayon-temple	Bayon Temple	KHM	LANDMARK	nomination:editorial							buddhist-temple|khmer-civilization
 bazaruto-archipelago	Bazaruto Archipelago	MOZ	ISLAND	https://visitbazaruto.org/							archipelago
 beagle-channel	Beagle Channel	ARG	NATURAL_SITE	nomination:editorial							water-feature
 beiteddine-palace	Beiteddine Palace	LBN	LANDMARK	nomination:editorial							palace
@@ -311,7 +308,6 @@ bock-casemates	Bock Casemates	LUX	LANDMARK	nomination:editorial							fortress
 bodh-gaya-mahabodhi-temple	Bodh Gaya Mahabodhi Temple	IND	LANDMARK	https://whc.unesco.org/en/list/1056/							buddhist-temple
 bodie-ghost-town	Bodie Ghost Town	USA	NATURAL_SITE	https://www.parks.ca.gov/?page_id=509							historic-quarter
 bodleian-library	Bodleian Old Library	GBR	LANDMARK	https://visit.bodleian.ox.ac.uk/plan-your-visit/our-spaces							historic-library
-boiling-lake	Boiling Lake	DMA	NATURAL_SITE	nomination:editorial							lake
 bojnice-castle	Bojnice Castle	SVK	LANDMARK	nomination:editorial							castle
 bolaven-plateau-tad-fane	Bolaven Plateau Tad Fane	LAO	WATERFALL	nomination:editorial							waterfall
 bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	nomination:editorial							salt-flat|saltworks
@@ -1466,7 +1462,6 @@ longji-rice-terraces	Longji Rice Terraces	CHN	NATURAL_SITE	nomination:editorial	
 longmen-grottoes	Longmen Grottoes	CHN	LANDMARK	https://whc.unesco.org/en/list/1003/							buddhist-temple
 los-chorros-de-la-calera	Los Chorros de la Calera	SLV	NATURAL_SITE	nomination:editorial							waterfall
 los-haitises-national-park	Los Haitises National Park	DOM	PARK	nomination:editorial							national-park
-los-milagros-aqueduct-merida	Los Milagros Aqueduct Mérida	ESP	LANDMARK	https://www.spain.info/en/top/roman-ruins-merida/							ancient-rome|aqueduct
 los-nevados-national-park	Los Nevados National Park	COL	PARK	https://www.parquesnacionales.gov.co/nuestros-parques/parque-nacional-natural-los-nevados/							national-park
 los-quetzales-national-park	Los Quetzales National Park	CRI	PARK	nomination:editorial							birdwatching|national-park
 los-roques-archipelago	Los Roques Archipelago	VEN	NATURAL_SITE	nomination:editorial							archipelago
@@ -1605,7 +1600,6 @@ metropol-parasol-seville	Metropol Parasol	ESP	LANDMARK	https://visitasevilla.es/
 metropolitan-museum-of-art	Metropolitan Museum of Art	USA	LANDMARK	https://www.metmuseum.org/							art-museum
 meymand-village	Meymand Village	IRN	LANDMARK	nomination:editorial							historic-quarter
 mgahinga-gorilla-national-park	Mgahinga Gorilla National Park	UGA	PARK	https://ugandawildlife.org/national-parks/mgahinga-gorilla-national-park/							gorilla-watching|national-park
-middleham-falls	Middleham Falls	DMA	WATERFALL	nomination:editorial							waterfall
 midyat-mor-gabriel-monastery	Midyat Mor Gabriel Monastery	TUR	LANDMARK	nomination:editorial							monastery
 milan-cathedral	Milan Cathedral	ITA	LANDMARK	https://www.duomomilano.it/en/							cathedral
 milestii-mici	Mileștii Mici	MDA	LANDMARK	nomination:editorial							industrial-heritage
@@ -1657,7 +1651,6 @@ moray-terraces	Moray Terraces	PER	LANDMARK	https://www.peru.travel/attractions/c
 moremi-game-reserve	Moremi Game Reserve	BWA	PARK	nomination:editorial							protected-area|safari-site
 morne-seychellois-national-park	Morne Seychellois National Park	SYC	PARK	nomination:editorial							national-park
 morrocoy-national-park	Morrocoy National Park	VEN	PARK	nomination:editorial							marine-protected-area|national-park
-morskie-oko	Morskie Oko	POL	NATURAL_SITE	https://tpn.gov.pl/szlaki-turystyczne/palenica-bialczanska-morskie-oko-i-spacer-wokol-morskiego-oka							lake
 morteratsch-glacier	Morteratsch Glacier	CHE	NATURAL_SITE	nomination:editorial							glacier
 mosquito-bay-vieques	Mosquito Bay Vieques	PRI	NATURAL_SITE	nomination:editorial							bioluminescence-site
 mossman-gorge	Mossman Gorge, Daintree	AUS	CANYON	https://parks.qld.gov.au/parks/daintree/attractions/mossman-gorge-day-use-area							canyon
@@ -2435,7 +2428,6 @@ synevyr-lake	Synevyr Lake	UKR	NATURAL_SITE	nomination:editorial							lake
 syri-i-kalter	Syri i Kaltër	ALB	NATURAL_SITE	nomination:editorial							water-feature
 szczeliniec-wielki	Szczeliniec Wielki	POL	NATURAL_SITE	https://pngs.gov.pl/uploads/files/66bcf3b159d62549406605.pdf#page=1							rock-formation
 szechenyi-thermal-bath	Széchenyi Thermal Bath	HUN	LANDMARK	nomination:editorial							recreation-site
-ta-prohm	Ta Prohm	KHM	NATURAL_SITE	https://apsaraauthority.gov.kh/2021/08/12/ta-prohm/							khmer-civilization
 taal-volcano	Taal Volcano	PHL	VOLCANO	nomination:editorial							volcanic-landform
 table-mountain	Table Mountain	ZAF	PEAK	catalogue:table-mountain							mountain-peak
 tacugama-chimpanzee-sanctuary	Tacugama Chimpanzee Sanctuary	SLE	NATURAL_SITE	nomination:editorial							chimpanzee-watching|wildlife-conservation-centre

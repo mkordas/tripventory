@@ -72,6 +72,9 @@ def main():
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines and lines[0].split("\t")[0] == "slug":
             parents.update(line.split("\t")[0] for line in lines[1:] if line.strip())
+    unesco = [line for line in (CATALOGUE / "sets/unesco-sites.tsv").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.startswith("#")]
+    parents.update("unesco-" + line.split("\t")[0] for line in unesco[1:])
     lines = (CATALOGUE / "attraction-achievements.tsv").read_text(encoding="utf-8").splitlines()
     if lines[0] != "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude":
         raise ValueError("Unexpected achievements.tsv header")

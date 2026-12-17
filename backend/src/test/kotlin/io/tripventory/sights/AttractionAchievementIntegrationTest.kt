@@ -66,7 +66,7 @@ class AttractionAchievementIntegrationTest {
         // 8 approved Matterhorn milestones from the catalogue plus the "approach" fixture.
         assertEquals(9, listed.size())
         assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
-        assertEquals(323, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        assertEquals(337, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
         assertEquals(45.9833, reflection.path("latitude").asDouble(), 0.001)
         assertEquals(7.7622, reflection.path("longitude").asDouble(), 0.001)
@@ -110,7 +110,7 @@ class AttractionAchievementIntegrationTest {
 
         // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
         catalogSync.sync()
-        assertEquals(323, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(337, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
         jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")
@@ -132,6 +132,21 @@ class AttractionAchievementIntegrationTest {
         assertEquals(1, archive.eraseAccount(otherUser).deletedCounts["attraction_achievement_confirmation"])
         assertTrue(achievements.list(otherUser, parent, "en").all { it.confirmation == null })
         assertEquals(2, archive.exportArchive(userId).attractionAchievements.size)
+    }
+
+    @Test
+    fun `UNESCO subattractions are visible through existing achievement API`() {
+        val parent = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '640'",
+            UUID::class.java,
+        )!!
+        val response = request("GET", "/api/v1/sights/$parent/achievements")
+        assertEquals(200, response.statusCode())
+        val items = mapper.readTree(response.body())
+        val elevator = items.single { it.path("slug").asString() == "bailong-elevator" }
+        assertEquals("Winda Bailong", elevator.path("title").asString())
+        assertEquals(29.3515, elevator.path("latitude").asDouble(), 0.0001)
+        assertTrue(elevator.path("confirmation").isNull || elevator.path("confirmation").isMissingNode)
     }
 
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {

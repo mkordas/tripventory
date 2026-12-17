@@ -879,3 +879,8 @@ The initial 20 km scan found 670/1,029/1,697 selected pairs at 5/10/20 km (613 p
 
 
 Follow-up: registered 17 additional conservative same-experience groups for exact alias/property-name matches, without deleting their reserve IDs. Broader/narrower ambiguous scopes remain in review. The original 5 km publication gate consumes the same explicit DISTINCT decisions as the 20 km duplicate audit, while wider decisions do not become stale merely because they are outside 5 km. A high-priority unresolved shortlist duplicate blocks edition generation; proximity alone never does so beyond the existing 5 km gate.
+
+
+### UNESCO subattractions and second consolidation batch
+
+The existing achievement catalogue now supports explicit `unesco-N` parents, using the actual imported external-ID owner at sync rather than assuming a generated UUID. The sync runs after UNESCO import. No synthetic attraction or automatic visit is created; the existing detail UI and manual confirmation path are reused. Added 14 localized runtime subattractions on eight UNESCO properties, including 10 previously pending links. Four selected children (Bailong Elevator, Los Milagros Aqueduct, Boiling Lake and Middleham Falls) have independently resolved points; the ten previous pending children have no verified exact point and therefore keep blank coordinates, not copied property centroids. Reused the existing Bayon, Ta Prohm, Banteay Srei and Morskie Oko achievements unchanged. Eight shortlist IDs were demoted, all nomination IDs and existing runtime confirmations preserved. Independently exceptional experiences and parent scopes without a safe runtime identity remain separate pending review. References are kept in `subattraction-links.tsv`.

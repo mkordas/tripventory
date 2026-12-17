@@ -28,7 +28,13 @@ def validate(root=ROOT, catalogue=CAT):
         if not r["reason"].strip():
             raise ValueError(f"Missing rationale: {child}")
         if mode in {"REUSE_ACHIEVEMENT", "RELATED_ACHIEVEMENT"}:
-            if ref not in achievements or ref.split("/")[0] != parent:
+            parent_ref = parent.removeprefix("unesco-") if parent.startswith("unesco-") else curated_unesco.get(parent)
+            if not parent_ref and mappings.get(parent, "").startswith("unesco:"):
+                parent_ref = mappings[parent].split(":", 1)[1]
+            allowed_parents = {parent}
+            if parent_ref:
+                allowed_parents.add("unesco-" + parent_ref)
+            if ref not in achievements or ref.split("/")[0] not in allowed_parents:
                 raise ValueError(f"Unknown or unrelated achievement: {ref}")
         elif mode == "REUSE_UNESCO_COMPONENT":
             parent_ref = parent.removeprefix("unesco-") if parent.startswith("unesco-") else curated_unesco.get(parent)

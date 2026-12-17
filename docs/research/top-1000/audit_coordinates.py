@@ -109,12 +109,15 @@ def load_catalogue(directory):
             parent, slug = row["parent_slug"], row["achievement_slug"]
             if not row["latitude"] and not row["longitude"]:
                 continue
-            if parent not in curated:
+            parent_point = curated.get(parent)
+            if parent_point is None and parent.startswith("unesco-"):
+                parent_point = properties.get(parent[7:])
+            if parent_point is None:
                 raise ValueError(f"Unknown achievement parent: {parent}")
             key = parent + "/" + slug
             if key in achievements:
                 raise ValueError(f"Duplicate achievement point: {key}")
-            countries = "|".join(sorted(curated[parent].countries))
+            countries = "|".join(sorted(parent_point.countries))
             achievements[key] = point(row["latitude"], row["longitude"], countries,
                                       "achievement:" + key, "achievement:" + key)
     return {**{"achievement:" + k: v for k, v in achievements.items()},
