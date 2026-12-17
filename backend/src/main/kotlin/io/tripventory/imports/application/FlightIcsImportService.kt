@@ -226,6 +226,8 @@ class FlightIcsImportService(
     /** Records the passenger decision without loading rows; backs the compact commit view (`TV-326`). */
     @Transactional
     fun applyConfirmPassenger(userId: UUID, batchId: UUID, confirmed: Boolean, passengerName: String?) {
+        // Lock timeline before the batch row so confirm-passenger / ICS commit never deadlocks with CSV commit (TV-331).
+        flightRepository.lockUserTimeline(userId)
         val status = jdbc.query(
             "SELECT status FROM csv_import_batch WHERE id = ? AND user_id = ? FOR UPDATE",
             { rs, _ -> rs.getString(1) }, batchId, userId
@@ -251,10 +253,26 @@ class FlightIcsImportService(
     /** Commits without loading rows; backs the compact view (`TV-326`). The passenger gate still applies. */
     @Transactional
     fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
+        flightRepository.lockUserTimeline(userId)
         if (passengerConfirmed) {
             applyConfirmPassenger(userId, batchId, true, passengerName)
         }
         csvImports.applyCommit(userId, batchId)
+    }
+
+    /** Commits and returns the bounded confirmed-change discovery result (`?view=result`, `TV-331`). */
+    @Transactional
+    fun commitResult(
+        userId: UUID,
+        batchId: UUID,
+        passengerConfirmed: Boolean,
+        passengerName: String?
+    ): io.tripventory.shared.api.ConfirmedChangeDto {
+        flightRepository.lockUserTimeline(userId)
+        if (passengerConfirmed) {
+            applyConfirmPassenger(userId, batchId, true, passengerName)
+        }
+        return csvImports.commitResult(userId, batchId)
     }
 
     private fun validateEvent(
