@@ -31,7 +31,8 @@ if [ "${1:-}" = "--claim" ]; then
     echo "Claim requires a clean tracked worktree and index." >&2
     exit 2
   fi
-  git fetch -q origin main
+  # Claim needs the worktree and refs, not opportunistic repo-wide maintenance.
+  git -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
   claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
@@ -72,24 +73,44 @@ if [ "${1:-}" = "--claim" ]; then
   printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
   git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
-  git push -q -u origin "$branch"
+  claim_head="$(git rev-parse HEAD)"
+  git -c maintenance.auto=false -c gc.auto=0 push -q -u origin "$branch"
   url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
     -F draft=true -f body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
 
 $metadata" --jq .html_url)"
-  # Two agents can pass the preflight before either draft exists. The first open PR wins.
+  # Both contenders may have passed preflight. Use one GitHub REST snapshot
+  # for our draft identity and earlier PRs. Pushed-only contenders are checked
+  # before creation and must arbitrate when their own draft exists.
   number="${url##*/}"
-  if read_base --claimable "$tid" "$number"; then
-    echo "$url"
-  else
-    rc=$?
+  case "$number" in
+    ""|*[!0-9]*) echo "Claim created but its PR number could not be verified; do not retry --claim." >&2; exit 3 ;;
+  esac
+  printf 'Draft created for %s: %s\n' "$tid" "$url"
+  verify_draft() {
+    local rows
+    if ! rows="$(gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+      --jq '.[] | [.number, .head.ref, .head.sha, .base.ref, .draft, (.head.repo.id != null and .head.repo.id == .base.repo.id), .title] | @tsv')"; then
+      return 3
+    fi
+    OPEN_PRS_TEXT="$rows" BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
+      STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" --claimable "$tid" "$number" "$branch" "$claim_head"
+  }
+  rc=0
+  verify_draft || rc=$?
+  if [ "$rc" = 3 ]; then
+    # One bounded, read-only recheck. Never re-run commit/push/POST.
+    rc=0
+    verify_draft || rc=$?
+  fi
+  if [ "$rc" != 0 ]; then
     if [ "$rc" = 4 ]; then
       gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
       # Withdraw our one-file marker only if the remote still points at our commit.
-      git push -q --force-with-lease="refs/heads/$branch:$(git rev-parse HEAD)" origin ":refs/heads/$branch"
+      git -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
     else
-      echo "Claim verification unavailable; inspect $url before starting work." >&2
+      echo "Claim verification unavailable for $tid; inspect $url before starting work. Do not retry --claim." >&2
     fi
     exit "$rc"
   fi
@@ -261,6 +282,21 @@ def ticket_ids(line):
 
 args = sys.argv[1:]
 cmd = args[0] if args else "--list"
+if cmd == "--claimable" and len(args) == 5:
+    _, tid, number, branch, head = args
+    rows = [line.split("\t", 6) for line in open_prs_text.splitlines()]
+    if any(len(row) != 7 or not re.fullmatch(r"[1-9][0-9]*", row[0]) for row in rows):
+        sys.stderr.write("Invalid open PR response; cannot verify the claim.\n")
+        sys.exit(3)
+    own = [row for row in rows if row[0] == number]
+    if (len(own) != 1 or own[0][1:6] != [branch, head, "main", "true", "true"]
+            or tid not in ticket_ids(own[0][6])):
+        sys.stderr.write("Cannot verify the draft ticket, branch, or claim commit.\n")
+        sys.exit(3)
+    # Preserve the same ticket and lane arbitration as --claimable below.
+    open_prs_text = "\n".join(f"#{row[0]} {row[6]} {row[1]}" for row in rows)
+    args = args[:3]
+
 if cmd == "--claimable" and len(args) == 3:
     own_number = int(args[2])
     numbered = [(int(m[1]), line) for line in open_prs_text.splitlines()
@@ -457,7 +493,7 @@ elif cmd == "--claim-metadata":
         sys.exit(2)
     public = {
         "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
-        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6", "gpt-5.6",
+        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.3-astra", "gpt-6", "gpt-5.6",
                   "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
         "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
     }
