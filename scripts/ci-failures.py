@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Describe one Actions run without retrying jobs or treating missing evidence as green."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+# Use the waiter's PR, base, workflow and Ready selection predicates.
+CI = runpy.run_path(str(ROOT / "scripts/wait-ci.py"))
+SHA = re.compile(r"[0-9a-f]{40}")
+NO_RUNNER = "The job was not acquired by Runner of type hosted even after multiple attempts"
+BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
+TEST_STEPS = {
+    "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
+    **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
+       for browser in ("chromium", "firefox", "webkit")},
+}
+LIMIT = 60
+MAX_ARCHIVE = 64 * 1024 * 1024
+MAX_XML = 8 * 1024 * 1024
+
+
+def gh(repo, path, *, paginate=False, output=None):
+    cmd = ["gh", "api", *(["--paginate", "--slurp"] if paginate else ()), f"repos/{repo}/{path}"]
+    with_errors = {"cwd": ROOT, "stderr": subprocess.DEVNULL, "timeout": 30}
+    if output is not None:
+        subprocess.run(cmd, stdout=output, check=True, **with_errors)
+        return None
+    return json.loads(subprocess.check_output(cmd, **with_errors))
+
+
+def repo_name():
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        remote = subprocess.check_output(["git", "remote", "get-url", "origin"], cwd=ROOT, text=True).strip()
+        match = re.search(r"github\.com[:/]([^/]+/[^/]+)$", remote)
+        repo = match[1].removesuffix(".git") if match else ""
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        raise ValueError("invalid GitHub repository")
+    return repo
+
+
+def assertion_lines(contents):
+    seen = set()
+    for data in contents:
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            continue
+        for test in root.iter("testcase"):
+            for kind in ("failure", "error"):
+                element = test.find(kind)
+                if element is None:
+                    continue
+                message = element.get("message") or element.text or ""
+                first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
+                name = f"{test.get('classname', '')}.{test.get('name', '')}"
+                record = name, first[:160]
+                if record not in seen:
+                    seen.add(record)
+                    yield f"  {name} | {record[1]}"
+
+
+def read_artifact(repo, artifact, temporary_file):
+    gh(repo, f"actions/artifacts/{int(artifact['id'])}/zip", output=temporary_file)
+    with zipfile.ZipFile(temporary_file) as archive:
+        budget = MAX_ARCHIVE
+        for member in archive.infolist():
+            name = Path(member.filename).name
+            if name.startswith("TEST-") and name.endswith(".xml") and member.file_size <= MAX_XML:
+                if member.file_size > budget:
+                    break
+                budget -= member.file_size
+                yield archive.read(member)
+
+
+def typed_job(repo, job):
+    name = job["name"]
+    steps = job.get("steps") or []
+    conclusion = job.get("conclusion")
+    if job["status"] != "completed":
+        return f"  PENDING {name} ({job['status']})", None
+    if conclusion not in BAD:
+        return None, None
+    if not steps:
+        try:
+            pages = gh(repo, f"check-runs/{int(job['id'])}/annotations?per_page=100", paginate=True)
+            reason = any(line.get("annotation_level") == "failure" and line.get("message") == NO_RUNNER
+                         for page in pages for line in page)
+        except (ValueError, KeyError, subprocess.SubprocessError):
+            reason = False
+        if reason:
+            return f"  INFRASTRUCTURE {name}: hosted runner did not acquire the job; no steps ran.", None
+        return f"  NOT_RUN {name} ({conclusion}; cause unverified)", None
+    failed_step = next((step["name"] for step in steps if step.get("conclusion") == "failure"), "")
+    match = TEST_STEPS.get(name)
+    if conclusion == "failure" and match and failed_step == match[0] and job.get("started_at"):
+        return f"  TEST_STEP_FAILED {name}: {failed_step}", (match[1], job["started_at"])
+    return f"  {conclusion.upper()} {name}" + (f": {failed_step}" if failed_step else ""), None
+
+
+def analyze(repo, run, jobs):
+    lines = [f"Run {run['id']} attempt {run['run_attempt']}: {run['status']}/{run.get('conclusion') or '-'} "
+             f"@ {run['head_sha'][:8]}"]
+    relevant = {}
+    for job in jobs:
+        line, test = typed_job(repo, job)
+        if line:
+            lines.append(line)
+        if test:
+            name, started = test
+            relevant[name] = max(relevant.get(name, ""), started)
+    if not jobs:
+        lines.append("  No jobs reported; there is no test evidence.")
+    if not relevant:
+        return lines
+    try:
+        pages = gh(repo, f"actions/runs/{run['id']}/artifacts?per_page=100", paginate=True)
+    except (ValueError, subprocess.SubprocessError):
+        return lines + ["Current JUnit artifacts could not be listed."]
+    artifacts = [entry for page in pages for entry in page["artifacts"] if not entry.get("expired")
+                 and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]]
+                 and 0 < (entry.get("size_in_bytes") or 0) <= MAX_ARCHIVE]
+    newest = {}
+    for entry in sorted(artifacts, key=lambda a: (a["created_at"], a["id"])):
+        newest[entry["name"]] = entry
+    for name in relevant:
+        artifact = newest.get(name)
+        if not artifact:
+            lines.append(f"  No usable current-attempt JUnit artifact for {name}.")
+            continue
+        try:
+            with tempfile.TemporaryFile() as output:
+                for finding in assertion_lines(read_artifact(repo, artifact, output)):
+                    if len(lines) >= LIMIT:
+                        return lines
+                    lines.append(finding)
+        except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
+            lines.append(f"  Could not read current JUnit artifact {name}.")
+    return lines
+
+
+def pr_snapshot(repo, number):
+    data = gh(repo, f"pulls/{number}")
+    fields = CI["Snapshot"].from_pr(data)
+    if fields.number != number or any(not SHA.fullmatch(sha) for sha in (fields.head, fields.base)):
+        raise ValueError("invalid PR metadata")
+    return fields
+
+
+def jobs_for_attempt(repo, run):
+    run_id, attempt = int(run["id"]), int(run["run_attempt"])
+    pages = gh(repo, f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", paginate=True)
+    return [job for page in pages for job in page["jobs"]]
+
+
+def pr_run(repo, pr, ready):
+    pages = gh(repo, f"actions/runs?event=pull_request&head_sha={pr.head}&per_page=100", paginate=True)
+    latest = CI["latest_runs"](pages, pr, ready[0])
+    return next((run for run in latest if CI["workflow_path"](run) == CI["CI_PATH"]), None)
+
+
+def inspect(repo, ident, expected):
+    by_pr = ident < 1_000_000_000
+    if by_pr:
+        pr = pr_snapshot(repo, ident)
+        if pr.state != "open":
+            return 2, ["PR is not open; no current CI diagnosis."]
+        if expected and pr.head != expected:
+            return 2, ["PR HEAD differs from the requested SHA; no CI diagnosis."]
+        ready = ("", 0) if pr.draft else CI["ready_event"](repo, ident)
+        run = pr_run(repo, pr, ready)
+        if not run:
+            return 2, ["PENDING: no Tripventory CI run for the current PR head/base."]
+    else:
+        run = gh(repo, f"actions/runs/{ident}")
+        if run["id"] != ident:
+            raise ValueError("invalid run metadata")
+
+    jobs = jobs_for_attempt(repo, run)
+    if by_pr:
+        successful_steps = {step["name"] for job in jobs for step in job.get("steps") or []
+                            if step.get("conclusion") == "success"}
+        if not SHA.fullmatch(pr.merge) or f"{CI['MERGE_LABEL']} [sha={pr.merge}]" not in successful_steps:
+            return 2, ["No successful attestation for the current tested merge; no CI diagnosis."]
+        if ready[0] and ready[0] == run.get("created_at") and CI["READY_STEP"] not in successful_steps:
+            return 2, ["No Ready attestation for this run; no CI diagnosis."]
+    lines = analyze(repo, run, jobs)
+    if by_pr:
+        current = pr_snapshot(repo, ident)
+        if current.revision != pr.revision or (not pr.draft and CI["ready_event"](repo, ident) != ready):
+            return 2, ["PR revision changed; previous diagnosis discarded."]
+        current_run = pr_run(repo, current, ready)
+    else:
+        current_run = gh(repo, f"actions/runs/{ident}")
+    if not current_run or (current_run["id"], current_run["run_attempt"]) != (run["id"], run["run_attempt"]):
+        return 2, ["Workflow run or attempt changed; previous diagnosis discarded."]
+    return 0, lines
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
+    parser.add_argument("--expect-head", help="exact pushed SHA required in PR mode")
+    parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")
+    args = parser.parse_args()
+    ident = args.pr_or_run
+    try:
+        if args.from_dir:
+            if ident is not None or args.expect_head or not args.from_dir.is_dir():
+                parser.error("--from-dir requires one existing directory and no other arguments")
+            files = sorted(args.from_dir.rglob("TEST-*.xml"))
+            lines = assertion_lines(path.read_bytes() for path in files if path.stat().st_size <= MAX_XML)
+            code = 0
+        else:
+            if not ident or ident < 1 or (args.expect_head and
+                                         (ident >= 1_000_000_000 or not SHA.fullmatch(args.expect_head))):
+                parser.error("provide a positive PR/run ID; --expect-head requires PR mode and a full SHA")
+            code, lines = inspect(repo_name(), ident, args.expect_head)
+        for i, line in enumerate(lines):
+            if i >= LIMIT:
+                break
+            print("".join(c if c.isprintable() else " " for c in line)[:200])
+        return code
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+        # The failure is missing evidence, not an assertion or a green run.
+        print(f"CI evidence unavailable ({type(error).__name__}).", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

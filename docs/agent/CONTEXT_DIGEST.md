@@ -8,7 +8,7 @@ Optional jump map, not a mandatory second prompt. If the ticket already names it
 - Focused test: `scripts/check.sh <shared|composeApp|backend> ['*Filter*']`
 - Pre-push gate: `scripts/check-changed.sh` (+ `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh` if UI changed)
 - Decision consistency: `python3 scripts/owner-decision-doctor.py` (also runs in Backlog Doctor CI).
-- CI failure reader: `scripts/ci-failures.sh <pr|run-id>`
+- CI failure reader: `scripts/ci-failures.sh <pr> --expect-head <sha>` or explicit run ID.
 
 - Next Horizon (TV-324–TV-389): dispatch one ticket; its contract link and [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) are binding. [Proposal dispositions](../product/NEXT_HORIZON.md#execution-coverage) are for portfolio planning.
 
