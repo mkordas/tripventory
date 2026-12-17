@@ -273,10 +273,11 @@ abstract class WebE2ESupport {
      * list gutter, not the interactive map in the middle of the canvas. Wait for
      * settled coordinates and deliver one real pointer click; never retry a toggle.
      */
-    protected fun Locator.clickComposeInMainList() {
-        val target = settleInMainList()
+    protected fun Locator.clickComposeInMainList(horizontalFraction: Double = 0.5) {
+        require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
+        val target = settleInMainList(horizontalFraction)
         check(isEnabled()) { "Compose target is disabled: $this" }
-        page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
 
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
@@ -284,7 +285,7 @@ abstract class WebE2ESupport {
         settleInMainList()
     }
 
-    private fun Locator.settleInMainList(): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleInMainList(horizontalFraction: Double = 0.5): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
@@ -299,11 +300,11 @@ abstract class WebE2ESupport {
             if (target != null) {
                 val top = viewport.y + 8.0
                 val bottom = viewport.y + viewport.height - 8.0
-                val centerX = target.x + target.width / 2.0
+                val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=$target, list=$viewport"
                 if (target.width > 0 && target.height > 0 &&
                     target.y >= top && target.y + target.height <= bottom &&
-                    centerX >= viewport.x && centerX <= viewport.x + viewport.width
+                    clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
                     val last = previous
                     stableFrames = if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
