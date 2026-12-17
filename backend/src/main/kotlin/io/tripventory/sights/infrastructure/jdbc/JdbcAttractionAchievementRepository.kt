@@ -1,5 +1,8 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.shared.api.AchievementElevationExtremaDto
+import io.tripventory.shared.api.AchievementElevationExtremeDto
+import io.tripventory.shared.api.AchievementElevationSiteDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.sights.application.AttractionAchievementDefinition
 import io.tripventory.sights.application.AttractionAchievementRepository
@@ -45,6 +48,38 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
         "SELECT EXISTS(SELECT 1 FROM geo_entity WHERE id = ? AND entity_type = 'TERRITORIAL_UNIT')",
         Boolean::class.java, id
     ) == true
+
+    override fun elevationExtrema(userId: UUID, language: String, tieSample: Int) = AchievementElevationExtremaDto(
+        highest = extreme(userId, language, tieSample, "max"),
+        lowest = extreme(userId, language, tieSample, "min"),
+    )
+
+    /** Active (non-revoked, effective) confirmations with a recorded elevation; one site counts once however much evidence it has. */
+    private fun extreme(userId: UUID, language: String, tieSample: Int, aggregate: String): AchievementElevationExtremeDto? {
+        require(aggregate == "max" || aggregate == "min")
+        class Row(val id: UUID, val name: String, val meters: Int, val total: Int)
+        val rows = jdbc.query(
+            """WITH observed AS (
+                   SELECT DISTINCT c.parent_geo_entity_id AS site_id, c.observed_elevation_meters AS meters
+                     FROM effective_attraction_achievement_confirmation c
+                    WHERE c.user_id = ? AND c.observed_elevation_meters IS NOT NULL
+               ), best AS (SELECT $aggregate(meters) AS meters FROM observed)
+               SELECT o.site_id, o.meters, count(*) OVER () AS total,
+                      COALESCE((SELECT n.name FROM geo_entity_name n
+                                 WHERE n.geo_entity_id = o.site_id AND lower(n.language_tag) IN (?, 'en')
+                                 ORDER BY (lower(n.language_tag) = ?) DESC, n.is_preferred_name DESC
+                                 LIMIT 1), ge.canonical_name) AS name
+                 FROM observed o
+                 JOIN best ON best.meters = o.meters
+                 JOIN geo_entity ge ON ge.id = o.site_id
+                ORDER BY name, o.site_id
+                LIMIT ?""".trimIndent(),
+            { rs, _ -> Row(rs.getObject("site_id", UUID::class.java), rs.getString("name"), rs.getInt("meters"), rs.getInt("total")) },
+            userId, language, language, tieSample
+        )
+        val first = rows.firstOrNull() ?: return null
+        return AchievementElevationExtremeDto(first.meters, first.total, rows.map { AchievementElevationSiteDto(it.id.toString(), it.name) })
+    }
 
     override fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation): Boolean =
         jdbc.query(

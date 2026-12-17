@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,8 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AchievementElevationExtremaDto
+import io.tripventory.shared.api.AchievementElevationExtremeDto
 import io.tripventory.shared.api.AircraftTypeDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -34,6 +38,7 @@ import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.records.Extreme
+import io.tripventory.shared.domain.records.ObservedElevation
 import io.tripventory.shared.domain.records.PersonalRecords
 import io.tripventory.shared.domain.records.PersonalRecordsCalculator
 import io.tripventory.shared.domain.records.RecordCountry
@@ -62,9 +67,11 @@ internal fun PersonalRecordsCard(
     strings: UiStrings,
     refreshKey: Any? = null,
     travelDataApi: TravelDataApi? = null,
-    roadTripApi: RoadTripApi? = null
+    roadTripApi: RoadTripApi? = null,
+    onOpenEntity: ((String) -> Unit)? = null
 ) {
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
+    var loadedOnce by remember { mutableStateOf(false) }
     LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
         val airports = catalogue.all()
         val visited = loadVisitedAirportIds(airports, readCache, outbox)
@@ -74,8 +81,10 @@ internal fun PersonalRecordsCard(
         var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
         val labelOf: (RoadTripDto) -> String = { roadTripDisplayName(it, strings) }
+        // Null is "unavailable" (never shown as 0 m); an extrema DTO with both sides null is a known-empty answer.
+        var observed = readCache.load(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
 
-        records = buildPersonalRecords(airports, visited, flown, emptyList(), countries, sights, timeline, trips, labelOf)
+        records = buildPersonalRecords(airports, visited, flown, emptyList(), countries, sights, timeline, trips, labelOf, observed)
 
         val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
@@ -92,13 +101,25 @@ internal fun PersonalRecordsCard(
                 readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
             }
         }
+        if (travelDataApi != null) {
+            val fresh = cancellableRunCatching { travelDataApi.attractionElevationExtrema() }.getOrNull()
+            if (fresh != null) {
+                observed = fresh
+                readCache.save(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer(), fresh)
+            } else if (loadedOnce) {
+                // The data changed (confirm/undo bumps the refresh key) and cannot be re-read: drop the copy instead of showing a stale feat.
+                observed = null
+                readCache.remove(OfflineReadCache.KEY_OBSERVED_ELEVATIONS)
+            }
+        }
         if (roadTripApi != null) {
             cancellableRunCatching { roadTripApi.list() }.onSuccess {
                 trips = it
                 readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), it)
             }
         }
-        records = buildPersonalRecords(airports, visited, flown, types, countries, sights, timeline, trips, labelOf)
+        records = buildPersonalRecords(airports, visited, flown, types, countries, sights, timeline, trips, labelOf, observed)
+        loadedOnce = true
     }
     val r = records ?: return
     Card(
@@ -112,7 +133,7 @@ internal fun PersonalRecordsCard(
             if (r.isEmpty) {
                 Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
             } else {
-                PersonalRecordsGrid(r, strings)
+                PersonalRecordsGrid(r, strings, onOpenEntity)
             }
         }
     }
@@ -128,7 +149,8 @@ internal fun buildPersonalRecords(
     sights: List<SightCatalogItemDto>,
     timeline: List<VisitTimelineEntryDto>,
     trips: List<RoadTripDto>,
-    tripLabelOf: (RoadTripDto) -> String = { it.title }
+    tripLabelOf: (RoadTripDto) -> String = { it.title },
+    observedElevations: AchievementElevationExtremaDto? = null
 ): PersonalRecords {
     val byIata = airports.associateBy { it.iataCode }
     val flown = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }.mapNotNull { a ->
@@ -169,7 +191,16 @@ internal fun buildPersonalRecords(
     }
     val aircraftTiers = aircraftTypes.associate { t -> t.icao to AircraftRarity.of(t.produced, t.classic)?.tier }
         .mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
-    return PersonalRecordsCalculator.compute(airportSites, placeSites, countries, flown, recordTrips, aircraftTiers)
+    return PersonalRecordsCalculator.compute(
+        airportSites, placeSites, countries, flown, recordTrips, aircraftTiers,
+        observedHighest = observedElevations?.highest?.toObserved(), observedLowest = observedElevations?.lowest?.toObserved()
+    )
+}
+
+/** The first tied site in the server's stable order labels the record; the exact distinct tie total comes from the server. */
+private fun AchievementElevationExtremeDto.toObserved(): ObservedElevation? {
+    val first = sites.firstOrNull() ?: return null
+    return ObservedElevation(meters, first.name, first.id, siteCount.coerceAtLeast(sites.size))
 }
 
 private fun mergeVisitedPlaces(
@@ -232,23 +263,29 @@ private fun String?.toRarityTier(): RarityTier? =
 
 /** The records as label/value tiles, two per row. */
 @Composable
-internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings) {
+internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((String) -> Unit)? = null) {
     val tiles = recordTiles(records, strings)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { RecordTile(it, Modifier.weight(1f)) }
+                pair.forEach { RecordTile(it, Modifier.weight(1f), onOpenEntity) }
                 if (pair.size == 1) Column(Modifier.weight(1f)) {}
             }
         }
     }
 }
 
-private data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null)
+private data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null, val sourceId: String? = null)
 
 @Composable
-private fun RecordTile(tile: RecordTileData, modifier: Modifier) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.testTag("record-${tile.tag}")) {
+private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((String) -> Unit)?) {
+    // The source link exists only where an entity page can show the evidence; otherwise the tile stays plain.
+    val open = tile.sourceId?.let { id -> onOpenEntity?.let { { it(id) } } }
+    val tagged = modifier.testTag("record-${tile.tag}")
+    Surface(
+        shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
+        modifier = if (open != null) tagged.clickable(role = Role.Button, onClick = open) else tagged
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -258,6 +295,8 @@ private fun RecordTile(tile: RecordTileData, modifier: Modifier) {
 }
 
 private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> = buildList {
+    fun notes(vararg parts: String?) = parts.filterNotNull().filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }
+    fun tie(e: RecordEntry) = if (e.tieCount > 1) s.text(UiTextAviation.RECORDS_TIE, e.tieCount - 1) else null
     fun km(v: Double?) = s.text(UiTextAviation.RECORDS_VALUE_KM, (v ?: 0.0).roundToLong())
     fun times(v: Double?) = s.text(UiTextAviation.RECORDS_VALUE_TIMES, (v ?: 0.0).roundToLong())
     fun add(tag: String, labelKey: String, e: RecordEntry?, note: String? = null, value: (RecordEntry) -> String? = { null }) {
@@ -271,13 +310,27 @@ private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> 
             Extreme.HIGHEST to UiTextAviation.RECORDS_HIGHEST
         ).forEach { (ex, key) ->
             extremes[ex]?.let { e ->
-                val note = if (ex == Extreme.HIGHEST) s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()) else null
-                add(RecordTileData("$prefix-${ex.name.lowercase()}", "$heading · ${s.text(key)}", e.label, note))
+                // Pin-based height is a fact of the collected place, not something the user measured.
+                val note = if (ex == Extreme.HIGHEST && prefix == "place") {
+                    notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), s.text(UiTextAviation.RECORDS_BASIS_CATALOGUE), tie(e))
+                } else if (ex == Extreme.HIGHEST) {
+                    notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), tie(e))
+                } else tie(e)
+                add(RecordTileData("$prefix-${ex.name.lowercase()}", "$heading · ${s.text(key)}", e.label, note, e.sourceId))
+            }
+        }
+    }
+    fun observed() {
+        listOf(Extreme.HIGHEST to UiTextAviation.RECORDS_OBSERVED_HIGHEST, Extreme.LOWEST to UiTextAviation.RECORDS_OBSERVED_LOWEST).forEach { (ex, key) ->
+            r.observedElevations[ex]?.let { e ->
+                val note = notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), s.text(UiTextAviation.RECORDS_BASIS_OBSERVED), tie(e))
+                add(RecordTileData("observed-${ex.name.lowercase()}", s.text(key), e.label, note, e.sourceId))
             }
         }
     }
     group("airport", s.text(UiTextAviation.RECORDS_AIRPORTS), r.airportExtremes)
     group("place", s.text(UiTextAviation.RECORDS_PLACES), r.placeExtremes)
+    observed()
     add("rarest-country", UiTextAviation.RECORDS_RAREST_COUNTRY, r.rarestCountry) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
     add("rarest-airport", UiTextAviation.RECORDS_RAREST_AIRPORT, r.rarestAirport) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
     add("rarest-place", UiTextAviation.RECORDS_RAREST_PLACE, r.rarestPlace) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }

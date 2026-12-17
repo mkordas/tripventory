@@ -42,16 +42,32 @@ data class RecordTrip(val id: String, val label: String, val gpsKm: Double? = nu
 
 enum class RecordDistanceBasis { GPS_RECORDED, STRAIGHT_LINE_ESTIMATE }
 
-/** One record winner. [value] is the figure behind it (km, metres, count) and is null for pure-tier records. */
-data class RecordEntry(val label: String, val value: Double? = null, val tier: RarityTier? = null, val basis: RecordDistanceBasis? = null)
+/**
+ * One record winner. [value] is the figure behind it (km, metres, count) and is null for pure-tier records.
+ * [tieCount] is the number of distinct sites sharing the exact winning value (1 = no tie); [label] is the first of them in stable order.
+ * [sourceId] is the canonical ID of the winning site when an existing page can show its evidence.
+ */
+data class RecordEntry(
+    val label: String,
+    val value: Double? = null,
+    val tier: RarityTier? = null,
+    val basis: RecordDistanceBasis? = null,
+    val tieCount: Int = 1,
+    val sourceId: String? = null
+)
 
-/** Direction of a geographic extreme. */
-enum class Extreme { NORTH, SOUTH, EAST, WEST, HIGHEST }
+/** Direction of a geographic extreme. HIGHEST is a catalogue fact of a collected entity; observed extremes come from the user's own recorded elevation. */
+enum class Extreme { NORTH, SOUTH, EAST, WEST, HIGHEST, LOWEST }
+
+/** One observed-elevation extreme from active confirmations (Tier D): exact metres, the first tied site and the distinct tied-site total. */
+data class ObservedElevation(val meters: Int, val label: String, val sourceId: String?, val siteCount: Int = 1)
 
 /** Every record is nullable: with no qualifying data it is simply absent, never invented. */
 data class PersonalRecords(
     val airportExtremes: Map<Extreme, RecordEntry>,
     val placeExtremes: Map<Extreme, RecordEntry>,
+    /** Personal highest/lowest from the user's own confirmed elevation only; empty without an observation (never 0 m). */
+    val observedElevations: Map<Extreme, RecordEntry>,
     val rarestCountry: RecordEntry?,
     val rarestAirport: RecordEntry?,
     val rarestPlace: RecordEntry?,
@@ -67,7 +83,7 @@ data class PersonalRecords(
     val longestTrip: RecordEntry?
 ) {
     val isEmpty: Boolean
-        get() = airportExtremes.isEmpty() && placeExtremes.isEmpty() && listOf(
+        get() = airportExtremes.isEmpty() && placeExtremes.isEmpty() && observedElevations.isEmpty() && listOf(
             rarestCountry, rarestAirport, rarestPlace, rarestAircraft, longestFlight, shortestFlight, mostFlownRoute,
             mostFlownAircraft, mostFlownTail, mostFlownAirline, busiestMonth, busiestYear, longestTrip
         ).all { it == null }
@@ -85,12 +101,18 @@ object PersonalRecordsCalculator {
         countries: List<RecordCountry>,
         flights: List<RecordFlight>,
         trips: List<RecordTrip> = emptyList(),
-        aircraftTiers: Map<String, RarityTier> = emptyMap()
+        aircraftTiers: Map<String, RarityTier> = emptyMap(),
+        observedHighest: ObservedElevation? = null,
+        observedLowest: ObservedElevation? = null
     ): PersonalRecords {
         val measured = flights.mapNotNull { f -> f.distanceKm?.takeIf { it > 0.0 }?.let { f to it } }
         return PersonalRecords(
             airportExtremes = extremes(airports),
             placeExtremes = extremes(places),
+            observedElevations = buildMap {
+                observedHighest?.let { put(Extreme.HIGHEST, it.toEntry()) }
+                observedLowest?.let { put(Extreme.LOWEST, it.toEntry()) }
+            },
             rarestCountry = countries.filter { it.tier != null }
                 .maxWithOrNull(compareBy<RecordCountry> { it.tier!!.ordinal }.thenByDescending { it.label })
                 ?.let { RecordEntry(it.label, tier = it.tier) },
@@ -113,6 +135,9 @@ object PersonalRecordsCalculator {
         )
     }
 
+    private fun ObservedElevation.toEntry() =
+        RecordEntry(label, meters.toDouble(), tieCount = siteCount.coerceAtLeast(1), sourceId = sourceId)
+
     private fun route(f: RecordFlight) = "${f.originLabel} → ${f.destinationLabel}"
 
     private fun rarestSite(sites: List<RecordSite>): RecordEntry? =
@@ -122,10 +147,12 @@ object PersonalRecordsCalculator {
     private fun extremes(sites: List<RecordSite>): Map<Extreme, RecordEntry> {
         val located = sites.filter { it.coordinate != null }
         val result = LinkedHashMap<Extreme, RecordEntry>()
+        // Sites are already one per canonical ID, so a tie counts each site once. Order: label, then canonical ID.
+        val order = compareBy<RecordSite> { it.label }.thenBy { it.id }
         fun pick(extreme: Extreme, candidates: List<RecordSite>, value: (RecordSite) -> Double, largest: Boolean) {
-            val best = (if (largest) candidates.maxWithOrNull(compareBy(value).thenByDescending { it.label })
-            else candidates.minWithOrNull(compareBy(value).thenBy { it.label })) ?: return
-            result[extreme] = RecordEntry(best.label, value(best))
+            val target = (if (largest) candidates.maxOfOrNull(value) else candidates.minOfOrNull(value)) ?: return
+            val tied = candidates.filter { value(it) == target }.sortedWith(order)
+            result[extreme] = RecordEntry(tied.first().label, target, tieCount = tied.size, sourceId = tied.first().id)
         }
         pick(Extreme.NORTH, located, { it.coordinate!!.latitude }, largest = true)
         pick(Extreme.SOUTH, located, { it.coordinate!!.latitude }, largest = false)

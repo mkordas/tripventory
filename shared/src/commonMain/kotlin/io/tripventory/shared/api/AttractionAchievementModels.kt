@@ -30,3 +30,21 @@ data class AttractionAchievementDto(
     val archived: Boolean = false,
     val countsTowardProgress: Boolean = confirmation != null,
 )
+
+/** One site behind an observed-elevation record; [id] is the canonical attraction ID. */
+@Serializable
+data class AchievementElevationSiteDto(val id: String, val name: String)
+
+/** The exact extreme in metres (negative and zero are real values), the distinct tied-site total and a bounded, stably ordered sample. */
+@Serializable
+data class AchievementElevationExtremeDto(val meters: Int, val siteCount: Int, val sites: List<AchievementElevationSiteDto>)
+
+/**
+ * `GET /api/v1/sights/achievement-elevations`: the caller's observed-elevation extremes from active confirmations only (Tier D).
+ * Both null means the user has no observed elevation; a failed request is never represented here.
+ */
+@Serializable
+data class AchievementElevationExtremaDto(
+    val highest: AchievementElevationExtremeDto? = null,
+    val lowest: AchievementElevationExtremeDto? = null,
+)
