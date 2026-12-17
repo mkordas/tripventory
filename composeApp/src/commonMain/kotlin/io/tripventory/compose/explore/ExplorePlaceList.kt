@@ -194,7 +194,7 @@ internal fun ExplorePlaceList(
             ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
             ScreenStateKind.CONTENT -> {
                 Column(Modifier.fillMaxWidth().weight(1f)) {
-                if (uiState.stateKnown) LocalExploreActions.current?.let { ExploreBulkWantBar(it) }
+                LocalExploreActions.current?.let { if (uiState.stateKnown || it.selecting) ExploreBulkWantBar(it) }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().weight(1f),
@@ -333,7 +333,7 @@ private fun ExplorePlaceRow(
     val session = LocalExploreActions.current
     val bulkOn = session?.selecting == true
     val bulkMarked = session != null && session.selecting && place.id in session.selected
-    val model = if (session != null && stateKnown) session.model(snapshot, place.id) else null
+    val model = if (session != null && stateKnown && !snapshot.editionMismatch) session.model(snapshot, place.id) else null
     var artReady by remember(place.id, place.artKey) { mutableStateOf(false) }
     val artState = inkState.toArtInkState()
     val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""

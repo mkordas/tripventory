@@ -350,6 +350,59 @@ def report(manifest, access, started, paths=(), missing=(), hits=0, derived_hits
           f" retries=0 renders=0 elapsed={time.monotonic() - started:.1f}s")
 
 
+def review_identity(repo, manifest, reviewer):
+    return {"schema": 1, "repo": repo, "pr": manifest["pr"], "reviewer": reviewer,
+            "spec": manifest["spec"], "source": manifest["source"],
+            # The publication selection hash includes HEAD. Compare stable
+            # capture scope instead, then require each original's exact digest.
+            "coverage": sorted(f"{v['id']}:{v['viewport']}" for v in manifest["views"])}
+
+
+def review_views(views):
+    return {view["id"]: {"viewport": view["viewport"], "sha256": view["sha256"]} for view in views}
+
+
+def record_review(args, manifest, deadline):
+    if manifest["status"] != "ready" or manifest["key"] != args.evidence_key:
+        raise ValueError("the inspected publication is no longer current")
+    inspected = {}
+    current = review_views(manifest["views"])
+    for entry in args.inspected:
+        name, sep, digest = entry.partition("=")
+        if not sep or name in inspected or name not in current or current[name]["sha256"] != digest:
+            raise ValueError("inspect original screenshots and supply current unique view=sha256 pairs")
+        inspected[name] = current[name]
+    if confirm(args.repo, manifest, deadline) != "current":
+        raise ValueError("cannot confirm current publication")
+    receipt = dict(review_identity(args.repo, manifest, args.reviewer),
+                   head=manifest["head"], key=manifest["key"], revision=manifest["revision"],
+                   selection=manifest["selection"], views=inspected)
+    fd = os.open(args.record_review, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as file:
+        json.dump(receipt, file, separators=(",", ":"))
+        file.write("\n")
+
+
+def review_delta(args, manifest, views):
+    if manifest["status"] != "ready":
+        return views, []
+    with args.since_review.open(encoding="utf-8") as file:
+        payload = file.read(16001)
+    if len(payload) > 16000:
+        raise ValueError("review receipt is too large")
+    previous = json.loads(payload)
+    if not isinstance(previous, dict) or type(previous.get("views")) is not dict:
+        raise ValueError("invalid review receipt")
+    if any(previous.get(k) != v for k, v in review_identity(args.repo, manifest, args.reviewer).items()):
+        # Another paper trail cannot satisfy this review. Still provide current originals.
+        return views, []
+    acknowledged = set(args.reuse_view)
+    current = review_views(views)
+    reused = [v for v in views if v["id"] in acknowledged
+              and previous["views"].get(v["id"]) == current[v["id"]]]
+    return [v for v in views if v not in reused], reused
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", type=int, nargs="?")
@@ -361,10 +414,27 @@ def main():
     modes.add_argument("--json", action="store_true")
     modes.add_argument("--preview", action="store_true")
     modes.add_argument("--contact-sheet", action="store_true")
+    modes.add_argument("--record-review", type=Path, metavar="RECEIPT")
+    modes.add_argument("--since-review", type=Path, metavar="RECEIPT")
     parser.add_argument("--view", action="append", default=[])
     parser.add_argument("--comment-id", type=int, help="Reuse a known evidence comment ID")
     parser.add_argument("--previous", action="store_true", help="Allow retained images for triage only")
+    parser.add_argument("--reviewer", help="stable private review identity; use distinct IDs for independent reviewers")
+    parser.add_argument("--evidence-key", help="exact key from the already inspected original screenshot output")
+    parser.add_argument("--inspected", action="append", default=[], metavar="VIEW=SHA256")
+    parser.add_argument("--reuse-view", action="append", default=[], metavar="ID",
+                        help="explicitly assert this view's relevant UI inputs and behavior are unchanged")
     args = parser.parse_args()
+    if args.record_review or args.since_review:
+        if not args.reviewer or not VIEW.fullmatch(args.reviewer) or args.previous:
+            parser.error("review receipts need --reviewer ID and cannot use --previous")
+    elif args.reviewer or args.evidence_key or args.inspected or args.reuse_view:
+        parser.error("receipt options need --record-review or --since-review")
+    if args.record_review and (not args.evidence_key or not KEY.fullmatch(args.evidence_key)
+                               or not args.inspected or args.reuse_view or args.view):
+        parser.error("record requires --evidence-key and explicit --inspected VIEW=SHA256 pairs")
+    if args.since_review and (args.evidence_key or args.inspected or not args.reuse_view):
+        parser.error("delta requires explicit --reuse-view IDs")
     if args.registry is not None:
         try:
             return registry(args.registry.lower())
@@ -383,6 +453,11 @@ def main():
         manifest = lookup(args.repo, args.pr, deadline, args.comment_id)
         reserve = confirmation_reserve(time.monotonic() - started, METRICS["metadata_requests"])
         status = manifest["status"]
+        if args.record_review:
+            record_review(args, manifest, deadline)
+            report(manifest, "receipt", started, freshness="current")
+            print("RECEIPT " + str(args.record_review))
+            return 0
         views = [v for v in manifest.get("views", []) if not args.view or v["id"] in args.view]
         unknown = [(v, "unknown_view" if "views" in manifest else "no_manifest")
                    for v in sorted(set(args.view) - {v["id"] for v in views})]
@@ -403,17 +478,23 @@ def main():
         if status not in ("ready", "incomplete") and not (args.previous and manifest.get("previous")):
             report(manifest, "none", started, missing=unknown)
             return 0 if metadata_ok else 2
-        if not views:
+        reused = []
+        if args.since_review and views:
+            views, reused = review_delta(args, manifest, views)
+        if not views and not reused:
             report(manifest, "unavailable" if unknown else "none", started, missing=unknown)
             return 2
         if args.preview or args.contact_sheet:
             import PIL  # fail before any image downloads if optional tool is missing
         cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "tripventory" / "screenshots"
-        prune_cache(cache)
-        # Reserve time for one final PR/comment identity check after cold reads.
-        images, missing, hits = collect(args.repo, manifest, views, cache, deadline - reserve)
+        # No PNG fetch/cache scan when every requested view is reused.
+        if views:
+            prune_cache(cache)
+            images, missing, hits = collect(args.repo, manifest, views, cache, deadline - reserve)
+        else:
+            images, missing, hits = [], [], 0
         freshness = "initial"
-        if METRICS["image_requests"]:
+        if METRICS["image_requests"] or reused:
             freshness = "unverified" if missing else confirm(args.repo, manifest, deadline)
         missing.extend(unknown)
         access = ("partial" if images else "unavailable") if missing else "ok"
@@ -430,6 +511,10 @@ def main():
                 paths = [("original:" + name, path) for name, path in paths]
                 missing.append(("preview", type(error).__name__))
         report(manifest, access, started, paths, missing, hits, derived_hits, freshness)
+        if access == "ok" and reused:
+            for view in reused:
+                print(f"ALREADY_INSPECTED\t{view['id']}\t{view['sha256']}")
+            print("Receipt only avoids rereading originals; not a design verdict.")
         if args.contact_sheet and paths and paths[0][0] == "contact-sheet":
             for view, _ in images:
                 print(f"SOURCE\t{view['id']}\t{view['sha256']}")

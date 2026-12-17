@@ -527,9 +527,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun tapColosseum() {
+            // The overview is a lazy scrolling canvas. DOM bounds alone may be outside its
+            // clipped main viewport, especially after closing the detail page or a control click.
+            canvas.scrollComposeInMainList()
             val box = checkNotNull(canvas.boundingBox())
+            val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val x = box.x + box.width * 0.531
+            val y = box.y + box.height * 0.253
+            assertTrue(x >= viewport.x && x <= viewport.x + viewport.width &&
+                y >= viewport.y && y <= viewport.y + viewport.height, "Rome must be inside the actual scroll viewport")
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
-            page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+            page.mouse().click(x, y)
         }
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")

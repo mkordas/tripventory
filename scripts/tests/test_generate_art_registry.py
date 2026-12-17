@@ -48,6 +48,23 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertEqual(first["registry_files"], second["registry_files"])
         self.assertEqual(first["brief_files"], second["brief_files"])
 
+    def test_reviewed_canonical_transitions_keep_the_reserved_shards(self):
+        from dataclasses import replace
+        places, _, aliases = gen.load_canonical_places(gen.ROOT)
+        by_key = {p.art_key: p for p in places}
+        _, owners = gen.assign_shards(places)
+        for key, (shard, group, ref) in gen.PINNED_GROUP_TRANSITIONS.items():
+            place = by_key[key]
+            self.assertEqual((shard, group, ref), (owners[key], place.group, place.unesco_ref))
+            if ref:
+                self.assertEqual(ref, aliases[key.removeprefix("sight-")])
+                self.assertNotIn("unesco-" + ref, by_key)
+        self.assertNotIn("everest", aliases)
+        invalid = [replace(p, unesco_ref="999999") if p.art_key == "sight-yellowstone" else p
+                   for p in places]
+        with self.assertRaisesRegex(ValueError, "explicit migration required"):
+            gen.assign_shards(invalid)
+
     def test_pinned_assignments_survive_rename_and_explicit_addition(self):
         from dataclasses import replace
         places, _, _ = gen.load_canonical_places(gen.ROOT)

@@ -2,7 +2,6 @@ package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantUndoContextDto
-import io.tripventory.shared.explore.WantEpisode
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -142,8 +141,6 @@ data class WantMutationPayload(
     val evidenceId: String? = null,
     val clientOccurredAt: String? = null,
     val dependsOnMutationId: String? = null,
-    /** Local projection only; never transmitted. The server verifies the original operation receipt. */
-    val undoPrevious: WantEpisode? = null,
     /** Canonical predecessor and created episode from the original operation's server receipt. Local only. */
     val undoContext: WantUndoContextDto? = null,
 )

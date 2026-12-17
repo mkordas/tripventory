@@ -35,3 +35,18 @@ An active confirmation contributes one parent attraction to collection and curat
 Personal archive exports include active and revoked confirmations. Account erasure deletes both.
 
 The editorial draft is excluded from publication. TV-238 covers the reviewed catalogue import and the Explore checklist.
+
+
+### Standalone attractions with subattractions
+
+Reviewed parents outside the fixed World Sets are declared in `catalogue/standalone-sights.tsv` and `standalone-sights-i18n/<lang>.properties`. They use the existing deterministic curated slug UUID, primary point, localized names and country relationships, but do not get a `sight_catalog_entry` or collection membership. The places snapshot includes the explicitly declared standalone IDs, so the existing attraction details and `/api/v1/sights/{id}/achievements` work without a new client contract. Historical research coordinates are retained as provenance and must match the runtime point exactly. Removal from this roster does not delete an entity or its visits; collection promotion requires removing the standalone declaration and retaining the same slug. No implicit UNESCO designation or automatic visit is introduced.
+
+
+### Editorial publication and historical achievement confirmations
+
+Standalone membership has an independent publication flag; withdrawal preserves the canonical physical lifecycle, country relationships, geometry and seven locale descriptions. The place snapshot retains searchable history, while `ExploreMetadata.cataloguePublished=false` excludes an unpublished place from the active Atlas roster. The entity detail API exposes the localized standalone description, with English fallback. The offline detail surface may show static cached copy without fabricating visit state.
+
+`GET /api/v1/sights/{id}/achievements` includes the caller's own active archived confirmations with `archived=true`; no other user's archived claims are returned. Archived definitions cannot be newly confirmed or edited, but the caller can revoke their confirmation. Reviewed successor edges preserve both definitions and original criteria. When both predecessor and successor are explicitly confirmed by the same user, only the successor contributes to the read-time footprint; revoking either recomputes credit without deleting evidence or independent visits. The `countsTowardProgress` flag exposes effective credit. Account export/erasure still operates on raw history.
+
+
+Achievement succession is append-only and supports multiple historical versions. The successor ledger marks the target PUBLISHED or RETIRED for static validation; a missing retired definition on a new installation is not an error. Read-time credit follows the newest explicitly confirmed descendant, and revocation restores the next eligible historical claim. Cycles, multiple incoming/outgoing edges, reassignments and republication of a historical predecessor are rejected. Once any confirmation exists, the semantic criterion, tier and point are immutable for that key. Title-only copy edits are allowed. An explicitly reviewed editorial criterion correction may be recorded in `attraction-achievement-copy-reviews.tsv`, keyed by stable parent UUID, achievement slug, language and SHA-256 of both exact UTF-8 text versions; older upgrades can follow approved chains. This is not permission to change semantic criteria. A semantic revision uses a new slug and an explicit reviewed successor edge, not an overwrite of the user's old evidence.

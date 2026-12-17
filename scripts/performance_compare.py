@@ -165,14 +165,23 @@ def compare(base, candidate, output):
              "Median paired percentage change; times are median of three run-level metrics.", ""]
     if changed_harness:
         lines += ["Candidate benchmark sources were used on both revisions (harness differs from base). "
-                  "Review fixture changes independently; incompatible base results are inconclusive.", ""]
-    hard_failure = bool(failures["pr"])
+                  "Review fixture changes independently; the same harness must run on both revisions.", ""]
+    # A missing baseline cannot establish a passing paired comparison.
+    hard_failure = bool(failures["pr"] or failures["base"])
     regressions = []
     if failures["pr"]:
         lines += [f"**ERROR:** candidate benchmark failed or was incomplete in pairs {failures['pr']}.", ""]
-    if failures["base"]:
-        lines += [f"**INCONCLUSIVE:** baseline benchmark failed or was incomplete in pairs {failures['base']}. "
-                  "Existing candidate test gates remain active; no relative pass is claimed.", ""]
+    baseline_blocked = bool(changed_harness and failures["base"] and not failures["pr"])
+    if baseline_blocked:
+        details = (f"The changed harness passed on the candidate, but the baseline did not produce all paired "
+                   f"measurements (pairs {failures['base']}). No comparison passed. Check the baseline logs. "
+                   "If the harness needs candidate-only API or fixtures, land that API/fixture change with "
+                   "the base-compatible harness first; introduce the new harness in a follow-up PR.")
+        lines += ["**BLOCKED: BASELINE_NOT_COMPARABLE.** " + details, ""]
+        print("::error title=BASELINE_NOT_COMPARABLE::" + details)
+    elif failures["base"]:
+        lines += [f"**ERROR:** baseline benchmark failed or was incomplete in pairs {failures['base']}. "
+                  "No relative pass is claimed; inspect the baseline logs.", ""]
     if not any(failures.values()):
         lines += ["| Metric | Base (ms) | PR (ms) | Change | Verdict | 50 ms budget |",
                   "|---|---:|---:|---:|---|---|"]
@@ -203,7 +212,7 @@ def compare(base, candidate, output):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write(report)
     print(report)
-    return int(hard_failure or bool(regressions))
+    return 2 if baseline_blocked else int(hard_failure or bool(regressions))
 
 
 if __name__ == "__main__":

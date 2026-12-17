@@ -49,6 +49,7 @@ internal fun placeActionModel(
     placeId: String,
     conflictIds: List<String> = emptyList(),
     retryableConflictIds: Set<String> = conflictIds.toSet(),
+    streamBlocked: Boolean = false,
 ): PlaceActionModel {
     val projection = state.project(placeId)
     val episodes = state.wantEpisodesByPlace[placeId].orEmpty().filter { it.placeId == placeId }
@@ -67,7 +68,7 @@ internal fun placeActionModel(
     }
     val fulfilmentOpen = projection.fulfilment as? FulfilmentStatus.Open
     val fulfilled = projection.fulfilment as? FulfilmentStatus.Fulfilled
-    val blocked = conflictIds.isNotEmpty()
+    val blocked = conflictIds.isNotEmpty() || streamBlocked
     return PlaceActionModel(
         ink = projection.inkState,
         been = projection.isBeen,
@@ -104,13 +105,6 @@ internal fun bulkWantSteps(
     return steps
 }
 
-/** Inverse of [bulkWantSteps], last change first. */
-internal fun undoBulkWant(applied: List<BulkWantStep>): List<BulkWantStep> =
-    applied.asReversed().map { step ->
-        val inverse = if (step.action == WantAction.SET) WantAction.CLEAR else WantAction.SET
-        step.copy(action = inverse)
-    }
-
 internal data class WantConflictRef(val id: String, val retryable: Boolean)
 
 internal fun wantConflictRefs(conflicts: List<PendingMutation>, placeId: String): List<WantConflictRef> =
@@ -127,16 +121,15 @@ internal fun wantConflictRefs(conflicts: List<PendingMutation>, placeId: String)
 internal fun wantConflictIds(conflicts: List<PendingMutation>, placeId: String): List<String> =
     wantConflictRefs(conflicts, placeId).map { it.id }
 
-/** Bulk undo is only for operations the server can still reverse. A conflicted or discarded one is not. */
-internal fun offeredUndoSteps(steps: List<AppliedBulkWant>, conflicts: List<PendingMutation>): List<AppliedBulkWant> {
-    val blocked = conflicts.mapNotNullTo(HashSet()) { mutation ->
-        if (mutation.mutationType == "WANT_MUTATE" && mutation.state == MutationState.CONFLICT) {
-            mutation.clientMutationId
-        } else {
-            null
-        }
-    }
-    return steps.filterNot { it.operationId in blocked }
+/** History comes from the revision-bound server feed; pending deletes and reopened episodes are not closed history. */
+internal fun visibleClosedHistory(
+    history: List<io.tripventory.shared.api.WantEpisodeDto>,
+    snapshot: ExploreStoreSnapshot,
+    placeId: String,
+): List<io.tripventory.shared.api.WantEpisodeDto> {
+    val open = snapshot.state.wantEpisodesByPlace[placeId].orEmpty().filter { it.isOpen }.mapTo(hashSetOf()) { it.episodeId }
+    return history.filter { it.geoEntityId == placeId && it.closedAt != null &&
+        it.episodeId !in open && it.episodeId !in snapshot.pendingHistoryDeletes }
 }
 
 private fun openEpisode(episodes: List<WantEpisode>, fulfilment: FulfilmentStatus): WantEpisode? {

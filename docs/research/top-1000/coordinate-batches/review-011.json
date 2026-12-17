@@ -1,0 +1,667 @@
+{
+  "batch_id": "011",
+  "reviewed_name_count": 150,
+  "name_reviews": [
+    {
+      "id": "salt-cathedral-of-zipaquira",
+      "same_name_ids": [
+        "zipaquira-salt-cathedral"
+      ]
+    },
+    {
+      "id": "san-blas-islands",
+      "same_name_ids": [
+        "san-blas-guna-yala-islands"
+      ]
+    }
+  ],
+  "wikipedia_status_counts": {
+    "NO_PRIMARY_POINT": 94,
+    "REVIEW_REQUIRED": 56
+  },
+  "alias_status_counts": {
+    "NO_PRIMARY_POINT": 36,
+    "REVIEW_REQUIRED": 64
+  },
+  "alias_titles_attempted": {
+    "rangiroa-tiputa-pass": "Tiputa Pass",
+    "raouche-pigeon-rocks": "Raouché",
+    "rapa-nui-rano-raraku": "Rano Raraku",
+    "ras-mohammed-national-park": "Ras Muhammad National Park",
+    "rawanduz-canyon": "Rawanduz Gorge",
+    "recoleta-cemetery": "La Recoleta Cemetery",
+    "reichstag-dome": "Reichstag dome",
+    "reims-cathedral": "Reims Cathedral",
+    "rendezvous-bay": "Rendezvous Bay, Anguilla",
+    "reserve-cousteau": "Cousteau Reserve",
+    "reynisfjara-beach": "Reynisfjara",
+    "rhone-glacier": "Rhône Glacier",
+    "rhumsiki-peaks": "Rhumsiki",
+    "richard-serra-east-west-west-east": "East–West/West–East",
+    "rideau-canal-locks": "Ottawa Locks",
+    "riga-art-nouveau-district": "Art Nouveau architecture in Riga",
+    "riisitunturi": "Riisitunturi National Park",
+    "rijal-almaa-heritage-village": "Rijal Almaa",
+    "rio-camuy-cave-park": "Camuy River Cave Park",
+    "rio-dulce-canyon": "Río Dulce (Guatemala)",
+    "rio-frio-cave": "Rio Frio Cave",
+    "roatan-marine-park": "Roatán Marine Park",
+    "rocamadour-sanctuary": "Sanctuary of Rocamadour",
+    "ronchamp-chapel": "Notre-Dame du Haut",
+    "ronda-puente-nuevo": "Puente Nuevo",
+    "rosenlaui-glacier-gorge": "Rosenlaui Glacier Gorge",
+    "rosh-hanikra-grottoes": "Rosh HaNikra grottoes",
+    "rothenburg-plonlein": "Plönlein",
+    "rotterdam-cube-houses": "Cube house",
+    "rottnest-island-quokkas": "Thomson Bay",
+    "rottnest-little-salmon-bay": "Little Salmon Bay",
+    "roy-s-peak": "Roys Peak",
+    "royal-naval-dockyard-bermuda": "Royal Naval Dockyard, Bermuda",
+    "royal-palace-phnom-penh": "Royal Palace of Cambodia",
+    "royal-saint-hubert-galleries": "Royal Saint-Hubert Galleries",
+    "rubjerg-knude-lighthouse": "Rubjerg Knude Lighthouse",
+    "rugova-canyon": "Rugova Canyon",
+    "ruinaulta-rhine-gorge": "Ruinaulta",
+    "ruins-of-st-paul-s": "Ruins of Saint Paul's",
+    "rundale-palace": "Rundāle Palace",
+    "ruskeala-marble-canyon": "Ruskeala",
+    "ruta-de-las-flores": "Ruta de las Flores",
+    "saba-marine-park": "Saba National Marine Park",
+    "sacre-c-ur": "Sacré-Cœur, Paris",
+    "sacsayhuaman": "Sacsayhuamán",
+    "sagada-hanging-coffins": "Hanging coffins of Sagada",
+    "saguaro-signal-hill": "Signal Hill (Saguaro National Park)",
+    "saguenay-fjord": "Saguenay Fjord",
+    "saimaluu-tash-petroglyphs": "Saimaluu-Tash",
+    "saint-catherine-monastery": "Saint Catherine's Monastery",
+    "saint-isaac-s-cathedral": "Saint Isaac's Cathedral",
+    "saint-malo-ramparts": "Saint-Malo",
+    "saint-peter-and-paul-cathedral-paramaribo": "Saint Peter and Paul Cathedral, Paramaribo",
+    "saipan-grotto": "The Grotto (Saipan)",
+    "saksun-lagoon": "Saksun",
+    "sakurajima-volcano": "Sakurajima",
+    "salamis-ruins": "Salamis, Cyprus",
+    "saleaula-lava-fields": "Sale'aula",
+    "salinas-grandes-jujuy": "Salinas Grandes (Jujuy and Salta)",
+    "salisbury-plain-king-penguins": "Salisbury Plain, South Georgia",
+    "salkantay-pass": "Salkantay",
+    "salt-cathedral-of-zipaquira": "Salt Cathedral of Zipaquirá",
+    "salt-river-bay-bioluminescence": "Salt River Bay National Historical Park and Ecological Preserve",
+    "salto-aponguao": "Salto Aponguao",
+    "salto-de-jimenoa": "Salto de Jimenoa",
+    "saltos-del-monday": "Monday Falls",
+    "salvador-pelourinho": "Historic Center of Salvador, Bahia",
+    "sam-phan-bok": "Sam Phan Bok",
+    "samana-el-limon-falls": "Salto El Limón",
+    "samarra-malwiya-minaret": "Great Mosque of Samarra",
+    "san-blas-islands": "San Blas Islands",
+    "san-gimignano-towers": "San Gimignano",
+    "san-rafael-glacier": "San Rafael Glacier",
+    "sanchi-stupa": "Sanchi",
+    "sanctuary-of-truth-pattaya": "Sanctuary of Truth",
+    "sandwich-harbour": "Sandwich Harbour",
+    "sandy-spit": "Sandy Spit",
+    "santa-ana-volcano": "Santa Ana Volcano",
+    "santa-cruz-island-painted-cave": "Painted Cave (Santa Cruz Island)",
+    "santa-elena-cloud-forest": "Santa Elena Cloud Forest Reserve",
+    "santa-maria-santiaguito": "Santa María (volcano)",
+    "santo-antao-paul-valley": "Ribeira do Paul",
+    "santo-domingo-de-guzman-oaxaca": "Church of Santo Domingo de Guzmán",
+    "sapa-rice-terraces": "Sa Pa",
+    "saqqara-step-pyramid": "Pyramid of Djoser",
+    "sarajevo-bascarsija": "Baščaršija",
+    "sarakiniko-beach-milos": "Sarakiniko (Milos)",
+    "sarek-rapadalen": "Rapa Valley",
+    "sary-chelek-lake": "Sary-Chelek",
+    "sary-mogol-tulpar-kul": "Tulpar-Kul",
+    "saunders-island-the-neck": "Saunders Island, Falkland Islands",
+    "saxer-lucke": "Saxer Lücke",
+    "scarisoara-ice-cave": "Scărișoara Cave",
+    "schwabacher-landing": "Schwabacher Landing",
+    "scotts-head-marine-reserve": "Soufrière Scotts Head Marine Reserve",
+    "sechin": "Cerro Sechín",
+    "sedona-cathedral-rock": "Cathedral Rock",
+    "segovia-aqueduct": "Aqueduct of Segovia",
+    "selaron-steps": "Escadaria Selarón",
+    "senja-segla": "Segla"
+  },
+  "new_points": [
+    "rangiroa-tiputa-pass",
+    "ranomafana-national-park",
+    "raouche-pigeon-rocks",
+    "ras-mohammed-national-park",
+    "ratargul-swamp-forest",
+    "rawanduz-canyon",
+    "reach-falls",
+    "recoleta-cemetery",
+    "reichstag-dome",
+    "rendezvous-bay",
+    "reserve-cousteau",
+    "reynisfjara-beach",
+    "rhone-glacier",
+    "richard-serra-east-west-west-east",
+    "richat-structure",
+    "rideau-canal-locks",
+    "riga-art-nouveau-district",
+    "riisitunturi",
+    "rijal-almaa-heritage-village",
+    "rijksmuseum",
+    "rio-camuy-cave-park",
+    "rio-celeste",
+    "rio-frio-cave",
+    "rio-on-pools",
+    "risin-og-kellingin",
+    "roatan-marine-park",
+    "rocamadour-sanctuary",
+    "rock-of-cashel",
+    "rock-of-gibraltar",
+    "ronda-puente-nuevo",
+    "roque-nublo",
+    "rose-hall-great-house",
+    "rosenlaui-glacier-gorge",
+    "rosh-hanikra-grottoes",
+    "rothenburg-plonlein",
+    "rotterdam-cube-houses",
+    "rottnest-little-salmon-bay",
+    "routeburn-track",
+    "roy-s-peak",
+    "royal-manas-national-park",
+    "royal-naval-dockyard-bermuda",
+    "royal-palace-phnom-penh",
+    "royal-saint-hubert-galleries",
+    "royal-tyrrell-museum",
+    "rubjerg-knude-lighthouse",
+    "ruby-beach",
+    "rugova-canyon",
+    "ruinaulta-rhine-gorge",
+    "ruins-of-st-paul-s",
+    "rundale-palace",
+    "saba-marine-park",
+    "sacre-c-ur",
+    "sacsayhuaman",
+    "sagada-hanging-coffins",
+    "saguaro-signal-hill",
+    "saimaluu-tash-petroglyphs",
+    "saint-catherine-monastery",
+    "saint-isaac-s-cathedral",
+    "saint-malo-ramparts",
+    "saint-peter-and-paul-cathedral-paramaribo",
+    "sainte-chapelle",
+    "saipan-grotto",
+    "sajama-national-park",
+    "saksun-lagoon",
+    "sakurajima-volcano",
+    "salamis-ruins",
+    "salang-pass",
+    "saleaula-lava-fields",
+    "salinas-grandes-jujuy",
+    "salisbury-plain-king-penguins",
+    "salt-cathedral-of-zipaquira",
+    "salto-aponguao",
+    "saltos-del-monday",
+    "salvador-pelourinho",
+    "sam-phan-bok",
+    "samana-el-limon-falls",
+    "samaria-gorge",
+    "samarra-malwiya-minaret",
+    "samburu-national-reserve",
+    "san-blas-islands",
+    "san-juan-de-gaztelugatxe",
+    "san-rafael-glacier",
+    "sanctuary-of-truth-pattaya",
+    "sandwich-harbour",
+    "sandy-spit",
+    "sani-pass",
+    "sanssouci-palace",
+    "santa-ana-volcano",
+    "santa-claus-village",
+    "santa-cruz-island-painted-cave",
+    "santa-elena-cloud-forest",
+    "santa-maria-santiaguito",
+    "santa-rosa-national-park",
+    "santo-domingo-de-guzman-oaxaca",
+    "saona-island",
+    "saqqara-step-pyramid",
+    "sarajevo-bascarsija",
+    "sarakiniko-beach-milos",
+    "sarek-rapadalen",
+    "sary-chelek-lake",
+    "sary-mogol-tulpar-kul",
+    "savuti",
+    "saxer-lucke",
+    "scarisoara-ice-cave",
+    "schafberg",
+    "schwabacher-landing",
+    "scoresby-sund",
+    "sea-lion-island",
+    "seceda",
+    "sechin",
+    "sedona-cathedral-rock",
+    "segovia-aqueduct",
+    "sehlabathebe-national-park",
+    "selaron-steps",
+    "seljalandsfoss",
+    "semuc-champey",
+    "senado-square",
+    "senja-segla"
+  ],
+  "accepted_alias_ids": [
+    "rangiroa-tiputa-pass",
+    "ras-mohammed-national-park",
+    "reichstag-dome",
+    "reynisfjara-beach",
+    "riisitunturi",
+    "rio-camuy-cave-park",
+    "ronda-puente-nuevo",
+    "rosh-hanikra-grottoes",
+    "rotterdam-cube-houses",
+    "royal-palace-phnom-penh",
+    "ruinaulta-rhine-gorge",
+    "ruins-of-st-paul-s",
+    "saba-marine-park",
+    "saint-peter-and-paul-cathedral-paramaribo",
+    "sakurajima-volcano",
+    "salamis-ruins",
+    "salinas-grandes-jujuy",
+    "samarra-malwiya-minaret",
+    "sanctuary-of-truth-pattaya",
+    "santo-domingo-de-guzman-oaxaca",
+    "saqqara-step-pyramid",
+    "sarajevo-bascarsija",
+    "sarek-rapadalen",
+    "sedona-cathedral-rock",
+    "selaron-steps"
+  ],
+  "accepted_named_wikidata_ids": [
+    "roy-s-peak",
+    "royal-manas-national-park",
+    "royal-naval-dockyard-bermuda",
+    "sacre-c-ur"
+  ],
+  "reused_points": {
+    "rapa-nui-rano-raraku": "achievement:easter-island-moai/rano-raraku",
+    "reims-cathedral": "component:601-001",
+    "ronchamp-chapel": "component:1321-012",
+    "saint-basil-s-cathedral": "achievement:kremlin-red-square/st-basils",
+    "san-gimignano-towers": "component:550-001",
+    "sanchi-stupa": "component:524-001",
+    "santiago-de-compostela-cathedral": "component:347-001"
+  },
+  "manual_point_rationales": {
+    "rendezvous-bay": "Named Rendezvous Bay in Anguilla, not the Antigua homonym returned by the first query.",
+    "richard-serra-east-west-west-east": "Documented representative access-side point for the named multi-part installation across the desert, not a town center.",
+    "rideau-canal-locks": "Specifically the Ottawa Locks 1–8 public location; UNESCO Rideau component markers near Kingston and other canal reaches do not locate these locks.",
+    "rosenlaui-glacier-gorge": "Named gorge public visitor area, not the higher glacier or village.",
+    "rothenburg-plonlein": "Named medieval street fork at Plönlein, not Rothenburg town centre.",
+    "saguaro-signal-hill": "NPS geographic point for Signal Hill in the park’s western district, not unrelated Signal Hills.",
+    "schwabacher-landing": "NPS public entry/parking reference for the named landing rather than Grand Teton park center.",
+    "sarakiniko-beach-milos": "Named Sarakíniko beach on Milos, independently corroborated by mapped white-rock inlet.",
+    "senja-segla": "Named Segla mountain on Senja rather than neighbouring Hesten or the viewpoint on the road.",
+    "samana-el-limon-falls": "Dominican film authority identifies the specific Salto El Limón waterfall on Samaná, not the settlement of El Limón.",
+    "saipan-grotto": "Named Grotto cave on Saipan, cross-checked against the mapped entrance, not the nearby Bird Island lookout.",
+    "rawanduz-canyon": "Mapped named viewpoint on the Rawanduz canyon rim, not the municipality or a wider tributary.",
+    "reach-falls": "Named waterfall on the Drivers River in Portland Parish, not the similarly named district locality.",
+    "rio-frio-cave": "Named Rio Frio Cave point in Mountain Pine Ridge, separately listed from Rio On Pools.",
+    "rio-on-pools": "Named pools reference in Mountain Pine Ridge, separately listed from Rio Frio Cave.",
+    "rocamadour-sanctuary": "Mapped sanctuary complex rather than either upper château or municipality.",
+    "rottnest-little-salmon-bay": "Correct mapped Little Salmon Bay, distinct from neighbouring Salmon Bay and the Thomson Bay settlement.",
+    "saimaluu-tash-petroglyphs": "Research paper records the named Saimaluu-Tash I rock-art valley more precisely than the tentative-list regional point.",
+    "saksun-lagoon": "Named Pollur lagoon, not Saksun village.",
+    "salto-aponguao": "Named Chinak-Merú falls on the Aponwao River, not the Canaima national park representative point.",
+    "san-rafael-glacier": "Representative coordinate within the named tidewater glacier, corroborated by mapped outlet as shown in NASA radar imagery. Not intended as an exact ice front.",
+    "santa-cruz-island-painted-cave": "Named coastal cave near Profile Point, checked against the USGS quadrangle and state reserve map, not the imprecise park image location.",
+    "sary-chelek-lake": "Named Sary-Chelek lake rather than whole biosphere reserve or other lakes in it.",
+    "sary-mogol-tulpar-kul": "Mapped Tulpar-Kul lake near the Trans-Alay range, not Sary-Mogol village or the day-walk start.",
+    "saxer-lucke": "Named mountain saddle in the Alpstein, not the cable-car lower station or the panorama’s parking point.",
+    "seceda": "Val Gardena’s named ridge viewpoint, not the route-start addresses on hiking guides.",
+    "senado-square": "Mapped Largo do Senado footprint, not the matching QID’s Macau Historic Centre property marker.",
+    "raouche-pigeon-rocks": "Named offshore rocks along the Raouché corniche rather than the Beirut neighbourhood center; independent travel source also locates the formation at this stretch of shore.",
+    "ratargul-swamp-forest": "Mapped forest footprint distinct from Ratargul village, corroborated by the national tourism location and photographed forest.",
+    "riga-art-nouveau-district": "Representative Alberta iela 12 anchor in the Quiet Centre, the Riga Art Nouveau Centre identified by the city’s tourism board. Not the Historic Centre midpoint.",
+    "rijal-almaa-heritage-village": "Named historic village and museum precinct in Asir, corroborated by Saudi Arabia’s UNESCO tentative-list submission.",
+    "rose-hall-great-house": "Named Rose Hall estate near Montego Bay, not a local legend or a similarly named house.",
+    "sagada-hanging-coffins": "Mapped Echo Valley burial site in Sagada, independently corroborated by the local feature listing. Not a generic Cordillera marker.",
+    "saleaula-lava-fields": "Specific mapped Sale’aula Lava Fields visitor site rather than the village centroid.",
+    "sani-pass": "Representative physical pass position, not either border post or a navigation instruction. The pass is a Lesotho–South Africa crossing.",
+    "santa-ana-volcano": "Smithsonian named Ilamatepec reference, not the city of Santa Ana or neighbouring Coatepeque Caldera.",
+    "santa-maria-santiaguito": "Smithsonian’s named Caliente vent is representative of the Santiaguito dome cluster and avoids the separate Santa María summit.",
+    "schafberg": "Named Salzkammergut summit above Wolfgangsee, cross-checked against the independent mapped peak and distinguished from Austrian homonyms.",
+    "rio-celeste": "Representative named waterfall along the Río Celeste visitor trail, not the river-wide coordinate or the station parking lot.",
+    "saint-malo-ramparts": "Named Porte Saint-Vincent in the ramparts and representative start of the walled-city walk; the municipality verifies the specific gate.",
+    "salisbury-plain-king-penguins": "Representative plain-scale reference associated with the managed public visitor site, not a nest, breeding boundary, or landing instruction.",
+    "salvador-pelourinho": "Mapped Largo do Pelourinho in the Upper Town, not the whole Salvador Historic Centre UNESCO marker.",
+    "santa-elena-cloud-forest": "Map footprint of the named Santa Elena reserve, not Santa Elena town or the neighbouring Monteverde reserve.",
+    "savuti": "Named Savuti public visitor camp reference; not the whole of Chobe National Park or sensitive animal locations."
+  },
+  "territory_checks": {
+    "rugova-canyon": "The GeoData country tag RS is not used as the Tripventory territory; the canyon is at Peja in Kosovo and retains XKX.",
+    "saba-marine-park": "GeoData BQ corresponds to the BES territory under this catalogue.",
+    "sanctuary-of-truth-pattaya": "The source’s NO geotag is inconsistent with the site description and coordinates in Pattaya; retain THA.",
+    "scoresby-sund": "GeoData NO is inconsistent with the named Greenland fjord system and coordinates; retain GRL. The coordinate represents the sound, not Ittoqqortoormiit or channels inside the system.",
+    "reims-cathedral": "The Cathedral’s named component and the candidate-only wider ensemble share a representative pin; no independent visits were inferred.",
+    "samarra-malwiya-minaret": "The mosque/minaret location is separate from the extensive Samarra serial archaeological landscape’s representative coordinate."
+  },
+  "nearby_pairs": [
+    {
+      "left_id": "easter-island-moai",
+      "right_id": "rapa-nui-rano-raraku",
+      "distance_m": 476.7
+    },
+    {
+      "left_id": "rapa-nui-ahu-tongariki",
+      "right_id": "rapa-nui-rano-raraku",
+      "distance_m": 1203.52
+    },
+    {
+      "left_id": "el-ateneo-grand-splendid",
+      "right_id": "recoleta-cemetery",
+      "distance_m": 901.49
+    },
+    {
+      "left_id": "palacio-barolo",
+      "right_id": "recoleta-cemetery",
+      "distance_m": 2479.73
+    },
+    {
+      "left_id": "berlin-cathedral",
+      "right_id": "reichstag-dome",
+      "distance_m": 1692.62
+    },
+    {
+      "left_id": "berlin-tv-tower",
+      "right_id": "reichstag-dome",
+      "distance_m": 2268.52
+    },
+    {
+      "left_id": "brandenburg-gate",
+      "right_id": "reichstag-dome",
+      "distance_m": 278.57
+    },
+    {
+      "left_id": "museum-island-pergamon-museum",
+      "right_id": "reichstag-dome",
+      "distance_m": 1527.3
+    },
+    {
+      "left_id": "furka-pass",
+      "right_id": "rhone-glacier",
+      "distance_m": 2956.2
+    },
+    {
+      "left_id": "parliament-hill-ottawa",
+      "right_id": "rideau-canal-locks",
+      "distance_m": 199.38
+    },
+    {
+      "left_id": "amsterdam-canal-belt",
+      "right_id": "rijksmuseum",
+      "distance_m": 580.92
+    },
+    {
+      "left_id": "anne-frank-house",
+      "right_id": "rijksmuseum",
+      "distance_m": 1697.03
+    },
+    {
+      "left_id": "rio-frio-cave",
+      "right_id": "rio-on-pools",
+      "distance_m": 2601.81
+    },
+    {
+      "left_id": "grand-place-brussels",
+      "right_id": "royal-saint-hubert-galleries",
+      "distance_m": 202.79
+    },
+    {
+      "left_id": "a-ma-temple",
+      "right_id": "ruins-of-st-paul-s",
+      "distance_m": 1594.91
+    },
+    {
+      "left_id": "guia-fortress",
+      "right_id": "ruins-of-st-paul-s",
+      "distance_m": 978.68
+    },
+    {
+      "left_id": "macau-tower",
+      "right_id": "ruins-of-st-paul-s",
+      "distance_m": 2016.94
+    },
+    {
+      "left_id": "mount-scenery-saba",
+      "right_id": "saba-marine-park",
+      "distance_m": 1137.41
+    },
+    {
+      "left_id": "arc-de-triomphe",
+      "right_id": "sacre-c-ur",
+      "distance_m": 3785.37
+    },
+    {
+      "left_id": "eiffel-tower",
+      "right_id": "sacre-c-ur",
+      "distance_m": 4735.38
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "sacre-c-ur",
+      "distance_m": 2970.79
+    },
+    {
+      "left_id": "galerie-vivienne",
+      "right_id": "sacre-c-ur",
+      "distance_m": 2231.04
+    },
+    {
+      "left_id": "louvre",
+      "right_id": "sacre-c-ur",
+      "distance_m": 2922.94
+    },
+    {
+      "left_id": "musee-d-orsay",
+      "right_id": "sacre-c-ur",
+      "distance_m": 3200.4
+    },
+    {
+      "left_id": "notre-dame-paris",
+      "right_id": "sacre-c-ur",
+      "distance_m": 3776.09
+    },
+    {
+      "left_id": "palais-garnier",
+      "right_id": "sacre-c-ur",
+      "distance_m": 1831.57
+    },
+    {
+      "left_id": "passage-des-panoramas",
+      "right_id": "sacre-c-ur",
+      "distance_m": 1730.39
+    },
+    {
+      "left_id": "kremlin-red-square",
+      "right_id": "saint-basil-s-cathedral",
+      "distance_m": 212.01
+    },
+    {
+      "left_id": "mount-sinai",
+      "right_id": "saint-catherine-monastery",
+      "distance_m": 1820.38
+    },
+    {
+      "left_id": "church-of-the-savior-on-spilled-blood",
+      "right_id": "saint-isaac-s-cathedral",
+      "distance_m": 1410.26
+    },
+    {
+      "left_id": "hermitage-winter-palace",
+      "right_id": "saint-isaac-s-cathedral",
+      "distance_m": 787.82
+    },
+    {
+      "left_id": "arc-de-triomphe",
+      "right_id": "sainte-chapelle",
+      "distance_m": 4194.48
+    },
+    {
+      "left_id": "eiffel-tower",
+      "right_id": "sainte-chapelle",
+      "distance_m": 3710.86
+    },
+    {
+      "left_id": "centre-pompidou",
+      "right_id": "sainte-chapelle",
+      "distance_m": 797.94
+    },
+    {
+      "left_id": "galerie-vivienne",
+      "right_id": "sainte-chapelle",
+      "distance_m": 1327.95
+    },
+    {
+      "left_id": "louvre",
+      "right_id": "sainte-chapelle",
+      "distance_m": 802.07
+    },
+    {
+      "left_id": "musee-d-orsay",
+      "right_id": "sainte-chapelle",
+      "distance_m": 1448.76
+    },
+    {
+      "left_id": "notre-dame-paris",
+      "right_id": "sainte-chapelle",
+      "distance_m": 438.95
+    },
+    {
+      "left_id": "palais-garnier",
+      "right_id": "sainte-chapelle",
+      "distance_m": 2094.23
+    },
+    {
+      "left_id": "passage-des-panoramas",
+      "right_id": "sainte-chapelle",
+      "distance_m": 1777.39
+    },
+    {
+      "left_id": "sacre-c-ur",
+      "right_id": "sainte-chapelle",
+      "distance_m": 3491.66
+    },
+    {
+      "left_id": "paris-catacombs",
+      "right_id": "sainte-chapelle",
+      "distance_m": 2555.55
+    },
+    {
+      "left_id": "al-askari-shrine-samarra",
+      "right_id": "samarra-malwiya-minaret",
+      "distance_m": 960.11
+    },
+    {
+      "left_id": "monteverde-cloud-forest",
+      "right_id": "santa-elena-cloud-forest",
+      "distance_m": 4674.52
+    },
+    {
+      "left_id": "alcazar-of-segovia",
+      "right_id": "segovia-aqueduct",
+      "distance_m": 1336.32
+    },
+    {
+      "left_id": "museum-of-tomorrow-rio",
+      "right_id": "selaron-steps",
+      "distance_m": 2245.74
+    },
+    {
+      "left_id": "a-ma-temple",
+      "right_id": "senado-square",
+      "distance_m": 1252.92
+    },
+    {
+      "left_id": "guia-fortress",
+      "right_id": "senado-square",
+      "distance_m": 1071.59
+    },
+    {
+      "left_id": "macau-tower",
+      "right_id": "senado-square",
+      "distance_m": 1606.51
+    },
+    {
+      "left_id": "ruins-of-st-paul-s",
+      "right_id": "senado-square",
+      "distance_m": 411.35
+    },
+    {
+      "left_id": "selaron-steps",
+      "right_id": "sugarloaf-mountain",
+      "distance_m": 4446.08
+    },
+    {
+      "left_id": "rock-of-gibraltar",
+      "right_id": "unesco-1500",
+      "distance_m": 221.52
+    },
+    {
+      "left_id": "selaron-steps",
+      "right_id": "unesco-1548",
+      "distance_m": 2099.98
+    },
+    {
+      "left_id": "samarra-malwiya-minaret",
+      "right_id": "unesco-276",
+      "distance_m": 4893.67
+    },
+    {
+      "left_id": "reims-cathedral",
+      "right_id": "unesco-601",
+      "distance_m": 0.0
+    }
+  ],
+  "candidate_holds": {
+    "rhumsiki-peaks": "Rhumsiki village is not the peaks. Need a verified viewpoint or named peak instead of a village centroid.",
+    "rio-dulce-canyon": "River-wide candidate does not locate the named canyon experience.",
+    "rio-grande-bamboo-rafting": "The broad river is not a verified public rafting launch or operator-independent route reference.",
+    "roatan-west-bay-reef": "The named reef is more specific than the whole Roatán Marine Park. A beach or municipal point would be misleading.",
+    "rottnest-island-quokkas": "The Thomson Bay settlement coordinate is not an independently verified visitor encounter point. A wildlife sighting is not guaranteed.",
+    "ruaha-national-park": "Candidate rounds to half degrees; choose a documented public park entrance or visitor area.",
+    "rupununi-savannah": "Large seasonal landscape with multiple widely spaced visit areas; no fixed point reviewed for this entry.",
+    "rurutu-whale-waters": "Island and port marks do not identify a fixed, distinct offshore whale-watching site.",
+    "ruta-de-las-flores": "Named scenic route traverses multiple towns; choose a documented representative point rather than a route-wide centre.",
+    "saint-helena-whale-shark-waters": "Seasonal and mobile wildlife; no exact location is implied by the island centroid.",
+    "salt-cay-whale-waters": "Whale encounter area is not the island midpoint; a fixed qualified visitor point was not confirmed.",
+    "salt-river-bay-bioluminescence": "The broader national historical park includes several shorelines and bays; do not copy the park marker to the named nighttime experience.",
+    "samana-whale-sanctuary": "Need a documented public visitor departure or the specific sanctuary reference, not the town/subprovince marker.",
+    "sapa-rice-terraces": "Town location does not identify a named rice-terrace visit.",
+    "romsdalseggen": "The ridge-traverse name does not yet have a verified representative point; different published map markers correspond to the bus departure, trailhead and end.",
+    "ruskeala-marble-canyon": "The candidate is Ruskeala settlement rather than the named flooded marble quarry.",
+    "russell-glacier": "Research dataset positions cover survey segments; mineral or ice sheet coordinates do not provide a verified representative glacier point for this entry.",
+    "ryongmun-cave": "Generic geo results did not confirm the intended North Korean visitor cave rather than an identically transliterated place.",
+    "saguenay-fjord": "The returned point is for the national park. The fjord and its different parks or marine reserves are not interchangeable.",
+    "salkantay-pass": "The first result is the named mountain and itinerary sources show conflicting positions; hold the pass rather than substituting the summit or a trek waypoint.",
+    "salto-de-jimenoa": "Several falls have the name Jimenoa, and maps distinguish I and II. The generic label needs a precise named scope before choosing a point.",
+    "sam-sand-dunes-jaisalmer": "Different published coordinates describe Sam village, tour offices, or visitor stretches; no exact suitable point was established for the dunes.",
+    "santo-antao-paul-valley": "The candidate is the river and a different candidate is the Cova crater. Neither is assumed to represent the named valley visit.",
+    "saunders-island-the-neck": "Operator publishing a general island location does not establish a point for the named isthmus; do not copy it or a nest location.",
+    "scotts-head-marine-reserve": "The harbour/marine district has multiple sites. No named representative point confirmed for the protected waters as distinct from the Scott’s Head village."
+  },
+  "collision_holds": {},
+  "batch_resolved": 125,
+  "approved_selected_pair_count": 51,
+  "pending_selected_pairs": [
+    {
+      "left_id": "kremlin-red-square",
+      "right_id": "saint-basil-s-cathedral",
+      "distance_m": 212.01,
+      "severity": "REVIEW",
+      "both_selected": true,
+      "reason": "The cathedral is an explicitly named child of the Kremlin/Red Square experience. Reuse its distinct point but do not assume independent shortlist visit credit or treat an umbrella visit as a cathedral visit."
+    }
+  ],
+  "identity_notes": {
+    "reims-cathedral": "The existing cathedral component sits on the named building and shares coordinates with the candidate-only wider ensemble. Keep the ensemble record and do not infer visit equivalence.",
+    "san-blas-islands": "San Blas / Guna Yala archipelago alternate remains under its stable reserve ID; no second pin was added.",
+    "salt-cathedral-of-zipaquira": "The reverse-name reserve record is a provisional alternate, not a second church. No alternate ID removed.",
+    "senado-square": "Existing Wikidata link of the UNESCO umbrella cannot stand in for the square’s own position; only the separately checked plaza point is used."
+  }
+}

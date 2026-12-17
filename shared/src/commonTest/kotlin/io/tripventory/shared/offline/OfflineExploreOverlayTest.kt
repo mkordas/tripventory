@@ -11,7 +11,6 @@ import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.explore.FulfilmentStatus
 import io.tripventory.shared.explore.InkState
-import io.tripventory.shared.explore.WantEpisode
 import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -308,12 +307,6 @@ class OfflineExploreOverlayTest {
         )
         val clearId = nextId()
         val clear = wantMutation(placeId, WantAction.CLEAR, expectedRev = "2", clientOccurredAt = "2026-05-02T10:01:00Z", id = clearId)
-        val previous = WantEpisode(
-            episodeId = "pending:set-op",
-            placeId = placeId,
-            wantedOn = LocalDate(2026, 5, 2),
-            wantedAtEpochMs = 1L,
-        )
         val undo = mutation(
             "WANT_MUTATE",
             json.encodeToString(
@@ -326,7 +319,6 @@ class OfflineExploreOverlayTest {
                         episodeId = clearId,
                         clientOccurredAt = "2026-05-02T10:02:00Z",
                         dependsOnMutationId = clearId,
-                        undoPrevious = previous,
                     ),
                 ),
             ),
@@ -360,7 +352,6 @@ class OfflineExploreOverlayTest {
         )
         val setId = nextId()
         val set = wantMutation(placeId, WantAction.SET, expectedRev = "1", clientOccurredAt = "2026-06-02T10:00:00Z", id = setId)
-        val previous = WantEpisode(episodeId = "E1", placeId = placeId, wantedOn = LocalDate(2026, 5, 1))
         val undo = mutation(
             "WANT_MUTATE",
             json.encodeToString(
@@ -373,7 +364,6 @@ class OfflineExploreOverlayTest {
                         episodeId = setId,
                         clientOccurredAt = "2026-06-02T10:05:00Z",
                         dependsOnMutationId = setId,
-                        undoPrevious = previous,
                     ),
                 ),
             ),
@@ -447,6 +437,35 @@ class OfflineExploreOverlayTest {
             assertEquals(null, decoded.dependsOnMutationId)
             assertEquals(context, decoded.undoContext)
         }
+    }
+
+    @Test
+    fun `discard rejected original also removes only its dependent undo`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), "discard-undo")
+        val originalId = nextId()
+        val undoId = nextId()
+        val independentId = nextId()
+        val original = wantMutation("p", WantAction.SET, id = originalId)
+        val undo = wantMutation("p", WantAction.UNDO, expectedRev = "pending:$originalId",
+            episodeId = originalId, dependsOn = originalId, id = undoId)
+        val independent = wantMutation("q", WantAction.SET, id = independentId)
+        outbox.enqueueBatch(listOf(original, undo, independent))
+        outbox.markConflict(originalId, "stale")
+        outbox.discard(originalId)
+        assertEquals(listOf(independentId), outbox.pending().map { it.clientMutationId })
+    }
+
+    @Test
+    fun `batch with blocked stream is rejected before any durable write`() = runTest {
+        val outbox = OfflineOutbox(InMemorySettings(), "atomic-batch")
+        val rejected = wantMutation("p", WantAction.SET)
+        outbox.enqueueBatch(listOf(rejected))
+        outbox.markConflict(rejected.clientMutationId, "stale")
+        val before = outbox.pending()
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            outbox.enqueueBatch(listOf(wantMutation("q", WantAction.SET), wantMutation("p", WantAction.CLEAR)))
+        }
+        assertEquals(before, outbox.pending())
     }
 
     @Test

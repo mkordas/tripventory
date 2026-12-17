@@ -26,4 +26,7 @@ data class AttractionAchievementDto(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val confirmation: AchievementConfirmationDto? = null,
+    /** Only the caller's existing active confirmation is shown for an archived definition. */
+    val archived: Boolean = false,
+    val countsTowardProgress: Boolean = confirmation != null,
 )

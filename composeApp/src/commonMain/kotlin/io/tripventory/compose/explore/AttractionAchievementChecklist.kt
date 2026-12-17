@@ -65,6 +65,7 @@ internal fun AttractionAchievementChecklist(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val openMap = rememberOpenMapPoint()
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var items by remember(attractionId) { mutableStateOf<List<AttractionAchievementDto>?>(null) }
     var loadFailed by remember(attractionId) { mutableStateOf(false) }
     var failed by remember(attractionId) { mutableStateOf(false) }
@@ -86,10 +87,10 @@ internal fun AttractionAchievementChecklist(
     if (list != null && list.isEmpty()) return
     EntitySection(
         strings.text(UiTextSightAchievements.TITLE), Modifier.testTag("sightach-checklist"),
-        trailing = list?.takeIf { it.isNotEmpty() }?.let { all ->
+        trailing = list?.filterNot { it.archived }?.takeIf { it.isNotEmpty() }?.let { all ->
             {
                 Text(
-                    strings.text(UiTextSightAchievements.TP_TOTAL, all.filter { it.confirmation != null }.sumOf { it.tp }, all.sumOf { it.tp }),
+                    strings.text(UiTextSightAchievements.TP_TOTAL, all.filter { it.countsTowardProgress }.sumOf { it.tp }, all.sumOf { it.tp }),
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.testTag("sightach-tp-total")
                 )
@@ -104,7 +105,7 @@ internal fun AttractionAchievementChecklist(
             return@EntitySection
         }
         val progress = achievementProgress(list)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (progress.total > 0) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 strings.text(UiTextSightAchievements.PROGRESS, progress.confirmed, progress.total),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
@@ -139,10 +140,20 @@ internal fun AttractionAchievementChecklist(
                             RarityTier.entries.firstOrNull { it.name == item.tier }?.let { tier ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
                                     RarityBadge(tier)
-                                    Text(strings.text(UiTextEntity.TP, item.tp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("sightach-tp-${item.slug}"))
+                                    if (!item.archived || item.countsTowardProgress) {
+                                        Text(strings.text(UiTextEntity.TP, item.tp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("sightach-tp-${item.slug}"))
+                                    }
                                 }
                             }
                             Text(item.criterion, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (item.archived) {
+                                Text(
+                                    strings.text(if (item.countsTowardProgress) UiTextSightAchievements.ARCHIVED else UiTextSightAchievements.SUPERSEDED),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("sightach-archived-${item.slug}")
+                                )
+                            }
                             if (confirmation != null) {
                                 Text(strings.text(UiTextSightAchievements.CONFIRMED), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.padding(top = 4.dp).testTag("sightach-confirmed-${item.slug}"))
                                 observationSummary(confirmation.observation, territories, strings.text(UiTextSightAchievements.ELEVATION_VALUE, confirmation.observation.observedElevationMeters ?: 0))
@@ -151,7 +162,7 @@ internal fun AttractionAchievementChecklist(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (confirmation == null) {
+                        if (confirmation == null && !item.archived) {
                             ActionPill(
                                 text = strings.text(UiTextSightAchievements.CONFIRM), icon = StatIcons.Check, filled = true,
                                 modifier = Modifier.testTag("sightach-confirm-${item.slug}"),
@@ -163,19 +174,20 @@ internal fun AttractionAchievementChecklist(
                                     }
                                 },
                             )
-                        } else {
+                        } else if (confirmation != null) {
                             ActionPill(
                                 text = strings.text(UiTextSightAchievements.UNDO), filled = false,
                                 modifier = Modifier.testTag("sightach-undo-${item.slug}"),
                                 onClick = {
                                     scope.launch {
+                                        focus.clearFocus(force = true)
                                         runCatching { api.revokeAttractionAchievement(attractionId, item.slug) }
                                             .onSuccess { failed = false; editing = null; reload++; onChanged() }
                                             .onFailure { if (it is CancellationException) throw it; failed = true }
                                     }
                                 },
                             )
-                            TextButton(onClick = { editing = if (editing == item.slug) null else item.slug }, modifier = Modifier.testTag("sightach-details-${item.slug}")) {
+                            if (!item.archived) TextButton(onClick = { editing = if (editing == item.slug) null else item.slug }, modifier = Modifier.testTag("sightach-details-${item.slug}")) {
                                 Text(strings.text(UiTextSightAchievements.DETAILS))
                             }
                         }
@@ -189,7 +201,7 @@ internal fun AttractionAchievementChecklist(
                             )
                         }
                     }
-                    if (confirmation != null && editing == item.slug) {
+                    if (!item.archived && confirmation != null && editing == item.slug) {
                         ObservationForm(
                             initial = confirmation.observation, territories = territories, today = today, slug = item.slug,
                             onCancel = { editing = null },

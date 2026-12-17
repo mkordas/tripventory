@@ -155,6 +155,7 @@ class OfflineSyncMutationsIntegrationTest {
         val original = checkNotNull(stateA.currentIntent)
         assertTrue(original.wantedTimeUncertain)
         assertEquals(original.episodeId, createdId)
+        assertEquals(original.episodeId, first["appliedIntent"]["currentIntent"]["episodeId"].asString())
         assertTrue(explore.state(otherUserId).places.isEmpty(), "No cross-user Want leak")
 
         // Reusing the same clientMutationId with a different Want payload throws 409 Conflict.
@@ -171,6 +172,8 @@ class OfflineSyncMutationsIntegrationTest {
         val previous = cleared["undoContext"]["previous"]
         assertEquals(original.episodeId, previous["episodeId"].asString())
         assertEquals(original.wantedAt, previous["wantedAt"].asString())
+        assertEquals(place.toString(), cleared["appliedIntent"]["geoEntityId"].asString())
+        assertTrue(cleared["appliedIntent"]["currentIntent"]?.isNull != false)
         assertEquals(original.wantedAt, sync.apply(userId, clearOp)["undoContext"]["previous"]["wantedAt"].asString())
         val durable = jdbc.queryForObject(
             "SELECT response_body::text FROM sync_mutation WHERE user_id = ? AND client_mutation_id = ?",

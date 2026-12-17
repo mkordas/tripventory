@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""Quiet REST-only CI status, not a merge or visual-review verdict."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+CI_PATH = ".github/workflows/ci.yml"
+CORE = {
+    CI_PATH: "Tripventory CI",
+    ".github/workflows/pr-title.yml": "PR title",
+    ".github/workflows/pr-body.yml": "PR body",
+    ".github/workflows/backlog-doctor.yml": "Backlog Doctor",
+}
+FAILURES = {"failure", "timed_out", "action_required", "startup_failure"}
+OPTIONAL_OK = {"success", "neutral", "skipped"}
+READY_STEP = "CI ran for a ready PR"
+PERFORMANCE_PATH = ".github/workflows/performance.yml"
+PERFORMANCE = "Continuous performance comparison"
+MERGE_BOUND = {CI_PATH, PERFORMANCE_PATH}
+MERGE_LABEL = "Tested PR merge"
+METADATA = {
+    ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
+    ".github/workflows/pr-body.yml": ("body", "Check PR body"),
+}
+PERFORMANCE_PREFIXES = ("backend/", "shared/", "gradle/")
+PERFORMANCE_FILES = {
+    "gradlew", "gradle.properties", PERFORMANCE_PATH,
+    "scripts/performance_compare.py", "scripts/tests/test_performance_compare.py",
+}
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    number: int
+    state: str
+    head: str
+    base: str
+    merge: str
+    draft: bool
+    mergeable: object
+    mergeable_state: str
+    title: str = ""
+    body: str = ""
+    head_repo: str = ""
+    head_ref: str = ""
+
+    @classmethod
+    def from_pr(cls, data):
+        return cls(data["number"], data["state"], data["head"]["sha"],
+                   data["base"]["sha"], data.get("merge_commit_sha") or "",
+                   data["draft"], data.get("mergeable"), data.get("mergeable_state") or "unknown",
+                   data["title"], data["body"] or "",
+                   (data["head"].get("repo") or {}).get("full_name") or "",
+                   data["head"].get("ref") or "")
+
+    @property
+    def revision(self):
+        return self.state, self.head, self.base, self.merge, self.draft, self.head_repo, self.head_ref
+
+    @property
+    def evidence(self):
+        return self.revision, self.mergeable, self.mergeable_state, self.title, self.body
+
+    def summary(self):
+        return (f"PR #{self.number} (head={self.head[:8]} base={self.base[:8]} "
+                f"merge={self.merge[:8] or 'pending'}) draft={str(self.draft).lower()} "
+                f"mergeable_state={self.mergeable_state}")
+
+
+def workflow_path(run):
+    return str(run.get("path") or "").split("@", 1)[0]
+
+
+def belongs_to(run, pr, *, current_base=True):
+    return (
+        run.get("event") == "pull_request"
+        and run.get("head_sha") == pr.head
+        and any(link.get("number") == pr.number
+                and (link.get("head") or {}).get("sha") == pr.head
+                and (not current_base or (link.get("base") or {}).get("sha") == pr.base)
+                for link in run.get("pull_requests") or [])
+    )
+
+
+def latest_runs(pages, pr=None, ready_since=""):
+    if isinstance(pages, dict):
+        pages = [pages]
+    latest = {}
+    for page in pages:
+        for run in page["workflow_runs"]:
+            if pr and not belongs_to(run, pr):
+                continue
+            path = workflow_path(run)
+            if ready_since and path == CI_PATH and (run.get("created_at") or "") < ready_since:
+                continue
+            key = path or run.get("workflow_id") or run["name"]
+            order = (run.get("created_at") or "", run["id"])
+            if key not in latest or order > latest[key][0]:
+                latest[key] = order, run
+    return [run for _, run in latest.values()]
+
+
+def base_blockers(pages, pr):
+    current = {workflow_path(run) for run in latest_runs(pages, pr)}
+    historical = {workflow_path(run) for page in pages for run in page["workflow_runs"]
+                  if belongs_to(run, pr, current_base=False) and not belongs_to(run, pr)}
+    # These PR workflows don't start when main alone advances. Waiting for the
+    # already-started checks of a different base cannot repair the missing run.
+    return sorted(CORE[path] for path in (historical - current) & CORE.keys()
+                  if path in (".github/workflows/pr-title.yml", ".github/workflows/backlog-doctor.yml"))
+
+
+def executed_steps(repo, run, cache):
+    identity = run["id"], run["run_attempt"]
+    if identity not in cache:
+        endpoint = f"repos/{repo}/actions/runs/{identity[0]}/attempts/{identity[1]}/jobs?per_page=100"
+        cache[identity] = {step["name"]
+                           for page in gh(endpoint, paginate=True) for job in page["jobs"]
+                           for step in (job.get("steps") or [])
+                           if step.get("conclusion") in ("success", "failure")}
+    return cache[identity]
+
+
+def metadata_is_current(repo, run, field, label, pr, cache):
+    value = getattr(pr, field)
+    expected = f"{label} [sha256={hashlib.sha256(value.encode('utf-8')).hexdigest()}]"
+    steps = executed_steps(repo, run, cache)
+    if expected in steps:
+        return True
+    if any(re.fullmatch(re.escape(label) + r" \[sha256=[a-f0-9]{64}\]", step) for step in steps):
+        return False
+    return None  # The job ended before recording any verifiable input.
+
+
+def merge_is_current(repo, run, pr, cache):
+    steps = executed_steps(repo, run, cache)
+    if f"{MERGE_LABEL} [sha={pr.merge}]" in steps:
+        return True
+    if any(re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step) for step in steps):
+        return False
+    return None
+
+
+def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
+             require_performance=False, ready_in_same_second=None, merge_proof=None):
+    runs = latest_runs(pages, pr, ready_since)
+    if ready_in_same_second and ready_since:
+        # GHA timestamps are only second-resolution. In a tie, don't accept a
+        # detached draft run that skipped native jobs as evidence for Ready.
+        def eligible(run):
+            tied_ci = (workflow_path(run) == CI_PATH and run.get("created_at") == ready_since
+                       and run.get("status") == "completed")
+            return not tied_ci or ready_in_same_second(run)
+
+        runs = [run for run in runs if eligible(run)]
+    seen_core = {workflow_path(run) for run in runs}
+    missing_metadata, unavailable, missing_merge = [], [], {}
+    if metadata:
+        for run in runs:
+            path = workflow_path(run)
+            if path in METADATA and run.get("status") == "completed":
+                proof = metadata(run, *METADATA[path])
+                if proof is not True:
+                    missing_metadata.append(run)
+                    if proof is None:
+                        unavailable.append(run)
+    if merge_proof:
+        for run in runs:
+            if workflow_path(run) in MERGE_BOUND and run.get("status") == "completed":
+                proof = merge_proof(run)
+                if proof is not True:
+                    missing_merge[run["id"]] = run, proof
+    # Don't read obsolete job failures or accept a green run for old metadata or a different merge.
+    runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge]
+    # Only the offline, legacy fixture format may omit workflow paths.
+    names = {run.get("name") for run in runs}
+    missing = {name for path, name in CORE.items()
+               if path not in seen_core and (pr is not None or name not in names)}
+    missing.update(set(extra) - names)
+    if require_performance and not any(workflow_path(run) == PERFORMANCE_PATH for run in runs):
+        missing.add(PERFORMANCE)
+
+    lines, failed = [], []
+    incomplete = bool(missing)
+    hard_fail = False
+    for run in sorted(runs, key=lambda x: (x.get("name", ""), x["id"])):
+        status, conclusion = run.get("status"), run.get("conclusion")
+        name, rid = run.get("name", "workflow"), run["id"]
+        core = workflow_path(run) in CORE or (
+            pr is None and name in CORE.values())
+        required = core or name in extra or (require_performance and workflow_path(run) == PERFORMANCE_PATH)
+        if status != "completed":
+            incomplete = True
+        elif conclusion not in ({"success"} if required else OPTIONAL_OK):
+            failed.append(rid)
+            hard_fail |= conclusion in FAILURES or (required and conclusion in OPTIONAL_OK)
+        lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid})")
+    for run in missing_metadata:
+        if run in unavailable:
+            lines.append(f"{run['name']} ended ({run.get('conclusion') or 'unknown'}) without recording PR metadata "
+                         f"(run {run['id']}). Inspect or retry the check; update branches with legacy workflows.")
+        else:
+            lines.append(f"Awaiting {run['name']} for the current PR metadata (run {run['id']} checked older metadata).")
+    for run, proof in missing_merge.values():
+        label = f"{run['name']} (run {run['id']})"
+        if proof is None:
+            lines.append(f"{label} ended without recording the tested merge SHA; inspect the check.")
+        else:
+            lines.append(f"Awaiting {run['name']} for merge {pr.merge[:8]}; {label} targeted a different merge.")
+    if missing:
+        lines.append("Awaiting workflows: " + ", ".join(sorted(missing)))
+        if pr:
+            lines.append("Only pull_request runs attached to this PR and current head/base count.")
+    unavailable_merge = any(proof is None for _, proof in missing_merge.values())
+    waiting = incomplete or bool(missing_metadata) or bool(missing_merge)
+    if (fail_fast and hard_fail) or (not waiting and failed):
+        return 1, lines, failed
+    if (unavailable or unavailable_merge) and (fail_fast or not incomplete):
+        return 3, lines, []
+    if waiting:
+        return 2, lines, []
+    return 0, lines, []
+
+
+def gh(endpoint, paginate=False):
+    flags = ["--paginate", "--slurp"] if paginate else []
+    return json.loads(subprocess.check_output(
+        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30))
+
+
+def get_pr(repo, number):
+    pr = Snapshot.from_pr(gh(f"repos/{repo}/pulls/{number}"))
+    if pr.number != number or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (pr.head, pr.base)):
+        raise ValueError("invalid PR metadata")
+    return pr
+
+
+def live_head(pr):
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", pr.head_repo) or not pr.head_ref:
+        raise ValueError("the PR head branch is unavailable")
+    name = "heads/" + pr.head_ref
+    ref = gh(f"repos/{pr.head_repo}/git/ref/heads/{quote(pr.head_ref, safe='')}")
+    obj = ref["object"]
+    if ref["ref"] != "refs/" + name or obj["type"] != "commit" or not re.fullmatch(r"[a-f0-9]{40}", obj["sha"]):
+        raise ValueError("invalid PR head branch ref")
+    return obj["sha"]
+
+
+def ready_event(repo, number):
+    timeline = gh(f"repos/{repo}/issues/{number}/timeline?per_page=100", paginate=True)
+    return max(((event["created_at"], event["id"]) for page in timeline for event in page
+                if event.get("event") == "ready_for_review"), default=("", 0))
+
+
+def is_performance_path(path):
+    return (path.startswith(PERFORMANCE_PREFIXES) or path in PERFORMANCE_FILES
+            or ("/" not in path and path.endswith(".gradle.kts")))
+
+
+def performance_scope(repo, number):
+    listing = gh(f"repos/{repo}/pulls/{number}/files?per_page=100", paginate=True)
+    files = [entry for page in listing for entry in page]
+    if len(files) >= 3000:
+        # GitHub truncates this endpoint after 3,000 files. Neither waiting for
+        # a possibly nonexistent run nor claiming not applicable is safe.
+        return None
+    for entry in files:
+        if any(is_performance_path(path)
+               for path in (entry["filename"], entry.get("previous_filename") or "")):
+            return True
+    return False
+
+
+def show(code, lines, failed):
+    labels = {0: "PASS", 1: "FAIL", 2: "PENDING", 3: "EVIDENCE_UNAVAILABLE",
+              4: "UPDATE_REQUIRED", 5: "SCOPE_UNKNOWN"}
+    print("STATUS " + labels[code])
+    if failed:
+        print("FAILED_IDS " + " ".join(map(str, failed)))
+    if code == 0:
+        print("Current PR workflow run set green; review and merge gates remain separate.")
+    if lines:
+        print("\n".join(lines))
+
+
+def wait(repo, opts):
+    deadline = time.monotonic() + opts.timeout
+    interval = opts.interval
+    pr = get_pr(repo, opts.pr)
+    scoped = {}
+    extra = [name for name in opts.require_workflow if name != PERFORMANCE]
+    force_performance = PERFORMANCE in opts.require_workflow
+    proofs = {}
+    expected = getattr(opts, "expect_head", None)
+
+    def head_status(snapshot):
+        actual = live_head(snapshot)
+        if actual != expected:
+            return 4, [f"Expected pushed HEAD {expected[:8]}, but the live branch is at {actual[:8]}; "
+                       "no workflow evidence accepted."]
+        if snapshot.head != expected:
+            return 2, [f"The live branch is at {expected[:8]}, but the PR snapshot is still at "
+                       f"{snapshot.head[:8]}; awaiting GitHub's synchronize event."]
+        return None
+
+    def head_result(snapshot, verdict):
+        code, lines = verdict
+        print(snapshot.summary())
+        show(code, lines, [])
+        return 124 if code == 2 and not opts.once else code
+
+    while True:
+        if pr.state != "open":
+            raise ValueError(f"PR #{opts.pr} is {pr.state}, not open")
+        if expected and pr.head != expected:
+            verdict = head_status(pr)
+            if verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
+                return head_result(pr, verdict)
+            time.sleep(min(interval, max(0, deadline - time.monotonic())))
+            interval = min(90, interval * 2) if opts.interval <= 90 else opts.interval
+            pr = get_pr(repo, opts.pr)
+            continue
+        code, lines, failed = 2, [], []
+        ready = None
+        if pr.mergeable is False:
+            code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+        else:
+            pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
+                       paginate=True)
+            blockers = base_blockers(pages, pr)
+            if blockers:
+                code, lines = 4, ["Base changed; no current run for: " + ", ".join(blockers)
+                                  + ". Update the PR branch from its base, push, then check again."]
+            else:
+                identity = (pr.head, pr.base)
+
+                def verdict(scope=False, verify_metadata=False):
+                    check = (lambda run, field, label: metadata_is_current(
+                        repo, run, field, label, pr, proofs)) if verify_metadata else None
+                    ready_proof = (lambda run: READY_STEP in executed_steps(
+                        repo, run, proofs)) if verify_metadata else None
+                    merge_proof = (lambda run: merge_is_current(
+                        repo, run, pr, proofs)) if verify_metadata else None
+                    return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
+                                    check, require_performance=scope, ready_in_same_second=ready_proof,
+                                    merge_proof=merge_proof)
+
+                code, lines, failed = verdict()
+                if code in (0, 1) and not pr.draft:
+                    ready = ready_event(repo, opts.pr)
+                    code, lines, failed = verdict()
+                if code == 0 and identity not in scoped:
+                    scoped = {identity: performance_scope(repo, opts.pr)}
+                scope = scoped.get(identity, False)
+                observed_perf = any(workflow_path(run) == PERFORMANCE_PATH
+                                    for run in latest_runs(pages, pr))
+                if code in (0, 1):
+                    require_perf = observed_perf or scope is True or (scope is not None and force_performance)
+                    code, lines, failed = verdict(require_perf, verify_metadata=True)
+                if code == 0 and scope is None and not observed_perf:
+                    code = 5
+                    lines.append("Performance scope unknown: changed-file listing reached GitHub's 3000-file limit. "
+                                 "Verify benchmark applicability and evidence from the full diff, or split the PR.")
+                if code == 0 and (pr.mergeable is not True or not re.fullmatch(r"[a-f0-9]{40}", pr.merge)):
+                    code = 2
+                    lines.append("Awaiting a current mergeable PR revision.")
+        if code != 2 or opts.once or time.monotonic() >= deadline:
+            current = get_pr(repo, opts.pr)
+            if expected and current.state == "open" and (current.head != expected or code in (0, 1)):
+                head_verdict = head_status(current)
+                if head_verdict:
+                    if head_verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
+                        return head_result(current, head_verdict)
+                    pr = current
+                    interval = opts.interval
+                    continue
+            changed = current.evidence != pr.evidence
+            changed_ready = not changed and ready is not None and code != 2 and ready_event(repo, opts.pr) != ready
+            if changed or changed_ready:
+                pr = current
+                reason = "PR review state changed" if changed_ready else "PR revision or metadata changed"
+                code, lines, failed = 2, [f"{reason}; previous evidence discarded."], []
+                if not opts.once and time.monotonic() < deadline:
+                    interval = opts.interval
+                    continue
+            print(current.summary())
+            show(code, lines, failed)
+            if code == 1 and not opts.summary_only:
+                for run_id in failed:
+                    subprocess.run(["bash", "scripts/ci-failures.sh", str(run_id)], cwd=ROOT, check=False)
+            return 124 if code == 2 and not opts.once else code
+        # Back off without emitting per-poll output to the calling agent.
+        time.sleep(min(interval, max(0, deadline - time.monotonic())))
+        interval = min(90, interval * 2) if opts.interval <= 90 else opts.interval
+        pr = get_pr(repo, opts.pr)
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def head_sha(value):
+    if not re.fullmatch(r"[a-fA-F0-9]{40}", value):
+        raise argparse.ArgumentTypeError("expected a full 40-character commit SHA")
+    return value.lower()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pr", nargs="?", type=positive)
+    parser.add_argument("--evaluate-json", type=Path, help="evaluate an offline workflow-run fixture")
+    parser.add_argument("--expect-head", type=head_sha, help="only accept evidence for this exact pushed HEAD")
+    parser.add_argument("--once", action="store_true", help="return 2 immediately when still pending")
+    parser.add_argument("--summary-only", action="store_true", help="omit failed job log excerpts")
+    parser.add_argument("--timeout", type=positive, default=5400, help="maximum wait in seconds")
+    parser.add_argument("--interval", type=positive, default=30, help="initial polling interval in seconds")
+    parser.add_argument("--no-fail-fast", action="store_true")
+    parser.add_argument("--require-workflow", action="append", default=[], metavar="NAME",
+                        help="also require this path-scoped workflow by its displayed name")
+    opts = parser.parse_args()
+    if (opts.pr is None) == (opts.evaluate_json is None):
+        parser.error("provide a PR number or --evaluate-json")
+    if opts.evaluate_json and opts.expect_head:
+        parser.error("--expect-head requires a live PR")
+    try:
+        if opts.evaluate_json:
+            pages = json.loads(opts.evaluate_json.read_text(encoding="utf-8"))
+            code, lines, failed = evaluate(pages, opts.require_workflow, not opts.no_fail_fast)
+            show(code, lines, failed)
+            return code
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        if not repo:
+            remote = subprocess.check_output(["git", "remote", "get-url", "origin"], cwd=ROOT, text=True).strip()
+            repo = re.sub(r"^.*github\.com[:/]", "", remote).removesuffix(".git")
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+            raise ValueError("not a GitHub owner/repository")
+        return wait(repo, opts)
+    except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
+        print(f"CI status unavailable: {exc}", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

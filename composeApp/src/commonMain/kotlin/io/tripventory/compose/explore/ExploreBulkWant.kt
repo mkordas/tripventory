@@ -34,7 +34,6 @@ import io.tripventory.shared.offline.streamOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
-import io.tripventory.shared.explore.WantEpisode
 
 internal val LocalExploreActions = staticCompositionLocalOf<ExploreActionSession?> { null }
 
@@ -42,7 +41,7 @@ internal val LocalExploreActions = staticCompositionLocalOf<ExploreActionSession
  * List-scoped Been/Want session. Bulk changes record only the places that actually changed,
  * and undo targets the original operation's receipt, never an inverse SET/CLEAR.
  */
-internal data class AppliedBulkWant(val placeId: String, val operationId: String, val previous: WantEpisode?)
+internal data class AppliedBulkWant(val placeId: String, val operationId: String)
 
 internal class ExploreActionSession(
     private val store: ExploreStateStore,
@@ -70,6 +69,7 @@ internal class ExploreActionSession(
             placeId,
             conflicts.map { it.id },
             conflicts.filter { it.retryable }.map { it.id }.toSet(),
+            streamBlocked = blocked(snapshot, placeId),
         )
     }
 
@@ -124,43 +124,29 @@ internal class ExploreActionSession(
 
     suspend fun applyBulk(action: WantAction) {
         if (busy || !canBulk(store.snapshot.value)) return
-        val steps = bulkWantSteps(selected, action) { placeId -> store.snapshot.value.state.hasOpenWant(placeId) }
-        var next = 0
-        val applied = mutableListOf<AppliedBulkWant>()
+        val chosen = selected.toList()
         runChange {
-            while (next < steps.size) {
-                val step = steps[next]
-                requireKnown(step.placeId)
-                val state = store.snapshot.value.state
-                val open = state.hasOpenWant(step.placeId)
-                if ((step.action == WantAction.SET && !open) || (step.action == WantAction.CLEAR && open)) {
-                    val previous = state.wantEpisodesByPlace[step.placeId].orEmpty().lastOrNull { it.isOpen }
-                    val mutation = store.enqueueWant(step.placeId, step.action)
-                    applied += AppliedBulkWant(step.placeId, mutation.clientMutationId, previous)
-                    // Retain every durable enqueue, including a partially successful batch.
-                    undoSteps = applied.toList()
+            val state = store.snapshot.value
+            val steps = bulkWantSteps(chosen, action) { state.state.hasOpenWant(it) }
+            steps.forEach { requireKnown(it.placeId) }
+            val queued = store.enqueueWantBatch(steps.map { WantEdit(it.placeId, it.action) })
+            if (queued.isNotEmpty()) {
+                undoSteps = steps.zip(queued).map { (step, mutation) ->
+                    AppliedBulkWant(step.placeId, mutation.clientMutationId)
                 }
-                next++
             }
         }
     }
 
     suspend fun undo() = runChange {
         pruneRejectedUndo()
-        var failure: Exception? = null
-        for (step in undoSteps.asReversed()) {
-            try {
-                requireKnown(step.placeId)
-                store.enqueueWant(step.placeId, WantAction.UNDO, episodeId = step.operationId)
-                undoSteps = undoSteps.filterNot { it.operationId == step.operationId }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                // One blocked place must not prevent undo of independent streams.
-                failure = error
-            }
-        }
-        failure?.let { throw it }
+        val snapshot = store.snapshot.value
+        val steps = undoSteps.asReversed().filterNot { blocked(snapshot, it.placeId) }
+        steps.forEach { requireKnown(it.placeId) }
+        store.enqueueWantBatch(steps.map { WantEdit(it.placeId, WantAction.UNDO, episodeId = it.operationId) })
+        val queuedIds = steps.mapTo(hashSetOf()) { it.operationId }
+        undoSteps = undoSteps.filterNot { it.operationId in queuedIds }
+        check(undoSteps.isEmpty()) { "Resolve blocked places before undoing them." }
     }
 
     suspend fun retryFailure() {
@@ -257,7 +243,7 @@ internal fun ExploreBulkWantBar(session: ExploreActionSession) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val snapshot by session.snapshot.collectAsState()
-    LaunchedEffect(snapshot.serverRevision, snapshot.conflicts, snapshot.appliedPendingCount, session.busy) {
+    LaunchedEffect(snapshot.intentRevisionsByPlace, snapshot.conflicts, snapshot.appliedPendingCount, session.busy) {
         if (!session.busy) session.pruneRejectedUndo()
     }
     val canEdit = session.selecting && session.canBulk(snapshot) && !session.busy

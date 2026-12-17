@@ -264,8 +264,7 @@ fun App(
     val exploreStore = remember(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync) {
         io.tripventory.compose.explore.ExploreStateStore(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync)
     }
-    val latestExploreStore by rememberUpdatedState(exploreStore)
-    val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope) {
+    val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope, exploreStore) {
         AppSessionController(
             flightApi = activeFlightApi,
             outbox = offlineOutbox,
@@ -275,7 +274,7 @@ fun App(
             strings = { latestStrings },
             airportFallback = { airportCatalogue.searchOptions(it) },
             onOfflineSynced = {
-                val store = latestExploreStore
+                val store = exploreStore
                 if (store.snapshot.value.serverRevision != null) store.refresh()
             },
         )
@@ -799,6 +798,7 @@ fun App(
                             api = activeTravelDataApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
+                            placeCatalogue = placeCatalogue,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },

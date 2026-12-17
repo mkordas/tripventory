@@ -228,7 +228,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
              WHERE visit.user_id = ? AND visit.geo_entity_id = entry.geo_entity_id
                AND (visit.activity_id IS NULL OR (a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'))
         ) OR EXISTS (
-            SELECT 1 FROM attraction_achievement_confirmation confirmation
+            SELECT 1 FROM effective_attraction_achievement_confirmation confirmation
              WHERE confirmation.user_id = ? AND confirmation.parent_geo_entity_id = entry.geo_entity_id
                AND confirmation.revoked_at IS NULL
         )
@@ -311,92 +311,7 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         entries.forEach { entry ->
             val entityId = entry.geoEntityId
             val catalogEntryId = entry.catalogEntryId
-            val canonicalName = entry.localizedNames["en"] ?: entry.slug
-
-            jdbc.update(
-                """INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status)
-                   VALUES (?, 'ATTRACTION', ?, 'ACTIVE')
-                   ON CONFLICT (id) DO UPDATE SET
-                     canonical_name = EXCLUDED.canonical_name,
-                     lifecycle_status = 'ACTIVE',
-                     updated_at = now()""".trimIndent(),
-                entityId, canonicalName
-            )
-
-            // Shared-place facts are validated for cross-set consistency by CuratedSightCatalogLoader; unknown elevation stays NULL.
-            jdbc.update(
-                """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, elevation_meters)
-                   VALUES (?, 'ATTRACTION', ?, ?)
-                   ON CONFLICT (geo_entity_id) DO UPDATE SET
-                     entity_type = EXCLUDED.entity_type,
-                     category_code = EXCLUDED.category_code,
-                     elevation_meters = EXCLUDED.elevation_meters,
-                     updated_at = now()""".trimIndent(),
-                entityId, entry.categoryCode, entry.elevationMeters
-            )
-
-            jdbc.update(
-                """INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id)
-                   VALUES (?, ?, 'TRIPVENTORY_CURATED_SIGHT', ?)
-                   ON CONFLICT (source_code, external_id) DO UPDATE SET
-                     geo_entity_id = EXCLUDED.geo_entity_id,
-                     last_imported_at = now()""".trimIndent(),
-                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${entry.slug}:EXTERNAL"),
-                entityId,
-                entry.slug
-            )
-
-            jdbc.update(
-                """INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code)
-                   VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(?, ?), 4326), 'TRIPVENTORY_CURATED_SIGHT')
-                   ON CONFLICT (id) DO UPDATE SET
-                     geo_entity_id = EXCLUDED.geo_entity_id,
-                     geometry_role = EXCLUDED.geometry_role,
-                     geom = EXCLUDED.geom,
-                     source_code = EXCLUDED.source_code""".trimIndent(),
-                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_GEOMETRY:${entry.slug}"),
-                entityId,
-                entry.longitude,
-                entry.latitude
-            )
-
-            // Remove stale locale aliases owned by this catalogue, without touching GeoNames or user aliases.
-            val localizedLanguages = entry.localizedNames.keys.toList()
-            if (localizedLanguages.isEmpty()) {
-                jdbc.update(
-                    "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'",
-                    entityId
-                )
-            } else {
-                val languagePlaceholders = localizedLanguages.joinToString(",") { "?" }
-                jdbc.update(
-                    "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT' " +
-                        "AND language_tag NOT IN ($languagePlaceholders)",
-                    entityId, *localizedLanguages.toTypedArray()
-                )
-            }
-
-            entry.localizedNames.forEach { (lang, localizedName) ->
-                jdbc.update(
-                    """INSERT INTO geo_entity_name(
-                           id, geo_entity_id, name, language_tag, name_type, source_code, source_external_id, is_preferred_name
-                       )
-                       VALUES (?, ?, ?, ?, 'LOCAL', 'TRIPVENTORY_CURATED_SIGHT', ?, TRUE)
-                       ON CONFLICT (id) DO UPDATE SET
-                         geo_entity_id = EXCLUDED.geo_entity_id,
-                         name = EXCLUDED.name,
-                         language_tag = EXCLUDED.language_tag,
-                         name_type = EXCLUDED.name_type,
-                         source_code = EXCLUDED.source_code,
-                         source_external_id = EXCLUDED.source_external_id,
-                         is_preferred_name = EXCLUDED.is_preferred_name""".trimIndent(),
-                    CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_NAME:${entry.slug}:$lang"),
-                    entityId,
-                    localizedName,
-                    lang,
-                    "${entry.slug}:$lang"
-                )
-            }
+            upsertPlace(entry)
 
             // RETURNING captures the ID retained by a natural-key conflict, including rows from older catalogue versions.
             val persistedCatalogEntryId = jdbc.queryForObject(
@@ -443,9 +358,141 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
         // Country links are reconciled once for the complete multi-set catalogue by CuratedSightCatalogSyncService.
     }
 
+    override fun syncStandaloneSights(entries: List<CuratedSightDefinition>) {
+        val activeIds = entries.map { it.geoEntityId }.toTypedArray()
+        jdbc.update(
+            "UPDATE standalone_sight SET active = FALSE WHERE active AND NOT (geo_entity_id = ANY(?::uuid[]))",
+            activeIds
+        )
+        // Editorial withdrawal is not a physical lifecycle event. Keep the
+        // canonical place and its history; map eligibility uses publication below.
+        entries.forEach { entry ->
+            // Reject a split external identity rather than transferring existing visit history.
+            val holders = jdbc.query(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, entry.slug
+            )
+            require(holders.all { it == entry.geoEntityId }) { "Unexpected canonical owner for ${entry.slug}" }
+            upsertPlace(entry, preserveLifecycle = true)
+            jdbc.update(
+                """INSERT INTO standalone_sight(geo_entity_id, active) VALUES (?, TRUE)
+                   ON CONFLICT (geo_entity_id) DO UPDATE SET active = TRUE""".trimIndent(),
+                entry.geoEntityId
+            )
+            entry.localizedDescriptions.forEach { (lang, description) ->
+                jdbc.update(
+                    """INSERT INTO standalone_sight_text(geo_entity_id, language_tag, short_description)
+                       VALUES (?, ?, ?)
+                       ON CONFLICT (geo_entity_id, language_tag) DO UPDATE SET short_description = EXCLUDED.short_description""".trimIndent(),
+                    entry.geoEntityId, lang, description
+                )
+            }
+        }
+    }
+
+    private fun upsertPlace(entry: CuratedSightDefinition, preserveLifecycle: Boolean = false) {
+        val entityId = entry.geoEntityId
+        val canonicalName = entry.localizedNames["en"] ?: entry.slug
+
+        jdbc.update(
+            """INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status)
+               VALUES (?, 'ATTRACTION', ?, 'ACTIVE')
+               ON CONFLICT (id) DO UPDATE SET
+                 canonical_name = EXCLUDED.canonical_name,
+                 lifecycle_status = CASE WHEN ? THEN geo_entity.lifecycle_status ELSE 'ACTIVE' END,
+                 updated_at = now()""".trimIndent(),
+            entityId, canonicalName, preserveLifecycle
+        )
+
+        // Shared-place facts are validated for cross-set consistency by CuratedSightCatalogLoader; unknown elevation stays NULL.
+        jdbc.update(
+            """INSERT INTO place_detail(geo_entity_id, entity_type, category_code, elevation_meters)
+               VALUES (?, 'ATTRACTION', ?, ?)
+               ON CONFLICT (geo_entity_id) DO UPDATE SET
+                 entity_type = EXCLUDED.entity_type,
+                 category_code = EXCLUDED.category_code,
+                 elevation_meters = EXCLUDED.elevation_meters,
+                 updated_at = now()""".trimIndent(),
+            entityId, entry.categoryCode, entry.elevationMeters
+        )
+
+        jdbc.update(
+            """INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id)
+               VALUES (?, ?, 'TRIPVENTORY_CURATED_SIGHT', ?)
+               ON CONFLICT (source_code, external_id) DO UPDATE SET
+                 geo_entity_id = EXCLUDED.geo_entity_id,
+                 last_imported_at = now()""".trimIndent(),
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${entry.slug}:EXTERNAL"),
+            entityId,
+            entry.slug
+        )
+
+        jdbc.update(
+            """INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code)
+               VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(?, ?), 4326), 'TRIPVENTORY_CURATED_SIGHT')
+               ON CONFLICT (id) DO UPDATE SET
+                 geo_entity_id = EXCLUDED.geo_entity_id,
+                 geometry_role = EXCLUDED.geometry_role,
+                 geom = EXCLUDED.geom,
+                 source_code = EXCLUDED.source_code""".trimIndent(),
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_GEOMETRY:${entry.slug}"),
+            entityId,
+            entry.longitude,
+            entry.latitude
+        )
+
+        // Remove stale locale aliases owned by this catalogue, without touching GeoNames or user aliases.
+        val localizedLanguages = entry.localizedNames.keys.toList()
+        if (localizedLanguages.isEmpty()) {
+            jdbc.update(
+                "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'",
+                entityId
+            )
+        } else {
+            val languagePlaceholders = localizedLanguages.joinToString(",") { "?" }
+            jdbc.update(
+                "DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT' " +
+                    "AND language_tag NOT IN ($languagePlaceholders)",
+                entityId, *localizedLanguages.toTypedArray()
+            )
+        }
+
+        entry.localizedNames.forEach { (lang, localizedName) ->
+            jdbc.update(
+                """INSERT INTO geo_entity_name(
+                       id, geo_entity_id, name, language_tag, name_type, source_code, source_external_id, is_preferred_name
+                   )
+                   VALUES (?, ?, ?, ?, 'LOCAL', 'TRIPVENTORY_CURATED_SIGHT', ?, TRUE)
+                   ON CONFLICT (id) DO UPDATE SET
+                     geo_entity_id = EXCLUDED.geo_entity_id,
+                     name = EXCLUDED.name,
+                     language_tag = EXCLUDED.language_tag,
+                     name_type = EXCLUDED.name_type,
+                     source_code = EXCLUDED.source_code,
+                     source_external_id = EXCLUDED.source_external_id,
+                     is_preferred_name = EXCLUDED.is_preferred_name""".trimIndent(),
+                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_NAME:${entry.slug}:$lang"),
+                entityId,
+                localizedName,
+                lang,
+                "${entry.slug}:$lang"
+            )
+        }
+    }
+
     override fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>) {
-        // This source owns the complete relationship set. Rebuild only its rows, never GeoNames or manual links.
-        jdbc.update("DELETE FROM geo_entity_relationship WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'")
+        // Rebuild current catalogue links, but keep the last reviewed geography of
+        // withdrawn standalone attractions. A promotion into a set reconciles normally.
+        jdbc.update(
+            """DELETE FROM geo_entity_relationship r
+                 WHERE r.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                   AND NOT EXISTS (
+                       SELECT 1 FROM standalone_sight s
+                        WHERE s.geo_entity_id = r.child_geo_entity_id AND NOT s.active
+                          AND NOT (s.geo_entity_id = ANY(?::uuid[]))
+                   )""".trimIndent(),
+            entries.map { it.geoEntityId }.distinct().toTypedArray()
+        )
         entries.distinctBy { it.slug }.forEach { entry ->
             entry.countryCodes.distinct().forEach { iso3 ->
                 jdbc.update(

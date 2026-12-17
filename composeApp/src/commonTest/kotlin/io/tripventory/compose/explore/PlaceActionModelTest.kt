@@ -111,7 +111,7 @@ class PlaceActionModelTest {
     }
 
     @Test
-    fun rejectedBulkUndoIsDroppedAndUndoConflictCannotBeRetried() {
+    fun undoConflictCannotBeRetried() {
         val setId = "22222222-2222-2222-2222-222222222222"
         val undoId = "33333333-3333-3333-3333-333333333333"
         val conflicts = listOf(
@@ -127,23 +127,16 @@ class PlaceActionModelTest {
             refs.filter { it.retryable }.map { it.id }.toSet(),
         )
         assertEquals(setOf(setId), model.retryableConflictIds)
-        val previous = WantEpisode("ep", "p", LocalDate(2026, 5, 2))
-        val steps = listOf(
-            AppliedBulkWant("p", setId, previous),
-            AppliedBulkWant("q", "kept", null),
-        )
-        assertEquals(listOf(steps[1]), offeredUndoSteps(steps, conflicts))
+
     }
 
     @Test
-    fun bulkWantUndoReversesOnlyThePlacesThatChanged() {
+    fun bulkWantPlansOnlyThePlacesThatChange() {
         val open = setOf("a")
         val applied = bulkWantSteps(listOf("a", "b", "b"), WantAction.SET) { it in open }
         assertEquals(listOf(BulkWantStep("b", WantAction.SET)), applied)
-        assertEquals(listOf(BulkWantStep("b", WantAction.CLEAR)), undoBulkWant(applied))
         val cleared = bulkWantSteps(listOf("a", "b"), WantAction.CLEAR) { it in open }
         assertEquals(listOf(BulkWantStep("a", WantAction.CLEAR)), cleared)
-        assertEquals(listOf(BulkWantStep("a", WantAction.SET)), undoBulkWant(cleared))
         assertTrue(applied.all { it.action == WantAction.SET || it.action == WantAction.CLEAR })
     }
 
@@ -160,6 +153,19 @@ class PlaceActionModelTest {
         assertEquals(InkState.INKED, model.ink)
         assertTrue(model.offerUnlink)
         assertEquals(listOf("old"), model.closedEpisodeIds)
+    }
+
+    @Test
+    fun historyHidesReopenedEpisodesAndPendingDeletions() {
+        val history = listOf("open", "deleted", "closed").map {
+            io.tripventory.shared.api.WantEpisodeDto(it, "p", "2026-01-01T10:00:00Z", "2026-02-01T10:00:00Z")
+        }
+        val snapshot = ExploreStoreSnapshot(
+            accountNamespace = "test",
+            state = ExploreState(wantEpisodesByPlace = mapOf("p" to listOf(WantEpisode("open", "p", wantDay)))),
+            pendingHistoryDeletes = setOf("deleted"),
+        )
+        assertEquals(listOf("closed"), visibleClosedHistory(history, snapshot, "p").map { it.episodeId })
     }
 
     private fun state(been: Boolean = false, want: Boolean = false): ExploreState = ExploreState(

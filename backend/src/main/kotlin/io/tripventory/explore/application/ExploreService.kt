@@ -13,6 +13,7 @@ import io.tripventory.shared.api.ExploreEvidenceKind
 import io.tripventory.shared.api.ExploreHistoryDto
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.api.WantUndoContextDto
@@ -71,21 +72,24 @@ class ExploreService(
             if (it.commandDigest != digest) throw ConflictException("Want operation ID was already used.")
             // The idempotency revision never changes. Reconstruct the transient undo context
             // only while this receipt still describes the current intent; never retain copied history.
-            val undo = if (includeUndoContext && it.undoPlaceId == placeId.toString() &&
+            val current = if (includeUndoContext) project(userId, placeId.toString()) else null
+            val canonical = current?.canonicalId(placeId.toString())
+            val latest = current != null && canonical != null && current.intentRevision(canonical) == it.resultRevision
+            val currentEpisodes = if (latest && canonical != null) current?.episodes?.get(canonical).orEmpty() else emptyList()
+            val undo = if (latest && it.undoPlaceId == canonical &&
                 (it.createdEpisodeId != null || it.previousEpisodeId != null)
             ) {
-                val current = project(userId, placeId.toString())
                 val previous = it.previousEpisodeId?.let { id ->
-                    current.episodes[placeId.toString()].orEmpty().firstOrNull { episode ->
-                        episode.episodeId == id && episode.closedAt != null
-                    }
+                    currentEpisodes.firstOrNull { episode -> episode.episodeId == id && episode.closedAt != null }
                 }
-                if (current.intentRevision(placeId.toString()) == it.resultRevision &&
-                    (it.previousEpisodeId == null || previous != null)
-                ) WantUndoContextDto(it.createdEpisodeId, previous?.copy(closedAt = null, closedTimeUncertain = false))
+                if (it.previousEpisodeId == null || previous != null)
+                    WantUndoContextDto(it.createdEpisodeId, previous?.copy(closedAt = null, closedTimeUncertain = false))
                 else null
             } else null
-            return WantMutationResultDto(it.resultRevision, undo)
+            val applied = if (latest && canonical != null) {
+                WantAppliedIntentDto(canonical, currentEpisodes.lastOrNull()?.takeIf { episode -> episode.closedAt == null })
+            } else null
+            return WantMutationResultDto(it.resultRevision, undo, applied)
         }
         val requestedId = placeId.toString()
         val projection = project(userId, requestedId)
@@ -126,7 +130,18 @@ class ExploreService(
         val undo = if (includeUndoContext && reversible && changed) {
             WantUndoContextDto(createdId?.toString(), previous)
         } else null
-        return WantMutationResultDto(revised, undo)
+        val applied = if (includeUndoContext) {
+            val currentId = if (!changed) previous?.episodeId else when (command.action) {
+                WantAction.SET -> createdId?.toString()
+                WantAction.CLEAR -> null
+                WantAction.UNDO -> repository.receipt(userId, UUID.fromString(checkNotNull(command.episodeId)))?.previousEpisodeId
+                else -> previous?.episodeId
+            }
+            WantAppliedIntentDto(canonical, currentId?.let { id ->
+                checkNotNull(repository.episode(userId, id)).copy(geoEntityId = canonical)
+            })
+        } else null
+        return WantMutationResultDto(revised, undo, applied)
     }
 
     private fun validate(command: WantMutationDto) {

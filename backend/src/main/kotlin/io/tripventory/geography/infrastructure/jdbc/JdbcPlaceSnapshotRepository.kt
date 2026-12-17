@@ -53,6 +53,16 @@ class JdbcPlaceSnapshotRepository(
                          ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
                       ) AS translations,
                       ARRAY(
+                        SELECT t.language_tag || ':' || t.short_description
+                          FROM standalone_sight_text t
+                          JOIN standalone_sight s ON s.geo_entity_id = t.geo_entity_id
+                         WHERE t.geo_entity_id = e.id
+                         ORDER BY t.language_tag
+                      ) AS standalone_descriptions,
+                      (EXISTS (SELECT 1 FROM sight_catalog_entry sce WHERE sce.geo_entity_id = e.id AND sce.active)
+                       OR pd.unesco_ref IS NOT NULL
+                       OR EXISTS (SELECT 1 FROM standalone_sight st WHERE st.geo_entity_id = e.id AND st.active)) AS catalogue_published,
+                      ARRAY(
                         SELECT ST_Y(c.geom)::text || ':' || ST_X(c.geom)::text
                           FROM geo_entity_geometry c
                          WHERE c.geo_entity_id = e.id AND c.geometry_role = 'COMPONENT_POINT'
@@ -96,37 +106,43 @@ class JdbcPlaceSnapshotRepository(
                   AND (
                       EXISTS (SELECT 1 FROM sight_catalog_entry sce WHERE sce.geo_entity_id = e.id AND sce.active = TRUE)
                       OR pd.unesco_ref IS NOT NULL
-                  )""".trimIndent()
-        ) { rs, _ ->
-            val setArray = rs.getArray("world_set_codes")?.array as? Array<*>
-            AttractionSnapshotRow(
-                geoEntityId = rs.getObject("id", UUID::class.java),
-                name = rs.getString("display_name"),
-                lifecycleStatus = rs.getString("lifecycle_status"),
-                latitude = rs.getObject("latitude")?.let { (it as Number).toDouble() },
-                longitude = rs.getObject("longitude")?.let { (it as Number).toDouble() },
-                categoryCode = rs.getString("category_code"),
-                annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
-                visitorsSource = rs.getString("visitors_source"),
-                nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
-                elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
-                isRoadlessIsland = rs.getBoolean("is_roadless_island"),
-                unescoRef = rs.getString("unesco_ref"),
-                withinCityBoundaryParentId = rs.getObject("within_city_parent_id", UUID::class.java),
-                worldSetCodes = setArray?.mapNotNull { it?.toString() }.orEmpty(),
-                parentCountries = emptyList(),
-                explore = ExploreMetadata(
-                    prominence = rs.getObject("prominence") as? Int ?: Int.MAX_VALUE,
-                    artKey = rs.getString("illustration_asset_key"),
-                    localizedNames = (rs.getArray("translations").array as Array<*>).associate {
-                        it.toString().substringBefore(':') to it.toString().substringAfter(':')
-                    },
-                    componentPoints = (rs.getArray("components").array as Array<*>).map {
-                        SnapshotPoint(it.toString().substringBefore(':').toDouble(), it.toString().substringAfter(':').toDouble())
-                    }
+                      OR EXISTS (SELECT 1 FROM standalone_sight s WHERE s.geo_entity_id = e.id)
+                  )""".trimIndent(),
+            { rs, _ ->
+                val setArray = rs.getArray("world_set_codes")?.array as? Array<*>
+                AttractionSnapshotRow(
+                    geoEntityId = rs.getObject("id", UUID::class.java),
+                    name = rs.getString("display_name"),
+                    lifecycleStatus = rs.getString("lifecycle_status"),
+                    latitude = rs.getObject("latitude")?.let { (it as Number).toDouble() },
+                    longitude = rs.getObject("longitude")?.let { (it as Number).toDouble() },
+                    categoryCode = rs.getString("category_code"),
+                    annualVisitors = rs.getObject("annual_visitors")?.let { (it as Number).toLong() },
+                    visitorsSource = rs.getString("visitors_source"),
+                    nearestHubKm = rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() },
+                    elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
+                    isRoadlessIsland = rs.getBoolean("is_roadless_island"),
+                    unescoRef = rs.getString("unesco_ref"),
+                    withinCityBoundaryParentId = rs.getObject("within_city_parent_id", UUID::class.java),
+                    worldSetCodes = setArray?.mapNotNull { it?.toString() }.orEmpty(),
+                    parentCountries = emptyList(),
+                    explore = ExploreMetadata(
+                        prominence = rs.getObject("prominence") as? Int ?: Int.MAX_VALUE,
+                        artKey = rs.getString("illustration_asset_key"),
+                        localizedNames = (rs.getArray("translations").array as Array<*>).associate {
+                            it.toString().substringBefore(':') to it.toString().substringAfter(':')
+                        },
+                        cataloguePublished = rs.getBoolean("catalogue_published"),
+                        localizedDescriptions = (rs.getArray("standalone_descriptions").array as Array<*>).associate {
+                            it.toString().substringBefore(':') to it.toString().substringAfter(':')
+                        },
+                        componentPoints = (rs.getArray("components").array as Array<*>).map {
+                            SnapshotPoint(it.toString().substringBefore(':').toDouble(), it.toString().substringAfter(':').toDouble())
+                        }
+                    )
                 )
-            )
-        }
+            }
+        )
         if (raw.isEmpty()) return emptyList()
 
         // Preserve both records for search. Block map publication until the owner resolves a split identity.

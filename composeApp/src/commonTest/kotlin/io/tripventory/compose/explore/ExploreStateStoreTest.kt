@@ -25,6 +25,7 @@ import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.api.WantUndoContextDto
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.offline.ActivitySoftDeletePayload
 import io.tripventory.shared.offline.MutationSendResult
@@ -415,6 +416,58 @@ class ExploreStateStoreTest {
         outbox.markConflict(queued.clientMutationId, "stale")
         store.recompute()
         assertFailsWith<IllegalArgumentException> { store.retryConflictWithLatestRevision(queued.clientMutationId) }
+    }
+
+    @Test
+    fun `successful post followed by failed get retains acknowledged intent and causal revision`() = runTest {
+        val place = "place"
+        var failGet = false
+        var state = ExploreStateDto("ed", "before", emptyList())
+        val api = FakeExploreApi {
+            if (failGet) error("offline")
+            ExploreStateFetch.Updated(state)
+        }
+        val outbox = OfflineOutbox(MapSettingsFake(), "ack-get")
+        val original = WantEpisodeDto("canonical", place, "2026-05-01T10:00:00Z")
+        val engine = OfflineSyncEngine(outbox) { item ->
+            outbox.advanceChainedWantRevision(item.clientMutationId, "1",
+                WantUndoContextDto(createdEpisodeId = original.episodeId), WantAppliedIntentDto(place, original))
+            failGet = true
+            MutationSendResult.Applied
+        }
+        val store = ExploreStateStore("ack-get", api, OfflineReadCache(TestCacheStorage(), "ack-get"), outbox, engine)
+        store.refresh()
+        val queued = store.enqueueWant(place, WantAction.SET)
+        store.syncAndRefresh()
+        assertTrue(outbox.pending().isEmpty())
+        assertEquals("canonical", store.snapshot.value.state.wantEpisodesByPlace.getValue(place).single().episodeId)
+        assertEquals("1", store.snapshot.value.intentRevisionsByPlace[place])
+        assertTrue(store.snapshot.value.isStale)
+        assertEquals("before", store.snapshot.value.serverRevision)
+        assertEquals(setOf(queued.clientMutationId), store.eligibleUndoOperations(mapOf(queued.clientMutationId to place)))
+
+        failGet = false
+        state = ExploreStateDto("ed", "newer", listOf(
+            ExplorePlaceStateDto(place, ExplorePlaceStatus.GHOST, "2", 0, emptyList()),
+        ))
+        store.refresh()
+        assertEquals(InkState.GHOST, store.snapshot.value.state.inkStateOf(place))
+        assertTrue(outbox.acknowledgedWantChanges().isEmpty())
+    }
+
+    @Test
+    fun `bulk enqueue projects independent places together`() = runTest {
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed", "rev", emptyList())) }
+        val settings = MapSettingsFake()
+        val outbox = OfflineOutbox(settings, "batch")
+        val store = ExploreStateStore("batch", api, OfflineReadCache(TestCacheStorage(), "batch"), outbox)
+        store.refresh()
+        val session = ExploreActionSession(store, this)
+        session.selected = (1..200).map { "place-$it" }.toSet()
+        session.applyBulk(WantAction.SET)
+        assertEquals(200, outbox.pending().size)
+        assertEquals(200, session.undoSteps.size)
+        assertTrue(session.selected.all { store.snapshot.value.state.project(it).hasOpenWant })
     }
 
     @Test

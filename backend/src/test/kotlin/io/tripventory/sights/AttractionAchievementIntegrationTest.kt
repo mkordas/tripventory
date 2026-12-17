@@ -66,7 +66,7 @@ class AttractionAchievementIntegrationTest {
         // 8 approved Matterhorn milestones from the catalogue plus the "approach" fixture.
         assertEquals(9, listed.size())
         assertEquals("Szczyt Matterhornu", listed.single { it.path("slug").asString() == "summit" }.path("title").asString())
-        assertEquals(320, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement WHERE slug <> 'approach'", Int::class.java))
         val reflection = listed.single { it.path("slug").asString() == "riffelsee-reflection" }
         assertEquals(45.9833, reflection.path("latitude").asDouble(), 0.001)
         assertEquals(7.7622, reflection.path("longitude").asDouble(), 0.001)
@@ -110,7 +110,7 @@ class AttractionAchievementIntegrationTest {
 
         // Re-syncing the catalogue is idempotent, republishes nothing extra and unpublishes (never deletes) fixtures that are not in it.
         catalogSync.sync()
-        assertEquals(320, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
+        assertEquals(366, jdbc.queryForObject("SELECT count(*) FROM published_attraction_achievement", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement WHERE slug = 'approach'", Int::class.java))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM attraction_achievement_confirmation WHERE slug = 'approach'", Int::class.java))
         jdbc.update("UPDATE attraction_achievement SET published = true WHERE slug = 'approach'")
@@ -132,6 +132,161 @@ class AttractionAchievementIntegrationTest {
         assertEquals(1, archive.eraseAccount(otherUser).deletedCounts["attraction_achievement_confirmation"])
         assertTrue(achievements.list(otherUser, parent, "en").all { it.confirmation == null })
         assertEquals(2, archive.exportArchive(userId).attractionAchievements.size)
+    }
+
+    @Test
+    fun `Sagarmatha confirmation credits the Everest experience without a summit or UNESCO park visit`() {
+        val everest = catalogue.allEntries.first { it.slug == "everest" }.geoEntityId
+        val park = catalogue.allEntries.first { it.slug == "sagarmatha" }.geoEntityId
+        val user = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
+        try {
+            achievements.confirm(user, AttractionAchievementKey(everest, "sagarmatha-national-park"), AchievementObservation())
+            val items = achievements.list(user, everest, "en")
+            assertTrue(items.single { it.slug == "sagarmatha-national-park" }.confirmation != null)
+            assertNull(items.single { it.slug == "summit" }.confirmation)
+            val projected = footprint.footprint(user)
+            assertTrue(projected.places.getValue(everest.toString()).all { it.kind == BecauseKind.ATTRACTION_ACHIEVEMENT })
+            assertFalse(park.toString() in projected.places)
+            assertTrue(visits.list(user).isEmpty())
+            assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '120' AND geo_entity_id = ?",
+                Int::class.java, park
+            ))
+        } finally {
+            archive.eraseAccount(user)
+        }
+    }
+
+    @Test
+    fun `UNESCO subattractions are visible through existing achievement API`() {
+        val parent = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '640'",
+            UUID::class.java,
+        )!!
+        val response = request("GET", "/api/v1/sights/$parent/achievements")
+        assertEquals(200, response.statusCode())
+        val items = mapper.readTree(response.body())
+        val elevator = items.single { it.path("slug").asString() == "bailong-elevator" }
+        assertEquals("Winda Bailong", elevator.path("title").asString())
+        assertEquals(29.3515, elevator.path("latitude").asDouble(), 0.0001)
+        assertTrue(elevator.path("confirmation").isNull || elevator.path("confirmation").isMissingNode)
+        val sanJuan = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '266'",
+            UUID::class.java,
+        )!!
+        val expected = setOf("la-fortaleza", "castillo-san-cristobal", "castillo-san-felipe-del-morro")
+        assertPublishedSlugs(sanJuan, expected)
+        val fortsResponse = request("GET", "/api/v1/sights/$sanJuan/achievements")
+        assertEquals(200, fortsResponse.statusCode(), fortsResponse.body())
+        val forts = mapper.readTree(fortsResponse.body())
+        assertTrue(forts.isArray, fortsResponse.body())
+        assertEquals(expected, (0 until forts.size()).map { forts[it].path("slug").asString() }.toSet(), fortsResponse.body())
+        assertTrue(forts.all { it.path("confirmation").isNull || it.path("confirmation").isMissingNode })
+    }
+
+    @Test
+    fun `standalone parent exposes achievements without a ranked collection membership`() {
+        val parent = catalogue.standaloneEntries.single { it.slug == "ometepe-island" }.geoEntityId
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM sight_catalog_entry WHERE geo_entity_id = ?", Int::class.java, parent))
+        val response = request("GET", "/api/v1/sights/$parent/achievements")
+        assertEquals(200, response.statusCode())
+        val expected = setOf("concepcion-volcano", "ojo-de-agua")
+        assertPublishedSlugs(parent, expected)
+        val items = mapper.readTree(response.body())
+        assertTrue(items.isArray, response.body())
+        assertEquals(expected, (0 until items.size()).map { items[it].path("slug").asString() }.toSet(), response.body())
+        assertTrue(items.all { it.path("confirmation").isNull || it.path("confirmation").isMissingNode })
+        catalogSync.sync()
+        assertPublishedSlugs(parent, expected)
+    }
+
+    @Test
+    fun `withdrawing duplicate peak preserves previous confirmation without publishing it again`() {
+        val jamaica = catalogue.allEntries.single { it.slug == "jamaica" }.geoEntityId
+        val heritage = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '1356'",
+            UUID::class.java
+        )!!
+        val slug = "blue-mountain-peak"
+        val previous = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", previous)
+        try {
+            insertDefinition(jamaica, slug)
+            achievements.confirm(previous, AttractionAchievementKey(jamaica, slug), AchievementObservation())
+            val confirmation = jdbc.queryForObject(
+                "SELECT id FROM attraction_achievement_confirmation WHERE user_id = ? AND parent_geo_entity_id = ? AND slug = ?",
+                UUID::class.java, previous, jamaica, slug
+            )
+            catalogSync.sync()
+            val archived = achievements.list(previous, jamaica, "en").single { it.slug == slug }
+            assertTrue(archived.archived)
+            assertTrue(archived.countsTowardProgress)
+            assertEquals(confirmation, archived.confirmation?.id)
+            assertTrue(achievements.list(previous, heritage, "en").single { it.slug == slug }.confirmation == null)
+            assertTrue(achievements.list(UUID.randomUUID(), jamaica, "en").none { it.slug == slug })
+            assertTrue(jamaica.toString() in footprint.footprint(previous).places)
+            org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.NotFoundException::class.java) {
+                achievements.confirm(previous, AttractionAchievementKey(jamaica, slug), AchievementObservation())
+            }
+            achievements.confirm(previous, AttractionAchievementKey(heritage, slug), AchievementObservation())
+            assertFalse(achievements.list(previous, jamaica, "en").single { it.slug == slug }.countsTowardProgress)
+            assertFalse(jamaica.toString() in footprint.footprint(previous).places)
+            assertTrue(heritage.toString() in footprint.footprint(previous).places)
+            achievements.revoke(previous, AttractionAchievementKey(heritage, slug))
+            assertTrue(jamaica.toString() in footprint.footprint(previous).places)
+            assertFalse(heritage.toString() in footprint.footprint(previous).places)
+            assertEquals(confirmation, jdbc.queryForObject(
+                "SELECT id FROM attraction_achievement_confirmation WHERE user_id = ? AND parent_geo_entity_id = ? AND slug = ? AND revoked_at IS NULL",
+                UUID::class.java, previous, jamaica, slug
+            ))
+            achievements.revoke(previous, AttractionAchievementKey(jamaica, slug))
+            assertTrue(achievements.list(previous, jamaica, "en").none { it.slug == slug })
+            assertFalse(jamaica.toString() in footprint.footprint(previous).places)
+        } finally {
+            archive.eraseAccount(previous)
+            catalogSync.sync()
+        }
+    }
+
+    private fun assertPublishedSlugs(parent: UUID, expected: Set<String>) {
+        assertEquals(expected, jdbc.queryForList(
+            "SELECT slug FROM published_attraction_achievement WHERE parent_geo_entity_id = ?",
+            String::class.java, parent
+        ).toSet(), "Published database keys for $parent")
+    }
+
+    @Test
+    fun `successor credit follows confirmed descendants even through an uninstalled intermediate`() {
+        val parent = catalogue.allEntries.single { it.slug == "matterhorn" }.geoEntityId
+        val owner = UUID.randomUUID()
+        val old = "history-chain-old"
+        val middle = "history-chain-middle"
+        val latest = "history-chain-latest"
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+        try {
+            insertDefinition(parent, old)
+            insertDefinition(parent, latest)
+            achievements.confirm(owner, AttractionAchievementKey(parent, old), AchievementObservation())
+            jdbc.update("UPDATE attraction_achievement SET published = FALSE WHERE parent_geo_entity_id = ? AND slug = ?", parent, old)
+            jdbc.update(
+                """INSERT INTO attraction_achievement_successor(previous_parent_id, previous_slug, successor_parent_id, successor_slug)
+                   VALUES (?, ?, ?, ?), (?, ?, ?, ?)""".trimIndent(),
+                parent, old, parent, middle, parent, middle, parent, latest
+            )
+            assertTrue(achievements.list(owner, parent, "en").single { it.slug == old }.countsTowardProgress)
+            achievements.confirm(owner, AttractionAchievementKey(parent, latest), AchievementObservation())
+            val items = achievements.list(owner, parent, "en")
+            assertFalse(items.single { it.slug == old }.countsTowardProgress)
+            assertTrue(items.single { it.slug == latest }.countsTowardProgress)
+            assertTrue(items.none { it.slug == middle })
+            achievements.revoke(owner, AttractionAchievementKey(parent, latest))
+            assertTrue(achievements.list(owner, parent, "en").single { it.slug == old }.countsTowardProgress)
+        } finally {
+            jdbc.update("DELETE FROM attraction_achievement_successor WHERE previous_parent_id = ? AND previous_slug IN (?, ?)", parent, old, middle)
+            archive.eraseAccount(owner)
+            catalogSync.sync()
+        }
     }
 
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {

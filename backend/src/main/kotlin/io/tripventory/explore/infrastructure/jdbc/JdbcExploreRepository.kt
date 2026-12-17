@@ -38,6 +38,13 @@ class JdbcExploreRepository(private val jdbc: JdbcTemplate) {
         { rs, _ -> rs.wantEpisode() }, userId,
     )
 
+    fun episode(userId: UUID, episodeId: String): WantEpisodeDto? = jdbc.query(
+        """SELECT id, geo_entity_id, wanted_at, closed_at, row_version, linked_evidence_id,
+                  wanted_time_uncertain, closed_time_uncertain
+             FROM place_want_episode WHERE user_id = ? AND id = ?""",
+        { rs, _ -> rs.wantEpisode() }, userId, UUID.fromString(episodeId),
+    ).singleOrNull()
+
     fun revisions(userId: UUID): Map<String, Long> = jdbc.query(
         "SELECT geo_entity_id, revision FROM place_want_revision WHERE user_id = ? ORDER BY geo_entity_id",
         { rs, _ -> rs.getString(1) to rs.getLong(2) }, userId,

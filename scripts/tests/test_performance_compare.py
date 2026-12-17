@@ -1,7 +1,10 @@
+from contextlib import redirect_stdout
 import importlib.util
+import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     "performance_compare", Path(__file__).resolve().parents[1] / "performance_compare.py")
@@ -43,6 +46,36 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual("50 ms misses: base 0/3, PR 1/3",
                          perf.budget_verdict([49] * 3, [51, 49, 48]))
         self.assertEqual("within budget", perf.budget_verdict([49] * 3, [49] * 3))
+
+
+class ComparisonTest(unittest.TestCase):
+    def test_incomplete_baseline_never_reports_a_passing_comparison(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, pr, output = (root / side for side in ("base", "pr", "output"))
+            paths = [source for source, *_ in perf.BENCHMARKS.values()]
+            for root_dir in (base, pr):
+                for source in paths:
+                    path = root_dir / source
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("test harness")
+            metrics = {name: 10.0 for _, _, _, names in perf.BENCHMARKS.values() for name in names}
+            for missing, changed, expected in ((None, False, 0), (base, False, 1),
+                                                (base, True, 2), (pr, True, 1)):
+                with self.subTest(missing=missing, changed=changed):
+                    (pr / paths[0]).write_text("new harness" if changed else "test harness")
+                    # compare overlays the candidate harness; reset the fixture for each run.
+                    (base / paths[0]).write_text("test harness")
+                    with patch.object(perf, "revision", return_value="a" * 40), \
+                         patch.object(perf, "execute", side_effect=lambda side, _: (
+                             ({}, ["missing benchmark"]) if side == missing else (metrics, []))), \
+                         redirect_stdout(io.StringIO()) as logs:
+                        self.assertEqual(expected, perf.compare(base, pr, output))
+                    report = (output / "summary.md").read_text()
+                    if missing == base:
+                        self.assertNotIn("| Metric |", report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in report)
+                    self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in logs.getvalue())
 
 
 class ParseTest(unittest.TestCase):

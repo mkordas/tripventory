@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "013",
+  "baseline_commit": "32fd396e6d17b2de0734cbff2d47ee80bf90c01d",
+  "cohort_size": 51,
+  "nomination_ids": [
+    "altai-tavan-bogd",
+    "codrington-lagoon-frigatebird-sanctuary",
+    "erdap-iron-gates",
+    "great-rann-of-kutch",
+    "hormuz-rainbow-island",
+    "huayhuash-circuit",
+    "ifaty-spiny-forest",
+    "kapamsay-canyon",
+    "rhumsiki-peaks",
+    "sam-sand-dunes-jaisalmer",
+    "tari-valley",
+    "wakhan-valley"
+  ],
+  "decision_counts": {
+    "visitor-access": 3,
+    "tour-departure": 1,
+    "visitor-centre": 1,
+    "visitor-viewpoint": 4,
+    "representative-feature": 2,
+    "named-feature": 1
+  },
+  "decisions": {
+    "altai-tavan-bogd": {
+      "status": "SOURCE_POINT",
+      "latitude": "49.09159",
+      "longitude": "88.10411",
+      "source": "https://mapress.com/zootaxa/2012/f/zt03541p118.pdf#page=108",
+      "anchor_type": "visitor-access",
+      "reason": "Published Tavan Bogd Road's End Camp location in the Mongolian Tsagaan Gol approach to the named mountain massif. A documented access sector, not a park centroid, transboundary summit, or claim about current access."
+    },
+    "codrington-lagoon-frigatebird-sanctuary": {
+      "status": "SOURCE_POINT",
+      "latitude": "17.641667",
+      "longitude": "-61.828333",
+      "source": "https://sailspo.com/places/leewards/george-jefferys-tours-codrington-lagoon-water-taxi",
+      "anchor_type": "tour-departure",
+      "reason": "Approximate documented Codrington Fisheries Wharf departure for lagoon tours, distinct from the nesting sanctuary and the lagoon centroid."
+    },
+    "erdap-iron-gates": {
+      "status": "SOURCE_POINT",
+      "latitude": "44.46674",
+      "longitude": "22.15098",
+      "source": "https://www.openstreetmap.org/way/744502319",
+      "anchor_type": "visitor-centre",
+      "reason": "The Djerdap UNESCO Global Geopark identifies this Donji Milanovac building as the public interpretation centre for the Serbian Iron Gates sector. Not a marker on the Romanian bank, a dam, or the whole gorge midpoint."
+    },
+    "great-rann-of-kutch": {
+      "status": "SOURCE_POINT",
+      "latitude": "23.807061",
+      "longitude": "69.510747",
+      "source": "https://explorewithvandy.com/a-complete-guide-to-plan-and-enjoy-rann-utsav/",
+      "anchor_type": "visitor-access",
+      "reason": "First-hand coordinates for the permit office at the White Rann public approach near Dhordo; Gujarat Tourism corroborates this as the visitor sector, not a village or entire salt-flat centroid."
+    },
+    "hormuz-rainbow-island": {
+      "status": "SOURCE_POINT",
+      "latitude": "27.04982",
+      "longitude": "56.43827",
+      "source": "https://www.openstreetmap.org/node/6273130485",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "The mapped Rainbow Valley overlook on Hormuz Island supplies a distinct geologic landscape representative, not a generic island centroid or a point in the Strait."
+    },
+    "huayhuash-circuit": {
+      "status": "SOURCE_POINT",
+      "latitude": "-10.15417",
+      "longitude": "-76.9232",
+      "source": "https://www.openstreetmap.org/node/5078669222",
+      "anchor_type": "visitor-access",
+      "reason": "Quartelhuain (Cuartelhuain) mapped trailhead campsite is one documented start on the Huayhuash hiking circuit, not the range centroid or a claim that the full circuit begins or ends here for everyone."
+    },
+    "ifaty-spiny-forest": {
+      "status": "SOURCE_POINT",
+      "latitude": "-23.12269",
+      "longitude": "43.62313",
+      "source": "https://www.openstreetmap.org/node/3150295087",
+      "anchor_type": "representative-feature",
+      "reason": "Mapped Reniala reserve represents the managed spiny-forest visitor experience near Ifaty, not the resort settlement, a different reserve, or a particular wildlife or plant location."
+    },
+    "kapamsay-canyon": {
+      "status": "SOURCE_POINT",
+      "latitude": "44.40278",
+      "longitude": "51.08849",
+      "source": "https://kazakhstan.travel/en/attractions/302",
+      "anchor_type": "named-feature",
+      "reason": "Kazakhstan's national tourism directory explicitly publishes this coordinate for Kapamsai Canyon itself in Mangystau, not the surrounding plateau or another canyon."
+    },
+    "rhumsiki-peaks": {
+      "status": "SOURCE_POINT",
+      "latitude": "10.516243",
+      "longitude": "13.590898",
+      "source": "https://commons.wikimedia.org/wiki/File:Rhumsiki_arid_view_at_sunset.jpg",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "First-hand geotag of the Rhumsiki landscape viewed on the Cameroon side, distinct from the village centroid and any transboundary pinnacle summit claim."
+    },
+    "sam-sand-dunes-jaisalmer": {
+      "status": "SOURCE_POINT",
+      "latitude": "26.841457",
+      "longitude": "70.545659",
+      "source": "https://commons.wikimedia.org/wiki/File:Sand_dunes_at_Sam,_Jaisalmer,_Rajasthan,_India_-_panoramio.jpg",
+      "anchor_type": "representative-feature",
+      "reason": "On-location geotag of the Sam dune field beside the Jaisalmer visitor corridor, corroborated by a separate photograph at the same dune cluster. Not Sam village or a commercial accommodation."
+    },
+    "tari-valley": {
+      "status": "SOURCE_POINT",
+      "latitude": "-5.9618",
+      "longitude": "143.06736",
+      "source": "https://www.openstreetmap.org/node/3365354576",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "Mapped Ambua Lodge offers documented Tari Valley views and valley visit programmes. A named public-facing viewpoint on the valley rim, not the nearby airstrip, town or valley centroid."
+    },
+    "wakhan-valley": {
+      "status": "SOURCE_POINT",
+      "latitude": "37.010023",
+      "longitude": "72.422819",
+      "source": "https://commons.wikimedia.org/wiki/File:Panj_river,_Wakhan_(42417057070).jpg",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "First-hand Panj River landscape geotag along the Tajik Wakhan visitor corridor, north of the river and geographically separate from the shortlisted Yamchun Fortress. Not an Afghanistan corridor anchor, border crossing or whole-valley centroid."
+    }
+  },
+  "proximity_followups": []
+}

@@ -98,6 +98,14 @@ class JdbcEntityDetailRepository(
             else -> null
         }
         val visited = id.toString() in collected
+        val shortDescription = if (base.type == "ATTRACTION") jdbc.query(
+            """SELECT short_description FROM standalone_sight_text
+                WHERE geo_entity_id = ? AND language_tag IN (?, ?, 'en')
+                ORDER BY CASE language_tag WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END
+                LIMIT 1""".trimIndent(),
+            { rs, _ -> rs.getString(1) },
+            id, language.exactTag, language.baseTag, language.exactTag, language.baseTag
+        ).firstOrNull() else null
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
@@ -105,6 +113,7 @@ class JdbcEntityDetailRepository(
             geometry = extras.geometry(id),
             unescoKind = base.unescoRef?.let { unesco.kindsByRef[it]?.name },
             artKey = base.artKey,
+            shortDescription = shortDescription,
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
             visited = visited,
             ancestors = ancestors, children = children, sets = sets, visits = visits,

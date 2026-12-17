@@ -8,6 +8,15 @@ jobs:
   title:
     runs-on: ubuntu-24.04
     steps:
+      - name: Fingerprint the submitted PR title
+        id: metadata
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          hash="$(printf '%s' "$TITLE" | sha256sum)"
+          printf 'sha=%s\n' "${hash%% *}" >> "$GITHUB_OUTPUT"
+      - name: Check Conventional Commit title [sha256=${{ steps.metadata.outputs.sha }}]
+        run: "true"
       - name: Check Conventional Commit title
         env:
           TITLE: ${{ github.event.pull_request.title }}

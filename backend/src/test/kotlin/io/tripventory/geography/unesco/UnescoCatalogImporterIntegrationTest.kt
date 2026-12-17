@@ -4,6 +4,8 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.springframework.transaction.annotation.Transactional
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -104,6 +106,68 @@ class UnescoCatalogImporterIntegrationTest {
         assertTrue(owners.none { it.toString() == falls.geoEntityId || it.toString() == wall.geoEntityId })
         assertEquals(loader.sites.size, setSync.sync())
         assertTrue(sightRepository.unescoEditionAvailable())
+    }
+
+    private fun curatedId(slug: String): UUID = jdbc.queryForObject(
+        "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?",
+        UUID::class.java, slug
+    )!!
+
+    @Test
+    @Transactional
+    fun `reviewed corrections reconcile legacy owners and keep Everest independent`() {
+        val corrections = mapOf("yellowstone" to "28", "everglades" to "76", "serengeti" to "156",
+            "kakadu" to "147", "virunga" to "63", "lalibela" to "18", "sagarmatha" to "120")
+        val everest = curatedId("everest")
+        assertEquals(listOf("120"), loader.relatedRefs("everest"))
+        for ((slug, ref) in corrections) {
+            val current = curatedId(slug)
+            assertEquals(current, jdbc.queryForObject(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?",
+                UUID::class.java, ref))
+            jdbc.update("UPDATE place_detail SET unesco_ref = NULL WHERE geo_entity_id = ?", current)
+            val legacy = if (ref == "120") everest else UnescoCatalogLoader.entityId(ref)
+            if (ref != "120") {
+                jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', ?) ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'", legacy, slug)
+                jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', ?) ON CONFLICT (geo_entity_id) DO UPDATE SET unesco_ref = EXCLUDED.unesco_ref", legacy, ref)
+            } else {
+                jdbc.update("UPDATE place_detail SET unesco_ref = ? WHERE geo_entity_id = ?", ref, legacy)
+            }
+            jdbc.update("UPDATE geo_entity_external_id SET geo_entity_id = ? WHERE source_code = 'UNESCO_WHC' AND external_id = ?", legacy, ref)
+        }
+        importer.importCatalog()
+        setSync.sync()
+        for ((slug, ref) in corrections) {
+            val current = curatedId(slug)
+            assertEquals(current, jdbc.queryForObject(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?",
+                UUID::class.java, ref))
+            assertEquals(1, count("SELECT count(*)::int FROM place_detail WHERE unesco_ref = ?", ref))
+            if (ref != "120") {
+                assertEquals("DEPRECATED", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, UnescoCatalogLoader.entityId(ref)))
+                assertEquals(0, count("SELECT count(*)::int FROM sight_catalog_entry WHERE geo_entity_id = ? AND active", UnescoCatalogLoader.entityId(ref)))
+            }
+        }
+        assertEquals(null, jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, everest))
+        assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, everest))
+        assertEquals(0, count("SELECT count(*)::int FROM geo_entity_geometry WHERE geo_entity_id = ? AND source_code = 'UNESCO_WHC' AND geometry_role = 'PRIMARY'", everest))
+        assertEquals(0, importer.importCatalog().createdEntities)
+        assertTrue(sightRepository.unescoEditionAvailable())
+    }
+
+    @Test
+    @Transactional
+    fun `referenced legacy owner fails closed instead of silently retiring user history`() {
+        val current = curatedId("yellowstone")
+        val legacy = UnescoCatalogLoader.entityId("28")
+        val user = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
+        jdbc.update("UPDATE place_detail SET unesco_ref = NULL WHERE geo_entity_id = ?", current)
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Legacy Yellowstone') ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'", legacy)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', '28') ON CONFLICT (geo_entity_id) DO UPDATE SET unesco_ref = '28'", legacy)
+        jdbc.update("UPDATE geo_entity_external_id SET geo_entity_id = ? WHERE source_code = 'UNESCO_WHC' AND external_id = '28'", legacy)
+        jdbc.update("INSERT INTO place_want_revision(user_id, geo_entity_id, revision) VALUES (?, ?, 1)", user, legacy)
+        assertThrows(IllegalStateException::class.java) { importer.importCatalog() }
     }
 
     @Test

@@ -19,5 +19,6 @@ interface SightCatalogRepository {
         if (unescoEditionAvailable()) findUnescoKinds(placeIds) else null
     fun findCatalogItems(userId: UUID, collectionCode: String, language: LanguagePreferences): List<SightCatalogItemDto>
     fun syncCatalog(catalog: CuratedSightCatalog)
+    fun syncStandaloneSights(entries: List<CuratedSightDefinition>)
     fun reconcileCountryRelationships(entries: List<CuratedSightDefinition>)
 }

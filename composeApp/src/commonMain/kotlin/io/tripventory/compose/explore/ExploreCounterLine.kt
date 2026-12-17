@@ -87,8 +87,8 @@ internal fun ExploreCounterLine(
                 .testTag("explore-counter-line")
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        if (stateKnown && showBulkSelect) {
-            LocalExploreActions.current?.let { ExploreBulkSelectButton(it, compactBulkSelect) }
+        LocalExploreActions.current?.let { session ->
+            if (session.selecting || stateKnown && showBulkSelect) ExploreBulkSelectButton(session, compactBulkSelect)
         }
         if (unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
             FilterChip(

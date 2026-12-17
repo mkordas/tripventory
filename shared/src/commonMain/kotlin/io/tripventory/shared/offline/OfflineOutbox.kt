@@ -2,6 +2,7 @@ package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.api.WantUndoContextDto
 import kotlinx.coroutines.sync.Mutex
@@ -40,6 +41,14 @@ interface PendingMutationStore {
     suspend fun markConflict(clientMutationId: String, message: String)
 }
 
+/** A canonical acknowledgement not yet covered by a successful Explore GET. */
+data class AcknowledgedWant(
+    val operationId: String,
+    val baseRevision: String,
+    val result: WantMutationResultDto,
+    val deletedEpisodeId: String? = null,
+)
+
 class OfflineOutbox(
     private val settings: Settings = Settings(),
     namespace: String = "local"
@@ -48,6 +57,9 @@ class OfflineOutbox(
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     // Session-local acknowledgements; only queued undo commands persist their context.
     private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
+    private val acknowledgedWants = LinkedHashMap<String, AcknowledgedWant>()
+    private var cachedRaw: String? = null
+    private var cachedItems: List<PendingMutation> = emptyList()
 
     init {
         require(namespace.matches(Regex("[A-Za-z0-9._-]{1,200}"))) {
@@ -71,6 +83,21 @@ class OfflineOutbox(
         )
         write(current + item)
         item
+    }
+
+    /** Enqueue independent edits in one durable write; capacity failure leaves the entire batch untouched. */
+    suspend fun enqueueBatch(items: List<PendingMutation>): List<PendingMutation> = mutex.withLock {
+        if (items.isEmpty()) return@withLock emptyList()
+        val current = read()
+        require(items.map { it.clientMutationId }.toSet().size == items.size)
+        val byId = current.associateBy { it.clientMutationId }
+        val added = items.filterNot { it.clientMutationId in byId }.map(::resolveAppliedWantDependency)
+        require(current.size + added.size <= MAX_PENDING_MUTATIONS) { "The offline edit queue is full." }
+        val blocked = current.filter { it.state == MutationState.CONFLICT }.map(::streamOf).toSet()
+        require(added.none { streamOf(it) in blocked }) { "Resolve the pending conflict before editing." }
+        if (added.isNotEmpty()) write(current + added)
+        val all = byId + added.associateBy { it.clientMutationId }
+        items.map { all.getValue(it.clientMutationId) }
     }
 
     /**
@@ -110,7 +137,18 @@ class OfflineOutbox(
     }
 
     /** Explicit user resolution: discard a mutation or replace it with a freshly reviewed payload/version. */
-    suspend fun discard(clientMutationId: String) = remove(clientMutationId)
+    suspend fun discard(clientMutationId: String) = mutex.withLock {
+        val current = read()
+        // Discard the explicitly rejected operation and its exact, now meaningless Undo.
+        // Leave other user edits intact: their own conflict requires an explicit decision.
+        val removed = linkedSetOf(clientMutationId)
+        for (item in current) {
+            val command = wantCommand(item) ?: continue
+            if (command.action == WantAction.UNDO && command.episodeId in removed) removed.add(item.clientMutationId)
+        }
+        write(current.filterNot { it.clientMutationId in removed })
+        removed.forEach { wantReceipts.remove(it); acknowledgedWants.remove(it) }
+    }
 
     suspend fun resolveConflict(clientMutationId: String, replacementPayloadJson: String, newBaseVersion: Long?) = mutex.withLock {
         require(replacementPayloadJson.isNotBlank())
@@ -132,16 +170,37 @@ class OfflineOutbox(
         completedMutationId: String,
         newIntentRevision: String,
         undoContext: WantUndoContextDto? = null,
+        appliedIntent: WantAppliedIntentDto? = null,
     ) = mutex.withLock {
-        wantReceipts[completedMutationId] = WantMutationResultDto(newIntentRevision, undoContext)
+        val result = WantMutationResultDto(newIntentRevision, undoContext, appliedIntent)
+        wantReceipts[completedMutationId] = result
         if (wantReceipts.size > MAX_PENDING_MUTATIONS) wantReceipts.remove(wantReceipts.keys.first())
         val current = read()
-        val updated = current.map(::resolveAppliedWantDependency)
+        val original = current.firstOrNull { it.clientMutationId == completedMutationId }?.let(::wantCommand)
+        if (appliedIntent != null && original != null) {
+            acknowledgedWants[completedMutationId] = AcknowledgedWant(
+                completedMutationId, original.expectedIntentRevision, result,
+                original.episodeId.takeIf { original.action == WantAction.DELETE_HISTORY },
+            )
+        }
+        val updated = current.map { item ->
+            if (item.mutationType == "WANT_MUTATE" && completedMutationId in item.payloadJson) resolveAppliedWantDependency(item) else item
+        }
         if (updated != current) write(updated)
     }
 
     /** In-memory acknowledgements also cover Undo queued just after a sync completed. */
     suspend fun appliedWantReceipts(): Map<String, WantMutationResultDto> = mutex.withLock { wantReceipts.toMap() }
+
+    suspend fun acknowledgedWantChanges(): List<AcknowledgedWant> = mutex.withLock { acknowledgedWants.values.toList() }
+
+    /** Retire only acknowledgements observed before the successful GET started. */
+    suspend fun confirmWantRefresh(ids: Set<String>) = mutex.withLock { ids.forEach { acknowledgedWants.remove(it) } }
+
+    private fun wantCommand(item: PendingMutation): WantMutationPayload? =
+        if (item.mutationType == "WANT_MUTATE") {
+            runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation }.getOrNull()
+        } else null
 
     private fun resolveAppliedWantDependency(item: PendingMutation): PendingMutation {
         if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return item
@@ -153,19 +212,25 @@ class OfflineOutbox(
         val next = command.copy(
             expectedIntentRevision = receipt.intentRevision,
             dependsOnMutationId = null,
-            undoPrevious = null,
             undoContext = if (command.action == WantAction.UNDO) receipt.undoContext else null,
         )
         return item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(next)))
     }
 
     private fun read(): List<PendingMutation> {
-        val raw = settings.getStringOrNull(storageKey) ?: return emptyList()
-        return decodePendingMutations(raw, json)
+        val raw = settings.getStringOrNull(storageKey)
+        if (raw == cachedRaw) return cachedItems
+        val decoded = raw?.let { decodePendingMutations(it, json) }.orEmpty()
+        cachedRaw = raw
+        cachedItems = decoded
+        return decoded
     }
 
     private fun write(items: List<PendingMutation>) {
-        settings.putString(storageKey, json.encodeToString(ListSerializer(PendingMutation.serializer()), items))
+        val raw = json.encodeToString(ListSerializer(PendingMutation.serializer()), items)
+        settings.putString(storageKey, raw)
+        cachedRaw = raw
+        cachedItems = items
     }
 
     /** A fresh stable id for a form that may be queued several times while it is edited (see [upsertPending]). */

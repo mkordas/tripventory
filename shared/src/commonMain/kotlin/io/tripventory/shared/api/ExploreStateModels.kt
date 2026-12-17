@@ -84,10 +84,15 @@ data class WantUndoContextDto(
     val previous: WantEpisodeDto? = null,
 )
 
+/** Authoritative current intent at the acknowledgement revision (including an explicit empty intent). */
+@Serializable
+data class WantAppliedIntentDto(val geoEntityId: String, val currentIntent: WantEpisodeDto? = null)
+
 @Serializable
 data class WantMutationResultDto(
     val intentRevision: String,
     val undoContext: WantUndoContextDto? = null,
+    val appliedIntent: WantAppliedIntentDto? = null,
 )
 
 sealed interface ExploreStateFetch {

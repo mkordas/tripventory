@@ -1,0 +1,96 @@
+name: Top 1000 coordinate batch discovery
+on:
+  push:
+    branches: [docs/top-1000-research-framework]
+    paths:
+      - 'docs/research/top-1000/coordinate-batches/batch-*.json'
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: 'Existing batch ID, for example batch-014'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      batches: ${{ steps.plan.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: plan
+        name: Select changed or explicitly requested manifests
+        env:
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.batch }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          directory = Path("docs/research/top-1000/coordinate-batches")
+          requested = os.environ.get("REQUESTED", "")
+          before = os.environ.get("BEFORE", "")
+          if requested:
+              if not re.fullmatch(r"batch-[0-9]{3}", requested) or not (directory / (requested + ".json")).is_file():
+                  raise SystemExit("Unknown batch ID")
+              paths = [directory / (requested + ".json")]
+          elif before and before != "0" * 40:
+              changed = subprocess.check_output(
+                  ["git", "diff", "--name-only", "-z", "--diff-filter=AMR", before, "HEAD", "--", str(directory)]
+              ).decode("utf-8").split("\0")
+              paths = [Path(p) for p in changed if p]
+          else:
+              paths = list(directory.glob("batch-*.json"))
+          batches = sorted({p.stem for p in paths if p.parent == directory and
+                            re.fullmatch(r"batch-[0-9]{3}\.json", p.name) and p.is_file()})
+          print("Selected batches:", batches)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("batches=" + json.dumps(batches), file=out)
+          PY
+  discover:
+    needs: plan
+    if: needs.plan.outputs.batches != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        batch: ${{ fromJSON(needs.plan.outputs.batches) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch Wikipedia primary point candidates
+        run: |
+          set -euo pipefail
+          batch="docs/research/top-1000/coordinate-batches/$BATCH.json"
+          mkdir -p "$RUNNER_TEMP/coordinate-review"
+          python3 docs/research/top-1000/discover_wikipedia_coordinates.py --batch "$batch" --cache "$RUNNER_TEMP/coordinate-review/wiki-cache" --output "$RUNNER_TEMP/coordinate-review/wikipedia.json" --user-agent 'TripventoryCoordinateResearch/1.0 (https://github.com/mkordas/tripventory)'
+      - name: Fetch candidate coordinates for fixed batch
+        run: |
+          set -euo pipefail
+          batch="docs/research/top-1000/coordinate-batches/$BATCH.json"
+          mkdir -p "$RUNNER_TEMP/coordinate-review"
+          python3 docs/research/top-1000/discover_external_coordinates.py --batch "$batch" --limit 200 --cache "$RUNNER_TEMP/coordinate-review/cache" --output "$RUNNER_TEMP/coordinate-review/candidates.json" --user-agent 'TripventoryCoordinateResearch/1.0 (https://github.com/mkordas/tripventory)'
+      - name: Summarize evidence for review
+        run: |
+          python3 - "$RUNNER_TEMP/coordinate-review/candidates.json" <<'PY'
+          import json, sys
+          rows = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Candidate groups:", len(rows))
+          for row in rows:
+              hits = [{"qid": c["qid"], "label": c["labels"].get("en", {}).get("value", ""), "description": c["description"].get("en", {}).get("value", ""), "iso3": c["iso3"], "points": c["points"], "existing_refs": c["existing_refs"]} for c in row["candidates"] if c["country_match"] and (c["points"] or c["existing_refs"])]
+              print(json.dumps({"id": row["id"], "name": row["name"], "candidates": hits}, ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coordinate-batch-evidence-${{ matrix.batch }}
+          path: ${{ runner.temp }}/coordinate-review/
+          retention-days: 7
