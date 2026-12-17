@@ -724,28 +724,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         if (before) captureWanted()
 
         val select = page.locator("#explore-bulk-select")
-        select.clickCompose()
-        row.clickCompose()
+        select.clickCompose(bottomInset = 90.0)
+        // The header toggle replaces the action row and inserts the selection toolbar.
+        // Wait for that new layout before targeting the now-shorter checkbox row.
+        val count = page.locator("#explore-bulk-count")
+        count.waitFor()
+        want.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("0")
+        row.scrollComposeIntoView(bottomInset = 90.0)
+        row.clickCompose(bottomInset = 90.0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("1")
         page.waitForCondition {
             row.getAttribute("aria-checked") == "true" || row.getAttribute("aria-selected") == "true"
         }
-        page.locator("#explore-bulk-count").waitFor()
         assertTrue(want.isHidden(), "Individual actions must not compete with bulk selection")
         captureEvidence("explore-bulk-phone")
         val apply = page.locator(if (before) "#explore-bulk-clear" else "#explore-bulk-want")
         page.waitForCondition { apply.isEnabled() }
-        apply.clickCompose()
+        apply.clickCompose(bottomInset = 90.0)
         val undo = page.locator("#explore-bulk-undo")
         undo.waitFor()
         page.waitForCondition { undo.isEnabled() && select.isEnabled() }
-        select.clickCompose()
+        select.clickCompose(bottomInset = 90.0)
+        count.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         want.waitFor()
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
         if (!before) captureWanted()
-        undo.clickCompose()
+        undo.clickCompose(bottomInset = 90.0)
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
 
-        row.clickCompose()
+        row.clickCompose(bottomInset = 90.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         page.locator("#entity-mark-visited").waitFor()
         want.waitFor()
@@ -772,14 +780,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val want = page.locator("#explore-want-$id")
         want.waitFor()
         if (want.getAttribute("aria-selected") == "true") {
-            want.clickCompose()
+            want.clickComposeInMainList()
             page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
         }
-        page.locator("#entity-mark-visited").clickCompose()
-        page.locator("#checkin-confirm").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+        page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("Marked as visited").waitFor()
+        // Check-in replaces the inline form and reloads the detail card. Wait for the
+        // persisted visit and the enabled repeat action before clicking inside the actual main viewport.
+        page.locator("#entity-visit").first().waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
-        want.clickCompose()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        want.clickComposeInMainList()
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.scrollComposeIntoView(bottomInset = 90.0)
         captureEvidence("explore-go-again-phone")
@@ -794,7 +807,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
             } else route.resume()
         }
-        want.clickCompose()
+        want.clickComposeInMainList()
         val conflict = page.locator("#explore-want-conflict-$id")
         conflict.waitFor()
         assertTrue(!want.isEnabled(), "A conflicting edit must block another Want edit")
@@ -803,12 +816,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.unroute(mutationRoute)
         val discard = page.locator("[id^='explore-want-discard-']").first()
         page.waitForCondition { discard.isEnabled() }
-        discard.clickCompose(bottomInset = 90.0)
+        discard.clickComposeInMainList()
         page.waitForCondition { conflict.isHidden() && want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         assertEquals(1, injected)
         // The expected 409 is the only browser diagnostic allowed for this deliberate injection.
         consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
-        want.clickCompose()
+        want.clickComposeInMainList()
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
     }
 
