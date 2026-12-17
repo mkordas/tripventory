@@ -1,0 +1,1204 @@
+{
+  "schema_version": 1,
+  "phase": "second-pass",
+  "batch_id": "005",
+  "baseline_commit": "008d1e08efd2060f06d81142c643025044a788bc",
+  "reviewed_name_count": 98,
+  "decision_counts": {
+    "HELD": 76,
+    "SOURCE_POINT": 22
+  },
+  "decisions": {
+    "mrauk-u": {
+      "scope": "Mrauk U",
+      "territory": "MMR",
+      "first_pass": "batch-008",
+      "previous_hold": "Town point is not independently verified as representative of the named archaeological landscape.",
+      "status": "HELD",
+      "reason": "UNESCO confirms a multi-temple archaeological landscape. The mapped museum is a different entity and no documented public access marker for the site as a whole was identified.",
+      "screened_sources": [
+        "https://whc.unesco.org/en/tentativelists/824",
+        "https://mapcarta.com/W273246284"
+      ]
+    },
+    "mu-cang-chai-rice-terraces": {
+      "scope": "Mu Cang Chai Rice Terraces",
+      "territory": "VNM",
+      "first_pass": "batch-008",
+      "status": "HELD",
+      "reason": "The named scenic designation spans separately mapped terrace complexes (e.g. La Pán Tẩn and Chế Cu Nha); the available environmental assessment pin describes a resort project, not the terrace area.",
+      "screened_sources": [
+        "https://thamvan.mae.gov.vn/Uploads/11062024/Q6BC%20GPMT%20KDL%20Mu%20Cang%20Chai.pdf#page=17",
+        "https://thamvan.mae.gov.vn/Uploads/24092024/MCBC%20GPMT%20Mu%20Cang%20Chai.pdf#page=26"
+      ]
+    },
+    "mud-volcanoes-berca": {
+      "scope": "Pâclele Mari Mud Volcanoes",
+      "territory": "ROU",
+      "first_pass": "batch-008",
+      "status": "SOURCE_POINT",
+      "reason": "Named Pâclele Mari geosite footprint, not Pâclele Mici, Berca town, or the area shared by several mud-volcano groups.",
+      "source": "https://www.openstreetmap.org/way/24366837",
+      "latitude": 45.35858,
+      "longitude": 26.7121
+    },
+    "mudjin-harbour": {
+      "scope": "Mudjin Harbour",
+      "territory": "TCA",
+      "first_pass": "batch-009",
+      "previous_hold": "The named 4.8 km coastline is documented, but available candidates do not provide a verified, consistently scoped point for the experience.",
+      "status": "SOURCE_POINT",
+      "reason": "Mapped Mudjin Harbour Point is a fixed representative feature of the named coastline; Visit Turks and Caicos maps the same eastern Mudjin Harbour and Dragon Cay shoreline, not only the resort.",
+      "source": "https://mapcarta.com/34749432",
+      "latitude": 21.83624,
+      "longitude": -71.81282
+    },
+    "munnar-tea-plantations": {
+      "scope": "Munnar Tea Plantations",
+      "territory": "IND",
+      "first_pass": "batch-009",
+      "previous_hold": "There are numerous independently operated estates. No estate, public trail, or representative visitor point was verified for this broader entry.",
+      "status": "HELD",
+      "reason": "There are numerous independently operated estates. No estate, public trail, or representative visitor point was verified for this broader entry.",
+      "screened_sources": [
+        "https://www.keralatourism.org/munnar/location-munnar",
+        "https://kdhpteatest.aabasoft.info/plantation-map"
+      ]
+    },
+    "musandam-fjords": {
+      "scope": "Musandam Fjords",
+      "territory": "OMN",
+      "first_pass": "batch-009",
+      "previous_hold": "The unspecific plural does not identify a single khor, quay, or verified representative public point.",
+      "status": "HELD",
+      "reason": "The unspecific plural does not identify a single khor, quay, or verified representative public point.",
+      "screened_sources": [
+        "https://www.fm.gov.om/en/about-oman/state/oman-by-region/",
+        "https://home.moe.gov.om/files/manaheg/ict-g12-cls12-cb-12a.pdf#page=7"
+      ]
+    },
+    "mykines-puffin-cliffs": {
+      "scope": "Mykines Puffin Cliffs",
+      "territory": "FRO",
+      "first_pass": "batch-009",
+      "previous_hold": "Island-level result would not locate the named public viewing area.",
+      "status": "HELD",
+      "reason": "The authority identifies the public á Rógvu viewpoint over í Lamba cliffs; retrieved gazetteer results are the islet, memorial or hillside and cannot certify the viewpoint coordinate.",
+      "screened_sources": [
+        "https://visitvagar.fo/en/visit-mykines/see-do8/sightseeing-on-mykines",
+        "https://visitfaroeislands.com/en/whatson/places/place/mykines1?lang=en"
+      ]
+    },
+    "nam-et-phou-louey-national-park": {
+      "scope": "Nam Et Phou Louey National Park",
+      "territory": "LAO",
+      "first_pass": "batch-009",
+      "previous_hold": "Coordinates round to tenths of a degree; verify a public park access point instead.",
+      "status": "HELD",
+      "reason": "The park ecotourism authority lists multiple separate tour launches in different provinces; no designated main visitor coordinate was verified.",
+      "screened_sources": [
+        "https://www.namet.org/visit-the-park/",
+        "https://www.namet.org/visit-the-park/?date=2025-06"
+      ]
+    },
+    "namaqualand-wildflowers": {
+      "scope": "Namaqualand Wildflowers",
+      "territory": "ZAF",
+      "first_pass": "batch-009",
+      "previous_hold": "Seasonal phenomenon spans multiple sites; no fixed site was chosen for this named experience.",
+      "status": "HELD",
+      "reason": "Seasonal phenomenon spans multiple sites; no fixed site was chosen for this named experience.",
+      "screened_sources": [
+        "https://www.sanparks.org/wp-content/uploads/2024/02/Namaqua-National-Park-Management-Plan.pdf#page=16",
+        "https://www.sanparks.org/parks/namaqua/explore/geography"
+      ]
+    },
+    "namtso-lake": {
+      "scope": "Namtso Lake, Tashi Peninsula",
+      "territory": "CHN",
+      "first_pass": "batch-009",
+      "previous_hold": "The nomination specifies Tashi Peninsula; whole-lake center is not suitable.",
+      "status": "SOURCE_POINT",
+      "reason": "Published Tashi Dor peninsula marker, supported by named topographic maps; not a whole-lake Namtso coordinate.",
+      "source": "https://en.wikipedia.org/wiki/Tashi_Dor",
+      "latitude": 30.774,
+      "longitude": 90.891
+    },
+    "naoshima-art-island": {
+      "scope": "Naoshima Art Island",
+      "territory": "JPN",
+      "first_pass": "batch-009",
+      "previous_hold": "Do not infer the collection’s site from an island centroid or substitute a single museum without evidence.",
+      "status": "HELD",
+      "reason": "Do not infer the collection’s site from an island centroid or substitute a single museum without evidence.",
+      "scope_source": "https://benesse-artsite.jp/en/",
+      "screened_sources": [
+        "https://benesse-artsite.jp/en/access/",
+        "https://www.benesse-artsite.jp/en/plan/detail/02.html"
+      ]
+    },
+    "naryn-eki-naryn-canyon": {
+      "scope": "Naryn Eki Naryn Canyon",
+      "territory": "KGZ",
+      "first_pass": "batch-009",
+      "previous_hold": "The candidate is Eki-Naryn village or the confluence area, not a verified point at the named canyon.",
+      "status": "HELD",
+      "reason": "The candidate is Eki-Naryn village or the confluence area, not a verified point at the named canyon.",
+      "screened_sources": [
+        "https://kyrgyzmap.com/place/eki-naryn/",
+        "https://www.tripadvisor.com/Attraction_Review-g1193064-d10021326-Reviews-Eki_Naryn_Valley-Naryn_Naryn_Province.html"
+      ]
+    },
+    "national-park-of-american-samoa-tutuila": {
+      "scope": "National Park of American Samoa Tutuila",
+      "territory": "ASM",
+      "first_pass": "batch-009",
+      "previous_hold": "Do not use the wider park centroid for a designation explicitly limited to Tutuila Island.",
+      "status": "HELD",
+      "reason": "The official visitor center is on Tutuila in Pago Pago; the Recreation.gov generic GPS row is near Ta‘ū, not Tutuila. NPS Tutuila trail maps corroborate scope but no exact public center pin was extracted.",
+      "screened_sources": [
+        "https://www.recreation.gov/gateways/2847",
+        "https://www.nps.gov/npsa/planyourvisit/trails.htm"
+      ]
+    },
+    "negril-rick-s-cafe-cliffs": {
+      "scope": "Negril Rick's Cafe Cliffs",
+      "territory": "JAM",
+      "first_pass": "batch-009",
+      "previous_hold": "The venue and natural cliff are separate scopes. The exact named cliff was not independently pinned.",
+      "status": "HELD",
+      "reason": "The named restaurant is an onshore business point; neither that footprint nor generalized West End cliffs proves the exact public natural-cliff site.",
+      "screened_sources": [
+        "https://aroundus.com/p/172554694-rick-s-cafe",
+        "https://mapcarta.com/N3601085697"
+      ]
+    },
+    "nho-que-river-tu-san-canyon": {
+      "scope": "Nho Que River Tu San Canyon",
+      "territory": "VNM",
+      "first_pass": "batch-009",
+      "previous_hold": "Different candidate points refer to the river, rim viewpoints, or the gorge; no accepted exact match in this batch.",
+      "status": "HELD",
+      "reason": "Tu San candidate is only 25.17 m from the separately selected Ma Pi Leng Pass landmark on the rim; the publisher’s rounded 23.241,105.411 is not corroborated as a canyon-floor or public river marker. Hold the distinct canyon scope, rather than inheriting the pass point.",
+      "screened_sources": [
+        "https://visitvietnam.online/places/nho-que-river-tu-san-canyon",
+        "https://kervar.com/en/places/tu-san-canyon/"
+      ],
+      "source": "https://kervar.com/en/places/tu-san-canyon/",
+      "candidate": [
+        23.241,
+        105.411
+      ],
+      "close_evidence": [
+        {
+          "id": "ha-giang-loop-ma-pi-leng-pass",
+          "distance_m": 25.17
+        }
+      ]
+    },
+    "nyerere-national-park": {
+      "scope": "Nyerere National Park",
+      "territory": "TZA",
+      "first_pass": "batch-009",
+      "previous_hold": "Candidate exactly duplicates UNESCO Selous Game Reserve point; boundaries and name differ. Use a documented park access point when verified.",
+      "status": "SOURCE_POINT",
+      "reason": "Current named Mtemere entrance building matches its separate barrier survey within 6 m; the obsolete gate is approximately 3 km away and the Selous property marker is not reused.",
+      "source": "https://www.openstreetmap.org/way/1453934496",
+      "latitude": -7.75504,
+      "longitude": 38.22862
+    },
+    "oirase-gorge": {
+      "scope": "Oirase Gorge",
+      "territory": "JPN",
+      "first_pass": "batch-009",
+      "previous_hold": "The named watercourse is long, with several falls and points; no exact suitable representative point was confirmed.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Ishigedo public gorge access; the Oirase ecotourism walking map confirms it is on the gorge itself, not the mouth of Oirase River.",
+      "source": "https://tabi.diptta.com/en/spot/oirase-gorge/",
+      "latitude": 40.540695,
+      "longitude": 140.978161
+    },
+    "ol-pejeta-conservancy": {
+      "scope": "Ol Pejeta Conservancy",
+      "territory": "KEN",
+      "first_pass": "batch-009",
+      "previous_hold": "The 0°, 37° value is too coarse. Seek a named gate or visitor site.",
+      "status": "SOURCE_POINT",
+      "reason": "Gazetteered representative conservancy location, independently cross-checked against the published location guide, rather than a coarse rounded equator/37th meridian point or the nearby town.",
+      "source": "https://mapcarta.com/Ol_Pejeta_Conservancy",
+      "latitude": 0.0013,
+      "longitude": 36.9646
+    },
+    "omaha-beach-memorial": {
+      "scope": "Omaha Beach Memorial",
+      "territory": "FRA",
+      "first_pass": "batch-009",
+      "previous_hold": "Several monuments use this generic name; do not choose one without a precise identity.",
+      "status": "HELD",
+      "reason": "Official regional map distinguishes Les Braves, Signal Monument, and other Omaha Beach memorials. Nomination name alone does not disambiguate.",
+      "screened_sources": [
+        "https://www.cirkwi.com/en/point-interet/4835372-monument-les-braves-hommage-aux-gi-s-d-omaha",
+        "https://www.abmc.gov/wordpress-uploads/EN_Normandy_Booklet_2025.pdf#page=2"
+      ]
+    },
+    "omo-valley": {
+      "scope": "Omo Valley",
+      "territory": "ETH",
+      "first_pass": "batch-009",
+      "previous_hold": "Whole Omo River and UNESCO Lower Valley are not interchangeable with this wider experience.",
+      "status": "HELD",
+      "reason": "Whole Omo River and UNESCO Lower Valley are not interchangeable with this wider experience.",
+      "screened_sources": [
+        "https://www.ethiosugar.com/images/resource/Omo%20Valley%20Detail%20Irrigation%20Design%20Report_Final.pdf#page=10",
+        "https://tdb.maeasam.org/report/58c1451a-f314-4270-98f0-11190a44a533"
+      ]
+    },
+    "orinoco-delta": {
+      "scope": "Orinoco Delta",
+      "territory": "VEN",
+      "first_pass": "batch-009",
+      "previous_hold": "Round whole-delta point is too imprecise for this visit; scope the destination first.",
+      "status": "HELD",
+      "reason": "Round whole-delta point is too imprecise for this visit; scope the destination first.",
+      "screened_sources": [
+        "https://www.unesco.org/en/mab/delta-del-orinoco",
+        "https://www.acnur.org/fileadmin/Documentos/BDL/2008/6655.pdf#page=1"
+      ]
+    },
+    "ouvea-lagoon": {
+      "scope": "Ouvea Lagoon",
+      "territory": "NCL",
+      "first_pass": "batch-009",
+      "previous_hold": "Commune point is not the lagoon. Do not copy the main New Caledonia serial property point.",
+      "status": "HELD",
+      "reason": "UNESCO component 6 combines Ouvéa and Beautemps-Beaupré, a separate atoll. Keep the specific Ouvéa lagoon distinct from that two-atoll anchor and the commune.",
+      "screened_sources": [
+        "https://whc.unesco.org/en/list/1115/maps",
+        "https://whc.unesco.org/en/list/1115/maps/"
+      ]
+    },
+    "pacific-rim-national-park": {
+      "scope": "Pacific Rim National Park",
+      "territory": "CAN",
+      "first_pass": "batch-009",
+      "previous_hold": "Available point is on the southwestern coast; this discontiguous park needs a documented representative visitor point.",
+      "status": "SOURCE_POINT",
+      "reason": "Parks Canada’s Kwisitis Visitor Centre is a documented public access/reference for the park’s Long Beach unit. This identifies the visitor hub, not all three geographically separate units.",
+      "source": "https://www.openstreetmap.org/way/281972340",
+      "latitude": 49.01315,
+      "longitude": -125.67458
+    },
+    "panmunjom-joint-security-area": {
+      "scope": "Panmunjom Joint Security Area",
+      "territory": "KOR|PRK",
+      "first_pass": "batch-010",
+      "previous_hold": "The secondary candidate represents the zone generically, not a confirmed representative point for the public visitor experience. Retain the cross-border scope without an assumed pin.",
+      "status": "HELD",
+      "reason": "The NNSC documents the cross-border conference area, but reviewed results did not establish a verified representative public-visit point rather than broader Panmunjom geography; retain both territory codes.",
+      "scope_source": "https://www.cambridge.org/core/journals/european-journal-of-international-security/article/visual-autoethnography-and-international-security-insights-from-the-korean-dmz/FD2FF8604DE84CCF6A5685BD53D15749",
+      "screened_sources": [
+        "https://www.nnsc-korea.org/",
+        "https://www.nnsc-korea.org/fileadmin/pdf/Flyer/82_103_NNSC_Info_Flyer_A4_2025_EN_.pdf#page=2"
+      ]
+    },
+    "pantanal-transpantaneira": {
+      "scope": "Pantanal Transpantaneira",
+      "territory": "BRA",
+      "first_pass": "batch-010",
+      "previous_hold": "Candidate is a single point on a long route; a representative interpretation site or route entry must be identified.",
+      "status": "SOURCE_POINT",
+      "reason": "Signed Poconé entrance monument to the Transpantaneira road; a documented public route anchor, not an arbitrary waypoint.",
+      "source": "https://www.openstreetmap.org/node/5506739922",
+      "latitude": -16.40666,
+      "longitude": -56.66982
+    },
+    "path-of-the-gods-amalfi": {
+      "scope": "Path of the Gods Amalfi",
+      "territory": "ITA",
+      "first_pass": "batch-010",
+      "previous_hold": "Route has multiple endpoints and variants; choose a documented trail access point rather than the Amalfi property center.",
+      "status": "SOURCE_POINT",
+      "reason": "Official local route description and Club Alpino Italiano identify Piazza Paolo Capasso as the Bomerano approach; pins the public route start, not the Amalfi Coast property.",
+      "source": "https://sorrentohikes.com/hikes/path-of-the-gods/",
+      "latitude": 40.6299,
+      "longitude": 14.5401
+    },
+    "peleliu-battlefield": {
+      "scope": "Peleliu Battlefield",
+      "territory": "PLW",
+      "first_pass": "batch-010",
+      "previous_hold": "Redirect to Peleliu island would conflate the island with the historic experience; no exact interpretation point is specified.",
+      "status": "SOURCE_POINT",
+      "reason": "Specifically gazetteered Peleliu Battlefield representative point, under the NPS National Historic Landmark nomination that identifies the wider battlefield property. Not a generic island midpoint.",
+      "source": "https://mapcarta.com/27687868",
+      "latitude": 6.993,
+      "longitude": 134.234
+    },
+    "piva-canyon": {
+      "scope": "Piva Canyon",
+      "territory": "MNE",
+      "first_pass": "batch-010",
+      "previous_hold": "The candidate is the transboundary Piva River rather than the nominated canyon in Montenegro.",
+      "status": "HELD",
+      "reason": "The candidate is the transboundary Piva River rather than the nominated canyon in Montenegro.",
+      "screened_sources": [
+        "https://emontenegro.com/en/viewpoints/",
+        "https://emontenegro.com/en/viewpoints/kanjon-pive-babici/"
+      ]
+    },
+    "podocarpus-national-park": {
+      "scope": "Podocarpus National Park",
+      "territory": "ECU",
+      "first_pass": "batch-010",
+      "previous_hold": "Encyclopedia point is very coarse and visitor areas are separated; hold until a representative park point is verified.",
+      "status": "HELD",
+      "reason": "Cajanuma is documented as the western entrance/visitor sector, but identified scholarly positions describe research plots or the access road, not a verified public gate. Eastern Bombuscaro is a separate access.",
+      "screened_sources": [
+        "https://revistadigital.uce.edu.ec/index.php/CINCHONIA/issue/download/209/213#page=139",
+        "https://repositorio.uea.edu.ec/xmlui/bitstream/handle/123456789/925/Turismo%20Malacatos%20%288%20diciembre%202018%29.pdf?isAllowed=y&sequence=1#page=151"
+      ]
+    },
+    "porto-jofre-jaguar-waters": {
+      "scope": "Porto Jofre Jaguar Waters",
+      "territory": "BRA",
+      "first_pass": "batch-010",
+      "previous_hold": "Town centroid does not identify a documented public departure point or defined wildlife-viewing waters.",
+      "status": "HELD",
+      "reason": "Town centroid does not identify a documented public departure point or defined wildlife-viewing waters.",
+      "screened_sources": [
+        "https://wwflac.awsassets.panda.org/downloads/wwf_jaguar_strategy_26_10_2020_final.pdf#page=79",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11445268/"
+      ]
+    },
+    "prion-island-albatross-colony": {
+      "scope": "Prion Island Albatross Colony",
+      "territory": "SGS",
+      "first_pass": "batch-010",
+      "previous_hold": "Island center is not a verified point for the nominated visitor experience; never publish exact nest coordinates as a substitute.",
+      "status": "HELD",
+      "reason": "The government boardwalk assessment confirms a real visitor interpretation point; no independently georeferenced public boardwalk start was established. Do not copy colony or nesting coordinates.",
+      "screened_sources": [
+        "https://gov.gs/wp-content/uploads/2022/10/Prion_Island_Boardwalk_IEE.pdf#page=22",
+        "https://www.wildisland.services/resources/gazetteer/SGSSI_Gazetteer_2021a_P_Lurcock.pdf#page=165"
+      ]
+    },
+    "raa-atoll-manta-reef": {
+      "scope": "Raa Atoll Manta Reef",
+      "territory": "MDV",
+      "first_pass": "batch-010",
+      "previous_hold": "Manta viewing has multiple dive sites; a coarse atoll-wide lookup does not establish a reef identity.",
+      "status": "HELD",
+      "reason": "Manta viewing has multiple dive sites; a coarse atoll-wide lookup does not establish a reef identity.",
+      "screened_sources": [
+        "https://www.mhewc.org/wp-content/uploads/2025/09/maldives-multihazard-risk-atlas-vol1_4.pdf#page=31",
+        "https://www.mhewc.org/wp-content/uploads/2025/09/maldives-multihazard-risk-atlas-vol1_4.pdf#page=78"
+      ]
+    },
+    "rhumsiki-peaks": {
+      "scope": "Rhumsiki Peaks",
+      "territory": "CMR",
+      "first_pass": "batch-011",
+      "previous_hold": "Rhumsiki village is not the peaks. Need a verified viewpoint or named peak instead of a village centroid.",
+      "status": "HELD",
+      "reason": "Rhumsiki village is not the peaks. Need a verified viewpoint or named peak instead of a village centroid.",
+      "screened_sources": [
+        "https://tourismincameroon.com/region/far-north/rhumsiki-village",
+        "https://en.wikipedia.org/wiki/Rhumsiki"
+      ]
+    },
+    "rio-grande-bamboo-rafting": {
+      "scope": "Rio Grande Bamboo Rafting",
+      "territory": "JAM",
+      "first_pass": "batch-011",
+      "previous_hold": "The broad river is not a verified public rafting launch or operator-independent route reference.",
+      "status": "HELD",
+      "reason": "Jamaican tourism authorities distinguish Berrydale and an alternate route launch. The gazetteered Berrydale returned was in a different parish; exact, named rafting launch remains unverified.",
+      "screened_sources": [
+        "https://jis.gov.jm/rio-grande-rafting-to-regain-pride-of-place-as-portlands-premier-tourist-attraction/",
+        "https://simplejamaicalife.com/hidden-gems.php"
+      ]
+    },
+    "roatan-west-bay-reef": {
+      "scope": "Roatán West Bay Reef",
+      "territory": "HND",
+      "first_pass": "batch-011",
+      "previous_hold": "The named reef is more specific than the whole Roatán Marine Park. A beach or municipal point would be misleading.",
+      "status": "HELD",
+      "reason": "The named reef is more specific than the whole Roatán Marine Park. A beach or municipal point would be misleading.",
+      "screened_sources": [
+        "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/76953/1-s2.0-S0308597X24001970-main.pdf?isAllowed=y&sequence=1#page=2",
+        "https://www.sciencedirect.com/science/article/pii/S0308597X24001970"
+      ]
+    },
+    "romsdalseggen": {
+      "scope": "Romsdalseggen",
+      "territory": "NOR",
+      "first_pass": "batch-011",
+      "previous_hold": "The ridge-traverse name does not yet have a verified representative point; different published map markers correspond to the bus departure, trailhead and end.",
+      "status": "SOURCE_POINT",
+      "reason": "Norwegian Mapping Authority’s named Romsdalseggen ridge point, not the bus departure, trailhead, town, or staircase.",
+      "source": "https://stadnamn.kartverket.no/fakta/224782",
+      "latitude": 62.54804,
+      "longitude": 7.74702
+    },
+    "rottnest-island-quokkas": {
+      "scope": "Thomson Bay Quokka Encounter",
+      "territory": "AUS",
+      "first_pass": "batch-011",
+      "previous_hold": "The Thomson Bay settlement coordinate is not an independently verified visitor encounter point. A wildlife sighting is not guaranteed.",
+      "status": "HELD",
+      "reason": "The Thomson Bay settlement coordinate is not an independently verified visitor encounter point. A wildlife sighting is not guaranteed.",
+      "scope_source": "https://www.rottnestisland.com/visit/guides-tips/wildlife-encounters-at-wadjemup",
+      "screened_sources": [
+        "https://epbcpublicportal.environment.gov.au/_entity/sharepointdocumentlocation/901b2993-c2b5-ef11-b8e8-00224898256b/2ab10dab-d681-4911-b881-cc99413f07b6?file=Attachment+A-Environmental+Supporting+Document_part1.pdf#page=174",
+        "https://www.rottnestisland.com/see-do/beaches-water-activities/thomson-bay"
+      ]
+    },
+    "ruaha-national-park": {
+      "scope": "Ruaha National Park",
+      "territory": "TZA",
+      "first_pass": "batch-011",
+      "previous_hold": "Candidate rounds to half degrees; choose a documented public park entrance or visitor area.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Ruaha Main Gate building, corroborated by the park map; not a coarse park centroid.",
+      "source": "https://www.openstreetmap.org/way/469638402",
+      "latitude": -7.74685,
+      "longitude": 34.9652
+    },
+    "rupununi-savannah": {
+      "scope": "Rupununi Savannah",
+      "territory": "GUY",
+      "first_pass": "batch-011",
+      "previous_hold": "Large seasonal landscape with multiple widely spaced visit areas; no fixed point reviewed for this entry.",
+      "status": "HELD",
+      "reason": "Large seasonal landscape with multiple widely spaced visit areas; no fixed point reviewed for this entry.",
+      "screened_sources": [
+        "https://www.degruyterbrill.com/document/doi/10.1515/mammalia-2025-0100/html",
+        "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2025-05/010093679.pdf#page=167"
+      ]
+    },
+    "rurutu-whale-waters": {
+      "scope": "Rurutu Whale Waters",
+      "territory": "PYF",
+      "first_pass": "batch-011",
+      "previous_hold": "Island and port marks do not identify a fixed, distinct offshore whale-watching site.",
+      "status": "HELD",
+      "reason": "Island and port marks do not identify a fixed, distinct offshore whale-watching site.",
+      "screened_sources": [
+        "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000041894242",
+        "https://www.ressources-marines.gov.pf/wp-content/uploads/sites/24/2024/06/Position-public-DCP-PF-28062024.pdf#page=3"
+      ]
+    },
+    "russell-glacier": {
+      "scope": "Russell Glacier",
+      "territory": "GRL",
+      "first_pass": "batch-011",
+      "previous_hold": "Research dataset positions cover survey segments; mineral or ice sheet coordinates do not provide a verified representative glacier point for this entry.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Russell Glacier toward Kangerlussuaq, not the ice sheet or similarly named glacier in North America; a representative glacier label, not a contemporaneous moving ice-edge position.",
+      "source": "https://en.wikipedia.org/wiki/Russell_Glacier_%28Greenland%29",
+      "latitude": 67.09583,
+      "longitude": -50.21667
+    },
+    "ruta-de-las-flores": {
+      "scope": "Ruta de las Flores",
+      "territory": "SLV",
+      "first_pass": "batch-011",
+      "previous_hold": "Named scenic route traverses multiple towns; choose a documented representative point rather than a route-wide centre.",
+      "status": "HELD",
+      "reason": "Named scenic route traverses multiple towns; choose a documented representative point rather than a route-wide centre.",
+      "screened_sources": [
+        "https://elsalvador.travel/esp/ruta-de-las-flores/",
+        "https://rest-dspace.ucuenca.edu.ec/server/api/core/bitstreams/155da770-de91-4afe-b3bc-8be4467df9a3/content#page=314"
+      ]
+    },
+    "saint-helena-whale-shark-waters": {
+      "scope": "Saint Helena Whale Shark Waters",
+      "territory": "SHN",
+      "first_pass": "batch-011",
+      "previous_hold": "Seasonal and mobile wildlife; no exact location is implied by the island centroid.",
+      "status": "HELD",
+      "reason": "Research confirms mobile whale sharks across a wide area. Neither biological sample location nor proposed protected-area center is a fixed tourist point.",
+      "screened_sources": [
+        "https://public-pages-files-2025.frontiersin.org/research-topics/13130/pdf#page=21",
+        "https://www.sainthelena.gov.sh/st-helena/government/portfolios/safety-security-and-home-affairs/maritime/"
+      ]
+    },
+    "salt-cay-whale-waters": {
+      "scope": "Salt Cay Whale Waters",
+      "territory": "TCA",
+      "first_pass": "batch-011",
+      "previous_hold": "Whale encounter area is not the island midpoint; a fixed qualified visitor point was not confirmed.",
+      "status": "HELD",
+      "reason": "Whale encounter area is not the island midpoint; a fixed qualified visitor point was not confirmed.",
+      "screened_sources": [
+        "https://faolex.fao.org/docs/pdf/tci107746.pdf#page=12",
+        "https://www.saltcay.org/"
+      ]
+    },
+    "salt-river-bay-bioluminescence": {
+      "scope": "Salt River Bay Bioluminescence",
+      "territory": "VIR",
+      "first_pass": "batch-011",
+      "previous_hold": "The broader national historical park includes several shorelines and bays; do not copy the park marker to the named nighttime experience.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Salt River Bioluminescent Bay, confirmed in the NPS natural-resource assessment as Mangrove Lagoon in the southern bay. Not the historical-park centroid.",
+      "source": "https://www.openstreetmap.org/node/6095727394",
+      "latitude": 17.7785,
+      "longitude": -64.7511
+    },
+    "sam-sand-dunes-jaisalmer": {
+      "scope": "Sam Sand Dunes, Jaisalmer",
+      "territory": "IND",
+      "first_pass": "batch-011",
+      "previous_hold": "Different published coordinates describe Sam village, tour offices, or visitor stretches; no exact suitable point was established for the dunes.",
+      "status": "HELD",
+      "reason": "Wikidata gives only whole-minute precision and commercial results include Sam village or camps. No trustworthy, independently located dune feature or public access point.",
+      "scope_source": "https://www.tourism.rajasthan.gov.in/jaisalmer.html",
+      "screened_sources": [
+        "https://www.samdunes.com/about.php",
+        "https://www.sciencedirect.com/science/article/pii/S0013795212001536"
+      ]
+    },
+    "samana-whale-sanctuary": {
+      "scope": "Samaná Whale Sanctuary",
+      "territory": "DOM",
+      "first_pass": "batch-011",
+      "previous_hold": "Need a documented public visitor departure or the specific sanctuary reference, not the town/subprovince marker.",
+      "status": "HELD",
+      "reason": "Legal source defines the large Silver Bank/Navidad Bank marine sanctuary, not the identity of a particular Samaná bay whale-viewing site; no whole-sanctuary/town substitution.",
+      "screened_sources": [
+        "https://intranet.cedaf.org.do/eventos/forestal/Legislacion/Dominicana/Ley_202-04.pdf#page=17",
+        "https://ambiente.gob.do/app/uploads/wpfd/preview_files/RD_-Educacion-transformadora-basada-en-el-lugar_para-revision%28d6a4ea485fd8cfd0c2e23d405bfcded8%29.pdf#page=70"
+      ]
+    },
+    "santo-antao-paul-valley": {
+      "scope": "Santo Antao Paul Valley",
+      "territory": "CPV",
+      "first_pass": "batch-011",
+      "previous_hold": "The candidate is the river and a different candidate is the Cova crater. Neither is assumed to represent the named valley visit.",
+      "status": "HELD",
+      "reason": "The candidate is the river and a different candidate is the Cova crater. Neither is assumed to represent the named valley visit.",
+      "screened_sources": [
+        "https://pubs.usgs.gov/fs/2010/3070/pdf/fs20103070Port.pdf#page=2",
+        "https://twts.com.br/en/destinos/santo-antao/vale-do-paul/"
+      ]
+    },
+    "sapa-rice-terraces": {
+      "scope": "Sapa Rice Terraces",
+      "territory": "VNM",
+      "first_pass": "batch-011",
+      "previous_hold": "Town location does not identify a named rice-terrace visit.",
+      "status": "HELD",
+      "reason": "Vietnam's national heritage profile confirms terrace landscapes across multiple communes; choosing one (e.g. Lao Chải) would narrow the submitted broad scope without evidence.",
+      "screened_sources": [
+        "https://cdt.gov.vn/data/ruong-bac-thang-sa-pa",
+        "https://dt.gov.vn/data/ruong-bac-thang-sa-pa"
+      ]
+    },
+    "saunders-island-the-neck": {
+      "scope": "Saunders Island The Neck",
+      "territory": "FLK",
+      "first_pass": "batch-011",
+      "previous_hold": "Operator publishing a general island location does not establish a point for the named isthmus; do not copy it or a nest location.",
+      "status": "SOURCE_POINT",
+      "reason": "University survey explicitly labels The Neck (south) at the named Falkland isthmus shore; representative fixed landform, not the island midpoint or a wildlife site.",
+      "source": "https://pure.bangor.ac.uk/ws/portalfiles/portal/22101952/2018_Darbyshir_T_PhDThesis_full.pdf#page=167",
+      "latitude": -51.308583,
+      "longitude": -60.239933
+    },
+    "scotts-head-marine-reserve": {
+      "scope": "Scotts Head Marine Reserve",
+      "territory": "DMA",
+      "first_pass": "batch-011",
+      "previous_hold": "The harbour/marine district has multiple sites. No named representative point confirmed for the protected waters as distinct from the Scott’s Head village.",
+      "status": "SOURCE_POINT",
+      "reason": "Tentative List submission explicitly names the Soufriere–Scott’s Head Marine Reserve. Normalizes the source’s west seconds overflow (61°22′60″ = 61°23′00″); offshore representative reserve point, not Scott’s Head village.",
+      "source": "https://whc.unesco.org/en/tentativelists/6022/",
+      "latitude": 15.23,
+      "longitude": -61.383333
+    },
+    "sepik-river": {
+      "scope": "Sepik River",
+      "territory": "PNG",
+      "first_pass": "batch-012",
+      "previous_hold": "A river-wide reference is not a verified public viewpoint or representative visitor point.",
+      "status": "HELD",
+      "reason": "A river-wide reference is not a verified public viewpoint or representative visitor point.",
+      "screened_sources": [
+        "https://mjgps.org/wp-content/uploads/2025/03/MJGPS202405.pdf#page=3",
+        "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2023-12/010067454.pdf#page=164"
+      ]
+    },
+    "seven-lakes-haft-kul": {
+      "scope": "Seven Lakes Haft Kul",
+      "territory": "TJK",
+      "first_pass": "batch-012",
+      "previous_hold": "No verified representative viewpoint for the seven-lake chain; do not choose an arbitrary village.",
+      "status": "HELD",
+      "reason": "No verified representative viewpoint for the seven-lake chain; do not choose an arbitrary village.",
+      "screened_sources": [
+        "https://www.shothotspot.com/hotspot/chorbogh/seven-lakes",
+        "https://opentravelguide.com/tajikistan/dushanbe/hiking/haft-kul-seven-lakes-trek/"
+      ]
+    },
+    "shala-river": {
+      "scope": "Shala River",
+      "territory": "ALB",
+      "first_pass": "batch-012",
+      "previous_hold": "The river-wide candidate does not locate the named public river experience at the Komani Lake reach.",
+      "status": "HELD",
+      "reason": "The river-wide candidate does not locate the named public river experience at the Komani Lake reach.",
+      "screened_sources": [
+        "https://en.wikipedia.org/wiki/Shala_%28river%29",
+        "https://komaniadventures.com/"
+      ]
+    },
+    "shark-ray-alley": {
+      "scope": "Shark Ray Alley",
+      "territory": "BLZ",
+      "first_pass": "batch-012",
+      "previous_hold": "Published points differ materially between the gazetteer and dive listings; marine reserve confirms named Zone D but no verified representative point was chosen.",
+      "status": "HELD",
+      "reason": "Legal Zone D confirms the named feature is real, but described boundaries and competing dive-site markers are not evidence of one agreed visitor point.",
+      "screened_sources": [
+        "https://faolex.fao.org/docs/pdf/blz95819.pdf#page=3",
+        "https://scubadivingworld.com/discover/sites/hol-chan"
+      ]
+    },
+    "shell-beach-guyana": {
+      "scope": "Shell Beach Guyana",
+      "territory": "GUY",
+      "first_pass": "batch-012",
+      "previous_hold": "A whole protected coastline point does not locate a verified visitor site; do not substitute a nesting position.",
+      "status": "HELD",
+      "reason": "A whole protected coastline point does not locate a verified visitor site; do not substitute a nesting position.",
+      "screened_sources": [
+        "https://www.pac.gov.gy/wp-content/uploads/2022/10/SBPA-Plan-B.pdf#page=106",
+        "https://officialegazette.gov.gy/api/pdf/6eb17902-a168-4279-b179-02a1688279cb.pdf#page=16"
+      ]
+    },
+    "sint-eustatius-marine-park": {
+      "scope": "Sint Eustatius Marine Park",
+      "territory": "BES",
+      "first_pass": "batch-012",
+      "previous_hold": "No stable, verified representative point for the marine protected area; do not use dry land.",
+      "status": "HELD",
+      "reason": "STENAPA describes northern/southern zones and a perimeter around the island; a country/shore pin or unsourced central geometry would not locate the marine park visit.",
+      "scope_source": "https://statiapark.org/our-park/",
+      "screened_sources": [
+        "https://www.statiapark.org/wp-content/uploads/2022/02/MANAGEMENT-BRIEF-St-Eustatius-MPA-management-plan-17.5.21.pdf#page=13",
+        "https://dcbd.nl/resource/519"
+      ]
+    },
+    "snow-hill-island-emperor-penguins": {
+      "scope": "Snow Hill Island Emperor Penguins",
+      "territory": "ATA",
+      "first_pass": "batch-012",
+      "previous_hold": "An island point does not document the seasonal visitor experience; do not substitute a colony or exact nest location.",
+      "status": "HELD",
+      "reason": "An island point does not document the seasonal visitor experience; do not substitute a colony or exact nest location.",
+      "scope_source": "https://www.bas.ac.uk/project/snow-hill-emperor-penguin-expedition/",
+      "screened_sources": [
+        "https://documents.ats.aq/EIES/EIA/02023enQuark%20KLB%20IEE_1_%202018-2019.pdf#page=135",
+        "https://documents.ats.aq/EIES/EIA/02477enAtlas%20Ocean%20Voyages%20IEE_2_2022_2023.pdf#page=107"
+      ]
+    },
+    "socotra-dragon-blood-trees": {
+      "scope": "Socotra Dragon Blood Trees",
+      "territory": "YEM",
+      "first_pass": "batch-012",
+      "previous_hold": "Specific Firmin/Firmhin forest also has a separately selected record; avoid replacing a broad tree experience with the named forest without deciding identity.",
+      "status": "HELD",
+      "reason": "Specific Firmin/Firmhin forest also has a separately selected record; avoid replacing a broad tree experience with the named forest without deciding identity.",
+      "screened_sources": [
+        "https://www.socotradragonbloodtreeassociation.org/about/",
+        "https://www.socotradragonbloodtreeassociation.org/"
+      ]
+    },
+    "sodwana-bay-coral-reef": {
+      "scope": "Sodwana Bay Coral Reef",
+      "territory": "ZAF",
+      "first_pass": "batch-012",
+      "previous_hold": "The bay centre is not an independently located named reef or public visitor vantage point.",
+      "status": "HELD",
+      "reason": "The bay centre is not an independently located named reef or public visitor vantage point.",
+      "screened_sources": [
+        "https://icriforum.org/wp-content/uploads/2019/12/ICRIGM31_MR_SouthAfrica_Final.pdf#page=3",
+        "https://www.sodwana-bay.co.za/the-reefs"
+      ]
+    },
+    "south-luangwa-national-park": {
+      "scope": "South Luangwa National Park",
+      "territory": "ZMB",
+      "first_pass": "batch-012",
+      "previous_hold": "Rounded one-decimal park centroid unavailable as a documented public visitor reference.",
+      "status": "SOURCE_POINT",
+      "reason": "Map identifies the named public Mfuwe Main Gate by the Luangwa crossing rather than the airport, township, or park centroid.",
+      "source": "https://southluangwapark.com/map/",
+      "latitude": -13.09917,
+      "longitude": 31.78608
+    },
+    "stingray-city-antigua": {
+      "scope": "Stingray City Antigua",
+      "territory": "ATG",
+      "first_pass": "batch-012",
+      "previous_hold": "Mapped operator and pier are on land; the named offshore experience was not independently pinned.",
+      "status": "HELD",
+      "reason": "Mapped operator and pier are on land; the named offshore experience was not independently pinned.",
+      "screened_sources": [
+        "https://legislation.gov.ky/cms/images/LEGISLATION/SUBORDINATE/2021/2021-0020/2021-0020_SL%2020%20of%202021.pdf#page=13",
+        "https://legislation.gov.ky/cms/images/LEGISLATION/SUBORDINATE/2016/2016-0082/2016-0082_2022%20Revision.pdf?zoom_highlight=wa+total+b+currenc+peac+galvanised+more+sentenc+bundl#page=31"
+      ]
+    },
+    "stocking-island-sandbar": {
+      "scope": "Stocking Island Sandbar",
+      "territory": "BHS",
+      "first_pass": "batch-012",
+      "previous_hold": "Island or mooring coordinates do not identify a specific public sandbar; ephemeral extent needs a documented landmark.",
+      "status": "HELD",
+      "reason": "Island or mooring coordinates do not identify a specific public sandbar; ephemeral extent needs a documented landmark.",
+      "screened_sources": [
+        "https://doe.ky/wp-content/uploads/2017/02/National-Conservation-Council-Licence-and-Permit-Directives-2016-1.pdf#page=25",
+        "https://legislation.gov.ky/cms/images/LEGISLATION/SUBORDINATE/2016/2016-0082/2016-0082_2022%20Revision.pdf?zoom_highlight=WA+0859+3970+0884+Perhitungan+Biaya+Pintu+Model+Ram+Murah+Banyudono+Boyolali#page=32"
+      ]
+    },
+    "suez-canal-port-said": {
+      "scope": "Suez Canal at Port Said",
+      "territory": "EGY",
+      "first_pass": "batch-012",
+      "previous_hold": "The canal route and the city are distinct. No documented public overview point for this entry was confirmed.",
+      "status": "HELD",
+      "reason": "The canal route and the city are distinct. No documented public overview point for this entry was confirmed.",
+      "scope_source": "https://sis.gov.eg/en/egypt/tourism/famous-cities/port-said/",
+      "screened_sources": [
+        "https://www.gac.com/hot-port-news/updated-coordinates-for-port-said-north",
+        "https://www.suezcanal.gov.eg/English/Navigation/NavigationCirculars/Documents/Cir%205-2025/%D9%85%D9%86%D8%B4%D9%88%D8%B1%20%D9%85%D9%84%D8%A7%D8%AD%D9%8A%20%D8%B1%D9%82%D9%85%205%20%D9%84%D8%B3%D9%86%D8%A9%202025.pdf#page=1"
+      ]
+    },
+    "supertree-grove": {
+      "scope": "Supertree Grove",
+      "territory": "SGP",
+      "first_pass": "batch-012",
+      "previous_hold": "Existing named Grove activity coordinates are within 100 m of the separately selected Gardens by the Bay marker. Preserve the subattraction without adding a coincident selected pin until visit scope is settled.",
+      "status": "HELD",
+      "reason": "An existing geographically close parent/child relationship is verified in Gardens by the Bay’s official site map. Keep no separate selected pin until an explicit product decision on nested visit treatment.",
+      "scope_source": "https://www.gardensbythebay.com.sg/en/things-to-do/attractions/supertree-grove.html",
+      "screened_sources": [
+        "https://citytakes.com/sights/gardens-by-the-bay-supertree-grove",
+        "https://www.coordmap.com/attractions/gardens-by-the-bay"
+      ]
+    },
+    "svartisen-glacier": {
+      "scope": "Svartisen Glacier",
+      "territory": "NOR",
+      "first_pass": "batch-012",
+      "previous_hold": "Official data distinguish western and eastern bodies and several outlet glaciers. Do not silently substitute Engabreen for the combined ice caps.",
+      "status": "HELD",
+      "reason": "Official data distinguish western and eastern bodies and several outlet glaciers. Do not silently substitute Engabreen for the combined ice caps.",
+      "screened_sources": [
+        "https://geo.badw.de/en/work-areas/norway.html",
+        "https://www.colorado.edu/instaar/sites/default/files/attached-files/OP55_glaciers.pdf#page=95"
+      ]
+    },
+    "tadoussac-whale-watching-bay": {
+      "scope": "Tadoussac Whale Watching Bay",
+      "territory": "CAN",
+      "first_pass": "batch-013",
+      "previous_hold": "No fixed named visitor site was verified for the mobile wildlife experience; avoid port/town substitution.",
+      "status": "HELD",
+      "reason": "Canadian gazetteer identifies Baie de Tadoussac as a fixed marine bay, not the location of mobile whale encounters throughout the estuary.",
+      "screened_sources": [
+        "https://toponymes.rncan.gc.ca/search-place-names/unique?id=EIFTK&wbdisable=false",
+        "https://publications.gc.ca/collections/collection_2023/mpo-dfo/Fs74-53-2023-10-eng.pdf#page=60"
+      ]
+    },
+    "tambopata-clay-licks": {
+      "scope": "Tambopata Clay Licks",
+      "territory": "PER",
+      "first_pass": "batch-013",
+      "previous_hold": "The reserve contains multiple licks; the name is too broad for choosing one as a default, and no public viewing point was confirmed.",
+      "status": "HELD",
+      "reason": "The reserve contains multiple licks; the name is too broad for choosing one as a default, and no public viewing point was confirmed.",
+      "screened_sources": [
+        "https://visitaareasnaturales.sernanp.gob.pe/en/anps/tambopata-national-reserve/",
+        "https://sinia.minam.gob.pe/sites/default/files/siar-puno/archivos/public/docs/1223.pdf#page=116"
+      ]
+    },
+    "tana-toraja": {
+      "scope": "Tana Toraja",
+      "territory": "IDN",
+      "first_pass": "batch-013",
+      "previous_hold": "The whole regency’s rounded point does not identify a named visitable cultural destination.",
+      "status": "HELD",
+      "reason": "The whole regency’s rounded point does not identify a named visitable cultural destination.",
+      "screened_sources": [
+        "https://diskominfo.tanatorajakab.go.id/show_file.php?download=1&id=12#page=39",
+        "https://diskominfo.tanatorajakab.go.id/show_file.php?id=12&preview=mini#page=39"
+      ]
+    },
+    "tannourine-cedars-reserve": {
+      "scope": "Tannourine Cedars Reserve",
+      "territory": "LBN",
+      "first_pass": "batch-013",
+      "previous_hold": "Official reserve documentation identifies the approach but a credible named reserve coordinate was not verified; one secondary latitude/longitude notation has invalid minutes.",
+      "status": "SOURCE_POINT",
+      "reason": "Independently published survey point explicitly inside Tannourine Cedars Nature Reserve; representative reserve location, not the reserve administration or malformed other source notation.",
+      "source": "https://phd.mater.uni-mate.hu/642/1/Nemeth_Tamas_ertekezes_doi.pdf#page=89",
+      "latitude": 34.209444,
+      "longitude": 35.929167
+    },
+    "tarangire-national-park": {
+      "scope": "Tarangire National Park",
+      "territory": "TZA",
+      "first_pass": "batch-013",
+      "previous_hold": "Published one-decimal approximation is too coarse. A reliable named gate or park point was not confirmed.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Tarangire Main Gate facility, corroborated by TANAPA’s visitor facility map; not all access gates or the coarse park center.",
+      "source": "https://www.openstreetmap.org/way/1012524127",
+      "latitude": -3.73778,
+      "longitude": 35.97093
+    },
+    "tari-valley": {
+      "scope": "Tari Valley",
+      "territory": "PNG",
+      "first_pass": "batch-013",
+      "previous_hold": "No verified location for the named valley visitor experience, independent of Tari town.",
+      "status": "HELD",
+      "reason": "Lookups did not distinguish a named public site in Tari Valley from its namesake town, ridge, or transport access.",
+      "screened_sources": [
+        "https://www.geoportal.gov.pl/en/data/national-register-of-geographical-names/",
+        "https://geonames.nga.mil/geonames/GNSHome/welcome.html"
+      ]
+    },
+    "tasiilaq-flower-valley": {
+      "scope": "Tasiilaq Flower Valley",
+      "territory": "GRL",
+      "first_pass": "batch-013",
+      "previous_hold": "No confirmed named map location; the settlement is not a stand-in.",
+      "status": "SOURCE_POINT",
+      "reason": "Published Flower Valley Lake position in the documented Tasiilaq Flower Valley, not town centroid or the mislabeled western-Greenland path. Representative intra-valley feature, not a trail navigation claim.",
+      "source": "https://www.geo.umass.edu/climate/papers2/Balascio_Holocene_2013.pdf#page=4",
+      "latitude": 65.610667,
+      "longitude": -37.6935
+    },
+    "thakhek-loop": {
+      "scope": "Thakhek Loop",
+      "territory": "LAO",
+      "first_pass": "batch-013",
+      "previous_hold": "A multi-day circuit has no single confirmed public point in this scope.",
+      "status": "HELD",
+      "reason": "A multi-day circuit has no single confirmed public point in this scope.",
+      "screened_sources": [
+        "https://www.khammouanetourism.org/en/thakhek-loop",
+        "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/8C1B18BFFEFCD7EBA6302760EE0E144F/S0959270900002197a.pdf/div-class-title-the-conservation-status-of-birds-in-laos-a-review-of-key-species-div.pdf#page=154"
+      ]
+    },
+    "thula-fortress": {
+      "scope": "Thula Fortress",
+      "territory": "YEM",
+      "first_pass": "batch-013",
+      "previous_hold": "The existing results describe the settlement; no distinct public fort point was confirmed.",
+      "status": "HELD",
+      "reason": "Archnet verifies restoration of the historic fort as an entity distinct from Thula city. Available geographic result is still town-scale; no cited fort footprint verified.",
+      "screened_sources": [
+        "https://commons.wikimedia.org/wiki/File%3AThula_fortification.jpg",
+        "https://onlinelibrary.wiley.com/doi/10.1111/aae.12083"
+      ]
+    },
+    "tikehau-lagoon": {
+      "scope": "Tikehau Lagoon",
+      "territory": "PYF",
+      "first_pass": "batch-013",
+      "previous_hold": "The candidate identifies the atoll, not the lagoon experience.",
+      "status": "HELD",
+      "reason": "The candidate identifies the atoll, not the lagoon experience.",
+      "screened_sources": [
+        "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/PAC-P/AIRAC-2026-10-29/html/eAIP/Cartes/NTGC/AD_2_NTGC_ADC_01.pdf#page=1",
+        "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/PAC-P/AIRAC-2026-10-29/pdf/FR-AD-2.NTGC-fr-FR.pdf#page=11"
+      ]
+    },
+    "tofo-marine-waters": {
+      "scope": "Tofo Marine Waters",
+      "territory": "MOZ",
+      "first_pass": "batch-013",
+      "previous_hold": "No fixed point for the named offshore experience; do not use Tofo town or assumed animal locations.",
+      "status": "HELD",
+      "reason": "No fixed point for the named offshore experience; do not use Tofo town or assumed animal locations.",
+      "screened_sources": [
+        "https://iho.int/uploads/user/About%20IHO/Council/council7/E-C.20-2023-16-Add.2-Authoritative%20Data%20in%20an%20Evolving%20Geospatial%20Landscape.pdf#page=20",
+        "https://www.parlament.gv.at/dokument/XXVII/EU/25640/imfname_10990295.pdf#page=7"
+      ]
+    },
+    "tozeur-oasis": {
+      "scope": "Tozeur Oasis",
+      "territory": "TUN",
+      "first_pass": "batch-013",
+      "previous_hold": "A city coordinate would not identify the oasis; no distinct location verified.",
+      "status": "HELD",
+      "reason": "A city coordinate would not identify the oasis; no distinct location verified.",
+      "screened_sources": [
+        "https://www.amazigharchive.org/atlas/tozeur",
+        "https://mapcarta.com/N12734115802"
+      ]
+    },
+    "tsavo-national-park": {
+      "scope": "Tsavo National Park",
+      "territory": "KEN",
+      "first_pass": "batch-013",
+      "previous_hold": "The name conflates Tsavo East and West. Do not choose one without a clear identity.",
+      "status": "HELD",
+      "reason": "Kenya’s official park distinction confirms Tsavo East and Tsavo West as separate units; a single shared park entrance would imply a choice the nomination does not make.",
+      "screened_sources": [
+        "https://www.tourism.go.ke/wp-content/uploads/2025/04/Wildlife-Bill-2025-1.pdf#page=170",
+        "https://nema.go.ke/wp-content/uploads/2024/10/State-of-Environment-Report-SOEs-2019-2021.pdf#page=147"
+      ]
+    },
+    "tufi-fjords": {
+      "scope": "Tufi Fjords",
+      "territory": "PNG",
+      "first_pass": "batch-013",
+      "previous_hold": "Tufi town is not a verified representative point for this plural fjord system.",
+      "status": "HELD",
+      "reason": "Tufi town is not a verified representative point for this plural fjord system.",
+      "screened_sources": [
+        "https://mapcarta.com/Tufi",
+        "https://papuanewguinea.travel/wp-content/uploads/2024/04/Cruise-Planner_Papua-New-Guinea-2011.pdf#page=17"
+      ]
+    },
+    "tuli-block": {
+      "scope": "Tuli Block",
+      "territory": "BWA",
+      "first_pass": "batch-013",
+      "previous_hold": "The broad reserve corridor contains separately managed areas; no fixed verified public reference.",
+      "status": "HELD",
+      "reason": "The broad reserve corridor contains separately managed areas; no fixed verified public reference.",
+      "screened_sources": [
+        "https://www.geoportal.gov.pl/en/data/national-register-of-boundaries/",
+        "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"
+      ]
+    },
+    "twillingate-iceberg-alley": {
+      "scope": "Twillingate Iceberg Alley",
+      "territory": "CAN",
+      "first_pass": "batch-013",
+      "previous_hold": "Town location does not identify an iceberg-viewing experience; seasonal drift makes it misleading as a dedicated point.",
+      "status": "HELD",
+      "reason": "Town location does not identify an iceberg-viewing experience; seasonal drift makes it misleading as a dedicated point.",
+      "screened_sources": [
+        "https://twillingateisland.com/iceberg-viewing/",
+        "https://visitnewfoundlandlabrador.ca/where-to-see-icebergs-in-newfoundland-best-spots-when-to-go/"
+      ]
+    },
+    "ugam-chatkal-national-park": {
+      "scope": "Ugam Chatkal National Park",
+      "territory": "UZB",
+      "first_pass": "batch-014",
+      "previous_hold": "GeoData point tagged Kazakhstan rather than Uzbekistan. Verify against the official Uzbekistan park geography; the greater Western Tien-Shan serial property is not a substitute.",
+      "status": "HELD",
+      "reason": "National cadastre establishes correct Uzbek park. The secondary park point sits at 41.17778,69.88306, while protected landscape evidence is farther north; reject that and the previous Kazakhstan-tagged result absent footprint validation.",
+      "screened_sources": [
+        "https://www.protectedplanet.net/101947",
+        "https://mapcarta.com/N1260508604"
+      ]
+    },
+    "utila-reefs": {
+      "scope": "Utila Reefs",
+      "territory": "HND",
+      "first_pass": "batch-014",
+      "previous_hold": "Multiple named offshore reefs; no established representative visitor point in current editorial record.",
+      "status": "HELD",
+      "reason": "Multiple named offshore reefs; no established representative visitor point in current editorial record.",
+      "screened_sources": [
+        "https://www.reef.org/db/zonecodes?%23collapsed=1&region_code=TWA&zone_map=0&zones=5703",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5557359/"
+      ]
+    },
+    "utila-whale-shark-waters": {
+      "scope": "Utila Whale Shark Waters",
+      "territory": "HND",
+      "first_pass": "batch-014",
+      "previous_hold": "Mobile wildlife and broad offshore encounter scope; do not use Utila town.",
+      "status": "HELD",
+      "reason": "Mobile wildlife and broad offshore encounter scope; do not use Utila town.",
+      "screened_sources": [
+        "https://maralliance.org/wp-content/uploads/2025/04/Foxetal2013WhalesharksinUtila.pdf#page=5",
+        "https://scubadivingworld.com/discover/sites/utila"
+      ]
+    },
+    "vaavu-atoll-alimatha-shark-reef": {
+      "scope": "Vaavu Atoll Alimatha Shark Reef",
+      "territory": "MDV",
+      "first_pass": "batch-014",
+      "previous_hold": "Island/jetty is not documented as the named shark reef point.",
+      "status": "HELD",
+      "reason": "PADI distinguishes Alimatha House Reef, the jetty and the greater Dekunu Kandu channel. Available jetty marker does not establish a reef-wide point.",
+      "screened_sources": [
+        "https://www.divesitecompass.com/dive-sites/alimatha-jetty-vaavu-atoll/",
+        "https://www.padi.com.cn/dive-site/maldives/alimatha-house-reef/"
+      ]
+    },
+    "val-di-funes-santa-maddalena": {
+      "scope": "Val di Funes Santa Maddalena",
+      "territory": "ITA",
+      "first_pass": "batch-014",
+      "previous_hold": "Needs explicit scope between village, Santa Maddalena church and the commonly photographed hillside viewpoint.",
+      "status": "HELD",
+      "reason": "Regional resources document distinct church, hamlet, and Panoramaweg outlook; resolve which of these the editorial label means rather than picking a scenic photography pin.",
+      "screened_sources": [
+        "https://www.neverendingtravel.pl/2023/01/24/santa-maddalena-dolomity-punkt-widokowy/",
+        "https://www.kobieta.co.pl/santa-maddalena-w-val-di-funes-spektakularny-punkt-widokowy-na-kosciol-w-dolomitach-1395445.html"
+      ]
+    },
+    "vale-do-pati": {
+      "scope": "Vale do Pati",
+      "territory": "BRA",
+      "first_pass": "batch-014",
+      "previous_hold": "Multiple entry trails and named community sites; no standalone representative feature verified.",
+      "status": "SOURCE_POINT",
+      "reason": "Named Mirante do Pati publicly mapped vista of Vale do Pati; the academic social cartography maps the viewpoints separately from valley settlements.",
+      "source": "https://www.openstreetmap.org/node/2083488700",
+      "latitude": -12.78155,
+      "longitude": -41.47847
+    },
+    "valparaiso-cerro-alegre-ascensors": {
+      "scope": "Valparaíso Cerro Alegre Ascensors",
+      "territory": "CHL",
+      "first_pass": "batch-014",
+      "previous_hold": "Plural funicular experience intersects several separately mapped facilities and hills.",
+      "status": "HELD",
+      "reason": "Plural funicular experience intersects several separately mapped facilities and hills.",
+      "screened_sources": [
+        "https://www.cidem.cl/hostal/guia.pdf#page=86",
+        "https://repositoriodirplan.mop.gob.cl/biblioteca/server/api/core/bitstreams/be343d89-1b50-4e7a-9bbe-76d890f931f6/content#page=51"
+      ]
+    },
+    "vang-vieng-karst": {
+      "scope": "Vang Vieng Karst",
+      "territory": "LAO",
+      "first_pass": "batch-014",
+      "previous_hold": "City marker is not the named karst area.",
+      "status": "HELD",
+      "reason": "City marker is not the named karst area.",
+      "screened_sources": [
+        "https://www.naturewonder.net/wonders/vang-vieng/",
+        "https://www.raiyai.com/biz/nam-xay-viewpoint/"
+      ]
+    },
+    "vava-u-islands": {
+      "scope": "Vava'u Islands",
+      "territory": "TON",
+      "first_pass": "batch-014",
+      "previous_hold": "No archipelago representative point independently confirmed; Neiafu is not the whole island group.",
+      "status": "HELD",
+      "reason": "Tonga government and regional boundary maps establish the Vavaʻu island group. Neiafu and individual monitored volcano/island sites are not representative of the group without a validated gazetteer point.",
+      "screened_sources": [
+        "https://tonga-data.sprep.org/system/files/SUMA-Tonga-digital-hi-res.pdf#page=31",
+        "https://www.geodoi.ac.cn/WebEn/geodoi.aspx?Id=2080"
+      ]
+    },
+    "wadi-disah": {
+      "scope": "Wadi Disah",
+      "territory": "SAU",
+      "first_pass": "batch-014",
+      "previous_hold": "No verified public point for the exact Al Disah valley scope rather than village or one end of the gorge.",
+      "status": "SOURCE_POINT",
+      "reason": "Specifically named Wadi Disah viewpoint on the visitor corridor, not the nearby village or the entire catchment. Representative documented scenic access, not exact valley extent.",
+      "source": "https://www.openstreetmap.org/node/13013857692",
+      "latitude": 27.63483,
+      "longitude": 36.56354
+    },
+    "wakhan-valley": {
+      "scope": "Wakhan Valley",
+      "territory": "TJK",
+      "first_pass": "batch-014",
+      "previous_hold": "Tajik visitor landscape on the north side of the Panj cannot be replaced by the Afghanistan corridor point.",
+      "status": "HELD",
+      "reason": "Tajik visitor landscape on the north side of the Panj cannot be replaced by the Afghanistan corridor point.",
+      "screened_sources": [
+        "https://www.cms.int/sites/default/files/publication/2024_Mapping%20Transboundary%20Conservation%20Hotspots%20for%20the%20Central%20Asian%20Mammals%20Initiative290425.pdf#page=86",
+        "https://bukhara-deer.cms.int/sites/default/files/document/cms_bkd-mos3_inf.1_bukhara-deer-mapping_transboundary_conservation_hotspots_e.pdf#page=88"
+      ]
+    },
+    "west-caicos-reef": {
+      "scope": "West Caicos Reef",
+      "territory": "TCA",
+      "first_pass": "batch-014",
+      "previous_hold": "Multiple named offshore dive sites; no reason to choose one as generic default.",
+      "status": "HELD",
+      "reason": "Legal West Caicos Marine National Park boundary is not interchangeable with the generic West Caicos reef dive area; no independently scoped reef point.",
+      "screened_sources": [
+        "https://faolex.fao.org/docs/pdf/tci77894.pdf#page=3",
+        "https://digitallibrary.un.org/record/4079352/files/A_AC.109_2025_15-ES.pdf#page=20"
+      ]
+    },
+    "west-point-island-albatross-colony": {
+      "scope": "West Point Island Albatross Colony",
+      "territory": "FLK",
+      "first_pass": "batch-014",
+      "previous_hold": "Whole-island point does not establish position of the wildlife site.",
+      "status": "HELD",
+      "reason": "Falkland Islands destination map confirms the public West Point Island outing but available exact bird geography is not a suitable visitor marker; independent trail access proof needed.",
+      "screened_sources": [
+        "https://www.falklandislands.com/interactive-map",
+        "https://www.falklandislands.com/our-islands/west-point-island"
+      ]
+    },
+    "westman-islands": {
+      "scope": "Westman Islands",
+      "territory": "ISL",
+      "first_pass": "batch-014",
+      "previous_hold": "Candidate conflates the archipelago with the town/municipality; no fixed representative point independently confirmed.",
+      "status": "HELD",
+      "reason": "Wikidata mixes two source points and GeoNames returns town/municipality records under Vestmannaeyjar. Name matching alone does not settle a Westman archipelago representative point.",
+      "screened_sources": [
+        "https://www.lhg.is/wp-content/uploads/2025/08/Tts_7_2025_52-67_31072025.pdf#page=4",
+        "https://www.lhg.is/wp-content/uploads/2025/08/Tts_7_2025_52-67_31072025.pdf#page=5"
+      ]
+    },
+    "yangshuo-karst": {
+      "scope": "Yangshuo Karst",
+      "territory": "CHN",
+      "first_pass": "batch-014",
+      "previous_hold": "Karst landscape is not interchangeable with the city center.",
+      "status": "HELD",
+      "reason": "UNESCO and the scientific study describe a regional landscape with multiple karst clusters. Neither the nominated serial extension's geographic centroid nor Yangshuo town park is this attraction pin.",
+      "screened_sources": [
+        "https://whc.unesco.org/uploads/nominations/1248bis.pdf#page=32",
+        "https://www.frontiersin.org/journals/environmental-science/articles/10.3389/fenvs.2025.1742310/full"
+      ]
+    },
+    "yap-stone-money-sites": {
+      "scope": "Yap Stone Money Sites",
+      "territory": "FSM",
+      "first_pass": "batch-014",
+      "previous_hold": "Dispersed cultural sites; stone-money topic is not a single public place.",
+      "status": "HELD",
+      "reason": "The UNESCO nomination treats stone-money sites as an assemblage; do not infer one public bank, village or single physical disc from the plural nomination.",
+      "screened_sources": [
+        "https://whc.unesco.org/uploads/nominations/1503.pdf#page=615",
+        "https://whc.unesco.org/en/intassistance/2509/"
+      ]
+    }
+  },
+  "nearby_pairs_after_batch_004": [
+    {
+      "left_id": "champagne-reef",
+      "right_id": "scotts-head-marine-reserve",
+      "distance_m": 1959.69,
+      "severity": "CONTEXT",
+      "both_selected": true,
+      "decision": "PENDING_SCOPE",
+      "reason": "The public Champagne Reef and the named reserve context are different scopes. Retain the distinct confirmed points without assuming separate visit credit or changing the represented protected extents."
+    },
+    {
+      "left_id": "path-of-the-gods-amalfi",
+      "right_id": "positano",
+      "distance_m": 4805.57,
+      "severity": "CONTEXT",
+      "both_selected": true,
+      "decision": "PENDING_SCOPE",
+      "reason": "Agerola’s documented trail access and Positano are separately named. The trail is related to the wider Positano visitor landscape via its far end; do not infer visit equivalence or independence from point separation alone."
+    }
+  ]
+}

@@ -1,19 +1,24 @@
 package io.tripventory.sights
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.AttractionAchievementCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 /** Pure resource tests for the approved attraction-achievement catalogue (TV-238): no database. */
 class AttractionAchievementCatalogTest {
     private val sights = CuratedSightCatalogLoader()
-    private val definitions = AttractionAchievementCatalogLoader(sights).definitions
+    private val unesco = UnescoCatalogLoader()
+    private val loader = AttractionAchievementCatalogLoader(sights, unesco)
+    private val definitions = loader.definitions
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(320, definitions.size)
+        assertEquals(366, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -29,8 +34,66 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `parents resolve to canonical attraction ids`() {
-        val ids = sights.catalogs.flatMap { it.entries }.associate { it.slug to it.geoEntityId }
+        val curatedIds = sights.allEntries.associate { it.slug to it.geoEntityId }
+        val links = unesco.curatedLinks.associate { it.unescoRef to it.slug }
+        val ids = curatedIds + unesco.sites.associate { site ->
+            "unesco-${site.unescoRef}" to (links[site.unescoRef]?.let { curatedIds.getValue(it) }
+                ?: UnescoCatalogLoader.entityId(site.unescoRef))
+        }
         definitions.forEach { assertEquals(ids.getValue(it.parentSlug), it.parentGeoEntityId) }
+    }
+
+    @Test
+    fun `UNESCO parents follow the imported owner rather than assuming a generated UUID`() {
+        val actual = UUID.randomUUID()
+        val imported = unesco.sites.associate { it.unescoRef to UnescoCatalogLoader.entityId(it.unescoRef) } + ("640" to actual)
+        val loaded = loader.load(imported)
+        assertTrue(loaded.any { it.parentSlug == "unesco-640" && it.slug == "bailong-elevator" })
+        loaded.filter { it.parentSlug == "unesco-640" }.forEach { assertEquals(actual, it.parentGeoEntityId) }
+        assertThrows(IllegalArgumentException::class.java) { loader.load(imported - "640") }
+    }
+
+    @Test
+    fun `canonical heritage parents retain all named subattractions and exact points`() {
+        val sanJuan = definitions.filter { it.parentSlug == "unesco-266" }.associateBy { it.slug }
+        assertEquals(setOf("la-fortaleza", "castillo-san-cristobal", "castillo-san-felipe-del-morro"), sanJuan.keys)
+        assertTrue(sanJuan.values.all { it.latitude != null && it.longitude != null })
+        assertEquals(3, sanJuan.values.map { it.latitude to it.longitude }.toSet().size)
+        val qadisha = definitions.filter { it.parentSlug == "unesco-850" }.associateBy { it.slug }
+        assertEquals(setOf("cedars-of-god", "qadisha-valley"), qadisha.keys)
+        assertEquals(2, qadisha.values.map { it.latitude to it.longitude }.toSet().size)
+    }
+
+    @Test
+    fun `standalone parents do not alter fixed set membership`() {
+        val standalone = sights.standaloneEntries
+        assertEquals(9, standalone.size)
+        assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
+        assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
+        standalone.forEach { parent ->
+            assertTrue(definitions.any { it.parentGeoEntityId == parent.geoEntityId })
+        }
+        assertEquals(setOf("alauddin-lakes", "kulikalon-lakes", "chimtarga-pass"),
+            definitions.filter { it.parentSlug == "fann-mountains" }.map { it.slug }.toSet())
+    }
+
+    @Test
+    fun `Blue Mountain Peak has one published parent without rewriting the legacy criterion`() {
+        val peak = definitions.single { it.slug == "blue-mountain-peak" }
+        assertEquals("unesco-1356", peak.parentSlug)
+        assertEquals("Reach the summit of Blue Mountain Peak via an open, authorised route.", peak.criteria.getValue("en"))
+    }
+
+    @Test
+    fun `Sagarmatha is a separately confirmed Everest subattraction rather than a summit requirement`() {
+        val park = definitions.single { it.parentSlug == "everest" && it.slug == "sagarmatha-national-park" }
+        val summit = definitions.single { it.parentSlug == "everest" && it.slug == "summit" }
+        assertEquals(summit.parentGeoEntityId, park.parentGeoEntityId)
+        assertEquals("Sagarmatha National Park", park.titles.getValue("en"))
+        assertTrue(park.criteria.getValue("en").contains("Nepal"))
+        assertTrue(park.criteria.getValue("en").contains("not required"))
+        assertEquals(null, park.latitude)
+        assertEquals(null, park.longitude)
     }
 
     @Test

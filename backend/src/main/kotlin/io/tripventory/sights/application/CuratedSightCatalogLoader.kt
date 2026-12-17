@@ -77,6 +77,31 @@ class CuratedSightCatalogLoader {
 
     val catalogs: List<CuratedSightCatalog> by lazy { load() }
 
+    /** Reviewed attractions outside the ranked sets; same canonical slug/UUID namespace. */
+    val standaloneEntries: List<CuratedSightDefinition> by lazy {
+        val places = SUPPORTED_LOCALES.associateWith { lang ->
+            Utf8Properties.parseStrict(readResource("catalogue/standalone-sights-i18n/$lang.properties"))
+        }
+        val territories = SUPPORTED_LOCALES.associateWith { lang ->
+            Utf8Properties.parseStrict(readResource("catalogue/territories-i18n/$lang.properties"))
+        }
+        val entries = parseSet("standalone-sights.tsv", places, territories, hashMapOf(), hashMapOf(), "STANDALONE")
+        val setSlugs = catalogs.flatMap { it.entries }.mapTo(hashSetOf()) { it.slug }
+        require(entries.none { it.slug in setSlugs || it.slug.matches(Regex("unesco-[0-9]+")) }) {
+            "Standalone attractions must not duplicate a World Set or UNESCO identity"
+        }
+        val expected = entries.flatMap { listOf("${it.slug}.name", "${it.slug}.description") }.toSet()
+        places.forEach { (lang, props) ->
+            require(props.keys == expected && props.values.all { it.isNotBlank() }) {
+                "Standalone attraction locale mismatch: $lang"
+            }
+        }
+        entries
+    }
+
+    val allEntries: List<CuratedSightDefinition>
+        get() = (catalogs.flatMap { it.entries } + standaloneEntries).distinctBy { it.slug }
+
     fun catalog(collectionCode: String): CuratedSightCatalog =
         requireNotNull(catalogs.firstOrNull { it.collectionCode == collectionCode }) { "Unknown world set '$collectionCode'" }
 

@@ -95,6 +95,7 @@ internal fun EntityDetailPage(
     backLabel: String? = null,
     openCheckIn: Boolean = false,
     onCheckInOpened: () -> Unit = {},
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -102,6 +103,18 @@ internal fun EntityDetailPage(
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var cachedPlace by remember(entityId, placeCatalogue) {
+        mutableStateOf<io.tripventory.shared.api.PlaceSnapshotEntryDto?>(null)
+    }
+    LaunchedEffect(entityId, placeCatalogue) {
+        try {
+            cachedPlace = placeCatalogue?.findById(entityId)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            cachedPlace = null
+        }
+    }
     var showRarityDetails by remember(entityId) { mutableStateOf(false) }
     var missing by remember(entityId) { mutableStateOf(false) }
     var loadFailed by remember(entityId) { mutableStateOf(false) }
@@ -133,10 +146,22 @@ internal fun EntityDetailPage(
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
-            loadFailed && card == null -> RetryState(
-                error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)),
-                onRetry = { reload++ }
-            )
+            loadFailed && card == null -> {
+                // Static catalogue copy only: do not infer personal visit state offline.
+                cachedPlace?.let { cached ->
+                    val meta = cached.explore
+                    val description = meta?.localizedDescriptions?.let { descriptions ->
+                        descriptions[strings.language.code] ?: descriptions["en"]
+                    }
+                    if (!description.isNullOrBlank()) {
+                        Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name,
+                            style = MaterialTheme.typography.titleLarge)
+                        Text(description, style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag("entity-cached-description"))
+                    }
+                }
+                RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+            }
             card == null -> LoadingState()
             else -> {
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
@@ -318,10 +343,15 @@ internal fun EntityDetailPage(
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
+                card.shortDescription?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("entity-description"))
+                }
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
-                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = onChanged)
+                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = { reload++; onChanged() })
                 }
                 EntitySection(strings.text(UiTextEntity.YOUR_VISITS)) {
                     if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))

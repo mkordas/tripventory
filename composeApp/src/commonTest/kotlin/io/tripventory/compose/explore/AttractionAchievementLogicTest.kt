@@ -42,6 +42,15 @@ class AttractionAchievementLogicTest {
         assertEquals(AchievementProgress(0, 0), achievementProgress(emptyList()))
     }
 
+    @Test fun archivedConfirmationsRemainOutsidePublishedChecklistProgress() {
+        val old = AttractionAchievementDto("old", "Old", "Original criterion",
+            confirmation = AchievementConfirmationDto("1"), archived = true, countsTowardProgress = false)
+        val current = AttractionAchievementDto("new", "New", "New criterion",
+            confirmation = AchievementConfirmationDto("2"))
+        assertEquals(AchievementProgress(1, 1), achievementProgress(listOf(old, current)))
+        assertEquals(AchievementProgress(0, 0), achievementProgress(listOf(old.copy(countsTowardProgress = true))))
+    }
+
     @Test fun summaryListsOnlyWhatWasRecorded() {
         val territories = listOf(EntityRefDto("che", "TERRITORIAL_UNIT", "Switzerland"))
         assertNull(observationSummary(AchievementObservationDto(), territories, "0 m"))

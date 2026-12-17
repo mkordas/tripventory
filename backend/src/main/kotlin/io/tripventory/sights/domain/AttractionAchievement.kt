@@ -29,4 +29,6 @@ data class AttractionAchievement(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val confirmation: AchievementConfirmation?,
+    val archived: Boolean = false,
+    val countsTowardProgress: Boolean = confirmation != null,
 )

@@ -38,6 +38,7 @@ data class EntityDetailDto(
     val memoryHunt: Boolean = false,
     val unescoKind: String? = null,
     val artKey: String? = null,
+    val shortDescription: String? = null,
 )
 
 @Serializable

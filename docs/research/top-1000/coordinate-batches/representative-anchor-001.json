@@ -1,0 +1,769 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "001",
+  "baseline_commit": "a6e10b5e56c7f46ac48cdbaeec99b472ce3479cd",
+  "cohort_size": 150,
+  "nomination_ids": [
+    "addu-atoll-british-loyalty-wreck",
+    "akchour-waterfalls",
+    "aksum-obelisks",
+    "alleppey-backwaters",
+    "anakao",
+    "ancient-penjikent-ruins",
+    "andros-blue-holes",
+    "anse-noire",
+    "apamea-colonnade",
+    "apostle-islands-sea-caves",
+    "aqaba-coral-reef",
+    "ari-atoll-whale-shark-waters",
+    "arslanbob-walnut-forest",
+    "ashgabat-monument-of-neutrality",
+    "aso-nakadake-crater",
+    "barsana-monastery",
+    "beth-she-an-ruins",
+    "big-bend-santa-elena-canyon",
+    "blue-cave-bisevo",
+    "blue-grotto-malta",
+    "blue-hole-dahab",
+    "blue-mountains-peak",
+    "bonaire-salt-pans",
+    "bonampak-murals",
+    "bonito-rio-da-prata",
+    "boracay-white-beach",
+    "brienz-rothorn-railway",
+    "buracona-blue-eye",
+    "cabo-pulmo-national-park",
+    "cabo-rojo-los-morrillos",
+    "capernaum-synagogue",
+    "cares-gorge",
+    "carlisle-bay-shipwrecks",
+    "caroni-bird-sanctuary",
+    "cern-science-gateway",
+    "cerro-torre",
+    "channel-islands-national-park",
+    "chebika-oasis",
+    "chefchaouen-medina",
+    "chichicastenango-santo-tomas-church",
+    "christmas-island-red-crab-migration",
+    "church-of-the-holy-sepulchre",
+    "churchill-polar-bears",
+    "chutes-de-kambadaga",
+    "colonia-del-sacramento-porton-de-campo",
+    "concordia-karakoram",
+    "coro-colonial-historic-quarter",
+    "cu-chi-tunnels",
+    "david-gareja-monastery",
+    "devil-s-bridge-antigua",
+    "dome-of-the-rock",
+    "donsol-whale-shark-waters",
+    "fajardo-laguna-grande",
+    "fakarava-south-pass",
+    "fiordland-gertrude-saddle",
+    "flam-railway",
+    "fo-guang-shan-buddha-museum",
+    "gandikota-canyon",
+    "gangtey-monastery",
+    "grace-bay",
+    "granada-la-merced-church",
+    "great-bear-rainforest",
+    "great-belt-bridge",
+    "hallstatt-salt-mine",
+    "hang-en-cave",
+    "hong-kong-unesco-global-geopark",
+    "idanre-hills",
+    "jomblang-cave",
+    "kampong-phluk-floating-village",
+    "kanchanaburi-bridge-over-the-river-kwai",
+    "kangerlussuaq-ice-sheet-point-660",
+    "kanyanchu-primate-walk",
+    "kazinga-channel"
+  ],
+  "decision_counts": {
+    "official-area-point": 11,
+    "named-feature": 18,
+    "representative-feature": 11,
+    "visitor-access": 25,
+    "representative-area-point": 4,
+    "visitor-viewpoint": 4
+  },
+  "decisions": {
+    "addu-atoll-british-loyalty-wreck": {
+      "source": "https://health.gov.mv/storage/uploads/koMrROwd/ay9cfgku.pdf#page=107",
+      "reason": "The Maldives protected-area inventory lists this representative point for the named protected wreck, not Addu lagoon as a whole.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "-0.6388836",
+      "longitude": "73.11379"
+    },
+    "akchour-waterfalls": {
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11904824/",
+      "reason": "Peer-reviewed on-site survey specifically identifies Chellal Kbir (Grand Cascade), the representative waterfall, not the nearby village or the small cascade.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "35.218889",
+      "longitude": "-5.138611"
+    },
+    "aksum-obelisks": {
+      "source": "https://www.habeshahistory.com/artifacts/places/aksum",
+      "reason": "Northern Stelae Park specifically, corroborated by the national gazette’s nearby main Aksum archaeological zone, not the general UNESCO property location.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "14.1305",
+      "longitude": "38.7195"
+    },
+    "alleppey-backwaters": {
+      "source": "https://iwai.nic.in/sites/default/files/NW-59%20Draft%20DPR.pdf#page=29",
+      "reason": "Inland Waterways Authority gives N09°30′03″ E76°20′37″ for the public Alappuzha Boat Jetty, the named backwaters route origin, not a town centroid.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "9.500833",
+      "longitude": "76.343611"
+    },
+    "anakao": {
+      "source": "https://www.wikidata.org/wiki/Q125961947#P625",
+      "reason": "The shortlist's natural-site record is represented by the mapped Anakao Beach rather than the separate settlement entity.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-23.6597886",
+      "longitude": "43.6454171"
+    },
+    "ancient-penjikent-ruins": {
+      "source": "https://whc.unesco.org/en/tentativelists/5790/",
+      "reason": "UNESCO national inventory names the ancient archaeological complex at N39°29′13″ E67°37′10″, not modern Panjakent or Sarazm.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "39.486944",
+      "longitude": "67.619444"
+    },
+    "andros-blue-holes": {
+      "source": "https://www.openstreetmap.org/way/333930500",
+      "reason": "Captain Bill’s Blue Hole, the named visitor feature promoted by Bahamas National Trust and Bahamas Tourism in Blue Holes National Park; not the whole island or unvisited cave entrances.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "24.741562",
+      "longitude": "-77.861472"
+    },
+    "anse-noire": {
+      "source": "https://www.martinique.developpement-durable.gouv.fr/IMG/pdf/notice_agrra_observation_blanchissement_coraux_c.pdf#page=5",
+      "reason": "The territorial environmental authority records the Anse Noire dive point within this cove, not the nearby hamlet or Anse Dufour. Pin represents the cove.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "14.52771085",
+      "longitude": "-61.08902795"
+    },
+    "apamea-colonnade": {
+      "source": "https://commons.wikimedia.org/wiki/Category:Great_Colonnade_at_Apamea",
+      "reason": "Named Great Colonnade on the archaeological site, not Qalaat al-Madiq village or a generic Apamea destination.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "35.4173",
+      "longitude": "36.4015"
+    },
+    "apostle-islands-sea-caves": {
+      "source": "https://www.nps.gov/apis/learn/news/apostle-islands-ice-caves-expected-to-open-if-conditions-remain-stable.htm",
+      "reason": "NPS published Meyers Beach trailhead for mainland sea caves; not an individual cave or an assertion of access in all conditions.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "46.8834",
+      "longitude": "-91.0484"
+    },
+    "aqaba-coral-reef": {
+      "source": "https://www.padi.com/dive-site/jordan/japanese-garden/",
+      "reason": "Local dive operators give this location for the named Japanese Garden reef and public shore approach in the Aqaba Marine Park. Represents a visitor site, not the footprint of the entire reef.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "29.42974",
+      "longitude": "34.97369"
+    },
+    "ari-atoll-whale-shark-waters": {
+      "source": "https://atlas.dhuveli.com/harbours/harbor",
+      "reason": "Public Dhigurah harbour in Alifu Dhaalu (South Ari), near the official protected area boundary, with public dive operators; not a whale-shark sighting, route or location.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "3.5392366",
+      "longitude": "72.931625"
+    },
+    "arslanbob-walnut-forest": {
+      "source": "https://kyrgyzmap.com/place/arslanbob-forest/",
+      "reason": "Named map point on the broader forested Babash-Ata slopes, rather than Arslanbob village or either waterfall; provincial tourism identifies the massif as the extent of the named forest.",
+      "anchor_type": "representative-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "41.3534",
+      "longitude": "73.0411"
+    },
+    "ashgabat-monument-of-neutrality": {
+      "source": "https://www.openstreetmap.org/way/257737556",
+      "reason": "Current southern Ashgabat building footprint after relocation; not the historical downtown position.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "37.88211",
+      "longitude": "58.33333"
+    },
+    "aso-nakadake-crater": {
+      "source": "https://www.openstreetmap.org/way/1374807130",
+      "reason": "Mapped Nakadake crater lake in the crater, corroborated by Japan National Tourism Organization's specific Nakadake crater description; does not imply access.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "32.8841192",
+      "longitude": "131.0847112"
+    },
+    "barsana-monastery": {
+      "source": "https://www.openstreetmap.org/way/267002448",
+      "reason": "Mapped grounds of the active monastery rebuilt in 1993, corroborated by the monastery and Visit Maramures, not the old UNESCO wooden church that was moved to the other end of the village.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "47.7931331",
+      "longitude": "24.091809"
+    },
+    "beth-she-an-ruins": {
+      "source": "https://www.wikidata.org/wiki/Q11811439#P625",
+      "reason": "The name and coordinates from NGA GNS UFI 11569744 specifically identify the archaeological park; the separate, low-quality alternate location for this entry lies well outside the visible ruins.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "32.504722",
+      "longitude": "35.503056"
+    },
+    "big-bend-santa-elena-canyon": {
+      "source": "https://nationalparkphotographer.com/santa-elena-canyon/",
+      "reason": "On-location photographer identifies the signed Santa Elena Canyon Overlook at this point; Texas point inventory corroborates the adjacent overlook lot. This is not the NPS trailhead to the west or the Mexican riverbank.",
+      "anchor_type": "visitor-viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "29.168486",
+      "longitude": "-103.603944"
+    },
+    "blue-cave-bisevo": {
+      "source": "https://mapcarta.com/36418356",
+      "reason": "Mapped Modra špilja at Balun cove, independently corroborated by the published cave site survey; reject the operator FAQ's coordinate about 7 km away.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "42.98021",
+      "longitude": "16.02211"
+    },
+    "blue-grotto-malta": {
+      "source": "https://www.padi.com/dive-site/malta/wied-iz-zurrieq-blue-grotto/",
+      "reason": "Wied iż-Żurrieq harbour public access for the Blue Grotto boat trips, independently identified by the boat service; not the upper viewpoint or individual cave.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "35.8197",
+      "longitude": "14.4522"
+    },
+    "blue-hole-dahab": {
+      "source": "https://www.openstreetmap.org/node/663869869",
+      "reason": "The mapped Dahab Blue Hole itself, corroborated by the PADI local-operator site listing; not the distinct Bells opening or a town location.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "28.5723",
+      "longitude": "34.53736"
+    },
+    "blue-mountains-peak": {
+      "source": "https://www.geonames.org/3491315/blue-mountain-peak.html",
+      "reason": "Named Blue Mountain Peak in Jamaica, rather than a Blue and John Crow Mountains property reference or a trailhead; independently mapped summit is nearby.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "18.04652",
+      "longitude": "-76.57883"
+    },
+    "bonaire-salt-pans": {
+      "source": "https://bonaire.com/en/sightseeing/red-saltpan/",
+      "reason": "The published location is for the named Red Pan, one of the industrial salt pans viewable from the public EEG Boulevard, not Salt Pier or Pekelmeer; it is not permission to enter the works.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "12.029",
+      "longitude": "-68.253"
+    },
+    "bonampak-murals": {
+      "source": "https://www.atlasobscura.com/places/murals-of-bonampak",
+      "reason": "The entry explicitly locates the mural rooms in their temple at Bonampak, corroborated by the national INAH site description; not town or another nearby archaeological site.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "16.703927",
+      "longitude": "-91.064641"
+    },
+    "bonito-rio-da-prata": {
+      "source": "https://riodaprata.eco.br/como-chegar/",
+      "reason": "The managing ecotourism organization links to the mapped Recanto Ecológico Rio da Prata visitor site at Fazenda Cabeceira do Prata; in the Bonito visitor region but administratively Jardim, not Bonito city or a river midpoint.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-21.4607368",
+      "longitude": "-56.4398566"
+    },
+    "boracay-white-beach": {
+      "source": "https://etourism.e.gov.ph/places/white-beach-boracay",
+      "reason": "The Philippine Department of Tourism links these exact coordinates under directions for White Beach, not for Boracay Island as a whole; this represents the long beach rather than all of its access points.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "11.968889",
+      "longitude": "121.923889"
+    },
+    "brienz-rothorn-railway": {
+      "source": "https://www.wikidata.org/wiki/Q33510469",
+      "reason": "swissNAMES3D coordinate transcribed for Brienz BRB, the foot-of-mountain departure station on the named railway, not the neighbouring mainline station or a route midpoint.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "46.75506",
+      "longitude": "8.03891"
+    },
+    "buracona-blue-eye": {
+      "source": "https://buracona.com/en/",
+      "reason": "Named Blue Eye visitor destination in the Buracona–Ragona protected area on Sal, rather than the nearby natural pool or Palmeira village; published point is approximate.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "16.79889",
+      "longitude": "-22.99167"
+    },
+    "cabo-pulmo-national-park": {
+      "source": "https://cabo-pulmo.com/es/plan-your-visit/",
+      "reason": "The visitor operation publishes this Cabo Pulmo arrival and dive-departure point within the national park's published geographic bounds, rather than a marine midpoint.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "23.43718",
+      "longitude": "-109.42924"
+    },
+    "cabo-rojo-los-morrillos": {
+      "source": "https://www.openstreetmap.org/way/206528023",
+      "reason": "The registered Los Morrillos Lighthouse is a landmark on the specified cape, not the Cabo Rojo town or the refuge’s administrative office.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "17.933667",
+      "longitude": "-67.192194"
+    },
+    "capernaum-synagogue": {
+      "source": "https://www.openstreetmap.org/way/124018117",
+      "reason": "The mapped ancient synagogue ruin inside Capernaum, not the general compound, modern church, or parking.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "32.88105",
+      "longitude": "35.57541"
+    },
+    "cares-gorge": {
+      "source": "https://valledevaldeon.es/disfrutalo/turismo-activo-y-aventura/ruta-del-cares/",
+      "reason": "The municipal visitor authority publishes the Caín access GPS for the gorge walk and identifies that section as the ledge path through the gorge; the entire route is not represented as a point.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "43.2134",
+      "longitude": "-4.90524"
+    },
+    "carlisle-bay-shipwrecks": {
+      "source": "https://www.padi.com/dive-site/barbados/carlisle-bay-3/",
+      "reason": "Local operator Barbados Blue Water Sports publishes this reference for accessing its Carlisle Bay wreck and reef dive; not interpreted as one wreck or precise coordinates for the whole group.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "13.087",
+      "longitude": "-59.61152"
+    },
+    "caroni-bird-sanctuary": {
+      "source": "https://www.openstreetmap.org/way/1248157581",
+      "reason": "Public Caroni Swamp Visitor Centre building, serving the sanctuary. Intentionally not a roost or colony point.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "10.60484",
+      "longitude": "-61.43419"
+    },
+    "cern-science-gateway": {
+      "source": "https://home.cern/directions/",
+      "reason": "CERN lists its public Science Gateway reception under GPS location, not the centroid of its scientific campus.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "46.233058",
+      "longitude": "6.055692"
+    },
+    "cerro-torre": {
+      "source": "https://www.openstreetmap.org/node/568240369",
+      "reason": "The mapped Mirador Maestri on the Argentine side is a documented view of the Cerro Torre massif near Laguna Torre. It represents the visible mountain without forcing a summit point into one national territory or implying summit access.",
+      "anchor_type": "visitor-viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "-49.3181982",
+      "longitude": "-73.0017572"
+    },
+    "channel-islands-national-park": {
+      "source": "https://www.nps.gov/planyourvisit/event-details.htm?id=CE4DE14A-B530-3CED-0834E59648014991",
+      "reason": "NPS publishes this pinpoint for its Robert J. Lagomarsino visitor center at Ventura Harbor, serving as an official shared gateway rather than privileging one particular island or an offshore centroid.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "34.24836",
+      "longitude": "-119.26675"
+    },
+    "chebika-oasis": {
+      "source": "https://www.wikidata.org/wiki/Q125285537#P625",
+      "reason": "The separately named Chebika oasis location is in the palm and watercourse setting corroborated by original geotagged photography; do not use the village reference further west.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "34.3221913",
+      "longitude": "7.9400247"
+    },
+    "chefchaouen-medina": {
+      "source": "https://mapcarta.com/29468978",
+      "reason": "Uta el-Hammam, identified by Communes & Villes du Maroc as the heart of the old medina; not the modern town centre or an unnamed blue street.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "35.16887",
+      "longitude": "-5.26201"
+    },
+    "chichicastenango-santo-tomas-church": {
+      "source": "https://www.openstreetmap.org/way/216964578",
+      "reason": "Santo Tomás church building in Guatemala’s Chichicastenango, distinguished from the Convento and the Capilla del Calvario across the marketplace.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "14.94212",
+      "longitude": "-91.11121"
+    },
+    "christmas-island-red-crab-migration": {
+      "source": "https://www.maploco.com/top-attractions/countries/christmas-island/flying-fish-cove/",
+      "reason": "Mapped Flying Fish Cove main beach, identified by Parks Australia as one public seasonal viewing site. Not a migration track, spawning location point, or promise of access.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-10.42100",
+      "longitude": "105.67400"
+    },
+    "church-of-the-holy-sepulchre": {
+      "source": "https://www.wikidata.org/wiki/Q187702#P625",
+      "reason": "Named church geometry, independently documented by the Visit a Church project. This map point does not settle the Old City territorial assignment; keep the existing staging code unchanged for geographic policy review.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "31.77844444",
+      "longitude": "35.22975"
+    },
+    "churchill-polar-bears": {
+      "source": "https://www.mhs.mb.ca/docs/sites/churchillcnrstation.shtml",
+      "reason": "Historic train station building containing the Parks Canada public Wapusk and polar-bear visitor centre; not a bear den, sighting, or inferred range.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "58.76784",
+      "longitude": "-94.17417"
+    },
+    "chutes-de-kambadaga": {
+      "source": "https://www.herbierguinee.org/uploads/2/6/3/0/26303479/7._evaluation_de_ztip_kambadga.pdf#page=2",
+      "reason": "Royal Botanic Gardens Kew publishes the central point of the publicly visited four-waterfall landscape on the Kokoulo River; not one of the individual cascades or Kinkon.",
+      "anchor_type": "representative-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "10.997778",
+      "longitude": "-12.491944"
+    },
+    "colonia-del-sacramento-porton-de-campo": {
+      "source": "https://commons.wikimedia.org/wiki/Category:Gate_of_Colonia_del_Sacramento",
+      "reason": "The geotag identifies the photographed heritage gate, not a town-wide coordinate. The identifiable entry arch and wall corroborate the feature.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-34.472667",
+      "longitude": "-57.850417"
+    },
+    "concordia-karakoram": {
+      "source": "https://www.openstreetmap.org/node/1407583985",
+      "reason": "Mapped Concordia confluence location, independently corroborated by the published Cambridge Baltoro glaciology map near 76°30′E; does not claim a precise or permanent camp on the moving glacier.",
+      "anchor_type": "representative-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "35.74162",
+      "longitude": "76.51189"
+    },
+    "coro-colonial-historic-quarter": {
+      "source": "https://whc.unesco.org/en/list/658/maps/",
+      "reason": "UNESCO Coro component 658-001 has N11°24′35.25″ W69°40′45.22″; not La Vela port component or the combined property reference.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "11.409792",
+      "longitude": "-69.679228"
+    },
+    "cu-chi-tunnels": {
+      "source": "https://whc.unesco.org/en/tentativelists/7038/",
+      "reason": "The tentative-list nomination expressly publishes N11°08′46″ E106°27′34″ for the named tunnel network; representative listing point, not a purported position for every tunnel or entrance.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "11.146111",
+      "longitude": "106.459444"
+    },
+    "david-gareja-monastery": {
+      "source": "https://www.openstreetmap.org/node/4436204190",
+      "reason": "Lavra, the principal named monastery on the Georgian side; does not pin or imply access to separate caves and cross-border sites.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "41.44747",
+      "longitude": "45.37667"
+    },
+    "devil-s-bridge-antigua": {
+      "source": "https://www.openstreetmap.org/node/1264199603",
+      "reason": "Mapped view at the limestone arch in Indian Town Point, corroborated by publicly geotagged feature photography; not a beach centroid or the widely repeated eastern offsite coordinate.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "17.10061",
+      "longitude": "-61.67857"
+    },
+    "dome-of-the-rock": {
+      "source": "https://www.wikidata.org/wiki/Q172077#P625",
+      "reason": "The octagonal building shown in diagrams of the site is separate from the wide compound, the Old City centre and neighboring worship sites. This coordinates-only change leaves territory and visit scope for policy review.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "31.77805556",
+      "longitude": "35.23527778"
+    },
+    "donsol-whale-shark-waters": {
+      "source": "https://www.openstreetmap.org/node/1218247753",
+      "reason": "Donsol public visitor centre, linked to whale-shark visits by the municipality; not a dynamic wildlife position or arbitrary offshore point.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "12.9231",
+      "longitude": "123.57798"
+    },
+    "fajardo-laguna-grande": {
+      "source": "https://www.sciencedirect.com/science/article/pii/S003101821200572X",
+      "reason": "Published study identifies this exact named Fajardo saltwater lagoon at N18°22′35″ W65°37′26″, not Las Croabas launch or another Puerto Rico bio-bay.",
+      "anchor_type": "representative-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "18.376389",
+      "longitude": "-65.623889"
+    },
+    "fakarava-south-pass": {
+      "source": "https://www.openstreetmap.org/node/4079423516",
+      "reason": "The mapped Passe Tumakohua strait matches the South Pass in French hydrographic chart listings and dive references; not the North Pass, a mooring position, or a wildlife observation.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-16.5182508",
+      "longitude": "-145.4615823"
+    },
+    "fiordland-gertrude-saddle": {
+      "source": "https://www.openstreetmap.org/way/115719482",
+      "reason": "The mapped Gertrude Valley car park is the starting access explicitly named by DOC; not the saddle elevation or a navigation waypoint on the route.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-44.76845",
+      "longitude": "168.00293"
+    },
+    "flam-railway": {
+      "source": "https://togspor.no/en/stasjon/flaam-stasjon",
+      "reason": "Flåm station is the lower terminus of the named railway as confirmed by Bane NOR; coordinates identify the station, not the village or the route midpoint.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "60.8630",
+      "longitude": "7.1138"
+    },
+    "fo-guang-shan-buddha-museum": {
+      "source": "https://taiwangods.moi.gov.tw/html/Landscape_en/1_0011.aspx?i=87",
+      "reason": "The Ministry of the Interior cultural map gives this representative pin for the combined Temple and Buddha Memorial Center entry. The Tourism Administration’s separate museum-only point is not substituted.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "22.74727",
+      "longitude": "120.44628"
+    },
+    "gandikota-canyon": {
+      "source": "https://commons.wikimedia.org/wiki/File:Gandikota_Canyon,_Cudappah_district,_Andhra_Pradesh,_India.jpg",
+      "reason": "The original geotagged canyon photograph locates the actual fort-side gorge vantage. It is not the fort centroid or an unrestricted route recommendation.",
+      "anchor_type": "visitor-viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "14.815478",
+      "longitude": "78.291078"
+    },
+    "gangtey-monastery": {
+      "source": "https://www.openstreetmap.org/way/668155140",
+      "reason": "The individually mapped Gangtey Goemba place of worship in Phobjikha has a surveyed footprint; the coarsely rounded Gangteng geoname does not fall on the monastery.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "27.48483",
+      "longitude": "90.16494"
+    },
+    "grace-bay": {
+      "source": "https://www.openstreetmap.org/way/412463980",
+      "reason": "Mapped Grace Bay Beach parking access near the shoreline, not the bay’s water centroid or a specific resort.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "21.79688",
+      "longitude": "-72.17584"
+    },
+    "granada-la-merced-church": {
+      "source": "https://www.openstreetmap.org/way/27619136",
+      "reason": "Church footprint in Granada, Nicaragua, not similarly named buildings in other cities or Granada’s cathedral.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "11.92944",
+      "longitude": "-85.95696"
+    },
+    "great-bear-rainforest": {
+      "source": "https://apps.gov.bc.ca/pub/bcgnws/names/66401.html",
+      "reason": "The provincial geographical-name authority explicitly publishes the approximate centre of Great Bear Rainforest. This is a coarse map representative only, not a visitor-access or wildlife location.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "52.999722",
+      "longitude": "-128.0"
+    },
+    "great-belt-bridge": {
+      "source": "https://www.visitdenmark.com/denmark/plan-your-trip/viewing-plateau-at-the-great-belt-bridge-gdk1123145",
+      "reason": "The official VisitDenmark directions and structured data locate the dedicated viewing plateau in Korsør, not the combined bridge-and-tunnel link or the carriageway.",
+      "anchor_type": "visitor-viewpoint",
+      "status": "SOURCE_POINT",
+      "latitude": "55.299770942255",
+      "longitude": "10.852807760239"
+    },
+    "hallstatt-salt-mine": {
+      "source": "https://www.openstreetmap.org/way/153220400",
+      "reason": "Mapped Salzwelten Hallstatt mine visitor facility on the hillside, not the Hallstatt old-town marker or valley funicular station.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "47.56217",
+      "longitude": "13.63925"
+    },
+    "hang-en-cave": {
+      "source": "https://vqgphongnhakebang.ifee.edu.vn/du-lich/2",
+      "reason": "The Phong Nha–Kẻ Bàng national park ecotourism team publishes this exact Hang Én representative location, also corroborated by the guide’s coordinates. Different from Hang E and Sơn Đoòng.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "17.43433421",
+      "longitude": "106.2996915"
+    },
+    "hong-kong-unesco-global-geopark": {
+      "source": "https://hkdataatlas.com/datasets/hk-afcd-afcdlist-cpattractioncsdi/",
+      "reason": "Corrected after PR review: the AFCD country-park attraction record for S-shaped Hexagonal Rock Columns near High Island Reservoir East Dam gives HK1980 easting 856600 / northing 825042, transformed EPSG:2326 to EPSG:4326. UNESCO identifies the geopark's rhyolitic columns at High Island Reservoir as a signature feature. The former Volcano Discovery Centre point is superseded, not a feature coordinate.",
+      "anchor_type": "representative-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "22.3644145",
+      "longitude": "114.3742792"
+    },
+    "idanre-hills": {
+      "source": "https://whc.unesco.org/en/tentativelists/5169/",
+      "reason": "The Oke Idanre national nomination publishes N7°06′13.8″ E5°06′05.4″ for the named heritage hill landscape; not an Idanre town-centre match.",
+      "anchor_type": "official-area-point",
+      "status": "SOURCE_POINT",
+      "latitude": "7.103833",
+      "longitude": "5.101500"
+    },
+    "jomblang-cave": {
+      "source": "https://goa-jomblang.com/informations/about-jomblang-cave/",
+      "reason": "The visitor website gives the cave point in Pacarejo, confirmed within metres by the OSM cave entrance and by Gunungkidul government’s named Pacarejo geosite; not another identically named cave.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "-8.028682",
+      "longitude": "110.638410"
+    },
+    "kampong-phluk-floating-village": {
+      "source": "https://kampongphluk.org/plan-your-visit/",
+      "reason": "The experience's published visit directions identify the public visitor approach on the Kampong Phluk waterway. Reject an alternate geometry about 7.6 km to the west; this point is not intended as the location of seasonal platforms.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "13.2081",
+      "longitude": "103.9806"
+    },
+    "kanchanaburi-bridge-over-the-river-kwai": {
+      "source": "https://www.openstreetmap.org/node/4572311991",
+      "reason": "Named historic River Kwai bridge at Tha Makham, distinct from the train station and the museum.",
+      "anchor_type": "named-feature",
+      "status": "SOURCE_POINT",
+      "latitude": "14.0418",
+      "longitude": "99.50405"
+    },
+    "kangerlussuaq-ice-sheet-point-660": {
+      "source": "https://www.openstreetmap.org/node/9171158090",
+      "reason": "Named public Point 660 viewpoint on the ice-sheet access road, not Russell Glacier or an unstable unnamed ice edge.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "67.15202",
+      "longitude": "-50.04785"
+    },
+    "kanyanchu-primate-walk": {
+      "source": "https://www.openstreetmap.org/node/2685125660",
+      "reason": "Kanyanchu Gate is public visitor entry designated for chimpanzee tracking by Uganda Wildlife Authority; not an animal sighting or location.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "0.437",
+      "longitude": "30.39331"
+    },
+    "kazinga-channel": {
+      "source": "https://www.openstreetmap.org/node/3819489628",
+      "reason": "Mapped Uganda Wildlife Authority public boat tour departure at Mweya, not an arbitrary water position or a wildlife site.",
+      "anchor_type": "visitor-access",
+      "status": "SOURCE_POINT",
+      "latitude": "-0.18679",
+      "longitude": "29.90071"
+    }
+  },
+  "proximity_followups": [
+    {
+      "left_id": "dome-of-the-rock",
+      "right_id": "western-wall",
+      "distance_m": 167.71,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "anse-dufour",
+      "right_id": "anse-noire",
+      "distance_m": 218.78,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "church-of-the-holy-sepulchre",
+      "right_id": "western-wall",
+      "distance_m": 489.11,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "church-of-the-holy-sepulchre",
+      "right_id": "dome-of-the-rock",
+      "distance_m": 524.31,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "hallstatt-salt-mine",
+      "right_id": "hallstatt-village",
+      "distance_m": 731.82,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "dome-of-the-rock",
+      "right_id": "mount-of-olives",
+      "distance_m": 814.56,
+      "severity": "REVIEW",
+      "both_selected": true
+    },
+    {
+      "left_id": "agar-qim",
+      "right_id": "blue-grotto-malta",
+      "distance_m": 1303.13,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "church-of-the-holy-sepulchre",
+      "right_id": "mount-of-olives",
+      "distance_m": 1336.55,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "hang-en-cave",
+      "right_id": "son-doong",
+      "distance_m": 3044.42,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "gangtey-monastery",
+      "right_id": "phobjikha-valley",
+      "distance_m": 3324.77,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "blue-mountains-peak",
+      "right_id": "unesco-1356",
+      "distance_m": 3540.18,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "dachstein-ice-cave",
+      "right_id": "hallstatt-salt-mine",
+      "distance_m": 3629.03,
+      "severity": "CONTEXT",
+      "both_selected": true
+    },
+    {
+      "left_id": "devil-s-bridge-antigua",
+      "right_id": "stingray-city-antigua",
+      "distance_m": 4962.6,
+      "severity": "CONTEXT",
+      "both_selected": true
+    }
+  ]
+}

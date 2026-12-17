@@ -66,6 +66,17 @@ class ExploreCatalogueTest {
     }
 
     @Test
+    fun withdrawnStandaloneRemainsInOfflineCopyWithoutEnteringAtlasRoster() {
+        val withdrawn = site.copy(geoEntityId = "withdrawn", worldSetCodes = emptyList(),
+            explore = site.explore!!.copy(unescoRef = null, unescoKind = null, cataloguePublished = false,
+                localizedDescriptions = mapOf("en" to "A place", "pl" to "Miejsce")))
+        val copy = PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(snapshot.copy(places = snapshot.places + withdrawn)))!!
+        assertEquals("ACTIVE", copy.places.last().lifecycleStatus)
+        assertEquals("Miejsce", copy.places.last().explore!!.localizedDescriptions["pl"])
+        assertEquals(listOf("site"), ExploreCatalogue.from(copy, "pl")!!.places.map { it.id })
+    }
+
+    @Test
     fun rejectsMissingOrWrongOfficialReferencesEvenWithMatchingCounts() {
         assertNull(ExploreCatalogue.from(snapshot.copy(places = emptyList()), "en"))
         assertNull(ExploreCatalogue.from(snapshot.copy(exploreEdition = null), "en"))

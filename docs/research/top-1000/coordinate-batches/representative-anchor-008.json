@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "008",
+  "baseline_commit": "64b99f769b86208ebcf91f803c0e7557a9e39702",
+  "cohort_size": 95,
+  "nomination_ids": [
+    "indian-river-dominica",
+    "mesopotamian-marshes-chibayish",
+    "quebrada-de-las-conchas",
+    "svartisen-glacier"
+  ],
+  "decision_counts": {
+    "tour-departure": 2,
+    "representative-feature": 1,
+    "named-feature": 1
+  },
+  "decisions": {
+    "indian-river-dominica": {
+      "status": "SOURCE_POINT",
+      "latitude": "15.58551",
+      "longitude": "-61.46679",
+      "source": "https://dominica.worldplaces.me/tourist-information-centers-in-portsmouth/28215503-portsmouth-community-tourism-association.html",
+      "anchor_type": "tour-departure",
+      "reason": "Mapped Portsmouth Community Tourism Association on Michael Douglas Boulevard at the named Indian River visitor facility. Dominica Forestry documents the boat dock and public facilities; not an arbitrary point at the river mouth."
+    },
+    "mesopotamian-marshes-chibayish": {
+      "status": "SOURCE_POINT",
+      "latitude": "30.994167",
+      "longitude": "47.404722",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11295860/",
+      "anchor_type": "representative-feature",
+      "reason": "Published geographic reference for the named Al-Chibayish marsh in field research, as a representative wetland pin, not a town centre, access route or claim of an exact dock."
+    },
+    "quebrada-de-las-conchas": {
+      "status": "SOURCE_POINT",
+      "latitude": "-25.84866",
+      "longitude": "-65.69947",
+      "source": "https://www.openstreetmap.org/node/2619550596",
+      "anchor_type": "named-feature",
+      "reason": "The mapped Garganta del Diablo in La Vina, Salta, an official Quebrada de las Conchas stop and representative point for the corridor; not the homonym in Tilcara, Jujuy."
+    },
+    "svartisen-glacier": {
+      "status": "SOURCE_POINT",
+      "latitude": "66.72261",
+      "longitude": "13.67636",
+      "source": "https://arcticcampers.no/guide/map/svartisen-glacier/",
+      "anchor_type": "tour-departure",
+      "reason": "The named Holandsvika passenger ferry departure for the Engabreen visitor route identified by the Nordland national park centre. Represents a visitor approach to the Svartisen complex; not a claim that the Engabreen tongue is the combined ice caps."
+    }
+  },
+  "proximity_followups": []
+}

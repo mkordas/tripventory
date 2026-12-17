@@ -13,7 +13,9 @@ class ExploreCatalogue private constructor(val version: String, val places: List
             val edition = snapshot.exploreEdition ?: return false
             if (edition.unescoKindsByRef.isEmpty() || edition.activeAttractionCount <= 0) return false
             if (edition.unescoKindsByRef.values.any { raw -> UnescoKind.entries.none { it.name == raw } }) return false
-            val active = snapshot.places.filter { it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
+            val active = snapshot.places.filter {
+                it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" && it.explore?.cataloguePublished != false
+            }
             if (active.size != edition.activeAttractionCount || active.map { it.geoEntityId }.toSet().size != active.size) return false
             val attractionRows = snapshot.places.filter { it.entityType == "ATTRACTION" }
             if (attractionRows.map { it.geoEntityId }.toSet().size != attractionRows.size) return false
@@ -46,7 +48,7 @@ class ExploreCatalogue private constructor(val version: String, val places: List
             val language = locale.substringBefore('-').substringBefore('_').lowercase()
             val ids = mutableSetOf<String>()
             val places = snapshot.places.mapNotNull { row ->
-                if (row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE") return@mapNotNull null
+                if (row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE" || row.explore?.cataloguePublished == false) return@mapNotNull null
                 val meta = row.explore ?: return null
                 if (meta.aliasConflict || !ids.add(row.geoEntityId)) return null
                 val mode = AutoVisitMode.entries.firstOrNull {

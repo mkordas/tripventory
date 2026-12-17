@@ -1,0 +1,1943 @@
+[
+  {
+    "id": "world-top-10-skyscrapers",
+    "name": "Top 10 Iconic Skyscrapers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "skyscraper"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observation-towers",
+    "name": "Top 10 Observation Towers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observation-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-bridges",
+    "name": "Top 20 Iconic Bridges",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "bridge"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-engineering",
+    "name": "Top 50 Engineering Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "engineering"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-castles",
+    "name": "Top 50 Castles",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "castle"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-palaces",
+    "name": "Top 25 Palaces",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "palace"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-cathedrals",
+    "name": "Top 25 Cathedrals",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "cathedral"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-mosques",
+    "name": "Top 25 Mosques",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "mosque"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-buddhist-temples",
+    "name": "Top 25 Buddhist Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "buddhist-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-sacred-architecture",
+    "name": "Top 25 Sacred Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "sacred-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-archaeology",
+    "name": "Top 50 Archaeological Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "archaeology"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-geology",
+    "name": "Top 50 Geological Wonders",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "geology"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-beaches",
+    "name": "Top 50 Iconic Beaches",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "beach"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-scenic-roads",
+    "name": "Top 25 Scenic Roads",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "scenic-road"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-scenic-railways",
+    "name": "Top 20 Scenic Railways",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "scenic-railway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-museums",
+    "name": "Top 50 Museums",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-glaciers",
+    "name": "Top 20 Glaciers",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "glacier"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-statues",
+    "name": "Top 20 Monumental Statues",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "monumental-statue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-waterfalls",
+    "name": "Top 25 Waterfalls",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "WATERFALL"
+      ],
+      "tags_any": [
+        "waterfall"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-25-volcanoes",
+    "name": "Top 25 Volcanoes",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "VOLCANO"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-mountains",
+    "name": "Top 50 Mountain Peaks",
+    "limit": 50,
+    "filter": {
+      "categories": [
+        "PEAK"
+      ],
+      "tags_any": [
+        "mountain-peak"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-20-caves",
+    "name": "Top 20 Caves",
+    "limit": 20,
+    "filter": {
+      "categories": [
+        "CAVE"
+      ],
+      "tags_any": [
+        "cave"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-10-canyons",
+    "name": "Top 10 Canyons",
+    "limit": 10,
+    "filter": {
+      "categories": [
+        "CANYON"
+      ],
+      "tags_any": [
+        "canyon"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-25-desert-wonders",
+    "name": "Top 25 Desert Wonders",
+    "limit": 25,
+    "filter": {
+      "categories": [
+        "DESERT"
+      ],
+      "tags_any": [
+        "desert-formation"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-10",
+    "name": "World Top 10",
+    "limit": 10,
+    "filter": {}
+  },
+  {
+    "id": "world-top-100",
+    "name": "World Top 100",
+    "limit": 100,
+    "filter": {}
+  },
+  {
+    "id": "world-top-500",
+    "name": "World Top 500",
+    "limit": 500,
+    "filter": {}
+  },
+  {
+    "id": "world-top-1000",
+    "name": "World Top 1000",
+    "limit": 1000,
+    "filter": {}
+  },
+  {
+    "id": "world-top-5000",
+    "name": "World Top 5000",
+    "limit": 5000,
+    "filter": {}
+  },
+  {
+    "id": "japan-top-25",
+    "name": "Top 25 Japan",
+    "limit": 25,
+    "filter": {
+      "countries": [
+        "JPN"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dams",
+    "name": "Top 10 Iconic Dams",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dam"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-canals",
+    "name": "Top 10 Iconic Canals",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "canal"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-aqueducts",
+    "name": "Top 10 Iconic Aqueducts",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "aqueduct"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-flood-barriers",
+    "name": "Top 10 Flood Barriers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "flood-barrier"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-fortresses",
+    "name": "Top 25 Iconic Fortresses",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "fortress"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-monasteries",
+    "name": "Top 25 Monasteries",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "monastery"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-churches",
+    "name": "Top 50 Iconic Churches",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "church"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-hindu-temples",
+    "name": "Top 25 Hindu Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "hindu-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-synagogues",
+    "name": "Top 10 Synagogues",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "synagogue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shinto-shrines",
+    "name": "Top 10 Shinto Shrines",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shinto-shrine"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-temples",
+    "name": "Top 10 Temples and Places of Worship",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-basilicas",
+    "name": "Top 10 Basilicas",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "basilica"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-jain-temples",
+    "name": "Top 10 Jain Temples",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "jain-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sikh-gurdwaras",
+    "name": "Top 10 Sikh Gurdwaras",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sikh-gurdwara"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-ancient-temples",
+    "name": "Top 25 Ancient Temples",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-temple"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-architecture",
+    "name": "Top 50 Architecture Icons",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-defensive-architecture",
+    "name": "Top 25 Defensive Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "defensive-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-infrastructure",
+    "name": "Top 25 Infrastructure Icons",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-transport-infrastructure",
+    "name": "Top 25 Transport Icons",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "transport-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-water-infrastructure",
+    "name": "Top 10 Water Infrastructure Icons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "water-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-cultural-sites",
+    "name": "Top 50 Cultural Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "cultural-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-100-natural-wonders",
+    "name": "Top 100 Natural Wonders",
+    "limit": 100,
+    "filter": {
+      "categories": [
+        "CANYON",
+        "CAVE",
+        "DESERT",
+        "ISLAND",
+        "NATURAL_SITE",
+        "PEAK",
+        "VOLCANO",
+        "WATERFALL"
+      ],
+      "tags_any": [
+        "natural-wonder"
+      ],
+      "match": "any"
+    }
+  },
+  {
+    "id": "world-top-25-water-features",
+    "name": "Top 25 Water Features",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "water-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-lakes",
+    "name": "Top 25 Iconic Lakes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "lake"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-lagoons",
+    "name": "Top 10 Lagoons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "lagoon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-fjords",
+    "name": "Top 10 Fjords",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "fjord"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-reefs",
+    "name": "Top 20 Coral Reefs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "coral-reef"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dunes",
+    "name": "Top 10 Sand Dunes",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dune"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-salt-flats",
+    "name": "Top 10 Salt Flats",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "salt-flat"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-geothermal",
+    "name": "Top 10 Geothermal Wonders",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "geothermal-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-geysers",
+    "name": "Top 10 Geysers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "geyser"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-hot-springs",
+    "name": "Top 10 Hot Springs",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "hot-spring"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ice-caves",
+    "name": "Top 10 Ice Caves",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ice-cave"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ice-features",
+    "name": "Top 20 Ice Wonders",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ice-feature"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-natural-arches",
+    "name": "Top 10 Natural Arches",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "natural-arch"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-rock-formations",
+    "name": "Top 25 Rock Formations",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "rock-formation"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-craters",
+    "name": "Top 10 Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-art-museums",
+    "name": "Top 25 Art Museums",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "art-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-performing-arts-venues",
+    "name": "Top 10 Performing Arts Venues",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "performing-arts-venue"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-viewpoints",
+    "name": "Top 25 Viewpoints",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "viewpoint"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-urban-sites",
+    "name": "Top 50 Urban Icons",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "urban-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-public-spaces",
+    "name": "Top 25 Public Spaces",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "public-space"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-city-squares",
+    "name": "Top 25 City Squares",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "city-square"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-iconic-streets",
+    "name": "Top 20 Iconic Streets",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "iconic-street"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-waterfronts",
+    "name": "Top 10 Urban Waterfronts",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "waterfront"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-historic-quarters",
+    "name": "Top 50 Historic Old Towns",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "historic-quarter"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-designed-landscapes",
+    "name": "Top 25 Designed Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "designed-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-gardens",
+    "name": "Top 25 Iconic Gardens",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "garden"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-botanical-gardens",
+    "name": "Top 10 Botanical Gardens",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "botanical-garden"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-urban-parks",
+    "name": "Top 10 Urban Parks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "urban-park"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-science-museums",
+    "name": "Top 10 Science Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "science-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-natural-history-museums",
+    "name": "Top 10 Natural History Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "natural-history-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-history-museums",
+    "name": "Top 20 History Museums",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "history-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-opera-houses",
+    "name": "Top 10 Opera Houses",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "opera-house"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ancient-theatres",
+    "name": "Top 10 Ancient Theatres",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ancient-theatre"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observatories",
+    "name": "Top 10 Observatories",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observatory"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-memorials",
+    "name": "Top 20 Memorial Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "memorial"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-monuments",
+    "name": "Top 25 Iconic Monuments",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "monument"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shopping-arcades",
+    "name": "Top 10 Historic Shopping Arcades",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shopping-arcade"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-libraries",
+    "name": "Top 10 Historic Libraries",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-library"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-markets",
+    "name": "Top 20 Iconic Markets",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "market"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-wildlife-sites",
+    "name": "Top 50 Wildlife Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "wildlife-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-terrestrial-wildlife",
+    "name": "Top 25 Terrestrial Wildlife Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "terrestrial-wildlife"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-marine-wildlife",
+    "name": "Top 25 Marine Wildlife Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "marine-wildlife"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-primate-sites",
+    "name": "Top 10 Primate Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "primate-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-gorilla-sites",
+    "name": "Top 5 Gorilla Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "gorilla-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-chimpanzee-sites",
+    "name": "Top 5 Chimpanzee Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "chimpanzee-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-orangutan-sites",
+    "name": "Top 5 Orangutan Watching Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "orangutan-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-birdwatching-sites",
+    "name": "Top 20 Birdwatching Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "birdwatching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-penguin-colonies",
+    "name": "Top 10 Penguin Colonies",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "penguin-colony"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-seabird-colonies",
+    "name": "Top 10 Seabird Colonies",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "seabird-colony"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-cetacean-sites",
+    "name": "Top 20 Cetacean Watching Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "cetacean-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-whale-watching",
+    "name": "Top 10 Whale Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "whale-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dolphin-watching",
+    "name": "Top 10 Dolphin Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dolphin-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-shark-watching",
+    "name": "Top 10 Shark Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "shark-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-whale-shark-watching",
+    "name": "Top 10 Whale Shark Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "whale-shark-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-ray-watching",
+    "name": "Top 10 Ray Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "ray-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-pinniped-sites",
+    "name": "Top 10 Seal and Sea Lion Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "pinniped-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-turtle-sites",
+    "name": "Top 10 Turtle Watching Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "turtle-watching"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-wildlife-migrations",
+    "name": "Top 10 Wildlife Migration Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wildlife-migration"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-conservation-centres",
+    "name": "Top 10 Wildlife Conservation Centres",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wildlife-conservation-centre"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-safari-sites",
+    "name": "Top 20 Safari Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "safari-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-underwater-sites",
+    "name": "Top 25 Underwater Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "underwater-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-dive-sites",
+    "name": "Top 25 Dive Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "dive-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-wreck-dives",
+    "name": "Top 10 Wreck Dive Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "wreck-dive"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-natural-phenomena",
+    "name": "Top 25 Natural Phenomenon Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "natural-phenomenon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-bioluminescence-sites",
+    "name": "Top 10 Bioluminescence Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "bioluminescence-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-atmospheric-phenomena",
+    "name": "Top 10 Atmospheric Phenomenon Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "atmospheric-phenomenon"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-unusual-water-colour",
+    "name": "Top 10 Unusual Water Colour Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "unusual-water-colour"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sinkholes",
+    "name": "Top 10 Sinkholes and Cenotes",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sinkhole"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-ancient-cities",
+    "name": "Top 25 Ancient Cities and Settlements",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-settlement"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-prehistoric-sites",
+    "name": "Top 20 Prehistoric Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "prehistoric-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-megalithic-sites",
+    "name": "Top 20 Megalithic Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "megalithic-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-stone-circles",
+    "name": "Top 10 Stone Circles",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "stone-circle"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-dolmens",
+    "name": "Top 10 Dolmens",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "dolmen"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-tombs",
+    "name": "Top 20 Archaeological Tombs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "archaeological-tomb"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-necropolises",
+    "name": "Top 10 Ancient Necropolises",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "necropolis"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-pyramids",
+    "name": "Top 10 Ancient Pyramids",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "pyramid"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-ziggurats",
+    "name": "Top 5 Ziggurats",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "ziggurat"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-rock-art",
+    "name": "Top 20 Rock Art Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "rock-art"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-petroglyphs",
+    "name": "Top 10 Petroglyph Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "petroglyph-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-cave-art",
+    "name": "Top 10 Cave Art Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "cave-art"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-earthworks",
+    "name": "Top 10 Archaeological Earthworks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "earthworks"
+      ]
+    }
+  },
+  {
+    "id": "world-top-50-ancient-civilizations",
+    "name": "Top 50 Ancient Civilization Sites",
+    "limit": 50,
+    "filter": {
+      "tags_any": [
+        "ancient-civilization-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-egypt",
+    "name": "Top 20 Ancient Egyptian Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ancient-egypt"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-ancient-rome",
+    "name": "Top 25 Ancient Roman Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "ancient-rome"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-ancient-greece",
+    "name": "Top 20 Ancient Greek Sites",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "ancient-greece"
+      ]
+    }
+  },
+  {
+    "id": "world-top-15-maya",
+    "name": "Top 15 Maya Sites",
+    "limit": 15,
+    "filter": {
+      "tags_any": [
+        "maya-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-inca",
+    "name": "Top 10 Inca Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "inca-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-khmer",
+    "name": "Top 10 Khmer Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "khmer-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-indus",
+    "name": "Top 5 Indus Civilization Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "indus-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mesopotamia",
+    "name": "Top 10 Mesopotamian Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mesopotamian-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-achaemenid-persia",
+    "name": "Top 5 Achaemenid Persian Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "achaemenid-persia"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-nubia",
+    "name": "Top 5 Ancient Nubian Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "ancient-nubia"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-aztec",
+    "name": "Top 5 Aztec Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "aztec-civilization"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-rapa-nui",
+    "name": "Top 5 Rapa Nui Archaeological Sites",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "rapa-nui-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-fossils",
+    "name": "Top 10 Fossil Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "fossil-site"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-mountain-passes",
+    "name": "Top 20 Mountain Passes",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "mountain-pass"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mountain-ridges",
+    "name": "Top 10 Mountain Ridges",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mountain-ridge"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-valleys",
+    "name": "Top 25 Iconic Valleys",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "valley"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-glacial-valleys",
+    "name": "Top 10 Glacial Valleys",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "glacial-valley"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-plateaus",
+    "name": "Top 10 Plateaus",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "plateau"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-cliffs",
+    "name": "Top 20 Iconic Cliffs",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "cliff"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-coastal-cliffs",
+    "name": "Top 10 Coastal Cliffs",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "coastal-cliff"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-headlands",
+    "name": "Top 10 Headlands",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "headland"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sea-stacks",
+    "name": "Top 10 Sea Stacks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sea-stack"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-sea-caves",
+    "name": "Top 10 Sea Caves",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "sea-cave"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-karst",
+    "name": "Top 20 Karst Landscapes",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "karst-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-volcanic-landforms",
+    "name": "Top 25 Volcanic Landforms",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "volcanic-landform"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-calderas",
+    "name": "Top 10 Calderas",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "caldera"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-volcanic-craters",
+    "name": "Top 10 Volcanic Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "volcanic-crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-impact-craters",
+    "name": "Top 10 Impact Craters",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "impact-crater"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-coastal-landscapes",
+    "name": "Top 25 Coastal Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "coastal-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-island-landscapes",
+    "name": "Top 25 Island Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "island-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-archipelagos",
+    "name": "Top 10 Archipelagos",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "archipelago"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-natural-viewpoints",
+    "name": "Top 25 Natural Viewpoints",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "natural-viewpoint"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-cultural-landscapes",
+    "name": "Top 25 Cultural Landscapes",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "cultural-landscape"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-rice-terraces",
+    "name": "Top 10 Rice Terraces",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "rice-terraces"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-rail-infrastructure",
+    "name": "Top 20 Rail Icons",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "rail-infrastructure"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-rail-stations",
+    "name": "Top 10 Railway Stations",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "rail-station"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mountain-railways",
+    "name": "Top 10 Mountain Railways",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mountain-railway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-aerial-cableways",
+    "name": "Top 10 Aerial Cableways",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "aerial-cableway"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-funiculars",
+    "name": "Top 10 Funiculars",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "funicular"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-transport-tunnels",
+    "name": "Top 10 Transport Tunnels",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "transport-tunnel"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-lighthouses",
+    "name": "Top 10 Lighthouses",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "lighthouse"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-historic-ports",
+    "name": "Top 10 Historic Ports",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-port"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-industrial-heritage",
+    "name": "Top 25 Industrial Heritage Sites",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "industrial-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-mines",
+    "name": "Top 10 Mines",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "mine"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-salt-mines",
+    "name": "Top 5 Salt Mines",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "salt-mine"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-saltworks",
+    "name": "Top 10 Saltworks",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "saltworks"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-windmills",
+    "name": "Top 10 Windmills",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "windmill"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-space-heritage",
+    "name": "Top 10 Spaceflight Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "space-heritage"
+      ]
+    }
+  },
+  {
+    "id": "world-top-5-spaceports",
+    "name": "Top 5 Spaceports",
+    "limit": 5,
+    "filter": {
+      "tags_any": [
+        "spaceport"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-space-museums",
+    "name": "Top 10 Space Museums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "space-museum"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-scientific-facilities",
+    "name": "Top 10 Scientific Facilities",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "scientific-facility"
+      ]
+    }
+  },
+  {
+    "id": "world-top-25-modern-architecture",
+    "name": "Top 25 Modern Architecture",
+    "limit": 25,
+    "filter": {
+      "tags_any": [
+        "modern-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-modernist-architecture",
+    "name": "Top 10 Modernist Architecture",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "modernist-architecture"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-stadiums",
+    "name": "Top 10 Stadiums",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "stadium"
+      ]
+    }
+  },
+  {
+    "id": "world-top-20-historic-towers",
+    "name": "Top 20 Historic Towers",
+    "limit": 20,
+    "filter": {
+      "tags_any": [
+        "historic-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-clock-towers",
+    "name": "Top 10 Clock Towers",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "clock-tower"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-observation-wheels",
+    "name": "Top 10 Observation Wheels",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "observation-wheel"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-historic-prisons",
+    "name": "Top 10 Historic Prisons",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "historic-prison"
+      ]
+    }
+  },
+  {
+    "id": "world-top-10-land-wrecks",
+    "name": "Top 10 Land and Shore Wreck Sites",
+    "limit": 10,
+    "filter": {
+      "tags_any": [
+        "land-wreck"
+      ]
+    }
+  }
+]

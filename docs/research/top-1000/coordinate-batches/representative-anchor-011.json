@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "phase": "representative-anchor",
+  "batch_id": "011",
+  "baseline_commit": "7889b9f394aec756843d0b98f175c020185e395b",
+  "cohort_size": 76,
+  "nomination_ids": [
+    "awaza-caspian-coast",
+    "balabac-islands",
+    "bukit-lawang",
+    "cardamom-mountains",
+    "comuna-13-medellin",
+    "disko-bay",
+    "disko-island-qeqertarsuaq",
+    "gheralta-mountains",
+    "kaluts-lut-desert",
+    "kapisillit-fjord",
+    "kyzylkum-desert",
+    "mu-cang-chai-rice-terraces"
+  ],
+  "decision_counts": {
+    "representative-feature": 5,
+    "visitor-access": 3,
+    "visitor-centre": 2,
+    "visitor-viewpoint": 2
+  },
+  "decisions": {
+    "awaza-caspian-coast": {
+      "status": "SOURCE_POINT",
+      "latitude": "39.96581",
+      "longitude": "52.86448",
+      "source": "https://www.openstreetmap.org/node/12566034744",
+      "anchor_type": "representative-feature",
+      "reason": "Mapped Avaza seaside resort within the national Caspian tourist zone identified by the Government of Turkmenistan. This represents the named resort development, not any inland district or the location of a particular beach entrance."
+    },
+    "balabac-islands": {
+      "status": "SOURCE_POINT",
+      "latitude": "7.983333",
+      "longitude": "117.066667",
+      "source": "https://www.ppa.com.ph/sites/default/files/issuances_docs/PPA_AO_No009_2026_09242026.pdf#page=11",
+      "anchor_type": "visitor-access",
+      "reason": "Philippine Ports Authority's named Port of Balabac reference, used as an island-group gateway. Not a claim that the archipelago equals the main island or that this point marks the exact ferry gangway."
+    },
+    "bukit-lawang": {
+      "status": "SOURCE_POINT",
+      "latitude": "3.55011",
+      "longitude": "98.11633",
+      "source": "https://explorebukitlawang.com/tools/bukit-lawang-map",
+      "anchor_type": "visitor-access",
+      "reason": "Local operator's mapped public Gunung Leuser national park entry checkpoint at Bukit Lawang, not the village centre or a wildlife location."
+    },
+    "cardamom-mountains": {
+      "status": "SOURCE_POINT",
+      "latitude": "11.32868",
+      "longitude": "103.52424",
+      "source": "https://www.openstreetmap.org/node/2240814940",
+      "anchor_type": "visitor-centre",
+      "reason": "The mapped Chi Phat Community-Based Ecotourism visitor centre serves the Cambodian Cardamom foothills, a role verified by Wildlife Alliance and the community's official project. Not a transboundary range centroid."
+    },
+    "comuna-13-medellin": {
+      "status": "SOURCE_POINT",
+      "latitude": "6.248227",
+      "longitude": "-75.622036",
+      "source": "https://commons.wikimedia.org/wiki/File:Escalators_-_Comuna_13_-_Medell%C3%ADn_-_Colombia_2024.jpg",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "On-location geotag at the publicly accessible Comuna 13 outdoor escalator route, also documented by Medellin's film and tourism offices; not the administrative district centroid."
+    },
+    "disko-bay": {
+      "status": "SOURCE_POINT",
+      "latitude": "69.15278",
+      "longitude": "-52.10306",
+      "source": "https://www.geonames.org/advanced-search.html?q=Disko%2F",
+      "anchor_type": "representative-feature",
+      "reason": "Named gazetteer point for the open bay (Qeqertarsuup Tunua), distinct from Disko Island, the town and the Ilulissat Icefjord. A geographic pin, not a waypoint for navigation."
+    },
+    "disko-island-qeqertarsuaq": {
+      "status": "SOURCE_POINT",
+      "latitude": "69.24729",
+      "longitude": "-53.54252",
+      "source": "https://www.openstreetmap.org/node/4399888525",
+      "anchor_type": "visitor-centre",
+      "reason": "Public Qeqertarsuaq Museum in the eponymous settlement on Disko Island, verified by Kommune Qeqertalik. A visitor interpretation anchor on the island, not the island midpoint or a substitute for Disko Bay."
+    },
+    "gheralta-mountains": {
+      "status": "SOURCE_POINT",
+      "latitude": "13.91",
+      "longitude": "39.25",
+      "source": "https://mapress.com/zt/article/download/zootaxa.5247.1.1/50027#page=196",
+      "anchor_type": "representative-feature",
+      "reason": "Published approximate geographic reference for the named Gheralta Mountains cliffs above the Hawzen Plains. Represents the massif rather than a settlement, private lodge, church entrance or species observation."
+    },
+    "kaluts-lut-desert": {
+      "status": "SOURCE_POINT",
+      "latitude": "30.53",
+      "longitude": "58.221944",
+      "source": "https://iugs-geoheritage.org/geoheritage_sites/yardang-kalut-in-the-lut-desert/",
+      "anchor_type": "representative-feature",
+      "reason": "International Union of Geological Sciences geosite point specifically for Yardang (Kalut) in the Lut Desert, not the entire UNESCO desert property's point."
+    },
+    "kapisillit-fjord": {
+      "status": "SOURCE_POINT",
+      "latitude": "64.40000",
+      "longitude": "-50.46667",
+      "source": "https://mapcarta.com/19187786",
+      "anchor_type": "representative-feature",
+      "reason": "Mapped Kapisillit Kangerluaq fjord, independently identified by GEUS and the GeoNames fjord catalogue. Distinct from Kapisillit village and the nearby Kangersuneq icefjord."
+    },
+    "kyzylkum-desert": {
+      "status": "SOURCE_POINT",
+      "latitude": "41.08446",
+      "longitude": "65.96273",
+      "source": "https://navoiyinfo.uz/places/63-aydar-otovli-lager",
+      "anchor_type": "visitor-access",
+      "reason": "Named Aydar Yurt Camp in the Uzbek Kyzylkum desert and corroborated by the camp and tour operator. A visitor anchor for the Uzbekistan nomination only, not a centroid that would imply the desert is single-country."
+    },
+    "mu-cang-chai-rice-terraces": {
+      "status": "SOURCE_POINT",
+      "latitude": "21.79408",
+      "longitude": "104.15191",
+      "source": "https://www.openstreetmap.org/node/6784238480",
+      "anchor_type": "visitor-viewpoint",
+      "reason": "Mapped Mam Xoi (sticky-rice tray) hill viewpoint in the La Pan Tan terraced sector. Represents a recognizable terrace landscape, not a resort centroid or the total extent of Mu Cang Chai."
+    }
+  },
+  "proximity_followups": []
+}
