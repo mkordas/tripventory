@@ -359,6 +359,29 @@ abstract class WebE2ESupport {
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
     }
 
+    /**
+     * Open the capture editor from an initialized, real flight-history screen.
+     * Its loading/empty state changes the lazy-list geometry; a visible semantics
+     * node alone does not guarantee that the canvas is ready to receive a click.
+     */
+    protected fun Page.openFlightEditor() {
+        locator("#tripventory-startup").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        locator("#flight-history-header").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+"))
+        locator("#flight-history-availability").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
+        // One real click, never retry a toggle. Require the actual editor transition
+        // and focus handoff before sending input or interacting with its date picker.
+        locator("#open-flight-editor").clickComposeInMainList()
+        locator("#close-flight-editor").waitFor()
+        locator("#origin-airport-field").waitFor()
+        locator("#flight-origin-focus-ready").waitFor()
+    }
+
     protected fun Page.selectAirportSuggestion(label: String) {
         getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label))
             .clickComposeAndDismiss()

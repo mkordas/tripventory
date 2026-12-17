@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
-import java.nio.file.Files
 import java.util.regex.Pattern
 
 // The parallel JUnit scheduler steals from the opposite end of the class queue.
@@ -827,7 +826,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-filter-year").waitFor()
         page.locator("#flight-filter-toggle").clickCompose()
         assertEquals(0, page.locator("#flight-filter-year").count())
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
         page.locator("#close-flight-editor").clickCompose()
         page.locator("#open-flight-editor").waitFor()
@@ -855,7 +854,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `user searches airports selects flight and sees planned flight in travel log`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
 
         page.fillCompose("Origin airport", "Kraków")
@@ -880,7 +879,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "TV1001")
         page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
@@ -892,7 +891,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `planned flight remains visible after a full browser reload`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -912,7 +911,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `no matching route shows a calm empty state`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "FRA")
         page.selectAirportSuggestion("FRA · Frankfurt Airport")
         page.fillCompose("Destination airport", "CDG")
@@ -937,7 +936,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -952,7 +951,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `same airport cannot be used for both ends of a flight`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "KRK")
@@ -965,7 +964,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `form controls expose accessible names and accept text input`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
 
         val origin = page.getByLabel("Origin airport")
@@ -996,7 +995,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.resume()
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1012,7 +1011,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `changing search criteria clears previously displayed candidates`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.fillCompose("Origin airport", "KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         page.fillCompose("Destination airport", "FRA")
@@ -1030,7 +1029,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `tapping the chosen day again clears the departure date`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.selectDate("departure-date-field", "2027-06-15")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#departure-date-field"))
             .hasText(Pattern.compile(".*2027.*"))
@@ -1047,7 +1046,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(390, requireNotNull(page.viewportSize()).width)
         assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-editor").clickCompose()
+        page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
         val addFlightButton = page.locator("#close-flight-editor")
         assertTrue(addFlightButton.isVisible)
