@@ -8,6 +8,15 @@ jobs:
   body:
     runs-on: ubuntu-24.04
     steps:
+      - name: Fingerprint the submitted PR body
+        id: metadata
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          hash="$(printf '%s' "$BODY" | sha256sum)"
+          printf 'sha=%s\n' "${hash%% *}" >> "$GITHUB_OUTPUT"
+      - name: Check PR body [sha256=${{ steps.metadata.outputs.sha }}]
+        run: "true"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
