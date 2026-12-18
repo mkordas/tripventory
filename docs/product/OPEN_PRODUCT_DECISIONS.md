@@ -17,6 +17,6 @@ Status: **Owner answered all five questions (2026-12-18)**. This decision record
 - **PD-1:** The active sprint scope is enforced by automatic `--next` and `--wave`; full readiness and direct claims remain available through the usual gates.
 - **PD-2/3:** TV-888 qualifies CARTO; TV-802/803 implement and verify the layer and style; TV-900 owns private protected-main runtime; TV-836 owns owner-only handoff. #340 is secretless admission preflight, not a deployed preview. ATLAS fallback is not the first release.
 - **PD-4:** TV-890 supplies the fixed featured 24; TV-817 adds a scoped gate; TV-818/881 handle labelled fallback and state. TV-901 tracks full coverage without blocking first delivery. Pins and visit credit do not change.
-- **PD-5:** TV-899 executes the [private 48-place pilot](../research/top-1000/scoring-calibration-pilot.md); publication and final rubric remain separate decisions.
+- **PD-5:** TV-899 executes the [private 48-place pilot](../research/top-1000/scoring-calibration-pilot.md); an owner-only local preview of the frozen pilot is permitted, but publication and final rubric remain separate decisions.
 
 No ticket is completed, no credentials or provider settings change, and no UI, scores or release go live from this PR.

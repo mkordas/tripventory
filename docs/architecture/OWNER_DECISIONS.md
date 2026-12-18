@@ -155,7 +155,7 @@ All 20 quiz responses are recorded below: 18 answered and two unanswered. Condit
 
 | ID | Binding owner decision | Implementation boundary |
 |---|---|---|
-| OD-58 | Explore first for the next sprint; other areas focus on confirmed regressions. First usable build: owner-only private Web from protected main, only after CARTO qualifies. Stage original artwork for the featured edition, with labelled category icons elsewhere. Run a private 48-place rating pilot with reasons. | Canonical sprint dispatch in NEXT_BACKLOG; TV-888/802/803 and TV-900 gate access, TV-817 and TV-836 gate the handoff; TV-901 is full-art follow-up. ATLAS remains a development/offline/error fallback, not a substitute release. TV-899 is a private calibration exercise only. No public sign-up, spend, production exposure, publication of scores, final rubric, or pin/visit/credit changes. |
+| OD-58 | Explore first for the next sprint; other areas focus on confirmed regressions. First usable build: owner-only private Web from protected main, only after CARTO qualifies. Stage original artwork for the featured edition, with labelled category icons elsewhere. Run a private 48-place rating pilot with reasons. | Canonical sprint dispatch in NEXT_BACKLOG; TV-888/802/803 and TV-900 gate access, TV-817 and TV-836 gate the handoff; TV-901 is full-art follow-up. ATLAS remains a development/offline/error fallback, not a substitute release. TV-899 is a private calibration exercise only; it may be presented in an owner-only local preview, isolated from the deployed app and public data. No public sign-up, spend, production exposure, publication of scores, final rubric, or pin/visit/credit changes. |
 
 ### TV-511 local Wrapped geography (owner approval, 2026-12-17)
 
