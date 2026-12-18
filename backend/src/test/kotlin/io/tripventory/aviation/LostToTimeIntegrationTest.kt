@@ -103,6 +103,29 @@ class LostToTimeIntegrationTest {
     }
 
     @Test
+    fun `local browser fixture survives startup reconciliation and a real manual flight reaches the shelf`() {
+        val request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/manual"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(
+                """{"clientMutationId":"${UUID.randomUUID()}","flight":{"flightNumber":"TV347",
+                    "originIata":"KRK","destinationIata":"X0Z","departure":{"localDateTime":"1998-07-04T08:00"},
+                    "arrival":{"localDateTime":"1998-07-04T09:40"},"status":"COMPLETED","timePrecision":"EXACT_INSTANT"}}"""
+            ))
+            .build()
+        val saved = client.send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals(201, saved.statusCode(), saved.body())
+        val response = get("/api/v1/airports/lost-to-time")
+        assertEquals(200, response.statusCode(), response.body())
+        val item = mapper.readTree(response.body())["items"]?.singleOrNull()
+        assertTrue(item != null, "The saved flight must reach Lost to Time after a normal startup")
+        val contact = requireNotNull(item)
+        assertEquals("TV347", contact["flightNumber"].asString())
+        assertEquals("X0Z", contact["iataCode"].asString())
+        assertEquals("ARRIVAL", contact["contact"].asString())
+        assertEquals("LOCAL_FIXTURE", contact["closureSource"].asString())
+    }
+
+    @Test
     fun `deleting and restoring the last contact removes and restores the shelf entry and missing closure date never counts`() {
         val krk = airportId("KRK"); val fra = airportId("FRA"); val cdg = airportId("CDG")
         close(fra, "1998-07-06"); close(cdg, null, vaulted = false)
