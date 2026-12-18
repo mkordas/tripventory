@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:359": {
-      "owner": "recovery-20261218T2123Z",
-      "key": "pr:359",
-      "operation": "clean two-parent sync with main for Wrapped test",
-      "expectedHead": "4d1440a8340894ed44012484a7c6f764dfacd0fc",
-      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
-      "acquiredAt": "2026-12-18T21:25:48.615Z",
-      "leaseUntil": "2026-12-18T21:45:48.615Z"
-    }
-  }
+  "leases": {}
 }
