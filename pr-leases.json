@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:341": {
-      "owner": "pd341-explicit-art-gate",
-      "key": "pr:341",
-      "operation": "pin exact featured release cohort and validator documentation",
-      "expectedHead": "b08c52dfddbc1e852efe02e2281eb467d11c3eb4",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T11:34:58.511Z",
-      "leaseUntil": "2026-12-18T11:54:58.511Z"
-    }
-  }
+  "leases": {}
 }
