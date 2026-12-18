@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:claim-metadata-ui-evidence": {
-      "owner": "manual-claim-and-ui-20261218T101258Z",
-      "key": "new:claim-metadata-ui-evidence",
-      "operation": "new draft PR",
-      "expectedHead": "ac3edd97463bdbcf0b8754ed9ea300245cda85ab",
-      "baseHead": "ac3edd97463bdbcf0b8754ed9ea300245cda85ab",
-      "acquiredAt": "2026-12-18T10:15:01.535Z",
-      "leaseUntil": "2026-12-18T10:35:01.535Z"
-    }
-  }
+  "leases": {}
 }
