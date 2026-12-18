@@ -633,7 +633,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val validOverlap = base.overlapCluster?.let { existing ->
             nodes.filterIsInstance<MapNode.Cluster>().firstOrNull { it.key == existing.key }
         }
+        // Filter changes may invalidate the preview, but panning alone must not clear it.
+        val selected = base.selectedPlaceId?.takeIf { id ->
+            base.query.filter == _uiState.value.query.filter ||
+                id in index.query(scopedQuery.copy(bounds = null), exploreState).ids
+        }
         return base.copy(
+            selectedPlaceId = selected,
             viewportResult = viewportResult,
             displayedIds = displayedIds,
             nodes = nodes,

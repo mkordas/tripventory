@@ -385,6 +385,22 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `selection survives a matching query and closes when a new filter excludes it`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-preview-filter")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.selectPlace("p-fjord")
+        vm.setQueryText("Fjord")
+        assertEquals("p-fjord", vm.uiState.value.selectedPlaceId)
+
+        vm.applyUnescoBrowse(UnescoKind.MIXED)
+        assertEquals(listOf("p-kotor-mixed"), vm.uiState.value.viewportResult.ids)
+        assertNull(vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
     fun `selection and camera persist across detail navigation and viewport resyncs while accounts stay isolated`() = runTest {
         ExploreViewModelStore.clear()
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
