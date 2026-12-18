@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:341": {
-      "owner": "fix-20261218T1113Z-pd341",
-      "key": "pr:341",
-      "operation": "align PR summary with recorded decisions",
-      "expectedHead": "e2408dd2c76c285ed32f876646983e6653d10901",
-      "baseHead": "bd8e980e14de8992d7d7e224b8109f672febd918",
-      "acquiredAt": "2026-12-18T11:14:49.160Z",
-      "leaseUntil": "2026-12-18T11:34:49.160Z"
-    }
-  }
+  "leases": {}
 }
