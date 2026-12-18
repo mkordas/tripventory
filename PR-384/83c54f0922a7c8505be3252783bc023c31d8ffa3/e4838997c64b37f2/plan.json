@@ -1,0 +1,36 @@
+{
+  "pr": 384,
+  "head": "83c54f0922a7c8505be3252783bc023c31d8ffa3",
+  "revision": "83c54f0922a7c8505be3252783bc023c31d8ffa3",
+  "spec": "auto",
+  "views": [
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections",
+    "flight-detail-phone-dark",
+    "flight-detail-airport-details-wide-dark",
+    "flight-detail-source-phone-dark",
+    "flight-date-only-calendar-wide",
+    "flight-date-only-calendar-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-date-only-calendar-wide": "desktop",
+    "flight-date-only-calendar-phone": "mobile",
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "flight-detail-airport-details-wide-dark": "desktop",
+    "flight-detail-source-phone-dark": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
+  },
+  "key": "e4838997c64b37f2"
+}
