@@ -1,7 +1,7 @@
 {
   "pr": 321,
-  "head": "75a054fbde1ac18d91339fbf28052fcfca014cfd",
-  "revision": "75a054fbde1ac18d91339fbf28052fcfca014cfd",
+  "head": "4963132919207af2616eee0cf8daccaf774ef7a7",
+  "revision": "4963132919207af2616eee0cf8daccaf774ef7a7",
   "spec": "auto",
   "views": [
     "airport-card-wide",
@@ -9,7 +9,13 @@
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "flight-list-wide",
-    "flight-list-phone"
+    "flight-list-phone",
+    "lost-to-time-wide",
+    "lost-to-time-phone",
+    "lost-to-time-flight-wide",
+    "lost-to-time-flight-phone",
+    "lost-to-time-empty-phone",
+    "flight-detail-wide-dark"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -19,16 +25,22 @@
     "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/LostToTimeShelf.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt",
+    "Automatic selection exceeds image budget; specify affected views."
   ],
   "viewports": {
     "airport-card-wide": "desktop",
     "airport-card-phone": "mobile",
+    "flight-detail-wide-dark": "desktop",
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile",
+    "lost-to-time-wide": "desktop",
+    "lost-to-time-phone": "mobile",
+    "lost-to-time-flight-wide": "desktop",
+    "lost-to-time-flight-phone": "mobile",
+    "lost-to-time-empty-phone": "mobile",
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile"
   },
-  "key": "cfa156d29668f9aa"
+  "key": "543b43a06f79c1eb"
 }
