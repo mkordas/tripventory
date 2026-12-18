@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:visual-score-final:1797612789992",
+      "key": "pr:344",
+      "operation": "scoped registry regression and exact synthetic capture selector",
+      "expectedHead": "1a150c89406f2ac8e2c5b9815e7d10b8f237249b",
+      "baseHead": "b1096b219b9e7e8efe0ba76294b8e3d304564694",
+      "acquiredAt": "2026-12-18T16:53:10.771Z",
+      "leaseUntil": "2026-12-18T17:13:10.771Z"
+    }
+  }
 }
