@@ -39,6 +39,25 @@ class ExploreSightMapTest {
     }
 
     @Test
+    fun viewportResizeDoesNotReframeAnUnchangedSearchAfterTheUserPans() {
+        val camera = MapCameraState()
+        val mount = GeoPoint(45.97, 7.66)
+        val results = listOf(mount)
+        camera.updateViewport(IntSize(320, 256), 1f)
+        fitChangedSightSearch(camera, "", emptyList(), "matterhorn", results)
+
+        camera.moveTo(GeoPoint(48.0, 10.0), 5.0)
+        camera.updateViewport(IntSize(800, 360), 1f)
+        val panned = camera.center to camera.zoom
+        fitChangedSightSearch(camera, "matterhorn", results, "matterhorn", results)
+        assertEquals(panned, camera.center to camera.zoom)
+
+        val newPoint = GeoPoint(48.85, 2.35)
+        fitChangedSightSearch(camera, "matterhorn", results, "matterhorn", listOf(newPoint))
+        assertTrue(kotlin.math.abs(newPoint.lon - camera.center.lon) < 0.000001)
+    }
+
+    @Test
     fun embeddedMapNeverRepeatsTheWorldAtInitialZoomOrAfterResizeAndReset() {
         val camera = MapCameraState(zoom = 1.0, preventRepeatedWorld = true)
         for (size in listOf(IntSize(320, 256), IntSize(976, 360), IntSize(1200, 360))) {

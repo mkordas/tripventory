@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKLOG = PurePosixPath("docs/implementation/NEXT_BACKLOG.md")
 LINK = re.compile(r"\[[^\]\n]+\]\(([^ )]+)\)")
 WIRE_CONTRACT = "docs/architecture/ROADMAP_ARCHITECTURE.md"
+OWNER_DECISIONS = "docs/architecture/OWNER_DECISIONS.md"
 HEADING = re.compile(r"^(#{1,6}) (.+?)\s*#*\s*$")
 CAP = 1800
 
@@ -33,6 +34,16 @@ def resolve_link(url, root, source=BACKLOG):
     if not anchor:
         return relative, None, None  # Don't guess which part of a document is binding.
     lines = document.read_text(encoding="utf-8").splitlines()
+    # Owner decisions are Markdown table rows, not headings. Accept only exact IDs
+    # in the first table cell of the canonical document, not incidental references.
+    if relative == OWNER_DECISIONS and re.fullmatch(r"od-[0-9]{2}", anchor):
+        decision = re.compile(r"^\|\s*(?:\*\*)?`?" + re.escape(anchor) +
+                              r"`?(?:\*\*)?\s*(?:/[^|]*)?\s*\|", re.IGNORECASE)
+        rows = [(i, line) for i, line in enumerate(lines, 1) if decision.match(line)]
+        if len(rows) == 1:
+            i, line = rows[0]
+            return f"{relative}:{i}-{i}", line, anchor
+        return relative + "#" + anchor, None, None
     headings = [(i, len(m[1]), slug(m[2])) for i, line in enumerate(lines) if (m := HEADING.match(line))]
     matches = [(i, level) for i, level, title in headings if title == anchor]
     if len(matches) != 1:
@@ -44,7 +55,8 @@ def resolve_link(url, root, source=BACKLOG):
 
 def touch_hints(ticket, tracked):
     for line in ticket.splitlines():
-        if "**Touch:**" not in line:
+        lookup_only = line.startswith("- **Lookup:**")
+        if "**Touch:**" not in line and not lookup_only:
             continue
         for hint in re.findall(r"`([A-Za-z0-9._/-]+)`", line):
             if "..." in hint:
@@ -52,8 +64,8 @@ def touch_hints(ticket, tracked):
             candidates = [p for p in tracked if p == hint or p.endswith("/" + hint)
                           or PurePosixPath(p).stem == hint]
             if len(candidates) == 1:
-                yield "OPEN " + candidates[0]
-            elif "/" not in hint:
+                yield ("LOOKUP " if lookup_only else "OPEN ") + candidates[0]
+            elif not lookup_only and "/" not in hint:
                 yield "SEARCH_SYMBOL " + hint
 
 
@@ -92,6 +104,9 @@ def packet(ticket, root=ROOT, tracked=()):
         print(hint)
     print("PRECLAIM Confirm scope, acceptance and applicable contracts; for UI, pin an existing reference and views. "
           "If a decision, prerequisite or evidence plan is missing, stop before claim. No automatic alternate ticket.")
+    if next_id:
+        print(f"CLAIM Use the pinned launcher if supplied; otherwise bash scripts/backlog-item.sh --claim-direct {next_id[1]} once. "
+              "Do not infer model metadata or retry an uncertain claim.")
 
 
 def main():

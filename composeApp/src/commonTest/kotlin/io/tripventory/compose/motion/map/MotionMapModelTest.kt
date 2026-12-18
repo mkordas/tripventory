@@ -1,6 +1,7 @@
 package io.tripventory.compose.motion.map
 
 import io.tripventory.compose.map.WorldMapRing
+import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.shared.domain.GeoCoordinate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,6 +36,26 @@ class MotionMapModelTest {
         assertEquals(1f, f0.viewport.zoom)
         assertTrue(f0.fills.isEmpty())
         assertEquals(frame(s, 640).signature(), frame(s, 640).signature())
+    }
+
+    @Test
+    fun offsetRouteCalloutsAvoidPinsAndPrioritizeRecentEntries() {
+        val width = 1000f
+        val height = width / WorldMapProjection.ASPECT_RATIO
+        val pins = (0..15).map { i ->
+            MotionMapPin("pin$i", GeoCoordinate(0.0, i * 0.02), "Route endpoint $i")
+        }
+        val spec = MotionMapSpec(MotionMapAudience.PUBLIC_EDITORIAL, emptyList(), pins, fitToCountries = false)
+        val frame = MotionMapModel.frame(spec, atlas, 1000, width, height, 42f, offsetPinLabels = true)
+        assertEquals("pin:pin0", frame.labels.first().id)
+        assertTrue(frame.labels.size < pins.size, "a dense cluster should suppress weaker labels")
+        for (box in frame.labels) {
+            assertTrue(box.height >= 56f, "labels retain a legible layout height")
+            assertTrue(frame.pins.none { (_, p) ->
+                p.first * width in box.x..(box.x + box.width) && p.second * height in box.y..(box.y + box.height)
+            }, "label must not cover any endpoint")
+        }
+        assertEquals(frame, MotionMapModel.frame(spec, atlas, 1000, width, height, 42f, offsetPinLabels = true))
     }
 
     @Test

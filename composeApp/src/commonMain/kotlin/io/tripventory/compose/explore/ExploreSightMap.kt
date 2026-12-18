@@ -40,6 +40,7 @@ import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreQuery
+import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
@@ -93,6 +94,14 @@ internal fun fitSightSearch(camera: MapCameraState, points: List<GeoPoint>) {
     }
 }
 
+/** A viewport-only change must not take control of a camera the user has moved. */
+internal fun fitChangedSightSearch(
+    camera: MapCameraState, previousKey: String, previousPoints: List<GeoPoint>,
+    key: String, points: List<GeoPoint>,
+) {
+    if (key.isNotEmpty() && (key != previousKey || points != previousPoints)) fitSightSearch(camera, points)
+}
+
 @Composable
 internal fun ExploreSightMap(
     sights: List<SightCatalogItemDto>,
@@ -102,22 +111,42 @@ internal fun ExploreSightMap(
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val strings = LocalUiStrings.current
     val places = remember(sights) { sightMapPlaces(sights) }
+    val focusedCountry = if (query.isNotBlank()) {
+        val id = places.singleOrNull { it.isMappable }?.id
+        sights.firstOrNull { it.geoEntityId == id }?.countryName
+    } else null
+    ExplorePlaceMap(places, snapshot, query, title, onOpen, modifier, focusedCountry)
+}
+
+/** Reuse the same camera, clustering, renderer and controls for authoritative and research maps.
+ * A null snapshot is a read-only research preview, not an empty personal visit history.
+ */
+@Composable
+internal fun ExplorePlaceMap(
+    places: List<ExplorePlace>,
+    snapshot: ExploreStoreSnapshot?,
+    query: String,
+    title: String,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    focusedCountry: String? = null,
+    fitKey: String = query,
+) {
+    val strings = LocalUiStrings.current
     // Keep the 44 dp illustrated markers and their hit targets separated.
     val index = remember(places) { ExploreIndex(places, minMarkerSpacingDp = 52.0) }
-    val state = snapshot.state
+    val state = snapshot?.state ?: ExploreState.EMPTY
     val camera = remember { MapCameraState(center = GeoPoint(15.0, 0.0), zoom = 1.0, preventRepeatedWorld = true) }
     var viewport by remember { mutableStateOf(GeoBounds.WORLD to 1) }
     var previousQuery by remember { mutableStateOf("") }
+    var previousSearchPoints by remember { mutableStateOf(emptyList<GeoPoint>()) }
     var beforeSearch by remember { mutableStateOf(camera.center to camera.zoom) }
     var beforeSearchWasOverview by remember { mutableStateOf(true) }
     var overviewWidthDp by remember { mutableStateOf(0f) }
     var overlapMembers by remember(places) { mutableStateOf<List<String>>(emptyList()) }
     val mappedPoints = remember(places) { places.mapNotNull { it.primaryPoint } }
-    val focusedSight = if (query.isNotBlank() && mappedPoints.size == 1) {
-        sights.firstOrNull { it.geoEntityId == places.firstOrNull { place -> place.isMappable }?.id }
-    } else null
+    val focused = query.isNotBlank() && mappedPoints.size == 1
     val mappedVisited = remember(places, state) {
         places.count {
             it.isMappable && when (state.inkStateOf(it.id)) {
@@ -128,17 +157,19 @@ internal fun ExploreSightMap(
     }
     // Fit a search once after its results and viewport are known. Panning only
     // updates the settled viewport, never refits on each frame.
-    LaunchedEffect(query, mappedPoints, camera.viewportSize) {
-        if (camera.viewportSize.width <= 0) return@LaunchedEffect
-        val currentQuery = query.trim()
+    LaunchedEffect(fitKey, mappedPoints, camera.viewportSize) {
+        if (camera.viewportSize.width <= 0 || mappedPoints.isEmpty()) return@LaunchedEffect
+        val currentQuery = fitKey.trim()
         val widthDp = camera.viewportSize.width / camera.density
         if (currentQuery.isNotEmpty()) {
             if (previousQuery.isEmpty()) {
                 beforeSearchWasOverview = overviewWidthDp == 0f || atSightOverview(camera, overviewWidthDp)
                 beforeSearch = camera.center to camera.zoom
             }
-            fitSightSearch(camera, mappedPoints)
+            fitChangedSightSearch(camera, previousQuery, previousSearchPoints, currentQuery, mappedPoints)
+            previousSearchPoints = mappedPoints
         } else {
+            previousSearchPoints = emptyList()
             if (previousQuery.isNotEmpty()) {
                 if (beforeSearchWasOverview) resetSightOverview(camera)
                 else camera.moveTo(beforeSearch.first, beforeSearch.second)
@@ -171,22 +202,25 @@ internal fun ExploreSightMap(
     }
     if (mappedPoints.isEmpty()) return
     Surface(
-        modifier = modifier.fillMaxWidth().testTag("explore-sight-map-card"),
+        modifier = modifier.fillMaxWidth().testTag(if (snapshot == null) "candidate-preview-map-card" else "explore-sight-map-card"),
         shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                    focusedSight?.countryName?.takeIf { it.isNotBlank() }?.let { country ->
+                    focusedCountry?.takeIf { focused && it.isNotBlank() }?.let { country ->
                         Text(country, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Text(if (snapshot.serverRevision == null) strings.text(UiText.STATE_UNKNOWN)
-                    else "$mappedVisited / ${mappedPoints.size}", style = MaterialTheme.typography.labelMedium,
+                Text(when {
+                    snapshot == null -> mappedPoints.size.toString()
+                    snapshot.serverRevision == null -> strings.text(UiText.STATE_UNKNOWN)
+                    else -> "$mappedVisited / ${mappedPoints.size}"
+                }, style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (snapshot.isStale && snapshot.serverRevision != null) {
+            if (snapshot != null && snapshot.isStale && snapshot.serverRevision != null) {
                 Text(strings.text(if (snapshot.freshness == ExploreFreshness.STALE_OFFLINE) UiText.STATE_OFFLINE else UiText.STATE_UNKNOWN), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -200,10 +234,10 @@ internal fun ExploreSightMap(
                 Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(14.dp))) {
                     ExploreMap(
                         camera = camera, nodes = nodes, selectedId = null,
-                        modifier = Modifier.matchParentSize().testTag("explore-sight-map"),
+                        modifier = Modifier.matchParentSize().testTag(if (snapshot == null) "candidate-preview-map" else "explore-sight-map"),
                         nodeMetadata = metadata,
                         wheelZoomRequiresModifier = true,
-                        showSinglePlaceLabel = focusedSight != null,
+                        showSinglePlaceLabel = focused,
                         onSettled = { bounds, zoom -> viewport = bounds to zoom; overlapMembers = emptyList() },
                         onTap = { node ->
                             when (node) {
@@ -256,7 +290,7 @@ internal fun ExploreSightMap(
                             ) { controlFace("−", camera.zoom > camera.minimumZoom + 0.000001) }
                             IconButton(
                                 onClick = {
-                                    if (query.isNotBlank()) fitSightSearch(camera, mappedPoints)
+                                    if (fitKey.isNotBlank()) fitSightSearch(camera, mappedPoints)
                                     else resetSightOverview(camera)
                                     viewport = camera.visibleBounds to camera.integerZoom
                                     overlapMembers = emptyList()
