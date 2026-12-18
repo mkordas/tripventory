@@ -85,7 +85,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `mobile wrapped writes a prepared link to the real clipboard with a fresh click`() {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "Use the Chromium screenshot environment")
-        page.bringToFront()
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
         try {
@@ -100,11 +99,27 @@ class WrappedWebE2ETest : WebE2ESupport() {
                     const write = clipboard.writeText.bind(clipboard);
                     window.__wrappedClipboardAttempted = false;
                     window.__wrappedClipboardVerified = false;
+                    window.__wrappedClipboardSettled = false;
+                    window.__wrappedClipboardDiagnostic = 'clipboard write was not invoked';
                     clipboard.writeText = async text => {
                         window.__wrappedClipboardAttempted = true;
                         const activated = navigator.userActivation.isActive;
-                        await write(text);
-                        window.__wrappedClipboardVerified = activated && text.startsWith(location.origin + '/#/s/tvs_snap_');
+                        const focused = document.hasFocus();
+                        const secure = window.isSecureContext;
+                        window.__wrappedClipboardDiagnostic =
+                            'gesture=' + activated + ', focus=' + focused + ', secure=' + secure;
+                        try {
+                            await write(text);
+                            window.__wrappedClipboardVerified =
+                                activated && text.startsWith(location.origin + '/#/s/tvs_snap_');
+                        } catch (error) {
+                            const name = ['NotAllowedError', 'SecurityError', 'AbortError'].includes(error?.name)
+                                ? error.name : 'other';
+                            window.__wrappedClipboardDiagnostic += ', native error=' + name;
+                            throw error;
+                        } finally {
+                            window.__wrappedClipboardSettled = true;
+                        }
                     };
                 }"""
             )
@@ -114,9 +129,18 @@ class WrappedWebE2ETest : WebE2ESupport() {
             verifyMobileShareFeedback()
             captureEvidence("wrapped-studio-share-prepared-phone")
 
+            // The browser may have switched focus while preparing the snapshot or capturing evidence.
+            page.bringToFront()
             page.locator("#wrapped-copy-link").clickComposeInMainList()
+            try {
+                page.waitForCondition { page.evaluate("() => window.__wrappedClipboardSettled") == true }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                val diagnostic = page.evaluate("() => window.__wrappedClipboardDiagnostic")
+                throw AssertionError("Native clipboard write did not settle: $diagnostic", failure)
+            }
+            val diagnostic = page.evaluate("() => window.__wrappedClipboardDiagnostic")
+            assertEquals(true, page.evaluate("() => window.__wrappedClipboardVerified"), "A fresh gesture must write the public link: $diagnostic")
             page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
-            assertEquals(true, page.evaluate("() => window.__wrappedClipboardVerified"), "A fresh gesture must write the public link")
             verifyMobileShareFeedback()
             captureEvidence("wrapped-studio-share-copied-phone")
         } finally {
