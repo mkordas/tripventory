@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:355": {
-      "owner": "dot:static-complete:355:1797634554275",
-      "key": "pr:355",
-      "operation": "fix(workflow): diagnose only failed exact Actions run IDs",
-      "expectedHead": "dc8bf59847a8b2bf6a90566f945f48fcbf6a296b",
-      "baseHead": "12ed4efabbf548e6a7aac9c994cac7dd03a37652",
-      "acquiredAt": "2026-12-18T22:55:54.275Z",
-      "leaseUntil": "2026-12-18T23:15:54.275Z"
-    }
-  }
+  "leases": {}
 }
