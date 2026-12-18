@@ -218,7 +218,12 @@ class ExploreIndex(
         }
 
         return if (bounds == null) {
-            val combinedIds = globallySortedIds ?: mergeByProminence(mappedMatched, unmappedMatched)
+            // The common single-subset result already has the desired prominence order.
+            val combinedIds = globallySortedIds ?: when {
+                unmappedIds.isEmpty() -> mappedIds
+                mappedIds.isEmpty() -> unmappedIds
+                else -> mergeByProminence(mappedMatched, unmappedMatched)
+            }
             ExploreResult(
                 ids = combinedIds,
                 counts = Counts(
@@ -624,8 +629,6 @@ class ExploreIndex(
         a: List<Entry>,
         b: List<Entry>,
     ): List<String> {
-        if (b.isEmpty()) return ArrayList<String>(a.size).apply { for (e in a) add(e.place.id) }
-        if (a.isEmpty()) return ArrayList<String>(b.size).apply { for (e in b) add(e.place.id) }
         val out = ArrayList<String>(a.size + b.size)
         var i = 0
         var j = 0

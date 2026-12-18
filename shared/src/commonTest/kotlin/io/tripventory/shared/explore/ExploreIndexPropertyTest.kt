@@ -102,6 +102,26 @@ class ExploreIndexPropertyTest : FunSpec({
         }
     }
 
+    test("global prominence shares the existing ID list when only one subset matches") {
+        val mapped = place(id = "mapped", name = "Mapped", lat = 0.0, lon = 0.0, prominence = 2)
+        val unmapped = place(id = "unmapped", name = "Unmapped", lat = null, lon = null, prominence = 1)
+        val state = ExploreState(footprintBeenIds = emptySet())
+        val query = ExploreQuery(bounds = null, sort = ExploreSort.PROMINENCE)
+
+        val mappedOnly = ExploreIndex(listOf(mapped)).query(query, state)
+        assertTrue(mappedOnly.ids === mappedOnly.mappedIds)
+        assertEquals(listOf("mapped"), mappedOnly.ids)
+
+        val unmappedOnly = ExploreIndex(listOf(unmapped)).query(query, state)
+        assertTrue(unmappedOnly.ids === unmappedOnly.unmappedIds)
+        assertEquals(listOf("unmapped"), unmappedOnly.ids)
+
+        val mixed = ExploreIndex(listOf(mapped, unmapped)).query(query, state)
+        assertEquals(listOf("unmapped", "mapped"), mixed.ids)
+        assertEquals(listOf("mapped"), mixed.mappedIds)
+        assertEquals(listOf("unmapped"), mixed.unmappedIds)
+    }
+
     test("unmapped places are never pinned at (0, 0) and are included in global totals only") {
         val unmapped = place(id = "unmapped-1", name = "Atlantis", lat = null, lon = null, prominence = 1)
         val mapped = place(id = "mapped-1", name = "Null Island Buoy", lat = 0.0, lon = 0.0, prominence = 2)
