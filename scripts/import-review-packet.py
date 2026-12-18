@@ -26,12 +26,26 @@ def read_bounded(root, name, limit):
     return raw.decode("utf-8")
 
 
+def valid_prefix(prefix, anchor):
+    # A declaration may gain visibility modifiers, but an interface anchor
+    # must not silently match its override implementation.
+    if not re.fullmatch(r"\s*(?:(?:public|private|internal|protected|final|open|abstract|actual|expect|inline|tailrec|operator|infix|override)\s+)*", prefix):
+        return False
+    return "override" not in prefix.split() or anchor.startswith("override ")
+
+
 def resolve(root, ticket):
     manifest = json.loads(read_bounded(root, MANIFEST, MAX_MANIFEST))
-    if manifest["version"] != 1 or ticket not in manifest["tickets"]:
+    if not isinstance(manifest, dict) or type(manifest.get("version")) is not int or manifest["version"] != 1 or not isinstance(manifest.get("tickets"), dict):
+        raise ValueError("invalid review packet manifest")
+    if ticket not in manifest["tickets"]:
         raise ValueError(f"no declared import packet for {ticket}")
     packet = manifest["tickets"][ticket]
-    risks, anchors = packet["risk"], packet["anchors"]
+    if not isinstance(packet, dict):
+        raise ValueError("invalid review packet")
+    risks, anchors = packet.get("risk"), packet.get("anchors")
+    if not isinstance(risks, list) or not isinstance(anchors, list):
+        raise ValueError("invalid review packet lists")
     if not (1 <= len(risks) <= 5 and 1 <= len(anchors) <= 8):
         raise ValueError("review packet exceeds risk or anchor count")
     result = []
@@ -42,8 +56,11 @@ def resolve(root, ticket):
     sources = {}
     seen = set()
     for entry in anchors:
-        name, start, after = entry["path"], entry["anchor"], entry["after"]
-        if (not name.endswith(".kt") or not (8 <= len(start) <= 120 and start.isprintable())
+        if not isinstance(entry, dict):
+            raise ValueError("invalid source anchor")
+        name, start, after = entry.get("path"), entry.get("anchor"), entry.get("after")
+        if (not isinstance(name, str) or not name.isprintable() or not name.endswith(".kt")
+                or not isinstance(start, str) or not (8 <= len(start) <= 120 and start.isprintable())
                 or type(after) is not int or not 1 <= after <= 35):
             raise ValueError("invalid source anchor")
         if (name, start) in seen:
@@ -52,7 +69,16 @@ def resolve(root, ticket):
         if name not in sources:
             sources[name] = read_bounded(root, name, MAX_SOURCE).splitlines()
         lines = sources[name]
-        found = [i for i, line in enumerate(lines, 1) if line.lstrip().startswith(start)]
+        # Match tokens across formatting changes, without accepting partial identifiers.
+        tokens = re.findall(r"\w+|[^\w\s]", start)
+        pattern = r"(?<!\w)" + r"\s*".join(
+            re.escape(token) + (r"(?!\w)" if token[-1].isalnum() or token[-1] == "_" else "")
+            for token in tokens
+        )
+        source = "\n".join(lines)
+        found = [source.count("\n", 0, match.start()) + 1
+                 for match in re.finditer(pattern, source)
+                 if valid_prefix(source[source.rfind("\n", 0, match.start()) + 1:match.start()], start)]
         if len(found) != 1:
             raise ValueError(f"{name}: expected one anchor {start!r}, found {len(found)}")
         number = found[0]
@@ -71,7 +97,7 @@ def main():
         print("\n".join(resolve(ROOT, args.ticket)))
         return 0
     except (OSError, ValueError, TypeError, KeyError) as error:
-        print(f"Import review packet unavailable: {error}. Inspect only the declared seam; do not broaden the scan.",
+        print(f"Import review packet unavailable: {error}. Resolve the named seam first; widen only when evidence is missing.",
               file=sys.stderr)
         return 2
 

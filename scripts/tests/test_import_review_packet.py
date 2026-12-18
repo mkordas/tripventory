@@ -54,12 +54,41 @@ class ImportReviewPacketTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertFalse(result.stdout)
 
+    def test_multiline_and_visibility_modifier(self):
+        self.source.write_text("private fun\n stage (\n) {}\n", encoding="utf-8")
+        result = self.packet()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("READ_RANGE fixture.kt:1-3", result.stdout)
+
+    def test_invalid_manifest_types(self):
+        for manifest in [None, [], {"version": 1, "tickets": []},
+                         {"version": 1, "tickets": {"TV-701": {"risk": [], "anchors": [1]}}}]:
+            with self.subTest(manifest=manifest):
+                self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                result = subprocess.run([sys.executable, "-B", self.script, "TV-701"],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse(result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(self.packet(path=42).returncode, 2)
+
     def test_symlink_and_oversized_source_fail(self):
         link = self.root / "alias.kt"
         link.symlink_to(self.source)
         self.assertEqual(self.packet(path="alias.kt").returncode, 2)
         self.source.write_bytes(b"x" * (256 * 1024 + 1))
         self.assertIn("file exceeds byte bound", self.packet().stderr)
+
+
+class RealImportPacketTest(unittest.TestCase):
+    def test_repository_packets(self):
+        for ticket in ("TV-700", "TV-701"):
+            with self.subTest(ticket=ticket):
+                result = subprocess.run([sys.executable, "-B", SCRIPT, ticket],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("READ_RANGE ", result.stdout)
+                self.assertIn("REVIEW_RISK ", result.stdout)
 
 
 if __name__ == "__main__":
