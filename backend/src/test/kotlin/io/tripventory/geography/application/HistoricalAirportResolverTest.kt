@@ -187,7 +187,7 @@ class HistoricalAirportResolverTest {
         assertEquals(setOf("MS-0001"), holders("MNI", "1996-01-01"))
         assertTrue(holders("MNI", "2000-01-01").isEmpty())
         assertEquals(setOf("TRPG"), holders("MNI", "2006-01-01"))
-        assertEquals(setOf("TVSV"), holders("SVD", "2017-02-13"))
+        assertEquals(setOf("VC-0001"), holders("SVD", "2017-02-13"))
         assertEquals(setOf("TVSA"), holders("SVD", "2017-02-14"))
         assertEquals(setOf("TVSA"), holders("SVD", "2017-02-15"))
     }
