@@ -36,4 +36,21 @@ class AirportWorldSetsTest {
         assertEquals(1, polar.done)
         assertEquals(2, polar.total)
     }
+    @Test
+    fun progressPreservesAllFourMembershipsAndSameCodeIdentities() {
+        val active = ap("HKG", pax = 48_000_000L, lat = 23.0)
+        val old = ap("HKG", pax = 50_000_000L, lat = 23.0, vaulted = true).copy(geoEntityId = "id-old-hkg")
+        val closed = ap("OLD", pax = 60_000_000L, lat = 83.0, traits = listOf("SHORT_RUNWAY"), status = "CLOSED")
+        val polarExtreme = ap("POL", lat = -66.5, traits = listOf("SPECIAL_APPROACH"))
+        val inputs = listOf(old, closed, active, polarExtreme)
+        val progress = AirportWorldSets.progress(inputs, setOf("id-old-hkg", "id-POL"))
+        assertEquals(listOf(active), progress[0].members)
+        assertEquals(emptyList(), progress[0].visited)
+        assertEquals(listOf(polarExtreme), progress[1].visited)
+        assertEquals(listOf(polarExtreme), progress[2].visited)
+        assertEquals(listOf(old), progress[3].visited)
+        for (result in progress) {
+            assertEquals(AirportWorldSets.members(result.set, inputs), result.members)
+        }
+    }
 }
