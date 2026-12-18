@@ -862,7 +862,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 val mapBox = map.boundingBox() ?: return@waitForCondition false
                 val cardBox = preview.boundingBox() ?: return@waitForCondition false
-                cardBox.height <= mapBox.height * 0.5 + 1.0
+                // The short HALF sheet allows a taller card for the component count and action.
+                // Require a strip of usable map above it; the test also taps a real exposed pin below.
+                cardBox.y - mapBox.y >= 24.0 &&
+                    cardBox.y + cardBox.height <= mapBox.y + mapBox.height + 1.0
             }
         }
 
