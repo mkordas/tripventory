@@ -1,0 +1,20 @@
+{
+  "pr": 317,
+  "head": "ff8c25197f8c29fedab896b9865df88e429f0040",
+  "revision": "ff8c25197f8c29fedab896b9865df88e429f0040",
+  "spec": "explore-marker-preview",
+  "views": [
+    "explore-marker-preview-wide-dark",
+    "explore-marker-preview-phone-dark",
+    "explore-serial-components-wide-dark",
+    "explore-serial-components-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-marker-preview-wide-dark": "desktop",
+    "explore-marker-preview-phone-dark": "mobile",
+    "explore-serial-components-wide-dark": "desktop",
+    "explore-serial-components-phone-dark": "mobile"
+  },
+  "key": "744419791e3e0f07"
+}
