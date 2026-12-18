@@ -155,6 +155,66 @@ else:
         self.assertFalse(result.stdout)
         self.assertFalse(calls)
 
+    def test_playwright_timeout_keeps_only_the_safe_id_and_expected_state(self):
+        (self.directory / "TEST-playwright.xml").write_text(
+            '''<testsuite>
+               <testcase classname="FlightsE2E" name="nearby sights">
+                 <failure message="com.microsoft.playwright.TimeoutError: #customer-private https://example.invalid/private">
+                   Call log:
+                   - waiting for locator("#customer-flight-alice-123") to be hidden
+                   -   - waiting for locator("#discovery-sight-card") to be visible
+                     at irrelevant-stack-frame-https://example.invalid/private
+                 </failure>
+               </testcase>
+               <testcase classname="FlightsE2E" name="non-ID selector">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("text=private customer label") to be hidden
+                 </failure>
+               </testcase>
+               <testcase classname="FlightsE2E" name="unreviewed literal ID">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("#discovery-sight-card-private") to be detached
+                 </failure>
+               </testcase>
+               </testsuite>''', encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("nearby sights | com.microsoft.playwright.TimeoutError; "
+                      "waiting for #discovery-sight-card to be visible", result.stdout)
+        self.assertNotIn("stack-frame", result.stdout)
+        self.assertNotIn("customer-private", result.stdout)
+        self.assertNotIn("example.invalid/private", result.stdout)
+        self.assertNotIn("customer label", result.stdout)
+        self.assertNotIn("customer-flight-alice-123", result.stdout)
+        self.assertNotIn("discovery-sight-card-private", result.stdout)
+        self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError", result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 3)
+        self.assertFalse(calls)
+
+    def test_timeout_type_controls_redaction_without_hiding_jvm_assertions(self):
+        (self.directory / "TEST-timeout.xml").write_text(
+            """<testsuite>
+               <testcase classname="MapTest" name="typed browser failure">
+                 <failure type="com.microsoft.playwright.TimeoutError" message="https://example.invalid/private">
+                   - waiting for locator('#motion-keyboard') to be attached
+                 </failure>
+               </testcase>
+               <testcase classname="BackendTest" name="typed JVM failure">
+                 <failure type="io.tripventory.TimeoutError" message="io.tripventory.TimeoutError: expected 2 items"/>
+               </testcase>
+               <testcase classname="BackendTest" name="untyped assertion">
+                 <failure message="Expected TimeoutError but got 42"/>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("typed browser failure | com.microsoft.playwright.TimeoutError; waiting for #motion-keyboard to be attached",
+                      result.stdout)
+        self.assertNotIn("example.invalid/private", result.stdout)
+        self.assertIn("typed JVM failure | io.tripventory.TimeoutError: expected 2 items", result.stdout)
+        self.assertIn("untyped assertion | Expected TimeoutError but got 42", result.stdout)
+        self.assertFalse(calls)
+
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):
         path = self.directory / "TEST-many.xml"
         path.write_text("<testsuite>" + "".join(

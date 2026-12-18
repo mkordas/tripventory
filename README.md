@@ -141,11 +141,11 @@ For a manual fallback, create a Codespace from the PR branch using **Tripventory
 
 ## Run locally
 
-Start the database:
+For manual development with Docker, start PostGIS and wait for its health check.
+A fresh checkout needs no `.env` file for the built-in local defaults.
 
 ```bash
-cp .env.example .env
-docker compose up -d postgres
+docker compose up -d --wait postgres
 ```
 
 Start the backend:

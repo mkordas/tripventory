@@ -54,7 +54,9 @@ fun AirportExplorerPanel(
     api: AirportDirectoryApi,
     accountNamespace: String = "local",
     /** On-device airport copy and history; when given, the profile shows rarity, traits and the user's own counts. */
-    collector: AirportCollectorSources? = null
+    collector: AirportCollectorSources? = null,
+    /** Opens a recorded flight from the Lost to Time shelf; the shelf rows are plain text when absent. */
+    onOpenFlight: ((String) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
@@ -143,6 +145,8 @@ fun AirportExplorerPanel(
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+
+            if (selected == null) LostToTimeShelf(api, accountNamespace, onOpenFlight)
 
             if (selected != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
