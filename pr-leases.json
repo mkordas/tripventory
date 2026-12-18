@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:373": {
-      "owner": "dot:373-361-prerequisite:1797613611328",
-      "key": "pr:373",
-      "operation": "enable shared Wrapped fix validation after #361",
-      "expectedHead": "1245cb4f670fce009b1715a8c349f5f887d2c995",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:06:52.746Z",
-      "leaseUntil": "2026-12-18T17:26:52.746Z"
-    }
-  }
+  "leases": {}
 }
