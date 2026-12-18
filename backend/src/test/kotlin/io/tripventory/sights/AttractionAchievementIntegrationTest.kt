@@ -293,7 +293,7 @@ class AttractionAchievementIntegrationTest {
     fun `observed elevation extrema use only active evidence, count tied sites once and stay account scoped`() {
         val entries = catalogue.catalog("WORLD_ICONS_250").entries
         val sites = listOf("matterhorn", "mont-blanc").mapNotNull { slug -> entries.firstOrNull { it.slug == slug }?.geoEntityId }
-            .ifEmpty { entries.take(2).map { it.geoEntityId } }
+            .takeIf { it.size == 2 } ?: entries.map { it.geoEntityId }.distinct().take(2)
         val (a, b) = sites
         val owner = UUID.randomUUID()
         val stranger = UUID.randomUUID()
@@ -311,8 +311,10 @@ class AttractionAchievementIntegrationTest {
             assertNull(achievements.elevationExtrema(owner, "en").highest)
             achievements.confirm(owner, AttractionAchievementKey(a, "t346-one"), AchievementObservation(observedElevationMeters = 0))
             achievements.elevationExtrema(owner, "en").let {
-                assertEquals(0, it.highest!!.meters)
-                assertEquals(0, it.lowest!!.meters)
+                val zero = requireNotNull(it.highest)
+                assertEquals(0, zero.meters)
+                assertEquals(1, zero.siteCount)
+                assertEquals(zero, it.lowest, "One active observation is both the highest and lowest")
             }
 
             // Duplicate evidence for one site counts once; a tie across two sites reports the exact distinct total.
