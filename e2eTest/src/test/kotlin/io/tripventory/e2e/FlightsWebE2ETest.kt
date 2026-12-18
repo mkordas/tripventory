@@ -75,7 +75,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
-        page.locator("#flight-airport-tools").clickCompose()
+        // The loading shell moves the tools above the search field when the seeded flight arrives.
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
