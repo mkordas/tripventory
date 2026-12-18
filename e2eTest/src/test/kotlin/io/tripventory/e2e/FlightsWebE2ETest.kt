@@ -125,12 +125,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openPersonalElevationRecords(bottomInset: Double): String {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn"))
-            .first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        val sight = page.url().substringAfterLast('/')
+        // Seed measurements before the browser reads any Explore revision.
+        // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val matches = page.evaluate(
+            "raw => JSON.parse(raw).filter(row => row.name === 'Matterhorn').map(row => row.geoEntityId)",
+            catalogue.body(),
+        ) as List<*>
+        val sight = matches.single() as String
         val heights = mapOf("summit" to 0, "riffelsee-reflection" to -430)
         heights.forEach { (slug, metres) ->
             // Seed deliberately synthetic measurements through the real, authenticated confirmation API.
