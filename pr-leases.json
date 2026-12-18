@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot:project:mac-preflight:1797625757430",
-      "key": "new:project-improvements",
-      "operation": "document Mac preflight mode selection",
-      "expectedHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
-      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
-      "acquiredAt": "2026-12-18T20:29:17.430Z",
-      "leaseUntil": "2026-12-18T20:49:17.430Z"
-    }
-  }
+  "leases": {}
 }
