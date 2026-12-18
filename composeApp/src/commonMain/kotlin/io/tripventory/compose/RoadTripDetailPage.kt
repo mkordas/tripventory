@@ -165,6 +165,10 @@ internal fun RoadTripDetailPage(
                     }
                 }
 
+                if (!isGps && mode == TravelMode.CAR) {
+                    RoadTripMapHandoff(trip.cityStops, strings)
+                }
+
                 if (trip.cityStops.isNotEmpty()) {
                     val legs = routeDistance(trip.cityStops.map { PlaceDto(it.geoEntityId, "CITY", it.cityName, "ACTIVE", it.latitude, it.longitude) }).legsKm
                     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {

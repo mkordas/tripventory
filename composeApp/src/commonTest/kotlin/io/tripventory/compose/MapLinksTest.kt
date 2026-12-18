@@ -2,11 +2,31 @@ package io.tripventory.compose
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class MapLinksTest {
     @Test fun googleMapsPinsTheExactPoint() {
         assertEquals("https://www.google.com/maps/search/?api=1&query=45.9764,7.6586", MapLinks.googleMapsUrl(45.9764, 7.6586))
         assertEquals("https://www.google.com/maps/search/?api=1&query=-24.7625,15.2929", MapLinks.googleMapsUrl(-24.7625, 15.2929))
+    }
+
+    @Test fun drivingDirectionsKeepEveryStopAndTheReturnLeg() {
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=50%2C19&destination=50%2C19&waypoints=49.5%2C20%7C48%2C18",
+            MapLinks.googleDrivingDirectionsUrl(listOf(50.0 to 19.0, 49.5 to 20.0, 48.0 to 18.0, 50.0 to 19.0)),
+        )
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=50%2C19&destination=49%2C18",
+            MapLinks.googleDrivingDirectionsUrl(listOf(50.0 to 19.0, 49.0 to 18.0)),
+        )
+    }
+
+    @Test fun missingInvalidOrOverlongRoutesAreNotSilentlyShortened() {
+        assertNull(MapLinks.googleDrivingDirectionsUrl(emptyList()))
+        assertNull(MapLinks.googleDrivingDirectionsUrl(listOf(50.0 to 19.0, 50.0 to 19.0)))
+        assertNull(MapLinks.googleDrivingDirectionsUrl(listOf(50.0 to 19.0, Double.NaN to 20.0)))
+        assertNull(MapLinks.googleDrivingDirectionsUrl(listOf(50.0 to 19.0, 99.0 to 20.0)))
+        assertNull(MapLinks.googleDrivingDirectionsUrl(List(6) { it.toDouble() to 19.0 }))
     }
 
     @Test fun coordinatesNeverUseScientificNotationOrTrailingZeros() {
