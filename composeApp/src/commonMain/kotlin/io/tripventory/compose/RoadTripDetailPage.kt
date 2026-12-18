@@ -146,7 +146,12 @@ internal fun RoadTripDetailPage(
                                 InfoHint(localizedDistanceMethodology(strings, trip))
                             }
                         }
-                        if (trip.distanceKm == null) Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        val singleMappedStop = !isGps && trip.cityStops.singleOrNull()?.let {
+                            it.latitude != null && it.longitude != null
+                        } == true
+                        if (trip.distanceKm == null && !singleMappedStop) {
+                            Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        }
                         if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
                     }
                 }

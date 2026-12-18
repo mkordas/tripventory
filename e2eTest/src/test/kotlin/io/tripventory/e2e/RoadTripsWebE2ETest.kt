@@ -143,6 +143,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#road-trip-detail-title")
         ).hasText("Weekend / test GPX")
+        // A valid single city has no route distance, but its coordinates are not missing.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#road-trip-detail-distance-note")
+        ).hasCount(0)
 
         val download = page.waitForDownload { page.locator("#road-trip-detail-gpx-export").clickComposeInMainList() }
         assertEquals("tripventory-Weekend-test-GPX.gpx", download.suggestedFilename())
