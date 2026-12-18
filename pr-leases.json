@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:357": {
-      "owner": "dot:static-complete:357:1797634533025",
-      "key": "pr:357",
-      "operation": "fix(art): verify approved reference blobs before batch planning",
-      "expectedHead": "23dc6a1e9b5fad4c949e0ace2074eb4fbde473b1",
-      "baseHead": "12ed4efabbf548e6a7aac9c994cac7dd03a37652",
-      "acquiredAt": "2026-12-18T22:55:33.025Z",
-      "leaseUntil": "2026-12-18T23:15:33.025Z"
-    }
-  }
+  "leases": {}
 }
