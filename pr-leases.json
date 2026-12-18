@@ -1,1 +1,1 @@
-{"schema":1,"leases":{}}
+{"schema":1,"leases":{"pr:321":{"owner":"ready-fix-321-1797585522160","key":"pr:321","operation":"fix","expectedHead":"d3743673472af044afe497c131813f37c65398b6","baseHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","acquiredAt":"2026-12-18T09:18:44.636Z","leaseUntil":"2026-12-18T09:38:44.636Z"}}}
