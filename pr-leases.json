@@ -1,4 +1,158 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:354": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:354",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "71806355f93cc635f6e035a4136bb59d8a4548d3",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:355": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:355",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "86bf1213f4d37cb99d25337e001ad9554bd93cac",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:372": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:372",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "431b580402a456ae5c8b34ff16838fc3e7bf8d2f",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:310": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:310",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "2c417f34cc853e0ff4630146694a70474845a3f3",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:317": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:317",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "5b5ee3be785f2037ad1aa4c2226f65d82717feef",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:364": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:364",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "b199e4aa9e7f3831f61053f41eb1cdfe37fea7f2",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:342": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:342",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "fb3921481f016a2f5eb70f50d6fed5e22883cdeb",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:363": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:363",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "2e07a9a0d0aedc647f4b112956dcd6a3eb431ded",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:341": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:341",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "a229afbbb0f3f12163b31cb706244f0e06557939",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:370": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:370",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "5dda82b4c73c849ddfdf9b9c9e65c19a45e4eafe",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:369": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:369",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "8eb2fcbbd6f3fc845d97ab2eee2a6c18212d1c68",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:368": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:368",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "ef1cf809cde234d5d47d809a693972a28d5064a6",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:367": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:367",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "cc6e7e50d0aa7e009328fbbc30d029cffaa481dd",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:356": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:356",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "36409fa77539b5f2ad4de47186bd6d902c598260",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:351": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:351",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "101ffa0be7de953b23a9f12e5710fc55531b2a7b",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:350": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:350",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "00137539c31f3bbf1b02da790667db71bb7c4a2d",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    },
+    "pr:347": {
+      "owner": "dot:direct-361-propagate:1797613501401",
+      "key": "pr:347",
+      "operation": "owner-requested update from main for shared Catalogue fix #361",
+      "expectedHead": "afbf69809b67c9c05704f74d9d21e7f3ffb60720",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:05:02.793Z",
+      "leaseUntil": "2026-12-18T17:25:02.793Z"
+    }
+  }
 }
