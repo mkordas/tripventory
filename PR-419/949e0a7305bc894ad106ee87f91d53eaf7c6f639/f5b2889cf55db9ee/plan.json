@@ -1,7 +1,7 @@
 {
   "pr": 419,
-  "head": "f6f6175813cba0cf9cb69aa4cbe810cb79a14800",
-  "revision": "f6f6175813cba0cf9cb69aa4cbe810cb79a14800",
+  "head": "949e0a7305bc894ad106ee87f91d53eaf7c6f639",
+  "revision": "949e0a7305bc894ad106ee87f91d53eaf7c6f639",
   "spec": "airport-directory-empty",
   "views": [
     "airport-directory-empty-phone"
@@ -10,5 +10,5 @@
   "viewports": {
     "airport-directory-empty-phone": "mobile"
   },
-  "key": "2cccd8b65a19e4cd"
+  "key": "f5b2889cf55db9ee"
 }
