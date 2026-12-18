@@ -1,1 +1,1 @@
-{"schema":1,"leases":{"pr:320":{"owner":"super-320-1797585110985","key":"pr:320","operation":"merge-main-plus-integration-fix","expectedHead":"c5e6ef72b178077ef9885bb8b51738431a4df58e","baseHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","acquiredAt":"2026-12-18T09:11:52.957Z","leaseUntil":"2026-12-18T09:31:52.957Z"}}}
+{"schema":1,"leases":{}}
