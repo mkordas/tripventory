@@ -81,6 +81,11 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
             page.waitForCondition { error in serverErrorResponses }
             assertTrue(serverErrorResponses.remove(error))
             consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+            assertThat(retry).isEnabled()
+            if (evidenceRequested("explore-history-retry-ready-wide")) {
+                retry.scrollComposeInMainList()
+                captureEvidence("explore-history-retry-ready-wide")
+            }
 
             retry.clickComposeInMainList()
             page.waitForCondition { retryState != null }
@@ -95,6 +100,10 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
 
             page.waitForCondition { retryHistory != null }
             assertThat(retry).isDisabled()
+            if (evidenceRequested("explore-history-retry-loading-wide")) {
+                retry.scrollComposeInMainList()
+                captureEvidence("explore-history-retry-loading-wide")
+            }
             pressDisabledRetry()
             assertEquals(2, historyCount, "A second press during the held history GET must not start another request")
             val recovered = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { checkNotNull(retryHistory).resume() }
