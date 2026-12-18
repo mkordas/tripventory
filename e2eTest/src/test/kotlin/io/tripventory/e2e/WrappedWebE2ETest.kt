@@ -85,7 +85,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
             }
 
             val checkLink = page.locator("#wrapped-check-link")
-            checkLink.clickCompose()
+            // The old Copy button can still be visible before Compose handles Check.
+            val active = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().endsWith("/api/v1/privacy")
+            }) { checkLink.clickCompose() }
+            assertTrue(active.ok(), "Checking the current snapshot must read privacy settings")
+            page.locator("#wrapped-share-message").filter(
+                com.microsoft.playwright.Locator.FilterOptions().setHasText("Share link ready, with private details hidden")
+            ).waitFor()
             page.locator("#wrapped-copy-link").waitFor()
             assertEquals(1, snapshotRequests, "Checking an active link must reuse it")
 
