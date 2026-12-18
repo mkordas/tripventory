@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "dot:static-complete:391:1797634391315",
+      "key": "pr:391",
+      "operation": "Keep Country History results tied to the submitted input and date, plus concurrent list edits",
+      "expectedHead": "130ac88ceb2d83b1371f0d9d46f731030d5c73b4",
+      "baseHead": "12ed4efabbf548e6a7aac9c994cac7dd03a37652",
+      "acquiredAt": "2026-12-18T22:53:11.315Z",
+      "leaseUntil": "2026-12-18T23:13:11.315Z"
+    }
+  }
 }
