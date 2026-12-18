@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "fix-manual-20261218T115033Z",
+      "key": "pr:317",
+      "operation": "Apply verified test-only Wrapped stabilization to #317",
+      "expectedHead": "8e64b4264e93b1fbc638abd2d5e1336c059cc53f",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T12:02:04.966Z",
+      "leaseUntil": "2026-12-18T12:22:04.966Z"
+    }
+  }
 }
