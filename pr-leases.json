@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:light-e2e-kotlin-compile-check": {
-      "owner": "dot:new:light-e2e-kotlin-compile-check:1797620880166",
-      "key": "new:light-e2e-kotlin-compile-check",
-      "operation": "new scoped limit-local-e2e-compile-scope",
-      "expectedHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "acquiredAt": "2026-12-18T19:08:00.982Z",
-      "leaseUntil": "2026-12-18T19:28:00.982Z"
-    }
-  }
+  "leases": {}
 }
