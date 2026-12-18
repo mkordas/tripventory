@@ -1,1 +1,1 @@
-{"schema":1,"leases":{"new:ci-performance":{"owner":"new-pr-1797584387246","key":"new:ci-performance","operation":"new-pr","expectedHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","baseHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","acquiredAt":"2026-12-18T08:59:48.675Z","leaseUntil":"2026-12-18T09:19:48.675Z"}}}
+{"schema":1,"leases":{}}
