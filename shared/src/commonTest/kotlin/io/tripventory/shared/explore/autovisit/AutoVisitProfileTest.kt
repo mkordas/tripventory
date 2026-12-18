@@ -204,8 +204,14 @@ class AutoVisitProfileTest {
         val stale = assertNotNull(ExploreCatalogue.from(withRef(good), "en", profileVersion = "p0"))
         assertEquals(AutoVisitMode.OFF, stale.places.single().autoVisit)
         assertNull(stale.visitProfile(a))
-        val missing = assertNotNull(ExploreCatalogue.from(withRef(good.copy(visitProfile = null)), "en", profileVersion = "p1"))
-        assertEquals(AutoVisitMode.OFF, missing.places.single().autoVisit)
+        for (invalidProfile in listOf(null, profile(id = b), profile().copy(reviewer = null))) {
+            for (serverMode in listOf("SUGGEST", "AUTO")) {
+                val invalid = good.copy(visitProfile = invalidProfile, autoVisit = serverMode)
+                val safe = assertNotNull(ExploreCatalogue.from(withRef(invalid), "en", profileVersion = "p1"))
+                assertEquals(AutoVisitMode.OFF, safe.places.single().autoVisit)
+                assertNull(safe.visitProfile(a))
+            }
+        }
         val downgraded = good.copy(visitProfile = profile(role = VisitPointRole.REPRESENTATIVE))
         assertEquals(AutoVisitMode.SUGGEST, ExploreCatalogue.from(withRef(downgraded), "en", profileVersion = "p1")!!.places.single().autoVisit)
         val serverSuggest = good.copy(autoVisit = "SUGGEST")

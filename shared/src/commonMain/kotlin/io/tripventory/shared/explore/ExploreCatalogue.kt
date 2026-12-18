@@ -64,8 +64,10 @@ class ExploreCatalogue private constructor(
                 if (row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE" || row.explore?.cataloguePublished == false) return@mapNotNull null
                 val meta = row.explore ?: return null
                 if (meta.aliasConflict || !ids.add(row.geoEntityId)) return null
-                val mode = effectiveMode(row.geoEntityId, row.lifecycleStatus, row.categoryCode, meta, profileVersion)
-                if (mode != AutoVisitMode.OFF) profiles[row.geoEntityId] = meta.visitProfile!!
+                val profile = meta.visitProfile
+                val mode = if (profile == null) AutoVisitMode.OFF else
+                    effectiveMode(row.geoEntityId, row.lifecycleStatus, row.categoryCode, meta, profileVersion, profile)
+                if (mode != AutoVisitMode.OFF && profile != null) profiles[row.geoEntityId] = profile
                 ExplorePlace(
                     id = row.geoEntityId,
                     name = meta.localizedNames[language]?.takeIf { it.isNotBlank() } ?: row.name,
@@ -87,21 +89,21 @@ class ExploreCatalogue private constructor(
         }
 
         /**
-         * Server mode, kept only when the local bundle version matches and the shipped profile still qualifies
-         * for at least that mode locally; absent, stale or mismatched profiles are `OFF`.
+         * Enforce both the server maximum and local qualification. Missing, stale or invalid profiles are `OFF`.
          */
         private fun effectiveMode(
             id: String,
             lifecycle: String,
             category: String?,
             meta: ExploreMetadata,
-            profileVersion: String?
+            profileVersion: String?,
+            profile: VisitProfile
         ): AutoVisitMode {
             val server = AutoVisitMode.entries.firstOrNull { it.name == meta.autoVisit } ?: return AutoVisitMode.OFF
             if (server == AutoVisitMode.OFF || profileVersion.isNullOrBlank() || profileVersion != meta.profileVersion) return AutoVisitMode.OFF
             val facts = VisitPlaceFacts(id, lifecycle, category, meta.unescoKind, meta.countryIso3s.size, meta.componentCount)
-            val local = VisitModeResolver.resolve(meta.visitProfile, facts, visitClass = null, classCap = server).mode
-            return if (local.ordinal >= server.ordinal) local else server
+            val local = VisitModeResolver.resolve(profile, facts, visitClass = null, classCap = server).mode
+            return minOf(local, server)
         }
     }
 }
