@@ -203,19 +203,23 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     private fun assertCompactSupportActions(retryId: String) {
         // A Compose semantics node can move with the lazy panel while scrolling settles. Sample
         // all bounds in one browser frame and allow that same geometry contract to settle.
+        // Locators pierce the Compose accessibility shadow root; document queries do not.
+        val actions = page.locator("#error-banner-actions")
+        val handles = listOf(
+            page.locator("#error-banner-support-code").elementHandle(),
+            actions.locator("#$retryId").elementHandle(),
+            actions.locator("#error-banner-copy").elementHandle(),
+        )
         val sampleLayout = """
-            retryId => {
-                const rect = (root, selector) => {
-                    const nodes = root.querySelectorAll(selector);
-                    if (nodes.length !== 1) return null;
-                    const { x, y, width, height } = nodes[0].getBoundingClientRect();
+            ([codeNode, retryNode, copyNode]) => {
+                const rect = node => {
+                    if (!node.isConnected) return null;
+                    const { x, y, width, height } = node.getBoundingClientRect();
                     return width > 0 && height > 0 ? { x, y, width, height } : null;
                 };
-                const groups = document.querySelectorAll('#error-banner-actions');
-                const actions = groups.length === 1 ? groups[0] : null;
-                const code = rect(document, '#error-banner-support-code');
-                const retry = actions && rect(actions, '#' + CSS.escape(retryId));
-                const copy = actions && rect(actions, '#error-banner-copy');
+                const code = rect(codeNode);
+                const retry = rect(retryNode);
+                const copy = rect(copyNode);
                 const violation = !code || !retry || !copy ? 'Missing or ambiguous recovery bounds'
                     : code.height > 24 ? 'A standard support code must fit on one phone line'
                     : code.y + code.height > Math.min(retry.y, copy.y) ? 'Recovery actions must not squeeze the support code'
@@ -226,10 +230,12 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             }
         """.trimIndent()
         try {
-            page.waitForFunction("retryId => !($sampleLayout)(retryId).violation", retryId).dispose()
+            page.waitForFunction("nodes => !($sampleLayout)(nodes).violation", handles).dispose()
         } catch (e: TimeoutError) {
-            val layout = page.evaluate(sampleLayout, retryId)
+            val layout = page.evaluate(sampleLayout, handles)
             throw AssertionError("Compact support actions did not settle: $layout", e)
+        } finally {
+            handles.forEach { it.dispose() }
         }
     }
 
