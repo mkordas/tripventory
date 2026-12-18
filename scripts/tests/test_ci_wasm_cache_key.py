@@ -45,7 +45,8 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "shared/src/jvmTest/JvmTest.kt", "shared/src/jvmMain/Jvm.kt",
                      "shared/src/androidMain/Android.kt", "shared/src/iosMain/Ios.kt",
                      "scripts/tests/test_run_web_e2e.py", "scripts/run-web-e2e.sh",
-                     "scripts/run-ios-xcode-tests.sh", ".github/workflows/pr-title.yml",
+                     "scripts/run-ios-xcode-tests.sh", "scripts/check-changed.sh",
+                     "scripts/test-check-changed.sh", ".github/workflows/pr-title.yml",
                      ".github/workflows/pr-body.yml", ".github/workflows/backlog-doctor.yml",
                      ".github/workflows/wasm-build-comparison.yml"):
             self.write(path, "changed")

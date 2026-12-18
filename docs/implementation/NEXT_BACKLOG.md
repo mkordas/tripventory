@@ -1047,9 +1047,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book, file/App.kt
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`.
+- **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`, and the Flights record-source routing in `App.kt`.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
 - **Accept:** Deterministic tie display; missing height/coordinate and partial cache never become zero. Mountain viewpoint vs recorded elevation, diverted flight actual endpoint, undo feat, independent source. Extend existing cards; no new rank.
 - **Implementation order:** 1. Start in `shared/.../domain/records/PersonalRecordsCalculator.kt` and `compose/.../achievements/PersonalRecordsGrid.kt` (`buildPersonalRecords`) to trace the existing catalogue path; leave it intact and label it. 2. Open `docs/api/SIGHTS_CATALOGUE.md` and search `observedElevationMeters` in `AttractionAchievementService` and the shared achievement DTO; implement the single private aggregate at that evidence boundary before wiring the client/cache. Keep its failure distinct from empty, and invalidate on update/undo. 3. Add record cards/locales and run the calculator, private read and UI fixtures below. The per-parent checklist contract stays unchanged.
@@ -1058,9 +1058,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports, file/App.kt
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`.
+- **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`, and the Flights shelf wiring in `App.kt`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
 - **Accept:** A 1997 HKG flight stored on Kai Tak shows; a modern HKG flight (Chek Lap Kok) and a ground-only visit do not. Closure day itself, last flight deleted/restored, missing `closed_on`. One bounded read.
 - **Implementation order:** 1. Read `docs/implementation/status/TV-325.md`; trace `FlightSegmentFact.contextOnly` and actual-destination selection in `JdbcUserFootprintRepository` / `JdbcCountryFlightLandings`. Reuse eligibility, not the footprint summary (it has no per-flight link). 2. Find closure lookup in `AirportFacetCatalogs` and join the existing vault row to the stored canonical airport. Add one signed-in bounded projection for the shelf if no existing read returns that evidence. 3. Render in `compose/.../AirportExplorerPanel.kt` via existing Flights navigation. Verify account/privacy and cutoff fixtures before capturing the shelf; do not reinterpret historical codes.
@@ -1700,12 +1700,13 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-606 - Propose Regional Voices completion trophy rules
 **PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/collections-606
-- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** docs-only proposal; read `FootprintPolicy.kt` and `RegionalPresenceEvaluator.kt` (no code changes).
+- **Contract:** [OD-44 Regional Voices](../architecture/OWNER_DECISIONS.md#od-44) and [OD-05 trophy scale](../architecture/OWNER_DECISIONS.md#od-05).
+- **Touch:** docs-only proposal; write only `docs/product/REGIONAL_VOICES_TROPHY_PROPOSAL.md` and ticket status; read `FootprintPolicy.kt`, `RegionalPresenceEvaluator.kt`, and `RegionalPresenceEvaluatorTest.kt`.
+- **Lookup:** Only when a selected criterion needs a canonical candidate: `backend/src/main/resources/catalogue/iso-territories.json` for fixed ISO, `backend/src/main/resources/catalogue/sets/top-cities.tsv` for visible cities, `backend/src/main/resources/catalogue/standalone-sights.tsv` for standalone sights. Search exact IDs or slugs in the relevant file only; these lists do not prove eligibility or exhaust the catalogue. Withhold an unresolved example.
 - **Spec:** Under OD-44 prepare exact fixed-criterion Regional Voices completion trophy rules, roster, canonical IDs, sources and rights, evidence precision, overlap/revocation, proposed tier and TP under OD-05. No individual regional TP or regional entities; no runtime scoring or publication. Approval TV-609.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Implementation order:** 1. Read OD-44/OD-05 in `docs/architecture/OWNER_DECISIONS.md` and the criteria in `docs/product/NEXT_HORIZON_REGIONAL_VOICES.md`. Use `FootprintPolicy` / `RegionalPresenceEvaluator` and their existing tests as the evidence oracle. 2. Write one reviewable proposal in `docs/product/` with an edition header, fixed-criteria roster, withheld appendix and the rule fixtures below; lookup only the canonical IDs needed by the roster. 3. End with a TV-609 approval checklist of exact edition/key/tier/TP, unresolved evidence and any overlap disposition; leave approvals and publishing untouched.
-- **Execution:** Publish a docs-only proposal for TV-609; start with the reviewed criteria and evidence model in [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md), treating example locations as research leads, not approved members. For each proposal pin edition/trophy key, stable criterion IDs, localized title keys with seven labels, reviewed typed canonical alternatives, qualifying evidence and exclusions, source URL/date/boundary version/rights, rationale, and proposed OD-05 trophy tier and matching bonus TP. Use OR within a criterion and AND across the complete fixed roster. Qualify through existing FootprintPolicy/RegionalPresenceEvaluator evidence, never by marketing name, centroid, proximity or country alone for a subregion. Flag whole-territory fixed-ISO only where independently supported. Record overlap against existing seals and comparable criteria; an identical completion is a linked reference or withheld, not a second award. Keep unresolved membership in a withheld appendix with the denominator intact.
+- **Execution:** Publish a docs-only proposal for TV-609; start with the reviewed criteria and evidence model in [qualification](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a-qualification-contract) and [pilot evidence](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a1-approved-evidence-adapter-and-first-vertical-slice-2026-12-12), treating example locations as research leads, not approved members. For each proposal pin edition/trophy key, stable criterion IDs, localized title keys with seven labels, reviewed typed canonical alternatives, qualifying evidence and exclusions, source URL/date/boundary version/rights, rationale, and proposed OD-05 trophy tier and matching bonus TP. Use OR within a criterion and AND across the complete fixed roster. Qualify through existing FootprintPolicy/RegionalPresenceEvaluator evidence, never by marketing name, centroid, proximity or country alone for a subregion. Flag whole-territory fixed-ISO only where independently supported. Record overlap against existing seals and comparable criteria; an identical completion is a linked reference or withheld, not a second award. Keep unresolved membership in a withheld appendix with the denominator intact.
 - **Regression fixtures:** Include table-driven examples: valid STAY vs TRANSIT/take-off/PLAN/ground-only, two qualifying alternatives for one criterion, ambiguous/missing canonical ID, duplicate completion, loss of last source and restore with no duplicate award. No code, flags, telemetry, region rows, synthetic visits, scoring rules or published awards; TV-609 approves exact roster/key/tier/TP and TV-612 owns publishing.
 - **Verify:** Reviewed manifest and rule fixtures.
 
@@ -2208,7 +2209,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-802 - Add the approved OSM tile basemap behind the map contract
 **PLANNED** · High · M · P0 · Depends: TV-801, TV-888 · Lanes: compose-ui/explore-map/osm, file/libs-versions
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) (TV-800).
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the `OSM` basemap exactly as the approved decision record states: tile fetch with bounded memory and disk cache, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
 - **Accept:** Android, iOS and Web show tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; cache is bounded and evicts; attribution always visible on tiles; no tile request carries account data; Web console clean.
@@ -2216,7 +2217,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
-- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); `EXPLORE_MAP_DECISION.md`.
+- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md).
 - **Touch:** Style source in the format and location the decision record names.
 - **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; OSM attribution intact.
@@ -2411,7 +2412,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-834 - Download offline map regions
 **PLANNED** · High · M · P1 · Depends: TV-802 · Lanes: compose-ui/explore-map/offline
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` offline terms.
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) offline terms.
 - **Touch:** New `composeApp/.../explore/map/OfflineRegions*.kt`, platform storage via `ChunkedLocalStore` blob storage (TV-266).
 - **Spec:** Only as the approved tile terms allow: download the visible region or a country to a size-capped pack with progress, cancel, checksum, expiry and delete; total quota with eviction. The catalogue, art and state are already offline; this adds tiles only.
 - **Accept:** Airplane-mode map of a downloaded region; interrupted and corrupt downloads recover; quota enforced; attribution kept; never bulk-fetch from a source whose terms forbid it.

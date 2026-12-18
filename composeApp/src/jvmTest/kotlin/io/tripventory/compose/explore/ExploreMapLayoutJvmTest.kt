@@ -247,6 +247,7 @@ class ExploreMapLayoutJvmTest {
                             )))
                         } else ExploreState.EMPTY,
                         serverRevision = "rev-1",
+                        catalogueEdition = snapshot.version,
                         freshness = ExploreFreshness.FRESH,
                     )
                 )

@@ -89,6 +89,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
                fi
                command git "$@"
              }
+             sysopen() {
+               if [[ ${DENY_NORMAL_FETCH_HEAD_OPEN:-} == 1 ]]; then
+                 print -r -- "open $*" >> "$EVENTS"
+                 return 1
+               fi
+               builtin sysopen "$@"
+             }
              script="$1"; shift; source "$script" "$@"
              """, "harness", str(LAUNCHER), *args],
             cwd=cwd or self.repo, env=dict(self.env, **extra), capture_output=True, text=True, timeout=15)
@@ -119,6 +126,57 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def new_claim_worktree(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        git_dir = Path(subprocess.check_output(
+            ["git", "-C", str(worktree), "rev-parse", "--absolute-git-dir"], text=True
+        ).strip())
+        fetch_head = git_dir / "FETCH_HEAD"
+        return worktree, fetch_head, self.coord / worktree.name / "claim-attempted"
+
+    def test_existing_unwritable_fetch_head_does_not_consume_claim(self):
+        worktree, fetch_head, attempt = self.new_claim_worktree()
+        prior = b"previous fetch\n"
+        fetch_head.write_bytes(prior)
+        fetch_head.chmod(0o400)
+        if os.access(fetch_head, os.W_OK):
+            self.skipTest("fixture needs a user that cannot write a read-only file")
+        denied = self.launch("/claim", "med", "TV-27", cwd=worktree)
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
+        self.assertFalse(attempt.exists())
+        self.assertFalse(any(line.startswith("claim ") for line in self.events()))
+        self.assertEqual(prior, fetch_head.read_bytes())
+        fetch_head.chmod(0o600)
+        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
+        self.assertTrue(attempt.exists())
+        self.assertEqual(prior, fetch_head.read_bytes())
+        self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+
+    def test_fetch_head_probe_does_not_use_append_or_truncate(self):
+        worktree, fetch_head, attempt = self.new_claim_worktree()
+        fetch_head.write_text("unchanged")
+        denied = self.launch("/claim", "med", "TV-27", cwd=worktree, DENY_NORMAL_FETCH_HEAD_OPEN="1")
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
+        self.assertEqual(f"open -w -o nofollow,nonblock -u fetch_probe_fd {fetch_head}", self.events()[-1])
+        self.assertFalse(attempt.exists())
+        self.assertEqual("unchanged", fetch_head.read_text())
+
+    def test_claim_preflight_never_follows_a_fetch_head_symlink(self):
+        worktree, fetch_head, attempt = self.new_claim_worktree()
+        target = self.home / "outside-fetch-head"
+        target.write_text("unchanged")
+        fetch_head.symlink_to(target)
+        denied = self.launch("/claim", "med", "TV-27", cwd=worktree)
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
+        self.assertFalse(attempt.exists())
+        self.assertEqual("unchanged", target.read_text())
 
     def test_operator_can_opt_into_local_checks_or_reject_unknown_mode(self):
         invalid = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="typo")

@@ -163,3 +163,13 @@ fun importViewIsCompact(view: String?): Boolean {
     require(view == null || view == "compact") { "Unknown view: $view" }
     return view == "compact"
 }
+
+/** Commit response shapes: full preview (default), compact batch (`TV-326`), or confirmed-change result (`TV-331`). */
+enum class ImportCommitView { FULL, COMPACT, RESULT }
+
+fun parseImportCommitView(view: String?): ImportCommitView = when (view) {
+    null -> ImportCommitView.FULL
+    "compact" -> ImportCommitView.COMPACT
+    "result" -> ImportCommitView.RESULT
+    else -> throw IllegalArgumentException("Unknown view: $view")
+}
