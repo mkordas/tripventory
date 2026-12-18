@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:395": {
+      "owner": "dot:android-recovery:1797620939025",
+      "key": "pr:395",
+      "operation": "one failed Android job retry after corrupt SDK archive; browser all passed",
+      "expectedHead": "9e89a8efbd2166ea5afc888e16537f1484f90c76",
+      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
+      "acquiredAt": "2026-12-18T19:08:59.756Z",
+      "leaseUntil": "2026-12-18T19:28:59.756Z"
+    }
+  }
 }
