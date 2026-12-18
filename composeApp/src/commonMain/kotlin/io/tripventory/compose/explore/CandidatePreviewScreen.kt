@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.rememberOpenTextFile
 import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.SightScoreDimension
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.serializer
 import io.tripventory.shared.offline.places.PlaceSearchIndex
 import io.tripventory.shared.offline.store.LocalWriteResult
 
@@ -123,6 +126,41 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     var minimumScore by remember(accountNamespace) { mutableStateOf<Int?>(null) }
     var comparisonId by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val resultListState = rememberLazyListState()
+    val pilotKey = OfflineReadCache.KEY_PRIVATE_SIGHT_SCORE_PILOT
+    val pilotSerializer = String.serializer()
+    var pilot by remember(accountNamespace) {
+        mutableStateOf(
+            readCache.load(pilotKey, pilotSerializer)
+                ?.let { runCatching { PrivateSightScorePilot.parse(it) }.getOrNull() }
+                .orEmpty()
+        )
+    }
+    var pilotError by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    fun resetPilotSelection() {
+        scoreSort = false
+        scoreDimension = null
+        minimumScore = null
+        selected = null
+        comparisonId = null
+    }
+    val importPilot = key(accountNamespace) {
+        rememberOpenTextFile(listOf("tsv"), PrivateSightScorePilot.MAX_BYTES) { picked ->
+            if (picked != null) {
+                val imported = if (picked.tooLarge) null else
+                    runCatching { PrivateSightScorePilot.parse(picked.content) }.getOrNull()
+                if (imported == null || snapshot?.places?.none { imported.containsKey(it.id) } != false) {
+                    pilotError = UiTextWorld.SIGHT_PILOT_INVALID
+                } else {
+                    val stored = readCache.save(pilotKey, pilotSerializer, picked.content) == LocalWriteResult.Stored
+                    if (!stored) readCache.remove(pilotKey)
+                    pilot = imported
+                    resetPilotSelection()
+                    pilotError = if (stored) null else UiTextWorld.SIGHT_PILOT_SESSION_ONLY
+                }
+            }
+        }
+    }
+
 
     LaunchedEffect(accountNamespace, api, retry) {
         loading = true
@@ -158,7 +196,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_NOTE), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val current = snapshot
+        val current = remember(snapshot, pilot) { snapshot?.let { PrivateSightScorePilot.apply(it, pilot) } }
         if (stale) {
             Text(strings.text(if (current == null) UiTextWorld.EXPLORE_PREVIEW_UNAVAILABLE else UiText.STATE_OFFLINE))
             TextButton(onClick = { retry++ }, enabled = !loading) { Text(strings.text(UiText.STATE_RETRY)) }
@@ -173,6 +211,27 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             label = { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_SEARCH)) },
             modifier = Modifier.fillMaxWidth().testTag("candidate-preview-search"),
         )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = importPilot, modifier = Modifier.testTag("candidate-preview-import-pilot")) {
+                Text(strings.text(UiTextWorld.SIGHT_PILOT_IMPORT))
+            }
+            if (pilot.isNotEmpty()) {
+                TextButton(onClick = {
+                    readCache.remove(pilotKey)
+                    pilot = emptyMap()
+                    pilotError = null
+                    resetPilotSelection()
+                }, modifier = Modifier.testTag("candidate-preview-clear-pilot")) {
+                    Text(strings.text(UiTextWorld.SIGHT_PILOT_CLEAR))
+                }
+            }
+        }
+        pilotError?.let { Text(strings.text(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (pilot.isNotEmpty()) {
+            val matched = remember(current) { current.places.count { it.score != null } }
+            Text(strings.text(UiTextWorld.SIGHT_PILOT_COUNT, matched), modifier = Modifier.testTag("candidate-preview-pilot-count"),
+                style = MaterialTheme.typography.bodySmall)
+        }
         val categories = remember(current) { current.places.map { it.categoryCode }.distinct().sorted() }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = category == null, onClick = { focus.clearFocus(); selected = null; category = null },

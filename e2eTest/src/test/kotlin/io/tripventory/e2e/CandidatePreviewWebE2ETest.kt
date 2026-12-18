@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
 
 class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
@@ -48,6 +49,31 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.locator("#candidate-preview-detail-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `owner can load and clear a private score file in the research preview`() = withFailureArtifact {
+        val file = Files.createTempFile("candidate-pilot-synthetic-", ".tsv")
+        try {
+            Files.writeString(
+                file,
+                "id\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale\n" +
+                    "sagrada-familia\t991\t900\t900\t900\t900\thttps://example.invalid/synthetic\tSynthetic fixture.\n"
+            )
+            openPreview()
+            val sort = page.locator("#candidate-preview-score-sort")
+            assertThat(sort).hasCount(0)
+            val pick = page.locator("#candidate-preview-import-pilot")
+            page.waitForFileChooser { pick.clickComposeInMainList() }.setFiles(file)
+            assertThat(page.locator("#candidate-preview-pilot-count")).containsText("1")
+            assertThat(sort).isVisible()
+            page.locator("#candidate-preview-clear-pilot").clickComposeInMainList()
+            assertThat(sort).hasCount(0)
+            assertThat(page.locator("#candidate-preview-map")).isVisible()
+        } finally {
+            Files.deleteIfExists(file)
+        }
     }
 
     private fun openPreview() {
