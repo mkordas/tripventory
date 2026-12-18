@@ -1,77 +1,138 @@
 {
   "schemaVersion": 2,
-  "capabilityVersion": "motion-composition-draft-1",
-  "revision": 1,
+  "capabilityVersion": "motion-composition-draft-2",
+  "revision": 2,
   "purpose": "EDITORIAL_PUBLIC",
   "format": "STORY_9_16",
   "locale": "en",
-  "seed": 42,
-  "context": { "kind": "EDITORIAL_TOPIC", "ref": "take-the-scenic-route" },
+  "seed": 528,
+  "context": { "kind": "EDITORIAL_TOPIC", "ref": "synthetic-ranked-route-reel" },
   "privacy": {},
   "scenes": [
     {
-      "id": "opening",
-      "frames": 360,
+      "id": "countdown_opening",
+      "frames": 900,
       "background": "SURFACE",
       "nodes": [
         {
-          "id": "card",
-          "placement": { "width": 800, "height": 500, "anchor": "CENTER" },
-          "content": { "type": "GROUP", "flow": "STACK", "padding": 80, "gap": 60, "clip": true }
-        },
-        {
-          "id": "title",
-          "parentId": "card",
+          "id": "opening_map",
+          "placement": { "width": 1000, "height": 520, "y": 40 },
           "content": {
-            "type": "TEXT",
-            "spans": [
-              { "type": "EDITORIAL", "text": "Take the " },
-              { "type": "EDITORIAL", "text": "scenic route", "style": "HIGHLIGHT" }
+            "type": "RANKED_ROUTE_MAP",
+            "countries": ["FR", "US", "JP", "BR", "AU", "ZA"],
+            "routes": [
+              { "id": "r10", "rank": 10, "distanceKm": 811, "originLabel": "Quillon", "destinationLabel": "Rivane", "origin": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 85000000 }, "destination": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 30, "durationFrames": 120 },
+              { "id": "r9", "rank": 9, "distanceKm": 2021, "originLabel": "Ostara", "destinationLabel": "Pelagos", "origin": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 75000000 }, "destination": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 130000000 }, "startFrame": 90, "durationFrames": 120 },
+              { "id": "r8", "rank": 8, "distanceKm": 3368, "originLabel": "Mirelle", "destinationLabel": "Norvia", "origin": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 65000000 }, "destination": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 210, "durationFrames": 120 },
+              { "id": "r7", "rank": 7, "distanceKm": 4874, "originLabel": "Kalei", "destinationLabel": "Lumen", "origin": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 55000000 }, "destination": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 126000000 }, "startFrame": 270, "durationFrames": 120 },
+              { "id": "r6", "rank": 6, "distanceKm": 6334, "originLabel": "Imara", "destinationLabel": "Jorune", "origin": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 45000000 }, "destination": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 122000000 }, "startFrame": 390, "durationFrames": 120 },
+              { "id": "r5", "rank": 5, "distanceKm": 7611, "originLabel": "Galea", "destinationLabel": "Haven", "origin": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 35000000 }, "destination": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 116000000 }, "startFrame": 450, "durationFrames": 120 },
+              { "id": "r4", "rank": 4, "distanceKm": 8564, "originLabel": "Eluna", "destinationLabel": "Faron", "origin": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 25000000 }, "destination": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 108000000 }, "startFrame": 900, "durationFrames": 0 },
+              { "id": "r3", "rank": 3, "distanceKm": 9275, "originLabel": "Cindra", "destinationLabel": "Dorala", "origin": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 15000000 }, "destination": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 100000000 }, "startFrame": 900, "durationFrames": 0 },
+              { "id": "r2", "rank": 2, "distanceKm": 9452, "originLabel": "Solace", "destinationLabel": "Trellis", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 5000000 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 90000000 }, "startFrame": 900, "durationFrames": 0, "tieGroup": "top-distance" },
+              { "id": "r1", "rank": 1, "distanceKm": 9452, "originLabel": "Asteria", "destinationLabel": "Borealia", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 0 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 85000000 }, "startFrame": 900, "durationFrames": 0, "tieGroup": "top-distance" }
             ]
           }
         },
-        {
-          "id": "trail",
-          "parentId": "card",
-          "content": {
-            "type": "SHAPE",
-            "geometry": {
-              "type": "PATH",
-              "start": { "x": 100, "y": 700 },
-              "commands": [
-                { "type": "QUAD_TO", "control": { "x": 400, "y": 0 }, "to": { "x": 600, "y": 500 } },
-                { "type": "LINE_TO", "to": { "x": 900, "y": 300 } }
-              ]
-            }
-          }
-        }
+        { "id": "hook", "placement": { "width": 840, "height": 120, "anchor": "CENTER" }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.hook", "style": "EMPHASIS" }] } },
+        { "id": "question", "placement": { "width": 840, "height": 140, "anchor": "CENTER", "y": 350 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.question" }] }, "startFrame": 60, "endFrame": 300 },
+        { "id": "title", "placement": { "width": 880, "height": 180, "anchor": "CENTER", "y": 335 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.title", "style": "EMPHASIS" }] }, "startFrame": 600 },
+        { "id": "badge_10", "placement": { "width": 100, "height": 52, "x": 70, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 10 }, "startFrame": 30 },
+        { "id": "badge_9", "placement": { "width": 100, "height": 52, "x": 830, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 9 }, "startFrame": 90 },
+        { "id": "stat_10", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Quillon to Rivane", "value": 811, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
+        { "id": "counter_10", "placement": { "width": 430, "height": 90, "x": 40, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 811, "startFrame": 30, "durationFrames": 120, "unit": "km" } }, "startFrame": 30, "endFrame": 210 },
+        { "id": "stat_9", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Ostara to Pelagos", "value": 2021, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 270 },
+        { "id": "counter_9", "placement": { "width": 430, "height": 90, "x": 530, "y": 730 }, "content": { "type": "COUNTER", "value": { "amount": 2021, "startFrame": 90, "durationFrames": 120, "unit": "km" } }, "startFrame": 90, "endFrame": 270 },
+        { "id": "stat_8", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Mirelle to Norvia", "value": 3368, "unit": "km", "method": "great-circle" }, "startFrame": 210, "endFrame": 390 },
+        { "id": "stat_7", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Kalei to Lumen", "value": 4874, "unit": "km", "method": "great-circle" }, "startFrame": 270, "endFrame": 450 },
+        { "id": "stat_6", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Imara to Jorune", "value": 6334, "unit": "km", "method": "great-circle" }, "startFrame": 390, "endFrame": 660 },
+        { "id": "stat_5", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Galea to Haven", "value": 7611, "unit": "km", "method": "great-circle" }, "startFrame": 450, "endFrame": 720 }
       ],
       "tracks": [
-        {
-          "nodeId": "trail",
-          "property": "PATH_TRACE",
-          "keyframes": [
-            { "frame": 30, "value": { "type": "SCALAR", "amount": 0 } },
-            { "frame": 150, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }
-          ]
-        }
+        { "nodeId": "hook", "property": "OPACITY", "keyframes": [{ "frame": 0, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 30, "value": { "type": "SCALAR", "amount": 1000 } }, { "frame": 180, "value": { "type": "SCALAR", "amount": 0 } }] },
+        { "nodeId": "question", "property": "REVEAL", "keyframes": [{ "frame": 60, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 100, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] },
+        { "nodeId": "title", "property": "REVEAL", "keyframes": [{ "frame": 600, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 660, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] },
+        { "nodeId": "stat_10", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_9", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_8", "property": "REVEAL", "keyframes": [{ "frame": 210, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 250, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_7", "property": "REVEAL", "keyframes": [{ "frame": 270, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 310, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_6", "property": "REVEAL", "keyframes": [{ "frame": 390, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 430, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_5", "property": "REVEAL", "keyframes": [{ "frame": 450, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 490, "value": { "type": "SCALAR", "amount": 1000 } }] }
       ]
     },
     {
-      "id": "outro",
-      "frames": 300,
+      "id": "countdown_final_pairs",
+      "frames": 900,
       "transition": "FADE",
       "transitionFrames": 30,
       "background": "SURFACE",
       "nodes": [
         {
-          "id": "closing",
-          "placement": { "width": 840, "height": 180, "anchor": "CENTER" },
+          "id": "final_map",
+          "placement": { "width": 1000, "height": 520, "y": 40 },
           "content": {
-            "type": "TEXT",
-            "spans": [{ "type": "EDITORIAL", "text": "Leave time for a detour.", "style": "EMPHASIS" }]
+            "type": "RANKED_ROUTE_MAP",
+            "countries": ["FR", "US", "JP", "BR", "AU", "ZA"],
+            "routes": [
+              { "id": "r10", "rank": 10, "distanceKm": 811, "originLabel": "Quillon", "destinationLabel": "Rivane", "origin": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 85000000 }, "destination": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r9", "rank": 9, "distanceKm": 2021, "originLabel": "Ostara", "destinationLabel": "Pelagos", "origin": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 75000000 }, "destination": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 130000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r8", "rank": 8, "distanceKm": 3368, "originLabel": "Mirelle", "destinationLabel": "Norvia", "origin": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 65000000 }, "destination": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r7", "rank": 7, "distanceKm": 4874, "originLabel": "Kalei", "destinationLabel": "Lumen", "origin": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 55000000 }, "destination": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 126000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r6", "rank": 6, "distanceKm": 6334, "originLabel": "Imara", "destinationLabel": "Jorune", "origin": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 45000000 }, "destination": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 122000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r5", "rank": 5, "distanceKm": 7611, "originLabel": "Galea", "destinationLabel": "Haven", "origin": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 35000000 }, "destination": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 116000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r4", "rank": 4, "distanceKm": 8564, "originLabel": "Eluna", "destinationLabel": "Faron", "origin": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 25000000 }, "destination": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 108000000 }, "startFrame": 30, "durationFrames": 120 },
+              { "id": "r3", "rank": 3, "distanceKm": 9275, "originLabel": "Cindra", "destinationLabel": "Dorala", "origin": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 15000000 }, "destination": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 100000000 }, "startFrame": 90, "durationFrames": 120 },
+              { "id": "r2", "rank": 2, "distanceKm": 9452, "originLabel": "Solace", "destinationLabel": "Trellis", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 5000000 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 90000000 }, "startFrame": 210, "durationFrames": 150, "tieGroup": "top-distance" },
+              { "id": "r1", "rank": 1, "distanceKm": 9452, "originLabel": "Asteria", "destinationLabel": "Borealia", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 0 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 85000000 }, "startFrame": 270, "durationFrames": 150, "tieGroup": "top-distance" }
+            ]
           }
-        }
+        },
+        { "id": "source", "placement": { "width": 900, "height": 100, "x": 50, "y": 900 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.source" }] } },
+        { "id": "badge_4", "placement": { "width": 100, "height": 52, "x": 70, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 4 }, "startFrame": 30 },
+        { "id": "badge_3", "placement": { "width": 100, "height": 52, "x": 323, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 3 }, "startFrame": 90 },
+        { "id": "badge_2", "placement": { "width": 100, "height": 52, "x": 577, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 2 }, "startFrame": 210 },
+        { "id": "badge_1", "placement": { "width": 100, "height": 52, "x": 830, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 1 }, "startFrame": 270 },
+        { "id": "comparison", "placement": { "width": 900, "height": 220, "x": 50, "y": 620 }, "content": { "type": "COMPARISON", "left": { "amount": 9452, "startFrame": 210, "durationFrames": 150, "unit": "km" }, "right": { "amount": 9452, "startFrame": 270, "durationFrames": 150, "unit": "km" }, "equalityKey": "motion.compare.tie" }, "startFrame": 210 },
+        { "id": "stat_4", "placement": { "width": 430, "height": 130, "x": 40, "y": 624 }, "content": { "type": "STAT_CARD", "label": "Eluna to Faron", "value": 8564, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
+        { "id": "stat_3", "placement": { "width": 430, "height": 130, "x": 530, "y": 624 }, "content": { "type": "STAT_CARD", "label": "Cindra to Dorala", "value": 9275, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 210 }
+      ],
+      "tracks": [
+        { "nodeId": "stat_4", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "stat_3", "property": "REVEAL", "keyframes": [{ "frame": 90, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 130, "value": { "type": "SCALAR", "amount": 1000 } }] },
+        { "nodeId": "comparison", "property": "REVEAL", "keyframes": [{ "frame": 210, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 270, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] }
+      ]
+    },
+    {
+      "id": "end_hold",
+      "frames": 960,
+      "transition": "FADE",
+      "transitionFrames": 30,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "held_map",
+          "placement": { "width": 1000, "height": 520, "y": 40 },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": ["FR", "US", "JP", "BR", "AU", "ZA"],
+            "routes": [
+              { "id": "r10", "rank": 10, "distanceKm": 811, "originLabel": "Quillon", "destinationLabel": "Rivane", "origin": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 85000000 }, "destination": { "latitudeMicroDegrees": 80000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r9", "rank": 9, "distanceKm": 2021, "originLabel": "Ostara", "destinationLabel": "Pelagos", "origin": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 75000000 }, "destination": { "latitudeMicroDegrees": 70000000, "longitudeMicroDegrees": 130000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r8", "rank": 8, "distanceKm": 3368, "originLabel": "Mirelle", "destinationLabel": "Norvia", "origin": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 65000000 }, "destination": { "latitudeMicroDegrees": 60000000, "longitudeMicroDegrees": 128000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r7", "rank": 7, "distanceKm": 4874, "originLabel": "Kalei", "destinationLabel": "Lumen", "origin": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 55000000 }, "destination": { "latitudeMicroDegrees": 50000000, "longitudeMicroDegrees": 126000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r6", "rank": 6, "distanceKm": 6334, "originLabel": "Imara", "destinationLabel": "Jorune", "origin": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 45000000 }, "destination": { "latitudeMicroDegrees": 40000000, "longitudeMicroDegrees": 122000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r5", "rank": 5, "distanceKm": 7611, "originLabel": "Galea", "destinationLabel": "Haven", "origin": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 35000000 }, "destination": { "latitudeMicroDegrees": 30000000, "longitudeMicroDegrees": 116000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r4", "rank": 4, "distanceKm": 8564, "originLabel": "Eluna", "destinationLabel": "Faron", "origin": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 25000000 }, "destination": { "latitudeMicroDegrees": 20000000, "longitudeMicroDegrees": 108000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r3", "rank": 3, "distanceKm": 9275, "originLabel": "Cindra", "destinationLabel": "Dorala", "origin": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 15000000 }, "destination": { "latitudeMicroDegrees": 10000000, "longitudeMicroDegrees": 100000000 }, "startFrame": 0, "durationFrames": 0 },
+              { "id": "r2", "rank": 2, "distanceKm": 9452, "originLabel": "Solace", "destinationLabel": "Trellis", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 5000000 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 90000000 }, "startFrame": 0, "durationFrames": 0, "tieGroup": "top-distance" },
+              { "id": "r1", "rank": 1, "distanceKm": 9452, "originLabel": "Asteria", "destinationLabel": "Borealia", "origin": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 0 }, "destination": { "latitudeMicroDegrees": 0, "longitudeMicroDegrees": 85000000 }, "startFrame": 0, "durationFrames": 0, "tieGroup": "top-distance" }
+            ]
+          }
+        },
+        { "id": "closing", "placement": { "width": 880, "height": 160, "anchor": "CENTER", "y": 200 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.end", "style": "EMPHASIS" }] } }
+      ],
+      "tracks": [
+        { "nodeId": "closing", "property": "REVEAL", "keyframes": [{ "frame": 0, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 60, "value": { "type": "SCALAR", "amount": 1000 }, "easing": "EASE_IN_OUT_CUBIC" }] }
       ]
     }
   ]

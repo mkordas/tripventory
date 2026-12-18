@@ -7,6 +7,7 @@ import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Isolated
 import java.nio.file.Files
 import java.time.LocalDate
 import java.util.Locale
@@ -17,6 +18,7 @@ import kotlin.math.ceil
  * The journey must work; timing is evidence, not an absolute CI threshold.
  */
 @Tag("performance")
+@Isolated
 class WebPerformanceSmokeTest : WebE2ESupport() {
     override val recordBrowserEvidence = false
 

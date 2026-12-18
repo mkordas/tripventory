@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -363,7 +364,8 @@ internal fun OmniSearchBar(
     onUnescoKindsSelected: (Set<UnescoKind>) -> Unit = {},
     remainingUnescoResults: Int = 0,
     onShowMoreUnesco: () -> Unit = {},
-    searchFocus: FocusRequester = androidx.compose.runtime.remember { FocusRequester() }
+    searchFocus: FocusRequester = androidx.compose.runtime.remember { FocusRequester() },
+    onSearchFocusChanged: (Boolean) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val searchPlaceholder = strings.text(UiTextWorld.EXPLORE_SEARCH_LABEL)
@@ -424,6 +426,7 @@ internal fun OmniSearchBar(
                             .fillMaxWidth()
                             .semantics { contentDescription = searchPlaceholder }
                             .focusRequester(searchFocus)
+                            .onFocusChanged { onSearchFocusChanged(it.isFocused) }
                             .testTag("explore-omni-search")
                     )
                 }

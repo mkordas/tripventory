@@ -1,0 +1,8 @@
+{
+  "checkpoints": [
+    ["flight-open-jaw-prompt-wide", "desktop"],
+    ["flight-open-jaw-draft-phone", "mobile"],
+    ["road-gpx-preview-phone", "mobile"]
+  ],
+  "paths": []
+}

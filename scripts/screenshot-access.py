@@ -23,6 +23,7 @@ TTL = 30 * 86400
 ROOT = Path(__file__).resolve().parent
 ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError, subprocess.SubprocessError)
 METRICS = {"metadata_requests": 0, "image_requests": 0, "download_bytes": 0}
+PUBLIC_SCREENSHOT_REPO = "mkordas/tripventory"
 
 
 def selector(body):
@@ -118,6 +119,27 @@ def gh(repo, deadline, endpoint, output=None, raw=False):
             METRICS["download_bytes"] += os.fstat(output.fileno()).st_size
 
 
+def public_png(commit, path, output, deadline):
+    # The official gh client can try to decode this binary API response as text
+    # ("short source buffer"). Public originals can use GitHub's raw host without
+    # credentials and without a second request or a redirect.
+    remaining = min(8, deadline - time.monotonic())
+    if remaining <= 0:
+        raise TimeoutError("Screenshot access budget exhausted")
+    url = f"https://raw.githubusercontent.com/{PUBLIC_SCREENSHOT_REPO}/{commit}/{path}"
+    args = ["curl", "-q", "--proto", "=https", "--fail", "--silent", "--show-error",
+            "--max-time", str(remaining), "--max-filesize", str(LIMIT), "--", url]
+    # Preserve the Codex sandbox proxy, but not GitHub tokens, user curl settings or other credentials.
+    env = {key: value for key, value in os.environ.items()
+           if key.lower() in {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir"}}
+    METRICS["image_requests"] += 1
+    try:
+        subprocess.run(args, stdout=output, stderr=subprocess.DEVNULL, env=env,
+                       timeout=remaining, check=True)
+    finally:
+        METRICS["download_bytes"] += os.fstat(output.fileno()).st_size
+
+
 def get_comment(repo, pr, comment_id, deadline):
     comment = json.loads(gh(repo, deadline, f"issues/comments/{comment_id}"))
     if comment.get("id") != comment_id or comment.get("issue_url") != f"https://api.github.com/repos/{repo}/issues/{pr}":
@@ -196,11 +218,15 @@ def download(repo, manifest, view, cache, deadline):
     path = cache / view["sha256"] / "image.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     prefix = f"PR-{manifest['pr']}/{manifest['head']}/{manifest['key']}"
-    endpoint = f"contents/{prefix}/{view['id']}.png?ref={manifest['commit']}"
+    relative = f"{prefix}/{view['id']}.png"
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
         temp = Path(out.name)
         try:
-            gh(repo, deadline, endpoint, output=out, raw=True)
+            if repo == PUBLIC_SCREENSHOT_REPO:
+                public_png(manifest["commit"], relative, out, deadline)
+            else:
+                endpoint = f"contents/{relative}?ref={manifest['commit']}"
+                gh(repo, deadline, endpoint, output=out, raw=True)
             out.close()
             if not valid(temp, view):
                 raise ValueError("Screenshot digest or viewport mismatch")
