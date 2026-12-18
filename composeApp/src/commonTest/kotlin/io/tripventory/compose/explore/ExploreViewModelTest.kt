@@ -431,6 +431,26 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `HTTP 304 reuses the already validated map edition instance`() = runTest {
+        val vm = ExploreViewModel("acct-unchanged")
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        val edition = validSnapshot("v1", basePlaces())
+        store.save(edition)
+        var cachedDuringFetch: io.tripventory.shared.explore.ExploreCatalogue? = null
+        val sync = PlaceCatalogSync({ version ->
+            assertEquals("v1", version)
+            cachedDuringFetch = vm.uiState.value.catalogue
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+
+        vm.loadCatalogue(cat, "en")
+
+        assertSame(assertNotNull(cachedDuringFetch), vm.uiState.value.catalogue)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
     fun `HTTP 304 Unchanged without a valid cached edition keeps catalogueFresh false and surfaces error`() = runTest {
         val storage = ExploreVmTestStorage()
         val store = PlaceLocalStore(storage)
