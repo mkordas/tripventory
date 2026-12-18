@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:321": {
-      "owner": "fix-manual-20261218T115033Z",
-      "key": "pr:321",
-      "operation": "Keep the real API historical flight fixture after local startup",
-      "expectedHead": "f5223c1b0d9d837faa2b9c9e9949dc8270e142c1",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T11:54:44.030Z",
-      "leaseUntil": "2026-12-18T12:14:44.030Z"
-    }
-  }
+  "leases": {}
 }
