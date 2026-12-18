@@ -110,7 +110,9 @@ fun CountryHistoryImportCard(
     val scope = rememberCoroutineScope()
     var progress by remember(api) { mutableStateOf<CountryProgressDto?>(null) }
     var pending by remember(api) { mutableStateOf<List<CountryHistoryProposalDto>>(emptyList()) }
-    var results by remember(api) { mutableStateOf<List<CountryHistoryResultDto>>(emptyList()) }
+    var results by remember(api) {
+        mutableStateOf<List<Pair<CountryHistoryEntryDto, CountryHistoryResultDto>>>(emptyList())
+    }
     var selected by remember(api) { mutableStateOf<Set<String>>(emptySet()) }
     val editPicks = remember(api) { mutableStateMapOf<String, WhenPick>() }
     var text by remember(api) { mutableStateOf("") }
@@ -151,9 +153,12 @@ fun CountryHistoryImportCard(
             if (generation != pendingRefreshGeneration) return@launch
             result
                 .onSuccess { refreshed ->
+                    val before = pending.associateBy { it.id }
+                    val after = refreshed.associateBy { it.id }
+                    editPicks.keys.filter { id -> after[id] == null || before[id] != after[id] }
+                        .forEach { editPicks.remove(it) }
                     pending = refreshed
-                    selected = selected.intersect(refreshed.map { it.id }.toSet())
-                    editPicks.clear()
+                    selected = selected.intersect(after.keys)
                     pendingLoadFailed = false
                 }
                 .onFailure { pendingLoadFailed = true; error = strings.text(UiTextCountryHistory.PENDING_FAILED) }
@@ -182,15 +187,26 @@ fun CountryHistoryImportCard(
     }
 
     fun stage(entries: List<CountryHistoryEntryDto>, pickedIndex: Int? = null) {
+        if (staging || preferencesBusy || progress?.allowManualCountryMarking != true) return
         staging = true
         error = null
         scope.launch {
             cancellableRunCatching { flightApi.stageCountryHistory(StageCountryHistoryRequestDto(entries)) }
                 .onSuccess { response ->
                     if (pickedIndex != null) {
-                        results = results.toMutableList().also { it[pickedIndex] = response.results.single() }
+                        val row = results.getOrNull(pickedIndex)
+                        val updated = response.results.singleOrNull()?.takeIf { it.index == 0 }
+                        if (row != null && updated != null) {
+                            results = results.toMutableList().also { it[pickedIndex] = row.first to updated }
+                        } else error = strings.text(UiTextCountryHistory.STAGE_FAILED)
                     } else {
-                        results = response.results
+                        val byIndex = response.results.associateBy { it.index }
+                        if (response.results.size == entries.size && byIndex.keys == entries.indices.toSet()) {
+                            results = entries.mapIndexed { index, entry -> entry to byIndex.getValue(index) }
+                        } else {
+                            results = emptyList()
+                            error = strings.text(UiTextCountryHistory.STAGE_FAILED)
+                        }
                     }
                     refreshPending()
                 }
@@ -247,6 +263,8 @@ fun CountryHistoryImportCard(
                 .onSuccess { confirmed ->
                     pending = pending.filterNot { it.id in ids }
                     selected = selected - ids.toSet()
+                    ids.forEach { editPicks.remove(it) }
+                    refreshPending()
                     message = strings.text(UiTextCountryHistory.CONFIRMED)
                     onCountryChanged()
                 }
@@ -325,7 +343,7 @@ fun CountryHistoryImportCard(
                 else Text(strings.text(UiTextCountryHistory.STAGE))
             }
 
-            results.forEachIndexed { index, result ->
+            results.forEachIndexed { index, (entry, result) ->
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(16.dp),
@@ -340,27 +358,15 @@ fun CountryHistoryImportCard(
                             "OUTSIDE_LENS" -> strings.text(UiTextCountryHistory.STATUS_OUTSIDE_LENS, result.country?.name.orEmpty())
                             else -> result.status
                         }
-                        Text("${index + 1}. ${names.getOrNull(index).orEmpty()}", style = MaterialTheme.typography.labelMedium)
+                        Text("${index + 1}. ${entry.name.orEmpty()}", style = MaterialTheme.typography.labelMedium)
                         Text(label, style = MaterialTheme.typography.bodyMedium)
                         if (result.status == "AMBIGUOUS") {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 result.candidates.forEach { candidate ->
                                     FilterChip(
                                         selected = false,
-                                        onClick = {
-                                            val whenValue = countryWhen(whenPick)
-                                            stage(
-                                                listOf(
-                                                    CountryHistoryEntryDto(
-                                                        countryId = candidate.id,
-                                                        precision = whenValue.precision,
-                                                        startsOn = whenValue.startsOn,
-                                                        endsOn = whenValue.endsOn
-                                                    )
-                                                ),
-                                                pickedIndex = index
-                                            )
-                                        },
+                                        onClick = { stage(listOf(entry.copy(name = null, countryId = candidate.id)), pickedIndex = index) },
+                                        enabled = !staging && !preferencesBusy && manualAllowed,
                                         label = { Text(candidate.name) },
                                         modifier = Modifier.testTag("country-history-candidate-${candidate.id}")
                                     )

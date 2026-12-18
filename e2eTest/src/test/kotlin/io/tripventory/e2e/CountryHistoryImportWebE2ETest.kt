@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -46,6 +47,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         var pendingReads = 0
         var stageAttempts = 0
         var confirmedRequest: String? = null
+        var selectedCandidateRequest: String? = null
         var dismissed = false
 
         page.route("**/api/v1/countries") { route ->
@@ -70,7 +72,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                     else route.fulfillJson(
                         200,
                         """[
-                            {"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},
+                            ${if (confirmedRequest == null) """{"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},""" else ""}
                             ${if (dismissed) "" else """{"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},"""}
                             {"id":"p3","country":{"id":"c6","name":"Croatia","isoAlpha2":"HR"},"precision":"YEAR","startsOn":"2018-01-01","endsOn":"2018-12-31"}
                         ]"""
@@ -84,6 +86,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                             """{"type":"about:blank","title":"Conflict","status":409,"detail":"Turn on marking countries by hand."}"""
                         )
                     } else if (route.request().postData().orEmpty().contains(""""countryId":"c3"""")) {
+                        selectedCandidateRequest = route.request().postData()
                         route.fulfillJson(
                             201,
                             """{"results":[{"index":0,"status":"STAGED","proposalId":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"}}]}"""
@@ -145,7 +148,15 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-result-3")).containsText("Already in your history or suggestions: France")
         assertThat(page.locator("#country-history-result-4")).containsText("Outside your country settings: Svalbard")
 
+        page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input")
+        page.locator("#country-history-when-today").clickComposeInMainList()
+        page.locator("#country-history-when-done").clickComposeInMainList()
+        assertThat(page.locator("#country-history-result-1")).containsText("2. Congo")
         page.locator("#country-history-candidate-c3").clickComposeInMainList()
+        page.waitForCondition { selectedCandidateRequest != null }
+        val selection = selectedCandidateRequest.orEmpty().filterNot(Char::isWhitespace)
+        assertTrue(selection.contains(""""startsOn":"2019-01-01"""") && selection.contains(""""endsOn":"2019-12-31""""),
+            "Ambiguity must keep the staged date, not the current form date")
         page.locator("#country-history-proposal-p2").waitFor()
         page.locator("#country-history-select-p1").clickComposeInMainList()
         page.locator("#country-history-select-p2").clickComposeInMainList()
