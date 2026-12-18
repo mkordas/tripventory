@@ -1,0 +1,14 @@
+{
+  "pr": 344,
+  "head": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
+  "revision": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
+  "spec": "candidate-reviewed-score-card-saved",
+  "views": [
+    "candidate-reviewed-score-card-saved"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "candidate-reviewed-score-card-saved": "desktop"
+  },
+  "key": "b1c7e28fd636a1c1"
+}
