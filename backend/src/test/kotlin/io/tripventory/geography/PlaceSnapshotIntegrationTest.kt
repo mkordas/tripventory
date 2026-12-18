@@ -37,6 +37,31 @@ class PlaceSnapshotIntegrationTest {
     @Autowired
     private lateinit var sightRepository: io.tripventory.sights.application.SightCatalogRepository
 
+    @Autowired
+    private lateinit var scoreSeeder: io.tripventory.explore.application.ApprovedSightScoreSeedRunner
+
+    @Test
+    fun `approved catalogue seed is exact and preserves operator edits`() {
+        val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
+            .deterministicUuid("TRIPVENTORY_SIGHT:matterhorn")
+        val broader = io.tripventory.sights.application.CuratedSightCatalogLoader
+            .deterministicUuid("TRIPVENTORY_SIGHT:angkor-wat")
+        fun rationale() = jdbc.queryForObject("SELECT rationale FROM sight_score WHERE geo_entity_id = ?",
+            String::class.java, matterhorn)
+        val original = requireNotNull(rationale())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
+            Int::class.java, matterhorn))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
+            Int::class.java, broader))
+        try {
+            jdbc.update("UPDATE sight_score SET rationale = 'operator change' WHERE geo_entity_id = ?", matterhorn)
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            assertEquals("operator change", rationale())
+        } finally {
+            jdbc.update("UPDATE sight_score SET rationale = ? WHERE geo_entity_id = ?", original, matterhorn)
+        }
+    }
+
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
 

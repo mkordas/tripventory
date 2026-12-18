@@ -131,6 +131,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     val pilotSerializer = String.serializer()
     var pilotAllowed by remember(accountNamespace, api) { mutableStateOf(false) }
     var pilot by remember(accountNamespace, api) { mutableStateOf<Map<String, SightScore>>(emptyMap()) }
+    var ownerApproved by remember(accountNamespace, api) { mutableStateOf<Map<String, SightScore>>(emptyMap()) }
     LaunchedEffect(accountNamespace, api, retry) {
         val allowed = cancellableRunCatching { api.candidatePilotAccess() }.getOrNull()
         if (allowed == true) {
@@ -142,6 +143,9 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             if (allowed == false) readCache.remove(pilotKey)
         }
         pilotAllowed = allowed == true
+        ownerApproved = if (allowed == true) {
+            cancellableRunCatching { api.ownerApprovedCandidateScores() }.getOrElse { emptyMap() }
+        } else emptyMap()
     }
     var pilotError by remember(accountNamespace) { mutableStateOf<String?>(null) }
     fun resetPilotSelection() {
@@ -204,7 +208,10 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_NOTE), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val current = remember(snapshot, pilot) { snapshot?.let { PrivateSightScorePilot.apply(it, pilot) } }
+        val current = remember(snapshot, pilot, ownerApproved, pilotAllowed) {
+            val owned = if (pilotAllowed) pilot + ownerApproved else emptyMap()
+            snapshot?.let { PrivateSightScorePilot.apply(it, owned) }
+        }
         if (stale) {
             Text(strings.text(if (current == null) UiTextWorld.EXPLORE_PREVIEW_UNAVAILABLE else UiText.STATE_OFFLINE))
             TextButton(onClick = { retry++ }, enabled = !loading) { Text(strings.text(UiText.STATE_RETRY)) }
@@ -236,7 +243,9 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
         }
         pilotError?.let { Text(strings.text(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         if (pilot.isNotEmpty()) {
-            val matched = remember(current) { current.places.count { it.score != null } }
+            val matched = remember(current, pilot, ownerApproved) {
+                current.places.count { it.id in pilot && it.id !in ownerApproved }
+            }
             Text(strings.text(UiTextWorld.SIGHT_PILOT_COUNT, matched), modifier = Modifier.testTag("candidate-preview-pilot-count"),
                 style = MaterialTheme.typography.bodySmall)
         }

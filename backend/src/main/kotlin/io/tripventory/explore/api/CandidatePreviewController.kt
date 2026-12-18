@@ -1,8 +1,10 @@
 package io.tripventory.explore.api
 
+import io.tripventory.explore.application.ApprovedSightScoreSeeds
 import io.tripventory.explore.application.CandidatePreviewCatalogue
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
+import io.tripventory.shared.api.SightScore
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
@@ -26,6 +28,14 @@ class CandidatePreviewController(
     fun pilotAccess(): ResponseEntity<Boolean> {
         val userId = currentUser.requireUserId()
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(userId == pilotOwner)
+    }
+
+    /** The owner's approved research batch, including rows not yet bound to official canonical IDs. */
+    @GetMapping("/api/v1/explore/candidate-preview/owner-approved-scores")
+    fun ownerApprovedScores(): ResponseEntity<Map<String, SightScore>> {
+        val authorized = currentUser.requireUserId() == pilotOwner
+        val scores = if (authorized) ApprovedSightScoreSeeds.ownerScores else emptyMap()
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(scores)
     }
 
     @GetMapping("/api/v1/explore/candidate-preview")
