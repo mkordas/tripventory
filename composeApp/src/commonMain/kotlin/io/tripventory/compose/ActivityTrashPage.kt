@@ -45,11 +45,11 @@ internal fun ActivityTrashPage(
     var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
-    var restoring by remember { mutableStateOf(setOf<String>()) }
+    var restoring by remember { mutableStateOf(false) }
     var focusedRestoreId by remember { mutableStateOf<String?>(null) }
 
     suspend fun load() {
-        runCatching { api.listTrash() }
+        cancellableRunCatching { api.listTrash() }
             .onSuccess { items = it; loadFailed = false }
             .onFailure { if (items == null) loadFailed = true }
     }
@@ -73,32 +73,36 @@ internal fun ActivityTrashPage(
             list == null -> Text(strings.text(UiTextTrash.LOADING))
             list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
             else -> list.forEach { item ->
-                TrashRow(item, strings, busy = restoring.isNotEmpty(), onRestoreFocusChanged = { focused ->
+                TrashRow(item, strings, busy = restoring, onRestoreFocusChanged = { focused ->
                     if (focused) focusedRestoreId = item.activityId
                     else if (focusedRestoreId == item.activityId) focusedRestoreId = null
                 }) {
+                    if (restoring) return@TrashRow
+                    restoring = true
                     scope.launch {
-                        restoring = restoring + item.activityId
-                        runCatching { api.restoreActivity(item.activityId) }
-                            .onSuccess {
-                                items = items?.filterNot { it.activityId == item.activityId }
-                                notice = strings.text(UiTextTrash.RESTORED)
-                                onRestored()
-                                load()
-                            }
-                            .onFailure { error ->
-                                notice = when {
-                                    ActivityTrashLogic.isExpired(error) -> {
-                                        // The server already confirmed this row is gone. Do not leave an
-                                        // impossible action visible while waiting for another network read.
-                                        if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
-                                        items = items?.filterNot { it.activityId == item.activityId }
-                                        strings.text(UiTextTrash.RESTORE_EXPIRED)
-                                    }
-                                    else -> ActivityTrashLogic.conflictMessage(error) ?: strings.text(UiTextTrash.RESTORE_FAILED)
+                        try {
+                            cancellableRunCatching { api.restoreActivity(item.activityId) }
+                                .onSuccess {
+                                    items = items?.filterNot { it.activityId == item.activityId }
+                                    notice = strings.text(UiTextTrash.RESTORED)
+                                    onRestored()
+                                    load()
                                 }
-                            }
-                        restoring = restoring - item.activityId
+                                .onFailure { error ->
+                                    notice = when {
+                                        ActivityTrashLogic.isExpired(error) -> {
+                                            // The server already confirmed this row is gone. Do not leave an
+                                            // impossible action visible while waiting for another network read.
+                                            if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
+                                            items = items?.filterNot { it.activityId == item.activityId }
+                                            strings.text(UiTextTrash.RESTORE_EXPIRED)
+                                        }
+                                        else -> ActivityTrashLogic.conflictMessage(error) ?: strings.text(UiTextTrash.RESTORE_FAILED)
+                                    }
+                                }
+                        } finally {
+                            restoring = false
+                        }
                     }
                 }
             }

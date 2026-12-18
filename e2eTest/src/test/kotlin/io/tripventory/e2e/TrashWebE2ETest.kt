@@ -22,6 +22,7 @@ class TrashWebE2ETest : WebE2ESupport() {
         val restorePath = "**/api/v1/activities/$expired/restore"
         var listRequests = 0
         var restoreRequests = 0
+        var pendingRestore: Route? = null
         fun reply(route: Route, status: Int, json: String) {
             route.fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json").setBody(json))
         }
@@ -34,7 +35,7 @@ class TrashWebE2ETest : WebE2ESupport() {
         }
         page.route(restorePath) { route ->
             restoreRequests++
-            reply(route, 404, """{"message":"Deleted activity is no longer available"}""")
+            pendingRestore = route
         }
         try {
             page.navigate("$webBaseUrl/#/trash")
@@ -43,6 +44,10 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertThat(restore).hasCount(2)
             assertThat(trash.getByText("Flight")).isVisible()
             restore.first().clickComposeInMainList()
+            page.waitForCondition { pendingRestore != null }
+            assertThat(restore.first()).isDisabled()
+            assertThat(restore.last()).isDisabled()
+            reply(requireNotNull(pendingRestore), 404, """{"message":"Deleted activity is no longer available"}""")
             val notice = trash.locator("#trash-notice")
             assertThat(notice).containsText("can no longer be restored")
             assertThat(trash.getByText("Flight")).hasCount(0)
