@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:330": {
+      "owner": "dot:330:warm:1797597500016",
+      "key": "pr:330",
+      "operation": "one iOS warm-cache benchmark",
+      "expectedHead": "7df551c6a3d876e0a64520db496e98c20f14239d",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T12:38:21.287Z",
+      "leaseUntil": "2026-12-18T12:58:21.287Z"
+    }
+  }
 }
