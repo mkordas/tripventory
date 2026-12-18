@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "visual-20261218T2134Z-344-selection",
-      "key": "pr:344",
-      "operation": "select two precise score-card screenshots under saved Visual Review instruction",
-      "expectedHead": "1ccd4abac9a0e02ea5b5c14e0a8a4acceefbb4d8",
-      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
-      "acquiredAt": "2026-12-18T21:37:11.370Z",
-      "leaseUntil": "2026-12-18T21:57:11.370Z"
-    }
-  }
+  "leases": {}
 }
