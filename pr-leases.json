@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:road-trip-single-stop-distance": {
+      "owner": "defect-20261218T2206Z",
+      "key": "new:road-trip-single-stop-distance",
+      "operation": "create separate fix for one valid stop incorrectly reported as missing coordinates",
+      "expectedHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "acquiredAt": "2026-12-18T22:05:47.769Z",
+      "leaseUntil": "2026-12-18T22:25:47.769Z"
+    }
+  }
 }
