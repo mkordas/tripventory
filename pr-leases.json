@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "agent-productivity-20261218T115434Z",
+      "key": "new:agent-productivity",
+      "operation": "new claim exit code guidance PR",
+      "expectedHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T11:56:08.729Z",
+      "leaseUntil": "2026-12-18T12:16:08.729Z"
+    }
+  }
 }
