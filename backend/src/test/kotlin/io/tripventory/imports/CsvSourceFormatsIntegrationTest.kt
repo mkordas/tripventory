@@ -42,6 +42,19 @@ class CsvSourceFormatsIntegrationTest {
     }
 
     @Test
+    fun `semicolon spreadsheet export stages one date-only flight without saving it`() {
+        val csv = "\uFEFF\"Date\";From;To;Flight_Number;Airline;Distance;Duration\r\n" +
+            "2019-05-09;FRA;KRK;LH1363;\"Carrier, Inc.; Europe\";900;02:00"
+        val preview = imports.preview(userId, csv)
+        assertEquals("OPENFLIGHTS", preview.sourceSchema)
+        val row = preview.rows.single()
+        assertEquals("READY", row.state)
+        assertEquals("LH1363", row.flightNumber)
+        assertEquals("DATE_ONLY", row.timePrecision)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
     fun `openflights rows stay date-only commit without a time and flag duplicates`() {
         val csv = listOf(
             openFlightsHeader,

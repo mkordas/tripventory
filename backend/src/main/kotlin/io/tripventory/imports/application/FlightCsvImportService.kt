@@ -73,7 +73,7 @@ class FlightCsvImportService(
         // are re-checked against the travel log (flagged as already imported, or importable again after a delete).
         if (existingBatch != null && existingBatch.second != "COMMITTED") return StagedBatch(existingBatch.first, reused = true)
 
-        val records = Rfc4180Parser.parse(csvText)
+        val records = Rfc4180Parser.parseFlightLog(csvText)
         require(records.size >= 2) { "CSV must contain a header and at least one data row" }
         require(records.size - 1 <= MAX_DATA_ROWS) { "CSV contains more than 5,000 data rows; split the file into smaller imports" }
         val headers = CsvSchemaDetector.normalise(records.first().values)
