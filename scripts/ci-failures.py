@@ -30,6 +30,10 @@ TEST_STEPS = {
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
+PLAYWRIGHT_ID_WAIT = re.compile(
+    r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
+    r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
+)
 
 
 def gh(repo, path, *, paginate=False, output=None):
@@ -78,6 +82,11 @@ def assertions_from_reports(reports):
                     continue
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
+                if "TimeoutError" in first:
+                    # Preserve the expected state of a plain test ID, not arbitrary selector text or stack frames.
+                    call = PLAYWRIGHT_ID_WAIT.search((element.text or "")[:8192]) or PLAYWRIGHT_ID_WAIT.search(message[:8192])
+                    if call:
+                        first += f"; waiting for {call['id']} to be {call['state']}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:

@@ -155,6 +155,31 @@ else:
         self.assertFalse(result.stdout)
         self.assertFalse(calls)
 
+    def test_playwright_timeout_keeps_only_the_safe_id_and_expected_state(self):
+        (self.directory / "TEST-playwright.xml").write_text(
+            '''<testsuite>
+               <testcase classname="FlightsE2E" name="nearby sights">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   Call log:
+                   -   - waiting for locator("#discovery-sight-card") to be visible
+                     at irrelevant-stack-frame-https://example.invalid/private
+                 </failure>
+               </testcase>
+               <testcase classname="FlightsE2E" name="non-ID selector">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("text=private customer label") to be hidden
+                 </failure>
+               </testcase>
+               </testsuite>''', encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("nearby sights | com.microsoft.playwright.TimeoutError: Error {; "
+                      "waiting for #discovery-sight-card to be visible", result.stdout)
+        self.assertNotIn("stack-frame", result.stdout)
+        self.assertNotIn("customer label", result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 2)
+        self.assertFalse(calls)
+
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):
         path = self.directory / "TEST-many.xml"
         path.write_text("<testsuite>" + "".join(
