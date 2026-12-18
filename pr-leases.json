@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:317": {
-      "owner": "interaction-20261218T1007Z-overlap",
-      "key": "pr:317",
-      "operation": "fix map interaction",
-      "expectedHead": "27f038aa53c3463765009ae2afc0a079a06370ce",
-      "baseHead": "ac3edd97463bdbcf0b8754ed9ea300245cda85ab",
-      "acquiredAt": "2026-12-18T10:11:43.703Z",
-      "leaseUntil": "2026-12-18T10:31:43.703Z"
-    }
-  }
+  "leases": {}
 }
