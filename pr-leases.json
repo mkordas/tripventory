@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:417": {
+      "owner": "dot:static-complete:417:1797632479211",
+      "key": "pr:417",
+      "operation": "Correct eight retired airports' provider identities and add retention fixture",
+      "expectedHead": "2e8c43de6d2a7f19be8c8c1cd3b86d046f26fd06",
+      "baseHead": "0e0a5b3244516a4e73d36213f8f920d5eaa84dbe",
+      "acquiredAt": "2026-12-18T22:21:19.211Z",
+      "leaseUntil": "2026-12-18T22:41:19.211Z"
+    }
+  }
 }
