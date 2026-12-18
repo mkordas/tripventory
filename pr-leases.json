@@ -1,32 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:366": {
-      "owner": "dot:fix-followup:1797614141507",
-      "key": "pr:366",
-      "operation": "Integrate #361 for confirmed old Catalogue failure",
-      "expectedHead": "9fa6142d8aed667c83efee6413c41a7c29661fc4",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:15:43.103Z",
-      "leaseUntil": "2026-12-18T17:35:43.103Z"
-    },
-    "pr:344": {
-      "owner": "dot:fix-followup:1797614141507",
-      "key": "pr:344",
-      "operation": "Integrate #361 for confirmed old Catalogue failure",
-      "expectedHead": "b71a79a9b556d90b8b0d86c0247a2874ae788c65",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:15:43.103Z",
-      "leaseUntil": "2026-12-18T17:35:43.103Z"
-    },
-    "pr:378": {
-      "owner": "dot:fix-followup:1797614141507",
-      "key": "pr:378",
-      "operation": "Integrate #361 for confirmed old Catalogue failure",
-      "expectedHead": "08599085c24cebb56449b6fd17855b68e43d69e2",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:15:43.103Z",
-      "leaseUntil": "2026-12-18T17:35:43.103Z"
-    }
-  }
+  "leases": {}
 }
