@@ -98,6 +98,68 @@ class GenerateArtRegistryTest(unittest.TestCase):
             path.write_text(gen.render_tsv(header, rows, path.read_text().splitlines()[:2]), encoding="utf-8")
             self.assertTrue(any("factual brief must be READY" in e for e in gen.check_artifacts(root, require_ready=True)))
 
+    def test_golden_readiness_only_reports_draft_golden_keys(self):
+        manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
+        expected = set()
+        for shard in manifest["shards"]:
+            _, rows = gen.read_tsv(gen.ROOT / shard["briefsFile"])
+            expected.update(row["art_key"] for row in rows
+                            if row["art_key"] in gen.GOLDEN_SET and row["brief_review_status"] != "READY")
+        errors = gen.check_artifacts(gen.ROOT, require_ready=True, ready_shard="golden")
+        self.assertEqual(expected, {error.split(": ", 1)[0] for error in errors})
+        self.assertTrue(all(error.endswith("READY before drawing") for error in errors))
+        self.assertEqual(["Unknown readiness shard: typo"], gen.check_artifacts(
+            gen.ROOT, require_ready=True, ready_shard="typo"
+        ))
+
+    def test_original_golden_review_keeps_owner_attestation_and_binding(self):
+        places, _, _ = gen.load_canonical_places(gen.ROOT)
+        by_key = {place.art_key: place for place in places}
+        for key in ("sight-eiffel-tower", "sight-colosseum"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                place = by_key[key]
+                row = gen.build_brief_row(place)
+                features = row["candidate_features"].split("|")
+                row.update(brief_review_status="READY", references="", reviewer="mkordas",
+                           must_show_features="|".join(features), lookalikes="reviewed peer fixture",
+                           distinguishing_features="reviewed form fixture")
+                self.assertEqual([], gen.validate_brief_row(row, "test/01"))
+                self.assertTrue(any("expected >=2 references" in e for e in gen.validate_brief_row(
+                    dict(row, art_key="sight-not-golden-fixture"), "test/01")))
+                self.assertTrue(any("expected >=2 references" in e for e in gen.validate_brief_row(
+                    dict(row, references="https://example.org/a (Fixture, CC BY 4.0)"), "test/01")))
+                evidence = gen.review_template(place, row)
+                path = gen.review_path(root, "test/01", key)
+                path.parent.mkdir(parents=True)
+                def validate(payload):
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    return gen.validate_review(root, "test/01", place, row)
+                self.assertTrue(validate(evidence), "unsigned template must not pass")
+                evidence.update(author="art-fixture", reviewedOn="2026-01-01", originalWork=True,
+                                ownerReviewUrl="https://github.com/mkordas/tripventory/pull/42#pullrequestreview-1",
+                                verifiedFeatures=features)
+                if place.component_count > 1:
+                    evidence["componentSelection"] = {"scope": "COMPONENT", "componentRef": place.components[0][0],
+                                                       "rationale": "Pinned component fixture"}
+                self.assertEqual([], validate(evidence))
+                self.assertTrue(validate(dict(evidence, ownerReviewUrl="https://example.org/review")))
+                self.assertTrue(validate(dict(evidence, originalWork=False)))
+                self.assertTrue(validate(dict(evidence, author=evidence["reviewer"])))
+                self.assertTrue(validate(dict(evidence, author="@MKORDAS")))
+                other_row = dict(row, reviewer="other-reviewer")
+                other_evidence = dict(evidence, reviewer=other_row["reviewer"],
+                                      briefSha256=gen.fingerprint(other_row))
+                path.write_text(json.dumps(other_evidence), encoding="utf-8")
+                self.assertEqual([f"{key}: source-free golden review must declare the repository owner mkordas"],
+                                 gen.validate_review(root, "test/01", place, other_row))
+                self.assertTrue(validate(dict(evidence, verifiedFeatures=features[:-1])))
+                self.assertTrue(validate(dict(evidence, briefSha256="0" * 64)))
+                if place.component_count > 1:
+                    self.assertTrue(validate(dict(evidence, componentSelection={
+                        **evidence["componentSelection"], "componentRef": "not-pinned",
+                    })))
+
     def test_every_shipped_place_has_editorial_visual_concept(self):
         manifest = json.loads(gen.MANIFEST_PATH.read_text(encoding="utf-8"))
         keys = set()

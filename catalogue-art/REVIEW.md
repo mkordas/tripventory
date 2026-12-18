@@ -14,6 +14,10 @@ Keep the same geometry in ghost and inked states. Judge whether each place reads
 
 Any edit that changes one of the three protected drawings or its rendered pixels requires a fresh explicit owner decision. Record that decision against the new exact bytes and retain the prior provenance. Updating a checksum, regenerating a pack, or rewriting a fixture review cannot grant approval.
 
+## Original golden artwork (TV-890)
+
+The [golden execution guide](../docs/explore-art/GOLDEN_SET_EXECUTION.md) permits original draft sketches before the factual gate. For a golden SVG authored from scratch without third-party assets, the owner can verify required features and accept the design in the PR instead of preparing a two-source licence dossier. Use the original golden record only once the owner actually reviewed or merged the relevant scope. The owner can also be the independent visual reviewer when not the author; a blind recognition result is still recorded only if it actually happened. Other artwork follows the standard workflow below.
+
 ## 1. Roles and independence
 
 Three distinct responsibilities keep factual and visual gates honest:
@@ -27,7 +31,7 @@ Three distinct responsibilities keep factual and visual gates honest:
 |---|---|---|
 | **G1** Structure & 24 dp legibility | `scripts/place-art.sh validate` | Valid SVG subset (`viewBox="0 0 96 96"`, ordered `backdrop`/`subject`/`detail`/`accent` layers, token classes only, stroke widths `1.5`/`2`/`3`, `<= 60` paths, `<= 1,200` commands, `<= 8 KiB` in all JVM authoring commands), accents matching the brief and 12-hue palette, `96x96` `GLYPH` bounding-box occupancy **70–92 %**, and legible crisp `24 dp` essential silhouette on both dark and light backgrounds (fine `detail`/`backdrop` plate elements are exempt). |
 | **G2** Distinctness | `scripts/place-art.sh validate` + independent reviewer | `32x32` `GLYPH` silhouette IoU > `0.85` against **any** drawn SVG in the whole edition blocks unreviewed near-duplicates. Genuine architectural/natural siblings must declare `sibling_of` in `registry/<shard>.tsv`, show distinct `48 dp` `ICON` features on dark and light renders, and record an approved independent entry in `g2.siblingReviews`. |
-| **G3** Factual fidelity | Independent reviewer | Inspects the rendered `ICON` and `PLATE` contact sheet against the `READY` brief's `must_show_features` and licensed references, then records `g3` (`passed`, `reviewer`, `reviewedOn`, `verifiedFeatures`) in `catalogue-art/artwork-reviews/<shard>/<artKey>.json`. |
+| **G3** Factual fidelity | Independent reviewer | Inspects the rendered `ICON` and `PLATE` contact sheet against the `READY` brief's `must_show_features` and licensed references or original-golden owner evidence, then records `g3` (`passed`, `reviewer`, `reviewedOn`, `verifiedFeatures`) in `catalogue-art/artwork-reviews/<shard>/<artKey>.json`. |
 | **G4** Blind recognition | Independent reviewer (separate session) | Receives **only** the `ICON` render (`48 dp` dark + light, no filenames/briefs) and five shuffled candidate names/motifs (true item + 4 nearest peers by category and country). Every attempt (including failed attempts) is appended to `g4.attempts` before a `REVIEWED` promotion is permitted. |
 | **G5** Art direction | Owner | `TV-871` approves `STYLE.md` and `TV-890` freezes the golden 24; subsequent shard PRs embed contact sheets for sampling. |
 

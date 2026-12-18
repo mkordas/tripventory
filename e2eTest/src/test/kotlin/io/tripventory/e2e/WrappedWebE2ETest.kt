@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -225,9 +226,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-length-15").clickComposeInMainList()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
         page.locator("#motion-settings-toggle").clickComposeInMainList()
-        page.locator("#motion-scrub").scrollComposeIntoView()
-        val scrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
-        page.mouse().click(scrub.x + scrub.width * 0.55, scrub.y + scrub.height / 2)
+        page.locator("#wrapped-controls").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        // Closing the settings changes the actual Compose clip/scroll viewport.
+        // Settle the slider within that viewport before sending the single real pointer action.
+        page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.55)
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[5-9] / 0:15"))).waitFor()
         captureEvidence("wrapped-studio-video-stat-wide")
         // Desktop functional coverage must not depend on a preceding mobile resize.
