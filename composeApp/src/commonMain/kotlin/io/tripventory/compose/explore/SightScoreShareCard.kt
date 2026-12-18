@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArtRasterizer
 import io.tripventory.compose.cancellableRunCatching
@@ -41,7 +42,6 @@ import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.art.PlaceArtDrawing
-import io.tripventory.shared.explore.InkState
 import kotlinx.coroutines.launch
 
 /** Public catalogue inputs only: never a user identifier, a visit, a personal weight or a photo. */
