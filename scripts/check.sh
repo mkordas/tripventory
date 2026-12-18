@@ -47,7 +47,9 @@ case "$scope" in
         scope_args+=("-Ptripventory.webOnly=true")
         ;;
       *)
-        if [ "$module" = "backend" ] && [[ "$task" != *kover* ]]; then
+        if [ "$module" = "e2eTest" ] && { [ "$task" = "testClasses" ] || [ "$task" = "compileTestKotlin" ]; }; then
+          scope_args+=("-Ptripventory.e2eOnly=true")
+        elif [ "$module" = "backend" ] && [[ "$task" != *kover* ]]; then
           scope_args+=("-Ptripventory.backendOnly=true")
         elif { [ "$module" = "shared" ] || [ "$module" = "composeApp" ]; } && [[ "$task" == jvm* || "$task" == *Jvm* || "$task" = "placeArt" || "$task" = "runMotionHost" ]]; then
           scope_args+=("-Ptripventory.jvmOnly=true")
