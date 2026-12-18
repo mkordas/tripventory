@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "deep-fix-summary-20261218T121000Z",
-      "key": "pr:344",
-      "operation": "Correct outdated smoke instructions after removing pilot data",
-      "expectedHead": "b7d7b2d986c91b5478f166b76d44869b7d88f0a7",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:10:23.934Z",
-      "leaseUntil": "2026-12-18T12:30:23.934Z"
-    }
-  }
+  "leases": {}
 }
