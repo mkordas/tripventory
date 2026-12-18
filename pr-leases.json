@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot:new:app-performance:1797617139320",
-      "key": "new:app-performance",
-      "operation": "new scoped perf/catalogue-use-one-localized-text-lookup",
-      "expectedHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:05:40.136Z",
-      "leaseUntil": "2026-12-18T18:25:40.136Z"
-    }
-  }
+  "leases": {}
 }
