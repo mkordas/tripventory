@@ -277,7 +277,11 @@ private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOp
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .toggleable(value = item.selected, role = if (radio) Role.RadioButton else Role.Checkbox,
-                                    onValueChange = { focusManager.clearFocus(); item.toggle() })
+                                    onValueChange = {
+                                        // Only the radio choice dismisses the picker. Keep focus on multi-select rows.
+                                        if (radio) focusManager.clearFocus()
+                                        item.toggle()
+                                    })
                                 .testTag("explore-filter-${facet.tag}-${item.code}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
