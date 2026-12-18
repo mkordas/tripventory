@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -95,6 +96,7 @@ internal fun ExploreMapScreen(
     onCheckIn: (String) -> Unit,
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
+    onOpenCandidatePreview: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -290,6 +292,14 @@ internal fun ExploreMapScreen(
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
         )
+        onOpenCandidatePreview?.let { openPreview ->
+            TextButton(
+                onClick = openPreview,
+                modifier = Modifier.testTag("explore-candidate-preview-toggle"),
+            ) {
+                Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE))
+            }
+        }
     }
 
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -298,8 +308,9 @@ internal fun ExploreMapScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // Keep search usable with five translated controls at intermediate widths.
-            if (maxWidth >= 960.dp * fontScale) {
+            // Keep search usable when the preview action is present beside the translated map controls.
+            val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

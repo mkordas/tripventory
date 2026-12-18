@@ -160,16 +160,16 @@ internal fun ExploreScreen(
                 onClose = { quickCheckInOpen = false },
             )
         } else if (selectedSection == ExploreSection.MAP) {
-            TextButton(
-                onClick = {
-                    focusManager.clearFocus(force = true)
-                    candidatePreviewOpen = !candidatePreviewOpen
-                },
-                modifier = Modifier.testTag("explore-candidate-preview-toggle"),
-            ) {
-                Text(strings.text(if (candidatePreviewOpen) UiTextWorld.EXPLORE_PREVIEW_BACK else UiTextWorld.EXPLORE_PREVIEW_TITLE))
-            }
             if (candidatePreviewOpen) {
+                TextButton(
+                    onClick = {
+                        focusManager.clearFocus(force = true)
+                        candidatePreviewOpen = false
+                    },
+                    modifier = Modifier.testTag("explore-candidate-preview-toggle"),
+                ) {
+                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_BACK))
+                }
                 CandidatePreviewScreen(api, readCache, accountNamespace)
             } else ExploreMapScreen(
                 viewModel = exploreViewModel,
@@ -182,6 +182,10 @@ internal fun ExploreScreen(
                 active = true,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+                onOpenCandidatePreview = {
+                    focusManager.clearFocus(force = true)
+                    candidatePreviewOpen = true
+                },
                 sharedStore = exploreStore,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
