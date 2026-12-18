@@ -27,6 +27,7 @@ while IFS= read -r f; do
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py) ;; # changes job runs screenshot test modules
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
+    scripts/golden-art-packet.py|scripts/tests/test_golden_art_packet.py) ;; # covered by agent context digest
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
