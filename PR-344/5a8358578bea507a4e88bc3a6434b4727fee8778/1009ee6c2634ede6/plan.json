@@ -1,7 +1,7 @@
 {
   "pr": 344,
-  "head": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
-  "revision": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
+  "head": "5a8358578bea507a4e88bc3a6434b4727fee8778",
+  "revision": "5a8358578bea507a4e88bc3a6434b4727fee8778",
   "spec": "candidate-reviewed-score-card-saved",
   "views": [
     "candidate-reviewed-score-card-saved"
@@ -10,5 +10,5 @@
   "viewports": {
     "candidate-reviewed-score-card-saved": "desktop"
   },
-  "key": "b1c7e28fd636a1c1"
+  "key": "1009ee6c2634ede6"
 }
