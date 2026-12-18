@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:422": {
+      "owner": "dot:static-complete:422:1797633964363",
+      "key": "pr:422",
+      "operation": "Clarify separate cancellation and late-response checks in shared test strategy",
+      "expectedHead": "d6eeb2bdd3fd5b73c3f057a17d88d06fd15c89b6",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:46:04.363Z",
+      "leaseUntil": "2026-12-18T23:06:04.363Z"
+    }
+  }
 }
