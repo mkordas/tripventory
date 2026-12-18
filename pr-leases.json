@@ -27,15 +27,6 @@
       "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
       "acquiredAt": "2026-12-18T18:16:24.196Z",
       "leaseUntil": "2026-12-18T18:36:24.196Z"
-    },
-    "pr:396": {
-      "owner": "dot:body1913:396:1797617802472",
-      "key": "pr:396",
-      "operation": "correct required PR body heading and declare no UI",
-      "expectedHead": "d81df927845c8a8f8c66926132f8d6eae19727ed",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:16:43.641Z",
-      "leaseUntil": "2026-12-18T18:36:43.641Z"
     }
   }
 }
