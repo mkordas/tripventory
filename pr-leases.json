@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:400": {
-      "owner": "dot:targeted-visual:400:1797621229919",
-      "key": "pr:400",
-      "operation": "request exact airport-local-time phone and desktop screenshots",
-      "expectedHead": "52e96a587cfb7225bed8e08433c828549e4229c3",
-      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "acquiredAt": "2026-12-18T19:13:50.605Z",
-      "leaseUntil": "2026-12-18T19:33:50.605Z"
-    }
-  }
+  "leases": {}
 }
