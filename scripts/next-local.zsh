@@ -257,6 +257,7 @@ check_model_access
 # Scope these two overrides to the interactive session; preserve inherited Git config.
 git_config_count="${GIT_CONFIG_COUNT:-0}"
 [[ "$git_config_count" == <0-999998> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
+git_config_count=$(( 10#$git_config_count ))
 export "GIT_CONFIG_KEY_$git_config_count=maintenance.auto" "GIT_CONFIG_VALUE_$git_config_count=false"
 (( git_config_count += 1 ))
 export "GIT_CONFIG_KEY_$git_config_count=gc.auto" "GIT_CONFIG_VALUE_$git_config_count=0"

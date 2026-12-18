@@ -145,6 +145,16 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("git config keep:false:0", self.events())
 
+    def test_interactive_git_normalizes_zero_padded_config_counts(self):
+        for count, inherited, fixture in (
+            ("00", {}, ""),
+            ("01", dict(GIT_CONFIG_KEY_0="tripventory.fixture", GIT_CONFIG_VALUE_0="keep"), "keep"),
+        ):
+            with self.subTest(count=count):
+                result = self.launch("/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"git config {fixture}:false:0", self.events())
+
     def new_claim_worktree(self):
         started = self.launch("/next", "med")
         self.assertEqual(0, started.returncode, started.stderr)
