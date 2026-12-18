@@ -21,6 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -71,7 +76,16 @@ private fun LostToTimeRow(item: LostToTimeContactDto, onOpenFlight: ((String) ->
     val headline = strings.text(key, listOfNotNull(item.iataCode, item.airportName).joinToString(" · "))
     val detail = listOfNotNull(item.localDate, item.flightNumber, strings.text(UiTextAviation.AIRPORT_LOST_CLOSED, item.closedOn)).joinToString(" · ")
     val open = onOpenFlight?.let { { it(item.flightId) } }
-    val tap = if (open != null) Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = open) else Modifier
+    val tap = if (open != null) {
+        Modifier.clip(RoundedCornerShape(12.dp))
+            .onPreviewKeyEvent { event ->
+                if (event.key != Key.Enter) return@onPreviewKeyEvent false
+                // Keep one activation per press and do not also dispatch clickable's key handling.
+                if (event.type == KeyEventType.KeyUp) open()
+                true
+            }
+            .clickable(onClick = open)
+    } else Modifier
     Row(
         Modifier.fillMaxWidth().then(tap).heightIn(min = 56.dp).padding(vertical = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$headline, $detail"; if (open != null) role = Role.Button }
