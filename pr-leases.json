@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:fix:title:350:1797604994833",
-      "key": "pr:350",
-      "operation": "refresh stale title check with accurate coordinate scope",
-      "expectedHead": "3118ec7f0ed6213ea8f7160229a13ca217e5c2b2",
-      "baseHead": "744316f6858df6e5cb57fe774600ac3c015cb579",
-      "acquiredAt": "2026-12-18T14:43:15.529Z",
-      "leaseUntil": "2026-12-18T15:03:15.529Z"
-    }
-  }
+  "leases": {}
 }
