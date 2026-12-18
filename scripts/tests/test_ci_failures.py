@@ -128,6 +128,27 @@ else:
         self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
         self.assertFalse(any("artifacts" in call for call in calls))
 
+    def test_offline_without_junit_reports_is_pending(self):
+        def check_pending():
+            result, calls = self.invoke("--from-dir", self.directory)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("no readable JUnit", result.stderr)
+            self.assertFalse(result.stdout)
+            self.assertFalse(calls)
+
+        check_pending()
+        (self.directory / "TEST-malformed.xml").write_text("<testsuite>", encoding="utf-8")
+        (self.directory / "TEST-unrelated.xml").write_text("<not-junit/>", encoding="utf-8")
+        check_pending()
+
+    def test_offline_accepts_valid_junit_without_assertions(self):
+        (self.directory / "TEST-clean.xml").write_text(
+            '<testsuites><testsuite><testcase name="passes"/></testsuite></testsuites>', encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(result.stdout)
+        self.assertFalse(calls)
+
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):
         path = self.directory / "TEST-many.xml"
         path.write_text("<testsuite>" + "".join(
