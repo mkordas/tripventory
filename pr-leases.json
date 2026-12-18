@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:324": {
-      "owner": "manual-visual-20261218T102627Z-record-source",
-      "key": "pr:324",
-      "operation": "fix visible Records source action",
-      "expectedHead": "05e21f09f78e209a8ca9402c4be4b16f3f1f693f",
-      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
-      "acquiredAt": "2026-12-18T10:32:21.407Z",
-      "leaseUntil": "2026-12-18T10:52:21.407Z"
-    }
-  }
+  "leases": {}
 }
