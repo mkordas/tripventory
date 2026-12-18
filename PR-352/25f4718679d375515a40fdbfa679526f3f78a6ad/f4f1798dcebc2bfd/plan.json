@@ -1,0 +1,36 @@
+{
+  "pr": 352,
+  "head": "25f4718679d375515a40fdbfa679526f3f78a6ad",
+  "revision": "25f4718679d375515a40fdbfa679526f3f78a6ad",
+  "spec": "auto",
+  "views": [
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "wrapped-studio-cards-wide",
+    "wrapped-studio-video-wide",
+    "wrapped-studio-video-stat-wide",
+    "wrapped-studio-video-map-wide",
+    "wrapped-studio-video-flags-wide",
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-video-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile",
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-video-wide": "desktop",
+    "wrapped-studio-video-stat-wide": "desktop",
+    "wrapped-studio-video-map-wide": "desktop",
+    "wrapped-studio-video-flags-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile",
+    "wrapped-studio-video-phone": "mobile"
+  },
+  "key": "f4f1798dcebc2bfd"
+}
