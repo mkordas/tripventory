@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:310": {
-      "owner": "priority-fix-20261218T122828Z",
-      "key": "pr:310",
-      "operation": "Test actual clipboard denial and mobile successful retry without permission grants",
-      "expectedHead": "6612b7f98e25eef8f54b1d8c67869408389475c8",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:32:42.346Z",
-      "leaseUntil": "2026-12-18T12:52:42.346Z"
-    }
-  }
+  "leases": {}
 }
