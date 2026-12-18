@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:top-1000-research": {
-      "owner": "michal-top-1000-20261218T121858Z",
-      "key": "new:top-1000-research",
-      "operation": "new independent Top 1000 candidate roster PR",
-      "expectedHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:23:03.988Z",
-      "leaseUntil": "2026-12-18T12:43:03.988Z"
-    }
-  }
+  "leases": {}
 }
