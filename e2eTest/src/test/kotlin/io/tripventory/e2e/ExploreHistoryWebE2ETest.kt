@@ -25,8 +25,16 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
         fun isThisHistory(url: String): Boolean = historyPath in url && "geoEntityId=$id" in url
 
         // Prime the real browser cache with a live state revision and a real place-history read.
-        val primed = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { open.clickComposeInMainList() }
-        assertTrue(primed.ok())
+        // A separate read-only collections POST is started by the entity card. Finish that
+        // real read before intentionally reloading instead of hiding an aborted API request.
+        val collections = page.waitForResponse({
+            it.request().method() == "POST" && it.url().endsWith("/api/v1/collections/progress")
+        }) {
+            val primed = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { open.clickComposeInMainList() }
+            assertTrue(primed.ok())
+        }
+        assertTrue(collections.ok(), "The real collections progress read must finish before reloading")
+        assertTrue(collections.text().trimStart().startsWith("["), "Expected live collection progress")
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
 
         var stateCount = 0
