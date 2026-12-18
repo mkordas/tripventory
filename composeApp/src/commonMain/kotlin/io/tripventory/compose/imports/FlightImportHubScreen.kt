@@ -93,7 +93,7 @@ fun FlightImportHubScreen(
     discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null
 ) {
     val strings = LocalUiStrings.current
-    var activeTab by remember(accountNamespace) { mutableStateOf(FlightImportSourceTab.CSV) }
+    var activeTab by remember(accountNamespace, flightApi != null) { mutableStateOf(FlightImportSourceTab.CSV) }
 
     var pendingImport by remember(accountNamespace) { mutableStateOf<PendingImportText?>(null) }
     var pickError by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -126,12 +126,14 @@ fun FlightImportHubScreen(
                 label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS)) },
                 modifier = Modifier.testTag("flight-import-tab-ics")
             )
-            FilterChip(
-                selected = activeTab == FlightImportSourceTab.COUNTRIES,
-                onClick = { activeTab = FlightImportSourceTab.COUNTRIES },
-                label = { Text(strings.text(UiTextCountryHistory.TAB)) },
-                modifier = Modifier.testTag("flight-import-tab-countries")
-            )
+            if (flightApi != null) {
+                FilterChip(
+                    selected = activeTab == FlightImportSourceTab.COUNTRIES,
+                    onClick = { activeTab = FlightImportSourceTab.COUNTRIES },
+                    label = { Text(strings.text(UiTextCountryHistory.TAB)) },
+                    modifier = Modifier.testTag("flight-import-tab-countries")
+                )
+            }
         }
 
         if (activeTab != FlightImportSourceTab.COUNTRIES) {
@@ -162,11 +164,13 @@ fun FlightImportHubScreen(
                 pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.ICS },
                 onPendingImportConsumed = { pendingImport = null }
             )
-            FlightImportSourceTab.COUNTRIES -> CountryHistoryImportCard(
-                api = api,
-                flightApi = requireNotNull(flightApi) { "Country history requires the flight API" },
-                onCountryChanged = { onCountryChanged?.invoke() }
-            )
+            FlightImportSourceTab.COUNTRIES -> if (flightApi != null) {
+                CountryHistoryImportCard(
+                    api = api,
+                    flightApi = flightApi,
+                    onCountryChanged = { onCountryChanged?.invoke() }
+                )
+            }
         }
     }
 }

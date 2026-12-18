@@ -20,6 +20,11 @@ class CountryHistoryImportLogicTest {
         assertEquals(CountryWhen("YEAR", "2019-01-01", "2019-12-31"), countryWhen(WhenPick(year = 2019)))
         assertEquals(CountryWhen("MONTH", "2019-06-01", "2019-06-30"), countryWhen(WhenPick(year = 2019, month = 6)))
         assertEquals(
+            CountryWhen("EXACT_DAY", "2019-06-01", "2019-06-01"),
+            countryWhen(WhenPick(year = 2019, month = 6, day = 1))
+        )
+        assertEquals(CountryWhen("MONTH", "2020-02-01", "2020-02-29"), countryWhen(WhenPick(year = 2020, month = 2)))
+        assertEquals(
             CountryWhen("DATE_RANGE", "2019-06-01", "2019-06-08"),
             countryWhen(WhenPick(year = 2019, month = 6, day = 1, endDay = LocalDate(2019, 6, 8)))
         )

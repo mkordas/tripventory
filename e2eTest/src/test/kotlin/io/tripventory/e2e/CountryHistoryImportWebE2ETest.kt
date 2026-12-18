@@ -23,7 +23,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/countries") { route ->
             route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":false}""")
         }
+        var failedReads = 0
         page.route("**/api/v1/proposals/country-history") { route ->
+            if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
+            if (++failedReads > 1) return@route route.fulfillJson(200, "[]")
             route.fulfillJson(
                 409,
                 """{"type":"about:blank","title":"Conflict","status":409,"detail":"Could not load suggestions."}"""
@@ -36,6 +39,9 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
         assertThat(page.locator("#country-history-stage")).isDisabled()
+        page.locator("#country-history-retry").clickCompose()
+        assertThat(page.locator("#country-history-retry")).hasCount(0)
+        assertThat(page.locator("#country-history-error")).hasCount(0)
     }
 
     @Test
@@ -158,6 +164,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertTrue(selection.contains(""""startsOn":"2019-01-01"""") && selection.contains(""""endsOn":"2019-12-31""""),
             "Ambiguity must keep the staged date, not the current form date")
         page.locator("#country-history-proposal-p2").waitFor()
+        assertThat(page.getByRole(
+            com.microsoft.playwright.options.AriaRole.CHECKBOX,
+            com.microsoft.playwright.Page.GetByRoleOptions().setName("Poland").setExact(true)
+        )).hasCount(1)
         page.locator("#country-history-select-p1").clickComposeInMainList()
         page.locator("#country-history-select-p2").clickComposeInMainList()
         val confirmButton = page.locator("#country-history-confirm")
@@ -171,6 +181,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         confirmed.waitFor()
         assertThat(confirmed).containsText("Added the selected countries to your history.")
         assertEquals("""{"proposalIds":["p1"]}""", confirmedRequest?.filterNot(Char::isWhitespace))
+        assertThat(page.locator("#country-history-proposal-p1")).hasCount(0)
+        assertThat(page.locator("#country-history-proposal-p3")).hasCount(1)
         // This scenario starts at the phone viewport. The responsive helper
         // assumes the first frame already has the desktop dimensions.
         if (evidenceRequested("country-history-wide")) {

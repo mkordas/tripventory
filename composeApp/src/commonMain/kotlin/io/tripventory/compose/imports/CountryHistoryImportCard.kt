@@ -123,49 +123,48 @@ fun CountryHistoryImportCard(
     var editingId by remember(api) { mutableStateOf<String?>(null) }
     var confirming by remember(api) { mutableStateOf(false) }
     var dismissingId by remember(api) { mutableStateOf<String?>(null) }
-    var pendingRefreshGeneration by remember(api) { mutableStateOf(0) }
     var preferencesBusy by remember(api) { mutableStateOf(false) }
     var message by remember(api) { mutableStateOf<String?>(null) }
     var error by remember(api) { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(api) {
-        loading = true
-        val loadedProgress = cancellableRunCatching { api.countriesProgress() }.getOrNull()
-        val loadedPending = cancellableRunCatching { flightApi.countryHistoryProposals() }
-        progress = loadedProgress
-        pending = loadedPending.getOrDefault(emptyList())
-        pendingLoadFailed = loadedPending.isFailure
-        if (loadedProgress == null || loadedPending.isFailure) {
-            error = if (loadedPending.isFailure) strings.text(UiTextCountryHistory.PENDING_FAILED)
-            else strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
-        }
+    fun busy(): Boolean =
+        loading || staging || editingId != null || confirming || dismissingId != null || preferencesBusy
+
+    // All reads and writes run in the same exclusive operation. In particular,
+    // a refresh cannot restore a snapshot older than a completed edit.
+    suspend fun refreshPending() {
+        cancellableRunCatching { flightApi.countryHistoryProposals() }
+            .onSuccess { refreshed ->
+                val before = pending.associateBy { it.id }
+                val after = refreshed.associateBy { it.id }
+                editPicks.keys.filter { id -> after[id] == null || before[id] != after[id] }
+                    .forEach { editPicks.remove(it) }
+                pending = refreshed
+                selected = selected.intersect(after.keys)
+                pendingLoadFailed = false
+            }
+            .onFailure {
+                pendingLoadFailed = true
+                error = strings.text(UiTextCountryHistory.PENDING_FAILED)
+            }
+    }
+
+    suspend fun load() {
+        error = null
+        progress = cancellableRunCatching { api.countriesProgress() }.getOrNull()
+        if (progress == null) error = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
+        refreshPending()
         loading = false
     }
 
+    LaunchedEffect(api, flightApi) { load() }
+
     val names = remember(text) { parseCountryNames(text) }
     val manualAllowed = progress?.allowManualCountryMarking == true
-    val canStage = !loading && !staging && manualAllowed && names.isNotEmpty() && names.size <= MAX_COUNTRY_HISTORY_ENTRIES
-
-    fun refreshPending() {
-        val generation = ++pendingRefreshGeneration
-        scope.launch {
-            val result = cancellableRunCatching { flightApi.countryHistoryProposals() }
-            if (generation != pendingRefreshGeneration) return@launch
-            result
-                .onSuccess { refreshed ->
-                    val before = pending.associateBy { it.id }
-                    val after = refreshed.associateBy { it.id }
-                    editPicks.keys.filter { id -> after[id] == null || before[id] != after[id] }
-                        .forEach { editPicks.remove(it) }
-                    pending = refreshed
-                    selected = selected.intersect(after.keys)
-                    pendingLoadFailed = false
-                }
-                .onFailure { pendingLoadFailed = true; error = strings.text(UiTextCountryHistory.PENDING_FAILED) }
-        }
-    }
+    val canStage = !busy() && manualAllowed && names.isNotEmpty() && names.size <= MAX_COUNTRY_HISTORY_ENTRIES
 
     fun setManualMarking(checked: Boolean) {
+        if (busy()) return
         val current = progress ?: return
         val included = current.categoryProgress.filter { it.included }.map { it.code }
         preferencesBusy = true
@@ -187,7 +186,7 @@ fun CountryHistoryImportCard(
     }
 
     fun stage(entries: List<CountryHistoryEntryDto>, pickedIndex: Int? = null) {
-        if (staging || preferencesBusy || progress?.allowManualCountryMarking != true) return
+        if (busy() || progress?.allowManualCountryMarking != true) return
         staging = true
         error = null
         scope.launch {
@@ -216,7 +215,7 @@ fun CountryHistoryImportCard(
     }
 
     fun saveEdit(id: String) {
-        val proposal = pending.firstOrNull { it.id == id } ?: return
+        if (busy() || pendingLoadFailed || pending.none { it.id == id }) return
         val pick = editPicks[id] ?: return
         val whenValue = countryWhen(pick)
         editingId = id
@@ -236,7 +235,7 @@ fun CountryHistoryImportCard(
     }
 
     fun dismiss(id: String) {
-        if (dismissingId != null || confirming) return
+        if (busy() || pendingLoadFailed) return
         dismissingId = id
         error = null
         scope.launch {
@@ -253,7 +252,7 @@ fun CountryHistoryImportCard(
     }
 
     fun confirm() {
-        if (confirming || dismissingId != null || preferencesBusy || progress?.allowManualCountryMarking != true) return
+        if (busy() || pendingLoadFailed || progress?.allowManualCountryMarking != true || selected.any { it in editPicks }) return
         val ids = pending.mapNotNull { proposal -> proposal.id.takeIf(selected::contains) }
         if (ids.isEmpty()) return
         confirming = true
@@ -291,7 +290,7 @@ fun CountryHistoryImportCard(
                         value = manualAllowed,
                         interactionSource = null,
                         indication = null,
-                        enabled = !preferencesBusy && progress != null,
+                        enabled = !busy() && progress != null,
                         role = Role.Checkbox,
                         onValueChange = ::setManualMarking
                     )
@@ -366,7 +365,7 @@ fun CountryHistoryImportCard(
                                     FilterChip(
                                         selected = false,
                                         onClick = { stage(listOf(entry.copy(name = null, countryId = candidate.id)), pickedIndex = index) },
-                                        enabled = !staging && !preferencesBusy && manualAllowed,
+                                        enabled = !busy() && manualAllowed,
                                         label = { Text(candidate.name) },
                                         modifier = Modifier.testTag("country-history-candidate-${candidate.id}")
                                     )
@@ -399,27 +398,32 @@ fun CountryHistoryImportCard(
                             ) {
                                 Checkbox(
                                     checked = proposal.id in selected,
-                                    onCheckedChange = { checked -> selected = if (checked) selected + proposal.id else selected - proposal.id },
-                                    modifier = Modifier.testTag("country-history-select-${proposal.id}")
+                                    onCheckedChange = { checked ->
+                                        if (!busy()) selected = if (checked) selected + proposal.id else selected - proposal.id
+                                    },
+                                    enabled = !busy(),
+                                    modifier = Modifier
+                                        .semantics { contentDescription = proposal.country.name }
+                                        .testTag("country-history-select-${proposal.id}")
                                 )
                                 Text(proposal.country.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 TextButton(
                                     onClick = { dismiss(proposal.id) },
-                                    enabled = dismissingId == null && !confirming,
+                                    enabled = !busy(),
                                     modifier = Modifier.testTag("country-history-dismiss-${proposal.id}")
                                 ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
                             }
                             val pick = editPicks[proposal.id] ?: proposal.pick()
                             StepWhenField(
                                 pick = pick,
-                                onPick = { next -> editPicks[proposal.id] = next },
+                                onPick = { next -> if (!busy()) editPicks[proposal.id] = next },
                                 label = strings.text(UiTextEntity.CHECKIN_WHEN),
                                 tag = "country-history-when-${proposal.id}",
                                 modifier = Modifier.fillMaxWidth()
                             )
                             OutlinedButton(
                                 onClick = { saveEdit(proposal.id) },
-                                enabled = proposal.id in editPicks && editingId == null,
+                                enabled = proposal.id in editPicks && !busy(),
                                 modifier = Modifier.testTag("country-history-save-${proposal.id}")
                             ) { Text(strings.text(UiTextDiscovery.VISIT_SAVE)) }
                         }
@@ -427,7 +431,7 @@ fun CountryHistoryImportCard(
                 }
                 Button(
                     onClick = ::confirm,
-                    enabled = !confirming && dismissingId == null && !preferencesBusy && manualAllowed && selected.isNotEmpty(),
+                    enabled = !busy() && manualAllowed && selected.isNotEmpty() && selected.none { it in editPicks },
                     modifier = Modifier.fillMaxWidth().heightIn(48.dp).testTag("country-history-confirm")
                 ) {
                     if (confirming) CircularProgressIndicator(Modifier.heightIn(20.dp))
@@ -437,6 +441,18 @@ fun CountryHistoryImportCard(
 
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-history-error"))
+            }
+            if (!loading && (progress == null || pendingLoadFailed)) {
+                OutlinedButton(
+                    onClick = {
+                        if (!busy()) {
+                            loading = true
+                            scope.launch { load() }
+                        }
+                    },
+                    enabled = !busy(),
+                    modifier = Modifier.testTag("country-history-retry")
+                ) { Text(strings.text(UiText.STATE_RETRY)) }
             }
             message?.let {
                 Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-history-message"))
