@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "owner-pilot-20261218T121816Z",
-      "key": "pr:344",
-      "operation": "Restore the owner's pilot as private account-local score import",
-      "expectedHead": "59a5a8b7d9f1a394565c2294b534701a114026e1",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:21:38.704Z",
-      "leaseUntil": "2026-12-18T12:41:38.704Z"
-    }
-  }
+  "leases": {}
 }
