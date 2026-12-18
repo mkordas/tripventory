@@ -519,6 +519,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
           python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
           python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
+          python3 -m unittest discover -s scripts/tests -p test_ci_web_postgis_prefetch.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
@@ -657,7 +658,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
       - name: Start PostGIS image prefetch
-        run: bash scripts/ci-web-postgis-prefetch.sh start
+        run: bash e2eTest/ci/postgis-prefetch.sh start
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -698,7 +699,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
             (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
       - name: Require completed PostGIS image prefetch
-        run: bash scripts/ci-web-postgis-prefetch.sh wait
+        run: bash e2eTest/ci/postgis-prefetch.sh wait
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
@@ -707,7 +708,7 @@ jobs:
             -- bash scripts/run-web-e2e.sh
       - name: Stop PostGIS image prefetch
         if: always()
-        run: bash scripts/ci-web-postgis-prefetch.sh stop
+        run: bash e2eTest/ci/postgis-prefetch.sh stop
       - name: Summarize E2E execution overhead
         if: always()
         run: |

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "ci-web-postgis-prefetch.sh"
+SCRIPT = Path(__file__).resolve().parents[2] / "e2eTest" / "ci" / "postgis-prefetch.sh"
 
 
 class TestWebPostgisPrefetch(unittest.TestCase):
