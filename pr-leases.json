@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:326": {
-      "owner": "quality-20261218T1000Z-carto",
-      "key": "pr:326",
-      "operation": "docs correction",
-      "expectedHead": "145b924d23d6de30a17a936e0efe342ae158d439",
-      "baseHead": "be4ab204d42b92df24cd6582af0e456ab7514213",
-      "acquiredAt": "2026-12-18T10:05:14.003Z",
-      "leaseUntil": "2026-12-18T10:25:14.003Z"
-    }
-  }
+  "leases": {}
 }
