@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:355": {
-      "owner": "dot:static-complete:355:1797634682638",
-      "key": "pr:355",
-      "operation": "push tested exact failed-run diagnostic",
-      "expectedHead": "dc8bf59847a8b2bf6a90566f945f48fcbf6a296b",
-      "baseHead": "e6c72b0a9a725ab092c022affcc00f347fe055e8",
-      "acquiredAt": "2026-12-18T22:58:02.638Z",
-      "leaseUntil": "2026-12-18T23:18:02.638Z"
-    }
-  }
+  "leases": {}
 }
