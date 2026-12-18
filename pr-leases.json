@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot:new:test-engineering:1797612469874",
+      "key": "new:test-engineering",
+      "operation": "new scoped perf/wrapped-screenshot-only-framing",
+      "expectedHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
+      "baseHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
+      "acquiredAt": "2026-12-18T16:47:50.650Z",
+      "leaseUntil": "2026-12-18T17:07:50.650Z"
+    }
+  }
 }
