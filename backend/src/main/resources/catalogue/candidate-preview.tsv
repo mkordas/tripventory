@@ -225,6 +225,7 @@ basilica-notre-dame-d-afrique	Basilica Notre Dame d'Afrique	DZA	LANDMARK	36.8011
 basilica-of-our-lady-of-guadalupe	Basilica of Our Lady of Guadalupe	MEX	LANDMARK	19.48444400	-99.11722200		
 basilica-of-our-lady-of-peace-yamoussoukro	Basilica of Our Lady of Peace Yamoussoukro	CIV	LANDMARK	6.81111000	-5.29694000		
 bassin-bleu	Bassin Bleu	HTI	NATURAL_SITE	18.23420000	-72.58810000		
+bassins-des-lumieres	Bassins des Lumières	FRA	LANDMARK	44.87107300	-0.55934400		Bassins de Lumières|Bassins des Lumieres
 bastei-bridge	Bastei Bridge	DEU	LANDMARK	50.96174000	14.07300000		
 batad-rice-terraces	Batad Rice Terraces	PHL	NATURAL_SITE	16.93414300	121.13659500		
 batalha-monastery	Batalha Monastery	PRT	LANDMARK	39.65778000	-8.82694000	unesco:264	Monastery of Batalha
@@ -974,6 +975,7 @@ hanifaru-bay	Hanifaru Bay	MDV	NATURAL_SITE	5.17403700	73.14420500
 hannah-point	Hannah Point, Livingston Island	ATA	NATURAL_SITE	-62.65440000	-60.61330000		
 hanoi-temple-of-literature	Hanoi Temple of Literature	VNM	LANDMARK	21.02861111	105.83555556		
 harar-jugol	Harar Jugol	ETH	LANDMARK	9.30889000	42.13778000		
+harbin-ice-and-snow-world	Harbin Ice and Snow World	CHN	LANDMARK	45.77555000	126.55738000		Harbin Ice-Snow World|哈尔滨冰雪大世界
 harbour-island-pink-sand-beach	Harbour Island Pink Sand Beach	BHS	NATURAL_SITE	25.50555600	-76.63166700		
 harrison-s-cave	Harrison's Cave	BRB	CAVE	13.18517000	-59.57453000		
 hassan-ii-mosque	Hassan II Mosque	MAR	LANDMARK	33.60860000	-7.63270000	curated:hassan-ii-mosque	
@@ -1453,6 +1455,7 @@ lothal-archaeological-site	Lothal Archaeological Site	IND	LANDMARK	22.52138889	7
 lotte-world-tower	Lotte World Tower (Seoul Sky)	KOR	LANDMARK	37.51250000	127.10277800		Seoul Sky
 lotus-temple-delhi	Lotus Temple Delhi	IND	LANDMARK	28.55332800	77.25845600		
 lough-tay	Lough Tay	IRL	NATURAL_SITE	53.10601400	-6.26676300		
+louisiana-museum-of-modern-art	Louisiana Museum of Modern Art	DNK	LANDMARK	55.96921800	12.54233700		Louisiana Museum of Modern Art Humlebæk
 louvre	Louvre Museum	FRA	LANDMARK	48.86060000	2.33760000	curated:louvre	
 louvre-abu-dhabi	Louvre Abu Dhabi	ARE	LANDMARK	24.53300000	54.40001000		
 lower-zambezi-national-park	Lower Zambezi National Park	ZMB	PARK	-15.60000000	29.56666667		
@@ -1702,6 +1705,7 @@ munnar-tea-plantations	Munnar Tea Plantations	IND	NATURAL_SITE	10.09423000	77.05
 murchison-falls	Murchison Falls	UGA	WATERFALL	2.27833333	31.68555556		
 musandam-fjords	Musandam Fjords	OMN	NATURAL_SITE	26.20520000	56.24830000		
 musee-d-orsay	Musée d'Orsay	FRA	LANDMARK	48.85997200	2.32652700		
+museo-soumaya-plaza-carso	Museo Soumaya – Plaza Carso	MEX	LANDMARK	19.44065900	-99.20461700		Museo Soumaya|Soumaya Museum
 museum-island-pergamon-museum	Museum Island, Berlin	DEU	LANDMARK	52.51972000	13.39861000		Museumsinsel
 museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	25.29501870	51.53926545		
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	40.76170000	-73.97750000		
@@ -1858,6 +1862,7 @@ palacio-de-bellas-artes	Palacio de Bellas Artes	MEX	LANDMARK	19.43530000	-99.141
 palacio-salvo	Palacio Salvo	URY	LANDMARK	-34.90672500	-56.19830833		
 palais-des-papes	Palais des Papes	FRA	LANDMARK	43.95080000	4.80750000		
 palais-garnier	Palais Garnier	FRA	LANDMARK	48.87194444	2.33166667		
+palais-ideal-facteur-cheval	Palais Idéal	FRA	LANDMARK	45.25588900	5.02779400		Facteur Cheval's Ideal Palace|Palais idéal du facteur Cheval
 palau-de-la-musica-catalana	Palau de la Música Catalana	ESP	LANDMARK	41.38778000	2.17500000		
 palenque	Palenque	MEX	LANDMARK	17.48333000	-92.05000000		
 palermo-palatine-chapel	Palermo Palatine Chapel	ITA	LANDMARK	38.11083000	13.35306000		
@@ -2453,6 +2458,7 @@ taxila-buddhist-ruins	Taxila Buddhist Ruins	PAK	LANDMARK	33.74466944	72.84266667
 tayrona-national-park	Tayrona National Park	COL	PARK	11.26666667	-74.05000000		
 tazumal	Tazumal	SLV	LANDMARK	13.97955560	-89.67441670		
 te-puia-pohutu-geyser	Te Puia Pohutu Geyser	NZL	NATURAL_SITE	-38.16351111	176.25408056		Pōhutu Geyser|Pohutu Geyser
+teamlab-phenomena-abu-dhabi	teamLab Phenomena Abu Dhabi	ARE	LANDMARK	24.52747000	54.40499000		teamLab Phenomena
 teatro-colon	Teatro Colón	ARG	LANDMARK	-34.60108333	-58.38308333		
 teatro-solis	Teatro Solís	URY	LANDMARK	-34.90805556	-56.20111111		
 tegallalang-rice-terraces	Tegallalang Rice Terraces	IDN	NATURAL_SITE	-8.43362000	115.28054000		Ceking Rice Terraces|Tegalalang Rice Terraces
@@ -3033,6 +3039,7 @@ virunga	Virunga National Park	COD	PARK	-1.48330000	29.40000000	unesco:63
 visby-ring-wall	Visby Ring Wall	SWE	LANDMARK	57.64027800	18.29444400		
 visegrad-bridge	Višegrad Bridge	BIH	LANDMARK	43.78144000	19.28803000		
 visoki-decani-monastery	Visoki Dečani Monastery	XKX	LANDMARK	42.54700000	20.26600000		
+vitra-design-museum	Vitra Design Museum	DEU	LANDMARK	47.60167000	7.61889000		Vitra Design Museum Weil am Rhein
 vlkolinec	Vlkolínec	SVK	LANDMARK	49.03917000	19.27833000	unesco:622	
 volcan-tajumulco	Volcán Tajumulco	GTM	NATURAL_SITE	15.04368500	-91.90330800		
 volcanoes-national-park	Volcanoes National Park	RWA	PARK	-1.46750000	29.49250000		
