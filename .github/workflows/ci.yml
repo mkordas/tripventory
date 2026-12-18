@@ -656,6 +656,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
+      - name: Start PostGIS image prefetch
+        run: bash scripts/ci-web-postgis-prefetch.sh start
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -690,21 +692,22 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           path: build/ci-web-e2e/web
-      - name: Prepare PostGIS image and Mesa software WebGL
+      - name: Prepare Mesa software WebGL
         run: |
-          # Independent setup work overlaps, without starting another test job.
-          docker compose pull postgres &
-          pull_pid=$!
           # The hosted image normally has apt indexes already; refresh only if installation fails.
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
             (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
-          wait "$pull_pid"
+      - name: Require completed PostGIS image prefetch
+        run: bash scripts/ci-web-postgis-prefetch.sh wait
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
           python3 scripts/e2e-run-metrics.py run \
             --output e2eTest/build/e2e-artifacts/run-metrics.json \
             -- bash scripts/run-web-e2e.sh
+      - name: Stop PostGIS image prefetch
+        if: always()
+        run: bash scripts/ci-web-postgis-prefetch.sh stop
       - name: Summarize E2E execution overhead
         if: always()
         run: |
