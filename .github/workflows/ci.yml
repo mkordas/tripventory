@@ -153,7 +153,7 @@ jobs:
           enabled=false
           if [ -n "$BASE_SHA" ]; then
             changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
-            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/FlightsWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
+            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/(FlightsWebE2ETest|AirlineArtworkAuditWebE2ETest)\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
@@ -517,6 +517,8 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
+          python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
+          python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
@@ -623,22 +625,24 @@ jobs:
           retention-days: 1
 
   verify-browser:
-    name: Web E2E (${{ matrix.browser }})
+    name: Web E2E (${{ matrix.label }})
     needs: [changes, build-web-e2e]
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        # Pull requests and pushes run only the stable smoke tests on chromium; the full suite on all three browsers
-        # runs nightly, on manual dispatch and before a release (see docs/testing).
-        browser: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '["chromium","firefox","webkit"]' || '["chromium"]') }}
+        # Four independent smoke shards reuse the exact same prebuilt bundle.
+        # Full/cross-browser runs retain their original unsharded coverage.
+        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"explore","workers":"1","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"flights","workers":"2","label":"chromium / flights","artifact":"chromium-flights"},{"browser":"chromium","shard":"wrapped","workers":"2","label":"chromium / wrapped","artifact":"chromium-wrapped"},{"browser":"chromium","shard":"catalogue","workers":"2","label":"chromium / catalogue","artifact":"chromium-catalogue"}]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
+      TRIPVENTORY_E2E_WORKERS: ${{ matrix.workers }}
       TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}
       TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
     steps:
@@ -679,12 +683,27 @@ jobs:
         with:
           name: web-e2e-wasm-dist
           path: build/ci-web-e2e/web
-      - name: Install Mesa software WebGL and Xvfb libraries
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+      - name: Prepare PostGIS image and Mesa software WebGL
+        run: |
+          # Independent setup work overlaps, without starting another test job.
+          docker compose pull postgres &
+          pull_pid=$!
+          # The hosted image normally has apt indexes already; refresh only if installation fails.
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
+          wait "$pull_pid"
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
-          bash scripts/run-web-e2e.sh
+          python3 scripts/e2e-run-metrics.py run \
+            --output e2eTest/build/e2e-artifacts/run-metrics.json \
+            -- bash scripts/run-web-e2e.sh
+      - name: Summarize E2E execution overhead
+        if: always()
+        run: |
+          python3 scripts/e2e-run-metrics.py summary \
+            --artifacts e2eTest/build/e2e-artifacts \
+            --output "$GITHUB_STEP_SUMMARY"
       - name: Summarize browser performance samples
         if: always() && matrix.browser == 'chromium'
         run: |
@@ -706,7 +725,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: web-e2e-${{ matrix.browser }}
+          name: web-e2e-${{ matrix.artifact }}
           overwrite: true
           path: |
             e2eTest/build/e2e-artifacts/**
@@ -714,3 +733,17 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  verify-browser-gate:
+    # Preserve the existing required Chromium check name. It is green only
+    # after every selected matrix entry has succeeded, never after one shard.
+    name: Web E2E (chromium)
+    needs: [changes, verify-browser]
+    if: always() && needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every browser shard to pass
+        env:
+          MATRIX_RESULT: ${{ needs.verify-browser.result }}
+        run: test "$MATRIX_RESULT" = success

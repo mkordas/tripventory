@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,14 +92,17 @@ internal fun ExploreMapScreen(
     countryPrefsVersion: Int,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
+    onCheckIn: (String) -> Unit,
+    refreshOfflineQueue: suspend () -> Unit = {},
+    sharedStore: ExploreStateStore? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
 
-    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
-        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
+        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
@@ -125,7 +129,7 @@ internal fun ExploreMapScreen(
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
         if (active) {
             val edition = uiState.catalogue?.version
-            exploreStore.loadCached(expectedCatalogueEdition = edition)
+            if (exploreStore.snapshot.value.serverRevision == null) exploreStore.loadCached(expectedCatalogueEdition = edition)
             storeInitialized = true
             exploreStore.refresh(expectedCatalogueEdition = edition)
         }
@@ -146,6 +150,9 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
+    val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
+    actionSession.onBeen = onCheckIn
+    actionSession.afterChange = refreshOfflineQueue
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     val queryState = rememberTextFieldState(initialText = searchInput)
@@ -311,6 +318,7 @@ internal fun ExploreMapScreen(
             }
         }
 
+        CompositionLocalProvider(LocalExploreActions provides actionSession) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide) {
@@ -332,6 +340,7 @@ internal fun ExploreMapScreen(
                                 stateKnown = uiState.stateKnown,
                                 showingUnmapped = false,
                                 onToggleUnmapped = {},
+                                showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
                             ExplorePlaceList(
                                 uiState = uiState,
@@ -373,6 +382,7 @@ internal fun ExploreMapScreen(
                                     stateKnown = uiState.stateKnown,
                                     showingUnmapped = uiState.showUnmapped,
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
+                                    showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
                                 ExplorePlaceList(
                                     uiState = uiState,
@@ -394,6 +404,7 @@ internal fun ExploreMapScreen(
                     onRetryCatalogue = retryLoad,
                 )
             }
+        }
         }
     }
 }
@@ -506,6 +517,8 @@ private fun PhoneExploreSheetLayout(
                             showingUnmapped = uiState.showUnmapped,
                             onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                             modifier = Modifier.weight(1f),
+                            showBulkSelect = showList && !uiState.stateSnapshot.editionMismatch,
+                            compactBulkSelect = true,
                         )
                         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
                             IconButton(

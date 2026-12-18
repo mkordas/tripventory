@@ -23,12 +23,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -204,12 +208,25 @@ internal fun FlightCaptureForm(
     val onDestinationChange = controller::onDestinationChanged
     val onDateChange = controller::onDepartureDateChanged
     val originFocus = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) {
-        if (requestFocus) {
+    var originFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(requestFocus, expandedLayout) {
+        if (!requestFocus) return@LaunchedEffect
+        // The dismissed quick-capture sheet may still restore its owner's focus.
+        // Wait for the field to be attached, and confirm the focus survives a frame
+        // before consuming the handoff. Bound the attempts to avoid stealing focus later.
+        repeat(12) {
             withFrameNanos { }
-            originFocus.requestFocus()
-            onFocusHandled()
+            if (!originFocused) originFocus.requestFocus()
+            withFrameNanos { }
+            if (originFocused) {
+                withFrameNanos { }
+                if (originFocused) {
+                    onFocusHandled()
+                    return@LaunchedEffect
+                }
+            }
         }
+        onFocusHandled()
     }
     Card(
         shape = RoundedCornerShape(22.dp),
@@ -217,7 +234,9 @@ internal fun FlightCaptureForm(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp).then(
+                if (originFocused && !requestFocus) Modifier.testTag("flight-origin-focus-ready") else Modifier
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(strings.text(UiTextAviation.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -230,7 +249,8 @@ internal fun FlightCaptureForm(
                     OutlinedTextField(
                         value = state.originInput,
                         onValueChange = onOriginChange,
-                        modifier = Modifier.weight(1f).focusRequester(originFocus).testTag("origin-airport-field"),
+                        modifier = Modifier.weight(1f).focusRequester(originFocus)
+                            .onFocusChanged { originFocused = it.isFocused }.testTag("origin-airport-field"),
                         label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
                         placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                         singleLine = true
@@ -253,7 +273,8 @@ internal fun FlightCaptureForm(
                 OutlinedTextField(
                     value = state.originInput,
                     onValueChange = onOriginChange,
-                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus).testTag("origin-airport-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus)
+                            .onFocusChanged { originFocused = it.isFocused }.testTag("origin-airport-field"),
                     label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
                     placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                     singleLine = true

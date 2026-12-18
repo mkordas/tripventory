@@ -109,7 +109,7 @@ internal fun CountryMapPicker(
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
     val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
-    var tappedLandmark by remember(landmarkPins, showLandmarks) { mutableStateOf<CollectedLandmarkPin?>(null) }
+    var tappedLandmark by remember(landmarkPins) { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
     }
@@ -210,7 +210,7 @@ internal fun CountryMapPicker(
                         }
                         .pointerInput(
                             countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
-                            flightRoutes, landmarkPoints, landmarkGlyphs, showLandmarks, zoom, panX, panY
+                            flightRoutes, landmarkPoints, landmarkGlyphs, zoom, panX, panY
                         ) {
                             detectTapGestures { tap ->
                                 val cx = size.width * 0.5f
@@ -407,9 +407,14 @@ internal fun CountryMapPicker(
                             description = strings.text(UiTextWorld.GM_COLLECTED_LANDMARKS),
                             enabled = true,
                             inactive = !showLandmarks,
-                            selectedState = showLandmarks,
                             fontSize = 11.sp,
-                            onClick = { showLandmarks = !showLandmarks }
+                            selectedState = showLandmarks,
+                            onClick = {
+                                // Keep the tap detector alive when only layer visibility changes.
+                                // Its callback reads the current state; clear the popup explicitly.
+                                showLandmarks = !showLandmarks
+                                tappedLandmark = null
+                            }
                         )
                     }
                     if (zoom > 1.01f || panX != 0f || panY != 0f) {

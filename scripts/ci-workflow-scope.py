@@ -19,6 +19,7 @@ SCOPES = {
     "verify-ios": "ios",
     "build-web-e2e": "web",
     "verify-browser": "web",
+    "verify-browser-gate": "web",
 }
 # The selector assumes these exact prerequisite chains and gating expressions.
 # Even a previously merged graph/gate change must not enable narrow routing
@@ -34,6 +35,7 @@ EXPECTED_NEEDS = {
     "verify-ios": {"changes"},
     "build-web-e2e": {"changes"},
     "verify-browser": {"changes", "build-web-e2e"},
+    "verify-browser-gate": {"changes", "verify-browser"},
 }
 EXPECTED_IF = {
     "changes": None,
@@ -50,6 +52,7 @@ EXPECTED_IF = {
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "build-web-e2e": "needs.changes.outputs.web == 'true'",
     "verify-browser": "needs.changes.outputs.web == 'true'",
+    "verify-browser-gate": "always() && needs.changes.outputs.web == 'true'",
 }
 
 

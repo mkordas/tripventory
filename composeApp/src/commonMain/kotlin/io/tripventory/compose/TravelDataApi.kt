@@ -158,6 +158,8 @@ interface TravelDataApi {
     /** Revision-bound paged Explore evidence and Want history (`GET /api/v1/explore/state/history`). */
     suspend fun exploreHistory(revision: String, offset: Int = 0, limit: Int = 50): ExploreHistoryDto =
         throw UnsupportedOperationException("Explore history not configured")
+    suspend fun explorePlaceHistory(placeId: String, revision: String, offset: Int = 0, limit: Int = 50): ExploreHistoryDto =
+        throw UnsupportedOperationException("Explore place history not configured")
     /** Revisioned private Want mutation (`PUT`/`DELETE`/`POST /api/v1/explore/want/{geoEntityId}`). */
     suspend fun mutateWant(geoEntityId: String, command: WantMutationDto): WantMutationResultDto =
         throw UnsupportedOperationException("Explore Want not configured")
@@ -478,6 +480,16 @@ class KtorTravelDataApi(
         }.body()
     }
 
+    override suspend fun explorePlaceHistory(placeId: String, revision: String, offset: Int, limit: Int): ExploreHistoryDto = call { token ->
+        http.get("$baseUrl/api/v1/explore/state/history") {
+            auth(token)
+            parameter("revision", revision)
+            parameter("offset", offset)
+            parameter("limit", limit)
+            parameter("geoEntityId", placeId)
+        }.body()
+    }
+
     override suspend fun mutateWant(geoEntityId: String, command: WantMutationDto): WantMutationResultDto = call { token ->
         when (command.action) {
             WantAction.SET -> http.put("$baseUrl/api/v1/explore/want/$geoEntityId") {
@@ -487,6 +499,9 @@ class KtorTravelDataApi(
                 auth(token); contentType(ContentType.Application.Json); setBody(command)
             }.body()
             WantAction.LINK, WantAction.UNLINK -> http.post("$baseUrl/api/v1/explore/want/$geoEntityId/fulfilment") {
+                auth(token); contentType(ContentType.Application.Json); setBody(command)
+            }.body()
+            WantAction.UNDO -> http.post("$baseUrl/api/v1/explore/want/$geoEntityId/undo") {
                 auth(token); contentType(ContentType.Application.Json); setBody(command)
             }.body()
             WantAction.DELETE_HISTORY -> http.delete("$baseUrl/api/v1/explore/want/$geoEntityId/history") {

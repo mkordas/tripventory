@@ -1,6 +1,11 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantAppliedIntentDto
+import io.tripventory.shared.api.WantMutationResultDto
+import io.tripventory.shared.api.WantUndoContextDto
+import io.tripventory.shared.api.WantEpisodeDto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -20,7 +25,9 @@ data class PendingMutation(
     val baseVersion: Long? = null,
     val createdAtEpochMillis: Long,
     val state: MutationState = MutationState.PENDING,
-    val conflictMessage: String? = null
+    val conflictMessage: String? = null,
+    /** Acknowledged Want kept in the same durable queue until the server cache is safely persisted. */
+    val acknowledgement: AcknowledgedWant? = null,
 ) {
     init {
         require(clientMutationId.matches(Regex("[0-9a-fA-F-]{36}"))) { "clientMutationId must be a UUID" }
@@ -33,9 +40,19 @@ data class PendingMutation(
 /** Persists stable client mutation IDs on Android, iOS and web through multiplatform-settings. */
 interface PendingMutationStore {
     suspend fun pending(): List<PendingMutation>
+    suspend fun pendingById(clientMutationId: String): PendingMutation? = pending().firstOrNull { it.clientMutationId == clientMutationId }
     suspend fun remove(clientMutationId: String)
     suspend fun markConflict(clientMutationId: String, message: String)
 }
+
+/** A canonical acknowledgement not yet covered by a successful Explore GET. */
+@Serializable
+data class AcknowledgedWant(
+    val operationId: String,
+    val baseRevision: String,
+    val result: WantMutationResultDto,
+    val deletedEpisodeId: String? = null,
+)
 
 class OfflineOutbox(
     private val settings: Settings = Settings(),
@@ -43,6 +60,12 @@ class OfflineOutbox(
 ) : PendingMutationStore {
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    // Recent receipts support session Undo after the corresponding cache refresh.
+    private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
+    private var cachedById: Map<String, PendingMutation> = emptyMap()
+    private var cachedRaw: String? = null
+    private var cachedItems: List<PendingMutation> = emptyList()
+
     init {
         require(namespace.matches(Regex("[A-Za-z0-9._-]{1,200}"))) {
             "Offline outbox namespace must be a non-empty opaque account identifier"
@@ -60,9 +83,26 @@ class OfflineOutbox(
         val current = read()
         current.firstOrNull { it.clientMutationId == clientMutationId }?.let { return@withLock it }
         requirePendingQueueCapacity(current.size)
-        val item = PendingMutation(clientMutationId, mutationType, payloadJson, baseVersion, createdAtEpochMillis)
+        val item = resolveAppliedWantDependency(
+            PendingMutation(clientMutationId, mutationType, payloadJson, baseVersion, createdAtEpochMillis)
+        )
         write(current + item)
         item
+    }
+
+    /** Enqueue independent edits in one durable write; capacity failure leaves the entire batch untouched. */
+    suspend fun enqueueBatch(items: List<PendingMutation>): List<PendingMutation> = mutex.withLock {
+        if (items.isEmpty()) return@withLock emptyList()
+        val current = read()
+        require(items.map { it.clientMutationId }.toSet().size == items.size)
+        val byId = current.associateBy { it.clientMutationId }
+        val added = items.filterNot { it.clientMutationId in byId }.map { resolveAppliedWantDependency(it) }
+        require(current.size + added.size <= MAX_PENDING_MUTATIONS) { "The offline edit queue is full." }
+        val blocked = current.filter { it.state == MutationState.CONFLICT }.map(::streamOf).toSet()
+        require(added.none { streamOf(it) in blocked }) { "Resolve the pending conflict before editing." }
+        if (added.isNotEmpty()) write(current + added)
+        val all = byId + added.associateBy { it.clientMutationId }
+        items.map { all.getValue(it.clientMutationId) }
     }
 
     /**
@@ -82,27 +122,46 @@ class OfflineOutbox(
             write(current + item)
             return@withLock item
         }
-        require(existing.state == MutationState.PENDING && existing.mutationType == mutationType) { "Queued mutation can no longer be replaced" }
+        require(existing.state == MutationState.PENDING && existing.acknowledgement == null && existing.mutationType == mutationType) { "Queued mutation can no longer be replaced" }
         val replaced = existing.copy(payloadJson = payloadJson)
         write(current.map { if (it.clientMutationId == clientMutationId) replaced else it })
         replaced
     }
 
-    override suspend fun pending(): List<PendingMutation> = mutex.withLock { read() }
+    override suspend fun pending(): List<PendingMutation> = mutex.withLock { read().filter { it.acknowledgement == null } }
+
+    override suspend fun pendingById(clientMutationId: String): PendingMutation? = mutex.withLock {
+        read()
+        cachedById[clientMutationId]?.takeIf { it.acknowledgement == null }
+    }
 
     override suspend fun remove(clientMutationId: String) = mutex.withLock {
-        write(read().filterNot { it.clientMutationId == clientMutationId })
+        val current = read()
+        val next = current.filterNot { it.clientMutationId == clientMutationId && it.acknowledgement == null }
+        if (next != current) write(next)
     }
 
     override suspend fun markConflict(clientMutationId: String, message: String) = mutex.withLock {
         write(read().map {
-            if (it.clientMutationId == clientMutationId) it.copy(state = MutationState.CONFLICT, conflictMessage = message)
+            if (it.clientMutationId == clientMutationId && it.acknowledgement == null) it.copy(state = MutationState.CONFLICT, conflictMessage = message)
             else it
         })
     }
 
     /** Explicit user resolution: discard a mutation or replace it with a freshly reviewed payload/version. */
-    suspend fun discard(clientMutationId: String) = remove(clientMutationId)
+    suspend fun discard(clientMutationId: String) = mutex.withLock {
+        val current = read()
+        // Discard the explicitly rejected operation and its exact, now meaningless Undo.
+        // Leave other user edits intact: their own conflict requires an explicit decision.
+        if (current.any { it.clientMutationId == clientMutationId && it.acknowledgement != null }) return@withLock
+        val removed = linkedSetOf(clientMutationId)
+        for (item in current) {
+            val command = wantCommand(item) ?: continue
+            if (command.action == WantAction.UNDO && command.episodeId in removed) removed.add(item.clientMutationId)
+        }
+        write(current.filterNot { it.clientMutationId in removed })
+        removed.forEach { wantReceipts.remove(it) }
+    }
 
     suspend fun resolveConflict(clientMutationId: String, replacementPayloadJson: String, newBaseVersion: Long?) = mutex.withLock {
         require(replacementPayloadJson.isNotBlank())
@@ -120,30 +179,92 @@ class OfflineOutbox(
      * After a `WANT_MUTATE` applies and returns [newIntentRevision], advance any still-pending Want mutation
      * that was explicitly chained onto [completedMutationId] so it sends the authoritative revision.
      */
-    suspend fun advanceChainedWantRevision(completedMutationId: String, newIntentRevision: String) = mutex.withLock {
+    suspend fun advanceChainedWantRevision(
+        completedMutationId: String,
+        newIntentRevision: String,
+        undoContext: WantUndoContextDto? = null,
+        appliedIntent: WantAppliedIntentDto? = null,
+        closedIntent: WantEpisodeDto? = null,
+    ) = mutex.withLock {
+        val result = WantMutationResultDto(newIntentRevision, undoContext, appliedIntent, closedIntent)
         val current = read()
-        var changed = false
+        val original = cachedById[completedMutationId]?.let(::wantCommand)
+        val acknowledgement = if (appliedIntent != null && original != null) AcknowledgedWant(
+            completedMutationId, original.expectedIntentRevision, result,
+            original.episodeId.takeIf { original.action == WantAction.DELETE_HISTORY },
+        ) else null
+        // Persist the acknowledgement and advance its descendants in ONE write before sync removes anything.
         val updated = current.map { item ->
-            if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING) return@map item
-            val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
-                ?: return@map item
-            if (env.wantMutation.dependsOnMutationId != completedMutationId) return@map item
-            changed = true
-            val next = WantMutationEnvelope(
-                env.wantMutation.copy(expectedIntentRevision = newIntentRevision, dependsOnMutationId = null)
-            )
-            item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), next))
+            when {
+                item.clientMutationId == completedMutationId && acknowledgement != null ->
+                    item.copy(acknowledgement = acknowledgement)
+                item.mutationType == "WANT_MUTATE" && completedMutationId in item.payloadJson ->
+                    resolveAppliedWantDependency(item, mapOf(completedMutationId to result))
+                else -> item
+            }
         }
-        if (changed) write(updated)
+        if (updated != current) write(updated)
+        wantReceipts[completedMutationId] = result
+        if (wantReceipts.size > MAX_PENDING_MUTATIONS) wantReceipts.remove(wantReceipts.keys.first())
+    }
+
+    /** In-memory acknowledgements also cover Undo queued just after a sync completed. */
+    suspend fun appliedWantReceipts(): Map<String, WantMutationResultDto> = mutex.withLock {
+        wantReceipts + read().mapNotNull { item -> item.acknowledgement?.let { it.operationId to it.result } }.toMap()
+    }
+
+    suspend fun acknowledgedWantChanges(): List<AcknowledgedWant> = mutex.withLock { read().mapNotNull { it.acknowledgement } }
+
+    /** Retire only acknowledged rows observed before the GET, once the new cache is durable. */
+    suspend fun confirmWantRefresh(ids: Set<String>) = mutex.withLock {
+        val current = read()
+        val next = current.filterNot { it.acknowledgement != null && it.clientMutationId in ids }
+        if (next != current) write(next)
+    }
+
+    suspend fun clearWantAcknowledgements() = mutex.withLock {
+        val current = read()
+        val next = current.filter { it.acknowledgement == null }
+        if (next != current) write(next)
+        wantReceipts.clear()
+    }
+
+    private fun wantCommand(item: PendingMutation): WantMutationPayload? =
+        if (item.mutationType == "WANT_MUTATE") {
+            runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation }.getOrNull()
+        } else null
+
+    private fun resolveAppliedWantDependency(item: PendingMutation, receipts: Map<String, WantMutationResultDto> = wantReceipts): PendingMutation {
+        if (item.mutationType != "WANT_MUTATE" || item.state != MutationState.PENDING || item.acknowledgement != null) return item
+        val env = runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson) }.getOrNull()
+            ?: return item
+        val command = env.wantMutation
+        val dependency = command.dependsOnMutationId ?: return item
+        val receipt = receipts[dependency] ?: cachedById[dependency]?.acknowledgement?.result ?: return item
+        val next = command.copy(
+            expectedIntentRevision = receipt.intentRevision,
+            dependsOnMutationId = null,
+            undoContext = if (command.action == WantAction.UNDO) receipt.undoContext else null,
+        )
+        return item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(next)))
     }
 
     private fun read(): List<PendingMutation> {
-        val raw = settings.getStringOrNull(storageKey) ?: return emptyList()
-        return decodePendingMutations(raw, json)
+        val raw = settings.getStringOrNull(storageKey)
+        if (raw == cachedRaw) return cachedItems
+        val decoded = raw?.let { decodePendingMutations(it, json) }.orEmpty()
+        cachedRaw = raw
+        cachedItems = decoded
+        cachedById = decoded.associateBy { it.clientMutationId }
+        return decoded
     }
 
     private fun write(items: List<PendingMutation>) {
-        settings.putString(storageKey, json.encodeToString(ListSerializer(PendingMutation.serializer()), items))
+        val raw = json.encodeToString(ListSerializer(PendingMutation.serializer()), items)
+        settings.putString(storageKey, raw)
+        cachedRaw = raw
+        cachedItems = items
+        cachedById = items.associateBy { it.clientMutationId }
     }
 
     /** A fresh stable id for a form that may be queued several times while it is edited (see [upsertPending]). */
@@ -199,14 +320,16 @@ data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int)
  * keep syncing past a conflict; a transient failure (usually the network) stops the whole run.
  */
 class OfflineSyncEngine(private val outbox: PendingMutationStore, private val transport: MutationTransport) {
-    suspend fun syncOnce(): SyncSummary {
+    private val syncMutex = Mutex()
+
+    suspend fun syncOnce(): SyncSummary = syncMutex.withLock {
         var applied = 0
         var conflicts = 0
         val blocked = mutableSetOf<MutationStream>()
         for (mutation in outbox.pending()) {
             val stream = streamOf(mutation)
             if (stream in blocked) continue
-            val current = outbox.pending().firstOrNull { it.clientMutationId == mutation.clientMutationId } ?: continue
+            val current = outbox.pendingById(mutation.clientMutationId) ?: continue
             if (current.state == MutationState.CONFLICT) { blocked += stream; continue }
             when (val result = transport.send(current)) {
                 MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
@@ -218,6 +341,6 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 is MutationSendResult.RetryableFailure -> break
             }
         }
-        return SyncSummary(applied, conflicts, outbox.pending().size)
+        SyncSummary(applied, conflicts, outbox.pending().size)
     }
 }

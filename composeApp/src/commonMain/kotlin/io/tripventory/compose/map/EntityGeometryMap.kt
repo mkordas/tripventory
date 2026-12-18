@@ -51,7 +51,36 @@ import io.tripventory.shared.domain.GeoCoordinate
 
 /** The drawable vertices of an entity, in one list so a single antimeridian unwrap keeps every part on the same turn of the world. */
 internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<List<UnwrappedPoint>>, val components: List<UnwrappedPoint>) {
-    val all: List<UnwrappedPoint> get() = points + outlines.flatten() + components
+    val all: List<UnwrappedPoint> = points + outlines.flatten() + components
+
+    /** Display bounds only. Neither this center nor the surrounding map changes the catalogue geometry. */
+    val centerLongitude: Double? = all.takeIf { it.isNotEmpty() }?.let {
+        (it.minOf { point -> point.longitude } + it.maxOf { point -> point.longitude }) / 2
+    }
+
+    /**
+     * Keep a regional minimum span for attraction maps even when the shape is too complex
+     * for a single signature-art marker. Larger serial sites retain their full extent.
+     */
+    fun fitViewport(width: Float, height: Float, attractionContext: Boolean): FlightRouteViewport {
+        if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
+        val minLat = all.minOf { it.latitude }
+        val maxLat = all.maxOf { it.latitude }
+        val minLon = all.minOf { it.longitude }
+        val maxLon = all.maxOf { it.longitude }
+        val halfLat = maxOf((maxLat - minLat) / 2, if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
+        val halfLon = maxOf((maxLon - minLon) / 2, if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
+        val cLat = (minLat + maxLat) / 2
+        val cLon = (minLon + maxLon) / 2
+        val corners = listOf(cLon - halfLon, cLon + halfLon).flatMap { lon ->
+            listOf((cLat - halfLat).coerceIn(-90.0, 90.0), (cLat + halfLat).coerceIn(-90.0, 90.0))
+                .map { lat -> WorldMapProjection.projectUnwrapped(lon, lat) }
+        }
+        // Robinson is not rectangular in geographic coordinates. Include the actual vertices
+        // as well, so a curved outline or an antimeridian-spanning site never gets cropped.
+        val projected = corners + all.map { WorldMapProjection.projectUnwrapped(it.longitude, it.latitude) }
+        return FlightRouteViewport.fitProjected(projected, width, height, maxZoom = MAX_ZOOM)
+    }
 
     /** A non-serial place may have both a curated primary and a nearby official component point. */
     fun singleLandmarkAnchor(): UnwrappedPoint? {
@@ -109,8 +138,11 @@ internal fun EntityGeometryMap(
     val border = if (dark) Color(0xFF71889B) else Color(0xFF9BA8B4)
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
-    val all = shape.all
-    val markerPoint = shape.singleLandmarkAnchor().takeIf { !artKey.isNullOrBlank() }
+    val attractionContext = shape.all.isNotEmpty() && (placeLabel != null || !artKey.isNullOrBlank())
+    val contextCenterLon = shape.centerLongitude.takeIf { attractionContext }
+    // Eligibility for a single art glyph is intentionally narrower than geographic context.
+    val landmarkAnchor = shape.singleLandmarkAnchor().takeIf { attractionContext }
+    val markerPoint = landmarkAnchor.takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
@@ -131,10 +163,10 @@ internal fun EntityGeometryMap(
     val mapCaption = countryContext.ifBlank { placeLabel.orEmpty() }
     val captionStyle = MaterialTheme.typography.labelMedium
     val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
-    val labelRegions = remember(visible, markerPoint != null) { if (markerPoint != null) countryLabelRegions(visible) else emptyList() }
+    val labelRegions = remember(visible, attractionContext) { if (attractionContext) countryLabelRegions(visible) else emptyList() }
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (sidePanel) 224.dp else if (markerPoint != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
+        val height = if (sidePanel) 224.dp else if (landmarkAnchor != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -142,22 +174,11 @@ internal fun EntityGeometryMap(
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
         val captionMaxWidth = with(density) { (maxWidth - 40.dp).coerceIn(1.dp, 220.dp).roundToPx() }.coerceAtLeast(1)
         val captionSize = if (mapCaption.isNotBlank()) labelMeasurer.measure(
-            mapCaption, style = captionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, markerPoint) {
-            if (all.isEmpty()) FlightRouteViewport(1f, 0f, 0f) else {
-                val minLat = all.minOf { it.latitude }; val maxLat = all.maxOf { it.latitude }
-                val minLon = all.minOf { it.longitude }; val maxLon = all.maxOf { it.longitude }
-                val halfLat = maxOf((maxLat - minLat) / 2, if (markerPoint != null) 3.5 else MIN_HALF_SPAN_LAT)
-                val halfLon = maxOf((maxLon - minLon) / 2, if (markerPoint != null) 5.0 else MIN_HALF_SPAN_LON)
-                val cLat = (minLat + maxLat) / 2; val cLon = (minLon + maxLon) / 2
-                val corners = listOf(
-                    WorldMapProjection.projectUnwrapped(cLon - halfLon, (cLat + halfLat).coerceAtMost(89.0)),
-                    WorldMapProjection.projectUnwrapped(cLon + halfLon, (cLat - halfLat).coerceAtLeast(-89.0))
-                )
-                FlightRouteViewport.fitProjected(corners, widthPx, heightPx, maxZoom = MAX_ZOOM)
-            }
+        val viewport = remember(shape, widthPx, heightPx, attractionContext) {
+            shape.fitViewport(widthPx, heightPx, attractionContext)
         }
         val copies = remember(viewport, widthPx) {
             val west = (-viewport.translateX / viewport.zoom / widthPx * 360f - 180f).toDouble()
@@ -182,7 +203,7 @@ internal fun EntityGeometryMap(
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
                         }
                     }
-                    if (markerPoint != null) {
+                    if (contextCenterLon != null) {
                         val avoided = listOf(
                             Rect(size.width / 2f - 28.dp.toPx(), size.height / 2f - 28.dp.toPx(),
                                 size.width / 2f + 28.dp.toPx(), size.height / 2f + 28.dp.toPx()),
@@ -190,7 +211,7 @@ internal fun EntityGeometryMap(
                                 size.width.coerceAtMost((captionSize?.width ?: 0) + 34.dp.toPx()), size.height),
                         )
                         drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
-                            val lon = point.lon + 360.0 * kotlin.math.round((markerPoint.longitude - point.lon) / 360.0)
+                            val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
                         }
@@ -215,13 +236,13 @@ internal fun EntityGeometryMap(
                     }
                 }
             }
-            if (markerPoint != null && mapCaption.isNotBlank()) {
+            if (attractionContext && mapCaption.isNotBlank()) {
                 Surface(
                     modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).widthIn(max = 240.dp),
                     shape = RoundedCornerShape(9.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                 ) {
-                    Text(mapCaption, style = captionStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    Text(mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp).testTag("entity-map-country-context"))
                 }
             }
@@ -255,6 +276,8 @@ private fun DrawScope.drawEntity(
     }
 }
 
+private const val CONTEXT_HALF_SPAN_LON = 5.0
+private const val CONTEXT_HALF_SPAN_LAT = 3.5
 private const val MIN_HALF_SPAN_LON = 0.4
 private const val MIN_HALF_SPAN_LAT = 0.25
 private const val MAX_ZOOM = 600f

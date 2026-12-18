@@ -71,6 +71,7 @@ internal fun ExploreQuickCheckInSearch(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val searchFocus = remember { FocusRequester() }
+    var searchFocused by remember(accountNamespace) { mutableStateOf(false) }
 
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
@@ -100,11 +101,23 @@ internal fun ExploreQuickCheckInSearch(
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
 
     LaunchedEffect(requestFocus) {
-        if (requestFocus) {
+        if (!requestFocus) return@LaunchedEffect
+        // The map search and the dismissed capture sheet may still be releasing
+        // focus. Confirm the dedicated field owns focus before consuming the handoff.
+        repeat(12) {
             withFrameNanos { }
-            runCatching { searchFocus.requestFocus() }
-            onFocusHandled()
+            if (!searchFocused) searchFocus.requestFocus()
+            withFrameNanos { }
+            if (searchFocused) {
+                withFrameNanos { }
+                if (searchFocused) {
+                    onFocusHandled()
+                    return@LaunchedEffect
+                }
+            }
         }
+        // Do not keep requesting focus after a user has had time to interact.
+        onFocusHandled()
     }
 
     LaunchedEffect(exploreStore, countryPrefsVersion) {
@@ -238,7 +251,9 @@ internal fun ExploreQuickCheckInSearch(
         modifier = Modifier.fillMaxWidth().testTag("explore-quick-checkin"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp).then(
+                if (searchFocused && !requestFocus) Modifier.testTag("explore-quick-checkin-focus-ready") else Modifier
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
@@ -288,6 +303,7 @@ internal fun ExploreQuickCheckInSearch(
                 remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
                 onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY },
                 searchFocus = searchFocus,
+                onSearchFocusChanged = { searchFocused = it },
             )
         }
     }

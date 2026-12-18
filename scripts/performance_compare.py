@@ -53,7 +53,12 @@ def select_benchmarks(paths):
     """Conservative path policy: unknown/build/harness inputs run both suites."""
     selected = set()
     for path in paths:
-        if path.startswith(NON_BENCHMARK_PREFIXES):
+        # Catalogue narratives/approval notes live beside real art inputs.
+        # Exempt Markdown only; SVG, manifests, registries and unknown inputs
+        # stay on the conservative path.
+        if path.startswith(NON_BENCHMARK_PREFIXES) or (
+            path.startswith("catalogue-art/") and path.endswith(".md")
+        ):
             continue
         if path.startswith(WRAPPED_ONLY_PREFIXES):
             selected.add("backend")

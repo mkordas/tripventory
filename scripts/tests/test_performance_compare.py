@@ -110,6 +110,33 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual({"backend"}, perf.select_benchmarks(["backend/src/main/resources/db/migration/V1.sql"]))
         self.assertEqual(set(), perf.select_benchmarks(["docs/README.md", "composeApp/src/commonMain/Foo.kt"]))
 
+    def test_catalogue_prose_does_not_run_benchmarks(self):
+        paths = {
+            "docs/implementation/NEXT_BACKLOG.md",
+            "docs/explore-art/GOLDEN_SET_EXECUTION.md",
+            "catalogue-art/pilot/COMPARISON.md",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, pr, output = (root / side for side in ("base", "pr", "output"))
+            with patch.object(perf, "changed_paths", return_value=paths), \
+                 patch.object(perf, "revision", return_value="a" * 40), \
+                 patch.object(perf, "execute") as execute, redirect_stdout(io.StringIO()):
+                selected = perf.write_scope(base, pr, output)
+                self.assertEqual(set(), selected)
+                self.assertEqual(0, perf.compare(base, pr, output, selected))
+            execute.assert_not_called()
+            self.assertIn("no affected benchmark suite", (output / "summary.md").read_text())
+
+    def test_catalogue_prose_does_not_mask_real_changes(self):
+        prose = "catalogue-art/pilot/COMPARISON.md"
+        for path in ("catalogue-art/pilot/concept-3/unesco-996.svg",
+                     "catalogue-art/manifest.json", "catalogue-art/registry/unesco-cultural-11.tsv",
+                     "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"):
+            with self.subTest(path=path):
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([prose, path]))
+        self.assertEqual({"backend"}, perf.select_benchmarks([prose, "backend/src/main/Query.kt"]))
+
     def test_tree_differences_include_deletions_additions_and_mode_changes(self):
         with patch.object(perf, "tracked_tree", side_effect=[
             {"same": b"100644 blob x", "deleted": b"100644 blob d", "mode": b"100644 blob m"},

@@ -112,7 +112,7 @@ jobs:
           trap 'git -C candidate worktree remove --force "$calibration"' EXIT
           python3 candidate/scripts/performance_compare.py candidate "$calibration" "$RUNNER_TEMP/performance-results/calibration" --calibrate
       - name: Complete paired performance comparison [merge=${{ github.sha }}]
-        if: steps.reuse.outputs.passed != 'true'
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
         run: "true"
       - uses: actions/upload-artifact@v5
         if: always() && steps.reuse.outputs.passed != 'true'

@@ -64,21 +64,37 @@ data class ExploreHistoryDto(
 )
 
 @Serializable
-enum class WantAction { SET, CLEAR, LINK, UNLINK, DELETE_HISTORY }
+enum class WantAction { SET, CLEAR, LINK, UNLINK, DELETE_HISTORY, UNDO }
 
 @Serializable
 data class WantMutationDto(
     val operationId: String,
     val expectedIntentRevision: String,
     val action: WantAction,
+    /** History episode for DELETE_HISTORY; original SET/CLEAR operation ID for UNDO. */
     val episodeId: String? = null,
     val evidenceId: String? = null,
     val clientOccurredAt: String? = null,
 )
 
+/** Transient owner-only context for an exact local Undo; bound to the returned intent revision. */
+@Serializable
+data class WantUndoContextDto(
+    val createdEpisodeId: String? = null,
+    val previous: WantEpisodeDto? = null,
+)
+
+/** Authoritative current intent at the acknowledgement revision (including an explicit empty intent). */
+@Serializable
+data class WantAppliedIntentDto(val geoEntityId: String, val currentIntent: WantEpisodeDto? = null)
+
 @Serializable
 data class WantMutationResultDto(
     val intentRevision: String,
+    val undoContext: WantUndoContextDto? = null,
+    val appliedIntent: WantAppliedIntentDto? = null,
+    /** Canonical predecessor closed by this operation, for local history until the next durable GET. */
+    val closedIntent: WantEpisodeDto? = null,
 )
 
 sealed interface ExploreStateFetch {
