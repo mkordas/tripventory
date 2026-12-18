@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:quick-checkin-cancel": {
+      "owner": "dot:interaction:quickcancel:1601:6b22a8c7",
+      "key": "new:quick-checkin-cancel",
+      "operation": "quick-checkin-cancel",
+      "expectedHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
+      "baseHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
+      "acquiredAt": "2026-12-18T16:00:32.000Z",
+      "leaseUntil": "2026-12-18T16:20:32.000Z"
+    }
+  }
 }
