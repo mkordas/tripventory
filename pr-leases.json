@@ -1,1 +1,1 @@
-{"schema":1,"leases":{}}
+{"schema":1,"leases":{"test-only":{"owner":"probe-b","expectedHead":"b94de9e759ec216e7cbaeba252aa7c0bc8e8c0fc","baseHead":"b94de9e759ec216e7cbaeba252aa7c0bc8e8c0fc","operation":"probe","acquiredAt":"2026-12-18T08:38:16.372Z"}}}
