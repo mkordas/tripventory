@@ -1,0 +1,70 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** Atlas filters on a fresh phone viewport and the canonical collection handoff. */
+class ExploreFiltersWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country picker is bounded searchable and clear remains outside it`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        // The initial map shell can shift as the published catalogue replaces its loading state.
+        page.locator("[id^='explore-result-']").first().waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        val picker = page.locator("#explore-facet-picker-country")
+        assertThat(picker).isVisible()
+        page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("#explore-filter-country-FRA")).containsText("France")
+        assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
+        captureEvidence("explore-country-filter-phone")
+        page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(picker).isHidden()
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("France")
+        assertThat(page.locator("#explore-filter-toggle")).containsText("1")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
+        captureEvidence("explore-filter-applied-phone")
+        // Dismissed phone panels must hand focus back to the persistent Filters toggle.
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+        val clear = page.locator("#explore-filter-clear")
+        assertThat(clear).isVisible()
+        clear.clickCompose()
+        assertThat(clear).hasCount(0)
+        assertThat(summary).isHidden()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        assertThat(page.locator("#explore-map-screen")).isVisible()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        assertThat(page.locator("#explore-facet-status")).containsText("Not been")
+        val set = page.locator("#explore-facet-set")
+        assertThat(set).containsText("1")
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+        assertThat(page.locator("#explore-filter-clear")).hasCount(1)
+        captureEvidence("explore-set-scope-wide")
+        set.clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-facet-picker-set")).isHidden()
+        assertThat(set).containsText("1")
+        // The same keyboard action reopens the initiating facet, not the toolbar or search.
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-facet-picker-set")).isVisible()
+    }
+}

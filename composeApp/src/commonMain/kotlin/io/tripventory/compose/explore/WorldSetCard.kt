@@ -124,7 +124,8 @@ internal fun WorldSetCard(
     onOpenMember: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
     onBrowseUnesco: ((UnescoKind?) -> Unit)? = null,
-    countriesByName: Map<String, CountryItemDto> = emptyMap()
+    countriesByName: Map<String, CountryItemDto> = emptyMap(),
+    onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -289,6 +290,9 @@ internal fun WorldSetCard(
                 }
                 val unknownCount = counts[null]?.second ?: 0
                 if (unknownCount > 0) Text("${strings.text(UiTextWorld.UNESCO_UNKNOWN)} · $unknownCount", style = MaterialTheme.typography.labelSmall)
+            }
+            if (onBrowseSystemSet != null) {
+                ExploreSetMapActions(summary.id, onBrowseSystemSet)
             }
             val hasActions = (classified && ((expanded && selectedKind != null) || onBrowseUnesco != null)) ||
                 (onAction != null && summary.actionLabel != null)

@@ -183,7 +183,9 @@ internal fun CollectionsCard(
     onOpenEntity: ((String) -> Unit)? = null,
     showHeading: Boolean = true,
     representedSystemCodes: Set<String> = emptySet(),
-    countriesByName: Map<String, CountryItemDto> = emptyMap()
+    countriesByName: Map<String, CountryItemDto> = emptyMap(),
+    canBrowseSystemSet: (String) -> Boolean = { false },
+    onBrowseSystemSet: ((String, io.tripventory.compose.explore.SetMemberFilter) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -432,6 +434,12 @@ internal fun CollectionsCard(
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
+                val mapScope = selected.systemCode?.takeIf { selected.kind == "SYSTEM_SET" && canBrowseSystemSet(it) }
+                if (mapScope != null && onBrowseSystemSet != null) {
+                    io.tripventory.compose.explore.ExploreSetMapActions(mapScope) { filter ->
+                        onBrowseSystemSet(mapScope, filter)
+                    }
+                }
                 if (selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) CollectionSearchField(
                     value = memberFilter,
                     onValueChange = { memberFilter = it.take(160); requestMemberPage() },

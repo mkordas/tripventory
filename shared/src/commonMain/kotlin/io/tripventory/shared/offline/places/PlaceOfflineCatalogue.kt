@@ -41,6 +41,12 @@ class PlaceOfflineCatalogue(
     suspend fun exploreCatalogue(locale: String, profileVersion: String? = null): ExploreCatalogue? =
         withContext(dispatcher) { store.load()?.let { ExploreCatalogue.from(it, locale, profileVersion = profileVersion) } }
 
+    /** Curated city rows from the same verified snapshot as the map, without building the search index. */
+    suspend fun curatedCities(expectedVersion: String): List<PlaceSnapshotEntryDto>? =
+        withContext(dispatcher) {
+            store.load()?.takeIf { it.version == expectedVersion }?.places?.filter { it.isCuratedCity }
+        }
+
     /** Every place in the verified local copy (empty without one). */
     suspend fun all(): List<PlaceSnapshotEntryDto> =
         withContext(dispatcher) { index().all() }

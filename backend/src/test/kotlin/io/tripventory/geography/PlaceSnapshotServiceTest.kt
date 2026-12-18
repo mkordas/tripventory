@@ -120,6 +120,7 @@ class PlaceSnapshotServiceTest {
         assertEquals(RarityTier.COMMON, eiffel.rarityTier)
         assertEquals(listOf(france.geoEntityId), eiffel.parentCountryIds)
         assertEquals(listOf("WORLD_ICONS_250"), eiffel.worldSetCodes)
+        assertEquals(listOf("EU"), eiffel.explore?.continentCodes)
 
         val peak = byId.getValue(remotePeakId)
         assertEquals(RarityTier.MYTHIC, peak.rarityTier)
@@ -127,6 +128,7 @@ class PlaceSnapshotServiceTest {
 
         val iguazu = byId.getValue(transboundaryId)
         assertEquals("Argentina, Brazil", iguazu.countryName)
+        assertEquals(listOf("SA"), iguazu.explore?.continentCodes)
         assertNull(iguazu.countryIso3, "transboundary attraction must not pick a single ISO3")
         assertEquals(listOf(brazil.geoEntityId, argentina.geoEntityId).sorted(), iguazu.parentCountryIds)
         assertEquals(RarityTier.RARE, iguazu.rarityTier) // 250 km from hub -> index 2 -> RARE
