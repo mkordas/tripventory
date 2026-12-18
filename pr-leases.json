@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:expand350:1797599811107",
-      "key": "pr:350",
-      "operation": "publish first audited shortlist expansion",
-      "expectedHead": "a9e2b7ad132af6686cb7d2541e7ea6f33e70d4dd",
-      "baseHead": "695e7051ec7da08f0f6a24720e45ae97973642ec",
-      "acquiredAt": "2026-12-18T13:16:51.775Z",
-      "leaseUntil": "2026-12-18T13:36:51.775Z"
-    }
-  }
+  "leases": {}
 }
