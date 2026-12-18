@@ -1,0 +1,16 @@
+{
+  "pr": 400,
+  "head": "52e96a587cfb7225bed8e08433c828549e4229c3",
+  "revision": "52e96a587cfb7225bed8e08433c828549e4229c3",
+  "spec": "airport-local-time",
+  "views": [
+    "airport-local-time-wide",
+    "airport-local-time-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-local-time-wide": "desktop",
+    "airport-local-time-phone": "mobile"
+  },
+  "key": "27001ae80fe72340"
+}
