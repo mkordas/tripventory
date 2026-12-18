@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:339": {
+      "owner": "manual-merge-step-339-ordinary-write",
+      "key": "pr:339",
+      "operation": "fix append-only FETCH_HEAD",
+      "expectedHead": "75d8885f2a6345e4b2348f58494c79a403b84079",
+      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
+      "acquiredAt": "2026-12-18T10:18:45.715Z",
+      "leaseUntil": "2026-12-18T10:38:45.715Z"
+    }
+  }
 }
