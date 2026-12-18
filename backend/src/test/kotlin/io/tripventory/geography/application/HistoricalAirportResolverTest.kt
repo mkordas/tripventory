@@ -129,7 +129,7 @@ class HistoricalAirportResolverTest {
         assertEquals(bramble.validTo, vault.getValue("MS-0001").closedOn)
         assertEquals("CLOSED", bramble.lifecycle)
         rows.filter { it.lifecycle == "CLOSED" && it.ident in vault }.forEach {
-            assertEquals(vault.getValue(it.ident!!).closedOn, it.validTo, "closure date of ${it.name}")
+            assertTrue(it.validTo != null && !it.validTo.isAfter(vault.getValue(it.ident!!).closedOn), "closure date of ${it.name}")
         }
         // At most one open-ended holder per code: the airport that carries it today (TXL and THF were retired).
         rows.groupBy { it.iata }.forEach { (iata, codeRows) -> assertTrue(codeRows.count { it.validTo == null } <= 1, iata) }
@@ -149,6 +149,15 @@ class HistoricalAirportResolverTest {
         assertEquals(ovda.geoEntityId, ovdaResolver.resolve("VDA", LocalDate.parse("2019-03-31"), "Origin").airport.geoEntityId)
         val error = assertThrows<IllegalArgumentException> { ovdaResolver.resolve("VDA", LocalDate.parse("2019-04-02"), "Origin") }
         assertTrue("wikipedia:Ovda_Airport" in error.message!!)
+    }
+
+    @Test
+    fun `manifest rejects overlapping IATA windows`() {
+        val header = "iata\tident\tname\tlifecycle\tvalid_from\tvalid_to\tsource\n"
+        val old = "SVD\tTVSV\tOld\tCLOSED\t-\t2017-02-14\ts\n"
+        val next = "SVD\tTVSA\tNew\tACTIVE\t2017-02-14\t-\ts\n"
+        assertThrows<IllegalArgumentException> { HistoricalIataCodeCatalog.parse(header + old + next) }
+        assertEquals(2, HistoricalIataCodeCatalog.parse(header + old.replace("2017-02-14", "2017-02-13") + next).size)
     }
 
     @Test
@@ -173,7 +182,7 @@ class HistoricalAirportResolverTest {
         assertTrue(holders("MNI", "2000-01-01").isEmpty())
         assertEquals(setOf("TRPG"), holders("MNI", "2006-01-01"))
         assertEquals(setOf("TVSV"), holders("SVD", "2017-02-13"))
-        assertEquals(setOf("TVSV", "TVSA"), holders("SVD", "2017-02-14"))
+        assertEquals(setOf("TVSA"), holders("SVD", "2017-02-14"))
         assertEquals(setOf("TVSA"), holders("SVD", "2017-02-15"))
     }
     @Test
