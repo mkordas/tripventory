@@ -20,7 +20,10 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             empty.scrollComposeInMainList()
             captureEvidence("airport-directory-empty-phone")
         }
-        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-search-clear").clickComposeInMainList()
+        assertThat(empty).hasCount(0)
+        assertThat(page.locator("#airport-search-clear")).hasCount(0)
+        page.keyboard().insertText("EPKK")
         assertThat(page.locator("#airport-result-KRK")).isVisible()
         assertThat(empty).hasCount(0)
     }
