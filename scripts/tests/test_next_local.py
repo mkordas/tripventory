@@ -20,11 +20,13 @@ class PortableWorkflowTest(unittest.TestCase):
         self.events = self.root / "events"
         (self.root / "next-packet.py").write_text(
             "import os, sys\n"
+            "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
             "assert not any(k in os.environ for k in ('SKIP_GH', 'OPEN_PRS_TEXT', 'BACKLOG_FILE', 'STATUS_DIR'))\n"
             "print(' '.join(sys.argv[1:]))\n"
         )
         (self.root / "wait-ci.py").write_text(
             "import os, sys\n"
+            "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
             "assert os.environ['GITHUB_REPOSITORY'] == 'mkordas/tripventory'\n"
             "with open(os.environ['EVENTS'], 'a') as f: f.write('wait ' + ' '.join(sys.argv[1:]) + '\\n')\n"
             "sys.exit(int(os.environ['WAIT_RC']))\n"
@@ -35,7 +37,9 @@ class PortableWorkflowTest(unittest.TestCase):
         return subprocess.run(
             ["bash", str(self.helper), *args], cwd=self.root.parent,
             env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), SKIP_GH="1",
-                     OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake"),
+                     OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake",
+                     GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
+                     TMPDIR=str(self.root / "no-temp-dir")),
             capture_output=True, text=True, timeout=10,
         )
 
@@ -282,6 +286,17 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual(["packet --next med"], self.events())
         self.assertEqual([], list(self.root.iterdir()))
+
+    def test_ci_refuses_old_main_without_using_checkout_or_model(self):
+        (self.repo / "scripts/next-workflow.sh").unlink()
+        self.git("add", "-u")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "old origin/main")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.write("scripts/next-workflow.sh", "exit 57  # unreviewed working tree\n")
+        result = self.launch("/ci", "300", "a" * 40, TRIPVENTORY_CODEX_BIN="/nonexistent")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("origin/main nie zawiera", result.stderr)
+        self.assertFalse(self.log.exists())
 
     def test_ci_is_model_free_and_diagnoses_only_a_failed_snapshot(self):
         sha = "a" * 40

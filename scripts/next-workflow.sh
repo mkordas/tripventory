@@ -2,6 +2,10 @@
 # Read-only entry point shared by Linux/cloud and the interactive Mac launcher.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd -P)"
+# gh api expands repository placeholders. A fork, Enterprise host or inherited
+# GH_REPO must not make us plan against another repository's open-PR queue.
+export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory
+export GITHUB_REPOSITORY=mkordas/tripventory
 
 usage() {
   printf '%s\n' 'Usage: scripts/next-workflow.sh plan low|med|high | plan --ticket TV-123 | ci PR FULL_HEAD_SHA' >&2
@@ -22,16 +26,12 @@ case "${1:-}" in
   ci)
     [[ $# == 3 && "$2" =~ ^[1-9][0-9]*$ && "$3" =~ ^[[:xdigit:]]{40}$ ]] || usage
     head="$(printf '%s' "$3" | LC_ALL=C tr 'A-F' 'a-f')"
-    export GITHUB_REPOSITORY=mkordas/tripventory
-    umask 077
-    status="$(mktemp "${TMPDIR:-/tmp}/tripventory-ci-status.XXXXXXXX")"
-    trap 'rm -f -- "$status"' EXIT
     rc=0
-    python3 -I "$here/wait-ci.py" "$2" --expect-head "$head" --once --summary-only >"$status" || rc=$?
-    if [[ "$rc" == 3 && ! -s "$status" ]]; then
+    status="$(python3 -I "$here/wait-ci.py" "$2" --expect-head "$head" --once --summary-only)" || rc=$?
+    if [[ "$rc" == 3 && -z "$status" ]]; then
       printf '%s\n' 'STATUS EVIDENCE_UNAVAILABLE'
-    else
-      cat "$status"
+    elif [[ -n "$status" ]]; then
+      printf '%s\n' "$status"
     fi
     if [[ "$rc" == 1 ]]; then
       # The reader independently revalidates the SHA; no repeat of the status poll.

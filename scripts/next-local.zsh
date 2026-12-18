@@ -74,6 +74,8 @@ esac
 if [[ "$cmd" == /ci ]]; then
   (
     revision="$(git -C "$repo" rev-parse --verify 'origin/main^{commit}')"
+    git -C "$repo" cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
+      die 'origin/main nie zawiera wspólnego /ci. Odśwież przejrzane origin/main i spróbuj ponownie.'
     scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
     trap 'rm -rf -- "$scratch"' EXIT
     mkdir "$scratch/scripts"
