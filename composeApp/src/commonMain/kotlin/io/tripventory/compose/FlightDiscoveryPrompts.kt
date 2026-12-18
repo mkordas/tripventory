@@ -45,12 +45,13 @@ import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.api.PlaceDto
 import kotlinx.coroutines.launch
 
 /**
- * TV-352: the open Discovery questions that name this exact flight, shown on its page with the same wording and answers as the inbox.
+ * TV-352/359: the open Discovery questions for an exact flight, road trip or GPX candidate, with the producer's wording and actions.
  * Tier C: nothing is applied until the user taps; a stay answer goes through the existing stay override and Dismiss through the inbox's dismissal.
- * No new scan: the list is the producer's own, filtered by source flight id.
+ * No new scan: the list is the producer's own, filtered by the exact source ids it supplies.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,25 +64,31 @@ internal fun FlightDiscoveryPrompts(
     onOpenEntity: ((String) -> Unit)?,
     stayRevision: Int,
     onFlightChanged: () -> Unit,
-    onVisitChanged: () -> Unit
+    onVisitChanged: () -> Unit,
+    sourceKey: String = flightId,
+    selectPrompts: (List<DiscoveryPromptDto>) -> List<DiscoveryPromptDto> = { prompts ->
+        DiscoveryPromptLogic.forFlight(prompts, flightId)
+    },
+    cardTag: String = "flight-discovery-prompts",
+    onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null
 ) {
-    var prompts by remember(flightId, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
-    var busy by remember(flightId, api) { mutableStateOf(false) }
-    var notice by remember(flightId, api) { mutableStateOf<String?>(null) }
-    var error by remember(flightId, api) { mutableStateOf<String?>(null) }
-    var airportCard by remember(flightId, api) { mutableStateOf<String?>(null) }
-    var sightCard by remember(flightId, api) { mutableStateOf<DiscoveryPromptLogic.Segment.Sight?>(null) }
-    var sightCardCategory by remember(flightId, api) { mutableStateOf(CollectibleCategory.LANDMARK) }
-    var visitFor by remember(flightId, api) { mutableStateOf<DiscoveryPromptDto?>(null) }
+    var prompts by remember(sourceKey, api) { mutableStateOf<List<DiscoveryPromptDto>>(emptyList()) }
+    var busy by remember(sourceKey, api) { mutableStateOf(false) }
+    var notice by remember(sourceKey, api) { mutableStateOf<String?>(null) }
+    var error by remember(sourceKey, api) { mutableStateOf<String?>(null) }
+    var airportCard by remember(sourceKey, api) { mutableStateOf<String?>(null) }
+    var sightCard by remember(sourceKey, api) { mutableStateOf<DiscoveryPromptLogic.Segment.Sight?>(null) }
+    var sightCardCategory by remember(sourceKey, api) { mutableStateOf(CollectibleCategory.LANDMARK) }
+    var visitFor by remember(sourceKey, api) { mutableStateOf<DiscoveryPromptDto?>(null) }
     val scope = rememberCoroutineScope()
 
     suspend fun reload() {
         runCatching { api.discoveryPrompts() }
-            .onSuccess { prompts = DiscoveryPromptLogic.forFlight(it.prompts, flightId) }
+            .onSuccess { prompts = selectPrompts(it.prompts) }
         // A failed load stays silent: most flights have no question, so an error card on every page would only be noise.
     }
     // Reloads when this card or the country card changed the stay decision (the shared revision).
-    LaunchedEffect(flightId, api, stayRevision) { reload() }
+    LaunchedEffect(sourceKey, api, stayRevision) { reload() }
 
     fun run(action: suspend () -> Unit, changed: Boolean) {
         busy = true
@@ -105,7 +112,7 @@ internal fun FlightDiscoveryPrompts(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().testTag("flight-discovery-prompts")
+        modifier = Modifier.fillMaxWidth().testTag(cardTag)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -175,6 +182,16 @@ internal fun FlightDiscoveryPrompts(
                                             label = strings.text(UiTextDiscovery.ACTION_VISITED),
                                             modifier = Modifier.testTag("flight-discovery-visited")
                                         )
+                                    }
+                                    val addAirportTrip = onAddAirportTrip
+                                    if (DiscoveryPromptLogic.canAddAirportTrip(prompt) && addAirportTrip != null) {
+                                        OutlinedButton(
+                                            enabled = !busy,
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                            onClick = { addAirportTrip(DiscoveryPromptLogic.airportTripStops(prompt)) },
+                                            modifier = Modifier.testTag("flight-discovery-add-airport-trip")
+                                        ) { Text(strings.text(UiTextDiscovery.ACTION_ADD_AIRPORT_TRIP)) }
                                     }
                                 }
                             }

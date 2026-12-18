@@ -215,7 +215,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("Add another visit", Page.GetByTextOptions().setExact(true)).waitFor()
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
+        // The tab can mount before the cards and their final scroll layout are ready.
+        page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-video").clickComposeInMainList()
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
         page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-geography").clickComposeInMainList()
@@ -302,9 +305,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // navigation and loaded Wrapped data can otherwise move the canvas target.
         page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
-        val videoTab = page.locator("#wrapped-tab-video")
-        videoTab.scrollComposeIntoView()
-        videoTab.clickCompose()
+        // Resolve the tab against the main scroll viewport just before the click.
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
         page.setViewportSize(390, 844)

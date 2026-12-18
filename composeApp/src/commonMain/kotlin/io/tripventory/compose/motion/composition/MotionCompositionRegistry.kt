@@ -17,7 +17,10 @@ import io.tripventory.shared.domain.motion.MotionTextStyle
 import io.tripventory.shared.domain.motion.MotionTrackProperty
 import io.tripventory.shared.domain.motion.MotionTransition
 
-internal enum class CompositionNodeKind { GROUP, TEXT, SHAPE, ASSET, PROGRESS }
+internal enum class CompositionNodeKind {
+    GROUP, TEXT, SHAPE, ASSET, PROGRESS, MAP_BACKGROUND, RANKED_ROUTE_MAP,
+    RANK_BADGE, STAT_CARD, COUNTER, COMPARISON, FLAG_LABEL,
+}
 
 /** An explicitly registered, preloaded vector asset. Drawing must be independent of time and seek order. */
 internal class MotionVectorAsset(val kind: MotionAssetKind, val draw: DrawScope.(Rect) -> Unit)
@@ -34,7 +37,13 @@ internal class MotionCompositionRegistry(
     val assetBindings = this.assets.filterValues { it.kind in supportedAssetKinds }.mapValues { it.value.kind }
     val supportedNodes = setOf(
         CompositionNodeKind.GROUP, CompositionNodeKind.TEXT, CompositionNodeKind.SHAPE, CompositionNodeKind.PROGRESS,
-    ) + if (assetBindings.isEmpty()) emptySet() else setOf(CompositionNodeKind.ASSET)
+        CompositionNodeKind.MAP_BACKGROUND, CompositionNodeKind.RANKED_ROUTE_MAP, CompositionNodeKind.RANK_BADGE,
+        CompositionNodeKind.STAT_CARD, CompositionNodeKind.COUNTER, CompositionNodeKind.COMPARISON,
+    ) + if (assetBindings.none { it.value == MotionAssetKind.FLAG }) {
+        if (assetBindings.isEmpty()) emptySet() else setOf(CompositionNodeKind.ASSET)
+    } else {
+        setOf(CompositionNodeKind.ASSET, CompositionNodeKind.FLAG_LABEL)
+    }
     val supportedTracks = setOf(
         MotionTrackProperty.OPACITY, MotionTrackProperty.TRANSLATION, MotionTrackProperty.SCALE,
         MotionTrackProperty.ROTATION, MotionTrackProperty.REVEAL, MotionTrackProperty.HIGHLIGHT,
@@ -73,7 +82,9 @@ internal class MotionCompositionRegistry(
             for ((nodeIndex, node) in scene.nodes.withIndex()) {
                 val path = "$scenePath.nodes[$nodeIndex]"
                 val resolved = when (val value = node.content) {
-                    is MotionNodeContent.Group, is MotionNodeContent.Shape -> continue
+                    is MotionNodeContent.Group, is MotionNodeContent.Shape,
+                    is MotionNodeContent.MapBackground, is MotionNodeContent.RankedRouteMap,
+                    -> continue
                     is MotionNodeContent.Text -> {
                         val spans = value.spans.mapIndexed { index, span ->
                             when (span) {
@@ -115,6 +126,34 @@ internal class MotionCompositionRegistry(
                             ?: return MotionCompositionPreparation.Unsupported(path, "Approved vector asset is unavailable")
                         CompositionContent.Asset(asset)
                     }
+                    is MotionNodeContent.RankBadge -> CompositionContent.Text(
+                        listOf(ResolvedMotionSpan("#${value.rank}", MotionTextStyle.EMPHASIS))
+                    )
+                    is MotionNodeContent.StatCard -> CompositionContent.Text(
+                        listOfNotNull(
+                            ResolvedMotionSpan("${value.label} · ", MotionTextStyle.BODY),
+                            ResolvedMotionSpan(display(value.value, value.unit), MotionTextStyle.EMPHASIS),
+                            value.method?.let { ResolvedMotionSpan(" · $it", MotionTextStyle.BODY) },
+                        )
+                    )
+                    is MotionNodeContent.Counter -> CompositionContent.Text(
+                        listOf(ResolvedMotionSpan(display(value.value.amount, value.value.unit), MotionTextStyle.EMPHASIS))
+                    )
+                    is MotionNodeContent.Comparison -> {
+                        val equality = value.equalityKey?.let {
+                            env.text.resolve(it, script.locale)
+                                ?: return MotionCompositionPreparation.Unsupported(path, "Localization key is unavailable")
+                        }
+                        CompositionContent.Comparison(equality)
+                    }
+                    is MotionNodeContent.FlagLabel -> {
+                        val asset = assets[value.assetId]?.takeIf { assetBindings[value.assetId] == MotionAssetKind.FLAG }
+                            ?: return MotionCompositionPreparation.Unsupported(path, "Approved flag asset is unavailable")
+                        CompositionContent.FlagLabel(
+                            asset,
+                            listOf(ResolvedMotionSpan(value.label, MotionTextStyle.EMPHASIS)),
+                        )
+                    }
                 }
                 content[scene.id to node.id] = resolved
             }
@@ -125,6 +164,11 @@ internal class MotionCompositionRegistry(
     private companion object {
         val supportedAssetKinds = setOf(MotionAssetKind.ICON, MotionAssetKind.FLAG, MotionAssetKind.LOGO)
     }
+
+    private fun display(amount: Int, unit: String?) = buildString {
+        append(amount)
+        unit?.let { append(' ').append(it) }
+    }
 }
 
 internal data class ResolvedMotionSpan(val text: String, val style: MotionTextStyle)
@@ -133,6 +177,8 @@ internal sealed interface CompositionContent {
     data class Text(val spans: List<ResolvedMotionSpan>) : CompositionContent {
         val transcript: String = spans.joinToString("") { it.text }
     }
+    data class Comparison(val equality: String?) : CompositionContent
     data class Progress(val fraction: Float?, val transcript: String) : CompositionContent
     data class Asset(val vector: MotionVectorAsset) : CompositionContent
+    data class FlagLabel(val vector: MotionVectorAsset, val spans: List<ResolvedMotionSpan>) : CompositionContent
 }

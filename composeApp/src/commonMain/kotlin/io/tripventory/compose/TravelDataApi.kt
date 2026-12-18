@@ -49,6 +49,7 @@ import io.tripventory.shared.api.IcsPreviewRequestDto
 import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.SetMemberPageDto
 import io.tripventory.shared.api.SetProgressDto
@@ -106,6 +107,8 @@ interface TravelDataApi {
     suspend fun importReveal(batchId: String): ImportRevealDto? = null
     suspend fun topSightsProgress(): TopSightsProgressDto
     suspend fun listTopSights(): List<SightCatalogItemDto>
+    suspend fun candidatePreview(knownRevision: String? = null): CandidatePreviewSnapshotDto? =
+        throw UnsupportedOperationException("Candidate preview not configured")
     /** The UNESCO World Heritage set with the caller's collected state (TV-294). */
     suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
@@ -294,6 +297,20 @@ class KtorTravelDataApi(
 
     override suspend fun listUnescoSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/unesco") { auth(token) }.body()
+    }
+
+    override suspend fun candidatePreview(knownRevision: String?): CandidatePreviewSnapshotDto? = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/explore/candidate-preview") {
+                auth(token)
+                knownRevision?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+                    ?.let { header(HttpHeaders.IfNoneMatch, "\"$it\"") }
+            }
+            if (response.status == HttpStatusCode.NotModified) null
+            else response.body<CandidatePreviewSnapshotDto>()
+        } catch (error: RedirectResponseException) {
+            if (error.response.status == HttpStatusCode.NotModified) null else throw error
+        }
     }
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->

@@ -31,6 +31,7 @@ import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalCityStopRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -92,7 +93,10 @@ internal fun RoadTripGpxImportPanel(
     travelDataApi: TravelDataApi,
     strings: UiStrings,
     onCreated: (tripId: String) -> Unit,
-    onLandmarksSaved: () -> Unit = {}
+    onLandmarksSaved: () -> Unit = {},
+    flightApi: FlightApi? = null,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+    onOpenEntity: ((String) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     var fileName by remember { mutableStateOf<String?>(null) }
@@ -187,6 +191,25 @@ internal fun RoadTripGpxImportPanel(
                                 )
                             }
                         }
+                    }
+                }
+                flightApi?.let { api ->
+                    val candidateIds = DiscoveryPromptLogic.gpxDiscoverySourceIds(result)
+                    if (candidateIds.isNotEmpty()) {
+                        FlightDiscoveryPrompts(
+                            flightId = candidateIds.sorted().joinToString("|"),
+                            api = api,
+                            strings = strings,
+                            airports = airports,
+                            travelApi = travelDataApi,
+                            onOpenEntity = onOpenEntity,
+                            stayRevision = 0,
+                            onFlightChanged = {},
+                            onVisitChanged = onLandmarksSaved,
+                            sourceKey = candidateIds.sorted().joinToString("|"),
+                            selectPrompts = { prompts -> DiscoveryPromptLogic.forGpxCandidates(prompts, candidateIds) },
+                            cardTag = "road-trip-gpx-discovery-prompts"
+                        )
                     }
                 }
                 Button(

@@ -8,6 +8,7 @@ on:
       - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
       - 'backend/src/main/resources/catalogue/attraction-achievement-successors.tsv'
       - 'backend/src/main/resources/catalogue/standalone-sights.tsv'
+      - 'backend/src/main/resources/catalogue/candidate-preview.tsv'
       - 'backend/src/main/resources/catalogue/standalone-sights-i18n/**'
       - 'backend/src/main/resources/catalogue/attraction-achievements-i18n/**'
       - 'backend/src/main/resources/catalogue/sets-i18n/**'
@@ -21,6 +22,7 @@ on:
       - 'backend/src/main/resources/catalogue/attraction-achievements.tsv'
       - 'backend/src/main/resources/catalogue/attraction-achievement-successors.tsv'
       - 'backend/src/main/resources/catalogue/standalone-sights.tsv'
+      - 'backend/src/main/resources/catalogue/candidate-preview.tsv'
       - 'backend/src/main/resources/catalogue/standalone-sights-i18n/**'
       - 'backend/src/main/resources/catalogue/attraction-achievements-i18n/**'
       - 'backend/src/main/resources/catalogue/sets-i18n/**'
@@ -46,6 +48,8 @@ jobs:
         run: python3 docs/research/top-1000/audit_collections.py > /dev/null
       - name: Validate coordinate resolver and proximity review
         run: python3 docs/research/top-1000/audit_coordinates.py > /dev/null
+      - name: Check generated Explore candidate preview
+        run: python3 docs/research/top-1000/generate_candidate_preview.py --check
       - name: Validate publication review ledgers
         run: python3 docs/research/top-1000/publication_review.py --summary
       - name: Audit duplicates across 5, 10 and 20 km
