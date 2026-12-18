@@ -221,6 +221,32 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `place history waits for a live revision after restoring cache`() = runTest {
+        val cache = OfflineReadCache(TestCacheStorage(), "acct-1")
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-current", emptyList())) }
+        val store = ExploreStateStore("acct-1", api, cache, OfflineOutbox(MapSettingsFake(), "acct-1"))
+        cache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(),
+            ExploreStateDto("ed-1", "rev-old", emptyList()))
+
+        val cached = store.loadCached("ed-1")
+        assertEquals("rev-old", cached.serverRevision, "Cached controls are still available")
+        assertEquals(null, cached.historyRevision, "Do not request history against a persisted revision on reload")
+        assertEquals("rev-current", store.refresh().historyRevision)
+        assertEquals(listOf("rev-old"), api.seenRevisions)
+
+        // A subsequent cache load cannot exchange the validated revision for an older persisted one.
+        cache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(),
+            ExploreStateDto("ed-1", "rev-old", emptyList()))
+        assertEquals(null, store.loadCached().historyRevision)
+        api.handler = { ExploreStateFetch.NotModified }
+        assertEquals("rev-old", store.refresh().historyRevision, "304 explicitly revalidates the cached revision")
+        api.handler = { throw IllegalStateException("offline") }
+        val offline = store.refresh()
+        assertEquals("rev-old", offline.serverRevision)
+        assertEquals(null, offline.historyRevision)
+    }
+
+    @Test
     fun `offline failure, edition mismatch, and quota exceeded surface explicit stale labels`() = runTest {
         val storage = TestCacheStorage()
         val settings = MapSettingsFake()
@@ -247,6 +273,7 @@ class ExploreStateStoreTest {
         val mismatchSnap = store.refresh("ed-1")
         assertEquals(ExploreFreshness.STALE_EDITION_MISMATCH, mismatchSnap.freshness)
         assertTrue(mismatchSnap.editionMismatch)
+        assertEquals(null, mismatchSnap.historyRevision)
 
         // Quota exceeded during cache save keeps refreshed state in memory without crashing.
         storage.failWithQuota = true
@@ -255,6 +282,7 @@ class ExploreStateStoreTest {
         assertEquals(ExploreFreshness.STALE_QUOTA_EXCEEDED, quotaSnap.freshness)
         assertTrue(quotaSnap.quotaExceeded)
         assertEquals("rev-ed-3", quotaSnap.serverRevision)
+        assertEquals("rev-ed-3", quotaSnap.historyRevision)
     }
 
     @Test

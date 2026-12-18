@@ -452,9 +452,10 @@ private fun EntityWantActions(
     var history by remember(store, entityId, snap.serverRevision) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
     var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
     var historyRetry by remember(store, entityId) { mutableStateOf(0) }
-    LaunchedEffect(store, entityId, snap.serverRevision, historyRetry) {
-        val revision = snap.serverRevision ?: return@LaunchedEffect
+    LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
         historyFailed = false
+        val revision = snap.historyRevision ?: return@LaunchedEffect
+        if (store.snapshot.value.historyRevision != revision) return@LaunchedEffect
         cancellableRunCatching { store.closedHistory(entityId, revision) }
             .onSuccess { history = it }
             .onFailure { historyFailed = true }
