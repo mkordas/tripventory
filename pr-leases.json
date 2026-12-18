@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:317": {
-      "owner": "dot:static-complete:317:1797634756038",
-      "key": "pr:317",
-      "operation": "repair running mobile Explore E2E geometry and retain real interactions",
-      "expectedHead": "e1119bf649289a1bef982427441a8b67f003b21e",
-      "baseHead": "e6c72b0a9a725ab092c022affcc00f347fe055e8",
-      "acquiredAt": "2026-12-18T22:59:16.038Z",
-      "leaseUntil": "2026-12-18T23:19:16.038Z"
-    }
-  }
+  "leases": {}
 }
