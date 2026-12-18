@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:static-complete:417:1797632322197",
-      "key": "pr:417",
-      "operation": "Update strict IATA regression coverage for all six new codes",
-      "expectedHead": "7b47b6a4ad6c0a12c0666a437093387392c5931a",
-      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
-      "acquiredAt": "2026-12-18T22:18:42.197Z",
-      "leaseUntil": "2026-12-18T22:38:42.197Z"
-    }
-  }
+  "leases": {}
 }
