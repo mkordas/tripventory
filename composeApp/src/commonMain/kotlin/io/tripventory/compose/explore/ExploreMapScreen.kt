@@ -548,6 +548,7 @@ private fun PhoneExploreSheetLayout(
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
             val mapHeight = when {
                 uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
+                uiState.selectedPlaceId != null -> 224.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
                 else -> 192.dp
             }
@@ -559,8 +560,7 @@ private fun PhoneExploreSheetLayout(
                 onOpenEntity = onOpenEntity,
                 modifier = Modifier
                     .fillMaxWidth()
-                    // The marker preview needs room independently of filter and list height.
-                    .height(if (uiState.selectedPlaceId != null) 340.dp else mapHeight),
+                    .height(mapHeight),
             )
         }
 
@@ -854,7 +854,8 @@ private fun ExploreInteractiveMapPane(
                 // On a phone the full serial-property card can mask the map centre and its nearby
                 // components. The card scrolls its details and keeps Open details visible.
                 val previewHeight = if (compactControls && place.componentCount > 1) {
-                    Modifier.heightIn(max = maxHeight * 0.48f)
+                    // Keep the title, serial count and primary action in view even in the short half sheet.
+                    Modifier.heightIn(max = maxOf(maxHeight * 0.48f, minOf(160.dp, maxHeight - 24.dp)))
                 } else Modifier
                 ExplorePlacePreview(
                     place = place,

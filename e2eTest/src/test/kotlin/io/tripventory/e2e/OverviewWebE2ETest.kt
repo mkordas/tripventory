@@ -690,6 +690,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val control = zoom.boundingBox() ?: return@waitForCondition false
             card.x + card.width <= control.x + 1.0
         }
+        val firstResult = page.locator("#explore-place-list [id^='explore-result-']").first()
+        val navigation = page.locator("#navigation-explore")
+        page.waitForCondition {
+            val row = firstResult.boundingBox() ?: return@waitForCondition false
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            val frame = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            row.height > 0.0 && row.y >= frame.y - 1.0 &&
+                row.y + row.height <= minOf(frame.y + frame.height, nav.y) + 1.0
+        }
         captureEvidence("explore-marker-preview-phone-dark")
         page.locator("[id^='explore-preview-close-']").clickCompose()
         phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
