@@ -34,14 +34,15 @@ class PortableWorkflowTest(unittest.TestCase):
             "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
             "assert os.environ['GITHUB_REPOSITORY'] == 'mkordas/tripventory'\n"
             "with open(os.environ['EVENTS'], 'a') as f: f.write('wait ' + ' '.join(sys.argv[1:]) + '\\n')\n"
+            "if os.environ.get('FAILED_IDS'): print('FAILED_IDS ' + os.environ['FAILED_IDS'])\n"
             "sys.exit(int(os.environ['WAIT_RC']))\n"
         )
         (self.scripts / "ci-failures.sh").write_text('printf "diag %s\\n" "$*" >> "$EVENTS"\nexit 1\n')
 
-    def run_workflow(self, *args, wait=0):
+    def run_workflow(self, *args, wait=0, failed_ids=""):
         return subprocess.run(
             ["bash", str(self.helper), *args], cwd=self.root.parent,
-            env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), SKIP_GH="1",
+            env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), FAILED_IDS=failed_ids, SKIP_GH="1",
                      OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake",
                      GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
                      TMPDIR=str(self.root / "no-temp-dir")),
@@ -71,14 +72,24 @@ class PortableWorkflowTest(unittest.TestCase):
         for rc in (0, 1, 2, 3):
             with self.subTest(rc=rc):
                 self.events.unlink(missing_ok=True)
-                result = self.run_workflow("ci", "300", sha, wait=rc)
+                result = self.run_workflow("ci", "300", sha, wait=rc, failed_ids="50312345678 bad 50312345679 300" if rc == 1 else "")
                 self.assertEqual(rc, result.returncode, result.stderr)
                 expected = [f"wait {args} --once --summary-only"]
                 if rc == 1:
-                    expected.append(f"diag {args}")
+                    expected.extend([
+                        f"diag 50312345678 --expect-head {sha.lower()}",
+                        f"diag 50312345679 --expect-head {sha.lower()}",
+                    ])
                 self.assertEqual(expected, self.events.read_text().splitlines())
                 if rc == 3:
                     self.assertEqual("STATUS EVIDENCE_UNAVAILABLE", result.stdout.strip())
+
+    def test_ci_failure_without_run_does_not_guess(self):
+        sha = "a" * 40
+        result = self.run_workflow("ci", "300", sha, wait=1)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertEqual([f"wait 300 --expect-head {sha} --once --summary-only"], self.events.read_text().splitlines())
+        self.assertIn("No failed run ID", result.stdout)
 
     def test_rejects_claim_and_invalid_input_without_invoking_helpers(self):
         for args in (("claim", "med"), ("plan", "--ticket", "../TV-1"),
@@ -122,6 +133,7 @@ printf '**TODO** · Med · TV-27\n'
                    "import os,sys\n"
                    "with open(os.environ['EVENTS'],'a') as f: f.write('ci ' + ' '.join(sys.argv[1:]) + '\\n')\n"
                    "print('STATUS ' + ('FAIL' if os.environ.get('RED') else 'PENDING'))\n"
+                   "if os.environ.get('RED'): print('FAILED_IDS 50312345678')\n"
                    "sys.exit(1 if os.environ.get('RED') else 2)\n")
         self.write("scripts/ci-failures.py", "# Present in the exported revision.\n")
         self.write("scripts/ci-failures.sh", 'printf "diagnosis %s\\n" "$*" >> "$EVENTS"\n')
@@ -321,4 +333,4 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual([f"ci 300 --expect-head {sha} --once --summary-only"], self.events())
         result = self.launch("/ci", "300", sha, RED="1", TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(1, result.returncode, result.stderr)
-        self.assertEqual(f"diagnosis 300 --expect-head {sha}", self.events()[-1])
+        self.assertEqual(f"diagnosis 50312345678 --expect-head {sha}", self.events()[-1])

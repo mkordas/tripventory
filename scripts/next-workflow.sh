@@ -43,8 +43,21 @@ case "${1:-}" in
       printf '%s\n' "$status"
     fi
     if [[ "$rc" == 1 ]]; then
-      # The reader independently revalidates the SHA; no repeat of the status poll.
-      bash "$here/ci-failures.sh" "$2" --expect-head "$head" || true
+      # Diagnose only the failed runs identified by the exact-head waiter.
+      # PR-number mode could choose a green Tripventory CI run for a failed metadata check.
+      diagnosed=false
+      while IFS= read -r line; do
+        [[ "$line" == 'FAILED_IDS '* ]] || continue
+        read -r -a failed_runs <<< "${line#FAILED_IDS }"
+        for run in "${failed_runs[@]}"; do
+          [[ "$run" =~ ^[1-9][0-9]{9,}$ ]] || continue
+          diagnosed=true
+          bash "$here/ci-failures.sh" "$run" --expect-head "$head" || true
+        done
+      done <<< "$status"
+      if [[ "$diagnosed" == false ]]; then
+        printf '%s\n' 'No failed run ID in the exact CI verdict; see the failure above.'
+      fi
     fi
     exit "$rc"
     ;;
