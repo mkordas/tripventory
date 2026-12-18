@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:airport-directory-clear": {
+      "owner": "product-20261218T2158Z",
+      "key": "new:airport-directory-clear",
+      "operation": "create airport search quick clear draft",
+      "expectedHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "acquiredAt": "2026-12-18T21:58:55.782Z",
+      "leaseUntil": "2026-12-18T22:18:55.782Z"
+    }
+  }
 }
