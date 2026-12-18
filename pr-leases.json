@@ -1,4 +1,41 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:373": {
+      "owner": "dot:fix:connectivity:1797624751897",
+      "key": "pr:373",
+      "operation": "retry exact failed GitHub checkout/publish job once",
+      "expectedHead": "a73c1c31cf542c12e2bba45b758d3dd5a279ad52",
+      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
+      "acquiredAt": "2026-12-18T20:12:31.897Z",
+      "leaseUntil": "2026-12-18T20:32:31.897Z"
+    },
+    "pr:412": {
+      "owner": "dot:fix:connectivity:1797624751897",
+      "key": "pr:412",
+      "operation": "retry exact failed GitHub checkout/publish job once",
+      "expectedHead": "a247b90df52101c2f0b81288dea87e8510115ede",
+      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
+      "acquiredAt": "2026-12-18T20:12:31.897Z",
+      "leaseUntil": "2026-12-18T20:32:31.897Z"
+    },
+    "pr:400": {
+      "owner": "dot:fix:connectivity:1797624751897",
+      "key": "pr:400",
+      "operation": "retry exact failed GitHub checkout/publish job once",
+      "expectedHead": "52e96a587cfb7225bed8e08433c828549e4229c3",
+      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
+      "acquiredAt": "2026-12-18T20:12:31.897Z",
+      "leaseUntil": "2026-12-18T20:32:31.897Z"
+    },
+    "pr:310": {
+      "owner": "dot:fix:connectivity:1797624751897",
+      "key": "pr:310",
+      "operation": "retry exact failed GitHub checkout/publish job once",
+      "expectedHead": "15019fb3c1b3385a7ec513f44a7e527f08ace919",
+      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
+      "acquiredAt": "2026-12-18T20:12:31.897Z",
+      "leaseUntil": "2026-12-18T20:32:31.897Z"
+    }
+  }
 }
