@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:country-map-evidence-only-scroll": {
-      "owner": "dot:new:country-map-evidence-only-scroll:1797621420462",
-      "key": "new:country-map-evidence-only-scroll",
-      "operation": "new scoped skip-unrequested-country-map-framing",
-      "expectedHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "acquiredAt": "2026-12-18T19:17:01.199Z",
-      "leaseUntil": "2026-12-18T19:37:01.199Z"
-    }
-  }
+  "leases": {}
 }
