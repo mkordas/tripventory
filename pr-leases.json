@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:stale-ui-state-test-strategy": {
-      "owner": "dot:defect:stale-ui:1797633435005",
-      "key": "new:stale-ui-state-test-strategy",
-      "operation": "open small async-test prevention documentation draft",
-      "expectedHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:37:15.005Z",
-      "leaseUntil": "2026-12-18T22:57:15.005Z"
-    }
-  }
+  "leases": {}
 }
