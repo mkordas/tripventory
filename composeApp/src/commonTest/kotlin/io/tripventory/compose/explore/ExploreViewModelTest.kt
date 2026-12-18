@@ -772,11 +772,17 @@ class ExploreViewModelTest {
                 publishedScore = PublishedSightScore(score, ordinal, ordinal, values.size, "2026-01-01")
             ))
         }
-        val places = scored + attraction("unrated", "Unrated fixture", 48.8, 2.3, prominence = 0)
+        // The real Explore loader rejects editions without an official UNESCO roster.
+        val places = scored + attraction(
+            "unrated", "Unrated fixture", 48.8, 2.3, prominence = 0,
+            unescoRef = "600", unescoKind = UnescoKind.CULTURAL,
+        )
         val (catalogue, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
         val owner = "score-shortcut-fixture"
         val vm = ExploreViewModel(owner)
         vm.loadCatalogue(catalogue, "en")
+        assertTrue(vm.uiState.value.catalogueFresh, "Score fixture must load as a complete Explore edition")
+        assertEquals(10, assertNotNull(vm.uiState.value.catalogue).places.count { it.publishedScore != null })
         vm.setMapHidden(true)
         vm.updateExploreSnapshot(ExploreStoreSnapshot(
             accountNamespace = owner,
