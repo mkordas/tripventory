@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "dot:proc1618:1797607158182",
-      "key": "new:agent-productivity",
-      "operation": "one-read exact stale PR inventory without duplicate detail queries",
-      "expectedHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
-      "baseHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
-      "acquiredAt": "2026-12-18T15:19:20.309Z",
-      "leaseUntil": "2026-12-18T15:39:20.309Z"
-    }
-  }
+  "leases": {}
 }
