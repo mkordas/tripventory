@@ -1,0 +1,12 @@
+{
+  "checkpoints": [
+    ["flight-number-one-digit-wide", "desktop"],
+    ["flight-number-one-digit-phone", "mobile"]
+  ],
+  "paths": [
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightnumberlookupwebe2etest.kt"
+  ],
+  "rules": [
+    { "priority": 150, "order": 0, "patterns": ["*flightnumberinput*", "*flightnumberlookup*"] }
+  ]
+}
