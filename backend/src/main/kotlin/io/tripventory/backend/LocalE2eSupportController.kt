@@ -4,6 +4,7 @@ import io.tripventory.identity.CurrentUserProvider
 import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -17,6 +18,10 @@ class LocalE2eSupportController(
     private val jdbc: JdbcTemplate,
     private val currentUser: CurrentUserProvider
 ) {
+    /** Read-only handshake: reject a misconfigured shared account before parallel tests mutate data. */
+    @GetMapping("/fixture")
+    fun fixture(): String = currentUser.requireUserId().toString()
+
     @PostMapping("/reset")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun resetCurrentUserTravelData() {
