@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:373": {
-      "owner": "dot:fix:373:1797624695358",
-      "key": "pr:373",
-      "operation": "retry Flights checkout-only connectivity failure",
-      "expectedHead": "a73c1c31cf542c12e2bba45b758d3dd5a279ad52",
-      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
-      "acquiredAt": "2026-12-18T20:11:35.358Z",
-      "leaseUntil": "2026-12-18T20:31:35.358Z"
-    }
-  }
+  "leases": {}
 }
