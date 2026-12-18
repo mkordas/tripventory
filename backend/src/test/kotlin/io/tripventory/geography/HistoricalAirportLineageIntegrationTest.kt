@@ -197,6 +197,7 @@ class HistoricalAirportLineageIntegrationTest {
         ))
         assertEquals(listOf("READY", "DUPLICATE", "INVALID", "READY", "DUPLICATE", "INVALID"), preview.rows.map { it.state })
         assertTrue(preview.rows.filter { it.state == "INVALID" }.all { row -> row.issues.any { it.code == "INVALID_DESTINATION" } })
+        icsImports.confirmPassenger(userId, preview.batchId, confirmed = true, passengerName = null)
         icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = null)
         val repeat = icsImports.preview(userId, calendar(
             event("new-one", "LX101 KRK -> EAP", "20250312", "20250313"),

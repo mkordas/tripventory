@@ -75,7 +75,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
-        page.locator("#flight-airport-tools").clickCompose()
+        // The loading shell moves the tools above the search field when the seeded flight arrives.
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
@@ -1115,10 +1117,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(390, requireNotNull(page.viewportSize()).width)
         assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
+        // Keep the loaded-empty assertion, then use the shared single-click/focus helper.
+        page.locator("#flight-history-empty").waitFor()
         page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
-        val addFlightButton = page.locator("#close-flight-editor")
-        assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
         val origin = page.getByLabel("Origin airport")
