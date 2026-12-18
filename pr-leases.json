@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot:conditional-evidence:1797601634477",
+      "key": "new:test-engineering",
+      "operation": "publish screenshot-only framing test optimization",
+      "expectedHead": "4906a09b2b05b75c1e7b71a21e4aeeac6cca29f4",
+      "baseHead": "4906a09b2b05b75c1e7b71a21e4aeeac6cca29f4",
+      "acquiredAt": "2026-12-18T13:47:15.211Z",
+      "leaseUntil": "2026-12-18T14:07:15.211Z"
+    }
+  }
 }
