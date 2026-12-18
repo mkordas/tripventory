@@ -1047,7 +1047,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book, file/App.kt
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
@@ -1058,7 +1058,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports, file/App.kt
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
 - **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
@@ -2200,7 +2200,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-810 - Filter, sort and search places on the map
-**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters
+**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/filters, file/place-snapshot-service
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/{ExploreFilterBar,ExploreSortMenu,ExploreLayers}.kt`, `OmniSearchBar.kt`, 7 locales.
 - **Spec:** Reuse search/filter contracts, `UnescoKindFacet`, `UnescoKindFilterBar` (All UNESCO explicitly selects all three; clear removes only that facet), and curated city layer from OD-11 snapshot separately from attraction index, public filter/camera restore; private status, personal set IDs and exact-location-derived camera never silently exported. Airport context and density TV-891. Stable local sort, no uncurated city progress. Accept an optional canonical system-set scope and collected/missing filter from TV-828/336; preserve the scope on map/list switches without exporting personal state.
