@@ -158,7 +158,9 @@ internal fun ExplorePlacePreview(
                         )
                     }
                     val meta = buildList {
-                        distanceKm?.let { add(strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer(it.roundToLong()))) }
+                        distanceKm?.let {
+                            add(strings.text(UiTextWorld.EXPLORE_DISTANCE_FROM_MAP_CENTER, strings.integer(it.roundToLong())))
+                        }
                         if (place.componentCount > 1) {
                             add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
                         }

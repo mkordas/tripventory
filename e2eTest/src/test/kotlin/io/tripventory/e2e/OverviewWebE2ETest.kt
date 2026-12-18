@@ -728,6 +728,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
             Locator.FilterOptions().setHasText("Sagrada"),
         )
         preview.waitFor()
+        preview.locator("[id^='explore-preview-meta-']").filter(
+            Locator.FilterOptions().setHasText("Map center:"),
+        ).waitFor()
         val pins = page.locator("[id^='explore-component-']")
         val zoom = page.locator("#explore-map-zoom-in")
         // A single search result normally arrives at close zoom; cover a wider initial camera too.
