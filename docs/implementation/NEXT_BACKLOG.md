@@ -2301,9 +2301,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · High · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates), OD-58.
-- **Touch:** Named featured-set manifest from the fixed TV-890 golden edition, art validator/test, release qualification wiring and status evidence.
+- **Touch:** Named featured-set manifest from the [fixed TV-890 golden edition](../explore-art/GOLDEN_SET_EXECUTION.md#execution-order), art validator/test, release qualification wiring and status evidence.
 - **Spec:** Release-scope validation uses the exact 24 canonical art keys of the fixed golden edition and rejects missing, duplicate, non-canonical or stale-reviewed entries. Reuse unchanged G1–G4 and REVIEWED evidence binding; do not dilute `--final`, which still covers the full active catalogue in TV-901. Other places keep their pins and show a labelled category emblem if no reviewed original exists.
-- **Accept:** Scoped gate fails when even one featured original or its evidence is missing/stale; all 24 reviewed originals present and denominator visible; verify an unfeatured place is discoverable with the fallback; category emblems never count as originals. No visit, points, canonical ID, artwork direction or visibility changes.
+- **Accept:** Scoped gate fails when one featured key is replaced even if the manifest still has 24 entries, or any featured original/evidence is missing/stale; all 24 reviewed originals present and denominator visible; verify an unfeatured place is discoverable with the fallback; category emblems never count as originals. No visit, points, canonical ID, artwork direction or visibility changes.
 - **Verify:** Scoped validator negative fixtures + real phone and desktop gallery for a featured original and an unfeatured fallback; existing full-validator contract tests still pass.
 
 ### TV-901 - Complete the full-catalogue original-art audit
