@@ -221,6 +221,72 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `place history waits for a live revision after restoring cache`() = runTest {
+        val cache = OfflineReadCache(TestCacheStorage(), "acct-1")
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-current", emptyList())) }
+        val store = ExploreStateStore("acct-1", api, cache, OfflineOutbox(MapSettingsFake(), "acct-1"))
+        cache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(),
+            ExploreStateDto("ed-1", "rev-old", emptyList()))
+
+        val cached = store.loadCached("ed-1")
+        assertEquals("rev-old", cached.serverRevision, "Cached controls are still available")
+        assertFalse(shouldOfferHistoryRetry(cached, requestFailed = false), "Initial cache hydration is not a failure")
+        assertEquals(null, cached.historyRevision, "Do not request history against a persisted revision on reload")
+        assertEquals("rev-current", store.refresh().historyRevision)
+        assertEquals(listOf<String?>("rev-old"), api.seenRevisions)
+
+        // A subsequent cache load cannot exchange the validated revision for an older persisted one.
+        cache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(),
+            ExploreStateDto("ed-1", "rev-old", emptyList()))
+        assertEquals(null, store.loadCached().historyRevision)
+        api.handler = { ExploreStateFetch.NotModified }
+        assertEquals("rev-old", store.refresh().historyRevision, "304 explicitly revalidates the cached revision")
+        api.handler = { throw IllegalStateException("offline") }
+        val offline = store.refresh()
+        assertEquals("rev-old", offline.serverRevision)
+        assertEquals(null, offline.historyRevision)
+        assertTrue(shouldOfferHistoryRetry(offline, requestFailed = false), "Failed refresh must not hide recovery")
+        api.handler = { ExploreStateFetch.NotModified }
+        val recovered = store.refresh()
+        assertEquals("rev-old", recovered.historyRevision)
+        assertFalse(shouldOfferHistoryRetry(recovered, requestFailed = false))
+        assertTrue(shouldOfferHistoryRetry(recovered, requestFailed = true), "Keep retry after a history-only failure")
+    }
+
+    @Test
+    fun `closed history retry is available only when refresh and history request have finished`() {
+        assertTrue(canRetryHistory(refreshing = false, loading = false))
+        assertFalse(canRetryHistory(refreshing = true, loading = false))
+        assertFalse(canRetryHistory(refreshing = true, loading = true))
+        assertFalse(canRetryHistory(refreshing = false, loading = true))
+    }
+
+    @Test
+    fun `history retry handoff releases if another refresh invalidates it before the effect`() = runTest {
+        val cache = OfflineReadCache(TestCacheStorage(), "acct-1")
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-current", emptyList())) }
+        val store = ExploreStateStore("acct-1", api, cache, OfflineOutbox(MapSettingsFake(), "acct-1"))
+
+        // Retry has published a live revision, but Compose has not started the history effect.
+        val handedOff = requireNotNull(store.refresh("ed-1").historyRevision)
+        assertFalse(canRetryHistory(false, false, handedOff, store.snapshot.value.historyRevision))
+
+        api.handler = { throw IllegalStateException("connection lost during another refresh") }
+        val invalidated = store.refresh()
+        assertTrue(shouldOfferHistoryRetry(invalidated, requestFailed = false))
+        assertTrue(canRetryHistory(false, false, handedOff, invalidated.historyRevision),
+            "An ineligible revision has no request effect to release the gate")
+        assertFalse(canRetryHistory(true, false, handedOff, invalidated.historyRevision),
+            "Invalidation must not unlock an unrelated active refresh")
+        assertFalse(canRetryHistory(false, true, handedOff, invalidated.historyRevision),
+            "Invalidation must not unlock an unrelated active history request")
+
+        api.handler = { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-new", emptyList())) }
+        assertTrue(canRetryHistory(false, false, handedOff, store.refresh().historyRevision),
+            "A superseding revision must not inherit the obsolete handoff")
+    }
+
+    @Test
     fun `offline failure, edition mismatch, and quota exceeded surface explicit stale labels`() = runTest {
         val storage = TestCacheStorage()
         val settings = MapSettingsFake()
@@ -247,6 +313,7 @@ class ExploreStateStoreTest {
         val mismatchSnap = store.refresh("ed-1")
         assertEquals(ExploreFreshness.STALE_EDITION_MISMATCH, mismatchSnap.freshness)
         assertTrue(mismatchSnap.editionMismatch)
+        assertEquals(null, mismatchSnap.historyRevision)
 
         // Quota exceeded during cache save keeps refreshed state in memory without crashing.
         storage.failWithQuota = true
@@ -255,6 +322,7 @@ class ExploreStateStoreTest {
         assertEquals(ExploreFreshness.STALE_QUOTA_EXCEEDED, quotaSnap.freshness)
         assertTrue(quotaSnap.quotaExceeded)
         assertEquals("rev-ed-3", quotaSnap.serverRevision)
+        assertEquals("rev-ed-3", quotaSnap.historyRevision)
     }
 
     @Test

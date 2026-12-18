@@ -80,7 +80,7 @@ Every active curated attraction and UNESCO property gets its own original miniat
 - **Themed by tokens:** drawings use named tones, not fixed colours, so dark app chrome, monochrome print and independent Wrapped/export palettes work without redrawing; light is available only as an offscreen artwork palette.
 - **Where it appears:** map pins and clusters, list rows, entity page hero, set and collection members, trophy cards, the stamp album, the ink-in moment, Discovery Inbox suggestions, Wrapped slides, Studio templates (stamp sheet, Dream Map poster, postcard), motion scenes and share cards.
 - **How quality is kept:** owner-approved Concept #3 from PR #249, embodied by the three [production miniatures](../../catalogue-art/places/production); a written brief per place naming the features that must be visible; an automatic check that no two silhouettes are confusable; a blind recognition test by an independent reviewer; contact sheets in every art PR. Details: [art contract](../architecture/EXPLORE_ARCHITECTURE.md#place-art).
-- Category emblems (TV-207) remain for filter chips and as the labelled placeholder while a drawing is still in production. They never count as coverage. Release requires 100 % of the active catalogue.
+- Category emblems (TV-207) remain for filters and as a labelled fallback outside the featured edition. They never count as original art. TV-817 requires reviewed originals for all 24 fixed golden keys for the first owner-only Web handoff; TV-901 tracks full active catalogue coverage separately. No place or pin depends on having original art.
 
 ## After the trip
 
@@ -99,6 +99,6 @@ Canonical `GeoEntity` identity; read-time propagation to city and country; Tiers
 
 ## Release gates
 
-- **TV-836** — map, Been/Want, art everywhere and 100 % art coverage, on Android, iOS and Web. Full release requires TV-888 qualification. If unavailable, prepare an ATLAS-only alternative for explicit owner scope approval; do not silently release reduced scope.
+- **TV-836** — map, Been/Want, featured original art and labelled fallback elsewhere. Preserve Android, iOS and Web qualification; first usable delivery is owner-only private Web from protected main (TV-900). Qualified CARTO under TV-888 is mandatory; ATLAS remains the runtime fallback, not a standalone first release. Full-catalogue art (TV-901) and the private ratings pilot (TV-899) do not gate this delivery.
 - **TV-825 → TV-889** — automatic visits, per platform, after positive field/privacy qualification and recorded release evidence under OD-40.
 - P1 lenses and exports ship independently once their prerequisites are in.

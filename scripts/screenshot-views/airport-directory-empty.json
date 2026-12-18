@@ -1,0 +1,5 @@
+{
+  "checkpoints": [["airport-directory-empty-phone", "mobile"]],
+  "paths": ["e2eTest/src/test/kotlin/io/tripventory/e2e/AirportDirectoryEmptyWebE2ETest.kt"],
+  "rules": [{"priority": 150, "order": 0, "patterns": ["*airportdirectoryempty*"]}]
+}
