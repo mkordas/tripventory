@@ -6,6 +6,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -28,6 +29,7 @@ import io.tripventory.shared.domain.motion.MotionColor
 import io.tripventory.shared.domain.motion.MotionComposition
 import io.tripventory.shared.domain.motion.MotionCompositionBindings
 import io.tripventory.shared.domain.motion.MotionCompositionScene
+import io.tripventory.shared.domain.motion.MotionCounterValue
 import io.tripventory.shared.domain.motion.MotionDocumentResult
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactKind
@@ -41,6 +43,7 @@ import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionGeometry
 import io.tripventory.shared.domain.motion.MotionKeyframe
+import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionNode
 import io.tripventory.shared.domain.motion.MotionNodeContent
 import io.tripventory.shared.domain.motion.MotionPlacement
@@ -51,7 +54,10 @@ import io.tripventory.shared.domain.motion.MotionTrack
 import io.tripventory.shared.domain.motion.MotionTrackProperty
 import io.tripventory.shared.domain.motion.MotionTrackValue
 import io.tripventory.shared.domain.motion.MotionTransition
+import java.awt.image.BufferedImage
 import java.io.File
+import java.util.Properties
+import javax.imageio.ImageIO
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -68,11 +74,104 @@ import org.jetbrains.skia.ImageInfo
 class MotionCompositionRendererTest {
     private val density = Density(1f)
     private val direction = LayoutDirection.Ltr
+    private val fixtureText = mapOf(
+        "motion.fixture.title" to "Scenic route",
+    )
+    private val localeStrings by lazy {
+        MotionLimits.locales.associateWith { locale ->
+            val file = File("src/commonMain/composeResources/files/i18n/$locale.properties")
+            Properties().apply { file.reader(Charsets.UTF_8).use { load(it) } }
+        }
+    }
     private val env by lazy {
         MotionSceneEnvironment(
-            { key, _ -> if (key == "motion.fixture.title") "Scenic route" else null },
+            { key, locale -> if (key.startsWith("motion.fixture.")) fixtureText[key] else localeStrings[locale]?.getProperty(key) },
             TextMeasurer(createFontFamilyResolver(), density, direction), density, null,
         )
+    }
+
+    @Test
+    fun `aircraft tangent uses degrees in screen coordinates`() {
+        assertEquals(0f, motionAircraftHeading(Offset.Zero, Offset(1f, 0f)), 0.001f)
+        assertEquals(90f, motionAircraftHeading(Offset.Zero, Offset(0f, 1f)), 0.001f)
+        assertEquals(-90f, motionAircraftHeading(Offset.Zero, Offset(0f, -1f)), 0.001f)
+        assertEquals(180f, motionAircraftHeading(Offset.Zero, Offset(-1f, 0f)), 0.001f)
+    }
+
+    @Test
+    fun `counter displays intermediate values and reduced motion displays final value`() {
+        val value = MotionCounterValue(120, 10, 4, "km")
+        assertEquals("0 km", formatMotionCount(value, 9, false))
+        assertEquals("60 km", formatMotionCount(value, 12, false))
+        assertEquals("120 km", formatMotionCount(value, 14, false))
+        assertEquals("120 km", formatMotionCount(value, 0, true))
+        assertEquals("1000000", formatMotionCount(MotionCounterValue(1_000_000, 0, 2700), 2700, false))
+    }
+
+    @Test
+    fun `comparison bars encode the shared numeric scale`() {
+        val value = MotionNodeContent.Comparison(
+            MotionCounterValue(20, 0, 10, "km"), MotionCounterValue(80, 0, 10, "km"),
+        )
+        assertEquals(0.125f to 0.5f, comparisonBarFractions(value, 5, false))
+        assertEquals(0.25f to 1f, comparisonBarFractions(value, 10, false))
+        assertEquals(0.25f to 1f, comparisonBarFractions(value, 0, true))
+    }
+
+    @Test
+    fun `editorial example reflows in every supported locale and output format`() {
+        for (format in MotionFormat.entries) {
+            for (locale in MotionLimits.locales) {
+                val localized = source.copy(format = format, locale = locale)
+                val renderer = prepare(localized)
+                val bitmap = draw(renderer, 2699)
+                assertTrue(bitmap.pixels().any { it != 0 }, "Expected rendered content for $locale")
+            }
+        }
+    }
+
+    @Test
+    fun `typed travel components animate together and reduced motion reveals the final frame`() {
+        val nodes = listOf(
+            MotionNode("badge", MotionNodeContent.RankBadge(1), placement = MotionPlacement(120, 120, x = 40, y = 40)),
+            MotionNode(
+                "stat", MotionNodeContent.StatCard("Asteria to Borealia", 9452, "km", "great-circle"),
+                placement = MotionPlacement(500, 140, x = 200, y = 220),
+            ),
+            MotionNode(
+                "counter", MotionNodeContent.Counter(MotionCounterValue(9452, 60, 180, "km")),
+                placement = MotionPlacement(500, 100, x = 200, y = 380),
+            ),
+            MotionNode(
+                "comparison",
+                MotionNodeContent.Comparison(
+                    MotionCounterValue(9452, 60, 180, "km"),
+                    MotionCounterValue(9452, 120, 180, "km"),
+                    "motion.compare.equality",
+                ),
+                placement = MotionPlacement(700, 220, x = 150, y = 530),
+            ),
+            MotionNode(
+                "flag", MotionNodeContent.FlagLabel("flag", "Asteria"),
+                placement = MotionPlacement(500, 120, x = 250, y = 780),
+            ),
+        )
+        val script = source.copy(
+            scenes = listOf(MotionCompositionScene("components", 600, background = MotionColor.SURFACE, nodes = nodes)),
+        )
+        val registry = MotionCompositionRegistry(
+            mapOf("flag" to MotionVectorAsset(MotionAssetKind.FLAG) { box -> drawRect(Color.White, box.topLeft, box.size) }),
+        )
+        val renderer = assertIs<MotionCompositionPreparation.Ready>(registry.prepare(decode(script, MotionCompositionBindings(assets = registry.assetBindings)), env, snapshot(script))).renderer
+        val start = draw(renderer, 0).pixels()
+        val end = draw(renderer, renderer.totalFrames - 1).pixels()
+        val reduced = draw(renderer, 0, reduced = true).pixels()
+
+        assertTrue(start.any { it != 0 })
+        assertTrue(end.any { it != 0 })
+        assertFalse(start.contentEquals(end), "Typed components should animate")
+        assertContentEquals(end, reduced)
+        assertTrue(CompositionNodeKind.FLAG_LABEL in registry.supportedNodes)
     }
     private val source by lazy {
         assertIs<MotionDocumentResult.Composition>(
@@ -87,7 +186,7 @@ class MotionCompositionRendererTest {
     fun `editorial example seeks in either format and matches the local rasterizer`() {
         for (format in MotionFormat.entries) {
             val renderer = prepare(source.copy(format = format))
-            val frames = listOf(0, 60, 150, 329, 344, 359, 360, 629)
+            val frames = listOf(0, 60, 150, 450, 890, 914, 930, 1800, 2699)
             val width = format.width / 10
             val height = format.height / 10
             val selected = mutableIntStateOf(0)
@@ -112,13 +211,59 @@ class MotionCompositionRendererTest {
             for (frame in frames.shuffled(Random(527))) {
                 assertContentEquals(live.getValue(frame), raster.render(frame, width = width, height = height).pixels())
             }
-            assertFalse(live.getValue(60).contentEquals(live.getValue(150)), "Path trace should move")
-            assertEquals(
-                listOf("Take the scenic route", "Leave time for a detour."),
-                renderer.transcriptAt(344).map { it.text },
+            assertFalse(live.getValue(60).contentEquals(live.getValue(150)), "Routes should move")
+            assertEquals("Two routes, one question.", renderer.transcriptAt(45).first().text)
+            assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
+            assertContentEquals(draw(renderer, 2699).pixels(), draw(renderer, 2699, reduced = true).pixels())
+        }
+    }
+
+    @Test
+    fun `publish exact demo frames for direct visual review in both formats`() {
+        val samples = linkedMapOf(
+            "opening" to 45,
+            "first-route-and-count-in-progress" to 90,
+            "comparison-in-progress" to 1170,
+            "tie-complete" to 1290,
+            "finale" to 2699,
+        )
+        data class Target(val name: String, val format: MotionFormat, val width: Int, val height: Int)
+        val native = MotionFormat.entries.map {
+            Target(it.name.lowercase(), it, it.width / 2, it.height / 2)
+        }
+        // No native 16:9 export profile exists. Exercise a genuine 16:9 raster target with
+        // the production aspect-fit path, preserving the complete 4:5 composition.
+        val widescreen = Target("landscape-16-9-letterboxed-preview", MotionFormat.PORTRAIT_4_5, 960, 540)
+        for ((name, format, width, height) in native + widescreen) {
+            val renderer = prepare(source.copy(format = format))
+            assertEquals(2700, renderer.totalFrames)
+            assertEquals("405 km", renderer.transcriptAt(90).single { it.nodeId == "counter_10" }.text)
+            assertEquals("Quillon to Rivane · 811 km · great-circle", renderer.transcriptAt(90).single { it.nodeId == "stat_10" }.text)
+            assertEquals("5671 km / 1890 km", renderer.transcriptAt(1170).single { it.nodeId == "comparison" }.text)
+            assertEquals("9452 km / 9452 km · Tie", renderer.transcriptAt(1290).single { it.nodeId == "comparison" }.text)
+            assertEquals("Tripventory · synthetic demonstration", renderer.transcriptAt(2699).last().text)
+            val raster = MotionCompositionRasterizer(renderer)
+            val output = File("build/reports/tests/motion-editorial/$name").apply { mkdirs() }
+            val frames = samples.mapValues { (label, frame) ->
+                val bitmap = raster.render(frame, width = width, height = height)
+                val pixels = bitmap.pixels()
+                if (name == widescreen.name) {
+                    assertEquals(0, pixels[height / 2 * width], "aspect fit keeps side bars outside the artwork")
+                    assertTrue(pixels[height / 2 * width + width / 2] != 0, "composition is visible in the 16:9 frame")
+                }
+                val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+                image.setRGB(0, 0, width, height, pixels, 0, width)
+                check(ImageIO.write(image, "png", output.resolve("${frame}_$label.png")))
+                pixels
+            }
+            assertFalse(
+                frames.getValue("opening").contentEquals(frames.getValue("first-route-and-count-in-progress")),
+                "Opening and progress should not render identically in $format",
             )
-            assertEquals(listOf("Leave time for a detour."), renderer.transcriptAt(345, true).map { it.text })
-            assertContentEquals(draw(renderer, 150).pixels(), draw(renderer, 0, reduced = true).pixels())
+            assertFalse(
+                frames.getValue("comparison-in-progress").contentEquals(frames.getValue("tie-complete")),
+                "Intermediate and completed comparison should not render identically in $format",
+            )
         }
     }
 
@@ -265,7 +410,9 @@ class MotionCompositionRendererTest {
         )
 
     private fun prepare(script: MotionComposition) =
-        assertIs<MotionCompositionPreparation.Ready>(MotionCompositionRegistry().prepare(decode(script), env, snapshot(script))).renderer
+        MotionCompositionRegistry().prepare(decode(script), env, snapshot(script)).let {
+            assertIs<MotionCompositionPreparation.Ready>(it, "${script.format}/${script.locale}: $it").renderer
+        }
 
     private fun draw(renderer: MotionCompositionRenderer, frame: Int, reduced: Boolean = false): ImageBitmap {
         val w = renderer.format.width / 10
