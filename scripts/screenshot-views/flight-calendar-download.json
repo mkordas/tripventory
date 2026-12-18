@@ -1,0 +1,12 @@
+{
+  "checkpoints": [
+    ["flight-date-only-calendar-wide", "desktop"],
+    ["flight-date-only-calendar-phone", "mobile"]
+  ],
+  "paths": [
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightcalendardownloadwebe2etest.kt"
+  ],
+  "rules": [
+    { "priority": 150, "order": 0, "patterns": ["*flightcalendardownload*"] }
+  ]
+}

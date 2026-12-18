@@ -715,20 +715,23 @@ private fun FlightActionsRow(
     suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
         runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
     var confirmRemove by remember(flight.id) { mutableStateOf(false) }
-    suspend fun facts() = FlightShareFacts(
+    suspend fun facts(includeBooking: Boolean = true) = FlightShareFacts(
         flightId = flight.id, flightNumber = flight.flightNumber, originIata = origin, destinationIata = destination,
         originName = airports[origin]?.let { "${it.cityName ?: it.name}" }, destinationName = airports[destination]?.let { listOfNotNull(it.cityName ?: it.name, it.countryName).joinToString(", ") },
         departureLocal = departureLocal.orEmpty(), arrivalLocal = arrivalLocal.orEmpty(),
         departureInstantUtc = flight.scheduledDepartureInstant.orEmpty(), arrivalInstantUtc = flight.scheduledArrivalInstant.orEmpty(),
-        bookingCode = runCatching { api.flightBooking(flight.id) }.getOrNull()
+        bookingCode = if (includeBooking) runCatching { api.flightBooking(flight.id) }.getOrNull() else null
     )
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilledTonalButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.testTag("flight-detail-share"), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(strings.text(UiTextAviation.FLIGHTD_SHARE)) }
         OutlinedButton(onClick = {
             scope.launch {
-                val ics = FlightCalendarFile.build(facts())
-                notice = if (ics != null && saveFile("${flight.flightNumber}.ics", "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
+                val ics = if (flight.dateOnly) {
+                    FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
+                } else FlightCalendarFile.build(facts())
+                val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
+                notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
                 else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
             }
         }, modifier = Modifier.testTag("flight-detail-calendar")) { Text(strings.text(UiTextAviation.FLIGHTD_CALENDAR)) }

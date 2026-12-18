@@ -2,6 +2,7 @@ package io.tripventory.shared.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -72,6 +73,35 @@ class FlightPresentationTest {
     @Test
     fun `calendar file is null when an instant is unreadable`() {
         assertNull(FlightCalendarFile.build(facts.copy(departureInstantUtc = "tomorrow")))
+    }
+
+    @Test
+    fun `date only flight exports a private free all-day event on the explicit local departure date`() {
+        val dateOnly = facts.copy(
+            flightNumber = "", departureLocal = "2024-02-29", arrivalLocal = "2024-03-01",
+            departureInstantUtc = "", arrivalInstantUtc = "",
+        )
+        val ics = FlightCalendarFile.buildDateOnly(dateOnly, kotlin.time.Instant.parse("2026-03-01T10:20:30Z"))!!
+        assertTrue(ics.contains("DTSTART;VALUE=DATE:20240229\r\n"))
+        assertTrue(ics.contains("DTEND;VALUE=DATE:20240301\r\n"))
+        assertTrue(ics.contains("DTSTAMP:20260301T102030Z\r\n"))
+        assertTrue(ics.contains("SUMMARY:BSL → KRK\r\n"))
+        assertTrue(ics.contains("TRANSP:TRANSPARENT\r\n"))
+        assertTrue(ics.contains("CLASS:PRIVATE\r\n"))
+        assertTrue(ics.replace("\r\n ", "").contains("Recorded local arrival date: 2024-03-01."))
+        assertFalse(ics.contains("DTSTART:"))
+        assertFalse(ics.contains("ABC123"))
+    }
+
+    @Test
+    fun `date only export never infers a missing or impossible departure date from arrival or instants`() {
+        val instant = kotlin.time.Instant.parse("2026-03-01T10:20:30Z")
+        for (invalid in listOf("", "2023-02-29", "2024-04-31", "2024-01", "2024-01-01T00:00", "9999-12-31")) {
+            assertNull(FlightCalendarFile.buildDateOnly(facts.copy(departureLocal = invalid), instant), invalid)
+        }
+        val single = FlightCalendarFile.buildDateOnly(facts.copy(departureLocal = "2024-01-01", arrivalLocal = ""), instant)!!
+        assertFalse(single.contains("Recorded local arrival date"))
+        assertTrue(single.contains("DTEND;VALUE=DATE:20240102\r\n"))
     }
 
     @Test
