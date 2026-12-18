@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot:new:agent-productivity:1797617972707",
+      "key": "new:agent-productivity",
+      "operation": "new scoped fix/preflight-check-screenshot-checkpoints",
+      "expectedHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
+      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
+      "acquiredAt": "2026-12-18T18:19:39.821Z",
+      "leaseUntil": "2026-12-18T18:39:39.821Z"
+    }
+  }
 }
