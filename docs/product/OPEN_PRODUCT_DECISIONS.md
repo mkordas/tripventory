@@ -1,10 +1,10 @@
 # Tripventory: five open product decisions
 
-Status: **Proposal — awaiting owner answers**. This document records questions, not approval. It does not change the backlog, release gates, scoring, visits, platform support, or existing owner decisions.
+Status: **Decision inbox — PD-1 answered; PD-2–PD-5 pending**. Only explicit owner answers are recorded as decisions. This document does not itself change release gates, scoring, visits, platform support, or existing owner decisions.
 
 | ID | Decision | Choices | Recommendation | Answer |
 | --- | --- | --- | --- | --- |
-| PD-1 | What is the single main goal of the next sprint? | A. Explore: map and discovery; B. Flights: imports and history; C. Wrapped: Studio and sharing. | A. Finish the core Explore loop before starting another large feature. | Pending |
+| PD-1 | What is the single main goal of the next sprint? | A. Explore: map and discovery; B. Flights: imports and history; C. Wrapped: Studio and sharing. | A. Finish the core Explore loop before starting another large feature. | **A. Explore: map and discovery** (owner, 2026-12-18) |
 | PD-2 | Who gets the first usable hobby build, and on which channel? | A. Owner only, private Web; B. invitees, Web first; C. invitees, Android first. | A. Get an end-to-end pass with the owner before handling more accounts, data or distribution. | Pending |
 | PD-3 | If CARTO fails qualification, can the first usable Explore release be ATLAS-only? | A. Yes, with city/street detail explicitly absent; B. wait for qualified CARTO. | A. Keep maps usable without promising unqualified layers. | Pending |
 | PD-4 | Must original art cover 100% of the active catalogue before Explore can ship? | A. Stage coverage: original art for a named featured edition, category icons elsewhere; B. keep 100% original art as the release gate. | A. Show real progress without hiding places or misrepresenting generic icons as originals. | Pending |
