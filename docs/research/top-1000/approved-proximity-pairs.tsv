@@ -79,6 +79,7 @@ bauhaus-dessau-building	unesco-534	APPROVED_DISTINCT	Distinct visitor destinatio
 bayon-temple	ta-prohm	APPROVED_DISTINCT	Bayon and Ta Prohm are physically separate named Khmer temples, not alternative labels for the same ruin.
 belem-tower	jeronimos-monastery	APPROVED_DISTINCT	Distinct visitor destinations: fortified Tagus tower; monastic complex in Belém.
 belgrade-fortress	church-of-saint-sava	APPROVED_DISTINCT	Belgrade Fortress and the Saint Sava temple occupy separate sites and have distinct identities.
+belgrade-fortress	nikola-tesla-museum-belgrade	APPROVED_DISTINCT	The inventor museum occupies its own Vracar villa, not the historic fortress.
 belvedere-palace-vienna	hundertwasser-house-vienna	APPROVED_DISTINCT	Distinct visitor destinations: palace and museum complex; residential landmark in Landstraße.
 belvedere-palace-vienna	st-stephen-s-cathedral-vienna	APPROVED_DISTINCT	Distinct named experiences and separate locations: Belvedere Palace Vienna and St Stephen's Cathedral Vienna. Neither point is used to infer a visit to the other.
 belvedere-palace-vienna	vienna-state-opera	APPROVED_DISTINCT	Distinct named locations: Vienna State Opera’s own Ringstraße performance venue and Belvedere Palace Vienna. No visit propagation.
@@ -233,6 +234,7 @@ christ-the-redeemer	maracana-stadium	APPROVED_DISTINCT	Distinct visitor destinat
 christoffel-mountain	grote-knip-beach	APPROVED_DISTINCT	Christoffelberg summit and Grote Knip Beach are different sites on Curaçao.
 christoffel-mountain	playa-lagun	APPROVED_DISTINCT	Christoffelberg is a named summit and Playa Lagun is a separate coastal beach.
 christoffel-mountain	shete-boka-national-park	APPROVED_DISTINCT	Christoffelberg summit and the named Shete Boka coastal park occupy different landforms and visitor scopes.
+church-of-saint-sava	nikola-tesla-museum-belgrade	APPROVED_DISTINCT	The public Nikola Tesla collection occupies a separate villa from the working cathedral.
 church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	Distinct visitor destinations: church on the Griboyedov Canal; museum and palace on Palace Square.
 church-of-the-savior-on-spilled-blood	saint-isaac-s-cathedral	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct Church of the Savior on Spilled Blood and the cathedral at St Isaac’s Square.
 chureito-pagoda	lake-kawaguchiko	APPROVED_DISTINCT	Chureito Pagoda is a specific monument; Lake Kawaguchiko is a separate natural attraction.
@@ -311,6 +313,7 @@ flinders-street-station	unesco-1131	APPROVED_DISTINCT	Distinct visitor destinati
 forbidden-city	temple-of-heaven	APPROVED_DISTINCT	Distinct visitor destinations: imperial palace complex; distinct imperial ritual complex.
 forbidden-city	tiananmen-square	APPROVED_DISTINCT	Tiananmen Square is the public square south of the independently identified palace precinct.
 fort-zeelandia	saint-peter-and-paul-cathedral-paramaribo	APPROVED_DISTINCT	Fort Zeelandia and the Sts Peter and Paul Cathedral are distinct Paramaribo buildings.
+fram-museum-oslo	oslo-opera-house	APPROVED_DISTINCT	The polar expedition vessel museum on Bygdoy is a separate attraction from the waterfront opera house.
 furka-pass	rhone-glacier	APPROVED_DISTINCT	Distinct experiences at separate places: the road pass crossing and the distinct Rhône Glacier ice feature.
 fushimi-inari	kiyomizu-dera	APPROVED_DISTINCT	Distinct visitor destinations: Inari shrine and torii trail; Buddhist temple in Higashiyama.
 galata-tower	grand-bazaar-istanbul	APPROVED_DISTINCT	Distinct visitor destinations or visible features: medieval tower north of the Golden Horn; covered historic market precinct.
@@ -503,6 +506,8 @@ national-museum-of-qatar	souq-waqif	APPROVED_DISTINCT	Distinct named experiences
 national-wwii-museum	new-orleans-french-quarter	APPROVED_DISTINCT	Distinct experiences at separate places: the dedicated museum campus in the Warehouse District and the French Quarter historic neighborhood walk.
 natural-history-museum-london	westminster-abbey	APPROVED_DISTINCT	Westminster Abbey and the Natural History Museum are distinct institutions and buildings.
 nelson-s-dockyard	shirley-heights-lookout	APPROVED_DISTINCT	The historic dockyard is at the harbour below the separate hilltop lookout.
+nobel-prize-museum-stockholm	stockholm-city-hall	APPROVED_DISTINCT	The Nobel Prize Museum is the separately ticketed Stortorget institution; the City Hall is the separate civic and Nobel banquet venue.
+nobel-prize-museum-stockholm	vasa-museum	APPROVED_DISTINCT	The Nobel collection at Stortorget and the original ship museum on Djurgarden occupy separate buildings and offer independent visits.
 notre-dame-paris	palais-garnier	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the independent opera house.
 notre-dame-paris	paris-catacombs	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the public underground ossuary at Denfert-Rochereau.
 notre-dame-paris	passage-des-panoramas	APPROVED_DISTINCT	Distinct experiences at separate places: the cathedral on Île de la Cité and the Passage des Panoramas arcade at Boulevard Montmartre.
