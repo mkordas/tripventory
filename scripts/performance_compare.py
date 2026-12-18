@@ -47,6 +47,9 @@ WRAPPED_ONLY_PREFIXES = tuple(
     for source in ("commonMain", "commonTest") for domain in ("wrapped", "motion")
 )
 NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", "docs/", "scripts/screenshot-views/")
+# Agent instructions and the standalone Bash ticket dispatcher do not feed a
+# Gradle or benchmark input. Keep all normal PR/Backlog Doctor checks unchanged.
+NON_BENCHMARK_FILES = frozenset({"AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh"})
 
 
 def select_benchmarks(paths):
@@ -56,7 +59,7 @@ def select_benchmarks(paths):
         # Catalogue narratives/approval notes live beside real art inputs.
         # Exempt Markdown only; SVG, manifests, registries and unknown inputs
         # stay on the conservative path.
-        if path.startswith(NON_BENCHMARK_PREFIXES) or (
+        if path in NON_BENCHMARK_FILES or path.startswith(NON_BENCHMARK_PREFIXES) or (
             path.startswith("catalogue-art/") and path.endswith(".md")
         ):
             continue

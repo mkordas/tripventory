@@ -96,6 +96,14 @@ class ScopeTest(unittest.TestCase):
             "scripts/screenshot-views/wrapped-studio.json",
         ]))
 
+    def test_backlog_tooling_does_not_launch_runtime_benchmarks(self):
+        paths = ["AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh",
+                 "docs/implementation/NEXT_BACKLOG.md"]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
+
     def test_explore_dependencies_and_unknowns_run_everything(self):
         for path in (
             "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt",
