@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -28,7 +29,9 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         page.getByText("Past trip saved").waitFor()
         page.locator("#road-trip-done").clickCompose()
         page.locator("#road-trip-sort-added").scrollComposeInMainList()
-        page.locator("[id^='road-trip-item-']").first().clickComposeInMainList(horizontalFraction = 0.25)
+        page.locator("[id^='road-trip-item-']")
+            .filter(Locator.FilterOptions().setHasText("Paris → Frankfurt"))
+            .clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
 
         page.locator("#road-trip-map-handoff").clickComposeInMainList()
@@ -44,8 +47,14 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-map-handoff-confirm").clickCompose()
         page.waitForCondition { externalRequests.isNotEmpty() }
         val url = java.net.URI.create(externalRequests.single())
-        val queryKeys = url.rawQuery.split('&').map { it.substringBefore('=') }.toSet()
-        assertEquals(setOf("api", "travelmode", "origin", "destination"), queryKeys)
+        // The local reference fixture provides the city coordinates, not airport centroids.
+        // Checking the whole query detects swapped cities, flight-airport substitutes and extra data.
+        val parameters = url.query.split('&')
+        assertEquals(4, parameters.size)
+        assertEquals(
+            setOf("api=1", "travelmode=driving", "origin=48.8566,2.3522", "destination=50.1109,8.6821"),
+            parameters.toSet()
+        )
         assertEquals("www.google.com", url.host)
     }
 }
