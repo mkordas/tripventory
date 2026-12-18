@@ -118,13 +118,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
-        // Wait for the loaded Cards studio, not just its initial mode selector. The
-        // navigation and loaded Wrapped data can otherwise move the canvas target.
-        page.locator("#wrapped-preview").waitFor()
-        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
-        // Resolve the tab against the main scroll viewport just before the click.
-        page.locator("#wrapped-tab-video").clickComposeInMainList()
-        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
         page.setViewportSize(390, 844)
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
@@ -149,7 +143,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         page.locator("#wrapped-next").waitFor()
         assertTrue(page.locator("#wrapped-next").isEnabled(), "fixture must have more than one card")
-        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        enterVideoFromCards()
         page.locator("#motion-keyboard").waitFor()
         // The small Compose keyboard target receives focus on entry. Use the same canvas
         // bridge as the Cards keyboard test, without clicking a transport button first.
@@ -179,6 +173,44 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("2 of ")).waitFor()
         page.keyboard().press("ArrowLeft")
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
+    }
+
+    private fun enterVideoFromCards() {
+        // The selector can mount before the loaded Cards layout. Establish the starting
+        // state before measuring the canvas target, then require a real mode transition.
+        page.locator("#wrapped-preview").waitFor()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        // Cards takes focus on entry. Its bring-into-view scroll can start after the
+        // chips have held still for several frames below the Achievements header.
+        // Wait for the studio title row at the top of the list before measuring Video.
+        // Compose semantics live in a shadow root. Resolve them with Playwright locators,
+        // then sample both bounds atomically in the same frame.
+        val headerNodes = listOf(
+            page.locator("#main-scroll-list").elementHandle(),
+            page.locator("#wrapped-back").elementHandle()
+        )
+        try {
+            page.waitForFunction(
+                """([listNode, backNode]) => {
+                    if (!listNode.isConnected || !backNode.isConnected) return false;
+                    const list = listNode.getBoundingClientRect();
+                    const back = backNode.getBoundingClientRect();
+                    return list.height > 0 && back.height > 0 &&
+                        back.top >= list.top && back.top <= list.top + back.height;
+                }""", headerNodes
+            ).dispose()
+        } finally {
+            headerNodes.forEach { it.dispose() }
+        }
+        val videoTab = page.locator("#wrapped-tab-video")
+        videoTab.clickComposeInMainList()
+        try {
+            page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        } catch (failure: com.microsoft.playwright.TimeoutError) {
+            // Distinguish a failed activation from an activated mode with a missing player
+            // in the CI log, preserving the original timeout and trace.
+            throw AssertionError("Wrapped Video tab did not become selected after one real pointer click", failure)
+        }
     }
 
     @Test

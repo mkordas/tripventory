@@ -1,11 +1,23 @@
 package io.tripventory.shared.explore
 
+import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.autovisit.VisitModeResolver
+import io.tripventory.shared.explore.autovisit.VisitPlaceFacts
+import io.tripventory.shared.explore.autovisit.VisitProfile
 
 /** Legacy snapshots remain searchable, but cannot supply a complete map edition. */
-class ExploreCatalogue private constructor(val version: String, val places: List<ExplorePlace>) {
+class ExploreCatalogue private constructor(
+    val version: String,
+    val places: List<ExplorePlace>,
+    /** Reviewed profiles of places whose effective mode is not `OFF`, from the same snapshot (TV-819). */
+    val visitProfiles: Map<String, VisitProfile> = emptyMap()
+) {
     val index = ExploreIndex(places)
+
+    /** Profile lookup for the on-device detector; absent means the place cannot be detected. */
+    fun visitProfile(placeId: String): VisitProfile? = visitProfiles[placeId]
 
     companion object {
         /** A complete edition has every official reference exactly once, with its exact category. */
@@ -47,13 +59,15 @@ class ExploreCatalogue private constructor(val version: String, val places: List
             if (snapshot.version != expectedVersion || !hasCompleteEdition(snapshot)) return null
             val language = locale.substringBefore('-').substringBefore('_').lowercase()
             val ids = mutableSetOf<String>()
+            val profiles = mutableMapOf<String, VisitProfile>()
             val places = snapshot.places.mapNotNull { row ->
                 if (row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE" || row.explore?.cataloguePublished == false) return@mapNotNull null
                 val meta = row.explore ?: return null
                 if (meta.aliasConflict || !ids.add(row.geoEntityId)) return null
-                val mode = AutoVisitMode.entries.firstOrNull {
-                    !profileVersion.isNullOrBlank() && profileVersion == meta.profileVersion && it.name == meta.autoVisit
-                } ?: AutoVisitMode.OFF
+                val profile = meta.visitProfile
+                val mode = if (profile == null) AutoVisitMode.OFF else
+                    effectiveMode(row.geoEntityId, row.lifecycleStatus, row.categoryCode, meta, profileVersion, profile)
+                if (mode != AutoVisitMode.OFF && profile != null) profiles[row.geoEntityId] = profile
                 ExplorePlace(
                     id = row.geoEntityId,
                     name = meta.localizedNames[language]?.takeIf { it.isNotBlank() } ?: row.name,
@@ -72,7 +86,25 @@ class ExploreCatalogue private constructor(val version: String, val places: List
                     autoVisit = mode
                 )
             }
-            return ExploreCatalogue(snapshot.version, places)
+            return ExploreCatalogue(snapshot.version, places, profiles)
+        }
+
+        /**
+         * Enforce both the server maximum and local qualification. Missing, stale or invalid profiles are `OFF`.
+         */
+        private fun effectiveMode(
+            id: String,
+            lifecycle: String,
+            category: String?,
+            meta: ExploreMetadata,
+            profileVersion: String?,
+            profile: VisitProfile
+        ): AutoVisitMode {
+            val server = AutoVisitMode.entries.firstOrNull { it.name == meta.autoVisit } ?: return AutoVisitMode.OFF
+            if (server == AutoVisitMode.OFF || profileVersion.isNullOrBlank() || profileVersion != meta.profileVersion) return AutoVisitMode.OFF
+            val facts = VisitPlaceFacts(id, lifecycle, category, meta.unescoKind, meta.countryIso3s.size, meta.componentCount)
+            // The resolver already applies the server cap; use its result, never enum ordering.
+            return VisitModeResolver.resolve(profile, facts, visitClass = null, classCap = server).mode
         }
     }
 }

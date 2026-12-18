@@ -1,0 +1,1 @@
+{"checkpoints":[["airport-local-time-wide","desktop"],["airport-local-time-phone","mobile"]],"paths":["composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportLocalTime*.kt","e2eTest/src/test/kotlin/io/tripventory/e2e/AirportLocalTimeWebE2ETest.kt"]}
