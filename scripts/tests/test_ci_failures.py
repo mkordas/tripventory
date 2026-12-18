@@ -161,6 +161,7 @@ else:
                <testcase classname="FlightsE2E" name="nearby sights">
                  <failure message="com.microsoft.playwright.TimeoutError: Error {">
                    Call log:
+                   - waiting for locator("#customer-flight-alice-123") to be hidden
                    -   - waiting for locator("#discovery-sight-card") to be visible
                      at irrelevant-stack-frame-https://example.invalid/private
                  </failure>
@@ -170,6 +171,11 @@ else:
                    - waiting for locator("text=private customer label") to be hidden
                  </failure>
                </testcase>
+               <testcase classname="FlightsE2E" name="unreviewed literal ID">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("#discovery-sight-card-private") to be detached
+                 </failure>
+               </testcase>
                </testsuite>''', encoding="utf-8")
         result, calls = self.invoke("--from-dir", self.directory)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -177,7 +183,10 @@ else:
                       "waiting for #discovery-sight-card to be visible", result.stdout)
         self.assertNotIn("stack-frame", result.stdout)
         self.assertNotIn("customer label", result.stdout)
-        self.assertEqual(len(result.stdout.splitlines()), 2)
+        self.assertNotIn("customer-flight-alice-123", result.stdout)
+        self.assertNotIn("discovery-sight-card-private", result.stdout)
+        self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError: Error {", result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 3)
         self.assertFalse(calls)
 
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):

@@ -30,6 +30,13 @@ TEST_STEPS = {
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
+# Only literal selectors reviewed from the repository's E2E tests may reach output.
+# A syntactically valid CSS ID can still contain an account or record identifier.
+PLAYWRIGHT_REVIEWED_IDS = frozenset({
+    "#discovery-sight-card",
+    "#flight-origin-focus-ready",
+    "#motion-keyboard",
+})
 PLAYWRIGHT_ID_WAIT = re.compile(
     r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
     r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
@@ -83,8 +90,11 @@ def assertions_from_reports(reports):
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
                 if "TimeoutError" in first:
-                    # Preserve the expected state of a plain test ID, not arbitrary selector text or stack frames.
-                    call = PLAYWRIGHT_ID_WAIT.search((element.text or "")[:8192]) or PLAYWRIGHT_ID_WAIT.search(message[:8192])
+                    candidates = chain(
+                        PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
+                        PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),
+                    )
+                    call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
                     if call:
                         first += f"; waiting for {call['id']} to be {call['state']}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
