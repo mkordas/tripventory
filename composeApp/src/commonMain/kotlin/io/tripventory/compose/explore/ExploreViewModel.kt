@@ -197,7 +197,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         // instead of decoding and rebuilding it a second time on HTTP 304.
                         val current = cached?.takeIf { it.version == outcome.version }
                             ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
-                            ?: cached
+                                ?.takeIf { it.version == outcome.version }
                         if (current != null) {
                             refreshAttempted = true
                             loadedLocale = locale
@@ -214,9 +214,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
                             }
                             applyInitialFilterFramingIfNeeded(current)
                         } else {
+                            refreshAttempted = false
                             updateState {
                                 copy(
-                                    catalogue = previous,
+                                    catalogue = cached ?: previous,
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,

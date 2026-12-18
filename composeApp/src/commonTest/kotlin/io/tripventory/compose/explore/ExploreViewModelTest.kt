@@ -451,6 +451,42 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `HTTP 304 never marks a different local edition fresh after concurrent replacement`() = runTest {
+        val places = basePlaces()
+        val backing = ExploreVmTestStorage()
+        lateinit var store: PlaceLocalStore
+        var watchedManifestReads = 0
+        var switchBeforeSync = false
+        val storage = object : OfflineCacheStorage by backing {
+            override fun getStringOrNull(key: String): String? {
+                // PlaceLocalStore reads a label and a manifest for each load. Replace the
+                // copy as sync starts reading, after the first validated render.
+                if (switchBeforeSync && key.endsWith(".manifest") && ++watchedManifestReads == 3) {
+                    switchBeforeSync = false
+                    store.save(validSnapshot("v2", places))
+                }
+                return backing.getStringOrNull(key)
+            }
+        }
+        store = PlaceLocalStore(storage)
+        store.save(validSnapshot("v1", places))
+        switchBeforeSync = true
+        val sync = PlaceCatalogSync({ version ->
+            assertEquals("v2", version)
+            store.save(validSnapshot("v3", places))
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+        val vm = ExploreViewModel("acct-unchanged-replaced")
+
+        vm.loadCatalogue(cat, "en")
+
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertFalse(vm.uiState.value.catalogueFresh)
+        assertNotNull(vm.uiState.value.catalogueError)
+    }
+
+    @Test
     fun `HTTP 304 Unchanged without a valid cached edition keeps catalogueFresh false and surfaces error`() = runTest {
         val storage = ExploreVmTestStorage()
         val store = PlaceLocalStore(storage)
