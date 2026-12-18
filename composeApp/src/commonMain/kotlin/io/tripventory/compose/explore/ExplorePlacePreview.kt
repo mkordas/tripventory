@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -112,148 +114,155 @@ internal fun ExplorePlacePreview(
             .heightIn(max = 320.dp)
             .testTag("explore-marker-preview-${place.id}"),
     ) {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top,
+        val scroll = rememberScrollState()
+        Column(Modifier.padding(12.dp)) {
+            // Reserve room for the primary action before measuring the scrollable details.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                var artReady by remember(place.id, canonicalArtKey) { mutableStateOf(false) }
-                val artState = when (inkState) {
-                    InkState.WANT -> ArtInkState.WANT
-                    InkState.INKED -> ArtInkState.INKED
-                    InkState.GO_AGAIN -> ArtInkState.GO_AGAIN
-                    InkState.GHOST -> ArtInkState.GHOST
-                }
-                val previewTag = if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
-                CollectionArtwork(
-                    artKey = canonicalArtKey,
-                    categoryCode = place.categoryCode,
-                    kind = place.unescoKind,
-                    visited = inkState == InkState.INKED || inkState == InkState.GO_AGAIN,
-                    onPublishedArt = { artReady = it },
-                    artInkState = artState,
-                )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Text(
-                        text = place.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("explore-preview-name-$previewTag"),
-                    )
-                    if (countryNames.isNotEmpty()) {
-                        Text(
-                            text = countryNames.joinToString(" · "),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    var artReady by remember(place.id, canonicalArtKey) { mutableStateOf(false) }
+                    val artState = when (inkState) {
+                        InkState.WANT -> ArtInkState.WANT
+                        InkState.INKED -> ArtInkState.INKED
+                        InkState.GO_AGAIN -> ArtInkState.GO_AGAIN
+                        InkState.GHOST -> ArtInkState.GHOST
                     }
-                    val meta = buildList {
-                        distanceKm?.let {
-                            add(strings.text(UiTextWorld.EXPLORE_DISTANCE_FROM_MAP_CENTER, strings.integer(it.roundToLong())))
+                    val previewTag = if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
+                    CollectionArtwork(
+                        artKey = canonicalArtKey,
+                        categoryCode = place.categoryCode,
+                        kind = place.unescoKind,
+                        visited = inkState == InkState.INKED || inkState == InkState.GO_AGAIN,
+                        onPublishedArt = { artReady = it },
+                        artInkState = artState,
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = place.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("explore-preview-name-$previewTag"),
+                        )
+                        if (countryNames.isNotEmpty()) {
+                            Text(
+                                text = countryNames.joinToString(" · "),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                         if (place.componentCount > 1) {
-                            add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
+                            Text(
+                                text = strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("explore-preview-components-${place.id}"),
+                            )
                         }
-                    }.joinToString(" · ")
-                    if (meta.isNotEmpty()) {
-                        Text(
-                            text = meta,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.testTag("explore-preview-meta-${place.id}"),
+                        distanceKm?.let {
+                            Text(
+                                text = strings.text(UiTextWorld.EXPLORE_DISTANCE_FROM_MAP_CENTER, strings.integer(it.roundToLong())),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.testTag("explore-preview-meta-${place.id}"),
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(40.dp).testTag("explore-preview-close-${place.id}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = strings.text(UiText.DISMISS),
                         )
                     }
                 }
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.size(40.dp).testTag("explore-preview-close-${place.id}"),
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Clear,
-                        contentDescription = strings.text(UiText.DISMISS),
+                    place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
+                    place.rarity?.let { rarity -> RarityBadge(rarity) }
+                }
+                val categoryCode = place.categoryCode?.takeIf {
+                    it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+                }
+                if (categoryCode != null) {
+                    Text(
+                        text = strings.text(UiTextEntity.CATEGORY_PREFIX + categoryCode.lowercase()),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (setCodes.isNotEmpty()) {
+                    val setNames = ArrayList<String>(setCodes.size)
+                    for (code in setCodes) setNames.add(setDisplayName(code))
+                    Text(
+                        text = setNames.joinToString(" · "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
+                    )
+                }
+                if (onRetryDetail != null) {
+                    Text(
+                        text = strings.text(UiTextEntity.LOAD_FAILED),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(
+                        onClick = onRetryDetail,
+                        modifier = Modifier.testTag("explore-preview-retry-${place.id}"),
+                    ) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
+                }
+
+                if (session != null && actionModel != null) {
+                    PlaceActions(
+                        model = actionModel,
+                        placeId = place.id,
+                        placeName = place.name,
+                        enabled = !session.busy,
+                        detailed = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        onBeen = { session.been(place.id) },
+                        onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
+                        onLink = { evidenceId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
+                        },
+                        onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
+                        onDeleteHistory = { episodeId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                        },
+                        onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+                        onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
                     )
                 }
             }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
-                place.rarity?.let { rarity -> RarityBadge(rarity) }
+            if (scroll.canScrollForward || scroll.canScrollBackward) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             }
-            val categoryCode = place.categoryCode?.takeIf {
-                it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
-            }
-            if (categoryCode != null) {
-                Text(
-                    text = strings.text(UiTextEntity.CATEGORY_PREFIX + categoryCode.lowercase()),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (setCodes.isNotEmpty()) {
-                val setNames = ArrayList<String>(setCodes.size)
-                for (code in setCodes) setNames.add(setDisplayName(code))
-                Text(
-                    text = setNames.joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
-                )
-            }
-            if (onRetryDetail != null) {
-                Text(
-                    text = strings.text(UiTextEntity.LOAD_FAILED),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                TextButton(
-                    onClick = onRetryDetail,
-                    modifier = Modifier.testTag("explore-preview-retry-${place.id}"),
-                ) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
-            }
-
-            if (session != null && actionModel != null) {
-                PlaceActions(
-                    model = actionModel,
-                    placeId = place.id,
-                    placeName = place.name,
-                    enabled = !session.busy,
-                    detailed = false,
-                    modifier = Modifier.fillMaxWidth(),
-                    onBeen = { session.been(place.id) },
-                    onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
-                    onLink = { evidenceId ->
-                        session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
-                    },
-                    onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
-                    onDeleteHistory = { episodeId ->
-                        session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
-                    },
-                    onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
-                    onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
-                )
-            }
-            TextButton(
+            FilledTonalButton(
                 onClick = onOpen,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = 48.dp)
                     .testTag("explore-preview-open-${place.id}"),
             ) {
                 Text(strings.text(UiTextWorld.EXPLORE_OPEN_PLACE))

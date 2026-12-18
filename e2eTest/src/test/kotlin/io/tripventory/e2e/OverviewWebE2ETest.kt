@@ -697,6 +697,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-preview-close-']").clickCompose()
         phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         openGaudiComponents()
+        val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
+            Locator.FilterOptions().setHasText("Sagrada"),
+        )
+        val openDetails = serialPreview.locator("[id^='explore-preview-open-']")
+        val components = serialPreview.locator("[id^='explore-preview-components-']")
+        page.waitForCondition {
+            val card = serialPreview.boundingBox() ?: return@waitForCondition false
+            val button = openDetails.boundingBox() ?: return@waitForCondition false
+            val label = components.boundingBox() ?: return@waitForCondition false
+            button.height >= 47.0 && button.y >= card.y &&
+                button.y + button.height <= card.y + card.height &&
+                label.y >= card.y && label.y + label.height <= button.y
+        }
         captureEvidence("explore-serial-components-phone-dark")
     }
 
