@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:airport-directory-empty-query-guidance": {
+      "owner": "dot:new:airport-directory-empty-query-guidance:1797622328688",
+      "key": "new:airport-directory-empty-query-guidance",
+      "operation": "new scoped explain-empty-airport-directory-search",
+      "expectedHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "acquiredAt": "2026-12-18T19:32:09.378Z",
+      "leaseUntil": "2026-12-18T19:52:09.378Z"
+    }
+  }
 }
