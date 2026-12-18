@@ -23,7 +23,7 @@ object HistoricalIataCodeCatalog {
 
     fun parse(text: String): List<HistoricalIataCode> {
         val seen = mutableSetOf<Triple<String, String, LocalDate?>>()
-        return tsvRows(FILE, text, listOf("iata", "ident", "name", "lifecycle", "valid_from", "valid_to", "source")).map { (no, r) ->
+        val rows = tsvRows(FILE, text, listOf("iata", "ident", "name", "lifecycle", "valid_from", "valid_to", "source")).map { (no, r) ->
             val iata = r[0].uppercase()
             require(Regex("[A-Z0-9]{3}").matches(iata)) { "$FILE row $no: bad IATA code" }
             val ident = r[1].takeIf { it != "-" }?.uppercase()
