@@ -73,6 +73,24 @@ class RunWebE2ETest(unittest.TestCase):
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)
 
+    def test_help_stops_before_toolchain_or_service_startup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            launcher = root / "scripts/run-web-e2e.sh"
+            shutil.copyfile(LAUNCHER, launcher)
+            for mode in ("local", "ci-only"):
+                for flag in ("--help", "-h"):
+                    with self.subTest(mode=mode, flag=flag):
+                        result = subprocess.run(
+                            ["bash", str(launcher), flag], cwd=root.parent,
+                            env=dict(os.environ, TRIPVENTORY_VERIFY_MODE=mode),
+                            capture_output=True, text=True, timeout=5,
+                        )
+                        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                        self.assertIn("--tests '*Explore*'", result.stdout)
+                        self.assertFalse((root / "e2eTest").exists())
+
     def test_ci_only_stops_before_toolchain_or_service_startup(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
