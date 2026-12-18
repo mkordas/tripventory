@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:316": {
-      "owner": "dot:restoreclaim316:1797607436333",
-      "key": "pr:316",
-      "operation": "restore exact structured claim provenance to art draft body",
-      "expectedHead": "0759e2b3a4adac591cd2ad05584485626285c1fe",
-      "baseHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
-      "acquiredAt": "2026-12-18T15:23:57.035Z",
-      "leaseUntil": "2026-12-18T15:43:57.035Z"
-    }
-  }
+  "leases": {}
 }
