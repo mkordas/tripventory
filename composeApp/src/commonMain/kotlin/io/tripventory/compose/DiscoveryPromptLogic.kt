@@ -3,6 +3,7 @@ package io.tripventory.compose
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
 import kotlinx.datetime.LocalDate
@@ -164,7 +165,23 @@ object DiscoveryPromptLogic {
      * ties in stable key order. The server already omits dismissed prompts, so a dismissed one is never listed again after a reload.
      */
     fun forFlight(prompts: List<DiscoveryPromptDto>, flightId: String): List<DiscoveryPromptDto> =
-        prompts.filter { it.flightId == flightId || it.nextFlightId == flightId }
+        sourcePrompts(prompts) { it.flightId == flightId || it.nextFlightId == flightId }
+
+    /** The unresolved prompts linked to this exact road trip by the producer (TV-359). */
+    fun forRoadTrip(prompts: List<DiscoveryPromptDto>, roadTripId: String): List<DiscoveryPromptDto> =
+        sourcePrompts(prompts) { it.roadTripId == roadTripId }
+
+    /** Only explicit source IDs can attach prior discovery questions to this import. */
+    fun gpxDiscoverySourceIds(preview: GpxPreviewDto): Set<String> = preview.suggestions
+        .flatMap { suggestion -> suggestion.candidateLandmarks.mapNotNull { it.discoverySourceId?.takeIf(String::isNotBlank) } }
+        .toSet()
+
+    /** The unresolved prompts linked to exact GPX candidate sources supplied by the producer (TV-359). */
+    fun forGpxCandidates(prompts: List<DiscoveryPromptDto>, candidateIds: Set<String>): List<DiscoveryPromptDto> =
+        sourcePrompts(prompts) { it.gpxCandidateId in candidateIds }
+
+    private fun sourcePrompts(prompts: List<DiscoveryPromptDto>, matches: (DiscoveryPromptDto) -> Boolean): List<DiscoveryPromptDto> =
+        prompts.filter(matches)
             .sortedWith(compareBy({ if (canAnswerStay(it)) 0 else 1 }, { it.key }))
 
     /** What a connection prompt means until the user answers, from the server's canonical decision for this gap and the user's transit limit; no claim when it is unknown. */
