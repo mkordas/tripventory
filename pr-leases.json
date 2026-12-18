@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:305": {
+      "owner": "manual-pr-fix-20261218T1041Z-305",
+      "key": "pr:305",
+      "operation": "verified focused fix",
+      "expectedHead": "b78a54a70af31672238fc1bb8bf6b135a4c75e4c",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:42:13.132Z",
+      "leaseUntil": "2026-12-18T11:02:13.132Z"
+    }
+  }
 }
