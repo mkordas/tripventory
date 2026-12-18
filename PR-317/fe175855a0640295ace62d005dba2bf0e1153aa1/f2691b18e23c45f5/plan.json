@@ -1,7 +1,7 @@
 {
   "pr": 317,
-  "head": "d46a84bfa3df3b90cb215d6e2ec13af2ce6492a8",
-  "revision": "d46a84bfa3df3b90cb215d6e2ec13af2ce6492a8",
+  "head": "fe175855a0640295ace62d005dba2bf0e1153aa1",
+  "revision": "fe175855a0640295ace62d005dba2bf0e1153aa1",
   "spec": "explore-marker-preview",
   "views": [
     "explore-marker-preview-wide-dark",
@@ -16,5 +16,5 @@
     "explore-serial-components-wide-dark": "desktop",
     "explore-serial-components-phone-dark": "mobile"
   },
-  "key": "b96244eb2e7020d3"
+  "key": "f2691b18e23c45f5"
 }
