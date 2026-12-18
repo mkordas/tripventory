@@ -11,7 +11,8 @@
 #   scripts/backlog-item.sh --claim TV-xxx [branch]
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
-#                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
+#                                              ticket as taken (open PR + remote branch). Exit 4 means unavailable: status,
+#                                              dependency, existing claim/branch, or busy write lane.
 #   scripts/backlog-item.sh --claim-direct TV-xxx [branch]
 #                                              Same claim, for clients without a pinned launcher. Unsupported
 #                                              optional model/effort provenance is withheld as unknown.
