@@ -2221,7 +2221,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the qualified CARTO basemap behind the existing map contract exactly as TV-888 states: tile fetch with bounded memory and only provider-permitted disk caching, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
 - **Accept:** Android, iOS and Web show synthetic tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; permitted cache is bounded and evicts; attribution is visible on tiles; no tile request carries account data; Web console clean. For the first delivery, live qualified CARTO is used only on the isolated owner-only Web origin under TV-900; native builds use `ATLAS` outside synthetic tests and must not enable live CARTO unless TV-888 platform restrictions are verified and native use is separately authorized.
-- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; record synthetic Android/iOS device smoke in the status file and confirm live CARTO separately in the isolated TV-900 Web preview. No live requests in CI.
+- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; record synthetic Android/iOS device smoke in the status file. Synthetic fixtures only; live verification belongs to TV-900 and is not required to complete TV-802.
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
@@ -2229,7 +2229,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Touch:** Qualified CARTO style selection or style source where supported and permitted by the decision record.
 - **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; Required provider and map-data attribution intact.
-- **Verify:** Screenshot review in the PR with synthetic tile fixtures; confirm the qualified provider style separately on the isolated TV-900 Web origin. Never use live CARTO in CI or PR previews.
+- **Verify:** Screenshot review in the PR with synthetic tile fixtures only. Live style verification belongs to TV-900 and is not required to complete TV-803. Never use live CARTO in CI or PR previews.
 
 ### TV-812 - Write the art registry, per-place briefs and shard plan
 **PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-art/registry, docs/explore-art
@@ -2526,7 +2526,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** OD-58 and the [Explore release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates). Existing PR #340 is secretless admission preflight only; reuse its verified admission when merged, rather than duplicating it or assuming it starts a usable preview.
 - **Spec:** Constrain the runtime to the exact protected main revision, authenticated owner, a dedicated isolated environment and stable private HTTPS origin. Keep PR-derived workflows and shared Codespaces without credentials; no arbitrary refs, PR artifacts, public port, invitation or production rollout. Use only a separate provider-qualified key restricted to the exact approved host; fail closed if protection, privacy notice, provider terms, quota controls or access checks are missing. Record SHA/tree, safe configuration and evidence without keys or user history.
 - **Accept:** Owner can open CARTO on the permitted private Web origin; an unauthenticated/other account, PR head, unprotected ref and wrong-origin request fail. Confirm attribution, offline/error fallback and no secret in Git/logs/PR artifacts. Output is a private qualification preview, not authorization to skip TV-836.
-- **Verify:** Owner admission negative fixtures, exact-revision CI and owner-only phone/desktop smoke; no production activation.
+- **Verify:** Owner admission negative fixtures and exact-revision CI with synthetic fixtures only. After TV-802 and TV-803 complete, verify live tile rendering and the qualified style on owner-only phone and desktop Web. No production activation.
 
 ### TV-899 - Calibrate attraction ratings privately on 48 places
 **PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/attraction-rating-calibration
