@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:341": {
-      "owner": "pd-answers-12345-1797591394404",
-      "key": "pr:341",
-      "operation": "record requested product decisions",
-      "expectedHead": "e05b80bd0fb108e3af4cf9d31124e271ca30937e",
-      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
-      "acquiredAt": "2026-12-18T10:56:37.225Z",
-      "leaseUntil": "2026-12-18T11:16:37.225Z"
-    }
-  }
+  "leases": {}
 }
