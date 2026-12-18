@@ -2,6 +2,8 @@ package io.tripventory.aviation
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.shared.api.LostToTimeShelfDto
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -85,7 +87,10 @@ class LostToTimeIntegrationTest {
         flight(localUserId, krk, fra, "PLANNED", depAt = at("1997-06-02T08:00:00Z"))
         flight(localUserId, krk, fra, "CANCELLED", depAt = at("1997-06-03T08:00:00Z"))
         flight(otherUserId, krk, fra, "COMPLETED", depAt = at("1997-06-04T08:00:00Z"))                           // another account never leaks in
-        val diverted = flight(localUserId, krk, cdg, "DIVERTED", actual = fra, depAt = at("1997-06-05T08:00:00Z")) // actual landing counts
+        val diverted = flight(localUserId, krk, cdg, "DIVERTED", actual = fra, depAt = at("1997-06-05T08:00:00Z"))
+        val actualArrival = LocalDateTime.of(1997, 6, 5, 11, 0)
+        jdbc.update("UPDATE flight_activity SET actual_arrival_local = ? WHERE activity_id = ?", actualArrival, diverted)
+        flight(localUserId, krk, cdg, "DIVERTED", actual = fra, depAt = at("1997-06-08T08:00:00Z")) // no actual local arrival day
         flight(localUserId, krk, fra, "DIVERTED", actual = cdg, depAt = at("1997-06-06T08:00:00Z"))              // scheduled airport, not landed
         flight(localUserId, krk, fra, "DIVERTED", depAt = at("1997-06-07T08:00:00Z"))                            // no recorded landing: no contact
 
@@ -111,8 +116,13 @@ class LostToTimeIntegrationTest {
         assertEquals(1, contacts().size)
     }
 
-    private fun contacts(): List<Pair<UUID, String>> =
-        mapper.readTree(get("/api/v1/airports/lost-to-time").body())["items"].toList().map { UUID.fromString(it["flightId"].asString()) to it["contact"].asString() }
+    private fun contacts(): List<Pair<UUID, String>> {
+        val response = get("/api/v1/airports/lost-to-time")
+        assertEquals(200, response.statusCode(), response.body())
+        return Json.decodeFromString<LostToTimeShelfDto>(response.body()).items.map {
+            UUID.fromString(it.flightId) to it.contact
+        }
+    }
 
     private fun airportId(iata: String): UUID = airportCatalog.findByIataCode(iata)!!.geoEntityId
 

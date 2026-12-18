@@ -28,7 +28,9 @@ class JdbcLostToTimeRepository(private val jdbc: JdbcTemplate) : LostToTimeRepos
                 UNION ALL
                 SELECT a.id, f.flight_number, 'ARRIVAL',
                        CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_destination_airport_id ELSE f.destination_airport_id END,
-                       COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date)
+                       CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_arrival_local::date
+                            ELSE COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date)
+                       END
                   FROM activity a JOIN flight_activity f ON f.activity_id = a.id
                  WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                    AND f.flight_status IN ('COMPLETED', 'DIVERTED')
