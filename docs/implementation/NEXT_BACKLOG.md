@@ -1047,9 +1047,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book, file/App.kt
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`.
+- **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`, and the Flights record-source routing in `App.kt`.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
 - **Accept:** Deterministic tie display; missing height/coordinate and partial cache never become zero. Mountain viewpoint vs recorded elevation, diverted flight actual endpoint, undo feat, independent source. Extend existing cards; no new rank.
 - **Implementation order:** 1. Start in `shared/.../domain/records/PersonalRecordsCalculator.kt` and `compose/.../achievements/PersonalRecordsGrid.kt` (`buildPersonalRecords`) to trace the existing catalogue path; leave it intact and label it. 2. Open `docs/api/SIGHTS_CATALOGUE.md` and search `observedElevationMeters` in `AttractionAchievementService` and the shared achievement DTO; implement the single private aggregate at that evidence boundary before wiring the client/cache. Keep its failure distinct from empty, and invalidate on update/undo. 3. Add record cards/locales and run the calculator, private read and UI fixtures below. The per-parent checklist contract stays unchanged.
@@ -1058,9 +1058,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports, file/App.kt
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`.
+- **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`, and the Flights shelf wiring in `App.kt`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
 - **Accept:** A 1997 HKG flight stored on Kai Tak shows; a modern HKG flight (Chek Lap Kok) and a ground-only visit do not. Closure day itself, last flight deleted/restored, missing `closed_on`. One bounded read.
 - **Implementation order:** 1. Read `docs/implementation/status/TV-325.md`; trace `FlightSegmentFact.contextOnly` and actual-destination selection in `JdbcUserFootprintRepository` / `JdbcCountryFlightLandings`. Reuse eligibility, not the footprint summary (it has no per-flight link). 2. Find closure lookup in `AirportFacetCatalogs` and join the existing vault row to the stored canonical airport. Add one signed-in bounded projection for the shelf if no existing read returns that evidence. 3. Render in `compose/.../AirportExplorerPanel.kt` via existing Flights navigation. Verify account/privacy and cutoff fixtures before capturing the shelf; do not reinterpret historical codes.
@@ -2209,7 +2209,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-802 - Add the approved OSM tile basemap behind the map contract
 **PLANNED** · High · M · P0 · Depends: TV-801, TV-888 · Lanes: compose-ui/explore-map/osm, file/libs-versions
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) (TV-800).
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the `OSM` basemap exactly as the approved decision record states: tile fetch with bounded memory and disk cache, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
 - **Accept:** Android, iOS and Web show tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; cache is bounded and evicts; attribution always visible on tiles; no tile request carries account data; Web console clean.
@@ -2217,7 +2217,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
-- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); `EXPLORE_MAP_DECISION.md`.
+- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md).
 - **Touch:** Style source in the format and location the decision record names.
 - **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; OSM attribution intact.
@@ -2412,7 +2412,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-834 - Download offline map regions
 **PLANNED** · High · M · P1 · Depends: TV-802 · Lanes: compose-ui/explore-map/offline
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` offline terms.
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) offline terms.
 - **Touch:** New `composeApp/.../explore/map/OfflineRegions*.kt`, platform storage via `ChunkedLocalStore` blob storage (TV-266).
 - **Spec:** Only as the approved tile terms allow: download the visible region or a country to a size-capped pack with progress, cancel, checksum, expiry and delete; total quota with eviction. The catalogue, art and state are already offline; this adds tiles only.
 - **Accept:** Airplane-mode map of a downloaded region; interrupted and corrupt downloads recover; quota enforced; attribution kept; never bulk-fetch from a source whose terms forbid it.
