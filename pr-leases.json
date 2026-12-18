@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "deep-fix-owner-20261218T120443Z",
+      "key": "pr:344",
+      "operation": "Remove private score rows from public candidate preview and legacy rendering",
+      "expectedHead": "f5b69f895fd1b5d4a98010bd11aa5a050da91bce",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T12:08:43.127Z",
+      "leaseUntil": "2026-12-18T12:28:43.127Z"
+    }
+  }
 }
