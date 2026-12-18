@@ -434,6 +434,10 @@ internal fun EntityDetailPage(
     }
 }
 
+internal fun shouldOfferHistoryRetry(snapshot: ExploreStoreSnapshot, requestFailed: Boolean): Boolean =
+    requestFailed || (snapshot.historyRevision == null &&
+        snapshot.freshness == ExploreFreshness.STALE_OFFLINE && snapshot.lastError != null)
+
 @Composable
 private fun EntityWantActions(
     store: ExploreStateStore,
@@ -452,12 +456,12 @@ private fun EntityWantActions(
     var history by remember(store, entityId, snap.serverRevision) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
     var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
     var historyRetry by remember(store, entityId) { mutableStateOf(0) }
+    var refreshingHistory by remember(store, entityId) { mutableStateOf(false) }
     LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
-        historyFailed = false
         val revision = snap.historyRevision ?: return@LaunchedEffect
         if (store.snapshot.value.historyRevision != revision) return@LaunchedEffect
         cancellableRunCatching { store.closedHistory(entityId, revision) }
-            .onSuccess { history = it }
+            .onSuccess { history = it; historyFailed = false }
             .onFailure { historyFailed = true }
     }
     if (snap.serverRevision == null || snap.editionMismatch) {
@@ -489,7 +493,27 @@ private fun EntityWantActions(
             onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
         )
         if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
-        if (historyFailed) TextButton(onClick = { scope.launch { store.refresh(); historyRetry++ } }) { Text(strings.text(UiText.STATE_RETRY)) }
+        if (shouldOfferHistoryRetry(snap, historyFailed)) {
+            TextButton(
+                enabled = !refreshingHistory,
+                onClick = {
+                    if (!refreshingHistory) {
+                        refreshingHistory = true
+                        scope.launch {
+                            try {
+                                val previous = store.snapshot.value.historyRevision
+                                val refreshed = store.refresh().historyRevision
+                                // A new validated revision already restarts the history effect.
+                                if (refreshed != null && refreshed == previous) historyRetry++
+                            } finally {
+                                refreshingHistory = false
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.testTag("entity-history-retry"),
+            ) { Text(strings.text(UiText.STATE_RETRY)) }
+        }
         ExploreActionError(session)
     }
 }

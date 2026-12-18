@@ -230,6 +230,7 @@ class ExploreStateStoreTest {
 
         val cached = store.loadCached("ed-1")
         assertEquals("rev-old", cached.serverRevision, "Cached controls are still available")
+        assertFalse(shouldOfferHistoryRetry(cached, requestFailed = false), "Initial cache hydration is not a failure")
         assertEquals(null, cached.historyRevision, "Do not request history against a persisted revision on reload")
         assertEquals("rev-current", store.refresh().historyRevision)
         assertEquals(listOf<String?>("rev-old"), api.seenRevisions)
@@ -244,6 +245,12 @@ class ExploreStateStoreTest {
         val offline = store.refresh()
         assertEquals("rev-old", offline.serverRevision)
         assertEquals(null, offline.historyRevision)
+        assertTrue(shouldOfferHistoryRetry(offline, requestFailed = false), "Failed refresh must not hide recovery")
+        api.handler = { ExploreStateFetch.NotModified }
+        val recovered = store.refresh()
+        assertEquals("rev-old", recovered.historyRevision)
+        assertFalse(shouldOfferHistoryRetry(recovered, requestFailed = false))
+        assertTrue(shouldOfferHistoryRetry(recovered, requestFailed = true), "Keep retry after a history-only failure")
     }
 
     @Test
