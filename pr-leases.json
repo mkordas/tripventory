@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:352": {
+      "owner": "dot:joint-e2e:1797603718513",
+      "key": "pr:352",
+      "operation": "qualify exact existing Wrapped and Flight Recovery fixes together",
+      "expectedHead": "a3e85a32581f29f67ef1b6fa2bad0d3a2c0740bf",
+      "baseHead": "4303eb6ce60ca9e1d7286b271e6726649322d200",
+      "acquiredAt": "2026-12-18T14:22:02.174Z",
+      "leaseUntil": "2026-12-18T14:42:02.174Z"
+    }
+  }
 }
