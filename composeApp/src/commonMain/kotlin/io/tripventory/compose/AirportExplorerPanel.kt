@@ -127,8 +127,9 @@ fun AirportExplorerPanel(
         }
         loading = true
         message = null
-        runCatching { api.airportProfile(identifier) }
-            .onSuccess { profile = it }
+        val response = cancellableRunCatching { api.airportProfile(identifier) }
+        if (selected?.lookupIdentifier != identifier) return@LaunchedEffect
+        response.onSuccess { profile = it }
             .onFailure { profile = null; message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED) }
         loading = false
     }
