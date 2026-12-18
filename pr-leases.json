@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:345": {
+      "owner": "dot:duplicate345:1797605987840",
+      "key": "pr:345",
+      "operation": "close exact duplicate already present on main via #352",
+      "expectedHead": "0d53f3a94a47992eeb536d14db3b0e02880cd2b4",
+      "baseHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
+      "acquiredAt": "2026-12-18T14:59:49.766Z",
+      "leaseUntil": "2026-12-18T15:19:49.766Z"
+    }
+  }
 }
