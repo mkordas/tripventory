@@ -1,1 +1,1 @@
-{"schema":1,"leases":{"pr:336":{"owner":"post337-sync336-1797587515551","key":"pr:336","operation":"sync","expectedHead":"999d0a322bd15352705dd943153a336f720e4da0","baseHead":"be4ab204d42b92df24cd6582af0e456ab7514213","acquiredAt":"2026-12-18T09:51:57.970Z","leaseUntil":"2026-12-18T10:11:57.970Z"}}}
+{"schema":1,"leases":{}}
