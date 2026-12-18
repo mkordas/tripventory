@@ -1,7 +1,7 @@
 {
   "pr": 321,
-  "head": "77edc1723c66e6af1558215ee7fe2ffa224a81a2",
-  "revision": "77edc1723c66e6af1558215ee7fe2ffa224a81a2",
+  "head": "d3743673472af044afe497c131813f37c65398b6",
+  "revision": "d3743673472af044afe497c131813f37c65398b6",
   "spec": "auto",
   "views": [
     "airport-card-wide",
@@ -30,10 +30,5 @@
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile"
   },
-  "merge": {
-    "revision": "8cb859deda160b33da7fd44ec0abd577d322439a",
-    "base": "6d21d63ccab84a958068bf423b31eb4fd2b448cf",
-    "run": 50179871367
-  },
-  "key": "59325da479aa9ad3"
+  "key": "a26d0aed931bf610"
 }
