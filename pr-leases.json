@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "fix-20261218T2143Z-391",
+      "key": "pr:391",
+      "operation": "fix interactive consent row accessible name and duplicate DOM ID",
+      "expectedHead": "037c95b688bda079a258b031d6ea7694726f8235",
+      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "acquiredAt": "2026-12-18T21:44:43.090Z",
+      "leaseUntil": "2026-12-18T22:04:43.090Z"
+    }
+  }
 }
