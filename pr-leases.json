@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:366": {
+      "owner": "dot:targeted-visual:366:1797622181783",
+      "key": "pr:366",
+      "operation": "request pinned current screenshot evidence: explore-history-retry",
+      "expectedHead": "ad74fe7fd660792b6c205f81a348969805e40046",
+      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "acquiredAt": "2026-12-18T19:29:42.460Z",
+      "leaseUntil": "2026-12-18T19:49:42.460Z"
+    }
+  }
 }
