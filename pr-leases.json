@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "dot:static-complete:391:1797632352731",
+      "key": "pr:391",
+      "operation": "Repair missing desktop capture after real mobile import actions",
+      "expectedHead": "162e44134207166c575b1250559de844253ab6e8",
+      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "acquiredAt": "2026-12-18T22:19:12.731Z",
+      "leaseUntil": "2026-12-18T22:39:12.731Z"
+    }
+  }
 }
