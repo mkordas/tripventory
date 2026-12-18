@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "visual-20261218T2134Z-344",
+      "key": "pr:344",
+      "operation": "add exact mobile score-card artifact and request focused verification",
+      "expectedHead": "5a8358578bea507a4e88bc3a6434b4727fee8778",
+      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "acquiredAt": "2026-12-18T21:36:30.116Z",
+      "leaseUntil": "2026-12-18T21:56:30.116Z"
+    }
+  }
 }
