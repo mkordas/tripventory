@@ -65,6 +65,8 @@ The web development server is expected at `http://127.0.0.1:8080` and calls the 
 ./gradlew :e2eTest:test
 ```
 
+If your change only touches Playwright Kotlin tests, an optional compile check catches type and scope errors without a browser, PostGIS or a Wasm build: `TASK=testClasses scripts/check.sh e2eTest`. It configures only the E2E and shared JVM projects. Never use it as a browser PASS; managed CI-only sessions still leave all Gradle work to CI.
+
 Select browser:
 
 ```bash

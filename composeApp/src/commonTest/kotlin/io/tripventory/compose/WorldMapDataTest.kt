@@ -43,6 +43,14 @@ class WorldMapDataTest {
     }
 
     @Test
+    fun `map hits keep overlay priority and the underlying country after bounding checks`() {
+        assertEquals(listOf("SMR", "ITA"), WorldMapData.countriesAt(12.457, 43.942))
+        assertEquals(listOf("NORTHERN_CYPRUS"), WorldMapData.countriesAt(33.35, 35.25))
+        assertTrue(WorldMapData.countriesAt(33.35, 35.25, includeDisputedOverlays = false).isEmpty())
+        assertTrue(WorldMapData.countriesAt(-135.0, -20.0).isEmpty())
+    }
+
+    @Test
     fun `UK switch draws GB as a single country when off and draws constituent countries separately when on`() {
         val defaultVisibleKeys = WorldMapData.visibleRings(includeUkConstituents = false).mapTo(hashSetOf()) { it.countryKey }
         assertTrue("GBR" in defaultVisibleKeys)

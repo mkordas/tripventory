@@ -54,6 +54,10 @@ If publication is pending but the current bot reservation or trusted handoff alr
 
 For triage, require the plan's PR number and `head` to match the live PR; `revision` must equal that same HEAD. Check the current screenshot selector, that the requested ID is in `views`, and that its PNG matches the specified viewport. If any check fails or the named artifact is missing or expired, stop. Do not retry, scan older runs, or substitute a merge artifact. Label the result **unpublished HEAD triage**; this does not change `PUBLICATION`, record a review receipt, or satisfy any Ready/merge/visual gate. Final review still uses the trusted publication path above.
 
+### Recover a failed publication without rendering again
+
+If `render-head / render` succeeded and `publish` failed before publishing (for example during checkout), reuse the existing render. Confirm the open PR's exact HEAD, current screenshot reservation/run, and unchanged selector. Check the original render artifact is available and the bot comment has not already been published for this request. A maintainer can then rerun the **single failed `publish` job** once, not the workflow, render jobs, or application tests. Inspect the new publish attempt and the bot comment afterwards. Do not retry a stale/superseded request or interpret a missing image link as a failed render. If publication still fails, report it as pending; unpublished images remain triage only.
+
 ### Re-review without reopening unchanged screenshots
 
 After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; an independent reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:

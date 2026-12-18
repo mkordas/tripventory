@@ -544,8 +544,8 @@ def validate_files(directory, plan):
     if expected != actual:
         raise ValueError(f"Screenshot mismatch: missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
 
-def scenario_filters(root, views):
-    """Find exact JUnit methods for selected checkpoints; reject ambiguous owners."""
+def scenario_owners(root):
+    """Build the checkpoint-to-JUnit-method index, rejecting ambiguous owners."""
     owners = {}
     for path in sorted(root.glob("*WebE2ETest.kt")):
         method = None
@@ -559,10 +559,19 @@ def scenario_filters(root, views):
                 if not method or view in owners:
                     raise ValueError("Ambiguous checkpoint owner: " + view)
                 owners[view] = method
+    return owners
+
+
+def filters_from_owners(owners, views):
     missing = set(views) - owners.keys()
     if missing:
         raise ValueError("No scenario for " + ", ".join(sorted(missing)))
     return list(dict.fromkeys("io.tripventory.e2e." + owners[view] for view in views))
+
+
+def scenario_filters(root, views):
+    """Find exact JUnit methods for selected checkpoints on the current checkout."""
+    return filters_from_owners(scenario_owners(root), views)
 
 
 def main():
