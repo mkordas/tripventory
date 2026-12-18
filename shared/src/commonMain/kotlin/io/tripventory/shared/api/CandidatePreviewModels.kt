@@ -13,8 +13,10 @@ data class CandidatePreviewPlaceDto(
     val longitude: Double,
     val canonicalIdentity: String? = null,
     val aliases: List<String> = emptyList(),
+    val score: SightScore? = null,
 ) {
     init {
+        require(score == null || score.status == SightScoreStatus.PILOT)
         require(id.isNotBlank() && name.isNotBlank() && categoryCode.isNotBlank())
         require(countries.isNotEmpty() && countries.all { it.isNotBlank() })
         require(latitude.isFinite() && latitude in -90.0..90.0)
@@ -24,7 +26,7 @@ data class CandidatePreviewPlaceDto(
     }
 }
 
-/** An unranked, read-only snapshot independent of the authoritative Places snapshot. */
+/** A read-only research snapshot, never an official ranking independent of the authoritative Places snapshot. */
 @Serializable
 data class CandidatePreviewSnapshotDto(val revision: String, val places: List<CandidatePreviewPlaceDto>) {
     init {

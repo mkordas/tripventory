@@ -24,6 +24,9 @@ class CandidatePreviewCatalogueTest {
         assertTrue(known.isNotEmpty())
         assertEquals(known.size, known.toSet().size)
         assertTrue(snapshot.places.all { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 })
+        assertTrue(snapshot.places.count { it.score != null } >= 48)
+        assertTrue(snapshot.places.any { it.score == null })
+        assertTrue(snapshot.places.mapNotNull { it.score }.all { it.status.name == "PILOT" })
         assertEquals("9/11 Memorial", snapshot.places.first { it.id == "9-11-memorial" }.name)
     }
     @Test

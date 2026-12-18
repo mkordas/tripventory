@@ -44,7 +44,9 @@ The shortlist ranks internationally recognizable or locally iconic, compelling v
 - Future runtime: one stable entity ID per place; one ranked edition; collection membership derived from rank <= threshold. Visits are stored once and count across nested collections without duplication. Persist edition and membership snapshots for reproducible achievements and Travel Wrapped; define edition migration before publication. No score, rank, quota or threshold inflation for marketing.
 - Design for 5,000 rows with indexed lookup, bounded pages or lazy rendering, filtered map queries/clustering and offline catalogue support; no requirement to render all markers or cards at once. Runtime implementation and performance tests are separate from this research PR. Preserve canonical IDs and existing visits.
 
-## Scoring v0.2 (hundredth precision; pilot before mass scoring)
+## Historical scoring v0.2 (retained for reproducibility)
+
+**New scoring work uses [v0.3](scoring-calibration-v03.md).** Do not reuse the v0.2 staging fields for v0.3 or publish either pilot. The legacy schema stays frozen until reviewed canonical publication.
 
 | Criterion | Weight | Question |
 |---|---:|---|
