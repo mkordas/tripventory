@@ -13,3 +13,7 @@ From repo root apply AGENTS.md once; use CONTEXT_DIGEST only for lookup. Follow 
 6. For UI follow AGENTS and the screenshot registry. First review opens only required originals once. Same reviewer: keep the receipt locally after inspection; on a follow-up use `--since-review` for explicitly unaffected views and inspect the remaining originals. New reviewer or changed behavior/fixtures → inspect the relevant images and test interaction; a receipt is not a design verdict. Missing evidence stays pending.
 
 Report PR/head, gates, one actionable blocker if present, and what remains pending.
+
+## Portable entry points
+
+On cloud or Linux, prefer `bash scripts/next-workflow.sh plan <tier>` for step 1 and `bash scripts/next-workflow.sh ci <pr> <pushed-sha>` for step 5. They delegate to the same packet and CI tools. The CI command already diagnoses a confirmed red result, so do not repeat it or separately run a second diagnosis. The existing claim remains a separate, authorised action.

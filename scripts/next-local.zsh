@@ -77,19 +77,10 @@ if [[ "$cmd" == /ci ]]; then
     scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
     trap 'rm -rf -- "$scratch"' EXIT
     mkdir "$scratch/scripts"
-    for script in wait-ci.py ci-failures.sh ci-failures.py; do
+    for script in next-workflow.sh wait-ci.py ci-failures.sh ci-failures.py; do
       git -C "$repo" show "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
-    export GITHUB_REPOSITORY=mkordas/tripventory
-    rc=0
-    python3 -I "$scratch/scripts/wait-ci.py" "$2" --expect-head "${3:l}" --once --summary-only >"$scratch/status" || rc=$?
-    cat "$scratch/status"
-    if (( rc == 1 )); then
-      # The waiter has already established that this PR/head has a red required run.
-      # The reader independently discards changed revisions and leaves the verdict alone.
-      bash "$scratch/scripts/ci-failures.sh" "$2" --expect-head "${3:l}" || true
-    fi
-    exit "$rc"
+    bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
   )
   exit $?
 fi
@@ -208,7 +199,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && python3 -I scripts/next-packet.py --next "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
