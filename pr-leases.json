@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot:new:project-improvements:1797616973834",
-      "key": "new:project-improvements",
-      "operation": "new scoped fix/flyway-report-all-version-errors",
-      "expectedHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:02:54.521Z",
-      "leaseUntil": "2026-12-18T18:22:54.521Z"
-    }
-  }
+  "leases": {}
 }
