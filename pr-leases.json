@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:339": {
+      "owner": "manual-m57-339",
+      "key": "pr:339",
+      "operation": "manual merge ≥9.5",
+      "expectedHead": "d4d6a7d4088751e5fe687384a67e00d73318eb22",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:58:35.179Z",
+      "leaseUntil": "2026-12-18T11:18:35.179Z"
+    },
+    "merge:main": {
+      "owner": "manual-m57-339",
+      "key": "merge:main",
+      "operation": "manual merge ≥9.5",
+      "expectedHead": "d4d6a7d4088751e5fe687384a67e00d73318eb22",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:58:35.179Z",
+      "leaseUntil": "2026-12-18T11:18:35.179Z"
+    }
+  }
 }
