@@ -38,13 +38,24 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         val dialog = page.locator("#road-trip-map-handoff-dialog")
         assertThat(dialog).containsText("Paris → Frankfurt")
         assertThat(dialog).containsText("Only these stop coordinates are sent to Google Maps.")
-        captureEvidence("road-trip-map-handoff-wide")
-        page.locator("#road-trip-map-handoff-cancel").clickCompose()
+        if (evidenceRequested("road-trip-map-handoff-wide")) {
+            dialog.scrollComposeInMainList()
+            captureEvidence("road-trip-map-handoff-wide")
+        }
+        page.locator("#road-trip-map-handoff-cancel").clickComposeInMainList()
         assertThat(dialog).hasCount(0)
-        assertEquals(0, externalRequests.size, "Opening or cancelling the dialog must not contact Google Maps")
+        assertEquals(0, externalRequests.size, "Cancelling must not contact Google Maps")
 
         page.locator("#road-trip-map-handoff").clickComposeInMainList()
-        page.locator("#road-trip-map-handoff-confirm").clickCompose()
+        assertThat(dialog).hasCount(1)
+        page.keyboard().press("Escape")
+        assertThat(dialog).hasCount(0)
+        assertEquals(0, externalRequests.size, "Escape must not contact Google Maps")
+
+        // Compose Wasm focus is observable via the keyboard, not necessarily through document.activeElement.
+        page.keyboard().press("Enter")
+        assertThat(dialog).hasCount(1)
+        page.locator("#road-trip-map-handoff-confirm").clickComposeInMainList()
         page.waitForCondition { externalRequests.isNotEmpty() }
         val url = java.net.URI.create(externalRequests.single())
         // The local reference fixture provides the city coordinates, not airport centroids.
