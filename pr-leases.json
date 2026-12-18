@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:347": {
-      "owner": "dot:static-complete:347:1797635348994",
-      "key": "pr:347",
-      "operation": "test(explore): capture actual accent-folded country result",
-      "expectedHead": "f5b0f47db2302c34fea109e0f9bc6f7ba8908fb7",
-      "baseHead": "f65ba8db45b878889c3de1b9dad3b205d959d301",
-      "acquiredAt": "2026-12-18T23:09:08.994Z",
-      "leaseUntil": "2026-12-18T23:29:08.994Z"
-    }
-  }
+  "leases": {}
 }
