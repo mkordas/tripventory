@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:product-decision-quiz": {
-      "owner": "product-decisions-20261218T1053Z",
-      "key": "new:product-decision-quiz",
-      "operation": "new product decision draft",
-      "expectedHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
-      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
-      "acquiredAt": "2026-12-18T10:54:17.632Z",
-      "leaseUntil": "2026-12-18T11:14:17.632Z"
-    }
-  }
+  "leases": {}
 }
