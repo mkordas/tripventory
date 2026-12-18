@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity-import-review-packet": {
+      "owner": "dot:new:agent-productivity-import-review-packet:1797615773942",
+      "key": "new:agent-productivity-import-review-packet",
+      "operation": "new scoped feat-bounded-import-review-packet",
+      "expectedHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
+      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
+      "acquiredAt": "2026-12-18T17:42:54.726Z",
+      "leaseUntil": "2026-12-18T18:02:54.726Z"
+    }
+  }
 }
