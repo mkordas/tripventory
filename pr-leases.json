@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:343": {
+      "owner": "dot:r343-body:1797600085697",
+      "key": "pr:343",
+      "operation": "align exact lane PR body and title",
+      "expectedHead": "17a1fabb952dde7118f13fdb4c5f41e328c54591",
+      "baseHead": "695e7051ec7da08f0f6a24720e45ae97973642ec",
+      "acquiredAt": "2026-12-18T13:21:26.469Z",
+      "leaseUntil": "2026-12-18T13:41:26.469Z"
+    }
+  }
 }
