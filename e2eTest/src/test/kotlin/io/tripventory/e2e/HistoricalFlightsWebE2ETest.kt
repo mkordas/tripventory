@@ -20,10 +20,17 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         shelf.scrollComposeIntoView()
         captureEvidence("lost-to-time-wide")
 
-        // The search input is the focusable control immediately before the only shelf row.
-        // Use the real canvas and Tab instead of focusing a mirrored DOM semantics node.
+        // Use genuine Tab traversal, then verify the accessible row actually owns focus
+        // before activation. Transient focus on the scroll container is not activation.
+        val arrival = shelf.locator("#lost-to-time-$flight-ARRIVAL")
         page.locator("#airport-search").clickComposeInMainList()
-        page.keyboard().press("Tab")
+        repeat(6) {
+            if (arrival.evaluate("node => node.matches(':focus')") != true) {
+                page.keyboard().press("Tab")
+                page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
+            }
+        }
+        assertThat(arrival).isFocused()
         page.keyboard().press("Enter")
         assertArchiveFlightOpened(flight)
         captureEvidence("lost-to-time-flight-wide")
@@ -91,6 +98,10 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertThat(failure).hasCount(0)
         assertThat(page.locator("#lost-to-time-$flight-ARRIVAL")).isVisible()
         assertEquals(2, requests, "Retry should do exactly one additional shelf request")
+        // Consume only the single, scoped fixture response. Leave unrelated browser
+        // errors and 5xx responses for the shared diagnostics to catch.
+        assertTrue(serverErrorResponses.remove("503 GET ${response.url()}"))
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
     }
 
     private fun openArchiveShelf(): Pair<String, Locator> {
