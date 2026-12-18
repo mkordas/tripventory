@@ -110,7 +110,6 @@ class PullRequestHeadAgeTest(unittest.TestCase):
                 clock("mkordas/tripventory", B)
 
 
-
     def test_local_failure_falls_back_to_remote(self):
         clock = MODULE["commit_clock"]
         payload = {"sha": A, "commit": {"committer": {"date": NOW.isoformat()}}}
@@ -136,6 +135,32 @@ class PullRequestHeadAgeTest(unittest.TestCase):
         for value in (None, 42, [], {}):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 MODULE["parse_time"](value)
+
+
+    def test_remote_transport_failure_stops_further_remote_reads(self):
+        gh = MODULE["gh"]
+        for failure in (FileNotFoundError(), subprocess.TimeoutExpired("gh", 30)):
+            with self.subTest(failure=failure), patch.object(subprocess, "run", side_effect=failure):
+                with self.assertRaises(MODULE["GitHubUnavailable"]):
+                    gh("repos/mkordas/tripventory/commits/" + A)
+
+    def test_remote_service_outage_is_distinct_from_missing_commit(self):
+        gh = MODULE["gh"]
+        for status in (401, 429, 502, 503, 504):
+            proc = subprocess.CompletedProcess("gh", 1, "", f"HTTP {status}")
+            with self.subTest(status=status), patch.object(subprocess, "run", return_value=proc):
+                with self.assertRaises(MODULE["GitHubUnavailable"]):
+                    gh("endpoint")
+        with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess("gh", 1, "", "HTTP 404")):
+            with self.assertRaises(ValueError):
+                gh("endpoint")
+
+    def test_invalid_lookup_timestamp_is_unknown(self):
+        for stamp in ("bad", NOW.replace(tzinfo=None)):
+            with self.subTest(stamp=stamp):
+                result = MODULE["inventory"]([[pr(1, A)]], NOW, 40, lambda *_: stamp)
+                self.assertEqual(len(result["unknown"]), 1)
+                self.assertEqual(result["overdue"], [])
 
 
 if __name__ == "__main__":

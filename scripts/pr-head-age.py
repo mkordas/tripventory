@@ -49,10 +49,14 @@ def gh(endpoint, *, paginated=False):
     args = ["gh", "api", "--hostname", "github.com"]
     if paginated:
         args.append("--paginate")
-    proc = subprocess.run([*args, endpoint], capture_output=True, text=True, timeout=30, cwd=ROOT)
+    try:
+        proc = subprocess.run([*args, endpoint], capture_output=True, text=True, timeout=30, cwd=ROOT)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise GitHubUnavailable("GitHub CLI unavailable") from exc
     if proc.returncode:
         reason = proc.stderr.lower()
-        if any(s in reason for s in ("rate limit", "http 429", "http 401", "gh auth login")):
+        if any(s in reason for s in ("rate limit", "http 429", "http 401", "gh auth login", "http 502", "http 503", "http 504",
+                                     "connection refused", "no such host", "network is unreachable")):
             raise GitHubUnavailable
         raise ValueError("GitHub read failed")
     return decode_pages(proc.stdout) if paginated else json.loads(proc.stdout)
@@ -114,6 +118,9 @@ def inventory(pages, now, minutes, lookup):
         stamp = known[head]
         if stamp is None:
             unknown.append({**result, "reason": "committer time unavailable"})
+            continue
+        if not isinstance(stamp, datetime) or stamp.utcoffset() is None:
+            unknown.append({**result, "reason": "invalid committer time"})
             continue
         age = (now - stamp).total_seconds()
         if age < 0:
