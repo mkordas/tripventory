@@ -27,7 +27,7 @@ During rollout, older CI jobs skip the protocol-3 publisher (their protocol-2 gu
 
 ## Reviewer quick path
 
-**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: mark pending without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, hunt branches/logs/Actions ZIPs, or put Base64 in model text to recover CI evidence.
+**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: mark pending without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, search other runs or logs, or put Base64 in model text to recover CI evidence.
 
 | Need | Action |
 |---|---|
@@ -47,6 +47,16 @@ Python 3 + authenticated gh required for CLI network access. No installs/builds/
 All calls are GETs on GitHub (authenticated if required). Prefer a known comment ID from prior handoff; otherwise use the small locator at `contents/PR-{pr}/review.json?ref=pr-evidence` under `/repos/{owner}/{repo}/` (raw JSON or decode its Contents API envelope **inside the tool**). It contains only `schema: 1, pr, comment_id`. Then fetch `pulls/{pr}` (current head/body) and `issues/comments/{comment_id}` directly. Confirm the comment belongs to that PR (`issue_url`), is from `github-actions[bot]` and starts with `<!-- pr-evidence -->`. Use the latest status + manifest below; the mutable locator itself is never evidence. If unavailable (including legacy/unpublished PRs), one bounded fallback: fetch issue comments (at most three pages of 100), filter to the bot marker **inside the tool**, and return only that comment/manifest. Do not feed the entire discussion to the model. Browser direct-view fallback for legacy comments only if supported. Stop when the available tool cannot perform these operations or display images. No automatic refresh for access problems.
 
 After validating current HEAD/selector/status, fetch only relevant PNGs at the immutable ref using the repository Contents API raw media type (or decode in a tool and pass binary directly to vision). Never return encoded bytes as model text. On cold retrieval recheck current PR/comment identity before treating images as current; recheck before approval as usual. Preserve the comment ID, revision, selection and inspected hashes in the handoff so later reviewers can avoid unnecessary downloads and image ingestion.
+
+### Known-run HEAD triage before publication
+
+If publication is pending but the current bot reservation or trusted handoff already gives the exact render run, inspect its artifact metadata once. Request **`pr-ui-evidence-head`**, not **`screenshot-head-v1-<PR>-<HEAD>`** (the latter is the production build bundle, not rendered screenshots). Read only `plan.json` and the requested PNG member(s) from that one evidence ZIP; do not extract the archive to a workspace or load other images into context.
+
+For triage, require the plan's PR number and `head` to match the live PR; `revision` must equal that same HEAD. Check the current screenshot selector, that the requested ID is in `views`, and that its PNG matches the specified viewport. If any check fails or the named artifact is missing or expired, stop. Do not retry, scan older runs, or substitute a merge artifact. Label the result **unpublished HEAD triage**; this does not change `PUBLICATION`, record a review receipt, or satisfy any Ready/merge/visual gate. Final review still uses the trusted publication path above.
+
+### Recover a failed publication without rendering again
+
+If `render-head / render` succeeded and `publish` failed before publishing (for example during checkout), reuse the existing render. Confirm the open PR's exact HEAD, current screenshot reservation/run, and unchanged selector. Check the original render artifact is available and the bot comment has not already been published for this request. A maintainer can then rerun the **single failed `publish` job** once, not the workflow, render jobs, or application tests. Inspect the new publish attempt and the bot comment afterwards. Do not retry a stale/superseded request or interpret a missing image link as a failed render. If publication still fails, report it as pending; unpublished images remain triage only.
 
 ### Re-review without reopening unchanged screenshots
 

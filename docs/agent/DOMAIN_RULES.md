@@ -43,6 +43,16 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 **Footprint scope (owner rule):** Materializing the user's complete footprint (`UserFootprintService.visitedEntityIds`/`footprint`) is allowed only for operations that inherently need all of it (collection progress, overview, achievements, import reveal). Entity-scoped and candidate-scoped operations (entity card, Memory Hunt pages, set member lists) must not materialize unrelated parts of the footprint: read only facts about the touched entities, for example `UserFootprintService.presentAmong` for attraction/hub candidates, run through the same `FootprintPolicy`. City and country presence also depends on propagation and flights, so it has no scoped path yet; do not add a parallel predicate, extend the service.
 
+### Platform bridge ownership
+
+**New platform capabilities:** Put each capability in a named `<Capability>Bridge.kt` in commonMain with matching actual files in each target source set. Keep the existing package and targeted test surface; put private platform helpers beside their actual. Do not append unrelated capabilities to shared `PlatformBridge.kt` files or move existing symbols just for this rule. Extend an existing capability in its own bridge.
+
+**Before parallel claims:** Put exact capability paths and any shared exception in the ticket's touch list. One-shot location and confirmed link sharing belong in different bridge files. If an open PR must touch the same legacy declaration, verify the exact pair with `git merge-tree` and order the PRs only if they actually conflict. This does not replace target compilation.
+
+### Explore lens copy ownership
+
+Keep new lens-only string constants in the lens package (for example `UiTextExploreLenses.kt`), not appended to `UiTextWorld.kt`. In each of the seven locale packs, use a small named subsection at the lens's own stable anchor instead of extending the same shared layer block. Keep existing keys, values and placeholders unchanged during a move. When lenses overlap, compare exact heads: a shared translation file alone is not a conflict, and separate copy does not resolve a behavior conflict in `ExploreMapScreen.kt`.
+
 ### Static data and file size
 
 **File & static-data guardrails (`docs/architecture/STATIC_DATA_STORAGE.md`):** Product `.kt` files `< 48 KB` (`verifyStaticDataPolicy` warns `52 KB`, fails `64 KB`). Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql`: use `Utf8Properties.parseStrict` (update all 7 locales `en,pl,de,es,fr,it,pt` under section anchors, not all at EOF), `.tsv`/`.json < 512 KB` in `backend/src/main/resources/catalogue/`, vectors/binaries in `composeResources`, and pure-KMP chunked local storage (no npm/JS DB workers).

@@ -1,0 +1,22 @@
+# Tripventory: five open product decisions
+
+Status: **Owner answered all five questions (2026-12-18)**. This decision record is not an implementation, rollout, or gate waiver. Update each canonical rule or ticket before delivery.
+
+| ID | Decision | Choices | Recommendation | Answer |
+| --- | --- | --- | --- | --- |
+| PD-1 | What is the single main goal of the next sprint? | A. Explore: map and discovery; B. Flights: imports and history; C. Wrapped: Studio and sharing. | A. Finish the core Explore loop before starting another large feature. | **A. Explore: map and discovery** (owner, 2026-12-18) |
+| PD-2 | Who gets the first usable hobby build, and on which channel? | A. Owner only, private Web; B. invitees, Web first; C. invitees, Android first. | A. Get an end-to-end pass with the owner before handling more accounts, data or distribution. | **A. Owner only, private Web** (owner, 2026-12-18) |
+| PD-3 | If CARTO fails qualification, can the first usable Explore release be ATLAS-only? | A. Yes, with city/street detail explicitly absent; B. wait for qualified CARTO. | A. Keep maps usable without promising unqualified layers. | **B. Explore waits for qualified CARTO** (owner, 2026-12-18) |
+| PD-4 | Must original art cover 100% of the active catalogue before Explore can ship? | A. Stage coverage: original art for a named featured edition, category icons elsewhere; B. keep 100% original art as the release gate. | A. Show real progress without hiding places or misrepresenting generic icons as originals. | **A. Staged original art: featured edition, category icons elsewhere** (owner, 2026-12-18) |
+| PD-5 | What ranking experience should be built first? | A. Pilot scores and reasons on 48 places; B. editorial lists first, no scores; C. defer ranking. | A. Test whether short criteria such as WOW and one-line reasons actually distinguish places before publishing scores. | **A. Pilot scores and reasons on 48 places** (owner, 2026-12-18) |
+
+## Execution and evidence
+
+[OD-58](../architecture/OWNER_DECISIONS.md#owner-decisions--first-explore-delivery-2026-12-18) and the [canonical backlog](../implementation/NEXT_BACKLOG.md#active-sprint--explore-first-od-58) now drive this decision. The table above is the record of selections; ticket status files are the delivery record.
+
+- **PD-1:** The active sprint scope is enforced by automatic `--next` and `--wave`; full readiness and direct claims remain available through the usual gates.
+- **PD-2/3:** TV-888 qualifies CARTO; TV-802/803 implement and verify the layer and style; TV-900 owns private protected-main runtime; TV-836 owns owner-only handoff. #340 is secretless admission preflight, not a deployed preview. ATLAS fallback is not the first release.
+- **PD-4:** TV-890 supplies the fixed featured 24; TV-817 adds a scoped gate; TV-818/881 handle labelled fallback and state. TV-901 tracks full coverage without blocking first delivery. Pins and visit credit do not change.
+- **PD-5:** TV-899 executes the [private 48-place pilot](../research/top-1000/scoring-calibration-pilot.md); an owner-only local preview of the frozen calibration is permitted. The later narrow approval covers the 50 supplied editorial scores in TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)), not the raw calibration packet, a wider rollout, or a new rubric.
+
+No ticket is completed, no credentials or provider settings change, and no UI, scores or release go live from this PR.
