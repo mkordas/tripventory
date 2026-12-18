@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:merge-conflict-prevention": {
-      "owner": "dot:new:merge-conflict-prevention:1797614003615",
-      "key": "new:merge-conflict-prevention",
-      "operation": "new scoped docs-kmp-platform-bridge-ownership",
-      "expectedHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:13:24.342Z",
-      "leaseUntil": "2026-12-18T17:33:24.342Z"
-    }
-  }
+  "leases": {}
 }
