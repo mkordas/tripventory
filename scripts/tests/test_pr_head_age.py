@@ -110,5 +110,33 @@ class PullRequestHeadAgeTest(unittest.TestCase):
                 clock("mkordas/tripventory", B)
 
 
+
+    def test_local_failure_falls_back_to_remote(self):
+        clock = MODULE["commit_clock"]
+        payload = {"sha": A, "commit": {"committer": {"date": NOW.isoformat()}}}
+        for failure in (FileNotFoundError(), subprocess.TimeoutExpired("git", 5)):
+            with self.subTest(failure=failure), patch.object(subprocess, "run", side_effect=failure):
+                with patch.dict(clock.__globals__, {"gh": lambda _: payload}):
+                    self.assertEqual(clock("mkordas/tripventory", A), NOW)
+                    self.assertIsNone(clock("mkordas/tripventory", A, allow_remote=False))
+
+    def test_sort_uses_exact_commit_time(self):
+        result = MODULE["inventory"]([[pr(1, A), pr(2, B)]], NOW, 40,
+                                     lambda sha, _: NOW - timedelta(seconds={A: 2401, B: 2459}[sha]))
+        self.assertEqual([x["number"] for x in result["overdue"]], [2, 1])
+
+    def test_invalid_metadata_is_rejected(self):
+        for field, value in (("draft", "false"), ("base", {"ref": ""}), ("base", {"ref": 42})):
+            row = pr(1, A)
+            row[field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                MODULE["inventory"]([[row]], NOW, 40, lambda *_: NOW)
+
+    def test_invalid_timestamp_types_are_rejected(self):
+        for value in (None, 42, [], {}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                MODULE["parse_time"](value)
+
+
 if __name__ == "__main__":
     unittest.main()

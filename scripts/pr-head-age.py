@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only inventory of open PR heads, including drafts, by commit age."""
+"""Report open PR commit age, not time since push or HEAD inactivity.
+
+REST pagination is best effort, not an atomic snapshot of open PRs.
+"""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -19,6 +22,8 @@ class GitHubUnavailable(Exception):
 
 
 def parse_time(value):
+    if not isinstance(value, str):
+        raise ValueError("invalid timestamp type")
     stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if stamp.tzinfo is None:
         raise ValueError("timezone missing")
@@ -57,11 +62,14 @@ def commit_clock(repo, sha, *, allow_remote=True):
     # A Git object is content-addressed. Prefer its committer time without a
     # network fetch, even in a partial clone; do not honor local replacements.
     env = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1"}
-    result = subprocess.run(["git", "show", "-s", "--format=%ct", sha], cwd=ROOT, env=env,
-                            capture_output=True, text=True, timeout=5)
-    stamp = result.stdout.strip()
-    if result.returncode == 0 and stamp.isascii() and stamp.isdigit():
-        return datetime.fromtimestamp(int(stamp), timezone.utc)
+    try:
+        result = subprocess.run(["git", "show", "-s", "--format=%ct", sha], cwd=ROOT, env=env,
+                                capture_output=True, text=True, timeout=5)
+        stamp = result.stdout.strip()
+        if result.returncode == 0 and stamp.isascii() and stamp.isdigit():
+            return datetime.fromtimestamp(int(stamp), timezone.utc)
+    except (OSError, subprocess.SubprocessError, OverflowError, ValueError):
+        pass  # Local Git is an optimization, not a prerequisite.
     if not allow_remote:
         return None
     data = gh(f"repos/{repo}/commits/{sha}")
@@ -80,6 +88,8 @@ def inventory(pages, now, minutes, lookup):
             if type(number) is not int or number < 1:
                 raise ValueError("invalid PR number")
             row = (pr["head"]["sha"], pr["base"]["ref"], pr["draft"])
+            if not isinstance(row[1], str) or not row[1].strip() or type(row[2]) is not bool:
+                raise ValueError("invalid PR base or draft metadata")
             if number in rows and rows[number] != row:
                 raise ValueError("pull request changed during enumeration")
             rows[number] = row
@@ -111,14 +121,14 @@ def inventory(pages, now, minutes, lookup):
         elif age >= minutes * 60:
             overdue.append({**result, "age_minutes": int(age // 60), "committed_at": stamp.isoformat()})
     return dict(total=len(rows), minimum_age_minutes=minutes,
-                overdue=sorted(overdue, key=lambda x: (-x["age_minutes"], x["number"])),
+                overdue=sorted(overdue, key=lambda x: (parse_time(x["committed_at"]), x["number"])),
                 unknown=sorted(unknown, key=lambda x: x["number"]))
 
 
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--repo", default="mkordas/tripventory", help="explicit GitHub owner/repository")
-    cli.add_argument("--minutes", type=int, default=40, help="include heads at least this old")
+    cli.add_argument("--minutes", type=int, default=40, help="include commits at least this old (not time since push)")
     args = cli.parse_args(argv)
     if not REPO.fullmatch(args.repo) or args.minutes < 0 or {".", ".."}.intersection(args.repo.split("/")):
         cli.error("expected a GitHub owner/repository and a nonnegative threshold")
