@@ -55,10 +55,17 @@ import io.tripventory.shared.api.CsvReviewRequestDto
 import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.imports.canCommitCurrentImport
+import io.tripventory.compose.imports.isCurrentImportBatch
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
 private sealed interface CsvRetryAction {
+    data class Preview(val text: String, val fromRoute: Boolean) : CsvRetryAction
     data class Review(val batchId: String, val decisions: List<CsvRowDecisionDto>, val failureKey: String) : CsvRetryAction
     data class ResetReview(val batchId: String) : CsvRetryAction
     data class Commit(val batchId: String) : CsvRetryAction
@@ -85,7 +92,7 @@ internal fun CsvFlightImportCard(
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
     var busy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
-    var errorMessage by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var importError by remember(accountNamespace) { mutableStateOf<UserFacingError?>(null) }
     var retryAction by remember(accountNamespace) { mutableStateOf<CsvRetryAction?>(null) }
     var filter by remember(accountNamespace) { mutableStateOf(CsvRowFilter.ALL) }
     var page by remember(accountNamespace) { mutableStateOf(0) }
@@ -131,21 +138,7 @@ internal fun CsvFlightImportCard(
 
     LaunchedEffect(strings.language.code) {
         message = null
-        errorMessage = null
-    }
-
-    LaunchedEffect(api, accountNamespace) {
-        if (preview != null) return@LaunchedEffect
-        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
-            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
-        runCatching { api.getFlightCsvPreview(savedBatchId) }
-            .onSuccess { resumed ->
-                preview = resumed
-                message = strings.text(UiTextAviation.CSV_RESUMED_BATCH)
-            }
-            .onFailure {
-                readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
-            }
+        importError = null
     }
 
     fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
@@ -153,18 +146,33 @@ internal fun CsvFlightImportCard(
         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
         val validSelectable = updated.rows.filter { isReviewableRow(it, updated.status) }.map { it.rowNumber }.toSet()
         selectedRows = selectedRows.intersect(validSelectable)
-        errorMessage = null
+        importError = null
         retryAction = null
         if (statusMessage != null) message = statusMessage
     }
 
-    fun submitCsvPreview(text: String = csvText) {
+    LaunchedEffect(api, accountNamespace) {
+        if (preview != null || pendingImport != null) return@LaunchedEffect
+        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
+            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
+        busy = true
+        try {
+            cancellableRunCatching { api.getFlightCsvPreview(savedBatchId) }
+                .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
+                .onFailure { readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "") }
+        } finally {
+            busy = false
+        }
+    }
+
+    fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false) {
+        if (busy || (!fromRoute && text != csvText)) return
         busy = true
         message = null
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.previewFlightCsv(text) }
+            cancellableRunCatching { api.previewFlightCsv(text) }
                 .onSuccess {
                     filter = CsvRowFilter.ALL
                     page = 0
@@ -182,12 +190,19 @@ internal fun CsvFlightImportCard(
                     )
                     refreshQualityCount()
                 }
-                .onFailure { errorMessage = strings.text(UiTextWorld.PREVIEW_FAILED) }
+                .onFailure {
+                    if (fromRoute || text == csvText) {
+                        importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
+                        retryAction = CsvRetryAction.Preview(text, fromRoute)
+                    }
+                }
             busy = false
         }
     }
 
-    LaunchedEffect(pendingImport) {
+    LaunchedEffect(pendingImport, busy) {
+        // Keep a newly picked file queued until the current batch operation has finished.
+        if (busy) return@LaunchedEffect
         val pending = pendingImport ?: return@LaunchedEffect
         csvText = pending.text
         onPendingImportConsumed()
@@ -195,18 +210,18 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
-        if (decisions.isEmpty() || busy) return
+        if (decisions.isEmpty() || busy || !isCurrentImportBatch(preview, batchId)) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
+            cancellableRunCatching { api.reviewFlightCsv(batchId, CsvReviewRequestDto(decisions)) }
                 .onSuccess {
                     selectedRows = emptySet()
                     applyPreviewUpdate(it)
                 }
                 .onFailure {
-                    errorMessage = strings.text(failureKey)
+                    importError = userFacingError(it, strings.text(failureKey))
                     retryAction = CsvRetryAction.Review(batchId, decisions, failureKey)
                 }
             busy = false
@@ -214,18 +229,18 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitResetReview(batchId: String) {
-        if (busy) return
+        if (busy || !isCurrentImportBatch(preview, batchId)) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.resetFlightCsvReview(batchId) }
+            cancellableRunCatching { api.resetFlightCsvReview(batchId) }
                 .onSuccess {
                     selectedRows = emptySet()
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_DONE))
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiTextAviation.CSV_RESET_REVIEW_FAILED)
+                    importError = userFacingError(it, strings.text(UiTextAviation.CSV_RESET_REVIEW_FAILED))
                     retryAction = CsvRetryAction.ResetReview(batchId)
                 }
             busy = false
@@ -233,12 +248,12 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitCommit(batchId: String) {
-        if (busy) return
+        if (!canCommitCurrentImport(preview, busy, batchId)) return
         busy = true
-        errorMessage = null
+        importError = null
         retryAction = null
         scope.launch {
-            runCatching { api.commitFlightCsv(batchId) }
+            cancellableRunCatching { api.commitFlightCsv(batchId) }
                 .onSuccess { committed ->
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
@@ -251,7 +266,7 @@ internal fun CsvFlightImportCard(
                     }
                 }
                 .onFailure {
-                    errorMessage = strings.text(UiTextAviation.IMPORT_FAILED)
+                    importError = userFacingError(it, strings.text(UiTextAviation.IMPORT_FAILED))
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
             busy = false
@@ -296,7 +311,14 @@ internal fun CsvFlightImportCard(
             Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = csvText,
-                onValueChange = { csvText = it },
+                onValueChange = { text ->
+                    csvText = text
+                    val failedPreview = retryAction as? CsvRetryAction.Preview
+                    if (failedPreview != null && !failedPreview.fromRoute && failedPreview.text != text) {
+                        retryAction = null
+                        importError = null
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
                 label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
                 placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
@@ -319,7 +341,7 @@ internal fun CsvFlightImportCard(
                             filter = CsvRowFilter.ALL
                             page = 0
                             message = null
-                            errorMessage = null
+                            importError = null
                             retryAction = null
                             worldReveal = null
                             showWorldReveal = false
@@ -331,10 +353,21 @@ internal fun CsvFlightImportCard(
                 }
             }
 
+            val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
+            if (csvPreviewRetry != null) {
+                importError?.let { error ->
+                    RetryState(
+                        error = error,
+                        actionTag = "flight-csv-retry",
+                        onRetry = { submitCsvPreview(csvPreviewRetry.text) },
+                    )
+                }
+            }
+
             io.tripventory.compose.imports.RouteChainPasteSection(
                 accountNamespace = accountNamespace,
                 enabled = !busy,
-                onReview = { csv -> submitCsvPreview(csv) }
+                onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
             )
 
             if (flightApi != null) {
@@ -355,23 +388,26 @@ internal fun CsvFlightImportCard(
                     modifier = Modifier.testTag("flight-csv-open-reveal")
                 ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
             }
-            errorMessage?.let { err ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(err, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                    val pendingRetry = retryAction
-                    if (pendingRetry != null) {
-                        OutlinedButton(
-                            onClick = {
-                                when (pendingRetry) {
-                                    is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
-                                    is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
-                                    is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
-                                }
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.testTag("flight-csv-retry")
-                        ) { Text(strings.text(UiTextAviation.CSV_RETRY)) }
-                    }
+            if (busy) {
+                LoadingState(tag = "flight-csv-loading")
+            }
+            importError?.takeIf { csvPreviewRetry == null }?.let { error ->
+                val pendingRetry = retryAction
+                if (pendingRetry != null) {
+                    RetryState(
+                        error = error,
+                        actionTag = "flight-csv-retry",
+                        onRetry = {
+                            when (pendingRetry) {
+                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute)
+                                is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
+                                is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
+                                is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
+                            }
+                        }
+                    )
+                } else {
+                    Text(error.message, color = MaterialTheme.colorScheme.error)
                 }
             }
 
@@ -743,7 +779,7 @@ internal fun CsvFlightImportCard(
 
                 Button(
                     onClick = { submitCommit(current.batchId) },
-                    enabled = !busy && summary.ready > 0 && current.status != "COMMITTED",
+                    enabled = canCommitCurrentImport(current, busy, current.batchId),
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
                 ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }

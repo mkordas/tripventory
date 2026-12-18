@@ -124,7 +124,27 @@ class FlightIcsImportIntegrationTest {
         assertTrue(confirmed.passengerConfirmed)
         assertEquals("Alex Traveler", confirmed.passengerConfirmedName)
 
-        val committed = icsImports.commit(userId, preview.batchId, passengerConfirmed = false, passengerName = null)
+        // A commit payload is a precondition, not a way to confirm or restore a revoked decision.
+        icsImports.confirmPassenger(userId, preview.batchId, false, "Alex Traveler")
+        assertFailsWith<ConflictException> {
+            icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Alex Traveler")
+        }
+        assertFalse(csvImports.readPreview(userId, preview.batchId).passengerConfirmed)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+
+        icsImports.confirmPassenger(userId, preview.batchId, true, "Alex Traveler")
+        assertFailsWith<ConflictException> {
+            icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Different Traveler")
+        }
+        val committed = icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Alex Traveler")
+        // Simulate the client losing the first response and retrying through the compact path.
+        icsImports.applyCommit(userId, preview.batchId, passengerConfirmed = true, passengerName = " Alex Traveler ")
+        val replay = csvImports.readPreview(userId, preview.batchId)
+        assertEquals(committed.rows, replay.rows)
+        assertEquals("Alex Traveler", replay.passengerConfirmedName)
+        assertFailsWith<ConflictException> {
+            icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Different Traveler")
+        }
         assertEquals("COMMITTED", committed.status)
         assertEquals(2, committed.rows.count { it.state == "COMMITTED" })
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
