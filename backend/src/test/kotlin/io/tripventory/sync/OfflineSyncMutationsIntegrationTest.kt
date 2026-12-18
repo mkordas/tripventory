@@ -142,6 +142,7 @@ class OfflineSyncMutationsIntegrationTest {
         }
         val first = sync.apply(userId, op1)
         val rev1 = first["intentRevision"].asString()
+        val createdId = first["undoContext"]["createdEpisodeId"].asString()
 
         // Duplicate retry with identical payload returns the exact same revision without duplicating episodes.
         assertEquals(rev1, sync.apply(userId, op1)["intentRevision"].asString())
@@ -151,7 +152,10 @@ class OfflineSyncMutationsIntegrationTest {
         // Uncertain client clock is recorded on the episode and never leaks to another user.
         val stateA = explore.state(userId).places.single { it.geoEntityId == place.toString() }
         assertEquals(ExplorePlaceStatus.WANT, stateA.status)
-        assertTrue(checkNotNull(stateA.currentIntent).wantedTimeUncertain)
+        val original = checkNotNull(stateA.currentIntent)
+        assertTrue(original.wantedTimeUncertain)
+        assertEquals(original.episodeId, createdId)
+        assertEquals(original.episodeId, first["appliedIntent"]["currentIntent"]["episodeId"].asString())
         assertTrue(explore.state(otherUserId).places.isEmpty(), "No cross-user Want leak")
 
         // Reusing the same clientMutationId with a different Want payload throws 409 Conflict.
@@ -160,9 +164,25 @@ class OfflineSyncMutationsIntegrationTest {
         }
 
         // Device B advances: CLEAR (rev1 -> rev2) then SET (rev2 -> rev3).
-        val rev2 = sync.apply(userId, cmd("WANT_MUTATE") {
+        val clearOp = cmd("WANT_MUTATE") {
             copy(wantMutation = SyncWantMutationPayload(place, rev1, WantAction.CLEAR))
-        })["intentRevision"].asString()
+        }
+        val cleared = sync.apply(userId, clearOp)
+        val rev2 = cleared["intentRevision"].asString()
+        val previous = cleared["undoContext"]["previous"]
+        assertEquals(original.episodeId, previous["episodeId"].asString())
+        assertEquals(original.wantedAt, previous["wantedAt"].asString())
+        assertEquals(place.toString(), cleared["appliedIntent"]["geoEntityId"].asString())
+        assertTrue(cleared["appliedIntent"]["currentIntent"]?.isNull != false)
+        assertEquals(original.episodeId, cleared["closedIntent"]["episodeId"].asString())
+        assertEquals(original.wantedAt, cleared["closedIntent"]["wantedAt"].asString())
+        assertTrue(cleared["closedIntent"]["closedAt"].asString().isNotBlank())
+        assertEquals(original.wantedAt, sync.apply(userId, clearOp)["undoContext"]["previous"]["wantedAt"].asString())
+        val durable = jdbc.queryForObject(
+            "SELECT response_body::text FROM sync_mutation WHERE user_id = ? AND client_mutation_id = ?",
+            String::class.java, userId, clearOp.clientMutationId,
+        ).orEmpty()
+        assertTrue(!durable.contains("undoContext") && !durable.contains("wantedAt"), "Undo dates must not be copied into receipts")
         val rev3 = sync.apply(userId, cmd("WANT_MUTATE") {
             copy(wantMutation = SyncWantMutationPayload(place, rev2, WantAction.SET))
         })["intentRevision"].asString()
@@ -176,6 +196,9 @@ class OfflineSyncMutationsIntegrationTest {
         val afterStale = explore.state(userId).places.single { it.geoEntityId == place.toString() }
         assertEquals(ExplorePlaceStatus.WANT, afterStale.status)
         assertEquals(rev3, afterStale.intentRevision)
+        val oldReceipt = sync.apply(userId, clearOp)
+        assertEquals(rev2, oldReceipt["intentRevision"].asString())
+        assertTrue(oldReceipt["undoContext"]?.isNull != false, "A stale receipt must not offer an undo projection")
     }
 
     @Test

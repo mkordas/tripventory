@@ -1,5 +1,6 @@
 package io.tripventory.backend
 
+import io.tripventory.identity.LocalE2eFixtureAccounts
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
@@ -15,10 +16,16 @@ import java.util.UUID
 @Order(1)
 class LocalReferenceDataSeeder(
     private val jdbc: JdbcTemplate,
-    @Value("\${tripventory.local.user-id}") private val localUserId: UUID
+    @Value("\${tripventory.local.user-id}") private val localUserId: UUID,
+    @Value("\${tripventory.local.e2e-parallel:false}") private val e2eParallel: Boolean = false
 ) : ApplicationRunner {
     override fun run(args: ApplicationArguments) {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", localUserId)
+        if (e2eParallel) {
+            LocalE2eFixtureAccounts.userIds.forEach { id ->
+                jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", id)
+            }
+        }
         val countries = listOf(
             CountrySeed("10000000-0000-4000-8000-000000000001", "Poland", "PL", "POL", 52.0, 19.0),
             CountrySeed("10000000-0000-4000-8000-000000000002", "Germany", "DE", "DEU", 51.0, 10.0),

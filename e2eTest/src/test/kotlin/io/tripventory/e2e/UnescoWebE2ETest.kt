@@ -159,7 +159,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#collection-select-WORLD_NATIONAL_PARKS").clickCompose()
+        val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
+        parks.clickComposeInMainList()
+        parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         val firstPark = requireNotNull(rows.first().getAttribute("id"))
@@ -178,15 +180,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        page.locator("#collection-more-members").clickCompose()
+        page.locator("#collection-more-members").clickComposeInMainList()
         page.waitForCondition { restarted }
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        page.locator("#collection-more-members").clickCompose()
+        page.locator("#collection-more-members").clickComposeInMainList()
         assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickCompose()
+        page.locator("#collection-previous-members").clickComposeInMainList()
         assertThat(rows.first()).hasAttribute("id", firstPark)
     }
 

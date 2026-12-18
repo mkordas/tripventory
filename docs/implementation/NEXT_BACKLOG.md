@@ -19,7 +19,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 ## Consolidated ticket IDs
 
-TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Explore actions and preview). Only the canonical IDs are dispatchable; use them for claims, status, dependencies and verification. Historical references to the retired IDs refer to the full canonical scope.
+TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want actions) + TV-897 (marker preview and serial components). Only the canonical IDs are dispatchable; use them for claims, status, dependencies and verification. Historical references to the retired IDs refer to that full canonical scope.
 
 ## Recommended first five implementation slices
 1. **Slice 1 (`TV-201, TV-202, TV-206`):** `UiText` headroom, non-destructive soft-delete across all services, and `pg_trgm` million-row search scaling.
@@ -1047,20 +1047,26 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh composeApp '*Country*'`, Countries smoke
 
 ### TV-346 - Make the Record Book distinguish site metadata from personal records
-**PLANNED** · High · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
+**PLANNED** · Med · M · P1 · Depends: TV-280, TV-238 · Lanes: compose-ui/cabinet, file/record-book
 - **Source:** NH-20, LW-02/27 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** shared `records/PersonalRecordsCalculator` (`RecordSite`, `Extreme`, `RecordEntry`), `achievements/PersonalRecordsGrid.buildPersonalRecords`, `AttractionAchievementChecklist` data.
+- **Touch:** `PersonalRecordsCalculator.kt`, `PersonalRecordsGrid.kt` (`buildPersonalRecords`), `AttractionAchievementService.kt`, `AttractionAchievementModels.kt`.
 - **Spec:** Today `RecordSite.elevationMeters` (catalogue pin) feeds `Extreme.HIGHEST`. Label pin-based extremes as catalogue facts of a collected entity. Add a personal highest/new `LOWEST` only from active TV-238 `observedElevationMeters`. Add an optional source link to `RecordEntry`, and show tied winners with their count. Keep estimated great-circle vs GPS vs stop-distance methods. Never infer altitude from a check-in or overflight.
 - **Accept:** Deterministic tie display; missing height/coordinate and partial cache never become zero. Mountain viewpoint vs recorded elevation, diverted flight actual endpoint, undo feat, independent source. Extend existing cards; no new rank.
+- **Implementation order:** 1. Start in `shared/.../domain/records/PersonalRecordsCalculator.kt` and `compose/.../achievements/PersonalRecordsGrid.kt` (`buildPersonalRecords`) to trace the existing catalogue path; leave it intact and label it. 2. Open `docs/api/SIGHTS_CATALOGUE.md` and search `observedElevationMeters` in `AttractionAchievementService` and the shared achievement DTO; implement the single private aggregate at that evidence boundary before wiring the client/cache. Keep its failure distinct from empty, and invalidate on update/undo. 3. Add record cards/locales and run the calculator, private read and UI fixtures below. The per-parent checklist contract stays unchanged.
+- **Execution:** Reuse `PersonalRecordsCalculator`, `buildPersonalRecords` and the existing Record Book cards. Carry catalogue site elevation and confirmed observation elevation as separate inputs. Keep the existing catalogue-highest card explicitly labelled as a site fact; compute personal max/min only from non-null observed metres on active TV-238 confirmations. Negative and explicitly observed zero are valid; no observation means no personal elevation card. Compare unrounded source values; deduplicate by canonical site for displayed ties, order ties by localized name with stable canonical ID as the final tiebreaker, and link only to available existing source evidence. Preserve current distance bases, flight actual-endpoint logic and unknown/partial handling; no new ranking or score. The current TV-238 checklist only lists one parent at a time: use one bounded, owner-only extrema read from the existing confirmation data (an additive private read is in scope if no suitable projection exists). Apply user, non-revoked evidence and non-null observation filters before computing exact min/max and distinct tied-site totals; return only extrema, bounded stable tie evidence and counts. Keep source IDs account-scoped, distinguish unavailable from known-empty, and invalidate cached results after observation update or undo. Never fan out checklist calls or load a personal archive export for the Record Book.
+- **Regression fixtures:** Add fixture cases: site pin 2,500 m vs observation 1,900 m; observed −430 m and 0 m; duplicate evidence for one site vs a tie across two sites; undo removes only that observation; no observation with partial cache must not display 0 m. Cover existing distance labels, source link/fallback and seven locales; verify account isolation, bounded results with exact tie totals and read count independent of the number of visited sites. Use the existing record-grid layout and current desktop/mobile evidence for catalogue vs observed records, including long labels.
 - **Verify:** `scripts/check.sh shared '*PersonalRecords*'`, `scripts/check.sh composeApp '*PersonalRecords*'`
 
 ### TV-347 - Recognize recorded flights through a historic commercial airport
-**PLANNED** · High · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
+**PLANNED** · Med · S · P1 · Depends: TV-325, TV-223 · Lanes: backend-airports/historic, compose-ui/airports
 - **Source:** NH-15/16, PI-06 airport slice · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#dates-and-historical-availability)
-- **Touch:** airports controller/service, `catalogue/airport-historic-vault.tsv` (read only: `ident`, `closed_on`, `source`), `AirportExplorerPanel`.
+- **Touch:** `JdbcUserFootprintRepository.kt`, `AirportFacetCatalogs.kt`, `catalogue/airport-historic-vault.tsv` (read only), `AirportExplorerPanel.kt`.
 - **Spec:** In Flights show a private Lost to Time shelf: eligible flown endpoints (stored geo IDs already resolved by date at import) whose airport is CLOSED with a vault row. A contact counts as pre-closure when its local date (departure for DEPARTURE, actual landing for ARRIVAL) is before `closed_on`; otherwise show only the existing vaulted status. Link each to its flight. No new tier, TP, museum/aircraft inference or denominator change.
 - **Accept:** A 1997 HKG flight stored on Kai Tak shows; a modern HKG flight (Chek Lap Kok) and a ground-only visit do not. Closure day itself, last flight deleted/restored, missing `closed_on`. One bounded read.
-- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp`
+- **Implementation order:** 1. Read `docs/implementation/status/TV-325.md`; trace `FlightSegmentFact.contextOnly` and actual-destination selection in `JdbcUserFootprintRepository` / `JdbcCountryFlightLandings`. Reuse eligibility, not the footprint summary (it has no per-flight link). 2. Find closure lookup in `AirportFacetCatalogs` and join the existing vault row to the stored canonical airport. Add one signed-in bounded projection for the shelf if no existing read returns that evidence. 3. Render in `compose/.../AirportExplorerPanel.kt` via existing Flights navigation. Verify account/privacy and cutoff fixtures before capturing the shelf; do not reinterpret historical codes.
+- **Execution:** Reuse the user-scoped TV-325 flown-endpoint evidence and the existing canonical airport vault lookup before rendering the existing Flights/Airport Explorer surface. Join by stored airport GeoEntity ID, not current IATA or fuzzy names. Only eligible completed/diverted flights count; use actual landing airport and recorded endpoint-local day, with the whole known interval strictly before `closed_on`. Missing or straddling date, missing cutoff, non-CLOSED airport or non-flight evidence never creates a pre-closure contact. Return only the signed-in user's bounded, deterministically ordered airport/flight evidence with closure date/source when known. Deduplicate repeated contacts for the same airport and flight without losing departure/arrival provenance. Link via existing flight navigation. Use a single bounded indexed read or existing batched projection, never one query per row; do not write visits, points or new catalogue entities.
+- **Regression fixtures:** Add fixtures for Kai Tak vs Chek Lap Kok, actual diversion vs scheduled airport, cutoff minus one local day vs cutoff day, a date span that crosses cutoff, ground/plan/unconfirmed, another account, and deleting/restoring the last event. Verify the existing vault-only state remains distinct; capture desktop/mobile shelf and its flight link with fixture data.
+- **Verify:** `scripts/check.sh backend '*Airport*'`, `scripts/check.sh composeApp '*Airport*'` and the targeted Flights/Airport Explorer smoke and visual review.
 
 ### TV-348 - Validate the proposed country-seal edition without publishing it
 **PLANNED** · High · M · P1 · Depends: TV-231 · Lanes: backend-places/seal-catalogue
@@ -1693,11 +1699,14 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-606 - Propose Regional Voices completion trophy rules
-**PLANNED** · High · M · P1 · Depends: none · Lanes: docs/collections-606
+**PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/collections-606
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** non-runtime reviewed regional fixed criterion completion proposal.
+- **Touch:** docs-only proposal; read `FootprintPolicy.kt` and `RegionalPresenceEvaluator.kt` (no code changes).
 - **Spec:** Under OD-44 prepare exact fixed-criterion Regional Voices completion trophy rules, roster, canonical IDs, sources and rights, evidence precision, overlap/revocation, proposed tier and TP under OD-05. No individual regional TP or regional entities; no runtime scoring or publication. Approval TV-609.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
+- **Implementation order:** 1. Read OD-44/OD-05 in `docs/architecture/OWNER_DECISIONS.md` and the criteria in `docs/product/NEXT_HORIZON_REGIONAL_VOICES.md`. Use `FootprintPolicy` / `RegionalPresenceEvaluator` and their existing tests as the evidence oracle. 2. Write one reviewable proposal in `docs/product/` with an edition header, fixed-criteria roster, withheld appendix and the rule fixtures below; lookup only the canonical IDs needed by the roster. 3. End with a TV-609 approval checklist of exact edition/key/tier/TP, unresolved evidence and any overlap disposition; leave approvals and publishing untouched.
+- **Execution:** Publish a docs-only proposal for TV-609; start with the reviewed criteria and evidence model in [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md), treating example locations as research leads, not approved members. For each proposal pin edition/trophy key, stable criterion IDs, localized title keys with seven labels, reviewed typed canonical alternatives, qualifying evidence and exclusions, source URL/date/boundary version/rights, rationale, and proposed OD-05 trophy tier and matching bonus TP. Use OR within a criterion and AND across the complete fixed roster. Qualify through existing FootprintPolicy/RegionalPresenceEvaluator evidence, never by marketing name, centroid, proximity or country alone for a subregion. Flag whole-territory fixed-ISO only where independently supported. Record overlap against existing seals and comparable criteria; an identical completion is a linked reference or withheld, not a second award. Keep unresolved membership in a withheld appendix with the denominator intact.
+- **Regression fixtures:** Include table-driven examples: valid STAY vs TRANSIT/take-off/PLAN/ground-only, two qualifying alternatives for one criterion, ambiguous/missing canonical ID, duplicate completion, loss of last source and restore with no duplicate award. No code, flags, telemetry, region rows, synthetic visits, scoring rules or published awards; TV-609 approves exact roster/key/tier/TP and TV-612 owns publishing.
 - **Verify:** Reviewed manifest and rule fixtures.
 
 ### TV-609 - Approve exact regional fixed criterion completion scoring and editions
@@ -2172,21 +2181,20 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Accept:** List and map counting nodes agree for all mappable IDs; unmapped separately visible in global list, component-only area, maximum zoom collision, antimeridian, offline/stale/empty fallback, selection restore, seven locales, 48dp/200% text and Web smoke.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-### TV-809 - Unify Explore place actions and map previews
-**PLANNED** · Med · L · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, compose-ui/explore/preview, file/entity-card
-- **Execution:** Implement the reusable Been/Want actions and state contract first, then consume them in the marker preview. Pin one visual reference, placement, hierarchy and shared interaction states across map, list, preview and entity page under the AGENTS.md UI quality gate; do not duplicate action or state logic. Preserve both acceptance suites, seven locales, smoke coverage and final compact/wide screenshot review. Check the 500 net LOC maximum and readiness of TV-824/826 before claiming; if consolidation would delay independently ready consumers or exceed the cap, split manually before claim without relaxing acceptance.
-
-**Been/Want actions**
+### TV-809 - Unify Explore place actions
+**PLANNED** · Med · M · P0 · Depends: TV-808 · Lanes: compose-ui/explore/actions, file/entity-card, file/App.kt
+- **Execution:** Actions plus the marker preview exceed the 500 net LOC maximum. TV-824 still depends on TV-822 and TV-826 still depends on TV-810, so neither consumer is independently ready; moving the preview to TV-897 does not delay them. This ticket keeps the full Been/Want acceptance suite. TV-897 keeps the preview acceptance suite.
 - **Contract:** [Been and Want](../product/EXPLORE_LIVING_ATLAS.md#been-and-want)
 - **Touch:** New `composeApp/.../explore/{PlaceActions,ExploreBulkWant}.kt`, `EntityDetailPage.kt`, `ExplorePlaceList.kt`, 7 locales.
-- **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo.
+- **Spec:** Reuse HumanCheckInSheet for Been; Want intent set/clear and Go again through TV-807. Derive fulfilment only from actual qualifying evidence, no routine prompt; optional explicit fulfilment link for ambiguous chronology and private history delete/reset. Bulk Want only, exact undo. One shared action model for the list and the entity page.
 - **Accept:** Four accessible states, historical import after Want does not fulfil it, same-day ambiguous remains open, repeat visit and correction/delete, offline conflict, no TP from Want, bulk undo.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
-**Marker preview and serial components**
+### TV-897 - Show Explore marker previews and serial components
+**PLANNED** · Med · M · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview, file/explore-map-screen, file/explore-view-model
 - **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
-- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
+- **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons from TV-809, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
 - **Accept:** Serial and transboundary property; overlapping markers cycle on repeated tap; component load failure keeps the preview usable; returning from the entity page restores the preview; one row per canonical property everywhere.
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
@@ -2255,15 +2263,16 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Owner selection from rendered pilot.
 
 ### TV-890 - Draw the golden set and freeze the style guide
-**PLANNED** · High · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
-- **Contract:** [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
+**PLANNED** · Med · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
+- **Contract:** [Golden-set execution](../explore-art/GOLDEN_SET_EXECUTION.md#execution-order) · [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
 - **Touch:** New `catalogue-art/STYLE.md`; golden sources in their assigned shard folders; pinned budgets in `EXPLORE_ARCHITECTURE.md`.
-- **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards.
+- **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards. Use the fixed 24 and existing approved direction; Brugge is a style reference, not a 25th golden place.
+- **Execution:** Reuse the protected originals unchanged; use vetted pilot studies as references only. Sketch from merged DRAFT briefs in a non-production scratch area, calibrate the first contrasting batch, then have the owner review renders in the PR. Original golden SVGs use the lightweight owner review record, without a two-source licence dossier. Require factual readiness only before production promotion, not claim or sketch; keep unresolved high-risk visual decisions separate.
 - **Accept:** Golden 24 pass G1–G4; one further icon drawn from `STYLE.md` alone by a different session is indistinguishable in style (recorded); golden renders committed as the reference for later review.
-- **Verify:** `scripts/place-art.sh validate --shard golden`
+- **Verify:** Before promotion: `python3 scripts/generate-art-registry.py --check --require-ready --shard golden`; on CI/cloud: `scripts/place-art.sh validate --shard golden`.
 
 ### TV-818 - Show the miniatures everywhere a place appears
-**PLANNED** · Med · M · P0 · Depends: TV-809, TV-813 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
+**PLANNED** · Med · M · P0 · Depends: TV-809, TV-813, TV-897 · ReleaseRequires: TV-817 · Lanes: compose-ui/place-art/consumers, compose-ui/explore-map/core, compose-ui/explore/preview, compose-ui/explore/actions, file/collectible-emblems, file/world-set-card, file/entity-card, file/trophy-card, file/discovery-prompts
 - **Contract:** [Signature art, Where it appears](../product/EXPLORE_LIVING_ATLAS.md#signature-art) · [Renderer](../architecture/EXPLORE_ARCHITECTURE.md#renderer)
 - **Touch:** `composeApp/.../explore/map/MapNodeLayer.kt`, `ExplorePlaceList.kt`, `ExplorePlacePreview.kt`, `EntityDetailPage.kt`, `WorldSetCard.kt`, `map/CollectedLandmarkLayer.kt`, `achievements/TrophyCard.kt`, `DiscoveryPromptsSection.kt`.
 - **Spec:** Replace category emblems with `PlaceArt` on map pins (GLYPH), cluster rings (top member), list rows and preview (ICON), entity hero (PLATE), set and collection members, trophy member strips and Discovery Inbox suggestions. Emblems stay on filter chips. State, rarity frame and ribbon come from the renderer.
@@ -2385,7 +2394,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-832 - Show what a place would unlock
-**PLANNED** · High · M · P1 · Depends: TV-809 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
+**PLANNED** · High · M · P1 · Depends: TV-897 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
 - **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
 - **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
 - **Spec:** Use existing TV-330 evaluator plus canonical visit/propagation projection, up to 20 selected places; report conditional sides/unknowns and delta, union not sum. No new scorer or writes.
@@ -2489,7 +2498,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/place-art.sh validate --final`
 
 ### TV-836 - Release the Living Atlas after cross-platform qualification
-**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
+**PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-897, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
 - **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
 - **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, release flag.
 - **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, dark UI regardless of system preference, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged.

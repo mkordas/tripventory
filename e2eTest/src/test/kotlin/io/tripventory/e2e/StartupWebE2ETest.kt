@@ -32,8 +32,7 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#navigation-flights").clickCompose()
         page.locator("#flight-history-header").waitFor()
-        page.locator("#open-flight-editor").clickCompose()
-        page.locator("#origin-airport-field").waitFor()
+        page.openFlightEditor()
     }
 
     @Test

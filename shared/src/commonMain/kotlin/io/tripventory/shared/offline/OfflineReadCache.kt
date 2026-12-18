@@ -12,6 +12,8 @@ interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
     fun putString(key: String, value: String)
     fun remove(key: String)
+    /** Wait until previously accepted writes are persisted (IndexedDB queues them asynchronously). */
+    suspend fun awaitPersistence() = Unit
 }
 
 class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
@@ -82,6 +84,13 @@ class OfflineReadCache(
         if (result == LocalWriteResult.Stored) bestEffort { storage.remove(legacyStorageKey(key)) }
         onSave?.invoke(key, result)
         return result
+    }
+
+    /** A successful synchronous save is insufficient on Wasm until the IndexedDB queue drains. */
+    suspend fun <T> confirmsPersisted(key: String, serializer: KSerializer<T>, value: T): Boolean {
+        storage.awaitPersistence()
+        val expected = json.encodeToString(serializer, value)
+        return store(key).read() == expected
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {

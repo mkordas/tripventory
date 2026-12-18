@@ -1,5 +1,7 @@
 package io.tripventory.sync.application
 
+import io.tripventory.shared.api.WantMutationResultDto
+
 import io.tripventory.activities.application.ActivityTrashService
 import io.tripventory.aviation.api.FlightCorrectionRequest
 import io.tripventory.aviation.api.ManualFlightBody
@@ -197,8 +199,9 @@ class SyncMutationService(
                         evidenceId = w.evidenceId?.toString(),
                         clientOccurredAt = w.clientOccurredAt,
                     ),
+                    includeUndoContext = true,
                 )
-                return objectMapper.readTree(objectMapper.writeValueAsString(mapOf("intentRevision" to result.intentRevision)))
+                return objectMapper.readTree(objectMapper.writeValueAsString(result))
             }
             return objectMapper.readTree(reserved.third)
         }
@@ -325,13 +328,17 @@ class SyncMutationService(
                         evidenceId = w.evidenceId?.toString(),
                         clientOccurredAt = w.clientOccurredAt,
                     ),
+                    includeUndoContext = true,
                 )
-                mapOf("intentRevision" to result.intentRevision) to null
+                result to null
             }
             else -> throw IllegalArgumentException("Unsupported mutation type")
         }
-        val json = objectMapper.writeValueAsString(response)
+        // Persist only the stable revision for Want. The owner-only undo hint is transient,
+        // so deleting dream history does not leave a second copy of its dates in sync receipts.
+        val storedResponse = if (response is WantMutationResultDto) mapOf("intentRevision" to response.intentRevision) else response
+        val json = objectMapper.writeValueAsString(storedResponse)
         jdbc.update("UPDATE sync_mutation SET activity_id = ?, response_body = ?::jsonb WHERE id = ?", activityId, json, reserved.first)
-        return objectMapper.readTree(json)
+        return objectMapper.readTree(if (response is WantMutationResultDto) objectMapper.writeValueAsString(response) else json)
     }
 }
