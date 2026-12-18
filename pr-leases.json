@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:lost-to-time-evidence-scroll": {
+      "owner": "dot:new:lost-to-time-evidence-scroll:1797619784452",
+      "key": "new:lost-to-time-evidence-scroll",
+      "operation": "new scoped gate-historical-flight-capture-scrolls",
+      "expectedHead": "c5747e623dbc0b1023c9725468ba382bb10340ff",
+      "baseHead": "c5747e623dbc0b1023c9725468ba382bb10340ff",
+      "acquiredAt": "2026-12-18T18:49:45.239Z",
+      "leaseUntil": "2026-12-18T19:09:45.239Z"
+    }
+  }
 }
