@@ -36,6 +36,7 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.map.RoadTripMap
 import io.tripventory.compose.map.RoadTripMapStop
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.GeoCoordinate
@@ -54,7 +55,12 @@ internal fun RoadTripDetailPage(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     backLabel: String? = null,
-    onOpenPlace: ((String) -> Unit)? = null
+    onOpenPlace: ((String) -> Unit)? = null,
+    flightApi: FlightApi? = null,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+    travelApi: TravelDataApi? = null,
+    onFlightChanged: () -> Unit = {},
+    onVisitsChanged: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
@@ -69,6 +75,7 @@ internal fun RoadTripDetailPage(
     var attempt by remember(tripId) { mutableStateOf(0) }
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
+    var stayRevision by remember(tripId) { mutableStateOf(0) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val saveFile = rememberSaveTextFile()
@@ -202,6 +209,22 @@ internal fun RoadTripDetailPage(
                     if (!isGps) Button(onClick = onEdit, modifier = Modifier.weight(1f).testTag("road-trip-detail-edit")) { Text(strings.text(UiText.EDIT)) }
                 }
             }
+        }
+        if (trips.any { it.id == tripId }) flightApi?.let { api ->
+            FlightDiscoveryPrompts(
+                flightId = tripId,
+                api = api,
+                strings = strings,
+                airports = airports,
+                travelApi = travelApi,
+                onOpenEntity = onOpenPlace,
+                stayRevision = stayRevision,
+                onFlightChanged = { stayRevision++; onFlightChanged() },
+                onVisitChanged = onVisitsChanged,
+                sourceKey = tripId,
+                selectPrompts = { prompts -> DiscoveryPromptLogic.forRoadTrip(prompts, tripId) },
+                cardTag = "road-trip-discovery-prompts"
+            )
         }
         shareText?.let { text ->
             androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
