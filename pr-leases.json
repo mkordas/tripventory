@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "dot:proc1548:1797605409288",
-      "key": "new:agent-productivity",
-      "operation": "keep safe locator context in exact CI reports",
-      "expectedHead": "744316f6858df6e5cb57fe774600ac3c015cb579",
-      "baseHead": "744316f6858df6e5cb57fe774600ac3c015cb579",
-      "acquiredAt": "2026-12-18T14:50:11.649Z",
-      "leaseUntil": "2026-12-18T15:10:11.649Z"
-    }
-  }
+  "leases": {}
 }
