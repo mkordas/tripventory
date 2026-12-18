@@ -113,6 +113,49 @@ exit 1
         self.assertNotIn("noise", output)
         self.private_log(output)
 
+    def test_compile_only_runs_exact_main_source_tasks_with_private_log(self):
+        self.write("gradlew", """#!/bin/bash
+printf 'ARG=%s\\n' "$@"
+echo compiler-diagnostic-on-stderr >&2
+exit "${MOCK_GRADLE_EXIT:-0}"
+""")
+        (self.repo / "gradlew").chmod(0o755)
+        self.write("scripts/ci-changes.sh", "exit 91\n")
+        self.write("scripts/check-digest.sh", "exit 92\n")
+        self.write("scripts/check-changed.sh", "exit 93\n")
+        self.write("scripts/run-web-e2e.sh", "exit 94\n")
+        self.commit("fake compile and fail-fast non-compile entrypoints")
+
+        with patch.dict(os.environ, {"TASK": "test", "CHECK_RERUN": "1", "CHECK_GRADLE_SCOPE": "full"}):
+            output = self.preflight(0, "--compile-only")
+        self.assertIn("PASS local JVM compile only", output)
+        self.assertIn("remain in CI", output)
+        self.assertNotIn("compiler-diagnostic-on-stderr", output)
+        log = self.private_log(output).read_text()
+        self.assertIn("compiler-diagnostic-on-stderr", log)
+        self.assertEqual(
+            [line[4:] for line in log.splitlines() if line.startswith("ARG=")],
+            [":shared:compileKotlinJvm", ":backend:compileKotlin", ":composeApp:compileKotlinJvm",
+             "-Ptripventory.jvmOnly=true", "-Pkotlin.compiler.execution.strategy=in-process",
+             "-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8", "--max-workers=1",
+             "--no-parallel", "--no-configuration-cache", "--no-daemon", "--console=plain"],
+        )
+
+        with patch.dict(os.environ, {"MOCK_GRADLE_EXIT": "17"}):
+            output = self.preflight(1, "--summary-only", "--compile-only")
+        self.assertIn("FAIL local JVM compile (Gradle exit 17)", output)
+        self.assertNotIn("PASS local JVM compile", output)
+        self.assertIn("compiler-diagnostic-on-stderr", self.private_log(output).read_text())
+
+    def test_compile_only_never_overrides_ci_only(self):
+        output = self.preflight(2, "--compile-only", "--ci-only")
+        self.assertIn("not allowed with argument", output)
+        with patch.dict(os.environ, {"TRIPVENTORY_VERIFY_MODE": "ci-only"}):
+            output = self.preflight(2, "--compile-only")
+        self.assertIn("local Gradle disabled in ci-only mode", output)
+        self.assertNotIn("LOG ", output)
+        self.assertNotIn("RUN backend", output)
+
     def test_backend_without_docker_hands_off_to_ci_and_keeps_raw_gradle_log(self):
         # Exercise the actual selector/Gradle wrapper path from a backend change.
         self.git("checkout", "main")

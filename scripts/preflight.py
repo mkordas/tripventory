@@ -9,6 +9,13 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+COMPILE_ONLY_ARGS = (
+    "./gradlew", ":shared:compileKotlinJvm", ":backend:compileKotlin", ":composeApp:compileKotlinJvm",
+    "-Ptripventory.jvmOnly=true", "-Pkotlin.compiler.execution.strategy=in-process",
+    "-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8",
+    "--max-workers=1", "--no-parallel", "--no-configuration-cache",
+    "--no-daemon", "--console=plain",
+)
 
 
 def run(args, *, env=None, capture=False, timeout=None):
@@ -61,7 +68,7 @@ class Output:
         report("DETAIL", f"{label}: {actionable[:300]}")
 
 
-def verify(output, ci_integration=False, ci_only=False):
+def verify(output, ci_integration=False, ci_only=False, compile_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
             report("NOT_RUN", "preflight requires a clean committed checkout; commit intended changes first.")
@@ -93,6 +100,19 @@ def verify(output, ci_integration=False, ci_only=False):
             report("FAIL", "diff whitespace or conflict markers")
             return 1
         report("PASS", "diff integrity")
+        if compile_only:
+            report("RUN", "backend, shared and Compose JVM main sources; no local tests")
+            # Direct task allowlist; do not inherit check.sh's TASK or test-selection behavior.
+            # Stream Gradle output to the private log instead of buffering a build in memory.
+            output.detail("+ " + " ".join(COMPILE_ONLY_ARGS) + "\n")
+            result = subprocess.run(COMPILE_ONLY_ARGS, cwd=ROOT, stdout=output.log,
+                                    stderr=subprocess.STDOUT, check=False)
+            if result.returncode:
+                report("FAIL", f"local JVM compile (Gradle exit {result.returncode}); see private log")
+                return 1
+            report("PASS", "local JVM compile only (backend + shared/Compose commonMain/jvmMain)")
+            report("CI_ONLY", "tests and Android, iOS and Wasm verification remain in CI")
+            return 0
         paths = git("diff", "--name-only", "--no-renames", common, head)
         if not paths:
             report("PASS", "no changes relative to main; no local tests applicable.")
@@ -214,9 +234,14 @@ def main():
                       help="no local Gradle or Chromium; require equivalent exact-merge CI before Ready")
     mode.add_argument("--ci-integration", action="store_true",
                         help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
+    mode.add_argument("--compile-only", action="store_true",
+                      help="low-memory backend + shared/Compose JVM main compilation; no tests")
     opts = parser.parse_args()
+    if opts.compile_only and os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only":
+        report("NOT_RUN", "local Gradle disabled in ci-only mode; unset TRIPVENTORY_VERIFY_MODE to opt in")
+        return 2
     ci_only = opts.ci_only or os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
-    if not opts.summary_only:
+    if not opts.summary_only and not opts.compile_only:
         return verify(Output(), opts.ci_integration, ci_only)
     try:
         # Keep logs out of the committed checkout and readable only by the caller.
@@ -224,7 +249,7 @@ def main():
         with open(logs / "preflight.log", "w", encoding="utf-8",
                   opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             report("LOG", log.name)
-            return verify(Output(log), opts.ci_integration, ci_only)
+            return verify(Output(log), opts.ci_integration, ci_only, opts.compile_only)
     except OSError as exc:
         report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2
