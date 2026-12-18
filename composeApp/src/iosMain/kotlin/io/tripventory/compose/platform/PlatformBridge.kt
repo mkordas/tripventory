@@ -8,21 +8,11 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
-import platform.CoreLocation.CLLocation
-import platform.CoreLocation.CLLocationManager
-import platform.CoreLocation.CLLocationManagerDelegateProtocol
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
-import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
-import platform.CoreLocation.kCLAuthorizationStatusDenied
-import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
-import platform.CoreLocation.kCLAuthorizationStatusRestricted
-import platform.CoreLocation.kCLLocationAccuracyNearestTenMeters
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSString
-import platform.Foundation.NSUUID
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
@@ -41,16 +31,12 @@ import platform.UniformTypeIdentifiers.UTType
 import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeXML
 import platform.darwin.NSObject
-import kotlin.time.Clock
 
 // Native hosts keep the route in memory only (no address bar).
 private var memoryHash: String = ""
 
 // Retained while a UIDocumentPickerViewController is presented (UIKit holds its delegate weakly).
 private var activeDocumentPickerDelegate: NSObject? = null
-
-// Retained until the one-shot request finishes because CLLocationManager holds its delegate weakly.
-private var activeOneShotLocationDelegate: NSObject? = null
 
 actual fun platformRouteHash(): String = memoryHash
 
@@ -217,73 +203,3 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 }
 
 actual fun platformWebBaseUrl(): String? = null
-
-@Composable
-actual fun rememberOneShotLocation(): OneShotLocationRequest = remember {
-    OneShotLocationRequest { onResult ->
-        val delegate = OneShotLocationDelegate(onResult)
-        activeOneShotLocationDelegate = delegate
-        delegate.start()
-    }
-}
-
-@OptIn(ExperimentalForeignApi::class)
-private class OneShotLocationDelegate(
-    private val onResult: (OneShotLocationResult) -> Unit,
-) : NSObject(), CLLocationManagerDelegateProtocol {
-    private val manager = CLLocationManager()
-
-    init {
-        manager.delegate = this
-        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
-    }
-
-    fun start() {
-        when (CLLocationManager.authorizationStatus()) {
-            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusAuthorizedAlways ->
-                manager.requestLocation()
-            kCLAuthorizationStatusNotDetermined -> manager.requestWhenInUseAuthorization()
-            else -> finish(OneShotLocationResult(error = DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED))
-        }
-    }
-
-    override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
-        when (CLLocationManager.authorizationStatus()) {
-            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusAuthorizedAlways -> manager.requestLocation()
-            kCLAuthorizationStatusNotDetermined -> Unit
-            else -> finish(OneShotLocationResult(error = DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED))
-        }
-    }
-
-    override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-        val location = didUpdateLocations.filterIsInstance<CLLocation>().firstOrNull() ?: return
-        if (location.horizontalAccuracy < 0.0) {
-            finish(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
-            return
-        }
-        val coordinate = location.coordinate.useContents { latitude to longitude }
-        finish(
-            OneShotLocationResult(
-                sample = DeviceLocationSample(
-                    clientSampleId = NSUUID().UUIDString,
-                    recordedAt = Clock.System.now().toString(),
-                    latitude = coordinate.first,
-                    longitude = coordinate.second,
-                    accuracyMeters = location.horizontalAccuracy,
-                    altitudeMeters = location.altitude,
-                    headingDegrees = location.course.takeIf { it >= 0.0 }?.rem(360.0),
-                )
-            )
-        )
-    }
-
-    override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
-        finish(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
-    }
-
-    private fun finish(result: OneShotLocationResult) {
-        manager.stopUpdatingLocation()
-        if (activeOneShotLocationDelegate === this) activeOneShotLocationDelegate = null
-        onResult(result)
-    }
-}
