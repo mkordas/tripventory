@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "project-20261218T2129Z-391b",
+      "key": "pr:391",
+      "operation": "repair Country History exact browser fixture",
+      "expectedHead": "01e199acf0e3965bd0f811798e8d945610633eb6",
+      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "acquiredAt": "2026-12-18T21:29:38.111Z",
+      "leaseUntil": "2026-12-18T21:49:38.111Z"
+    }
+  }
 }
