@@ -4,6 +4,7 @@ package io.tripventory.compose
 object UiTextWrapped {
     const val TITLE = "wrapped.title"
     const val GROUP_PERIOD = "wrapped.group.period"
+    const val EDITORIAL_SCORE_AVERAGE = "wrapped.score.editorial_average"
     const val GROUP_FORMAT = "wrapped.group.format"
     const val GROUP_PRIVACY = "wrapped.group.privacy"
     const val OPEN = "wrapped.open"

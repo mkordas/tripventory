@@ -4,7 +4,8 @@
     ["candidate-preview-phone", "mobile"],
     ["candidate-preview-detail-phone", "mobile"],
     ["candidate-preview-synthetic-score-method", "desktop"],
-    ["candidate-preview-synthetic-score-method-phone", "mobile"]
+    ["candidate-preview-synthetic-score-method-phone", "mobile"],
+    ["candidate-reviewed-score-card-saved", "desktop"]
   ],
   "paths": [
     "composeapp/src/*/kotlin/io/tripventory/compose/explore/candidatepreviewscreen.kt",

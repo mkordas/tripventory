@@ -59,6 +59,7 @@ import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -66,7 +67,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSlideKind
  */
 @Composable
 internal fun WrappedStudioScreen(
-    input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
+    input: WrappedInput, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null,
+    placeCatalogue: PlaceOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -207,7 +209,13 @@ internal fun WrappedStudioScreen(
             }
         }
 
-        if (studioTab == WrappedStudioTab.CARDS) PeriodAndFormat()
+        if (studioTab == WrappedStudioTab.CARDS) {
+            PeriodAndFormat()
+            val selectedYear = year
+            if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
+                WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+            }
+        }
 
         if (studioTab == WrappedStudioTab.VIDEO) {
             WrappedVideoPanel(

@@ -852,6 +852,7 @@ fun App(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            placeCatalogue = placeCatalogue,
                             onWrappedVisibilityChanged = { wrappedStudioOpen = it }
                         )
                     }

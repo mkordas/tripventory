@@ -380,6 +380,7 @@ internal fun EntityDetailPage(
                         Text(strings.text(UiTextWorld.SIGHT_SCORE_RANK, strings.integer(published.rank.toLong()), strings.integer(published.rankedCount.toLong())),
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         SightScoreProfile(published.score)
+                        if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }
                 }
                 card.shortDescription?.takeIf { it.isNotBlank() }?.let {
