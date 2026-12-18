@@ -63,6 +63,13 @@ if TRIPVENTORY_CLAIM_SESSION_ID='private-opaque-session' run_bl "" --claim-metad
 if TRIPVENTORY_CLAIM_MODEL='https://private.example/path/opaque' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_MODEL='opaque-credential' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
 
+# Direct mode only relaxes optional provenance, not arbitration or private session IDs.
+if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_AGENT=not-a-client run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_SESSION_ID=private-session run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
+metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' run_bl "" --claim-metadata TV-103 --direct)"
+[[ "$metadata" == *'- model: `claude-sonnet-4-6`'* ]]
+
 # Normalize only known public labels; client markers never identify a model.
 metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' \
   TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-103)"
