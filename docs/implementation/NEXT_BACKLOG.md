@@ -2217,7 +2217,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-802 - Add the qualified CARTO tile basemap behind the map contract
 **PLANNED** · High · M · P0 · Depends: TV-801, TV-888 · Lanes: compose-ui/explore-map/osm, file/libs-versions
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) (TV-800).
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the qualified CARTO basemap behind the existing map contract exactly as TV-888 states: tile fetch with bounded memory and only provider-permitted disk caching, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
 - **Accept:** Android, iOS and Web show synthetic tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; permitted cache is bounded and evicts; attribution is visible on tiles; no tile request carries account data; Web console clean. For the first delivery, live qualified CARTO is used only on the isolated owner-only Web origin under TV-900; native builds use `ATLAS` outside synthetic tests and must not enable live CARTO unless TV-888 platform restrictions are verified and native use is separately authorized.
@@ -2225,9 +2225,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
-- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); `EXPLORE_MAP_DECISION.md`.
-- **Touch:** Qualified CARTO style selection or style source where supported and permitted by the decision record.
-- **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
+- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md).
+- **Touch:** Style source in the format and location the decision record names.
+- **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name. Configure qualified CARTO style selection or style source only where the decision record supports and permits it.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; Required provider and map-data attribution intact.
 - **Verify:** Screenshot review in the PR with synthetic tile fixtures only. Live style verification belongs to TV-900 and is not required to complete TV-803. Never use live CARTO in CI or PR previews.
 
@@ -2427,7 +2427,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-834 - Download offline map regions
 **PLANNED** · High · M · P1 · Depends: TV-802 · Lanes: compose-ui/explore-map/offline
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` offline terms.
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) offline terms.
 - **Touch:** New `composeApp/.../explore/map/OfflineRegions*.kt`, platform storage via `ChunkedLocalStore` blob storage (TV-266).
 - **Spec:** Only as the approved tile terms allow: download the visible region or a country to a size-capped pack with progress, cancel, checksum, expiry and delete; total quota with eviction. The catalogue, art and state are already offline; this adds tiles only.
 - **Accept:** Airplane-mode map of a downloaded region; interrupted and corrupt downloads recover; quota enforced; attribution kept; never bulk-fetch from a source whose terms forbid it.
