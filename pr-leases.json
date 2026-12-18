@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:airport-world-set-active-snapshot": {
+      "owner": "dot:new:airport-world-set-active-snapshot:1797620283553",
+      "key": "new:airport-world-set-active-snapshot",
+      "operation": "new scoped reuse-active-airport-world-set-members",
+      "expectedHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
+      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
+      "acquiredAt": "2026-12-18T18:58:04.278Z",
+      "leaseUntil": "2026-12-18T19:18:04.278Z"
+    }
+  }
 }
