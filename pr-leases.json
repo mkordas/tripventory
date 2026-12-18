@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:356": {
+      "owner": "dot:static-complete:356:1797635325558",
+      "key": "pr:356",
+      "operation": "test(explore): verify typing immediately after clearing country search",
+      "expectedHead": "aedde6b014956175f05a2e9fc8fe2b8ab89cae9d",
+      "baseHead": "f65ba8db45b878889c3de1b9dad3b205d959d301",
+      "acquiredAt": "2026-12-18T23:08:45.558Z",
+      "leaseUntil": "2026-12-18T23:28:45.558Z"
+    }
+  }
 }
