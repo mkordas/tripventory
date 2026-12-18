@@ -1,0 +1,124 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.TimeoutError
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+/** The real local API serves a synthetic historical flight, not a mocked shelf response. */
+class HistoricalFlightsWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `wide Lost to Time shelf opens the same historical flight from the keyboard`() = withFailureArtifact {
+        val (flight, shelf) = openArchiveShelf()
+        shelf.scrollComposeIntoView()
+        captureEvidence("lost-to-time-wide")
+
+        // The search input is the focusable control immediately before the only shelf row.
+        // Use the real canvas and Tab instead of focusing a mirrored DOM semantics node.
+        page.locator("#airport-search").clickComposeInMainList()
+        page.keyboard().press("Tab")
+        page.keyboard().press("Enter")
+        assertArchiveFlightOpened(flight)
+        captureEvidence("lost-to-time-flight-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Lost to Time shelf fits above navigation and opens the same historical flight`() = withFailureArtifact {
+        val (flight, shelf) = openArchiveShelf()
+        shelf.scrollComposeIntoView(bottomInset = 88.0)
+        val frame = requireNotNull(shelf.boundingBox())
+        check(frame.y >= 0 && frame.y + frame.height <= requireNotNull(page.viewportSize()).height - 80) {
+            "The shelf must be fully visible above phone navigation"
+        }
+        captureEvidence("lost-to-time-phone")
+
+        shelf.locator("#lost-to-time-$flight-ARRIVAL").clickComposeInMainList()
+        assertArchiveFlightOpened(flight)
+        captureEvidence("lost-to-time-flight-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a loaded modern flight does not show a historical shelf`() = withFailureArtifact {
+        seedManualFlight("LO814", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
+            openAirportExplorer()
+        }
+        assertEquals(200, response.status())
+        assertFalse(response.text().contains("\"flightId\""), "The real shelf API must return no historical contacts")
+        val explorer = page.locator("#airport-explorer")
+        explorer.scrollComposeIntoView(bottomInset = 88.0)
+        assertThat(page.locator("#lost-to-time")).hasCount(0)
+        captureEvidence("lost-to-time-empty-phone")
+    }
+
+    private fun openArchiveShelf(): Pair<String, Locator> {
+        seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
+        var openedFlight: String? = null
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
+            openedFlight = openAirportExplorer()
+        }
+        val flight = requireNotNull(openedFlight)
+        assertEquals(200, response.status(), "The real shelf API must load the seeded historical contact")
+        assertTrue(response.text().contains(flight), "The shelf API must return the same saved flight before UI assertions")
+        val shelf = page.locator("#lost-to-time")
+        assertThat(shelf).containsText("Lost to Time")
+        val arrival = shelf.locator("#lost-to-time-$flight-ARRIVAL")
+        // A literal assertion keeps Java's \Q…\E regex escapes out of the browser matcher.
+        assertThat(arrival).hasAccessibleName(
+            "Landed at X0Z · Sample Harbour Airport, 1998-07-04 · TV347 · Closed 1998-07-06"
+        )
+        return flight to shelf
+    }
+
+    private fun openAirportExplorer(): String {
+        page.navigate("$webBaseUrl/#/flights")
+        val savedRows = page.locator("[id^='flight-item-']")
+        assertThat(savedRows).hasCount(1)
+        // Each test starts with exactly one seeded flight. Capture its identity from
+        // the saved list before opening the shelf, not from the shelf under test.
+        val flight = UUID.fromString(
+            checkNotNull(savedRows.first().getAttribute("id")).removePrefix("flight-item-")
+        ).toString()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val search = page.locator("#airport-search")
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        // A mirrored Compose node can be attached offscreen. Bring the real explorer
+        // into the canvas viewport; stopping at DOM visibility can leave the manual form in view.
+        repeat(24) {
+            if (search.count() > 0) {
+                search.scrollComposeInMainList()
+                return flight
+            }
+            val frame = requireNotNull(list.boundingBox())
+            page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
+            page.mouse().wheel(0.0, frame.height * 0.4)
+            try {
+                search.waitFor(Locator.WaitForOptions().setTimeout(500.0))
+                search.scrollComposeInMainList()
+                return flight
+            } catch (_: TimeoutError) {
+                // A later wheel step composes the remaining items.
+            }
+        }
+        search.scrollComposeInMainList()
+        return flight
+    }
+
+    private fun assertArchiveFlightOpened(flight: String) {
+        page.waitForCondition { page.url().endsWith("#/flights/$flight") }
+        val number = page.locator("#flight-detail-number")
+        assertThat(number).hasText("TV347")
+        number.scrollComposeInMainList()
+    }
+}
