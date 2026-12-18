@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:compact-ticket-packet": {
+      "owner": "dot:new:compact-ticket-packet:1797613138584",
+      "key": "new:compact-ticket-packet",
+      "operation": "new scoped fix/compact-tv827-next-packet",
+      "expectedHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "acquiredAt": "2026-12-18T16:58:59.297Z",
+      "leaseUntil": "2026-12-18T17:18:59.297Z"
+    }
+  }
 }
