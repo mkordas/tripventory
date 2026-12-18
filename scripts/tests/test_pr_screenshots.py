@@ -93,8 +93,9 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_candidate_preview_is_distinct_from_published_explore_evidence(self):
         names = ["candidate-preview-wide", "candidate-preview-phone", "candidate-preview-detail-phone",
-                 "candidate-preview-synthetic-score-method"]
+                 "candidate-preview-synthetic-score-method", "candidate-preview-synthetic-score-method-phone"]
         self.assertEqual(screens.select("candidate-preview", []), (names, []))
+        self.assertEqual(screens.select(", ".join(names[-2:]), []), (names[-2:], []))
         changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
         auto_names, auto_unknown = screens.select("auto", [changed])
         self.assertEqual(auto_names, names)
