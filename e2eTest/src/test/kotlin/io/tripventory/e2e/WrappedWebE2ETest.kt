@@ -61,6 +61,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
             val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
             assertTrue(tokenMatch.find(), "Snapshot response must contain a share token")
             val token = tokenMatch.group(1)
+            val snapshotMatch = Pattern.compile(""""id"\s*:\s*"([0-9a-fA-F-]{36})"""").matcher(created.text())
+            assertTrue(snapshotMatch.find(), "Snapshot response must contain the snapshot ID")
+            val snapshotId = snapshotMatch.group(1)
 
             page.locator("#wrapped-copy-link").clickCompose()
             page.locator("#wrapped-share-link-fallback").waitFor()
@@ -81,8 +84,27 @@ class WrappedWebE2ETest : WebE2ESupport() {
                 sharedPage.close()
             }
 
+            val checkLink = page.locator("#wrapped-check-link")
+            checkLink.clickCompose()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(1, snapshotRequests, "Checking an active link must reuse it")
+
+            val revoke = backendRequest("/api/v1/privacy/snapshots/$snapshotId")
+                .timeout(java.time.Duration.ofSeconds(10))
+                .DELETE()
+                .build()
+            assertEquals(204, httpClient.send(revoke, HttpResponse.BodyHandlers.discarding()).statusCode())
+            checkLink.clickCompose()
+            page.getByText("This link is no longer active.", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals(1, snapshotRequests, "Checking a revoked link must not create another snapshot")
+            assertEquals(0, page.locator("#wrapped-copy-link").count(), "Revoked link must not remain copyable")
+            assertEquals(0, page.locator("#wrapped-share-link-fallback").count(), "Revoked link must not remain visible")
+            page.locator("#wrapped-prepare-link").clickCompose()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(2, snapshotRequests, "A new link requires a separate explicit creation action")
+
             setWrappedPrivacy("ONLY_ME")
-            page.locator("#wrapped-check-link").clickCompose()
+            checkLink.clickCompose()
             page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
             assertEquals(0, page.locator("#wrapped-copy-link").count(), "Revoked link must no longer be copyable")
             assertEquals(0, page.locator("#wrapped-share-link-fallback").count(), "Revoked link must not remain visible")

@@ -294,7 +294,7 @@ internal fun WrappedStudioScreen(
                 val ok = files.size == slides.size && saveFiles(files, "image/png", archive)
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
-            fun prepareLink() {
+            fun prepareLink(allowCreate: Boolean) {
                 if (linkBusy || webBaseUrl == null || rangeMode) return
                 val requestedYear = year
                 val openSelection = shareSelection
@@ -317,6 +317,11 @@ internal fun WrappedStudioScreen(
                         }
                         val reusableSnapshot = sharedSnapshot?.takeIf { snapshot ->
                             sharedLinkYear == requestedYear && settings.activeSnapshots.any { it.id == snapshot.snapshot.id }
+                        }
+                        if (reusableSnapshot == null && !allowCreate) {
+                            sharedSnapshot = null
+                            shareMessage = strings.text(UiTextPrivacy.WRAPPED_LINK_INACTIVE)
+                            return@launch
                         }
                         val shareToken = reusableSnapshot?.shareToken ?: cancellableRunCatching {
                             api.createWrappedStudioSnapshot(
@@ -391,7 +396,7 @@ internal fun WrappedStudioScreen(
                                 ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
                             }
                             OutlinedButton(
-                                onClick = { prepareLink() },
+                                onClick = { prepareLink(allowCreate = preparedShareLink == null) },
                                 enabled = !linkBusy,
                                 modifier = Modifier.testTag(
                                     if (preparedShareLink == null) "wrapped-prepare-link" else "wrapped-check-link"
