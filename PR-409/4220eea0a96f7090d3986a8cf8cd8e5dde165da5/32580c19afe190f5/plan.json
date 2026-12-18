@@ -1,0 +1,18 @@
+{
+  "pr": 409,
+  "head": "4220eea0a96f7090d3986a8cf8cd8e5dde165da5",
+  "revision": "4220eea0a96f7090d3986a8cf8cd8e5dde165da5",
+  "spec": "airport-contacts",
+  "views": [
+    "airport-contacts-wide-dark",
+    "airport-contacts-map-marked-wide-dark",
+    "airport-contacts-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-contacts-wide-dark": "desktop",
+    "airport-contacts-map-marked-wide-dark": "desktop",
+    "airport-contacts-phone-dark": "mobile"
+  },
+  "key": "32580c19afe190f5"
+}
