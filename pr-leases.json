@@ -1,1 +1,1 @@
-{"schema":1,"leases":{}}
+{"schema":1,"leases":{"pr:328":{"owner":"manual-ready-1797587217889","key":"pr:328","operation":"ready","expectedHead":"c7248886b93058250e9f235867b5d7a88f957a4a","baseHead":"6d17dc4ba87aab765fdd447ae95117a4161f5f6f","acquiredAt":"2026-12-18T09:46:58.754Z","leaseUntil":"2026-12-18T10:06:58.754Z"}}}
