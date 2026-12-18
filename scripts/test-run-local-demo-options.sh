@@ -25,6 +25,14 @@ expect() {
   fi
 }
 
+# Help must resolve the invoking file before changing to the repository root.
+for flag in --help -h; do
+  (cd "$tmp" && bash ./scripts/run-local-demo.sh "$flag") > "$tmp/help-root"
+  (cd "$tmp/scripts" && bash ./run-local-demo.sh "$flag") > "$tmp/help-subdir"
+  grep -Fq -- '--preview-lite' "$tmp/help-subdir"
+  cmp "$tmp/help-root" "$tmp/help-subdir"
+done
+
 expect 2 'Cannot combine --no-cities' --no-cities --cities
 expect 2 'Cannot combine --no-cities' --cities=cities15000 --no-cities
 expect 2 'Cannot combine --no-cities' --city-names --no-cities

@@ -26,7 +26,6 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT_DIR"
 
 FRESH=false
 CLEAN=false
@@ -58,6 +57,7 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+cd "$ROOT_DIR"
 if $NO_CITIES && { [[ -n "$CITIES" ]] || $CITY_NAMES; }; then
   echo "Cannot combine --no-cities with --cities or --city-names. Choose whether to import the city catalogue." >&2
   exit 2
