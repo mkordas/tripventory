@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:354": {
-      "owner": "dot:354:resolve:1797612968645",
-      "key": "pr:354",
-      "operation": "verified merge main; preserve worktree fix and independent review",
-      "expectedHead": "db759c07059b7c5d736fb6daa48e9bc7c045d065",
-      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
-      "acquiredAt": "2026-12-18T16:56:09.372Z",
-      "leaseUntil": "2026-12-18T17:16:09.372Z"
-    }
-  }
+  "leases": {}
 }
