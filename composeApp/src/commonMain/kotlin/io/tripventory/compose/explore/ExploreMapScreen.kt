@@ -260,6 +260,7 @@ internal fun ExploreMapScreen(
             uiState.query.filter.countryIso3.isNotEmpty(),
             uiState.query.filter.continentCodes.isNotEmpty(),
             uiState.query.filter.minimumScoreHundredths != null,
+            uiState.query.filter.topScoreCount != null,
             !uiState.query.filter.queryText.isNullOrBlank(),
         ).count { it }
         ExploreFilterToggle(
@@ -390,10 +391,11 @@ internal fun ExploreMapScreen(
                                 }
                             } else null,
                         )
-                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null) {
+                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
                                 onMinimum = viewModel::setMinimumScore,
+                                onTop = viewModel::setTopScoreCount,
                                 onSort = viewModel::setSort,
                                 onStatus = viewModel::setStatus,
                                 onOpen = openEntity,

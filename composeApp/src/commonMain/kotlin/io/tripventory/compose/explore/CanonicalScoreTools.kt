@@ -31,6 +31,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.PersonalSightWeights
 import io.tripventory.shared.api.SightScoreDimension
+import io.tripventory.shared.api.SightRanking
 import io.tripventory.shared.api.TravelScoreProfile
 import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.ExploreStatusFilter
@@ -44,6 +45,7 @@ internal fun CanonicalScoreTools(
     uiState: ExploreUiState,
     accountNamespace: String,
     onMinimum: (Int?) -> Unit,
+    onTop: (Int?) -> Unit,
     onSort: (ExploreSort) -> Unit,
     onStatus: (ExploreStatusFilter) -> Unit,
     onOpen: (String) -> Unit,
@@ -75,6 +77,17 @@ internal fun CanonicalScoreTools(
                 TextButton(onClick = { onSort(ExploreSort.SCORE); onMinimum(null); onStatus(ExploreStatusFilter.BEEN) },
                     modifier = Modifier.testTag("canonical-score-best-visited")) {
                     Text(strings.text(UiTextWorld.SIGHT_SCORE_BEST_VISITED))
+                }
+            }
+        }
+        val top = uiState.query.filter.topScoreCount
+        val availableSizes = SightRanking.supportedSizes.filter { it <= scored.size || it == top }
+        if (availableSizes.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                availableSizes.forEach { count ->
+                    FilterChip(selected = top == count, onClick = { onTop(if (top == count) null else count) },
+                        label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_TOP, strings.integer(count.toLong()))) },
+                        modifier = Modifier.testTag("canonical-score-top-$count"))
                 }
             }
         }

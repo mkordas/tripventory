@@ -34,5 +34,19 @@ class ExploreScoreIndexTest {
             }
         }
         assertEquals(result.ids.toSet(), covered.toSet())
+        // A Top 10 filter never invents or fills missing scores.
+        assertEquals(emptyList(), index.query(query.copy(filter = ExploreFilter(topScoreCount = 10)), state).ids)
+    }
+
+    @Test
+    fun topPrefixUsesGlobalOrdinalWithoutChangingMembershipOrRank() {
+        val places = (1..11).map { ordinal ->
+            val p = place("place-$ordinal", 950, 1)
+            p.copy(publishedScore = requireNotNull(p.publishedScore).copy(ordinal = ordinal, rankedCount = 11))
+        }
+        val index = ExploreIndex(places)
+        val query = ExploreQuery(sort = ExploreSort.SCORE, filter = ExploreFilter(topScoreCount = 10))
+        val result = index.query(query, ExploreState())
+        assertEquals((1..10).map { "place-$it" }.toSet(), result.ids.toSet())
     }
 }

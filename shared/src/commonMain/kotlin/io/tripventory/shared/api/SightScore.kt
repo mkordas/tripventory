@@ -98,6 +98,8 @@ data class PublishedSightScore(
 data class RankedSight(val id: String, val score: SightScore, val rank: Int, val ordinal: Int)
 
 object SightRanking {
+    val supportedSizes: List<Int> = listOf(10, 100, 500, 1000, 5000)
+
     fun reviewed(scores: Map<String, SightScore>): List<RankedSight> {
         val sorted = scores.entries.filter { it.value.status == SightScoreStatus.REVIEWED }
             .sortedWith(compareByDescending<Map.Entry<String, SightScore>> { it.value.totalTenThousandths }.thenBy { it.key })
@@ -112,7 +114,7 @@ object SightRanking {
 
     /** Null when the requested ranking prefix is incomplete; ties at boundary remain shared ranks. */
     fun prefix(ranking: List<RankedSight>, count: Int): List<RankedSight>? {
-        require(count in setOf(10, 100, 500, 1000, 5000))
+        require(count in supportedSizes)
         return ranking.take(count).takeIf { it.size == count }
     }
 }

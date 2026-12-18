@@ -83,6 +83,7 @@ internal data class ExploreUiState(
             query.filter.countryIso3.isNotEmpty() ||
             query.filter.continentCodes.isNotEmpty() ||
             query.filter.minimumScoreHundredths != null ||
+            query.filter.topScoreCount != null ||
             !query.filter.queryText.isNullOrBlank()
 }
 
@@ -413,6 +414,15 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun setMinimumScore(minimum: Int?) {
         val dimension = _uiState.value.query.sort.scoreDimension
         applyFilter({ copy(minimumScoreHundredths = minimum, minimumScoreDimension = dimension.takeIf { minimum != null }) })
+    }
+
+    fun setTopScoreCount(count: Int?) {
+        if (count != null) {
+            val available = _uiState.value.catalogue?.places?.count { it.publishedScore != null } ?: 0
+            if (available < count) return
+            setSort(ExploreSort.SCORE)
+        }
+        applyFilter({ copy(topScoreCount = count) })
     }
 
     /** The built-in attraction sets are known before the map has loaded its catalogue. */

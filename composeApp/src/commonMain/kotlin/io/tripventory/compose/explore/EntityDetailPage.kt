@@ -181,8 +181,10 @@ internal fun EntityDetailPage(
                     var publishedArt by remember(card.artKey, artStore) {
                         mutableStateOf(card.artKey?.let { artStore.cachedOrNull(it) } != null)
                     }
+                    var artResolved by remember(card.artKey, artStore) { mutableStateOf(card.artKey == null || publishedArt) }
                     LaunchedEffect(card.artKey, artStore) {
                         publishedArt = artStore.get(card.artKey) != null
+                        artResolved = true
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
@@ -324,6 +326,9 @@ internal fun EntityDetailPage(
                                     }
                                 } else {
                                     summary(Modifier.fillMaxWidth())
+                                    if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
+                                        ApprovedPlacePhotoFallback(card.id, card.name)
+                                    }
                                 }
                                 if (sheetOpen) {
                                     LaunchedEffect(openCheckIn) {

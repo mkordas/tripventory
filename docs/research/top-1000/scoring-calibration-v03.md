@@ -51,3 +51,19 @@ substantiate the judgment. Do not copy pilot rows into this table by default.
 Updates use `INSERT ... ON CONFLICT (geo_entity_id) DO UPDATE` and replace
 all five criteria and supporting review metadata together. Withdrawal of a
 score is a controlled deletion; no score history is required.
+
+Use the operator-only `scripts/import-reviewed-sight-scores.sql` once an
+independent reviewer has approved the actual evidence. Run in a directory
+with the reviewed `reviewed-sight-scores.tsv` (header followed by UTF-8 TSV
+rows, no provisional candidates):
+
+```text
+geo_entity_id  wow  uniqueness  significance  atmosphere  experience  rationale  source  reviewed_on  review_reference
+```
+
+Fields are tab-separated, in that exact order. Use the existing secure database
+connection and `psql -X -v ON_ERROR_STOP=1 -f /path/to/tripventory/scripts/import-reviewed-sight-scores.sql`.
+The whole batch rolls back on malformed/duplicate rows or unpublished IDs.
+Never execute in production without editorial approval. Upserts update current
+values; omitted rows are retained. The importer does not verify factual claims,
+so approval is a human prerequisite, not a side effect of running SQL.

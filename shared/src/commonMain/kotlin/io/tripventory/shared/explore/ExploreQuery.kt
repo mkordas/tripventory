@@ -2,6 +2,7 @@ package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.api.SightScoreDimension
+import io.tripventory.shared.api.SightRanking
 
 /** Status filter chip values in Explore (`EXPLORE_LIVING_ATLAS.md`). */
 enum class ExploreStatusFilter {
@@ -54,8 +55,12 @@ data class ExploreFilter(
     val onlyUnmapped: Boolean = false,
     val minimumScoreHundredths: Int? = null,
     val minimumScoreDimension: SightScoreDimension? = null,
+    val topScoreCount: Int? = null,
 ) {
-    init { require(minimumScoreHundredths == null || minimumScoreHundredths in 0..1000) }
+    init {
+        require(minimumScoreHundredths == null || minimumScoreHundredths in 0..1000)
+        require(topScoreCount == null || topScoreCount in SightRanking.supportedSizes)
+    }
 }
 
 /** Pinned query contract for [ExploreIndex]. */
