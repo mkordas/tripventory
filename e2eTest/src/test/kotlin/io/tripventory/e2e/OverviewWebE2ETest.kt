@@ -491,9 +491,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val result = page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
         result.waitFor()
-        val sightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$sightId").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/explore/$sightId") }
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
+        result.locator("#explore-place-open-$expectedSightId").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-set-world_icons_250").clickCompose()
