@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Full claim through local Git and a deterministic gh stub; never touches GitHub.
 set -eu
+if [ "$#" = 0 ]; then
+  for scenario in normal retry missing wrong-head earlier-claim; do
+    bash "$0" "$scenario"
+  done
+  exit 0
+fi
+export CLAIM_SCENARIO="$1"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -31,16 +38,27 @@ set -eu
 case " $* " in
   *" -X GET "*)
     if [ -f "$CLAIM_TEST_DIR/pr-body" ]; then
-      printf '#7 Claim integration (TV-900) tv-900-test\n'
+      grep -Fq '@tsv' <<<"$*" || exit 98
+      count="$(cat "$CLAIM_TEST_DIR/get-count" 2>/dev/null || echo 0)"
+      printf '%s\n' "$((count+1))" >"$CLAIM_TEST_DIR/get-count"
+      case "$CLAIM_SCENARIO:$count" in retry:0) exit 1 ;; missing:*) exit 0 ;; esac
+      head="$(git rev-parse HEAD)"
+      if [ "$CLAIM_SCENARIO" = wrong-head ]; then head="$(git rev-parse HEAD^)"; fi
+      if [ "$CLAIM_SCENARIO" = earlier-claim ]; then
+        printf '6\ttv-900-earlier\t%s\tmain\ttrue\ttrue\tEarlier (TV-900)\n' "$head"
+      fi
+      printf '7\ttv-900-test\t%s\tmain\ttrue\ttrue\tClaim integration (TV-900)\n' "$head"
     fi
     ;;
   *" -X POST "*)
+    [ ! -e "$CLAIM_TEST_DIR/pr-body" ] || exit 97
     for arg in "$@"; do
       case "$arg" in body=*) printf '%s\n' "${arg#body=}" >"$CLAIM_TEST_DIR/pr-body";; esac
     done
     test -s "$CLAIM_TEST_DIR/pr-body"
     printf 'https://github.example/pull/7\n'
     ;;
+  *" -X PATCH "*) touch "$CLAIM_TEST_DIR/pr-closed" ;;
   *) exit 99 ;;
 esac
 EOF
@@ -59,11 +77,30 @@ fi
 [ ! -e "$tmp/pr-body" ]
 
 export TRIPVENTORY_CLAIM_AGENT='Codex'
-export TRIPVENTORY_CLAIM_MODEL='GPT-6.2'
+export TRIPVENTORY_CLAIM_MODEL='GPT-6.3-Astra'
 export TRIPVENTORY_CLAIM_REASONING_EFFORT='High'
 export TRIPVENTORY_CLAIM_TIER=med
 export CODEX_THREAD_ID=12345678-1234-1234-1234-123456789abc
-bash scripts/backlog-item.sh --claim TV-900 test
+rc=0
+bash scripts/backlog-item.sh --claim TV-900 test >"$tmp/output" 2>&1 || rc=$?
+cat "$tmp/output"
+grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
+case "$CLAIM_SCENARIO" in
+  normal) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1 ;;
+  retry) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1 ;;
+  missing|wrong-head)
+    [ "$rc" = 3 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1
+    grep -Fq 'Do not retry --claim' "$tmp/output"
+    [ ! -e "$tmp/pr-closed" ]
+    [ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
+    exit 0 ;;
+  earlier-claim)
+    [ "$rc" = 4 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1
+    [ -e "$tmp/pr-closed" ]
+    [ -z "$(git ls-remote --heads origin refs/heads/tv-900-test)" ]
+    exit 0 ;;
+  *) exit 1 ;;
+esac
 status=docs/implementation/status/TV-900.md
 metadata="$(sed -n '/^## Claim metadata$/,$p' "$status")"
 [ "$(sed -n '/^## Claim metadata$/,$p' "$tmp/pr-body")" = "$metadata" ]

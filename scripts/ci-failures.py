@@ -22,6 +22,9 @@ TEST_STEPS = {
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
+    **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
+       for shard in ("explore", "flights", "wrapped", "catalogue")},
+    "Web E2E (chromium / full)": ("Run PostGIS-backed web E2E", "web-e2e-chromium"),
 }
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024

@@ -69,6 +69,23 @@ export SERVER_PORT="${SERVER_PORT:-8081}"
 export TRIPVENTORY_WEB_BASE_URL="${TRIPVENTORY_WEB_BASE_URL:-http://127.0.0.1:8080}"
 export TRIPVENTORY_BACKEND_BASE_URL="${TRIPVENTORY_BACKEND_BASE_URL:-http://127.0.0.1:8081}"
 export TRIPVENTORY_E2E_BROWSER="${TRIPVENTORY_E2E_BROWSER:-chromium}"
+export TRIPVENTORY_E2E_WORKERS="${TRIPVENTORY_E2E_WORKERS:-1}"
+BACKEND_ARGS=(--spring.profiles.active=local)
+case "$TRIPVENTORY_E2E_WORKERS" in
+  1) ;;
+  2)
+    if [[ "$TRIPVENTORY_WEB_BASE_URL" != "http://127.0.0.1:8080" ||
+          "$TRIPVENTORY_BACKEND_BASE_URL" != "http://127.0.0.1:8081" ||
+          "$SERVER_PORT" != "8081" ||
+          "${TRIPVENTORY_WEB_PORT:-8080}" != "8080" ]]; then
+      echo "Two E2E workers require the standard loopback origins and ports." >&2
+      exit 1
+    fi
+    # Origin selects one of two synthetic local fixtures, never a production identity.
+    BACKEND_ARGS+=(--server.address=127.0.0.1 --tripventory.local.e2e-parallel=true --tripventory.local.demo-data.enabled=false)
+    ;;
+  *) echo "TRIPVENTORY_E2E_WORKERS must be 1 or 2." >&2; exit 1 ;;
+esac
 
 WEB_PORT="${TRIPVENTORY_WEB_PORT:-}"
 if [[ -z "$WEB_PORT" ]]; then
@@ -88,20 +105,32 @@ fi
 BACKEND_JAR="${TRIPVENTORY_BACKEND_JAR:-}"
 WEB_DIST_DIR="${TRIPVENTORY_WEB_DIST_DIR:-}"
 
-PREPARE_TASKS=()
-if [[ -z "$BACKEND_JAR" ]] || [[ ! -f "$BACKEND_JAR" ]]; then
-  PREPARE_TASKS+=(":backend:bootJar")
-fi
-if [[ -z "$WEB_DIST_DIR" ]] || [[ ! -d "$WEB_DIST_DIR" ]]; then
-  PREPARE_TASKS+=(":composeApp:wasmJsBrowserDevelopmentExecutableDistribution")
-fi
-if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
-  PREPARE_TASKS+=(":e2eTest:installPlaywrightBrowsers")
-fi
-PREPARE_TASKS+=(":e2eTest:testClasses")
+# Prebuilt CI runs can install the browser and compile test classes as dependencies of :test.
+# Local builds still prepare the backend/UI before starting their servers.
+export TRIPVENTORY_E2E_INSTALL_ON_TEST=false
+E2E_GRADLE_ARGS=()
+if [[ -n "$BACKEND_JAR" && -f "$BACKEND_JAR" && -n "$WEB_DIST_DIR" && -d "$WEB_DIST_DIR" ]]; then
+  if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
+    export TRIPVENTORY_E2E_INSTALL_ON_TEST=true
+  fi
+  E2E_GRADLE_ARGS+=(-Ptripventory.e2eOnly=true)
+  printf 'Using prebuilt backend and web distribution; configuring only shared JVM and E2E modules.\n'
+else
+  PREPARE_TASKS=()
+  if [[ -z "$BACKEND_JAR" ]] || [[ ! -f "$BACKEND_JAR" ]]; then
+    PREPARE_TASKS+=(":backend:bootJar")
+  fi
+  if [[ -z "$WEB_DIST_DIR" ]] || [[ ! -d "$WEB_DIST_DIR" ]]; then
+    PREPARE_TASKS+=(":composeApp:wasmJsBrowserDevelopmentExecutableDistribution")
+  fi
+  if [[ "${TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL:-false}" != "true" ]]; then
+    PREPARE_TASKS+=(":e2eTest:installPlaywrightBrowsers")
+  fi
+  PREPARE_TASKS+=(":e2eTest:testClasses")
 
-printf 'Preparing E2E artifacts and browser (%s)...\n' "${PREPARE_TASKS[*]}"
-./gradlew "${PREPARE_TASKS[@]}"
+  printf 'Preparing E2E artifacts and browser (%s)...\n' "${PREPARE_TASKS[*]}"
+  ./gradlew "${PREPARE_TASKS[@]}"
+fi
 
 if [[ -z "$BACKEND_JAR" ]]; then
   BACKEND_JAR="$(find "$ROOT_DIR/backend/build/libs" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
@@ -126,7 +155,7 @@ if $USE_DOCKER; then
 fi
 
 printf 'Starting Kotlin backend (%s)...\n' "$(basename "$BACKEND_JAR")"
-java -jar "$BACKEND_JAR" --spring.profiles.active=local >"$BACKEND_LOG" 2>&1 &
+java -jar "$BACKEND_JAR" "${BACKEND_ARGS[@]}" >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
 
 printf 'Starting Compose Wasm static server on port %s (%s)...\n' "$WEB_PORT" "$WEB_DIST_DIR"
@@ -165,14 +194,17 @@ wait_for_url() {
 
 wait_for_url "$TRIPVENTORY_BACKEND_BASE_URL/actuator/health" "Backend" "$BACKEND_LOG" "$BACKEND_PID"
 wait_for_url "$TRIPVENTORY_WEB_BASE_URL/" "Compose web UI" "$WEB_LOG" "$WEB_PID"
+if [[ "$TRIPVENTORY_E2E_WORKERS" == "2" ]]; then
+  wait_for_url "http://localhost:8080/" "Second fixture origin" "$WEB_LOG" "$WEB_PID"
+fi
 
 printf 'Running Playwright browser tests (%s)...\n' "$TRIPVENTORY_E2E_BROWSER"
 run_e2e() {
   if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
     LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
-      ./gradlew :e2eTest:test "$@"
+      ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
   else
-    ./gradlew :e2eTest:test "$@"
+    ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
   fi
 }
 
