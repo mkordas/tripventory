@@ -438,6 +438,8 @@ internal fun shouldOfferHistoryRetry(snapshot: ExploreStoreSnapshot, requestFail
     requestFailed || (snapshot.historyRevision == null &&
         snapshot.freshness == ExploreFreshness.STALE_OFFLINE && snapshot.lastError != null)
 
+internal fun canRetryHistory(refreshing: Boolean, loading: Boolean): Boolean = !refreshing && !loading
+
 @Composable
 private fun EntityWantActions(
     store: ExploreStateStore,
@@ -457,12 +459,19 @@ private fun EntityWantActions(
     var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
     var historyRetry by remember(store, entityId) { mutableStateOf(0) }
     var refreshingHistory by remember(store, entityId) { mutableStateOf(false) }
+    var loadingHistory by remember(store, entityId) { mutableStateOf(false) }
     LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
         val revision = snap.historyRevision ?: return@LaunchedEffect
         if (store.snapshot.value.historyRevision != revision) return@LaunchedEffect
-        cancellableRunCatching { store.closedHistory(entityId, revision) }
-            .onSuccess { history = it; historyFailed = false }
-            .onFailure { historyFailed = true }
+        loadingHistory = true
+        try {
+            cancellableRunCatching { store.closedHistory(entityId, revision) }
+                .onSuccess { history = it; historyFailed = false }
+                .onFailure { historyFailed = true }
+        } finally {
+            loadingHistory = false
+            refreshingHistory = false
+        }
     }
     if (snap.serverRevision == null || snap.editionMismatch) {
         ActionPill(
@@ -495,18 +504,22 @@ private fun EntityWantActions(
         if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
         if (shouldOfferHistoryRetry(snap, historyFailed)) {
             TextButton(
-                enabled = !refreshingHistory,
+                enabled = canRetryHistory(refreshingHistory, loadingHistory),
                 onClick = {
-                    if (!refreshingHistory) {
+                    if (canRetryHistory(refreshingHistory, loadingHistory)) {
                         refreshingHistory = true
                         scope.launch {
+                            var handedOffToHistory = false
                             try {
                                 val previous = store.snapshot.value.historyRevision
                                 val refreshed = store.refresh().historyRevision
-                                // A new validated revision already restarts the history effect.
-                                if (refreshed != null && refreshed == previous) historyRetry++
+                                if (refreshed != null) {
+                                    // Keep the button disabled across the refresh → history handoff.
+                                    handedOffToHistory = true
+                                    if (refreshed == previous) historyRetry++
+                                }
                             } finally {
-                                refreshingHistory = false
+                                if (!handedOffToHistory) refreshingHistory = false
                             }
                         }
                     }

@@ -254,6 +254,14 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `closed history retry is available only when refresh and history request have finished`() {
+        assertTrue(canRetryHistory(refreshing = false, loading = false))
+        assertFalse(canRetryHistory(refreshing = true, loading = false))
+        assertFalse(canRetryHistory(refreshing = true, loading = true))
+        assertFalse(canRetryHistory(refreshing = false, loading = true))
+    }
+
+    @Test
     fun `offline failure, edition mismatch, and quota exceeded surface explicit stale labels`() = runTest {
         val storage = TestCacheStorage()
         val settings = MapSettingsFake()
