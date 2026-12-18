@@ -101,7 +101,6 @@ $metadata" --jq .html_url)"; then
   case "$number" in
     ""|*[!0-9]*) echo "Claim created but its PR number could not be verified; do not retry --claim." >&2; exit 3 ;;
   esac
-  printf 'Draft created for %s: %s\n' "$tid" "$url"
   verify_draft() {
     local rows
     if ! rows="$(gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -128,7 +127,9 @@ $metadata" --jq .html_url)"; then
     fi
     exit "$rc"
   fi
+  printf 'Draft created for %s: %s\n' "$tid" "$url"
   echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
+  printf 'Publish the implementation: git push origin HEAD:refs/heads/%s\n' "$branch"
   exit 0
 fi
 

@@ -111,11 +111,14 @@ if [ "$CLAIM_SCENARIO" = post-uncertain ]; then
   [ "$rc" = 3 ]
   grep -Fq 'Draft creation result unverified' "$tmp/output"
   grep -Fq 'do not retry either claim command' "$tmp/output"
+  if grep -Eq '^(Draft created|Claimed|Publish the implementation:)' "$tmp/output"; then exit 1; fi
   [ ! -e "$tmp/get-count" ] && [ ! -e "$tmp/pr-closed" ]
   [ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
   exit 0
 fi
-grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
+if [ "$rc" != 0 ] && grep -Eq '^(Draft created|Claimed|Publish the implementation:)' "$tmp/output"; then
+  echo "Unconfirmed claim looked successful"; exit 1
+fi
 case "$CLAIM_SCENARIO" in
   normal|direct) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1 ;;
   retry) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1 ;;
@@ -132,6 +135,8 @@ case "$CLAIM_SCENARIO" in
     exit 0 ;;
   *) exit 1 ;;
 esac
+grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
+grep -Fxq 'Publish the implementation: git push origin HEAD:refs/heads/tv-900-test' "$tmp/output"
 status=docs/implementation/status/TV-900.md
 metadata="$(sed -n '/^## Claim metadata$/,$p' "$status")"
 if [ "$CLAIM_SCENARIO" = direct ]; then
@@ -148,6 +153,10 @@ bash "$root/scripts/check-pr-body.sh" "$tmp/pr-body" origin/main
 printf '# TV-900 status\n\n**Status:** IMPLEMENTED\n\n%s\n' "$metadata" >"$status"
 git add "$status"
 git commit -qm implemented
+# The printed refspec also works for direct clients with no tracking branch.
+git push -q origin HEAD:refs/heads/tv-900-test
+[ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
+[ -z "$(git config --local --get-regexp '^branch\.tv-900-test\.' || true)" ]
 bash "$root/scripts/check-pr-body.sh" "$tmp/pr-body" origin/main
 printf '## What you can try\nFinal description\n' >"$tmp/bad-body"
 if bash "$root/scripts/check-pr-body.sh" "$tmp/bad-body" origin/main; then exit 1; fi
