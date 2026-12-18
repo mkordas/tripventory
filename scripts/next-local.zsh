@@ -132,6 +132,14 @@ if [[ "$cmd" == /claim ]]; then
     die 'brak zapisu w metadanych worktree Git. Nie zużyto próby; poproś o jednorazową zgodę na ten sam /claim.'
   fi
   rm -- "$probe" || die 'nie udało się usunąć testowego pliku Git; nie zużyto próby.'
+  # A writable directory does not prove that Git can open an existing FETCH_HEAD.
+  # Open it for append without writing bytes; never truncate, replace, or create it here.
+  fetch_head="$git_dir/FETCH_HEAD"
+  if [[ -e "$fetch_head" || -L "$fetch_head" ]]; then
+    if [[ ! -f "$fetch_head" || -L "$fetch_head" ]] || ! (: >> "$fetch_head") 2>/dev/null; then
+      die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; sprawdź blokadę przed tym samym /claim.'
+    fi
+  fi
   : > "$selection/claim-attempted"
   rc=0
   (
