@@ -1,7 +1,7 @@
 {
   "pr": 351,
-  "head": "861b3b564cefc7998aeee2b5dd85f85b0e7ba743",
-  "revision": "861b3b564cefc7998aeee2b5dd85f85b0e7ba743",
+  "head": "101ffa0be7de953b23a9f12e5710fc55531b2a7b",
+  "revision": "101ffa0be7de953b23a9f12e5710fc55531b2a7b",
   "spec": "auto",
   "views": [
     "explore-wide",
@@ -13,7 +13,9 @@
     "explore-go-again-phone",
     "explore-conflict-phone",
     "explore-filter-applied-phone",
-    "explore-set-scope-wide"
+    "explore-set-scope-wide",
+    "unesco-collection-desktop",
+    "unesco-filtered-desktop"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -23,7 +25,8 @@
     "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
+    "Automatic selection exceeds image budget; specify affected views."
   ],
   "viewports": {
     "explore-wide": "desktop",
@@ -35,7 +38,9 @@
     "explore-go-again-phone": "mobile",
     "explore-conflict-phone": "mobile",
     "explore-filter-applied-phone": "mobile",
-    "explore-set-scope-wide": "desktop"
+    "explore-set-scope-wide": "desktop",
+    "unesco-collection-desktop": "desktop",
+    "unesco-filtered-desktop": "desktop"
   },
-  "key": "3ac1d69c39045527"
+  "key": "f833b91c14bebbe3"
 }
