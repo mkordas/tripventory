@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -154,8 +155,12 @@ internal fun EntityDetailPage(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
-        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back").onFocusChanged { backFocused = it.isFocused }) {
-            Text(backLabel ?: strings.text(UiTextEntity.BACK), modifier = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier)
+        Box(Modifier.testTag("entity-back")) {
+            // Keep the stable container ID separate from the actual focused button.
+            val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
+            TextButton(onClick = onBack, modifier = back.onFocusChanged { backFocused = it.isFocused }) {
+                Text(backLabel ?: strings.text(UiTextEntity.BACK))
+            }
         }
         val card = entity
         when {

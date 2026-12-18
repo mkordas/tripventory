@@ -290,19 +290,25 @@ private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: (
     // The source link exists only where an entity page can show the evidence; otherwise the tile stays plain.
     val open = AppRoutes.flightRecordSource(tile.sourceId)?.let { route -> onOpenEntity?.let { { it(route) } } }
     var focused by remember(tile.tag) { mutableStateOf(false) }
-    val tagged = modifier.testTag("record-${tile.tag}")
+    // Keep the frame ID stable and put the focus ID on the real clickable semantics node.
+    // Label semantics are merged into that node on Web and cannot reliably report focus.
+    val row = Modifier.fillMaxWidth()
+    val action = if (open != null) {
+        (if (focused) row.testTag("record-${tile.tag}-focused") else row)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(role = Role.Button, onClick = open)
+    } else row
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        modifier = if (open != null) tagged.onFocusChanged { focused = it.isFocused }.clickable(role = Role.Button, onClick = open) else tagged
+        modifier = modifier.testTag("record-${tile.tag}")
     ) {
         Row(
-            Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            action.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = if (focused) Modifier.testTag("record-${tile.tag}-focused") else Modifier
+                    tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
