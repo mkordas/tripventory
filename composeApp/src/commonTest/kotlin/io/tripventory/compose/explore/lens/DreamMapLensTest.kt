@@ -8,7 +8,9 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.PlaceEvidence
 import io.tripventory.shared.explore.WantEpisode
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -59,7 +61,7 @@ class DreamMapLensTest {
             place("place-$index", countries = listOf("C${index % 3}"), prominence = index)
         }
         val episodes = places.associate { place ->
-            place.id to listOf(want(place.id, LocalDate(2026, 1, 1).plusDays(place.prominence.toLong())))
+            place.id to listOf(want(place.id, LocalDate(2026, 1, 1).plus(place.prominence, DateTimeUnit.DAY)))
         }
         val state = ExploreState(wantEpisodesByPlace = episodes)
         val model = dreamMapModel(places, state, true, null)
