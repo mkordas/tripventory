@@ -1,0 +1,14 @@
+{
+  "pr": 387,
+  "head": "0526c9d057dc1f3b1b2f0c3f2519fdc749d9adf0",
+  "revision": "0526c9d057dc1f3b1b2f0c3f2519fdc749d9adf0",
+  "spec": "auto",
+  "views": [
+    "trash-expired-restore-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trash-expired-restore-phone": "mobile"
+  },
+  "key": "83624923e5e2161c"
+}
