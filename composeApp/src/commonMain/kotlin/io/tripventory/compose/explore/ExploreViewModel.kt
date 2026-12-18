@@ -40,6 +40,21 @@ internal sealed interface ExploreNodeTapOutcome {
     data object ZoomedCluster : ExploreNodeTapOutcome
 }
 
+internal enum class ExploreScoreShortcut(
+    private val status: ExploreStatusFilter,
+    private val minimum: Int?,
+) {
+    UNVISITED(ExploreStatusFilter.NOT_BEEN, 900),
+    BEST_VISITED(ExploreStatusFilter.BEEN, null);
+
+    fun applyTo(filter: ExploreFilter): ExploreFilter = filter.copy(
+        status = status,
+        minimumScoreHundredths = minimum,
+        minimumScoreDimension = null,
+        topScoreCount = null,
+    )
+}
+
 /** UI state owned by [ExploreViewModel], keeping map nodes, list items, and counters synchronized. */
 internal data class ExploreUiState(
     val catalogue: ExploreCatalogue? = null,
@@ -408,6 +423,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
         updateState {
             copy(query = query.copy(sort = sort), overlapCluster = null)
+        }
+    }
+
+    fun applyScoreShortcut(shortcut: ExploreScoreShortcut) {
+        applyFilter({ shortcut.applyTo(this) }) {
+            copy(query = query.copy(sort = ExploreSort.SCORE))
         }
     }
 

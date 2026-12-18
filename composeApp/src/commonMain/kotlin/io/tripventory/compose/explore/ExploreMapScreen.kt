@@ -396,8 +396,7 @@ internal fun ExploreMapScreen(
                                 uiState = uiState, accountNamespace = accountNamespace,
                                 onMinimum = viewModel::setMinimumScore,
                                 onTop = viewModel::setTopScoreCount,
-                                onSort = viewModel::setSort,
-                                onStatus = viewModel::setStatus,
+                                onShortcut = viewModel::applyScoreShortcut,
                                 onOpen = openEntity,
                             )
                         }

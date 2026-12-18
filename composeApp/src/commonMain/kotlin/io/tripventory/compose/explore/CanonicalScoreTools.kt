@@ -33,8 +33,6 @@ import io.tripventory.shared.api.PersonalSightWeights
 import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.api.SightRanking
 import io.tripventory.shared.api.TravelScoreProfile
-import io.tripventory.shared.explore.ExploreSort
-import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.InkState
 import kotlin.math.roundToInt
 
@@ -46,8 +44,7 @@ internal fun CanonicalScoreTools(
     accountNamespace: String,
     onMinimum: (Int?) -> Unit,
     onTop: (Int?) -> Unit,
-    onSort: (ExploreSort) -> Unit,
-    onStatus: (ExploreStatusFilter) -> Unit,
+    onShortcut: (ExploreScoreShortcut) -> Unit,
     onOpen: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -70,11 +67,11 @@ internal fun CanonicalScoreTools(
                     modifier = Modifier.testTag("canonical-score-min-$threshold"))
             }
             if (uiState.stateKnown) {
-                TextButton(onClick = { onSort(ExploreSort.SCORE); onMinimum(900); onStatus(ExploreStatusFilter.NOT_BEEN) },
+                TextButton(onClick = { onShortcut(ExploreScoreShortcut.UNVISITED) },
                     modifier = Modifier.testTag("canonical-score-unvisited")) {
                     Text(strings.text(UiTextWorld.SIGHT_SCORE_UNVISITED))
                 }
-                TextButton(onClick = { onSort(ExploreSort.SCORE); onMinimum(null); onStatus(ExploreStatusFilter.BEEN) },
+                TextButton(onClick = { onShortcut(ExploreScoreShortcut.BEST_VISITED) },
                     modifier = Modifier.testTag("canonical-score-best-visited")) {
                     Text(strings.text(UiTextWorld.SIGHT_SCORE_BEST_VISITED))
                 }
