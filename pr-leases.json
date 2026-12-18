@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:body:1797615484082",
-      "key": "pr:344",
-      "operation": "Update verified PR checklist and usage",
-      "expectedHead": "526946418402bcdf4d73938b3dc145fa35cf5c21",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:38:04.865Z",
-      "leaseUntil": "2026-12-18T17:58:04.865Z"
-    },
-    "pr:393": {
-      "owner": "dot:body:1797615484082",
-      "key": "pr:393",
-      "operation": "Update verified PR checklist and usage",
-      "expectedHead": "f5794f20dacbae6ac152efe99eeef73ff8aa9262",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:38:04.865Z",
-      "leaseUntil": "2026-12-18T17:58:04.865Z"
-    }
-  }
+  "leases": {}
 }
