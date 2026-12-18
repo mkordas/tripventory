@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot:redo:project:1797602796427",
+      "key": "new:project-improvements",
+      "operation": "publish verified project improvement docs",
+      "expectedHead": "6b9640b795c7ce1aa0918097f669b1133eeabb44",
+      "baseHead": "6b9640b795c7ce1aa0918097f669b1133eeabb44",
+      "acquiredAt": "2026-12-18T14:06:37.996Z",
+      "leaseUntil": "2026-12-18T14:26:37.996Z"
+    }
+  }
 }
