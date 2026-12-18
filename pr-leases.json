@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:407": {
-      "owner": "dot:recovery:407:1797627402226",
-      "key": "pr:407",
-      "operation": "integrate #373 after exact Wrapped regression",
-      "expectedHead": "416deefb55f555d434d6bdb4e99b76d8328b8573",
-      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
-      "acquiredAt": "2026-12-18T20:56:42.226Z",
-      "leaseUntil": "2026-12-18T21:16:42.226Z"
-    }
-  }
+  "leases": {}
 }
