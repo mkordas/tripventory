@@ -71,6 +71,7 @@ need_local_next_tests=false
 need_ci_failure_tests=false
 need_preflight_tests=false
 need_screenshot_tests=false
+need_screenshot_registry=false
 need_web_launcher_tests=false
 need_wasm_cache_tests=false
 need_art_registry=false
@@ -158,6 +159,10 @@ while IFS= read -r f; do
       ;;
     composeApp/src/iosMain/*|androidApp/*|iosApp/*)
       ;;
+    e2eTest/src/test/kotlin/io/tripventory/e2e/*WebE2ETest.kt)
+      need_screenshot_registry=true
+      need_e2e_compile=true
+      ;;
     e2eTest/*)
       need_e2e_compile=true
       ;;
@@ -222,6 +227,8 @@ if ! $digest_already_passed && $need_preflight_tests; then
 fi
 if $need_screenshot_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")
+elif $need_screenshot_registry; then
+  steps+=("python3 scripts/tests/test_pr_screenshots.py ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names")
 fi
 if $need_web_launcher_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py")

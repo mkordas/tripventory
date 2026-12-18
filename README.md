@@ -258,7 +258,7 @@ The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, histor
 ./gradlew runLocalWebE2E        # PostGIS + backend + Wasm + Playwright
 ```
 
-CI runs JVM/PostGIS, Android emulator, Xcode simulator and Chromium/Firefox/WebKit jobs independently. Full instructions are in `docs/testing/TEST_STRATEGY.md` and `docs/testing/RUN_E2E_LOCALLY.md`.
+[CI](.github/workflows/ci.yml) selects platform jobs from the tested changes. On a normal PR, applicable Web smoke runs in four Chromium shards (Explore, Flights, Wrapped and Catalogue); the Chromium gate requires all selected shards to pass. The nightly schedule and a manual dispatch with `full_e2e` enabled run the full Chromium suite plus the `cross-browser` subset on Firefox and WebKit. An absent Firefox/WebKit result on an ordinary PR is expected, not a missing test result. See the [test strategy](docs/testing/TEST_STRATEGY.md) and [local E2E guide](docs/testing/RUN_E2E_LOCALLY.md).
 
 ## Product boundaries and roadmap discipline
 
