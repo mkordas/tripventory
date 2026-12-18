@@ -1,1 +1,1 @@
-{"schema":1,"leases":{"new:backlog":{"owner":"backlog-ci-1797585039551","key":"new:backlog","operation":"new-pr","expectedHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","baseHead":"3a798a395f78c8f95ab4fd627c1f5448f95689eb","acquiredAt":"2026-12-18T09:10:42.109Z","leaseUntil":"2026-12-18T09:30:42.109Z"}}}
+{"schema":1,"leases":{}}
