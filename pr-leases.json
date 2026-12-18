@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:326": {
+      "owner": "tv888-dpa-preview-readiness-20261218",
+      "key": "pr:326",
+      "operation": "record privacy and key-stage evidence",
+      "expectedHead": "8fa869c39c698759722ce6bbf4924d049576f22f",
+      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
+      "acquiredAt": "2026-12-18T10:32:40.311Z",
+      "leaseUntil": "2026-12-18T10:52:40.311Z"
+    }
+  }
 }
