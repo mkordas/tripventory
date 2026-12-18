@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:373": {
+      "owner": "dot:recovery:373:1797623796849",
+      "key": "pr:373",
+      "operation": "integrate #364 for exact Catalogue and Wrapped verification",
+      "expectedHead": "8faf0acbe307ce8d6267b2c014adb0441b71a401",
+      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
+      "acquiredAt": "2026-12-18T19:56:36.849Z",
+      "leaseUntil": "2026-12-18T20:16:36.849Z"
+    }
+  }
 }
