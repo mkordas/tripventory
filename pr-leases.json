@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:395": {
+      "owner": "dot:interaction:395:1797626415657",
+      "key": "pr:395",
+      "operation": "add matched phone consent evidence on existing PR",
+      "expectedHead": "9e89a8efbd2166ea5afc888e16537f1484f90c76",
+      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
+      "acquiredAt": "2026-12-18T20:40:15.657Z",
+      "leaseUntil": "2026-12-18T21:00:15.657Z"
+    }
+  }
 }
