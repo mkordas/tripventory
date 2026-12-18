@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "dot:visual:317:1797617378256",
+      "key": "pr:317",
+      "operation": "refresh exact marker screenshots",
+      "expectedHead": "756705516cf4db17b61867e22978438dbc3c9583",
+      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
+      "acquiredAt": "2026-12-18T18:09:39.696Z",
+      "leaseUntil": "2026-12-18T18:29:39.696Z"
+    }
+  }
 }
