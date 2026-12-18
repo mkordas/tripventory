@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:explore-history-revision": {
+      "owner": "dot:history409:1797606562950",
+      "key": "new:explore-history-revision",
+      "operation": "fix stale Explore history 409 without suppressing CI",
+      "expectedHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
+      "baseHead": "daf3e19c7d295c3e3490b9a871100fc67fc48bec",
+      "acquiredAt": "2026-12-18T15:09:25.099Z",
+      "leaseUntil": "2026-12-18T15:29:25.099Z"
+    }
+  }
 }
