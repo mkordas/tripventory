@@ -47,7 +47,7 @@
       "type": "fill",
       "source": "openmaptiles",
       "source-layer": "landcover",
-      "filter": ["==", ["get", "class"], "park"],
+      "filter": ["==", ["get", "subclass"], "park"],
       "paint": {
         "fill-color": "#131E26",
         "fill-opacity": 0.88
@@ -57,7 +57,7 @@
       "id": "urban",
       "type": "fill",
       "source": "openmaptiles",
-      "source-layer": "landcover",
+      "source-layer": "landuse",
       "filter": ["==", ["get", "class"], "residential"],
       "paint": {
         "fill-color": "#161E2E",
