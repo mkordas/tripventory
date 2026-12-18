@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "interaction-20261218T2137Z-344",
+      "key": "pr:344",
+      "operation": "complete reviewed score card mobile registry regression fixture",
+      "expectedHead": "1ccd4abac9a0e02ea5b5c14e0a8a4acceefbb4d8",
+      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "acquiredAt": "2026-12-18T21:39:24.537Z",
+      "leaseUntil": "2026-12-18T21:59:24.537Z"
+    }
+  }
 }
