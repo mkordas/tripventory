@@ -159,6 +159,9 @@ internal object TripventoryIcons {
 
     val FiberManualRecord: ImageVector by lazy { fromPath("FiberManualRecord", "M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z") }
 
+    val Shuffle: ImageVector by lazy {
+        fromPath("Shuffle", "M4 5l5 5-1.4 1.4L2.6 6.4 4 5zm12 0h5v5h-2V8.4L5 22l-1.4-1.4L17.6 7H16V5zm-4 9 5.6 5H16v2h5v-5h-2v1.6l-5.6-5L12 14z")
+    }
     val MyLocation: ImageVector by lazy { fromPath("MyLocation", "M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z") }
 
     val Schedule: ImageVector by lazy { fromPath("Schedule", "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z") }

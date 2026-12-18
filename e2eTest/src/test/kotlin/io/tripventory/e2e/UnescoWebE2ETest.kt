@@ -365,6 +365,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
             mapBox != null && listBox != null && listBox.y > mapBox.y
         }
         assertThat(firstResult).containsText("UNESCO · Mixed")
+        val searchBox = checkNotNull(page.locator("#explore-omni-search").boundingBox())
+        for (lens in listOf("around", "surprise")) {
+            val control = page.locator("#explore-lens-$lens")
+            assertThat(control).isVisible()
+            val bounds = checkNotNull(control.boundingBox())
+            assertTrue(
+                bounds.width >= 48.0 && bounds.height >= 48.0 &&
+                    searchBox.y + searchBox.height / 2 in bounds.y..(bounds.y + bounds.height),
+                "Mobile lens $lens must stay on the search row with a 48 px touch target"
+            )
+        }
         val listBox = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         val firstBox = checkNotNull(firstResult.boundingBox())
         assertTrue(

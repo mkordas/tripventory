@@ -309,20 +309,26 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val toolbarChips: @Composable () -> Unit = {
-        ExploreSortMenu(
-            selected = uiState.query.sort,
-            onSelect = viewModel::setSort,
-        )
+    val lensActions: @Composable (Boolean) -> Unit = { compact ->
         AroundMeLensChip(
             selected = aroundMeSession != null,
+            compact = compact,
             onToggle = { toggleAroundMeLens() },
         )
         SurpriseMe(
             candidateIds = surpriseCandidates,
             seed = surpriseSeed,
+            compact = compact,
             onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
         )
+    }
+
+    val toolbarChips: @Composable (Boolean) -> Unit = { showLenses ->
+        ExploreSortMenu(
+            selected = uiState.query.sort,
+            onSelect = viewModel::setSort,
+        )
+        if (showLenses) lensActions(false)
         val activeFilterCount = listOf(
             uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
             uiState.query.filter.unescoKinds.isNotEmpty(),
@@ -395,20 +401,28 @@ internal fun ExploreMapScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     searchField(Modifier.weight(1f))
-                    toolbarChips()
+                    toolbarChips(true)
                 }
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    searchField(Modifier.fillMaxWidth())
+                    // Keep the map and first filtered result above navigation on narrow screens.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        searchField(Modifier.weight(1f))
+                        lensActions(true)
+                    }
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        toolbarChips()
+                        toolbarChips(false)
                     }
                 }
             }

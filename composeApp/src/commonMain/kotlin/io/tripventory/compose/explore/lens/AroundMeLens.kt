@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.explore.map.MapCameraState
@@ -96,14 +99,22 @@ internal fun aroundMeZoom(radiusIndex: Int): Double = when (radiusIndex) {
 internal fun AroundMeLensChip(
     selected: Boolean,
     onToggle: () -> Unit,
+    compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
     FilterChip(
         selected = selected,
         onClick = onToggle,
-        label = { Text(strings.text(UiTextWorld.EXPLORE_LENS_AROUND)) },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-lens-around"),
+        label = {
+            val label = strings.text(UiTextWorld.EXPLORE_LENS_AROUND)
+            if (compact) {
+                Icon(TripventoryIcons.MyLocation, contentDescription = label)
+            } else {
+                Text(label)
+            }
+        },
+        modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag("explore-lens-around"),
     )
 }
 

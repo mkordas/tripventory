@@ -1,8 +1,10 @@
 package io.tripventory.compose.explore.lens
 
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -13,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
@@ -56,6 +59,7 @@ internal fun SurpriseMe(
     candidateIds: List<String>,
     seed: Int,
     onSelectPlace: (String) -> Unit,
+    compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -76,7 +80,14 @@ internal fun SurpriseMe(
                 onSelectPlace(selection)
             }
         },
-        label = { Text(strings.text(UiTextWorld.EXPLORE_LENS_SURPRISE)) },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-lens-surprise"),
+        label = {
+            val label = strings.text(UiTextWorld.EXPLORE_LENS_SURPRISE)
+            if (compact) {
+                Icon(TripventoryIcons.Shuffle, contentDescription = label)
+            } else {
+                Text(label)
+            }
+        },
+        modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag("explore-lens-surprise"),
     )
 }
