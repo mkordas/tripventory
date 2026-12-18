@@ -176,9 +176,9 @@ internal fun ExploreFilterBar(
     ExploreFacetPicker(activeGroup, options, onDismiss = finish)
 }
 
-/** Keeps the actual selected values discoverable without reopening the phone controls. */
+/** Shows which values scope the map; the expanded toolbar already owns the clear action. */
 @Composable
-internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: () -> Unit) {
+internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: (() -> Unit)? = null) {
     val strings = LocalUiStrings.current
     val status = filter.status.takeUnless { it == ExploreStatusFilter.ALL }?.label()?.let { strings.text(it) }
     val categories = filter.categories.sorted().map { categoryLabel(it) }
@@ -190,7 +190,7 @@ internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: () -> U
     if (labels.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp)
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = if (onClear == null) 12.dp else 4.dp, top = 4.dp, bottom = 4.dp)
                 .testTag("explore-compact-filter-summary"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -202,10 +202,12 @@ internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: () -> U
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TextButton(
-                onClick = onClear,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-filter-clear"),
-            ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR)) }
+            if (onClear != null) {
+                TextButton(
+                    onClick = onClear,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("explore-filter-clear"),
+                ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR)) }
+            }
         }
     }
 }

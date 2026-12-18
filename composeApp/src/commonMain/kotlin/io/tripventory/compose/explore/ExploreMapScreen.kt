@@ -378,8 +378,11 @@ internal fun ExploreMapScreen(
                             onClear = clearFilters,
                             onFacetDone = { if (compactFilters) filterBarVisible = false },
                         )
+                        // On wide screens the toolbar stays open after applying a facet. Keep
+                        // selected names visible alongside the counts without repeating Clear.
+                        if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
                     }
-                } else if (compactFilters) {
+                } else {
                     ExploreCompactFilterSummary(uiState.query.filter, onClear = clearFilters)
                 }
             }
