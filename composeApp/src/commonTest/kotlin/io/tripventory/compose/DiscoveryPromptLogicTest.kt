@@ -1,6 +1,9 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.api.DiscoveryPromptDto
+import io.tripventory.shared.api.GpxLandmarkCandidateDto
+import io.tripventory.shared.api.GpxPreviewDto
+import io.tripventory.shared.api.GpxStopSuggestionDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -210,6 +213,39 @@ class DiscoveryPromptLogicTest {
         assertEquals(listOf("a", "b", "z"), DiscoveryPromptLogic.forFlight(all, "f1").map { it.key })
         assertEquals(listOf("a", "z"), DiscoveryPromptLogic.forFlight(all, "f2").map { it.key })
         assertTrue(DiscoveryPromptLogic.forFlight(all, "nope").isEmpty())
+    }
+
+    @Test
+    fun `road trip and GPX context use only producer supplied source ids`() {
+        fun source(kind: String, key: String, roadTripId: String?, gpxCandidateId: String?) =
+            DiscoveryPromptDto(key, kind, "f1", "f2", roadTripId = roadTripId, gpxCandidateId = gpxCandidateId)
+        val all = listOf(
+            source("OPEN_JAW_GAP", "road-yes", "trip-1", null),
+            source("OPEN_JAW_GAP", "road-no", "trip-2", null),
+            source("NEARBY_WONDER", "gpx-yes", null, "candidate-1"),
+            source("NEARBY_WONDER", "gpx-no", null, "candidate-2")
+        )
+        assertEquals(listOf("road-yes"), DiscoveryPromptLogic.forRoadTrip(all, "trip-1").map { it.key })
+        assertEquals(listOf("gpx-yes"), DiscoveryPromptLogic.forGpxCandidates(all, setOf("candidate-1")).map { it.key })
+        assertTrue(DiscoveryPromptLogic.forRoadTrip(all, "trip-3").isEmpty())
+        assertTrue(DiscoveryPromptLogic.forGpxCandidates(all, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun `same landmark from an independent GPX preview is not a discovery source`() {
+        val landmark = GpxLandmarkCandidateDto("geo-landmark", "Landmark", 0.1, 50.0, 19.0)
+        val existing = DiscoveryPromptDto("key", "NEARBY_WONDER", "f1", "f2", sightId = landmark.geoEntityId)
+        val legacy = existing.copy(gpxCandidateId = landmark.geoEntityId)
+        fun preview(candidate: GpxLandmarkCandidateDto) = GpxPreviewDto(
+            pointCount = 2,
+            suggestions = listOf(GpxStopSuggestionDto("START", 50.0, 19.0, candidateLandmarks = listOf(candidate))),
+        )
+
+        val unrelated = DiscoveryPromptLogic.gpxDiscoverySourceIds(preview(landmark))
+        assertTrue(DiscoveryPromptLogic.forGpxCandidates(listOf(existing, legacy), unrelated).isEmpty())
+        val linked = existing.copy(gpxCandidateId = "producer-candidate")
+        val related = DiscoveryPromptLogic.gpxDiscoverySourceIds(preview(landmark.copy(discoverySourceId = "producer-candidate")))
+        assertEquals(listOf(linked), DiscoveryPromptLogic.forGpxCandidates(listOf(existing, legacy, linked), related))
     }
 
     @Test

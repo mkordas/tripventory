@@ -2,7 +2,7 @@ package io.tripventory.shared.domain.motion
 
 object MotionCompositionLimits {
     const val SCHEMA_VERSION = MotionProfileResolver.NATIVE_SCHEMA_VERSION
-    const val CAPABILITY_VERSION = "motion-composition-draft-1"
+    const val CAPABILITY_VERSION = "motion-composition-draft-2"
     const val MAX_NODES_PER_SCENE = 64
     const val MAX_NODES = 640
     const val MAX_GROUP_DEPTH = 4
@@ -16,6 +16,8 @@ object MotionCompositionLimits {
     const val MAX_GEOMETRY_PER_SHAPE = 64
     const val MAX_GEOMETRY = 4096
     const val MAX_ASSETS = 32
+    const val MAX_COUNTRIES_PER_MAP = 12
+    const val MAX_ROUTES_PER_MAP = 16
     const val MAX_CLAIMS = 32
     const val MAX_FACT_SLOTS = MotionFactLimits.MAX_FACTS
     const val MAX_DRAW_OPERATIONS = 1_000_000L

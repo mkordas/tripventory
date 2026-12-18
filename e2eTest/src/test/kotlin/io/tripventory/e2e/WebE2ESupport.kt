@@ -2,20 +2,17 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserContext
-import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Playwright
 import com.microsoft.playwright.Route
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInfo
+import org.junit.jupiter.api.extension.ExtendWith
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -30,12 +27,77 @@ import java.util.regex.Pattern
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
  */
+@ExtendWith(WebE2ERunExtension::class)
 abstract class WebE2ESupport {
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
     protected open val recordBrowserEvidence: Boolean = true
-    private var captureBrowserEvidence = true
+    internal lateinit var sessionBrowser: Browser
+    internal lateinit var httpClient: HttpClient
+    internal var fixtureOrigin: String? = null
+    protected val webBaseUrl: String
+        get() = fixtureOrigin ?: System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
+
+    protected fun backendRequest(path: String): HttpRequest.Builder =
+        HttpRequest.newBuilder(URI.create("$backendBaseUrl$path")).apply {
+            fixtureOrigin?.let { header("Origin", it) }
+        }
+
+    protected fun fixtureRequestOptions(): com.microsoft.playwright.options.RequestOptions =
+        com.microsoft.playwright.options.RequestOptions.create().apply {
+            fixtureOrigin?.let { setHeader("Origin", it) }
+        }
+    private var evidence = BrowserEvidencePlan(false, false, false)
+    private var traceStarted = false
+    private var closingContext = false
+    private var teardownStartNs = 0L
+    private var failed = true
+    private var startedNs = 0L
+    private var resetNs = 0L
+    private var bodyStartNs = 0L
+    private var bodyEndNs = 0L
+    private var timingLabel = "unnamed"
+
+    internal fun beginLifecycle(className: String, methodName: String) {
+        startedNs = System.nanoTime()
+        timingLabel = "$className.$methodName".replace(Regex("[\\t\\r\\n]"), " ")
+        currentTestName = "$className-$startedNs"
+        Files.createDirectories(artifactsDirectory().resolve(currentTestName))
+    }
+
+    internal fun bodyStarted() {
+        bodyStartNs = System.nanoTime()
+    }
+
+    internal fun bodyFinished(testFailed: Boolean) {
+        failed = testFailed
+        bodyEndNs = System.nanoTime()
+    }
+
+    internal fun finishLifecycle(testFailed: Boolean) {
+        if (startedNs == 0L) return
+        failed = failed || testFailed
+        val end = System.nanoTime()
+        val setupEnd = if (bodyStartNs != 0L) bodyStartNs else if (teardownStartNs != 0L) teardownStartNs else end
+        val bodyEnd = if (bodyStartNs == 0L) setupEnd else if (bodyEndNs != 0L) bodyEndNs else end
+        val timing = listOf(
+            timingLabel,
+            if (failed) "failed" else "passed",
+            resetNs / 1_000_000,
+            (setupEnd - startedNs) / 1_000_000,
+            (bodyEnd - setupEnd) / 1_000_000,
+            (end - bodyEnd) / 1_000_000,
+            (end - startedNs) / 1_000_000
+        ).joinToString("\t")
+        println("E2E_TIMING $timing")
+        bestEffortCapture {
+            Files.writeString(artifactsDirectory().resolve(currentTestName).resolve("timing.tsv"), "$timing\n")
+        }
+    }
+
+    internal open fun evidenceMode(): E2eEvidenceMode =
+        E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE"))
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
@@ -44,20 +106,26 @@ abstract class WebE2ESupport {
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
-        resetDemoTravelData()
+        val artifacts = artifactsDirectory().resolve(currentTestName)
+        val resetStart = System.nanoTime()
+        try {
+            resetDemoTravelData()
+        } finally {
+            resetNs = System.nanoTime() - resetStart
+        }
         pageErrors.clear()
         consoleErrors.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
         allowExpectedConflictConsoleError = false
-        currentTestName = "add-flight-${System.nanoTime()}"
-        val artifacts = artifactsDirectory().resolve(currentTestName)
-        Files.createDirectories(artifacts.resolve("video"))
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
         // The large logo sweep has its own compact PNG evidence; avoid huge redundant videos/traces.
-        captureBrowserEvidence = recordBrowserEvidence && "airline-visual" !in testInfo.tags
+        evidence = BrowserEvidencePlan.forTest(
+            evidenceMode(),
+            recordBrowserEvidence && "airline-visual" !in testInfo.tags
+        )
         val options = Browser.NewContextOptions()
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
@@ -68,39 +136,77 @@ abstract class WebE2ESupport {
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
-        if (captureBrowserEvidence) options.setRecordVideoDir(artifacts.resolve("video"))
-        context = browser.newContext(options)
-        if (captureBrowserEvidence) {
+        if (evidence.video) options.setRecordVideoDir(Files.createDirectories(artifacts.resolve("video")))
+        context = sessionBrowser.newContext(options)
+        if (evidence.trace) {
             context.tracing().start(
                 com.microsoft.playwright.Tracing.StartOptions()
-                    .setScreenshots(true)
-                    .setSnapshots(true)
-                    .setSources(true)
+                    .setScreenshots(evidence.fullTrace)
+                    .setSnapshots(evidence.fullTrace)
+                    .setSources(evidence.fullTrace)
             )
+            traceStarted = true
+        }
+        if ("performance" !in testInfo.tags) {
+            // Weather is incidental to most flows; CI must not depend on Open-Meteo's quota.
+            // Test-specific Page routes take precedence. Performance probes remain unrouted
+            // here because Playwright disables HTTP caching when routing is enabled.
+            context.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+                route.fulfill(Route.FulfillOptions()
+                    .setStatus(200)
+                    .setContentType("application/json")
+                    .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                    .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+            }
         }
         page = context.newPage()
         attachBrowserDiagnostics(page, artifacts)
     }
 
+    private fun unexpectedConsoleErrors(): List<String> = consoleErrors.filterNot {
+        allowExpectedConflictConsoleError && it.contains("409")
+    }
+
+    private fun hasBrowserErrors(): Boolean =
+        pageErrors.isNotEmpty() || unexpectedConsoleErrors().isNotEmpty() ||
+            failedApiRequests.isNotEmpty() || serverErrorResponses.isNotEmpty()
+
     @AfterEach
     fun closeBrowserContext() {
+        teardownStartNs = System.nanoTime()
+        if (!::context.isInitialized) return
         val artifacts = artifactsDirectory().resolve(currentTestName)
-        bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
-        if (captureBrowserEvidence) {
-            bestEffortCapture { context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(artifacts.resolve("trace.zip"))) }
+        val tracePath = artifacts.resolve("trace.zip")
+        try {
+            try {
+                // Export lightweight traces before deciding whether to keep them: protocol
+                // events can still arrive during trace export or context shutdown.
+                if (traceStarted) {
+                    bestEffortCapture {
+                        context.tracing().stop(com.microsoft.playwright.Tracing.StopOptions().setPath(tracePath))
+                    }
+                }
+                failed = failed || hasBrowserErrors()
+                if (::page.isInitialized && evidence.retain(failed)) {
+                    bestEffortCapture { page.screenshot(Page.ScreenshotOptions().setPath(artifacts.resolve("final.png"))) }
+                }
+            } finally {
+                closingContext = true
+                context.close()
+            }
+            // Read the live diagnostic lists only after all browser operations have completed.
+            assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
+            val unexpected = unexpectedConsoleErrors()
+            assertTrue(unexpected.isEmpty(), "Browser console errors: ${unexpected.joinToString(" | ")}")
+            assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
+            assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+            if (!evidence.retain(failed)) {
+                bestEffortCapture { Files.deleteIfExists(tracePath) }
+            }
+        } catch (failure: Throwable) {
+            failed = true
+            throw failure
         }
-        val capturedPageErrors = pageErrors.toList()
-        val capturedConsoleErrors = consoleErrors.toList()
-        val capturedFailedApiRequests = failedApiRequests.toList()
-        val capturedServerErrorResponses = serverErrorResponses.toList()
-        context.close()
-        val unexpectedConsoleErrors = capturedConsoleErrors.filterNot {
-            allowExpectedConflictConsoleError && it.contains("409")
-        }
-        assertTrue(capturedPageErrors.isEmpty(), "Uncaught browser page errors: ${capturedPageErrors.joinToString(" | ")}")
-        assertTrue(unexpectedConsoleErrors.isEmpty(), "Browser console errors: ${unexpectedConsoleErrors.joinToString(" | ")}")
-        assertTrue(capturedFailedApiRequests.isEmpty(), "Failed API requests: ${capturedFailedApiRequests.joinToString(" | ")}")
-        assertTrue(capturedServerErrorResponses.isEmpty(), "API 5xx responses: ${capturedServerErrorResponses.joinToString(" | ")}")
     }
 
 
@@ -179,48 +285,59 @@ abstract class WebE2ESupport {
      * list gutter, not the interactive map in the middle of the canvas. Wait for
      * settled coordinates and deliver one real pointer click; never retry a toggle.
      */
-    protected fun Locator.clickComposeInMainList() {
-        val target = settleInMainList()
+    protected fun Locator.clickComposeInMainList(horizontalFraction: Double = 0.5) {
+        require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
+        val target = settleInMainList(horizontalFraction)
         check(isEnabled()) { "Compose target is disabled: $this" }
-        page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
 
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
-    protected fun Locator.scrollComposeInMainList() {
-        settleInMainList()
+    protected fun Locator.scrollComposeInMainList(verticalInset: Double = 8.0) {
+        settleInMainList(verticalInset = verticalInset)
     }
 
-    private fun Locator.settleInMainList(): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleInMainList(
+        horizontalFraction: Double = 0.5,
+        verticalInset: Double = 8.0,
+    ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
+        var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
+        fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
+            before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
+                kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
+                kotlin.math.abs(before.height - after.height) < 1.0
+
         var stableFrames = 0
         var attempts = 0
         var lastBounds = "unavailable"
         while (System.nanoTime() < deadline) {
-            val viewport = checkNotNull(list.boundingBox())
+            val viewport = list.boundingBox()
             val target = boundingBox()
-            if (target != null) {
-                val top = viewport.y + 8.0
-                val bottom = viewport.y + viewport.height - 8.0
-                val centerX = target.x + target.width / 2.0
+            if (viewport != null && target != null) {
+                val top = viewport.y + verticalInset
+                val bottom = viewport.y + viewport.height - verticalInset
+                val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=$target, list=$viewport"
                 if (target.width > 0 && target.height > 0 &&
                     target.y >= top && target.y + target.height <= bottom &&
-                    centerX >= viewport.x && centerX <= viewport.x + viewport.width
+                    clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
-                    val last = previous
-                    stableFrames = if (last != null && kotlin.math.abs(last.x - target.x) < 1.0 &&
-                        kotlin.math.abs(last.y - target.y) < 1.0 &&
-                        kotlin.math.abs(last.width - target.width) < 1.0 &&
-                        kotlin.math.abs(last.height - target.height) < 1.0
-                    ) stableFrames + 1 else 0
+                    stableFrames = if (unchanged(previous, target) && unchanged(previousViewport, viewport)) {
+                        stableFrames + 1
+                    } else {
+                        0
+                    }
                     if (stableFrames >= 3) return target
                     previous = target
+                    previousViewport = viewport
                 } else {
                     previous = null
+                    previousViewport = null
                     stableFrames = 0
                     // A wheel event is animated by Compose. Send one bounded step, then wait for
                     // the target to move before issuing another; avoid accumulating stale deltas.
@@ -242,6 +359,7 @@ abstract class WebE2ESupport {
                 }
             } else {
                 previous = null
+                previousViewport = null
                 stableFrames = 0
             }
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -263,6 +381,29 @@ abstract class WebE2ESupport {
     protected fun Locator.clickComposeAndDismiss() {
         clickCompose()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    /**
+     * Open the capture editor from an initialized, real flight-history screen.
+     * Its loading/empty state changes the lazy-list geometry; a visible semantics
+     * node alone does not guarantee that the canvas is ready to receive a click.
+     */
+    protected fun Page.openFlightEditor() {
+        locator("#tripventory-startup").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        locator("#flight-history-header").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+"))
+        locator("#flight-history-availability").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
+        // One real click, never retry a toggle. Require the actual editor transition
+        // and focus handoff before sending input or interacting with its date picker.
+        locator("#open-flight-editor").clickComposeInMainList()
+        locator("#close-flight-editor").waitFor()
+        locator("#origin-airport-field").waitFor()
+        locator("#flight-origin-focus-ready").waitFor()
     }
 
     protected fun Page.selectAirportSuggestion(label: String) {
@@ -370,32 +511,33 @@ abstract class WebE2ESupport {
     }
 
     protected fun enableManualCountryMarking() {
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/manual-country-marking"))
+        val request = backendRequest("/__test/manual-country-marking")
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
         assertEquals(204, response.statusCode(), "Local test hook must switch on marking countries by hand")
     }
 
     /** Seeds one flight through the real API so list and detail tests do not depend on provider search. */
-    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED") {
+    protected fun seedManualFlight(number: String, origin: String, destination: String, departure: String, arrival: String, timePrecision: String = "EXACT_INSTANT", status: String = "COMPLETED"): String {
         val body = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"$origin","destinationIata":"$destination","departure":{"localDateTime":"$departure"},"arrival":{"localDateTime":"$arrival"},"status":"$status","timePrecision":"$timePrecision"}}"""
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/flights/manual"))
+        val request = backendRequest("/api/v1/flights/manual")
             .timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
         assertEquals(201, response.statusCode(), "Seeding a flight must succeed: ${response.body()}")
+        return response.body()
     }
 
-    protected fun resetDemoTravelData() {
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/__test/reset"))
+    protected open fun resetDemoTravelData() {
+        val request = backendRequest("/__test/reset")
             .timeout(Duration.ofSeconds(5))
             .POST(HttpRequest.BodyPublishers.noBody())
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
         assertEquals(204, response.statusCode(), "E2E test isolation endpoint must clear the local demo user's travel data")
     }
 
@@ -412,9 +554,11 @@ abstract class WebE2ESupport {
         }
         targetPage.onRequestFailed { request ->
             // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
-            val supersededRead = request.method() == "GET" &&
-                (request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled")
-            if (request.url().contains("/api/") && !supersededRead) {
+            val cancelled = request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled"
+            val supersededRead = request.method() == "GET" && cancelled
+            val cancelledByClose = closingContext && (cancelled || request.failure() == "NS_BINDING_ABORTED")
+            // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
+            if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
                 failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
@@ -480,64 +624,46 @@ abstract class WebE2ESupport {
         }
         if (evidenceRequested(phone)) {
             val viewport = requireNotNull(page.viewportSize())
+            val mainList = page.locator("#main-scroll-list")
+            // Dialog checkpoints may not expose the underlying main list. For
+            // ordinary screens record the actual Compose layout, not the browser
+            // viewport alone: resizing the browser does not synchronously remeasure
+            // the canvas or replace the mobile navigation with the desktop rail.
+            val originalListBounds = if (mainList.isVisible) mainList.boundingBox() else null
             page.setViewportSize(390, 844)
+            if (originalListBounds != null && viewport.width != 390) {
+                page.waitForCondition {
+                    val bounds = mainList.boundingBox()
+                    bounds != null && bounds.width <= 391.0
+                }
+            }
             ready.scrollComposeIntoView()
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
+            if (originalListBounds != null) {
+                var stableFrames = 0
+                page.waitForCondition {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                    val bounds = mainList.boundingBox()
+                    val restored = bounds != null &&
+                        kotlin.math.abs(bounds.x - originalListBounds.x) < 1.0 &&
+                        kotlin.math.abs(bounds.y - originalListBounds.y) < 1.0 &&
+                        kotlin.math.abs(bounds.width - originalListBounds.width) < 1.0 &&
+                        kotlin.math.abs(bounds.height - originalListBounds.height) < 1.0
+                    stableFrames = if (restored) stableFrames + 1 else 0
+                    stableFrames >= 3
+                }
+            }
         }
     }
 
-    protected fun artifactsDirectory(): Path = Paths.get(
+    protected open fun artifactsDirectory(): Path = Paths.get(
         System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
     ).toAbsolutePath().normalize()
 
     companion object {
-        private lateinit var playwright: Playwright
-        internal lateinit var browser: Browser
-        internal val webBaseUrl = System.getProperty("tripventory.web.baseUrl", "http://127.0.0.1:8080")
         internal val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
-
-        @JvmStatic
-        @BeforeAll
-        fun launchBrowser() {
-            playwright = Playwright.create()
-            val browserName = System.getenv("TRIPVENTORY_E2E_BROWSER") ?: "chromium"
-            val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
-            val options = BrowserType.LaunchOptions().setHeadless(true)
-            if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
-            if (System.getProperty("os.name").lowercase().contains("linux") &&
-                System.getProperty("user.name") == "root" &&
-                browserName.equals("chromium", ignoreCase = true)
-            ) {
-                options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
-            }
-            if (browserName.equals("firefox", ignoreCase = true)) {
-                options.setFirefoxUserPrefs(
-                    mapOf(
-                        "webgl.force-enabled" to true,
-                        "webgl.disabled" to false,
-                        "layers.acceleration.force-enabled" to true,
-                        "gfx.webrender.software" to true
-                    )
-                )
-            }
-            browser = browserType(playwright, browserName).launch(options)
-        }
-
-        private fun browserType(playwright: Playwright, name: String): BrowserType = when (name.lowercase()) {
-            "chromium" -> playwright.chromium()
-            "firefox" -> playwright.firefox()
-            "webkit" -> playwright.webkit()
-            else -> error("Unsupported E2E browser '$name'. Use chromium, firefox or webkit.")
-        }
-
-        @JvmStatic
-        @AfterAll
-        fun closeBrowser() {
-            if (::browser.isInitialized) browser.close()
-            if (::playwright.isInitialized) playwright.close()
-        }
     }
 }
 
