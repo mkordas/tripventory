@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -96,6 +97,7 @@ internal fun ExploreScreen(
 
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
     var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
     LaunchedEffect(quickCapture) {
         if (quickCapture) {
             quickCheckInOpen = true
@@ -106,6 +108,7 @@ internal fun ExploreScreen(
     fun selectSection(target: ExploreSection) {
         focusManager.clearFocus(force = true)
         quickCheckInOpen = false
+        candidatePreviewOpen = false
         if (target != ExploreSection.MAP) {
             openedSections = openedSections + target
         }
@@ -157,7 +160,18 @@ internal fun ExploreScreen(
                 onClose = { quickCheckInOpen = false },
             )
         } else if (selectedSection == ExploreSection.MAP) {
-            ExploreMapScreen(
+            TextButton(
+                onClick = {
+                    focusManager.clearFocus(force = true)
+                    candidatePreviewOpen = !candidatePreviewOpen
+                },
+                modifier = Modifier.testTag("explore-candidate-preview-toggle"),
+            ) {
+                Text(strings.text(if (candidatePreviewOpen) UiTextWorld.EXPLORE_PREVIEW_BACK else UiTextWorld.EXPLORE_PREVIEW_TITLE))
+            }
+            if (candidatePreviewOpen) {
+                CandidatePreviewScreen(api, readCache, accountNamespace)
+            } else ExploreMapScreen(
                 viewModel = exploreViewModel,
                 api = api,
                 placeCatalogue = placeCatalogue,
