@@ -10,6 +10,8 @@ import io.tripventory.shared.explore.GeoPoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ExploreLensTest {
@@ -74,16 +76,21 @@ class ExploreLensTest {
     fun `surprise pick is seeded reproducibly and avoids recent places`() {
         val candidates = (0 until 12).map { "place-$it" }
 
-        val first = surpriseMePlaceId(candidates, seed = 7, recentIds = emptyList())
+        val first = assertNotNull(surpriseMePlaceId(candidates, seed = 7, recentIds = emptyList()))
         val repeated = surpriseMePlaceId(candidates, seed = 7, recentIds = emptyList())
-        val afterFirst = surpriseMePlaceId(candidates, seed = 7, recentIds = listOf(first))
+        val afterFirst = assertNotNull(surpriseMePlaceId(candidates, seed = 7, recentIds = listOf(first)))
 
         assertEquals(first, repeated)
         assertNotEquals(first, afterFirst)
 
         val recent = candidates.take(10)
-        val afterTen = surpriseMePlaceId(candidates, seed = 7, recentIds = recent)
+        val afterTen = assertNotNull(surpriseMePlaceId(candidates, seed = 7, recentIds = recent))
         assertTrue(afterTen !in recent)
+    }
+
+    @Test
+    fun `surprise has no selection without candidates`() {
+        assertNull(surpriseMePlaceId(emptyList(), seed = 7, recentIds = listOf("earlier")))
     }
 
     @Test
