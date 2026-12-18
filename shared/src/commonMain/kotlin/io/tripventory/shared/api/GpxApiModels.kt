@@ -40,5 +40,7 @@ data class GpxLandmarkCandidateDto(
     val name: String,
     val distanceKm: Double,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    /** Optional exact candidate source supplied by the producer; unrelated to the landmark geoEntityId. */
+    val discoverySourceId: String? = null,
 )

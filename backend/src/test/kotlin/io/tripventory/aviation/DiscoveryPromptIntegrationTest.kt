@@ -8,7 +8,10 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -19,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -30,6 +34,7 @@ class DiscoveryPromptIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var prompts: DiscoveryPromptService
     @Autowired private lateinit var manualFlights: ManualFlightService
+    @Autowired private lateinit var roadTrips: RoadTripService
 
     private val userId: UUID = UUID.fromString("a6a6a6a6-a6a6-46a6-86a6-a6a6a6a6a601")
     private val otherUserId: UUID = UUID.fromString("a6a6a6a6-a6a6-46a6-86a6-a6a6a6a6a602")
@@ -42,6 +47,7 @@ class DiscoveryPromptIntegrationTest {
             jdbc.update("DELETE FROM discovery_prompt_dismissal WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
         }
@@ -107,6 +113,25 @@ class DiscoveryPromptIntegrationTest {
         // The 2-day stay near CDG may also surface catalogue wonders; this test is about the overland gap only.
         val gaps = prompts.prompts(userId, en).prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
         assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
+    }
+
+    @Test
+    fun `an open jaw prompt does not infer a trip from matching airports`() {
+        flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
+        flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
+        fun airportId(iata: String) = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = ?", UUID::class.java, iata
+        ) ?: error("Missing airport $iata")
+        val paris = airportId("CDG")
+        val frankfurt = airportId("FRA")
+        val unrelatedDate = LocalDate.of(2024, 4, 12)
+        roadTrips.createHistorical(
+            userId, null, unrelatedDate, unrelatedDate,
+            listOf(HistoricalCityStopInput(paris), HistoricalCityStopInput(frankfurt)), null, TravelMode.CAR
+        )
+        val prompt = prompts.prompts(userId, en).prompts.single { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
+        assertEquals(null, prompt.roadTripId)
+        assertEquals(listOf(paris.toString(), frankfurt.toString()), prompt.airportIds)
     }
 
     @Test

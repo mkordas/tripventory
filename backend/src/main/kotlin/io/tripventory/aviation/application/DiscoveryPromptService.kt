@@ -55,6 +55,8 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
         val detected = DiscoveryPromptDetector.detect(flights, threshold, radiusKm.toDouble(), { it in dismissed }) { airport ->
             sightCache.getOrPut(airport.id) { sightsNear(userId, airport, language, radiusKm) }
         }
+        // A flight gap and a nearby landmark carry no road-trip or GPX provenance.
+        // Leave those IDs unset rather than matching by shared endpoints or a canonical place.
         val open = detected.filter { it.key !in dismissed }
         return DiscoveryPromptsView(open, detected.size - open.size, radiusKm, (radiusKm + step).takeIf { it <= maxRadius })
     }
