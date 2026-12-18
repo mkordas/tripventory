@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:road-trip-named-gpx-viewport": {
+      "owner": "test-engineering-20261218T2145Z",
+      "key": "new:road-trip-named-gpx-viewport",
+      "operation": "create test-only draft for named GPX viewport failure",
+      "expectedHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
+      "acquiredAt": "2026-12-18T21:46:11.151Z",
+      "leaseUntil": "2026-12-18T22:06:11.151Z"
+    }
+  }
 }
