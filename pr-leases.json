@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:338": {
-      "owner": "sync-after-336-20261218T1006Z",
-      "key": "pr:338",
-      "operation": "sync with main",
-      "expectedHead": "4bcec32d37fd9fabaa969c1b9a15ea4f82952edc",
-      "baseHead": "ac3edd97463bdbcf0b8754ed9ea300245cda85ab",
-      "acquiredAt": "2026-12-18T10:07:23.101Z",
-      "leaseUntil": "2026-12-18T10:27:23.101Z"
-    }
-  }
+  "leases": {}
 }
