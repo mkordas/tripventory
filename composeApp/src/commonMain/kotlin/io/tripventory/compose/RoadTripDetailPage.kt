@@ -41,6 +41,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
+import io.tripventory.shared.journey.gpxDownloadName
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
@@ -199,8 +200,9 @@ internal fun RoadTripDetailPage(
                     OutlinedButton(
                         onClick = {
                             scope.launch {
+                                val filename = gpxDownloadName(trip.title.takeIf { trip.customTitle })
                                 notice = runCatching { api.exportGpx(tripId) }
-                                    .map { gpx -> if (saveFile("tripventory-$tripId.gpx", "application/gpx+xml", gpx)) strings.text(UiTextWorld.ROAD_GPX_EXPORTED) else strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                                    .map { gpx -> if (saveFile(filename, "application/gpx+xml", gpx)) strings.text(UiTextWorld.ROAD_GPX_EXPORTED) else strings.text(UiTextWorld.ROAD_GPX_ERROR) }
                                     .getOrElse { strings.text(UiTextWorld.ROAD_GPX_ERROR) }
                             }
                         },
