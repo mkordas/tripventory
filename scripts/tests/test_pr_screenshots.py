@@ -96,11 +96,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("candidate-preview", []), (names, []))
         changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
         auto_names, auto_unknown = screens.select("auto", [changed])
-        self.assertTrue(set(names) <= set(auto_names))
+        self.assertEqual(auto_names, names)
         self.assertFalse(auto_unknown)
-        all_names, unknown = screens.select("explore, candidate-preview", [])
-        self.assertEqual(len(all_names), 10)
-        self.assertFalse(unknown)
+        explore_desktop = [name for name, size in screens.VIEWS["explore"] if size == "desktop"]
+        self.assertEqual(screens.select("explore desktop, candidate-preview", []),
+                         (explore_desktop + names, []))
+        with self.assertRaisesRegex(ValueError, "At most .* screenshots per request"):
+            screens.select("explore, candidate-preview", [])
 
     def test_collection_checkpoints_are_selectable(self):
         names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
