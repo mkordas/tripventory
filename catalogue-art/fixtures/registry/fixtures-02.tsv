@@ -1,7 +1,0 @@
-# Fixture registry for fixtures/02 (TV-870; intentionally incomplete BRIEFED shard).
-art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-arc-de-triomphe	arc-de-triomphe	fixtures/02	false	BRIEFED		
-sight-louvre	louvre	fixtures/02	true	BRIEFED		
-sight-colosseum	colosseum	fixtures/02	true	BRIEFED		
-sight-mont-blanc	mont-blanc	fixtures/02	false	BRIEFED		
-sight-hawa-mahal	hawa-mahal	fixtures/02	false	BRIEFED		

@@ -1,9 +1,0 @@
-curated_slug	unesco_ref	relation	reason
-yellowstone	28	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-everglades	76	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-serengeti	156	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-kakadu	147	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-virunga	63	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-lalibela	18	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-sagarmatha	120	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
-everest	120	RELATED_ONLY	Summit remains a distinct non-identity heritage association; no automatic park or summit visit credit.

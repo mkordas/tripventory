@@ -1,6 +1,0 @@
-# Public editorial facts for Motion stories (TV-516). One row per verified public fact; never personal data.
-# value: COUNT uses n (and of for set progress), MEASURE uses n + unit. Rows are fixtures until editorial source review (OD-13).
-subject	attribute	kind	valueType	n	of	unit	scope	label	labelKey	methodKey	version	sourceUrl	sourceName	asOf	license	credit	timeSensitive	approval	verification	rightsEvidenceUrl	methodology	reviewReference	rightsApproved	rightsNotes	assetSha256
-set:benelux	members	MEMBERSHIP	COUNT	3	3		CURRENT	Benelux	motion.catalogue.benelux	motion.method.catalogue.setMembers	catalogue-2026.12	https://www.benelux.int/en/	Benelux Union	2026-12-01	CC0	Benelux Union	true	NONE	PENDING				false		
-airport:ZUDC	elevation	RECORD	MEASURE	4411		m	LIFETIME	Daocheng Yading Airport	motion.catalogue.airportZUDC	motion.method.catalogue.airportElevation	catalogue-2026.12	https://ourairports.com/airports/ZUDC/	OurAirports	2026-12-01	PD	OurAirports	false	NONE	PENDING				false		
-airport:SLLP	elevation	RECORD	MEASURE	4061		m	LIFETIME	El Alto International Airport	motion.catalogue.airportSLLP	motion.method.catalogue.airportElevation	catalogue-2026.12	https://ourairports.com/airports/SLLP/	OurAirports	2026-12-01	PD	OurAirports	false	NONE	PENDING				false		
