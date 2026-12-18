@@ -37,6 +37,7 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#flight-origin-focus-ready",
     "#motion-keyboard",
 })
+PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
 PLAYWRIGHT_ID_WAIT = re.compile(
     r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
     r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
@@ -89,9 +90,10 @@ def assertions_from_reports(reports):
                     continue
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
-                if "TimeoutError" in first:
+                if (element.get("type") == PLAYWRIGHT_TIMEOUT_TYPE or first == PLAYWRIGHT_TIMEOUT_TYPE
+                        or first.startswith(f"{PLAYWRIGHT_TIMEOUT_TYPE}:")):
                     # Even the first Playwright line may contain raw selectors or private URLs.
-                    first = "com.microsoft.playwright.TimeoutError"
+                    first = PLAYWRIGHT_TIMEOUT_TYPE
                     candidates = chain(
                         PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
                         PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),
