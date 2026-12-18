@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:391": {
-      "owner": "dot:project:391-picker:1797627689051",
-      "key": "pr:391",
-      "operation": "fix existing country history compile failure at canonical date picker",
-      "expectedHead": "b281569ea576e344ccb24b62c3197d7d563caf42",
-      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
-      "acquiredAt": "2026-12-18T21:01:29.051Z",
-      "leaseUntil": "2026-12-18T21:21:29.051Z"
-    }
-  }
+  "leases": {}
 }
