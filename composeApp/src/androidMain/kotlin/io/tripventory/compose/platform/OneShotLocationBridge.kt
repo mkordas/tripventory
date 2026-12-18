@@ -60,7 +60,7 @@ private fun readOneShotAndroidLocation(
 ) {
     val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     val provider = manager
-        ?.getProviders(enabledOnly = true)
+        ?.getProviders(/* enabledOnly = */ true)
         ?.firstOrNull { it == LocationManager.FUSED_PROVIDER || it == LocationManager.GPS_PROVIDER || it == LocationManager.NETWORK_PROVIDER }
     if (manager == null || provider == null) {
         onResult(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
