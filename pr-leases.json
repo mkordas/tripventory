@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:355": {
-      "owner": "dot:r355:1797599701778",
-      "key": "pr:355",
-      "operation": "verified cross-environment workflow fix",
-      "expectedHead": "44d371bf974df2702e166e03fa1aa7a1a8782821",
-      "baseHead": "695e7051ec7da08f0f6a24720e45ae97973642ec",
-      "acquiredAt": "2026-12-18T13:15:04.202Z",
-      "leaseUntil": "2026-12-18T13:35:04.202Z"
-    }
-  }
+  "leases": {}
 }
