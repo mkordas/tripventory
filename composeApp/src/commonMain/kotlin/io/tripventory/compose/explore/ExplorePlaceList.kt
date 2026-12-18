@@ -450,6 +450,7 @@ private fun ExplorePlaceRow(
                     }
                 }
             }
+            place.publishedScore?.let { SightScoreBadge(it.score) }
             if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
             else IconButton(
                 onClick = onOpenClick,

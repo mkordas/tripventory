@@ -114,6 +114,7 @@ class JdbcEntityDetailRepository(
             unescoKind = base.unescoRef?.let { unesco.kindsByRef[it]?.name },
             artKey = base.artKey,
             shortDescription = shortDescription,
+            publishedScore = if (base.type == "ATTRACTION") JdbcPublishedSightScores(jdbc).forEntities(listOf(id))[id] else null,
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
             visited = visited,
             ancestors = ancestors, children = children, sets = sets, visits = visits,

@@ -39,6 +39,7 @@ data class EntityDetailDto(
     val unescoKind: String? = null,
     val artKey: String? = null,
     val shortDescription: String? = null,
+    val publishedScore: PublishedSightScore? = null,
 )
 
 @Serializable

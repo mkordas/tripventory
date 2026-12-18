@@ -193,7 +193,11 @@ internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: (() -> 
     val sets = filter.setCodes.sorted().map { setDisplayName(it) }
     val countries = filter.countryIso3.map { TerritoryNames.nameFor(it, strings.language) }.sorted()
     val continents = filter.continentCodes.sorted().map { strings.text("explore.continent_${it.lowercase()}") }
-    val labels = listOfNotNull(status) + categories + rarities + sets + countries + continents
+    val minimum = filter.minimumScoreHundredths?.let {
+        val label = filter.minimumScoreDimension?.labelKey() ?: UiTextWorld.SIGHT_SCORE_TITLE
+        strings.text(label) + " " + strings.decimal(it / 100.0, 1) + "+"
+    }
+    val labels = listOfNotNull(status, minimum) + categories + rarities + sets + countries + continents
     if (labels.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
         Row(

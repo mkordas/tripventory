@@ -244,10 +244,12 @@ internal fun ExploreMapScreen(
         }
     }
 
+    val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
     val toolbarChips: @Composable () -> Unit = {
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
+            hasPublishedScores = hasPublishedScores,
         )
         val activeFilterCount = listOf(
             uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
@@ -257,6 +259,7 @@ internal fun ExploreMapScreen(
             uiState.query.filter.setCodes.isNotEmpty(),
             uiState.query.filter.countryIso3.isNotEmpty(),
             uiState.query.filter.continentCodes.isNotEmpty(),
+            uiState.query.filter.minimumScoreHundredths != null,
             !uiState.query.filter.queryText.isNullOrBlank(),
         ).count { it }
         ExploreFilterToggle(
@@ -387,6 +390,15 @@ internal fun ExploreMapScreen(
                                 }
                             } else null,
                         )
+                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null) {
+                            CanonicalScoreTools(
+                                uiState = uiState, accountNamespace = accountNamespace,
+                                onMinimum = viewModel::setMinimumScore,
+                                onSort = viewModel::setSort,
+                                onStatus = viewModel::setStatus,
+                                onOpen = openEntity,
+                            )
+                        }
                         // On wide screens the toolbar stays open after applying a facet. Keep
                         // selected names visible alongside the counts without repeating Clear.
                         if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)

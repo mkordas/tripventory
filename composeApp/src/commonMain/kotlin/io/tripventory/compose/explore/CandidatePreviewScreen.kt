@@ -174,7 +174,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                 label = { Text(strings.text(UiTextWorld.EXPLORE_SORT_NAME)) })
             FilterChip(selected = scoreSort && scoreDimension == null,
                 onClick = { scoreSort = true; scoreDimension = null; selected = null },
-                label = { Text(strings.text("sight.score.title")) }, modifier = Modifier.testTag("candidate-preview-score-sort"))
+                label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) }, modifier = Modifier.testTag("candidate-preview-score-sort"))
             SightScoreDimension.entries.forEach { dimension ->
                 FilterChip(selected = scoreSort && scoreDimension == dimension,
                     onClick = { scoreSort = true; scoreDimension = dimension; selected = null },
@@ -184,11 +184,11 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
         if (scoreSort) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = minimumScore == null, onClick = { minimumScore = null; selected = null },
-                    label = { Text(strings.text("sight.score.any")) })
+                    label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_ANY)) })
                 listOf(800, 900, 950, 980).forEach { threshold ->
                     FilterChip(selected = minimumScore == threshold,
                         onClick = { minimumScore = threshold; selected = null },
-                        label = { Text(strings.decimal(threshold / 100.0, 1) + "+") },
+                        label = { Text(strings.decimal(threshold / 100.0, if (threshold % 10 == 0) 1 else 2) + "+") },
                         modifier = Modifier.testTag("candidate-preview-score-min-$threshold"))
                 }
             }
@@ -197,8 +197,8 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             val first = current.places.firstOrNull { it.id == comparisonId }
             if (first != null) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text("sight.score.compare") + ": " + first.name, Modifier.weight(1f))
-                    TextButton(onClick = { comparisonId = null }) { Text(strings.text("sight.score.compare.clear")) }
+                    Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE) + ": " + first.name, Modifier.weight(1f))
+                    TextButton(onClick = { comparisonId = null }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR)) }
                 }
             }
         }
@@ -217,7 +217,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             onOpen = { id -> focus.clearFocus(); selected = byMapId[id] },
             focusedCountry = filtered.singleOrNull()?.countries?.joinToString(" · "),
             fitKey = when {
-                category != null -> "category:${category}|query:${query.trim()}"
+                category != null || minimumScore != null -> "category:${category}|query:${query.trim()}|score:${minimumScore}|${scoreDimension}"
                 query.isNotBlank() -> "query:${query.trim()}"
                 else -> ""
             },
@@ -243,15 +243,15 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                         val otherScore = other?.score
                         if (other != null && otherScore != null) {
                             SightScoreComparison(other.name, otherScore, selectedResult.name, score)
-                            TextButton(onClick = { comparisonId = null }) { Text(strings.text("sight.score.compare.clear")) }
+                            TextButton(onClick = { comparisonId = null }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR)) }
                         } else {
                             TextButton(onClick = { comparisonId = selectedResult.id; selected = null },
                                 modifier = Modifier.testTag("candidate-preview-compare-select")) {
-                                Text(strings.text("sight.score.compare.select"))
+                                Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_SELECT))
                             }
                         }
                     } else {
-                        Text(strings.text("sight.score.unrated"), style = MaterialTheme.typography.bodyMedium)
+                        Text(strings.text(UiTextWorld.SIGHT_SCORE_UNRATED), style = MaterialTheme.typography.bodyMedium)
                     }
                     TextButton(
                         onClick = { selected = null },

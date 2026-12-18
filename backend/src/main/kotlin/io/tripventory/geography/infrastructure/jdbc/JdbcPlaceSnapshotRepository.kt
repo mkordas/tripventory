@@ -176,6 +176,7 @@ class JdbcPlaceSnapshotRepository(
             }
         }
         val parentsByChild = loadParentCountries(lookupIds)
+        val scores = JdbcPublishedSightScores(jdbc).forEntities(raw.map { it.geoEntityId })
         return raw.map { row ->
             val direct = parentsByChild[row.geoEntityId].orEmpty()
             val viaCity = row.withinCityBoundaryParentId?.let { parentsByChild[it].orEmpty() }.orEmpty()
@@ -184,7 +185,8 @@ class JdbcPlaceSnapshotRepository(
                 parentCountries = combined,
                 explore = row.explore.copy(
                     unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
-                    aliasConflict = row.geoEntityId in conflicts
+                    aliasConflict = row.geoEntityId in conflicts,
+                    publishedScore = scores[row.geoEntityId]
                 )
             )
         }

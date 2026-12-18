@@ -25,4 +25,32 @@ class SightScoreTest {
         assertEquals(listOf(1000, 900, 800, 700, 600), profile.averageHundredths)
         assertEquals(SightScoreDimension.WOW, profile.strongest)
     }
+
+    @Test
+    fun roundingNeverControlsRankingOrThreshold() {
+        fun uniform(value: Int) = SightScore(value, value, value, value, value, "Fixture", "test", SightScoreStatus.REVIEWED)
+        val a = uniform(991)
+        val b = uniform(994)
+        assertEquals(99, a.displayedTenths())
+        assertEquals(99, b.displayedTenths())
+        assertEquals(100, uniform(995).displayedTenths())
+        assertEquals(0, uniform(0).displayedTenths())
+        assertEquals(100, uniform(1000).displayedTenths())
+        assertEquals(99400, b.totalTenThousandths)
+        val ranked = SightRanking.reviewed(mapOf("b" to a, "c" to b, "a" to b, "pilot" to score))
+        assertEquals(listOf("a", "c", "b"), ranked.map { it.id })
+        assertEquals(listOf(1, 1, 3), ranked.map { it.rank })
+        assertEquals(listOf(1, 2, 3), ranked.map { it.ordinal })
+        assertNull(SightRanking.prefix(ranked, 10))
+        assertNull(TravelScoreProfile.from(mapOf("a" to a)).strongest)
+    }
+
+    @Test
+    fun personalWeightsNormalizeExactlyAndNeverChangeOfficialTotal() {
+        assertEquals(listOf(30, 25, 20, 15, 10), PersonalSightWeights.normalize(List(5) { 0 }))
+        assertEquals(listOf(34, 33, 33, 0, 0), PersonalSightWeights.normalize(listOf(1, 1, 1, 0, 0)))
+        val weights = PersonalSightWeights.normalize(listOf(90, 2, 17, 100, 8))
+        assertEquals(100, weights.sum())
+        assertEquals(score.totalTenThousandths, score.personalTotalTenThousandths(PersonalSightWeights.defaults))
+    }
 }

@@ -584,6 +584,13 @@ class ExploreIndex(
                         .thenBy { it.place.id }
                 )
             }
+            ExploreSort.SCORE, ExploreSort.SCORE_WOW, ExploreSort.SCORE_UNIQUE,
+            ExploreSort.SCORE_SIGNIFICANCE, ExploreSort.SCORE_ATMOSPHERE, ExploreSort.SCORE_EXPERIENCE -> {
+                list.sortWith(
+                    compareByDescending<Entry> { it.place.publishedScore?.score?.orderedValue(sort.scoreDimension) ?: -1 }
+                        .thenBy { it.place.id }
+                )
+            }
             ExploreSort.DATE_WANTED -> {
                 val dates = HashMap<String, Long>(list.size * 2)
                 for (e in list) {
@@ -655,6 +662,8 @@ class ExploreIndex(
         val countries = filter.countryIso3.mapNotNull { it.trim().uppercase().takeIf(String::isNotEmpty) }.toSet()
         val continents = filter.continentCodes.mapNotNull { it.trim().uppercase().takeIf(String::isNotEmpty) }.toSet()
         val autoVisitModes = filter.autoVisitModes
+        val minimumScore = filter.minimumScoreHundredths
+        val minimumScoreDimension = filter.minimumScoreDimension
         val queryTokens = filter.queryText?.let { ExploreText.tokenize(ExploreText.fold(it)) }?.takeIf { it.isNotEmpty() }
 
         val hasStaticConstraints: Boolean =
@@ -665,6 +674,7 @@ class ExploreIndex(
                 countries.isNotEmpty() ||
                 continents.isNotEmpty() ||
                 autoVisitModes.isNotEmpty() ||
+                minimumScore != null ||
                 queryTokens != null
 
         fun matchesStatic(entry: Entry): Boolean {
@@ -677,6 +687,8 @@ class ExploreIndex(
             if (countries.isNotEmpty() && p.countryIso3.none { it.trim().uppercase() in countries }) return false
             if (continents.isNotEmpty() && p.continentCodes.none { it.trim().uppercase() in continents }) return false
             if (autoVisitModes.isNotEmpty() && p.autoVisit !in autoVisitModes) return false
+            if (minimumScore != null &&
+                (p.publishedScore?.score?.orderedValue(minimumScoreDimension) ?: -1) < minimumScore * 100) return false
             if (queryTokens != null && !matchesText(entry, queryTokens)) return false
             return true
         }

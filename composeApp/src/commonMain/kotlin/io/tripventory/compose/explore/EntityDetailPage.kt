@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -368,6 +369,13 @@ internal fun EntityDetailPage(
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
+                }
+                card.publishedScore?.let { published ->
+                    EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
+                        Text(strings.text(UiTextWorld.SIGHT_SCORE_RANK, strings.integer(published.rank.toLong()), strings.integer(published.rankedCount.toLong())),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        SightScoreProfile(published.score)
+                    }
                 }
                 card.shortDescription?.takeIf { it.isNotBlank() }?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium,

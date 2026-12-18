@@ -1,6 +1,7 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.api.SightScoreDimension
 
 /** Status filter chip values in Explore (`EXPLORE_LIVING_ATLAS.md`). */
 enum class ExploreStatusFilter {
@@ -16,7 +17,7 @@ enum class ExploreStatusFilter {
 }
 
 /** Deterministic sort orders for Explore results (unknown dates/distances always last). */
-enum class ExploreSort {
+enum class ExploreSort(val scoreDimension: SightScoreDimension? = null) {
     /** Lower [ExplorePlace.prominence] first, tie-broken by id. */
     PROMINENCE,
     /** Ascending minimum great-circle distance to eligible points from [ExploreQuery.origin] (unmapped last; prominence fallback without origin). */
@@ -29,6 +30,14 @@ enum class ExploreSort {
     DATE_INKED,
     /** Most recently wanted first (unknown/uncertain or un-wanted last). */
     DATE_WANTED,
+    SCORE,
+    SCORE_WOW(SightScoreDimension.WOW),
+    SCORE_UNIQUE(SightScoreDimension.UNIQUENESS),
+    SCORE_SIGNIFICANCE(SightScoreDimension.SIGNIFICANCE),
+    SCORE_ATMOSPHERE(SightScoreDimension.ATMOSPHERE),
+    SCORE_EXPERIENCE(SightScoreDimension.EXPERIENCE);
+
+    val isScore: Boolean get() = this == SCORE || scoreDimension != null
 }
 
 /** Composable filter criteria for [ExploreIndex.query] and [ExploreIndex.nodes]. */
@@ -43,7 +52,11 @@ data class ExploreFilter(
     val queryText: String? = null,
     val autoVisitModes: Set<AutoVisitMode> = emptySet(),
     val onlyUnmapped: Boolean = false,
-)
+    val minimumScoreHundredths: Int? = null,
+    val minimumScoreDimension: SightScoreDimension? = null,
+) {
+    init { require(minimumScoreHundredths == null || minimumScoreHundredths in 0..1000) }
+}
 
 /** Pinned query contract for [ExploreIndex]. */
 data class ExploreQuery(

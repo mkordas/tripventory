@@ -191,6 +191,23 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(304, get("/api/v1/places/snapshot", ifNoneMatch = "*").statusCode())
             assertEquals(200, get("/api/v1/places/snapshot", ifNoneMatch = "\"stale\"").statusCode())
 
+            // Score edits change snapshot identity even if the visible rounded badge does not change.
+            jdbc.update(
+                """INSERT INTO sight_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
+                   rationale, source, reviewed_on, review_reference)
+                   VALUES (?, 991, 991, 991, 991, 991, 'test', 'fixture', CURRENT_DATE, 'test-review')""",
+                unescoId
+            )
+            val rated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
+            assertEquals(200, rated.statusCode())
+            val ratedItem = mapper.readTree(rated.body())["places"].first { it["geoEntityId"].asString() == unescoId.toString() }
+            assertEquals(991, ratedItem.path("explore").path("publishedScore").path("score").path("wow").asInt())
+            val ratedEtag = rated.headers().firstValue("ETag").orElseThrow()
+            jdbc.update("UPDATE sight_score SET wow = 994 WHERE geo_entity_id = ?", unescoId)
+            val rescored = get("/api/v1/places/snapshot", ifNoneMatch = ratedEtag)
+            assertEquals(200, rescored.statusCode())
+            assertNotEquals(ratedEtag, rescored.headers().firstValue("ETag").orElseThrow())
+
             // Mutating place_detail changes the ETag and returns 200
             jdbc.update("UPDATE place_detail SET annual_visitors = 3000000 WHERE geo_entity_id = ?", unescoId)
             val updated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
@@ -201,6 +218,7 @@ class PlaceSnapshotIntegrationTest {
             assertEquals("COMMON", updatedUnesco["rarityTier"].asString())
         } finally {
             jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
+            jdbc.update("DELETE FROM sight_score WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", lodzId)
             jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", lodzId, unescoId)

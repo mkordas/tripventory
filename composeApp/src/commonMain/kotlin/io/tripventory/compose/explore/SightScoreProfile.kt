@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,17 +31,25 @@ import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.api.SightScoreStatus
 
 internal fun SightScoreDimension.labelKey(): String = when (this) {
-    SightScoreDimension.WOW -> "sight.score.wow"
-    SightScoreDimension.UNIQUENESS -> "sight.score.unique"
-    SightScoreDimension.SIGNIFICANCE -> "sight.score.significance"
-    SightScoreDimension.ATMOSPHERE -> "sight.score.atmosphere"
-    SightScoreDimension.EXPERIENCE -> "sight.score.experience"
+    SightScoreDimension.WOW -> UiTextWorld.SIGHT_SCORE_WOW
+    SightScoreDimension.UNIQUENESS -> UiTextWorld.SIGHT_SCORE_UNIQUE
+    SightScoreDimension.SIGNIFICANCE -> UiTextWorld.SIGHT_SCORE_SIGNIFICANCE
+    SightScoreDimension.ATMOSPHERE -> UiTextWorld.SIGHT_SCORE_ATMOSPHERE
+    SightScoreDimension.EXPERIENCE -> UiTextWorld.SIGHT_SCORE_EXPERIENCE
+}
+
+private fun SightScoreDimension.helpKey(): String = when (this) {
+    SightScoreDimension.WOW -> UiTextWorld.SIGHT_SCORE_WOW_HELP
+    SightScoreDimension.UNIQUENESS -> UiTextWorld.SIGHT_SCORE_UNIQUE_HELP
+    SightScoreDimension.SIGNIFICANCE -> UiTextWorld.SIGHT_SCORE_SIGNIFICANCE_HELP
+    SightScoreDimension.ATMOSPHERE -> UiTextWorld.SIGHT_SCORE_ATMOSPHERE_HELP
+    SightScoreDimension.EXPERIENCE -> UiTextWorld.SIGHT_SCORE_EXPERIENCE_HELP
 }
 
 private val accents = listOf(Color(0xFFE5B65F), Color(0xFFB29BE5), Color(0xFF82AFDD), Color(0xFFDE91B6), Color(0xFF75C9AF))
 
 internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimension? = null): String =
-    strings.decimal(orderedValue(dimension) / 10000.0, 2)
+    strings.decimal(displayedTenths(dimension) / 10.0, 1)
 
 @Composable
 internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null) {
@@ -50,7 +59,7 @@ internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? 
             Text(score.display(strings, dimension), color = MaterialTheme.colorScheme.onSecondaryContainer,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (score.status == SightScoreStatus.PILOT) {
-                Text(strings.text("sight.score.pilot"), style = MaterialTheme.typography.labelSmall,
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_PILOT), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer)
             }
         }
@@ -64,8 +73,8 @@ internal fun SightScoreProfile(score: SightScore, modifier: Modifier = Modifier)
     Column(modifier.fillMaxWidth().testTag("sight-score-profile"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(strings.text("sight.score.title"), style = MaterialTheme.typography.titleMedium)
-                Text(strings.text(if (score.status == SightScoreStatus.PILOT) "sight.score.pilot.note" else "sight.score.editorial"),
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), style = MaterialTheme.typography.titleMedium)
+                Text(strings.text(if (score.status == SightScoreStatus.PILOT) UiTextWorld.SIGHT_SCORE_PILOT_NOTE else UiTextWorld.SIGHT_SCORE_EDITORIAL),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             SightScoreBadge(score)
@@ -87,14 +96,15 @@ internal fun SightScoreProfile(score: SightScore, modifier: Modifier = Modifier)
             }
         }
         TextButton(onClick = { explanation = !explanation }, modifier = Modifier.testTag("sight-score-explanation")) {
-            Text(strings.text("sight.score.method"))
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_METHOD))
         }
         if (explanation) {
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
             SightScoreDimension.entries.forEach { dimension ->
-                Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.labelKey() + ".help")}",
+                Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.helpKey())}",
                     style = MaterialTheme.typography.bodySmall)
             }
-            Text(strings.text("sight.score.rationale.en"), style = MaterialTheme.typography.labelMedium)
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_RATIONALE_EN), style = MaterialTheme.typography.labelMedium)
             Text(score.rationale, style = MaterialTheme.typography.bodyMedium)
             Text(score.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -105,7 +115,7 @@ internal fun SightScoreProfile(score: SightScore, modifier: Modifier = Modifier)
 internal fun SightScoreComparison(leftName: String, left: SightScore, rightName: String, right: SightScore) {
     val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth().testTag("sight-score-comparison"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text("sight.score.compare"), style = MaterialTheme.typography.titleMedium)
+        Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) { Text(leftName, fontWeight = FontWeight.SemiBold); SightScoreBadge(left) }
             Column(Modifier.weight(1f)) { Text(rightName, fontWeight = FontWeight.SemiBold); SightScoreBadge(right) }

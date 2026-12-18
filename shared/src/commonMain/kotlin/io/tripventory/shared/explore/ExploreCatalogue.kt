@@ -69,7 +69,8 @@ class ExploreCatalogue private constructor(val version: String, val places: List
                     artKey = meta.artKey,
                     componentCount = meta.componentCount,
                     componentPoints = meta.componentPoints.map { GeoPoint(it.lat, it.lon) },
-                    autoVisit = mode
+                    autoVisit = mode,
+                    publishedScore = meta.publishedScore
                 )
             }
             return ExploreCatalogue(snapshot.version, places)

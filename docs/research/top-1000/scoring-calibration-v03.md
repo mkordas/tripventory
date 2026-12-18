@@ -16,13 +16,13 @@ Scale: 0 none, 2 weak, 4 ordinary, 6 notable, 8 exceptional internationally,
 10 world benchmark. All five or unknown. Scores are editorial judgments, not
 measurements. Zero is not missing. Source and rationale required per row.
 Weighted numerator uses integers, 0..100000 (score * 10000). Compare exact
-values; round for the locale's display only. Do not rank using rounded values,
+values; round half-up to one visible decimal for the locale only. Filters compare unrounded scores. Exact ties remain legitimate and use canonical ID for stable ordering; never adjust scores merely to break ties. Do not rank using rounded values,
 number of visitors, entrance fees, accessibility, rarity or travel points.
 
 The pilot sidecar is separate from candidate-preview geometry and from published
 canonical places. Scores in it are PILOT only and cannot establish membership,
 rank, visits or TP; a second independent review and owner agreement on anchors
-are mandatory before reviewed data can enter an edition. A provisional order in
+are mandatory before reviewed data can enter the canonical catalogue. A provisional order in
 the research preview is not an official ranking. Re-score missing candidates in
 batches, with blind comparison across types and continents; never extrapolate.
 Source identifiers refer to the existing audited nominee catalogue; do not infer
@@ -30,6 +30,23 @@ independent factual verification from them. Rationale is currently English and
 labelled as such.
 
 After review, use an explicit reviewed canonical UUID binding, preserve canonical
-identity, and freeze one edition (Top 10/100/500/1000/5000 as eligible prefixes).
-No manufactured scores to fill a collection. Exact ties remain ties; resolve
-cutoff ties with recorded editorial decisions rather than jitter.
+identity, and update the single current score for that UUID. Top 10/100/500/1000/5000
+are eligible prefixes of the current ranking; insufficient coverage must not be
+filled with provisional or fabricated scores. No historical score editions.
+No manufactured scores to fill a collection. Exact ties remain ties; order
+exact ties by canonical UUID rather than jitter. The official rank is shared;
+ordinal is a deterministic display position.
+
+## Current scores: operational publication
+
+The owner explicitly rejected score editions. The one current row in
+`sight_score` is keyed by the existing canonical attraction UUID. The
+database computes exact weighted totals. The read-only `current_sight_score`
+view ranks only active, published attractions. No write route is exposed to
+clients. An editorial operator inserts or updates reviewed scores in a
+transaction after independent review and canonical binding; the review
+reference must identify that review and the source and rationale must
+substantiate the judgment. Do not copy pilot rows into this table by default.
+Updates use `INSERT ... ON CONFLICT (geo_entity_id) DO UPDATE` and replace
+all five criteria and supporting review metadata together. Withdrawal of a
+score is a controlled deletion; no score history is required.

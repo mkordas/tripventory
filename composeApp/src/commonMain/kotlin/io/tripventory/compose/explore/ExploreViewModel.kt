@@ -82,6 +82,7 @@ internal data class ExploreUiState(
             query.filter.setCodes.isNotEmpty() ||
             query.filter.countryIso3.isNotEmpty() ||
             query.filter.continentCodes.isNotEmpty() ||
+            query.filter.minimumScoreHundredths != null ||
             !query.filter.queryText.isNullOrBlank()
 }
 
@@ -400,9 +401,18 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Changes the stable result order; distance uses the current map centre unless a richer origin is supplied. */
     fun setSort(sort: ExploreSort) {
+        val active = _uiState.value.query.filter
+        if (active.minimumScoreHundredths != null && active.minimumScoreDimension != sort.scoreDimension) {
+            applyFilter({ copy(minimumScoreDimension = sort.scoreDimension) })
+        }
         updateState {
             copy(query = query.copy(sort = sort), overlapCluster = null)
         }
+    }
+
+    fun setMinimumScore(minimum: Int?) {
+        val dimension = _uiState.value.query.sort.scoreDimension
+        applyFilter({ copy(minimumScoreHundredths = minimum, minimumScoreDimension = dimension.takeIf { minimum != null }) })
     }
 
     /** The built-in attraction sets are known before the map has loaded its catalogue. */
