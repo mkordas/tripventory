@@ -1,1 +1,1 @@
-{"schema":1,"leases":{"pr:328":{"owner":"recovery-328-1797585863996","key":"pr:328","operation":"sync","expectedHead":"2b9c4127d7a704fe0af3b023bd7be97da91f80c0","baseHead":"6d17dc4ba87aab765fdd447ae95117a4161f5f6f","acquiredAt":"2026-12-18T09:24:26.124Z","leaseUntil":"2026-12-18T09:44:26.124Z"}}}
+{"schema":1,"leases":{}}
