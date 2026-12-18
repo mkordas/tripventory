@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:341": {
+      "owner": "pd1-20261218T1055Z",
+      "key": "pr:341",
+      "operation": "record owner answer PD-1",
+      "expectedHead": "339333d195a1b1746df5f4220769fd633d6f78d0",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:55:41.678Z",
+      "leaseUntil": "2026-12-18T11:15:41.678Z"
+    }
+  }
 }
