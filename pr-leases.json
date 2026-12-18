@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:README-browser-matrix-scope": {
+      "owner": "dot:new:README-browser-matrix-scope:1797620407353",
+      "key": "new:README-browser-matrix-scope",
+      "operation": "new scoped document-browser-ci-scope",
+      "expectedHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
+      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
+      "acquiredAt": "2026-12-18T19:00:08.167Z",
+      "leaseUntil": "2026-12-18T19:20:08.167Z"
+    }
+  }
 }
