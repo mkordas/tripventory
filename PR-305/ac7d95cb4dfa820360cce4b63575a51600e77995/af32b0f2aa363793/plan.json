@@ -1,7 +1,7 @@
 {
   "pr": 305,
-  "head": "a542168924f84ac0e3f2d6aa04d07c67571d5259",
-  "revision": "a542168924f84ac0e3f2d6aa04d07c67571d5259",
+  "head": "ac7d95cb4dfa820360cce4b63575a51600e77995",
+  "revision": "ac7d95cb4dfa820360cce4b63575a51600e77995",
   "spec": "explore, collections-explore-header-phone, collections-world-icons-wide",
   "views": [
     "explore-wide",
@@ -32,5 +32,5 @@
     "explore-filter-applied-phone": "mobile",
     "explore-set-scope-wide": "desktop"
   },
-  "key": "e4a429dcd3fefd23"
+  "key": "af32b0f2aa363793"
 }
