@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "project-20261218T2159Z-391",
+      "key": "pr:391",
+      "operation": "scroll exact Country History review actions into the phone viewport",
+      "expectedHead": "2d42a171b82010071bcbcb97c0e2b3295415bbd5",
+      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "acquiredAt": "2026-12-18T22:01:18.183Z",
+      "leaseUntil": "2026-12-18T22:21:18.183Z"
+    }
+  }
 }
