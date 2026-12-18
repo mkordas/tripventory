@@ -451,6 +451,27 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `returning to Explore refreshes a concurrently replaced edition`() = runTest {
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(validSnapshot("v1", basePlaces()))
+        val requested = mutableListOf<String?>()
+        val sync = PlaceCatalogSync({ version ->
+            requested += version
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+        val vm = ExploreViewModel("acct-return-replaced")
+
+        vm.loadCatalogue(cat, "en")
+        store.save(validSnapshot("v2", basePlaces()))
+        vm.loadCatalogue(cat, "en")
+
+        assertEquals(listOf("v1", "v2"), requested)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
     fun `HTTP 304 never marks a different local edition fresh after concurrent replacement`() = runTest {
         val places = basePlaces()
         val store = PlaceLocalStore(ExploreVmTestStorage())
