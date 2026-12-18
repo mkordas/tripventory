@@ -102,8 +102,8 @@ class ExploreCatalogue private constructor(
             val server = AutoVisitMode.entries.firstOrNull { it.name == meta.autoVisit } ?: return AutoVisitMode.OFF
             if (server == AutoVisitMode.OFF || profileVersion.isNullOrBlank() || profileVersion != meta.profileVersion) return AutoVisitMode.OFF
             val facts = VisitPlaceFacts(id, lifecycle, category, meta.unescoKind, meta.countryIso3s.size, meta.componentCount)
-            val local = VisitModeResolver.resolve(profile, facts, visitClass = null, classCap = server).mode
-            return minOf(local, server)
+            // The resolver already applies the server cap; use its result, never enum ordering.
+            return VisitModeResolver.resolve(profile, facts, visitClass = null, classCap = server).mode
         }
     }
 }
