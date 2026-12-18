@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:324": {
-      "owner": "dot:body324:1797600429334",
-      "key": "pr:324",
-      "operation": "scope CI evidence to Personal Records",
-      "expectedHead": "4511447dd89d63b99cebd812f11b665e264749c7",
-      "baseHead": "4906a09b2b05b75c1e7b71a21e4aeeac6cca29f4",
-      "acquiredAt": "2026-12-18T13:27:10.106Z",
-      "leaseUntil": "2026-12-18T13:47:10.106Z"
-    }
-  }
+  "leases": {}
 }
