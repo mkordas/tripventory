@@ -195,9 +195,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     is PlaceRefreshResult.Unchanged -> {
                         // The sync verified this exact local version. Reuse the current-locale edition
                         // instead of decoding and rebuilding it a second time on HTTP 304.
+                        // With no initial map edition, recover a complete edition written concurrently
+                        // (for example, when the request started with a legacy search-only snapshot).
                         val current = cached?.takeIf { it.version == outcome.version }
                             ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
-                                ?.takeIf { it.version == outcome.version }
+                                ?.takeIf { cached == null || it.version == outcome.version }
                         if (current != null) {
                             refreshAttempted = true
                             loadedLocale = locale
