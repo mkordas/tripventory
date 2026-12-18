@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot:new:continuous-feature-delivery:1797616598468",
-      "key": "new:continuous-feature-delivery",
-      "operation": "new scoped feat-road-trip-open-saved-stops-in-maps",
-      "expectedHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T17:56:39.271Z",
-      "leaseUntil": "2026-12-18T18:16:39.271Z"
-    }
-  }
+  "leases": {}
 }
