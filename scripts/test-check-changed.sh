@@ -131,16 +131,16 @@ probe_checkpoint_gate() (
 ' 'fun test() { captureEvidence("fixture-wide") }' > "$tmp/$path"
   cd "$tmp"
   printf '%s
-' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > good 2>&1
-  grep -Fq 'ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names' good
+' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > good 2>&1 || exit 1
+  grep -Fq 'ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names' good || exit 1
   printf '%s
 ' 'fun extra() { captureEvidence("fixture-missing") }' >> "$path"
   status=0
   printf '%s
 ' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > rejected 2>&1 || status=$?
-  test "$status" -eq 1
-  grep -Fq 'Capture checkpoints missing from registry' rejected
-  grep -Fq 'fixture-missing' rejected
+  test "$status" -eq 1 || exit 1
+  grep -Fq 'Capture checkpoints missing from registry' rejected || exit 1
+  grep -Fq 'fixture-missing' rejected || exit 1
 )
 if probe_checkpoint_gate; then
   echo 'ok   E2E checkpoint check blocks a missing registration'
