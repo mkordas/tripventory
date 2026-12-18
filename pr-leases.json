@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:328": {
-      "owner": "fix-manual-20261218T115033Z",
-      "key": "pr:328",
-      "operation": "Integrate confirmed main fix for #328 catalogue gate",
-      "expectedHead": "c7248886b93058250e9f235867b5d7a88f957a4a",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T11:51:11.421Z",
-      "leaseUntil": "2026-12-18T12:11:11.421Z"
-    }
-  }
+  "leases": {}
 }
