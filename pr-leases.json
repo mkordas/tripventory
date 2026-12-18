@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:body-approved:1797616032873",
-      "key": "pr:344",
-      "operation": "Record the owner's approved editorial batch",
-      "expectedHead": "413acc3a6b0b2431a92af0d6c848ebbcaf267030",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T17:47:14.046Z",
-      "leaseUntil": "2026-12-18T18:07:14.046Z"
-    }
-  }
+  "leases": {}
 }
