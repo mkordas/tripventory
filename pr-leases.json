@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:wrapped-video-click": {
-      "owner": "dot:wrapped:video-click:6b22a8c7",
-      "key": "new:wrapped-video-click",
-      "operation": "wrapped-video-click",
-      "expectedHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "baseHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "acquiredAt": "2026-12-18T16:00:57.000Z",
-      "leaseUntil": "2026-12-18T16:20:57.000Z"
-    }
-  }
+  "leases": {}
 }
