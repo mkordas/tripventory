@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "dot:fix:382:1797623211834",
-      "key": "pr:382",
-      "operation": "mobile lens regression fix",
-      "expectedHead": "cdab0986d9516edb94659e85ad823475576907dd",
-      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
-      "acquiredAt": "2026-12-18T19:46:51.834Z",
-      "leaseUntil": "2026-12-18T20:06:51.834Z"
-    }
-  }
+  "leases": {}
 }
