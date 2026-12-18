@@ -19,6 +19,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(picker).isVisible()
         page.fillCompose("Find an option", "Cote", testTagOverride = "explore-facet-search")
         assertThat(page.locator("#explore-filter-country-CIV")).containsText("Côte d’Ivoire")
+        captureEvidence("explore-country-accent-match-phone")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         assertThat(page.locator("#explore-filter-country-FRA")).containsText("France")
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)

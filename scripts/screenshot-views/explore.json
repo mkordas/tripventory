@@ -39,6 +39,10 @@
     [
       "explore-set-scope-wide",
       "desktop"
+    ],
+    [
+      "explore-country-accent-match-phone",
+      "mobile"
     ]
   ],
   "paths": [],
