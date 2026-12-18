@@ -1,0 +1,15 @@
+class_key	max_mode	dwell_seconds	max_accuracy_m	max_speed_mps	rationale
+CANYON	SUGGEST	300	25	3.0	Large area with rim viewpoints and roads; suggestion-only.
+CAPE	SUGGEST	300	25	3.0	Headlands are crossed by coastal roads and boats; suggestion-only until field calibration (TV-825).
+CAVE	SUGGEST	300	25	3.0	Underground location is unreliable; always suggestion-only.
+DESERT	SUGGEST	300	25	3.0	Large area; always suggestion-only.
+GLACIER	SUGGEST	300	25	3.0	Large area seen from roads and flights; always suggestion-only.
+ISLAND	SUGGEST	300	25	3.0	Large area reached by ferry or flyover; always suggestion-only.
+LANDMARK	AUTO	600	15	2.0	Compact built site; AUTO still requires an individually reviewed physical-presence zone.
+PARK	SUGGEST	300	25	3.0	Large area crossed by transit roads; always suggestion-only.
+PEAK	SUGGEST	300	25	3.0	Summits are seen from below and from the air; always suggestion-only.
+UNESCO_CULTURAL	AUTO	300	25	3.0	Compact single-component cultural properties only; serial, transboundary and large zones stay suggestion-only.
+UNESCO_MIXED	SUGGEST	300	25	3.0	Usually large areas; always suggestion-only.
+UNESCO_NATURAL	SUGGEST	300	25	3.0	Large areas; always suggestion-only.
+VOLCANO	SUGGEST	300	25	3.0	Summits are seen from below and from the air; always suggestion-only.
+WATERFALL	SUGGEST	300	25	3.0	Viewed from roads, trains and opposite banks; suggestion-only until field calibration (TV-825).
