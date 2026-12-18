@@ -1,0 +1,19 @@
+{
+  "pr": 412,
+  "head": "a247b90df52101c2f0b81288dea87e8510115ede",
+  "revision": "a247b90df52101c2f0b81288dea87e8510115ede",
+  "spec": "airport-directory-empty",
+  "views": [
+    "airport-directory-empty-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-directory-empty-phone": "mobile"
+  },
+  "merge": {
+    "revision": "b30fa67da791eb7cbb9d4e64a3b30e9e7c1403a3",
+    "base": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+    "run": 50372380955
+  },
+  "key": "f06aa6cd086ad239"
+}
