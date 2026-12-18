@@ -28,6 +28,9 @@ expect() {
 expect 2 'Cannot combine --no-cities' --no-cities --cities
 expect 2 'Cannot combine --no-cities' --cities=cities15000 --no-cities
 expect 2 'Cannot combine --no-cities' --city-names --no-cities
+expect 2 'Cannot combine --no-cities' --no-cities --city-names
+expect 2 'Cannot combine --no-cities' --no-cities --cities=cities5000
+expect 2 'Lite preview cannot import city catalogues' --preview-lite --city-names
 expect 19 'PROVISION cities= localized=false' --no-cities
 expect 19 'PROVISION cities=cities15000 localized=true' --cities=cities15000 --city-names
 expect 19 'PROVISION cities=cities500 localized=false'
