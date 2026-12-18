@@ -34,11 +34,18 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
             .clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
 
+        val phoneEvidence = evidenceRequested("road-trip-map-handoff-phone")
+        if (phoneEvidence) page.setViewportSize(390, 844)
         page.locator("#road-trip-map-handoff").clickComposeInMainList()
         val dialog = page.locator("#road-trip-map-handoff-dialog")
         assertThat(dialog).containsText("Paris → Frankfurt")
         assertThat(dialog).containsText("Only these stop coordinates are sent to Google Maps.")
-        if (evidenceRequested("road-trip-map-handoff-wide")) {
+        if (phoneEvidence) {
+            assertThat(page.locator("#road-trip-map-handoff-cancel")).isVisible()
+            assertThat(page.locator("#road-trip-map-handoff-confirm")).isVisible()
+            dialog.scrollComposeInMainList()
+            captureEvidence("road-trip-map-handoff-phone")
+        } else if (evidenceRequested("road-trip-map-handoff-wide")) {
             dialog.scrollComposeInMainList()
             captureEvidence("road-trip-map-handoff-wide")
         }
