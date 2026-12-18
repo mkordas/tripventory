@@ -260,8 +260,10 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // The same session-only layer on the world map: Poland is marked, nothing else changes.
         val map = page.getByLabel("Tap a country on the map.", Page.GetByLabelOptions().setExact(false)).first()
         map.waitFor()
-        map.scrollComposeIntoView()
-        captureEvidence("airport-contacts-map-marked-wide-dark")
+        if (evidenceRequested("airport-contacts-map-marked-wide-dark")) {
+            map.scrollComposeIntoView()
+            captureEvidence("airport-contacts-map-marked-wide-dark")
+        }
 
         page.setViewportSize(390, 844)
         shelf.scrollIntoViewIfNeeded()
