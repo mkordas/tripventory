@@ -83,16 +83,31 @@ fun EmptyState(modifier: Modifier = Modifier, unknown: Boolean = false) {
  * Failure with a retry action. The retry button takes focus when it appears so keyboard and screen-reader users land on the recovery action.
  */
 @Composable
-fun RetryState(error: UserFacingError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun RetryState(
+    error: UserFacingError,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    tag: String = "screen-state-retry",
+    actionTag: String = "screen-state-retry-action",
+) {
     val strings = LocalUiStrings.current
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
-    Column(modifier = modifier.fillMaxWidth().padding(16.dp).testTag("screen-state-retry"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ErrorBanner(error = error)
+    val retryAction: @Composable () -> Unit = {
         // Release focus before the state changes, so the removed button does not drop focus to the root.
-        Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag("screen-state-retry-action")) {
+        Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag(actionTag)) {
             Text(strings.text(UiText.STATE_RETRY))
+        }
+    }
+    val grouped = error.supportCode != null
+    val insets = if (grouped) Modifier else Modifier.padding(16.dp)
+    Column(modifier = modifier.fillMaxWidth().then(insets).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (grouped) {
+            ErrorBanner(error, quiet = false, recoveryAction = retryAction)
+        } else {
+            ErrorBanner(error = error)
+            retryAction()
         }
     }
 }
@@ -110,9 +125,19 @@ fun OfflineOrStaleNotice(offline: Boolean, lastUpdated: String?, modifier: Modif
         offline -> strings.text(UiText.STATE_OFFLINE)
         else -> return
     }
+    ScreenStateNotice(message, modifier)
+}
+
+/** A non-blocking, announced notice; stale or partial data need not mean the device is offline. */
+@Composable
+fun ScreenStateNotice(
+    message: String,
+    modifier: Modifier = Modifier,
+    tag: String = "screen-state-notice",
+) {
     Text(
         message,
         style = MaterialTheme.typography.labelMedium,
-        modifier = modifier.fillMaxWidth().testTag("screen-state-notice").semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().testTag(tag).semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
