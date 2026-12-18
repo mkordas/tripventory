@@ -1,32 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:384": {
-      "owner": "dot:fix1913:1797617783476",
-      "key": "pr:384",
-      "operation": "Integrate existing merged Lost to Time fix into 3 exact failing branches",
-      "expectedHead": "0b35f67f31a90d9eee3188cfe05a6dc1675e4e8d",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:16:24.196Z",
-      "leaseUntil": "2026-12-18T18:36:24.196Z"
-    },
-    "pr:386": {
-      "owner": "dot:fix1913:1797617783476",
-      "key": "pr:386",
-      "operation": "Integrate existing merged Lost to Time fix into 3 exact failing branches",
-      "expectedHead": "0b35f67f31a90d9eee3188cfe05a6dc1675e4e8d",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:16:24.196Z",
-      "leaseUntil": "2026-12-18T18:36:24.196Z"
-    },
-    "pr:387": {
-      "owner": "dot:fix1913:1797617783476",
-      "key": "pr:387",
-      "operation": "Integrate existing merged Lost to Time fix into 3 exact failing branches",
-      "expectedHead": "0b35f67f31a90d9eee3188cfe05a6dc1675e4e8d",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:16:24.196Z",
-      "leaseUntil": "2026-12-18T18:36:24.196Z"
-    }
-  }
+  "leases": {}
 }
