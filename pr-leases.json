@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:397": {
-      "owner": "dot:body1913:397:1797617824569",
-      "key": "pr:397",
-      "operation": "correct required PR body heading and declare no UI",
-      "expectedHead": "69ce1f2b5622c1c91067d23da8209eaac5787520",
-      "baseHead": "a8e03cea32190184cdc78d38ddad59fbf19b4999",
-      "acquiredAt": "2026-12-18T18:17:10.126Z",
-      "leaseUntil": "2026-12-18T18:37:10.126Z"
-    }
-  }
+  "leases": {}
 }
