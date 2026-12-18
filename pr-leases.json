@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:safe-e2e-failure-site": {
-      "owner": "dot:new:safe-e2e-failure-site:1797619996521",
-      "key": "new:safe-e2e-failure-site",
-      "operation": "new scoped report-safe-e2e-timeout-callsite",
-      "expectedHead": "fbab0df41e56ecf6cd857a84113416c6aa7684a0",
-      "baseHead": "fbab0df41e56ecf6cd857a84113416c6aa7684a0",
-      "acquiredAt": "2026-12-18T18:53:17.571Z",
-      "leaseUntil": "2026-12-18T19:13:17.571Z"
-    }
-  }
+  "leases": {}
 }
