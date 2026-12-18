@@ -63,7 +63,21 @@ case " $* " in
   *) exit 99 ;;
 esac
 EOF
-chmod +x "$tmp/bin/gh"
+# Reject unscoped claim commits in this fixture, then execute real Git.
+export CLAIM_REAL_GIT="$(command -v git)"
+cat >"$tmp/bin/git" <<'EOF'
+#!/usr/bin/env bash
+case " $* " in
+  *" commit "*" chore(workflow): claim "*)
+    if [[ "${1-} ${2-} ${3-} ${4-}" != "-c maintenance.auto=false -c gc.auto=0" ]]; then
+      echo "claim commit did not suppress maintenance" >&2
+      exit 96
+    fi
+    ;;
+esac
+"$CLAIM_REAL_GIT" "$@"
+EOF
+chmod +x "$tmp/bin/gh" "$tmp/bin/git"
 export PATH="$tmp/bin:$PATH"
 
 # Rejected input must not create either a local/remote feature branch or a PR.
@@ -91,15 +105,20 @@ if [ "$CLAIM_SCENARIO" = direct ]; then
 fi
 bash scripts/backlog-item.sh "$mode" TV-900 test >"$tmp/output" 2>&1 || rc=$?
 cat "$tmp/output"
+# Claim never needs to modify shared branch tracking config.
+[ -z "$(git config --local --get-regexp '^branch\.tv-900-test\.' || true)" ]
 if [ "$CLAIM_SCENARIO" = post-uncertain ]; then
   [ "$rc" = 3 ]
   grep -Fq 'Draft creation result unverified' "$tmp/output"
   grep -Fq 'do not retry either claim command' "$tmp/output"
+  if grep -Eq '^(Draft created|Claimed|Publish the implementation:)' "$tmp/output"; then exit 1; fi
   [ ! -e "$tmp/get-count" ] && [ ! -e "$tmp/pr-closed" ]
   [ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
   exit 0
 fi
-grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
+if [ "$rc" != 0 ] && grep -Eq '^(Draft created|Claimed|Publish the implementation:)' "$tmp/output"; then
+  echo "Unconfirmed claim looked successful"; exit 1
+fi
 case "$CLAIM_SCENARIO" in
   normal|direct) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1 ;;
   retry) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1 ;;
@@ -116,6 +135,8 @@ case "$CLAIM_SCENARIO" in
     exit 0 ;;
   *) exit 1 ;;
 esac
+grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
+grep -Fxq 'Publish the implementation: git push origin HEAD:refs/heads/tv-900-test' "$tmp/output"
 status=docs/implementation/status/TV-900.md
 metadata="$(sed -n '/^## Claim metadata$/,$p' "$status")"
 if [ "$CLAIM_SCENARIO" = direct ]; then
@@ -132,6 +153,10 @@ bash "$root/scripts/check-pr-body.sh" "$tmp/pr-body" origin/main
 printf '# TV-900 status\n\n**Status:** IMPLEMENTED\n\n%s\n' "$metadata" >"$status"
 git add "$status"
 git commit -qm implemented
+# The printed refspec also works for direct clients with no tracking branch.
+git push -q origin HEAD:refs/heads/tv-900-test
+[ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
+[ -z "$(git config --local --get-regexp '^branch\.tv-900-test\.' || true)" ]
 bash "$root/scripts/check-pr-body.sh" "$tmp/pr-body" origin/main
 printf '## What you can try\nFinal description\n' >"$tmp/bad-body"
 if bash "$root/scripts/check-pr-body.sh" "$tmp/bad-body" origin/main; then exit 1; fi

@@ -120,6 +120,23 @@ else:
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
+        result, calls = self.invoke(RUN, "--expect-head", BASE)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("run HEAD differs", result.stdout)
+        self.assertEqual(calls, [f"actions/runs/{RUN}"])
+        self.assertNotIn("Run ", result.stdout)
+
+    def test_explicit_run_with_matching_head_uses_only_that_attempt(self):
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Run {RUN} attempt 2", result.stdout)
+        self.assertEqual(calls, [
+            f"actions/runs/{RUN}",
+            f"actions/runs/{RUN}/attempts/2/jobs?per_page=100",
+            f"actions/runs/{RUN}",
+        ])
+
     def test_failed_setup_does_not_read_junit(self):
         self.jobs.append({"id": 406, "name": "Web E2E (chromium)", "status": "completed", "conclusion": "failure",
                           "started_at": STARTED, "steps": [{"name": "Download bundle revision", "conclusion": "failure"}]})
@@ -189,6 +206,26 @@ else:
         self.assertNotIn("discovery-sight-card-private", result.stdout)
         self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError", result.stdout)
         self.assertEqual(len(result.stdout.splitlines()), 3)
+        self.assertFalse(calls)
+
+    def test_timeout_without_reviewed_selector_only_reports_its_own_kotlin_call_site(self):
+        (self.directory / "TEST-explore.xml").write_text(
+            """<testsuite>
+               <testcase classname="io.tripventory.e2e.OverviewWebE2ETest" name="open card">
+                 <failure type="com.microsoft.playwright.TimeoutError">
+                   - waiting for locator('#private-locator') to be attached
+                   at app//io.tripventory.e2e.FlightsWebE2ETest.lookup(FlightsWebE2ETest.kt:88)
+                   at io.tripventory.e2e.OverviewWebE2ETest.lookup(PrivateFile.kt:92)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card$lambda$0(OverviewWebE2ETest.kt:491)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card(OverviewWebE2ETest.kt:485)
+                 </failure>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("TimeoutError; at OverviewWebE2ETest.kt:491", result.stdout)
+        for private in ["private-locator", "FlightsWebE2ETest.kt", "PrivateFile.kt", "lambda", ":485"]:
+            self.assertNotIn(private, result.stdout)
         self.assertFalse(calls)
 
     def test_timeout_type_controls_redaction_without_hiding_jvm_assertions(self):

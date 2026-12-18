@@ -36,6 +36,7 @@ class AirportWorldSetsTest {
         assertEquals(1, polar.done)
         assertEquals(2, polar.total)
     }
+
     @Test
     fun progressPreservesAllFourMembershipsAndSameCodeIdentities() {
         val active = ap("HKG", pax = 48_000_000L, lat = 23.0)
@@ -44,11 +45,18 @@ class AirportWorldSetsTest {
         val polarExtreme = ap("POL", lat = -66.5, traits = listOf("SPECIAL_APPROACH"))
         val inputs = listOf(old, closed, active, polarExtreme)
         val progress = AirportWorldSets.progress(inputs, setOf("id-old-hkg", "id-POL"))
-        assertEquals(listOf(active), progress[0].members)
-        assertEquals(emptyList(), progress[0].visited)
-        assertEquals(listOf(polarExtreme), progress[1].visited)
-        assertEquals(listOf(polarExtreme), progress[2].visited)
-        assertEquals(listOf(old), progress[3].visited)
+        assertEquals(AirportWorldSet.entries.toList(), progress.map { it.set })
+        val bySet = progress.associateBy { it.set }
+        val expected = mapOf(
+            AirportWorldSet.MEGA_HUBS to (listOf(active) to emptyList()),
+            AirportWorldSet.EXTREME_APPROACHES_STOL to (listOf(polarExtreme) to listOf(polarExtreme)),
+            AirportWorldSet.POLAR_RUNWAYS to (listOf(polarExtreme) to listOf(polarExtreme)),
+            AirportWorldSet.VAULTED_LEGENDS to (listOf(old) to listOf(old))
+        )
+        for ((set, lists) in expected) {
+            assertEquals(lists.first, bySet.getValue(set).members)
+            assertEquals(lists.second, bySet.getValue(set).visited)
+        }
         for (result in progress) {
             assertEquals(AirportWorldSets.members(result.set, inputs), result.members)
         }
