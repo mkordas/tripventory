@@ -1,7 +1,7 @@
 {
   "pr": 309,
-  "head": "a77beef4072ef184c903d56e37cf10d87cb65fe2",
-  "revision": "a77beef4072ef184c903d56e37cf10d87cb65fe2",
+  "head": "f6799e8bbd9f4e7cce2ca972fc31caf547b8e5a3",
+  "revision": "f6799e8bbd9f4e7cce2ca972fc31caf547b8e5a3",
   "spec": "flights, flight-detail, flight-recovery",
   "views": [
     "flight-list-wide",
@@ -32,5 +32,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "key": "ada16f4dab17a049"
+  "key": "54b242027735d750"
 }
