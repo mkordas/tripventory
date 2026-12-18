@@ -26,7 +26,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-candidate-preview-toggle").clickCompose()
         page.locator("#explore-map-screen").waitFor()
         val cached = page.waitForResponse({ response -> response.url().endsWith("/api/v1/explore/candidate-preview") }) {
-            page.locator("#explore-candidate-preview-toggle").clickCompose()
+            openPreviewFromMapToolbar()
         }
         assertEquals(304, cached.status())
         page.locator("#candidate-preview-map").waitFor()
@@ -52,7 +52,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun openPreview() {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#explore-candidate-preview-toggle").clickCompose()
+        openPreviewFromMapToolbar()
         page.locator("#candidate-preview-map").waitFor()
+    }
+
+    private fun openPreviewFromMapToolbar() {
+        val toolbarAction = page.locator("#explore-map-screen").locator("#explore-candidate-preview-toggle")
+        toolbarAction.clickComposeInMainList()
     }
 }

@@ -81,6 +81,8 @@ internal fun ExplorePlaceList(
     onOpenPlace: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
     onDismissOverlap: () -> Unit,
+    onClearFilters: () -> Unit,
+    onSearchEverywhere: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -90,6 +92,7 @@ internal fun ExplorePlaceList(
     val listState = rememberLazyListState()
 
     val isGlobal = uiState.isGlobalListScope
+    val globalUnmapped = remember(uiState.viewportResult.unmappedIds) { uiState.viewportResult.unmappedIds.toSet() }
     val mappedPlaces: List<ExplorePlace>
     val unmappedPlaces: List<ExplorePlace>
     if (index == null) {
@@ -99,15 +102,9 @@ internal fun ExplorePlaceList(
         mappedPlaces = emptyList()
         unmappedPlaces = uiState.activeUnmappedIds.mapNotNull { index.findById(it) }
     } else if (isGlobal) {
-        val unmappedSet = uiState.viewportResult.unmappedIds.toSet()
-        val mapped = ArrayList<ExplorePlace>(uiState.viewportResult.mappedIds.size)
-        val unmapped = ArrayList<ExplorePlace>(unmappedSet.size)
-        for (id in uiState.displayedIds) {
-            val place = index.findById(id) ?: continue
-            if (id in unmappedSet) unmapped.add(place) else mapped.add(place)
-        }
-        mappedPlaces = mapped
-        unmappedPlaces = unmapped
+        // The global index already orders mapped and unmapped rows together.
+        mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
+        unmappedPlaces = emptyList()
     } else {
         mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
         unmappedPlaces = emptyList()
@@ -142,7 +139,7 @@ internal fun ExplorePlaceList(
         userFacingError(it, strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE))
     }
     val totalVisibleCount = mappedPlaces.size + unmappedPlaces.size + if (showOverlap) overlapPlaces.size else 0
-    val screenState = resolveScreenState(
+    val screenState = if (uiState.statusFilterPending && catalogue != null) ScreenStateKind.UNKNOWN else resolveScreenState(
         count = if (catalogue != null) totalVisibleCount else null,
         loading = catalogue == null && uiState.catalogueLoading,
         error = if (catalogue == null) catError.takeUnless { uiState.catalogueOffline } else null,
@@ -191,7 +188,33 @@ internal fun ExplorePlaceList(
                     onRetry = onRetryCatalogue,
                 )
             }
-            ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+            ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> {
+                EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+                if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
+                    if (uiState.hasActiveFilters) {
+                        TextButton(
+                            onClick = {
+                                focusManager.clearFocus(force = true)
+                                onClearFilters()
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-clear-filters"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR))
+                        }
+                    }
+                    if (!isGlobal && !uiState.statusFilterPending) {
+                        TextButton(
+                            onClick = {
+                                focusManager.clearFocus(force = true)
+                                onSearchEverywhere()
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-search-everywhere"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SEARCH_EVERYWHERE))
+                        }
+                    }
+                }
+            }
             ScreenStateKind.CONTENT -> {
                 Column(Modifier.fillMaxWidth().weight(1f)) {
                 LocalExploreActions.current?.let { if (uiState.stateKnown || it.selecting) ExploreBulkWantBar(it) }
@@ -265,6 +288,7 @@ internal fun ExplorePlaceList(
                             inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
                             stateKnown = uiState.stateKnown,
                             isSelected = isSelected,
+                            unmapped = isGlobal && place.id in globalUnmapped,
                             onRowClick = {
                                 if (shouldOpenDirectly) {
                                     focusManager.clearFocus(force = true)
@@ -326,6 +350,7 @@ private fun ExplorePlaceRow(
     inkState: InkState,
     stateKnown: Boolean,
     isSelected: Boolean,
+    unmapped: Boolean = false,
     onRowClick: () -> Unit,
     onOpenClick: () -> Unit,
 ) {
@@ -393,6 +418,7 @@ private fun ExplorePlaceRow(
                 if (unescoKind != null) UnescoKindLabel(unescoKind)
                 else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                 val secondaryMeta = buildList {
+                    if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
                     place.rarity?.let { add(strings.text(it.labelKey())) }
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
                 }.joinToString(" · ")
