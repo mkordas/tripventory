@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Quiet, token-efficient Gradle test runner.
 # Usage: scripts/check.sh <module> [test-filter]
+#        scripts/check.sh --help
 #   scripts/check.sh backend '*Dashboard*'   -> :backend:test --tests '*Dashboard*'
 #   scripts/check.sh shared|composeApp       -> :<module>:jvmTest (fast; Wasm/iOS/Android targets are left to CI)
 # Prints only a one-line verdict plus failures/compile errors (max 60 lines).
@@ -8,18 +9,23 @@
 # Set CHECK_GRADLE_SCOPE=auto|full|jvmOnly|backendOnly|webOnly (default: auto).
 # Set CHECK_INCLUDE_PERF=1 to include @Tag("perf") tests during unfiltered backend runs.
 set -u
+print_usage() {
+  awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
+}
+case "${1:-}" in
+  -h|--help) print_usage; exit 0 ;;
+esac
 if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
   echo "NOT_RUN local Gradle disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
   exit 2
 fi
-cd "$(dirname "$0")/.."
-
 module="${1:-}"
 filter="${2:-}"
 if [ -z "$module" ]; then
-  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  print_usage
   exit 2
 fi
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 module="${module#:}"
 
 task="${TASK:-test}"
