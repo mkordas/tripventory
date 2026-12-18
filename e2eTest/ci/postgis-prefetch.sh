@@ -21,9 +21,18 @@ case "${1:-}" in
     deadline=$((SECONDS + 190))
     while ((SECONDS < deadline)); do
       state="$(systemctl show "$unit" --property=ActiveState --value)"
+      if [[ "$(systemctl show "$unit" --property=LoadState --value)" != loaded ]]; then
+        echo "PostGIS prefetch unit missing or not loaded." >&2
+        exit 1
+      fi
       case "$state" in
         active)
           logs
+          if [[ "$(systemctl show "$unit" --property=Result --value)" != success ||
+                "$(systemctl show "$unit" --property=ExecMainStatus --value)" != 0 ]]; then
+            echo "PostGIS prefetch failed despite active state." >&2
+            exit 1
+          fi
           exit 0
           ;;
         failed)
