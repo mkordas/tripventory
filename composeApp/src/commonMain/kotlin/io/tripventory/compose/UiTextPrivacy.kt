@@ -17,6 +17,7 @@ object UiTextPrivacy {
     const val VISIBILITY_SHARE_LINK = "privacy.visibility_share_link"
     const val LOCKED_ONLY_ME = "privacy.locked_only_me"
     const val CREATE_WRAPPED_LINK = "privacy.create_wrapped_link"
+    const val CHECK_WRAPPED_LINK = "privacy.check_wrapped_link"
     const val CREATE_TROPHY_LINK = "privacy.create_trophy_link"
     const val CREATING_LINK = "privacy.creating_link"
     const val CREATE_LINK_FAILED = "privacy.create_link_failed"

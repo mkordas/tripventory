@@ -73,8 +73,19 @@ class WrappedWebE2ETest : WebE2ESupport() {
             val copiedLink = page.evaluate("() => window.__wrappedCopiedLink") as? String
             assertTrue(copiedLink == "$webBaseUrl/#/s/$token", "The studio must copy the public TV-376 page link")
 
-            page.navigate(requireNotNull(copiedLink))
-            page.locator("#shared-snapshot-card").waitFor()
+            val sharedPage = page.context().newPage()
+            try {
+                sharedPage.navigate(requireNotNull(copiedLink))
+                sharedPage.locator("#shared-snapshot-card").waitFor()
+            } finally {
+                sharedPage.close()
+            }
+
+            setWrappedPrivacy("ONLY_ME")
+            page.locator("#wrapped-check-link").clickCompose()
+            page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
+            assertEquals(0, page.locator("#wrapped-copy-link").count(), "Revoked link must no longer be copyable")
+            assertEquals(0, page.locator("#wrapped-share-link-fallback").count(), "Revoked link must not remain visible")
         } finally {
             setWrappedPrivacy("ONLY_ME")
         }

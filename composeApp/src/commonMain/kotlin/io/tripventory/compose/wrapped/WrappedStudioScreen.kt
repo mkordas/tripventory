@@ -301,6 +301,7 @@ internal fun WrappedStudioScreen(
                 linkBusy = true
                 shareMessage = null
                 showManualShareLink = false
+                preparedShareLink = null
                 scope.launch {
                     try {
                         val settings = cancellableRunCatching { api.getPrivacySettings() }.getOrElse {
@@ -381,18 +382,28 @@ internal fun WrappedStudioScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("wrapped-share-disclosure"),
                         )
-                        if (preparedShareLink == null) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (preparedShareLink != null) {
+                                OutlinedButton(
+                                    onClick = { copyPreparedLink() },
+                                    enabled = !linkBusy,
+                                    modifier = Modifier.testTag("wrapped-copy-link")
+                                ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                            }
                             OutlinedButton(
                                 onClick = { prepareLink() },
                                 enabled = !linkBusy,
-                                modifier = Modifier.testTag("wrapped-prepare-link")
-                            ) { Text(strings.text(if (linkBusy) UiTextPrivacy.CREATING_LINK else UiTextPrivacy.CREATE_WRAPPED_LINK)) }
-                        } else {
-                            OutlinedButton(
-                                onClick = { copyPreparedLink() },
-                                enabled = !linkBusy,
-                                modifier = Modifier.testTag("wrapped-copy-link")
-                            ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                                modifier = Modifier.testTag(
+                                    if (preparedShareLink == null) "wrapped-prepare-link" else "wrapped-check-link"
+                                )
+                            ) {
+                                val label = when {
+                                    linkBusy -> UiTextPrivacy.CREATING_LINK
+                                    preparedShareLink != null -> UiTextPrivacy.CHECK_WRAPPED_LINK
+                                    else -> UiTextPrivacy.CREATE_WRAPPED_LINK
+                                }
+                                Text(strings.text(label))
+                            }
                         }
                         shareMessage?.let {
                             Text(
