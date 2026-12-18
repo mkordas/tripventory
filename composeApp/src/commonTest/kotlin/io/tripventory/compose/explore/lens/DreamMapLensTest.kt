@@ -84,7 +84,7 @@ class DreamMapLensTest {
     @Test
     fun `longest waiting sorts first while the nearest place is marked`() {
         val places = listOf(
-            place("newest", lat = 50.0, lon = 10.0, prominence = 1),
+            place("newest", lat = 50.04, lon = 10.0, prominence = 1),
             place("oldest", lat = 51.0, lon = 11.0, prominence = 2),
             place("nearest", lat = 49.99, lon = 9.99, prominence = 3),
         )
@@ -99,6 +99,8 @@ class DreamMapLensTest {
 
         assertEquals(listOf("oldest", "nearest", "newest"), model.groups.single().wants.map { it.place.id })
         assertEquals("nearest", model.groups.single().wants.single { it.isNearest }.place.id)
+        val atNewest = dreamMapModel(places, state, true, GeoPoint(50.04, 10.0))
+        assertEquals("newest", atNewest.groups.single().wants.single { it.isNearest }.place.id)
     }
 
     @Test
