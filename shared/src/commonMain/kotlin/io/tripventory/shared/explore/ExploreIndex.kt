@@ -191,30 +191,34 @@ class ExploreIndex(
         val mappedCounts = Counts(mappedMatched.size, mappedBeen, mappedWant)
         val unmappedCounts = Counts(unmappedMatched.size, unmappedBeen, unmappedWant)
 
-        if (q.sort != ExploreSort.PROMINENCE) {
-            sortEntries(mappedMatched, q.sort, bounds, q.origin, state)
-            sortEntries(unmappedMatched, q.sort, null, q.origin, state)
-        }
-
-        val mappedIds = ArrayList<String>(mappedMatched.size).apply {
-            for (e in mappedMatched) add(e.place.id)
-        }
-        val unmappedIds = ArrayList<String>(unmappedMatched.size).apply {
-            for (e in unmappedMatched) add(e.place.id)
+        val mappedIds = ArrayList<String>(mappedMatched.size)
+        val unmappedIds = ArrayList<String>(unmappedMatched.size)
+        val globallySortedIds = if (bounds == null && q.sort != ExploreSort.PROMINENCE) {
+            // Derive the two subsets from the single global ordering. Distance and state-date
+            // keys are expensive; sorting each subset first would compute every key twice.
+            val combined = ArrayList<Entry>(mappedMatched.size + unmappedMatched.size)
+            combined.addAll(mappedMatched)
+            combined.addAll(unmappedMatched)
+            sortEntries(combined, q.sort, null, q.origin, state)
+            ArrayList<String>(combined.size).apply {
+                for (e in combined) {
+                    val id = e.place.id
+                    add(id)
+                    if (e.mappable) mappedIds.add(id) else unmappedIds.add(id)
+                }
+            }
+        } else {
+            if (q.sort != ExploreSort.PROMINENCE) {
+                sortEntries(mappedMatched, q.sort, bounds, q.origin, state)
+                sortEntries(unmappedMatched, q.sort, null, q.origin, state)
+            }
+            for (e in mappedMatched) mappedIds.add(e.place.id)
+            for (e in unmappedMatched) unmappedIds.add(e.place.id)
+            null
         }
 
         return if (bounds == null) {
-            val combinedIds = if (q.sort == ExploreSort.PROMINENCE) {
-                mergeByProminence(mappedMatched, unmappedMatched)
-            } else {
-                val combined = ArrayList<Entry>(mappedMatched.size + unmappedMatched.size)
-                combined.addAll(mappedMatched)
-                combined.addAll(unmappedMatched)
-                sortEntries(combined, q.sort, null, q.origin, state)
-                ArrayList<String>(combined.size).apply {
-                    for (e in combined) add(e.place.id)
-                }
-            }
+            val combinedIds = globallySortedIds ?: mergeByProminence(mappedMatched, unmappedMatched)
             ExploreResult(
                 ids = combinedIds,
                 counts = Counts(

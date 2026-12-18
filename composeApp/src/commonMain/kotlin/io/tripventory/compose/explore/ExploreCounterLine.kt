@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.explore.Counts
 
@@ -32,6 +33,7 @@ internal fun ExploreCounterLine(
     unmappedCount: Int,
     isGlobalScope: Boolean,
     stateKnown: Boolean,
+    statusFilterPending: Boolean = false,
     showingUnmapped: Boolean,
     onToggleUnmapped: () -> Unit,
     modifier: Modifier = Modifier,
@@ -40,6 +42,7 @@ internal fun ExploreCounterLine(
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
+        statusFilterPending -> strings.text(UiText.STATE_UNKNOWN)
         !stateKnown && isGlobalScope ->
             strings.text(UiTextWorld.EXPLORE_COUNTER_PLACES_EVERYWHERE, strings.integer(counts.total.toLong()))
         !stateKnown ->

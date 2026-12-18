@@ -9,6 +9,6 @@
     "e2etest/src/*/kotlin/io/tripventory/e2e/candidatepreviewwebe2etest.kt"
   ],
   "rules": [
-    { "priority": 150, "order": 0, "patterns": ["*candidatepreviewweb*"] }
+    { "priority": 150, "order": 0, "patterns": ["*candidatepreviewscreen*", "*candidatepreviewweb*"] }
   ]
 }

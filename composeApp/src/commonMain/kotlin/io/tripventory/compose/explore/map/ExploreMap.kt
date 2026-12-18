@@ -105,6 +105,7 @@ fun ExploreMap(
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
     osmBasemapContent: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
+    contextLayer: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
     wheelZoomRequiresModifier: Boolean = false,
     showSinglePlaceLabel: Boolean = false,
 ) {
@@ -342,6 +343,8 @@ fun ExploreMap(
                     .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
             )
         }
+
+        contextLayer?.invoke(camera, Modifier.fillMaxSize())
 
         MapNodeLayer(
             camera = camera,
