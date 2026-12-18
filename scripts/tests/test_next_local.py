@@ -89,6 +89,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
                fi
                command git "$@"
              }
+             sysopen() {
+               if [[ ${DENY_NORMAL_FETCH_HEAD_OPEN:-} == 1 ]]; then
+                 print -r -- "open $*" >> "$EVENTS"
+                 return 1
+               fi
+               builtin sysopen "$@"
+             }
              script="$1"; shift; source "$script" "$@"
              """, "harness", str(LAUNCHER), *args],
             cwd=cwd or self.repo, env=dict(self.env, **extra), capture_output=True, text=True, timeout=15)
@@ -149,6 +156,16 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(prior, fetch_head.read_bytes())
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+
+    def test_fetch_head_probe_does_not_use_append_or_truncate(self):
+        worktree, fetch_head, attempt = self.new_claim_worktree()
+        fetch_head.write_text("unchanged")
+        denied = self.launch("/claim", "med", "TV-27", cwd=worktree, DENY_NORMAL_FETCH_HEAD_OPEN="1")
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
+        self.assertEqual(f"open -w -o nofollow,nonblock -u fetch_probe_fd {fetch_head}", self.events()[-1])
+        self.assertFalse(attempt.exists())
+        self.assertEqual("unchanged", fetch_head.read_text())
 
     def test_claim_preflight_never_follows_a_fetch_head_symlink(self):
         worktree, fetch_head, attempt = self.new_claim_worktree()

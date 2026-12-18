@@ -133,10 +133,12 @@ if [[ "$cmd" == /claim ]]; then
   fi
   rm -- "$probe" || die 'nie udało się usunąć testowego pliku Git; nie zużyto próby.'
   # A writable directory does not prove that Git can open an existing FETCH_HEAD.
-  # Open it for append without writing bytes; never truncate, replace, or create it here.
+  # Probe a normal write-open, not append (which could pass on macOS append-only files).
+  # In the subshell the descriptor closes without writing, truncating, or creating.
   fetch_head="$git_dir/FETCH_HEAD"
   if [[ -e "$fetch_head" || -L "$fetch_head" ]]; then
-    if [[ ! -f "$fetch_head" || -L "$fetch_head" ]] || ! (: >> "$fetch_head") 2>/dev/null; then
+    if [[ ! -f "$fetch_head" || -L "$fetch_head" ]] ||
+       ! (sysopen -w -o nofollow,nonblock -u fetch_probe_fd "$fetch_head") 2>/dev/null; then
       die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; sprawdź blokadę przed tym samym /claim.'
     fi
   fi
