@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:324": {
-      "owner": "dot:reconcile-324:1797603256757",
-      "key": "pr:324",
-      "operation": "publish verified two-parent reconciliation of PR 324",
-      "expectedHead": "c5b96cca9bba77cac3e7320f11948f462c05d0d2",
-      "baseHead": "6b9640b795c7ce1aa0918097f669b1133eeabb44",
-      "acquiredAt": "2026-12-18T14:14:19.376Z",
-      "leaseUntil": "2026-12-18T14:34:19.376Z"
-    }
-  }
+  "leases": {}
 }
