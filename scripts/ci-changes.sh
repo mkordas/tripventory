@@ -25,6 +25,9 @@ while IFS= read -r f; do
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py) ;; # changes job runs screenshot test modules
+    # These pure shell fixtures run via Python discovery in verify-jvm. The
+    # scripts under test keep their own JVM/Web rules below.
+    scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
