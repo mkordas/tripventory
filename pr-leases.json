@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:391": {
-      "owner": "dot:static-complete:391:1797633330260",
-      "key": "pr:391",
-      "operation": "Remove dismissed proposal IDs and test confirmation of the surviving selection",
-      "expectedHead": "76e7b284f930e3a2fc3adf000d1d449c9a42290a",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:35:30.260Z",
-      "leaseUntil": "2026-12-18T22:55:30.260Z"
-    }
-  }
+  "leases": {}
 }
