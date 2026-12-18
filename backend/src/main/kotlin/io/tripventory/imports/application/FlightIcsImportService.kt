@@ -231,7 +231,7 @@ class FlightIcsImportService(
             { rs, _ -> rs.getString(1) }, batchId, userId
         ).firstOrNull() ?: throw NotFoundException("ICS import batch was not found")
         if (status == "COMMITTED") throw ConflictException("Import batch is already committed")
-        val cleanName = passengerName?.trim()?.takeIf(String::isNotEmpty)?.take(120)
+        val cleanName = normalizePassengerName(passengerName)
         jdbc.update(
             """UPDATE csv_import_batch
                SET passenger_confirmed = ?,
@@ -248,14 +248,28 @@ class FlightIcsImportService(
         return csvImports.readPreview(userId, batchId)
     }
 
-    /** Commits without loading rows; backs the compact view (`TV-326`). The passenger gate still applies. */
+    /** Commits without loading rows. The supplied passenger decision is an assertion, not consent. */
     @Transactional
     fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
         if (passengerConfirmed) {
-            applyConfirmPassenger(userId, batchId, true, passengerName)
+            // Keep the same timeline → batch lock order as CSV commit. This checks persisted consent
+            // before both the first commit and idempotent replay, without rewriting the confirmation.
+            flightRepository.lockUserTimeline(userId)
+            val (confirmed, confirmedName) = jdbc.query(
+                """SELECT passenger_confirmed, passenger_confirmed_name
+                   FROM csv_import_batch
+                   WHERE id = ? AND user_id = ? AND source_schema = 'ICS' FOR UPDATE""".trimIndent(),
+                { rs, _ -> rs.getBoolean(1) to rs.getString(2) }, batchId, userId
+            ).firstOrNull() ?: throw NotFoundException("ICS import batch was not found")
+            if (!confirmed || confirmedName != normalizePassengerName(passengerName)) {
+                throw ConflictException("Passenger identity must be confirmed again before committing imported calendar flights")
+            }
         }
         csvImports.applyCommit(userId, batchId)
     }
+
+    private fun normalizePassengerName(name: String?): String? =
+        name?.trim()?.takeIf(String::isNotEmpty)?.take(120)
 
     private fun validateEvent(
         event: IcsExtractedFlight,

@@ -1,6 +1,8 @@
 package io.tripventory.compose.common
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -51,7 +53,8 @@ fun userFacingError(error: Throwable, fallback: String): UserFacingError {
 fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) =
     ErrorBanner(error, modifier, quiet = false, onDismiss = onDismiss)
 
-/** The quiet variant is opt-in; preserve the existing trailing-lambda dismiss contract. */
+/** The quiet variant is opt-in; a grouped recovery action keeps the full row for the support code. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ErrorBanner(
     error: UserFacingError,
@@ -60,6 +63,7 @@ internal fun ErrorBanner(
     onRetry: (() -> Unit)? = null,
     heading: String? = null,
     retryLabel: String? = null,
+    recoveryAction: (@Composable () -> Unit)? = null,
     onDismiss: (() -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
@@ -91,20 +95,39 @@ internal fun ErrorBanner(
                 onDismiss?.let { TextButton(onClick = it) { Text(strings.text(UiText.DISMISS)) } }
             }
             error.supportCode?.let { code ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        strings.text(UiText.SUPPORT_CODE, code),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = foreground,
-                        modifier = Modifier.weight(1f, fill = false).testTag("error-banner-support-code")
-                    )
+                val copyAction: @Composable () -> Unit = {
                     TextButton(
                         onClick = {
                             copied = platformCopyText(code) ||
                                 runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
                         },
                         modifier = Modifier.testTag("error-banner-copy")
-                    ) { Text(strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE)) }
+                    ) {
+                        Text(strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE), color = foreground)
+                    }
+                }
+                val supportText: @Composable (Modifier) -> Unit = { modifier ->
+                    Text(
+                        strings.text(UiText.SUPPORT_CODE, code),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = foreground,
+                        modifier = modifier.testTag("error-banner-support-code")
+                    )
+                }
+                if (recoveryAction == null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        supportText(Modifier.weight(1f, fill = false))
+                        copyAction()
+                    }
+                } else {
+                    supportText(Modifier.fillMaxWidth())
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().testTag("error-banner-actions"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        recoveryAction()
+                        copyAction()
+                    }
                 }
             }
             onRetry?.let { retry ->
