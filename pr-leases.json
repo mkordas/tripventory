@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot:new:app-performance:1797611555495",
-      "key": "new:app-performance",
-      "operation": "new scoped perf/airport-top-k-search",
-      "expectedHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
-      "baseHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
-      "acquiredAt": "2026-12-18T16:32:36.255Z",
-      "leaseUntil": "2026-12-18T16:52:36.255Z"
-    }
-  }
+  "leases": {}
 }
