@@ -1,0 +1,16 @@
+{
+  "pr": 366,
+  "head": "ad74fe7fd660792b6c205f81a348969805e40046",
+  "revision": "ad74fe7fd660792b6c205f81a348969805e40046",
+  "spec": "explore-history-retry",
+  "views": [
+    "explore-history-retry-ready-wide",
+    "explore-history-retry-loading-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-history-retry-ready-wide": "desktop",
+    "explore-history-retry-loading-wide": "desktop"
+  },
+  "key": "e666ab4c0c617d7d"
+}
