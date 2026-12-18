@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:421": {
-      "owner": "dot:static-complete:421:1797634044270",
-      "key": "pr:421",
-      "operation": "Keep a concurrent local edition visibly stale if it does not match the confirmed HTTP 304 version",
-      "expectedHead": "ac0356ae1a9057dee925435ae9475d97b979b3d2",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:47:24.270Z",
-      "leaseUntil": "2026-12-18T23:07:24.270Z"
-    }
-  }
+  "leases": {}
 }
