@@ -738,13 +738,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         map.scrollComposeIntoView()
 
         fun exposedPin(): Locator? {
+            val viewport = checkNotNull(page.viewportSize()) { "The screenshot context must define a viewport" }
             val card = preview.boundingBox() ?: return null
             return pins.all().firstOrNull { pin ->
                 val box = pin.boundingBox() ?: return@firstOrNull false
                 val x = box.x + box.width / 2
                 val y = box.y + box.height / 2
                 (x < card.x || x > card.x + card.width || y < card.y || y > card.y + card.height) &&
-                    x > 0 && x < page.viewportSize().width && y > 0 && y < page.viewportSize().height
+                    x > 0 && x < viewport.width && y > 0 && y < viewport.height
             }
         }
         if (exposedPin() == null) {
