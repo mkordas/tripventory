@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:321": {
+      "owner": "interaction-20261218T1137Z-321",
+      "key": "pr:321",
+      "operation": "correct viewport setup of actual historical shelf tests",
+      "expectedHead": "184ccc8e7851ca1528643ce06a94d3aa3558e1df",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T11:37:23.268Z",
+      "leaseUntil": "2026-12-18T11:57:23.268Z"
+    }
+  }
 }
