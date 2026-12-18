@@ -162,4 +162,18 @@ class HistoricalAirportResolverTest {
         ).forEach { row -> assertThrows<IllegalArgumentException>(row) { HistoricalIataCodeCatalog.parse(header + row + "\n") } }
         assertEquals(1, HistoricalIataCodeCatalog.parse(header + "hkg\t-\tMunich-Riem\tCLOSED\t-\t1992-05-16\ts\n").size)
     }
+
+    @Test
+    fun `Caribbean historical code windows preserve gaps and cutover ambiguity`() {
+        val rows = HistoricalIataCodeCatalog.parse(
+            javaClass.getResourceAsStream("/catalogue/airport-historical-codes.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        )
+        fun holders(code: String, date: String) = rows.filter { it.iata == code && it.covers(LocalDate.parse(date)) }.map { it.ident }.toSet()
+        assertEquals(setOf("MS-0001"), holders("MNI", "1996-01-01"))
+        assertTrue(holders("MNI", "2000-01-01").isEmpty())
+        assertEquals(setOf("TRPG"), holders("MNI", "2006-01-01"))
+        assertEquals(setOf("TVSV"), holders("SVD", "2017-02-13"))
+        assertEquals(setOf("TVSV", "TVSA"), holders("SVD", "2017-02-14"))
+        assertEquals(setOf("TVSA"), holders("SVD", "2017-02-15"))
+    }
 }
