@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:product-excellence": {
-      "owner": "dot:facet-recovery:1797599227956",
-      "key": "new:product-excellence",
-      "operation": "new product excellence draft",
-      "expectedHead": "d8affac75aa27c2100b0a3246648ec3c50c4ebde",
-      "baseHead": "d8affac75aa27c2100b0a3246648ec3c50c4ebde",
-      "acquiredAt": "2026-12-18T13:07:09.505Z",
-      "leaseUntil": "2026-12-18T13:27:09.505Z"
-    }
-  }
+  "leases": {}
 }
