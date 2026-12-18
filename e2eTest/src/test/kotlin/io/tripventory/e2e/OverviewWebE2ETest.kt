@@ -718,12 +718,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     private fun openGaudiComponents() {
-        page.fillCompose("Search countries, cities, sights or airports", "Works of Antoni")
-        val item = page.locator("[id^='explore-map-art-unesco-0320'], [id^='explore-map-art-unesco-320'], " +
-            "[id^='explore-map-node-'][aria-label^='Works of Antoni']").first()
+        // The curated Sagrada Família row owns UNESCO property 320 and its component points.
+        // Search the published catalogue label, not a secondary UNESCO source title.
+        page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
+        val item = page.locator("#explore-map-art-sight-sagrada-familia, #explore-map-art-unesco-0320, " +
+            "#explore-map-art-unesco-320, [id^='explore-map-node-'][aria-label^='Sagrada']").first()
         item.clickCompose()
         val preview = page.locator("[id^='explore-marker-preview-']").filter(
-            Locator.FilterOptions().setHasText("Works of Antoni"),
+            Locator.FilterOptions().setHasText("Sagrada"),
         )
         preview.waitFor()
         val pins = page.locator("[id^='explore-component-']")
