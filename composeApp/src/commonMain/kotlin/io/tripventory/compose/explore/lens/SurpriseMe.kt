@@ -80,4 +80,3 @@ internal fun SurpriseMe(
         modifier = modifier.heightIn(min = 48.dp).testTag("explore-lens-surprise"),
     )
 }
-
