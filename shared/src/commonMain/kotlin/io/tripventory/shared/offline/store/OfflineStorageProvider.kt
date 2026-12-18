@@ -18,6 +18,8 @@ class MigratingStorage(
 
     override fun putString(key: String, value: String) = primary.putString(key, value)
 
+    override suspend fun awaitPersistence() { primary.awaitPersistence(); legacy.awaitPersistence() }
+
     override fun remove(key: String) {
         primary.remove(key)
         bestEffort { legacy.remove(key) }

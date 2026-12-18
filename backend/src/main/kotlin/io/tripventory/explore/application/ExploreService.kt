@@ -13,8 +13,10 @@ import io.tripventory.shared.api.ExploreEvidenceKind
 import io.tripventory.shared.api.ExploreHistoryDto
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.api.WantMutationResultDto
+import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.BecauseKind
@@ -42,18 +44,23 @@ class ExploreService(
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun history(userId: UUID, revision: String, offset: Int, limit: Int): ExploreHistoryDto {
+    fun history(userId: UUID, revision: String, offset: Int, limit: Int, placeId: UUID? = null): ExploreHistoryDto {
         require(offset >= 0 && limit in 1..100) { "History requires a nonnegative offset and a limit from 1 to 100." }
         val projection = project(userId)
         if (projection.revision(userId.toString()) != revision) {
             throw ConflictException("Explore state changed. Refresh it before reading more history.")
         }
-        val entries = projection.history().drop(offset).take(limit + 1).toList()
+        val entries = projection.history(placeId?.toString()).drop(offset).take(limit + 1).toList()
         return ExploreHistoryDto(projection.edition, revision, entries.take(limit), (offset + limit).takeIf { entries.size > limit })
     }
 
     @Transactional
-    fun mutate(userId: UUID, placeId: UUID, command: WantMutationDto): WantMutationResultDto {
+    fun mutate(
+        userId: UUID,
+        placeId: UUID,
+        command: WantMutationDto,
+        includeUndoContext: Boolean = false,
+    ): WantMutationResultDto {
         val operationId = UUID.fromString(command.operationId)
         val digest = exploreDigest(sequenceOf(
             placeId.toString(), command.expectedIntentRevision, command.action.name,
@@ -63,7 +70,29 @@ class ExploreService(
         timelineLock.lock(userId)
         repository.receipt(userId, operationId)?.let {
             if (it.commandDigest != digest) throw ConflictException("Want operation ID was already used.")
-            return WantMutationResultDto(it.resultRevision)
+            // The idempotency revision never changes. Reconstruct the transient undo context
+            // only while this receipt still describes the current intent; never retain copied history.
+            val current = if (includeUndoContext) project(userId, placeId.toString()) else null
+            val canonical = current?.canonicalId(placeId.toString())
+            val latest = current != null && canonical != null && current.intentRevision(canonical) == it.resultRevision
+            val currentEpisodes = if (latest && canonical != null) current?.episodes?.get(canonical).orEmpty() else emptyList()
+            val undo = if (latest && it.undoPlaceId == canonical &&
+                (it.createdEpisodeId != null || it.previousEpisodeId != null)
+            ) {
+                val previous = it.previousEpisodeId?.let { id ->
+                    currentEpisodes.firstOrNull { episode -> episode.episodeId == id && episode.closedAt != null }
+                }
+                if (it.previousEpisodeId == null || previous != null)
+                    WantUndoContextDto(it.createdEpisodeId, previous?.copy(closedAt = null, closedTimeUncertain = false))
+                else null
+            } else null
+            val applied = if (latest && canonical != null) {
+                WantAppliedIntentDto(canonical, currentEpisodes.lastOrNull()?.takeIf { episode -> episode.closedAt == null })
+            } else null
+            val closed = if (latest) it.previousEpisodeId?.let { id ->
+                currentEpisodes.firstOrNull { episode -> episode.episodeId == id && episode.closedAt != null }
+            } else null
+            return WantMutationResultDto(it.resultRevision, undo, applied, closed)
         }
         val requestedId = placeId.toString()
         val projection = project(userId, requestedId)
@@ -83,7 +112,10 @@ class ExploreService(
         val rawEpisodes = projection.rawEpisodesByPlace[canonical].orEmpty()
         val lastBoundary = rawEpisodes.maxOfOrNull { Instant.parse(it.closedAt ?: it.wantedAt) }
         val at = if (lastBoundary == null) now else maxOf(now, lastBoundary.plus(1, ChronoUnit.MICROS))
-        val changed = applyAction(userId, canonicalId, command, projection, episodes, at, uncertain)
+        val reversible = command.action == WantAction.SET || command.action == WantAction.CLEAR
+        val previous = episodes.lastOrNull()?.takeIf { it.closedAt == null }
+        val createdId = if (command.action == WantAction.SET) UUID.randomUUID() else null
+        val changed = applyAction(userId, canonicalId, command, projection, episodes, at, uncertain, createdId)
         val revised = if (changed) {
             repository.advanceRevision(userId, canonicalId)
             val revisions = repository.revisions(userId)
@@ -92,14 +124,36 @@ class ExploreService(
         } else {
             projection.intentRevision(canonical)
         }
-        repository.remember(userId, operationId, WantReceipt(digest, revised))
-        return WantMutationResultDto(revised)
+        repository.remember(userId, operationId, WantReceipt(
+            digest, revised,
+            undoPlaceId = canonical.takeIf { reversible },
+            previousEpisodeId = previous?.episodeId?.takeIf { reversible && changed },
+            createdEpisodeId = createdId?.toString()?.takeIf { changed },
+        ))
+        val undo = if (includeUndoContext && reversible && changed) {
+            WantUndoContextDto(createdId?.toString(), previous)
+        } else null
+        val applied = if (includeUndoContext) {
+            val currentId = if (!changed) previous?.episodeId else when (command.action) {
+                WantAction.SET -> createdId?.toString()
+                WantAction.CLEAR -> null
+                WantAction.UNDO -> repository.receipt(userId, UUID.fromString(checkNotNull(command.episodeId)))?.previousEpisodeId
+                else -> previous?.episodeId
+            }
+            WantAppliedIntentDto(canonical, currentId?.let { id ->
+                checkNotNull(repository.episode(userId, id)).copy(geoEntityId = canonical)
+            })
+        } else null
+        val closed = if (includeUndoContext && reversible && changed) previous?.episodeId?.let { id ->
+            repository.episode(userId, id)?.takeIf { it.closedAt != null }?.copy(geoEntityId = canonical)
+        } else null
+        return WantMutationResultDto(revised, undo, applied, closed)
     }
 
     private fun validate(command: WantMutationDto) {
         val hasEpisode = command.episodeId != null
         val hasEvidence = command.evidenceId != null
-        require(hasEpisode == (command.action == WantAction.DELETE_HISTORY) && hasEvidence == (command.action == WantAction.LINK)) {
+        require(hasEpisode == (command.action in setOf(WantAction.DELETE_HISTORY, WantAction.UNDO)) && hasEvidence == (command.action == WantAction.LINK)) {
             "Want action has missing or unexpected fields."
         }
         command.episodeId?.let(UUID::fromString)
@@ -119,6 +173,7 @@ class ExploreService(
         episodes: List<WantEpisodeDto>,
         at: Instant,
         uncertain: Boolean,
+        createdId: UUID?,
     ): Boolean {
         val place = placeId.toString()
         val current = episodes.lastOrNull()?.takeIf { it.closedAt == null && place in projection.activePlaces }
@@ -128,7 +183,7 @@ class ExploreService(
                 if (current != null && fulfilment(current, facts) == null) return false
                 persistMergeBoundaries(userId, projection.rawEpisodesByPlace[place].orEmpty(), episodes)
                 current?.let { repository.close(userId, it.episodeId, at, uncertain) }
-                repository.create(userId, placeId, at, uncertain)
+                repository.create(userId, placeId, at, uncertain, checkNotNull(createdId))
             }
             WantAction.CLEAR -> {
                 if (current == null) return false
@@ -142,6 +197,25 @@ class ExploreService(
                 }
                 if (episode.linkedEvidenceId == evidenceId) return false
                 repository.link(userId, episode.episodeId, evidenceId)
+            }
+            WantAction.UNDO -> {
+                val receipt = repository.receipt(userId, UUID.fromString(checkNotNull(command.episodeId)))
+                    ?: throw NotFoundException("Original Want operation was not found.")
+                if (receipt.undoPlaceId != place || receipt.resultRevision != projection.intentRevision(place)) {
+                    throw ConflictException("The original Want operation is no longer the latest change.")
+                }
+                val created = receipt.createdEpisodeId
+                val previous = receipt.previousEpisodeId
+                if (created == null && previous == null) return false
+                if (created != null && current?.episodeId != created ||
+                    created == null && current != null ||
+                    previous != null && episodes.none { it.episodeId == previous && it.closedAt != null }
+                ) throw ConflictException("The original Want episode has changed.")
+                // Remove only the episode created by the original SET, then reopen its predecessor.
+                // No visit, footprint or TP is written; dates and evidence links are preserved.
+                persistMergeBoundaries(userId, projection.rawEpisodesByPlace[place].orEmpty(), episodes)
+                created?.let { repository.delete(userId, it) }
+                previous?.let { repository.reopen(userId, it) }
             }
             WantAction.DELETE_HISTORY -> {
                 val episode = episodes.firstOrNull { it.episodeId == command.episodeId }

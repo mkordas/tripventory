@@ -6,14 +6,14 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
-import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+@Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
@@ -75,16 +75,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Seed a real collected country; the suggestions remain read-only until confirmed.
         enableManualCountryMarking()
-        val client = HttpClient.newHttpClient()
+        val client = httpClient
         val countries = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+            backendRequest("/api/v1/countries")
                 .timeout(Duration.ofSeconds(10)).header("Accept-Language", "pl").GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )
         assertEquals(200, countries.statusCode(), countries.body())
         val italy = page.evaluate("raw => JSON.parse(raw).countries.find(c => c.isoAlpha2 === 'IT').geoEntityId", countries.body()) as String
         val visit = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+            backendRequest("/api/v1/visits")
                 .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$italy","precision":"UNKNOWN"}""")).build(),
             HttpResponse.BodyHandlers.ofString()
@@ -117,9 +117,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The minimal local profile seeds all ISO countries, but only KRK/FRA/CDG airports.
         // Resolve canonical IDs from the real country catalogue; do not assume optional demo airport imports.
         enableManualCountryMarking()
-        val client = HttpClient.newHttpClient()
+        val client = httpClient
         val countries = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/countries"))
+            backendRequest("/api/v1/countries")
                 .timeout(Duration.ofSeconds(10)).header("Accept-Language", "en").GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )
@@ -132,7 +132,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         countryIds.forEach { id ->
             val body = """{"geoEntityId":"$id","precision":"UNKNOWN"}"""
             val visit = client.send(
-                HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/visits"))
+                backendRequest("/api/v1/visits")
                     .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
                 HttpResponse.BodyHandlers.ofString()
@@ -140,7 +140,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertEquals(201, visit.statusCode(), visit.body())
         }
         val shelf = client.send(
-            HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/dashboard/rarest-finds"))
+            backendRequest("/api/v1/dashboard/rarest-finds")
                 .timeout(Duration.ofSeconds(10)).GET().build(),
             HttpResponse.BodyHandlers.ofString()
         )
@@ -293,6 +293,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.reload()
+        page.locator("#visit-place-search").waitFor()
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
         if (evidenceRequested("visits-wide") || evidenceRequested("visits-phone")) {
@@ -300,7 +301,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureResponsiveEvidence("visits-wide", "visits-phone", page.locator("#visit-place-search"))
 
-        page.locator("#explore-tab-map").clickCompose()
+        // Screenshot review temporarily changes the responsive layout and may
+        // scroll the content. Reacquire the tab inside the actual main list.
+        assertTrue(page.url().endsWith("#/explore/visits"), page.url())
+        page.locator("#explore-tab-map").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-map-screen").waitFor()
         page.locator("#explore-sight-map").waitFor()
@@ -312,11 +316,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
 
-        page.locator("#explore-toggle-map").clickCompose()
+        // After the mobile evidence capture, the browser size is restored immediately,
+        // but Compose can still expose coordinates from the old layout for several frames.
+        // Wait for the wide search field and the Explore route before interacting.
+        page.waitForCondition {
+            page.url().endsWith("#/explore") &&
+                (page.locator("#explore-omni-search").boundingBox()?.width ?: 0.0) > 500.0
+        }
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("everywhere")
-        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-sight-map").waitFor()
 
         val firstRow = page.locator("[id^=explore-result-]").first()
@@ -328,7 +339,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
 
-        page.locator("#explore-tab-collections").clickCompose()
+        page.locator("#explore-tab-collections").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/collections") }
         page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -476,7 +487,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
-        resetDemoTravelData()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
@@ -526,24 +536,33 @@ class OverviewWebE2ETest : WebE2ESupport() {
         landmarks.waitFor()
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
+        fun waitForLandmarks(visible: Boolean) {
+            landmarks.and(page.locator("[aria-selected=$visible]")).waitFor()
+        }
         fun tapColosseum() {
             canvas.scrollComposeInMainList()
             val box = checkNotNull(canvas.boundingBox())
+            val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val x = box.x + box.width * 0.531
+            val y = box.y + box.height * 0.253
+            assertTrue(x >= viewport.x && x <= viewport.x + viewport.width &&
+                y >= viewport.y && y <= viewport.y + viewport.height, "Rome must be inside the actual scroll viewport")
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
-            page.mouse().click(box.x + box.width * 0.531, box.y + box.height * 0.253)
+            page.mouse().click(x, y)
+            // Allow Compose to process the pointer input and publish the resulting semantics,
+            // including the negative case when the underlying country is selected instead.
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
-        val landmarksOn = landmarks.and(page.locator("[aria-selected=true]"))
-        val landmarksOff = landmarks.and(page.locator("[aria-selected=false]"))
-        landmarksOn.waitFor()
+        waitForLandmarks(true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         landmarks.clickComposeInMainList()
-        landmarksOff.waitFor()
+        waitForLandmarks(false)
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         tapColosseum()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         landmarks.clickComposeInMainList()
-        landmarksOn.waitFor()
+        waitForLandmarks(true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
@@ -573,9 +592,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -636,21 +653,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         target.waitFor()
         val viewport = checkNotNull(page.viewportSize())
         if (viewport.width < 840) {
-            page.locator("#main-scroll-list").waitFor()
-            // Explore's capture action is part of the scrolling header. It can leave
-            // the viewport while scrolling, so only the target must remain fully visible.
+            // Compose processes wheel input asynchronously. Re-read both boxes
+            // until the artwork settles inside the current list after a resize/check-in.
+            // Unlike pointer targets, art can legitimately touch a scroll boundary.
+            target.scrollComposeInMainList(verticalInset = -1.0)
             val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-            // Bring the target into the actual scroll viewport, not merely the browser window.
-            for (attempt in 0 until 8) {
-                val box = target.boundingBox() ?: break
-                val top = list.y + 8.0
-                val bottom = list.y + list.height - 8.0
-                if (box.y >= top && box.y + box.height <= bottom) break
-                val delta = if (box.y < top) box.y - top - 8.0 else box.y + box.height - bottom + 8.0
-                page.mouse().move(list.x + 8.0, list.y + list.height / 2.0)
-                page.mouse().wheel(0.0, delta)
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            }
             val box = checkNotNull(target.boundingBox())
             assertTrue(box.y >= list.y - 1.0 && box.y + box.height <= list.y + list.height + 1.0,
                 "Signature artwork must fit inside the scroll viewport")
@@ -669,9 +676,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
@@ -699,6 +704,131 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-omni-search").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
             .containsText("Matterhorn")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone bulk Want undo keeps place action state and detail consistent`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        val before = want.getAttribute("aria-selected") == "true"
+        fun captureWanted() {
+            want.scrollComposeIntoView(bottomInset = 90.0)
+            captureEvidence("explore-want-phone")
+        }
+        if (before) captureWanted()
+
+        val select = page.locator("#explore-bulk-select")
+        select.clickCompose(bottomInset = 90.0)
+        // The header toggle replaces the action row and inserts the selection toolbar.
+        // Wait for that new layout before targeting the now-shorter checkbox row.
+        val count = page.locator("#explore-bulk-count")
+        count.waitFor()
+        want.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("0")
+        row.scrollComposeIntoView(bottomInset = 90.0)
+        row.clickCompose(bottomInset = 90.0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(count).containsText("1")
+        page.waitForCondition {
+            row.getAttribute("aria-checked") == "true" || row.getAttribute("aria-selected") == "true"
+        }
+        assertTrue(want.isHidden(), "Individual actions must not compete with bulk selection")
+        captureEvidence("explore-bulk-phone")
+        val apply = page.locator(if (before) "#explore-bulk-clear" else "#explore-bulk-want")
+        page.waitForCondition { apply.isEnabled() }
+        apply.clickCompose(bottomInset = 90.0)
+        val undo = page.locator("#explore-bulk-undo")
+        undo.waitFor()
+        page.waitForCondition { undo.isEnabled() && select.isEnabled() }
+        select.clickCompose(bottomInset = 90.0)
+        count.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        want.waitFor()
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
+        if (!before) captureWanted()
+        undo.clickCompose(bottomInset = 90.0)
+        page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
+
+        row.clickCompose(bottomInset = 90.0)
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        page.locator("#entity-mark-visited").waitFor()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+        // Geographic context must be available even when no single art anchor exists.
+        val countryContext = page.locator("#entity-map-country-context")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(countryContext).containsText("Peru")
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-place-phone")
+        page.reload()
+        want.waitFor()
+        page.waitForCondition { (want.getAttribute("aria-selected") == "true") == before }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone repeat Want and conflicting change are clear and recoverable`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-full-list-mode").waitFor()
+        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        row.clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val id = page.url().substringAfterLast("/")
+        val want = page.locator("#explore-want-$id")
+        want.waitFor()
+        if (want.getAttribute("aria-selected") == "true") {
+            want.clickComposeInMainList()
+            page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        }
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+        page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.getByText("Marked as visited").waitFor()
+        // Check-in replaces the inline form and reloads the detail card. Wait for the
+        // persisted visit and the enabled repeat action before clicking inside the actual main viewport.
+        page.locator("#entity-visit").first().waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
+        want.clickComposeInMainList()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        want.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-go-again-phone")
+        // A deterministic server conflict exercises the real queue, blocked action and discard UI.
+        val mutationRoute = "**/api/v1/sync/mutations"
+        var injected = 0
+        page.route(mutationRoute) { route ->
+            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+                injected++
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(409).setContentType("application/json")
+                    .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
+            } else route.resume()
+        }
+        want.clickComposeInMainList()
+        val conflict = page.locator("#explore-want-conflict-$id")
+        conflict.waitFor()
+        assertTrue(!want.isEnabled(), "A conflicting edit must block another Want edit")
+        conflict.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("explore-conflict-phone")
+        page.unroute(mutationRoute)
+        val discard = page.locator("[id^='explore-want-discard-']").first()
+        page.waitForCondition { discard.isEnabled() }
+        discard.clickComposeInMainList()
+        page.waitForCondition { conflict.isHidden() && want.isEnabled() && want.getAttribute("aria-selected") == "true" }
+        assertEquals(1, injected)
+        // The expected 409 is the only browser diagnostic allowed for this deliberate injection.
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+        want.clickComposeInMainList()
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
     }
 
     @Test
@@ -739,7 +869,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `signature art is visible for the three approved sights`() = withFailureArtifact {
-        resetDemoTravelData()
         for ((name, key) in listOf("Eiffel Tower" to "eiffel", "Taj Mahal" to "taj-mahal")) {
             // Each artwork scenario starts on the canonical hub at a known viewport.
             page.setViewportSize(1440, 1000)
@@ -798,9 +927,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -857,9 +984,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
-        resetDemoTravelData()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -887,10 +1012,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
-        resetDemoTravelData()
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }

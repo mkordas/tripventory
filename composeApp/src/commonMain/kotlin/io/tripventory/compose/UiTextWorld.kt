@@ -527,4 +527,11 @@ object UiTextWorld {
     const val EXPLORE_MAP_SEARCH_LABEL = "explore.map_search_label"
     const val EXPLORE_SHEET_EXPAND = "explore.sheet_expand"
     const val EXPLORE_SHEET_COLLAPSE = "explore.sheet_collapse"
+    const val EXPLORE_ACTION_CLEAR_WANT = "explore.action_clear_want"
+    const val EXPLORE_ACTION_COUNT_VISIT = "explore.action_count_visit"
+    const val EXPLORE_ACTION_KEEP_OPEN = "explore.action_keep_open"
+    const val EXPLORE_ACTION_REMOVE_DREAM = "explore.action_remove_dream"
+    const val EXPLORE_ACTION_CONFLICT = "explore.action_conflict"
+    const val EXPLORE_BULK_SELECT = "explore.bulk_select"
+    const val EXPLORE_BULK_WANT = "explore.bulk_want"
 }

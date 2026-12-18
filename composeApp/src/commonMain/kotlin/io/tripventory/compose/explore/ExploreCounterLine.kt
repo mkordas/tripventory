@@ -35,6 +35,8 @@ internal fun ExploreCounterLine(
     showingUnmapped: Boolean,
     onToggleUnmapped: () -> Unit,
     modifier: Modifier = Modifier,
+    showBulkSelect: Boolean = false,
+    compactBulkSelect: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
@@ -85,6 +87,9 @@ internal fun ExploreCounterLine(
                 .testTag("explore-counter-line")
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
+        LocalExploreActions.current?.let { session ->
+            if (session.selecting || stateKnown && showBulkSelect) ExploreBulkSelectButton(session, compactBulkSelect)
+        }
         if (unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
             FilterChip(
                 selected = showingUnmapped,

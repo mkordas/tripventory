@@ -256,9 +256,16 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
-    val offlineTransport = remember(tokenProvider) { KtorOfflineMutationTransport.create(tokenProvider) }
+    val offlineTransport = remember(tokenProvider, offlineOutbox) {
+        KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
+            io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
+        }
+    }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
-    val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope) {
+    val exploreStore = remember(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync) {
+        io.tripventory.compose.explore.ExploreStateStore(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync)
+    }
+    val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope, exploreStore) {
         AppSessionController(
             flightApi = activeFlightApi,
             outbox = offlineOutbox,
@@ -266,7 +273,11 @@ fun App(
             offlineSync = offlineSync,
             scope = scope,
             strings = { latestStrings },
-            airportFallback = { airportCatalogue.searchOptions(it) }
+            airportFallback = { airportCatalogue.searchOptions(it) },
+            onOfflineSynced = {
+                val store = exploreStore
+                if (store.snapshot.value.serverRevision != null) store.refresh()
+            },
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
@@ -295,7 +306,7 @@ fun App(
     }
     var roadTripToEdit by remember { mutableStateOf<String?>(null) }
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
-    var roadTripPrefill by remember { mutableStateOf<List<PlaceDto>?>(null) }
+    var roadTripPrefill by remember(accountNamespace) { mutableStateOf<List<PlaceDto>?>(null) }
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     val overviewRefreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision)
@@ -659,6 +670,10 @@ fun App(
                                 overviewVisitRevision++
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onAddAirportTrip = { stops ->
+                                roadTripPrefill = stops
+                                navigateTo(AppDestination.ROAD_TRIPS)
                             }
                         )
                     }
@@ -747,7 +762,16 @@ fun App(
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
-                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            travelApi = activeTravelDataApi,
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
                         )
                     }
                 }
@@ -773,7 +797,14 @@ fun App(
                             travelDataApi = activeTravelDataApi,
                             strings = strings,
                             onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
-                            onLandmarksSaved = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onLandmarksSaved = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) }
                         )
                     }
                     item {
@@ -787,6 +818,8 @@ fun App(
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
                             api = activeTravelDataApi, entityId = card.entityId,
+                            exploreStore = exploreStore,
+                            refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
@@ -838,6 +871,11 @@ fun App(
                             section = (route as? AppRoute.Explore)?.section,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            exploreStore = exploreStore,
+                            onCheckInPlace = { id ->
+                                navigate(AppRoute.EntityCard(id))
+                                captureCheckInEntity = id
+                            },
                             onSearchEntity = { id ->
                                 val checkIn = captureCheckInSearch
                                 navigate(AppRoute.EntityCard(id))
