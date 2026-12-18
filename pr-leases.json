@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot:project:1797609596342",
+      "key": "new:project-improvements",
+      "operation": "link map decision in backlog contracts",
+      "expectedHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
+      "baseHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
+      "acquiredAt": "2026-12-18T15:59:57.109Z",
+      "leaseUntil": "2026-12-18T16:19:57.109Z"
+    }
+  }
 }
