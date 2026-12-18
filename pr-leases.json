@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "dot:interaction:6b22a8c7:1707:317",
+      "key": "pr:317",
+      "operation": "interaction-317",
+      "expectedHead": "5e3e54ce08aa9e625b1f5b55e249880e7e82be2c",
+      "baseHead": "77a17247cf27509a85f88e5f372abee47e13031e",
+      "acquiredAt": "2026-12-18T16:10:39.000Z",
+      "leaseUntil": "2026-12-18T16:30:39.000Z"
+    }
+  }
 }
