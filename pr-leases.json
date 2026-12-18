@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:363": {
-      "owner": "dot:verified-ci-root-sync:1797621268542",
-      "key": "pr:363",
-      "operation": "Integrate merged #342 to avoid re-running irrelevant Android/iOS with old CI classifier",
-      "expectedHead": "cff94ec71b93658ae01cc7f38e0d2227e60a45db",
-      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "acquiredAt": "2026-12-18T19:14:29.301Z",
-      "leaseUntil": "2026-12-18T19:34:29.301Z"
-    }
-  }
+  "leases": {}
 }
