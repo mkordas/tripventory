@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:410": {
+      "owner": "dot:static-complete:410:1797635384665",
+      "key": "pr:410",
+      "operation": "one bundle rerun to verify warm production Wasm cache requested by Michał",
+      "expectedHead": "7d05eef85a353fc6d5c4c216f0ef8705558ad2d5",
+      "baseHead": "f65ba8db45b878889c3de1b9dad3b205d959d301",
+      "acquiredAt": "2026-12-18T23:09:44.665Z",
+      "leaseUntil": "2026-12-18T23:29:44.665Z"
+    }
+  }
 }
