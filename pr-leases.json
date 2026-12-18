@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:357": {
+      "owner": "dot:static-complete:357:1797633736062",
+      "key": "pr:357",
+      "operation": "Integrate the already-merged Discovery-card pointer fix from main",
+      "expectedHead": "93fbb3ca89015e48f2edba60b174d4e3f793c0f8",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:42:16.062Z",
+      "leaseUntil": "2026-12-18T23:02:16.062Z"
+    }
+  }
 }
