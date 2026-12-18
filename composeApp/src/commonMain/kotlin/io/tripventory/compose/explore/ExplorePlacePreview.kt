@@ -29,9 +29,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
@@ -115,10 +119,26 @@ internal fun ExplorePlacePreview(
             .testTag("explore-marker-preview-${place.id}"),
     ) {
         val scroll = rememberScrollState()
+        val scrollThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
         Column(Modifier.padding(12.dp)) {
             // Reserve room for the primary action before measuring the scrollable details.
             Column(
-                modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .drawWithContent {
+                        drawContent()
+                        val maxScroll = scroll.maxValue
+                        if (maxScroll in 1 until Int.MAX_VALUE && size.height >= 20.dp.toPx()) {
+                            // Use the card's existing 12 dp padding, not the content or footer height.
+                            val x = if (layoutDirection == LayoutDirection.Ltr) size.width + 5.dp.toPx() else -5.dp.toPx()
+                            val track = size.height - 4.dp.toPx()
+                            val thumb = (track * size.height / (size.height + maxScroll))
+                                .coerceIn(16.dp.toPx(), track)
+                            val top = 2.dp.toPx() + (track - thumb) * scroll.value.toFloat() / maxScroll
+                            drawLine(scrollThumbColor, Offset(x, top), Offset(x, top + thumb), 2.dp.toPx(), StrokeCap.Round)
+                        }
+                    }
+                    .verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
