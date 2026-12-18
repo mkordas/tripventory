@@ -106,18 +106,36 @@ class MapCameraState(
      * Projects [p] into viewport pixel coordinates using the shortest horizontal wrap relative
      * to the current [center].
      */
-    fun project(p: GeoPoint): Offset {
+    fun project(p: GeoPoint): Offset = projectAt(
+        p, worldSizePx, lonToMercatorX(center.lon), latToMercatorY(center.lat),
+        viewportSize.width * 0.5, viewportSize.height * 0.5
+    )
+
+    /** Captures the current camera once for a synchronous batch of point projections. */
+    internal fun projector(): (GeoPoint) -> Offset {
         val world = worldSizePx
         val cx = lonToMercatorX(center.lon)
         val cy = latToMercatorY(center.lat)
-        val px = lonToMercatorX(Geodesic.normalizeLon(p.lon))
-        val py = latToMercatorY(p.lat)
+        val viewport = viewportSize
+        val halfWidth = viewport.width * 0.5
+        val halfHeight = viewport.height * 0.5
+        return { point -> projectAt(point, world, cx, cy, halfWidth, halfHeight) }
+    }
+
+    private fun projectAt(
+        point: GeoPoint,
+        world: Double,
+        cx: Double,
+        cy: Double,
+        halfWidth: Double,
+        halfHeight: Double,
+    ): Offset {
+        val px = lonToMercatorX(Geodesic.normalizeLon(point.lon))
+        val py = latToMercatorY(point.lat)
         var dx = px - cx
         if (dx > 0.5) dx -= 1.0
         else if (dx < -0.5) dx += 1.0
-        val sx = viewportSize.width * 0.5 + dx * world
-        val sy = viewportSize.height * 0.5 + (py - cy) * world
-        return Offset(sx.toFloat(), sy.toFloat())
+        return Offset((halfWidth + dx * world).toFloat(), (halfHeight + (py - cy) * world).toFloat())
     }
 
     /**
