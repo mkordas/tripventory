@@ -1,0 +1,55 @@
+package io.tripventory.explore.application
+
+import io.tripventory.common.UnauthorizedException
+import io.tripventory.explore.api.CandidatePreviewController
+import io.tripventory.identity.CurrentUserProvider
+import org.junit.jupiter.api.Test
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.web.context.request.ServletWebRequest
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CandidatePreviewCatalogueTest {
+    @Test
+    fun `snapshot includes all mapped candidates with unique research and known canonical identities`() {
+        val snapshot = CandidatePreviewCatalogue().snapshot
+        assertTrue(snapshot.places.size >= 3000)
+        assertEquals(64, snapshot.revision.length)
+        assertEquals(snapshot.places.size, snapshot.places.map { it.id }.toSet().size)
+        val known = snapshot.places.mapNotNull { it.canonicalIdentity }
+        assertTrue(known.isNotEmpty())
+        assertEquals(known.size, known.toSet().size)
+        assertTrue(snapshot.places.all { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 })
+        assertEquals("9/11 Memorial", snapshot.places.first { it.id == "9-11-memorial" }.name)
+    }
+    @Test
+    fun `conditional read verifies session and returns no payload for the same revision`() {
+        var authorized = true
+        val user = object : CurrentUserProvider {
+            override fun requireUserId(): UUID {
+                if (!authorized) throw UnauthorizedException("No session")
+                return UUID(0, 1)
+            }
+        }
+        val controller = CandidatePreviewController(user, CandidatePreviewCatalogue())
+        fun request(etag: String? = null): ServletWebRequest {
+            val servlet = MockHttpServletRequest("GET", "/api/v1/explore/candidate-preview")
+            etag?.let { servlet.addHeader("If-None-Match", it) }
+            return ServletWebRequest(servlet, MockHttpServletResponse())
+        }
+        val first = controller.preview(request())
+        val tag = requireNotNull(first.headers.eTag)
+        assertEquals(200, first.statusCode.value())
+        val same = controller.preview(request(tag))
+        assertEquals(304, same.statusCode.value())
+        assertNull(same.body)
+        assertEquals(200, controller.preview(request("\"different\"")).statusCode.value())
+        authorized = false
+        assertFailsWith<UnauthorizedException> { controller.preview(request(tag)) }
+    }
+
+}
