@@ -8,6 +8,8 @@ Read ticket, diff, touched code/tests and relevant sections only:
 Search symbols/ranges; widen when evidence is missing. No bulk backlog/catalogue/docs, repeated logs or unchanged evidence. Never guess owner decisions.
 
 ## Screenshots
+For each changed UI flow, tie acceptance to a real user action and expected state. Inspect the matching registered screen/state on the tested revision at applicable phone/desktop sizes. A green publication, generic capture, or static frame alone is not interaction proof. Missing action or matching evidence: PENDING, not PASS.
+
 V0: skip. CI captures automatically. Review current evidence: `scripts/screenshots.sh PR` (targeted: `--view ID`), or CI comment via [API/browser access](docs/architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path). Views: `scripts/screenshots.sh --registry FILTER`. No vision: pending, no downloads. One attempt + one supported fallback; no polling, base64, artifact hunts or rebuilds for evidence. Inspect relevant images once; fix/reinspect. Missing evidence blocks readiness; report blocker and continue.
 
 ## Invariants
@@ -28,6 +30,7 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - Lowest meaningful tests: pure shared/fakes/MockEngine, real PostGIS Testcontainers (no H2/live providers/PII), Compose Wasm Playwright (stable test tags for actions, localized content/accessibility assertions, fresh `@Tag("mobile")` phone context; resize only for explicit responsive/evidence; no fixed sleeps/console errors). PR smoke/nightly full. Reuse coverage; broaden for owner/schema/cross-cutting changes. No waived tests or invented results.
 
 ## PR lifecycle
+- Follow the active sprint in NEXT_BACKLOG.md for automatic `--next` / `--wave`; don't start unrelated features. A direct claim still uses the normal dependency and lane checks.
 - No task/commit/PR line or file cap. Complete all acceptance criteria; split only for technical/ownership/release reasons; preserve risk, write surfaces, approvals and gates.
 - Claim ticket: pinned launcher, or `scripts/backlog-item.sh --claim-direct TV-xxx [branch]` for direct clients → main-based IN_PROGRESS + draft PR; exit 4 = claimed. Verify open PR lookup; no duplicate ticket/main claims. Subscribe if supported; close stale draft/delete abandoned branch.
 - If needed, use full dev container ([README](.devcontainer/README.md), JDK 21/PostGIS): `docker compose -f compose.yaml -f .devcontainer/compose.yaml -f .devcontainer/compose.cli.yaml up --build -d`; same files + `exec dev`. Keep mounted checkout; runtime PR image isn't dev. Request narrow Docker permission if blocked; report limitations, use suitable environment. Native tools in CI/appropriate platform.
