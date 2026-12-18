@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:324": {
+      "owner": "dot:static-complete:324:1797634123416",
+      "key": "pr:324",
+      "operation": "Keep the Records fixture fix and reuse the keyboard focus fix already merged into main",
+      "expectedHead": "aea2e8cbb61fcc17d0d7a479351f2bc3b4750fb9",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:48:43.416Z",
+      "leaseUntil": "2026-12-18T23:08:43.416Z"
+    }
+  }
 }
