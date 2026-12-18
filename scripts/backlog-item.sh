@@ -79,9 +79,10 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   mkdir -p "$STATUS_DIR"
   printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
-  git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
+  git -c maintenance.auto=false -c gc.auto=0 commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   claim_head="$(git rev-parse HEAD)"
-  if ! git -c maintenance.auto=false -c gc.auto=0 push -q -u origin "$branch"; then
+  # The exact remote ref is known. Do not write upstream config in the common Git directory.
+  if ! git -c maintenance.auto=false -c gc.auto=0 push -q origin "HEAD:refs/heads/$branch"; then
     echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
     exit 3
   fi

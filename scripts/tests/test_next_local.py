@@ -57,6 +57,9 @@ printf '**TODO** · Med · TV-27\n'
         cli = self.home / "mock-codex"
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
+if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
+  printf 'git config %s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" >> "$EVENTS"
+fi
 printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
 """)
         cli.chmod(0o755)
@@ -112,7 +115,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn("Execute only TV-27", self.events()[1])
         self.assertIn("[verification=ci-only]", self.events()[1])
         self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
-        self.assertIn("Request one-time approval", self.events()[1])
+        self.assertIn("Request one-time approval for that exact command first", self.events()[1])
+        self.assertIn("Use an explicit push to the existing draft branch without -u", self.events()[1])
+        self.assertIn("On the first Git metadata permission denial, stop before retrying", self.events()[1])
+        self.assertIn("bounded symbol/line ranges; no broad file dumps", self.events()[1])
+        self.assertIn(f"--add-dir {self.coord}", self.events()[1])
+        self.assertEqual(1, self.events()[1].count("--add-dir"))
+        self.assertIn("--sandbox workspace-write --ask-for-approval on-request", self.events()[1])
         worktree, = self.root.iterdir()
         self.assertIn("Acceptance: bounded fixture", (self.coord / worktree.name / "packet.md").read_text())
         self.assertEqual(1, self.launch("/claim", "med", "TV-28", cwd=worktree).returncode)
@@ -126,6 +135,15 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def test_interactive_git_disables_incidental_maintenance_and_preserves_inherited_config(self):
+        result = self.launch(
+            "/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT="2",
+            GIT_CONFIG_KEY_0="tripventory.fixture", GIT_CONFIG_VALUE_0="keep",
+            GIT_CONFIG_KEY_1="maintenance.auto", GIT_CONFIG_VALUE_1="true",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("git config keep:false:0", self.events())
 
     def new_claim_worktree(self):
         started = self.launch("/next", "med")

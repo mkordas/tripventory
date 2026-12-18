@@ -63,7 +63,21 @@ case " $* " in
   *) exit 99 ;;
 esac
 EOF
-chmod +x "$tmp/bin/gh"
+# Reject unscoped claim commits in this fixture, then execute real Git.
+export CLAIM_REAL_GIT="$(command -v git)"
+cat >"$tmp/bin/git" <<'EOF'
+#!/usr/bin/env bash
+case " $* " in
+  *" commit "*" chore(workflow): claim "*)
+    if [[ "${1-} ${2-} ${3-} ${4-}" != "-c maintenance.auto=false -c gc.auto=0" ]]; then
+      echo "claim commit did not suppress maintenance" >&2
+      exit 96
+    fi
+    ;;
+esac
+"$CLAIM_REAL_GIT" "$@"
+EOF
+chmod +x "$tmp/bin/gh" "$tmp/bin/git"
 export PATH="$tmp/bin:$PATH"
 
 # Rejected input must not create either a local/remote feature branch or a PR.
@@ -91,6 +105,8 @@ if [ "$CLAIM_SCENARIO" = direct ]; then
 fi
 bash scripts/backlog-item.sh "$mode" TV-900 test >"$tmp/output" 2>&1 || rc=$?
 cat "$tmp/output"
+# Claim never needs to modify shared branch tracking config.
+[ -z "$(git config --local --get-regexp '^branch\.tv-900-test\.' || true)" ]
 if [ "$CLAIM_SCENARIO" = post-uncertain ]; then
   [ "$rc" = 3 ]
   grep -Fq 'Draft creation result unverified' "$tmp/output"
