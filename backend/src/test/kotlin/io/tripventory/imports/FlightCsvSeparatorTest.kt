@@ -1,11 +1,44 @@
 package io.tripventory.imports
 
 import io.tripventory.imports.domain.Rfc4180Parser
+import io.tripventory.imports.domain.CsvSchema
+import io.tripventory.imports.domain.CsvSchemaDetector
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class FlightCsvSeparatorTest {
+
+    @Test
+    fun supportedLayoutsWithBothSeparators() {
+        val layouts = mapOf(
+            CsvSchema.NATIVE to CsvSchemaDetector.nativeHeaders,
+            CsvSchema.OPENFLIGHTS to listOf("Date", "From", "To", "Flight_Number"),
+            CsvSchema.MYFLIGHTRADAR24 to listOf("Date", "Flight number", "From", "To", "Dep time", "Arr time"),
+            CsvSchema.FLIGHTY to listOf("Date", "Airline", "Flight", "From", "To", "Gate departure (scheduled)", "Gate arrival (scheduled)"),
+            CsvSchema.APP_IN_THE_AIR to listOf("From", "To", "Departure date")
+        )
+        for ((schema, headers) in layouts) {
+            for (separator in listOf(',', ';')) {
+                for (newline in listOf("\n", "\r\n")) {
+                    val header = headers.joinToString(separator.toString()) { "\"$it\"" }
+                    val row = headers.indices.joinToString(separator.toString()) { "value$it" } + separator
+                    val records = Rfc4180Parser.parseFlightLog("\uFEFF$newline$newline$header$newline$row")
+                    assertEquals(schema, CsvSchemaDetector.detect(records.first().values))
+                    assertEquals(headers, records.first().values)
+                    assertEquals(headers.indices.map { "value$it" } + "", records.last().values)
+                    assertEquals(3, records.first().rowNumber)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun commaHeaderWithSemicolonInExtraColumn() {
+        val csv = "Date,From,To,Flight_Number,\"Notes;Extra\"\n2019-05-09,FRA,KRK,LH1363,one;two"
+        assertEquals(Rfc4180Parser.parse(csv), Rfc4180Parser.parseFlightLog(csv))
+    }
+
     @Test
     fun semicolonExport() {
         val header = "\uFEFF\"Date\";From;To;Flight_Number;Notes\r\n"
