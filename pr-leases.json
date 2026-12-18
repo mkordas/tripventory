@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot:new:continuous-feature-delivery:1797618358771",
-      "key": "new:continuous-feature-delivery",
-      "operation": "new scoped feat/airport-profile-local-clock",
-      "expectedHead": "c5747e623dbc0b1023c9725468ba382bb10340ff",
-      "baseHead": "c5747e623dbc0b1023c9725468ba382bb10340ff",
-      "acquiredAt": "2026-12-18T18:25:59.557Z",
-      "leaseUntil": "2026-12-18T18:45:59.557Z"
-    }
-  }
+  "leases": {}
 }
