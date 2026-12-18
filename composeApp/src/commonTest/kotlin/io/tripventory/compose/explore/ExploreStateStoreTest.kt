@@ -232,7 +232,7 @@ class ExploreStateStoreTest {
         assertEquals("rev-old", cached.serverRevision, "Cached controls are still available")
         assertEquals(null, cached.historyRevision, "Do not request history against a persisted revision on reload")
         assertEquals("rev-current", store.refresh().historyRevision)
-        assertEquals(listOf("rev-old"), api.seenRevisions)
+        assertEquals(listOf<String?>("rev-old"), api.seenRevisions)
 
         // A subsequent cache load cannot exchange the validated revision for an older persisted one.
         cache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(),
