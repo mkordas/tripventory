@@ -53,4 +53,33 @@ status=0
 TASK=testClasses TRIPVENTORY_VERIFY_MODE=ci-only bash "$script" e2eTest > output 2>&1 || status=$?
 test "$status" -eq 2
 test ! -e ../repo/gradle-called
+# The first Gradle run can reuse skipped results written before Docker was available.
+# Exercise automatic retry from the same non-repository cwd without using real Docker.
+mkdir -p "$tmp/bin" "$tmp/retry-tmp"
+cat > "$tmp/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+[ "$#" -eq 1 ] && [ "$1" = info ]
+STUB
+cat > "$tmp/repo/gradlew" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$@" >> gradle-retry-args
+mkdir -p shared/build/test-results/jvmTest
+skipped=1
+if [ "${CHECK_RERUN:-}" = 1 ]; then skipped=0; fi
+printf '<testsuite tests="1" skipped="%s">\n' "$skipped" > shared/build/test-results/jvmTest/TEST-local.xml
+STUB
+chmod +x "$tmp/bin/docker" "$tmp/repo/gradlew"
+unset CHECK_NO_RETRY
+(
+  cd "$tmp/repo/scripts"
+  PATH="$tmp/bin:$PATH" TMPDIR="$tmp/retry-tmp" TRIPVENTORY_VERIFY_MODE='' bash ./check.sh shared
+) > output 2>&1 || {
+  cat output >&2
+  exit 1
+}
+test "$(grep -Fxc -- ':shared:jvmTest' ../repo/gradle-retry-args)" -eq 2
+test "$(grep -Fxc -- '--rerun' ../repo/gradle-retry-args)" -eq 1
+grep -Fq 'OK :shared:jvmTest (1 tests, 0 skipped)' output
+test -z "$(find "$tmp/retry-tmp" -type f -print -quit)"
 echo 'check.sh help and execution contracts passed.'
