@@ -638,7 +638,9 @@ private fun ExploreInteractiveMapPane(
     var previewDetail by remember(api, active, requestedId) { mutableStateOf<EntityDetailDto?>(null) }
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
-    LaunchedEffect(api, active, requestedId) {
+    var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
+
+    LaunchedEffect(api, active, requestedId, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
         cancellableRunCatching { api.entityDetail(requestedId) }
@@ -757,7 +759,14 @@ private fun ExploreInteractiveMapPane(
                     detail = previewDetail,
                     snapshot = uiState.stateSnapshot,
                     distanceKm = distanceKm,
-                    detailFailed = previewFailed,
+                    onRetryDetail = if (previewFailed) {
+                        {
+                            if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
+                                previewFailed = false
+                                previewAttempt++
+                            }
+                        }
+                    } else null,
                     onOpen = { onOpenEntity(place.id) },
                     onClose = { viewModel.selectPlace(null) },
                     modifier = Modifier

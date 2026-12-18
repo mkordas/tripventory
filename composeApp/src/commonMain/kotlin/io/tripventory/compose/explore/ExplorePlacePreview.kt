@@ -84,7 +84,7 @@ internal fun ExplorePlacePreview(
     detail: EntityDetailDto?,
     snapshot: ExploreStoreSnapshot,
     distanceKm: Double?,
-    detailFailed: Boolean,
+    onRetryDetail: (() -> Unit)?,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -216,12 +216,16 @@ internal fun ExplorePlacePreview(
                     modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
                 )
             }
-            if (detailFailed) {
+            if (onRetryDetail != null) {
                 Text(
                     text = strings.text(UiTextEntity.LOAD_FAILED),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                 )
+                TextButton(
+                    onClick = onRetryDetail,
+                    modifier = Modifier.testTag("explore-preview-retry-${place.id}"),
+                ) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
             }
 
             if (session != null && actionModel != null) {

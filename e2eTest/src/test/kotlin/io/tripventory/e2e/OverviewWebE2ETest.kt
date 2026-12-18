@@ -700,6 +700,43 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-serial-components-phone-dark")
     }
 
+    @Test
+    @Tag("smoke")
+    fun `Explore retries a failed marker detail without leaving the selected preview`() = withFailureArtifact {
+        resetDemoTravelData()
+        val detailRoute = "**/api/v1/entities/*"
+        var detailRequests = 0
+        var injectedFailure: String? = null
+        page.route(detailRoute) { route ->
+            if (++detailRequests == 1) {
+                injectedFailure = "503 GET ${route.request().url()}"
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+            } else {
+                route.resume()
+            }
+        }
+        try {
+            val preview = openMatterhornMarkerPreview()
+            val retry = preview.locator("[id^='explore-preview-retry-']")
+            retry.waitFor()
+            assertEquals(1, detailRequests)
+            val failure = checkNotNull(injectedFailure)
+            page.waitForCondition { failure in serverErrorResponses }
+            assertTrue(serverErrorResponses.remove(failure))
+            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+
+            page.waitForResponse({ response -> response.ok() && "503 GET ${response.url()}" == failure }) {
+                retry.clickCompose()
+            }
+            retry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            preview.waitFor()
+            assertEquals(2, detailRequests)
+            assertTrue(page.url().endsWith("#/explore"))
+        } finally {
+            page.unroute(detailRoute)
+        }
+    }
+
     private fun openMatterhornMarkerPreview(): Locator {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
