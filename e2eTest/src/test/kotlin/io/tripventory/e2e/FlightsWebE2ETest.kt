@@ -5,11 +5,14 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.util.regex.Pattern
 
@@ -65,6 +68,60 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
+        openPersonalElevationRecords(bottomInset = 24.0)
+        captureEvidence("personal-records-elevation-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
+        openPersonalElevationRecords(bottomInset = 88.0)
+        captureEvidence("personal-records-elevation-phone")
+    }
+
+    private fun openPersonalElevationRecords(bottomInset: Double) {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn"))
+            .first().clickCompose()
+        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val sight = page.url().substringAfterLast('/')
+        val heights = mapOf("summit" to 0, "riffelsee-reflection" to -430)
+        heights.forEach { (slug, metres) ->
+            // Seed deliberately synthetic measurements through the real, authenticated confirmation API.
+            val response = httpClient.send(
+                backendRequest("/api/v1/sights/$sight/achievements/$slug/confirmation")
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString("""{"observedElevationMeters":$metres}"""))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(204, response.statusCode(), "Seeding elevation $slug failed: ${response.body()}")
+        }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val records = page.locator("#personal-records")
+        val highest = records.locator("#record-observed-highest")
+        val lowest = records.locator("#record-observed-lowest")
+        revealBelow(records)
+        assertThat(highest).containsText("Highest you recorded")
+        assertThat(highest).containsText("0 m · recorded by you")
+        assertThat(lowest).containsText("Lowest you recorded")
+        assertThat(lowest).containsText("-430 m · recorded by you")
+        lowest.scrollComposeIntoView(bottomInset = bottomInset)
+        val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
+            "Both personal elevation tiles must be visible above navigation: $frames")
     }
 
     @Test
