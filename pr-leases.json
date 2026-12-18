@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "dot:static-complete:317:1797633542332",
+      "key": "pr:317",
+      "operation": "Keep the first Explore result actionable when a marker is selected in the phone half sheet",
+      "expectedHead": "756705516cf4db17b61867e22978438dbc3c9583",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:39:02.332Z",
+      "leaseUntil": "2026-12-18T22:59:02.332Z"
+    }
+  }
 }
