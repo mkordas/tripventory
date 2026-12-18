@@ -52,12 +52,16 @@ def repo_name():
     return repo
 
 
-def xml_roots(contents):
+def xml_roots(contents, *, skip_bad_encoding=False):
     for data in contents:
         try:
             yield ET.fromstring(data)
         except ET.ParseError:
             continue
+        except (LookupError, ValueError):
+            # Expat may raise these for unsupported encodings instead of ParseError.
+            if not skip_bad_encoding:
+                raise
 
 
 def assertion_lines(contents):
@@ -231,7 +235,8 @@ def main():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
             reports = (root for root in xml_roots(
-                path.read_bytes() for path in files if path.stat().st_size <= MAX_XML
+                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
+                skip_bad_encoding=True,
             ) if root.tag in {"testsuite", "testsuites"})
             first = next(reports, None)
             if first is None:

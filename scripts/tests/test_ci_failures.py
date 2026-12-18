@@ -139,9 +139,13 @@ else:
         check_pending()
         (self.directory / "TEST-malformed.xml").write_text("<testsuite>", encoding="utf-8")
         (self.directory / "TEST-unrelated.xml").write_text("<not-junit/>", encoding="utf-8")
+        (self.directory / "TEST-bad-encoding.xml").write_bytes(
+            b'<?xml version="1.0" encoding="no-such-encoding"?><testsuite/>')
         check_pending()
 
     def test_offline_accepts_valid_junit_without_assertions(self):
+        (self.directory / "TEST-bad-encoding.xml").write_bytes(
+            b'<?xml version="1.0" encoding="no-such-encoding"?><testsuite/>')
         (self.directory / "TEST-clean.xml").write_text(
             '<testsuites><testsuite><testcase name="passes"/></testsuite></testsuites>', encoding="utf-8")
         result, calls = self.invoke("--from-dir", self.directory)
