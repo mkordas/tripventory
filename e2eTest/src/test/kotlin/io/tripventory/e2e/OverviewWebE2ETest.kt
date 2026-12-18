@@ -715,6 +715,56 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone expanded Explore results expose the first place above navigation and open it`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+
+        val list = page.locator("#explore-place-list")
+        val row = list.locator("[id^='explore-result-']").first()
+        val map = page.locator("#explore-sight-map")
+        val expand = page.locator("#explore-sheet-expand")
+        val nav = page.locator("#navigation-explore")
+        // The real phone starts in HALF, with both a map and the first search result in the list.
+        map.waitFor()
+        page.locator("#explore-sheet-collapse").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(row).containsText("Matterhorn")
+        expand.clickComposeInMainList()
+        map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        expand.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+
+        val open = row.locator("[id^='explore-place-open-']")
+        val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+        val viewport = page.locator("#main-scroll-list")
+        val navBounds = checkNotNull(nav.boundingBox())
+        // Scroll using the ordinary canvas interaction, not a DOM override. Assert
+        // full actual row bounds, not only visibility of the mirrored semantics node.
+        val inset = checkNotNull(page.viewportSize()).height - navBounds.y
+        row.scrollComposeIntoView(bottomInset = inset)
+        val frame = checkNotNull(viewport.boundingBox())
+        val bounds = checkNotNull(row.boundingBox())
+        val navTop = checkNotNull(nav.boundingBox()).y
+        assertTrue(bounds.height > 0 && bounds.y >= frame.y - 1 &&
+            bounds.y + bounds.height <= minOf(frame.y + frame.height, navTop) + 1,
+            "The complete first result must fit in the scroll viewport above navigation")
+        captureEvidence("explore-expanded-results-phone-dark")
+
+        // Tap the existing Open place affordance without another scroll which could
+        // hide a clipped or obscured button after the measured layout.
+        val button = checkNotNull(open.boundingBox())
+        val currentRow = checkNotNull(row.boundingBox())
+        assertTrue(button.height >= 47 && button.y >= currentRow.y - 1 &&
+            button.y + button.height <= currentRow.y + currentRow.height + 1 &&
+            button.y + button.height <= checkNotNull(nav.boundingBox()).y + 1,
+            "Open place must be a complete, unobscured touch target")
+        page.mouse().click(button.x + button.width / 2, button.y + button.height / 2)
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-name"))
+            .hasText("Matterhorn")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Explore retries a failed marker detail without leaving the selected preview`() = withFailureArtifact {
         resetDemoTravelData()
         val detailRoute = "**/api/v1/entities/*"
