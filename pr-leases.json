@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:product-excellence": {
-      "owner": "dot:redo:product-excellence:1797602734723",
-      "key": "new:product-excellence",
-      "operation": "publish verified product-excellence draft",
-      "expectedHead": "6b9640b795c7ce1aa0918097f669b1133eeabb44",
-      "baseHead": "6b9640b795c7ce1aa0918097f669b1133eeabb44",
-      "acquiredAt": "2026-12-18T14:05:35.467Z",
-      "leaseUntil": "2026-12-18T14:25:35.467Z"
-    }
-  }
+  "leases": {}
 }
