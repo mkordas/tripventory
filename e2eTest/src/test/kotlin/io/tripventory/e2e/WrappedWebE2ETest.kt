@@ -180,6 +180,17 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // state before measuring the canvas target, then require a real mode transition.
         page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        // Cards takes focus on entry. Its bring-into-view scroll can start after the
+        // chips have held still for several frames below the Achievements header.
+        // Wait for the studio title row at the top of the list before measuring Video.
+        page.waitForFunction(
+            """() => {
+                const list = document.querySelector('#main-scroll-list')?.getBoundingClientRect();
+                const back = document.querySelector('#wrapped-back')?.getBoundingClientRect();
+                return list && back && back.height > 0 &&
+                    back.top >= list.top && back.top <= list.top + back.height;
+            }"""
+        )
         val videoTab = page.locator("#wrapped-tab-video")
         videoTab.clickComposeInMainList()
         try {
