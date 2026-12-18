@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:310": {
-      "owner": "dot:body310:1797599756317",
-      "key": "pr:310",
-      "operation": "correct screenshot selector only",
-      "expectedHead": "438ae4d44d18e615e2398b22f640da4d979c98e9",
-      "baseHead": "695e7051ec7da08f0f6a24720e45ae97973642ec",
-      "acquiredAt": "2026-12-18T13:15:57.134Z",
-      "leaseUntil": "2026-12-18T13:35:57.134Z"
-    }
-  }
+  "leases": {}
 }
