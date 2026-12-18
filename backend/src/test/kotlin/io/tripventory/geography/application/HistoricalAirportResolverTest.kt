@@ -123,7 +123,13 @@ class HistoricalAirportResolverTest {
     fun `shipped lineage manifest parses and its closed rows match the vault closure dates`() {
         fun resource(name: String) = javaClass.getResourceAsStream("/catalogue/$name")!!.readBytes().toString(StandardCharsets.UTF_8)
         val rows = HistoricalIataCodeCatalog.parse(resource("airport-historical-codes.tsv"))
-        assertEquals(setOf("HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "UIO", "SVD", "MNI"), rows.map { it.iata }.toSet())
+        assertEquals(
+            setOf(
+                "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "UIO", "SVD", "MNI",
+                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT"
+            ),
+            rows.map { it.iata }.toSet()
+        )
         val vault = AirportVaultCatalog.parse(resource("airport-historic-vault.tsv")).associateBy { it.ident }
         val bramble = rows.single { it.iata == "MNI" && it.ident == "MS-0001" }
         assertEquals(bramble.validTo, vault.getValue("MS-0001").closedOn)
