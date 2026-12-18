@@ -1,0 +1,27 @@
+package io.tripventory.compose.imports
+
+import io.tripventory.compose.explore.WhenPick
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CountryHistoryImportLogicTest {
+    @Test
+    fun `country lines preserve blanks duplicates and commas without inventing names`() {
+        assertEquals(
+            listOf("Poland", "Republic of the Congo", "Poland", "Atlantis"),
+            parseCountryNames(" Poland \n\nRepublic of the Congo\nPoland\n   Atlantis   ")
+        )
+    }
+
+    @Test
+    fun `step picker maps only the precision the user selected`() {
+        assertEquals(CountryWhen("UNKNOWN", null, null), countryWhen(WhenPick()))
+        assertEquals(CountryWhen("YEAR", "2019-01-01", "2019-12-31"), countryWhen(WhenPick(year = 2019)))
+        assertEquals(CountryWhen("MONTH", "2019-06-01", "2019-06-30"), countryWhen(WhenPick(year = 2019, month = 6)))
+        assertEquals(
+            CountryWhen("DATE_RANGE", "2019-06-01", "2019-06-08"),
+            countryWhen(WhenPick(year = 2019, month = 6, day = 1, endDay = LocalDate(2019, 6, 8)))
+        )
+    }
+}

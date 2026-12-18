@@ -42,6 +42,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextCountryHistory
 import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.filterCsvRows
@@ -65,7 +66,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
-enum class FlightImportSourceTab { CSV, ICS }
+enum class FlightImportSourceTab { CSV, ICS, COUNTRIES }
 
 private sealed interface IcsRetryAction {
     data class Preview(val text: String) : IcsRetryAction
@@ -88,6 +89,7 @@ fun FlightImportHubScreen(
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
+    onCountryChanged: (() -> Unit)? = null,
     discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null
 ) {
     val strings = LocalUiStrings.current
@@ -124,13 +126,21 @@ fun FlightImportHubScreen(
                 label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS)) },
                 modifier = Modifier.testTag("flight-import-tab-ics")
             )
+            FilterChip(
+                selected = activeTab == FlightImportSourceTab.COUNTRIES,
+                onClick = { activeTab = FlightImportSourceTab.COUNTRIES },
+                label = { Text(strings.text(UiTextCountryHistory.TAB)) },
+                modifier = Modifier.testTag("flight-import-tab-countries")
+            )
         }
 
-        OutlinedButton(
-            onClick = pickFile,
-            modifier = Modifier.testTag("flight-import-pick-file")
-        ) { Text(strings.text(UiTextImportCleanup.IMPORT_CHOOSE_FILE)) }
-        pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (activeTab != FlightImportSourceTab.COUNTRIES) {
+            OutlinedButton(
+                onClick = pickFile,
+                modifier = Modifier.testTag("flight-import-pick-file")
+            ) { Text(strings.text(UiTextImportCleanup.IMPORT_CHOOSE_FILE)) }
+            pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
 
         when (activeTab) {
             FlightImportSourceTab.CSV -> CsvFlightImportCard(
@@ -151,6 +161,11 @@ fun FlightImportHubScreen(
                 onFlightChanged = onFlightChanged,
                 pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.ICS },
                 onPendingImportConsumed = { pendingImport = null }
+            )
+            FlightImportSourceTab.COUNTRIES -> CountryHistoryImportCard(
+                api = api,
+                flightApi = requireNotNull(flightApi) { "Country history requires the flight API" },
+                onCountryChanged = { onCountryChanged?.invoke() }
             )
         }
     }

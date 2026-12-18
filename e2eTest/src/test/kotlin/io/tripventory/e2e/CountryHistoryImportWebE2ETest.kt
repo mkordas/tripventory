@@ -1,0 +1,149 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+class CountryHistoryImportWebE2ETest : WebE2ESupport() {
+    private fun Route.fulfillJson(status: Int, body: String) = fulfill(
+        com.microsoft.playwright.Route.FulfillOptions().setStatus(status)
+            .setContentType("application/json")
+            .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+            .setBody(body)
+    )
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country history load failure is shown instead of an empty review list`() = withFailureArtifact {
+        page.route("**/api/v1/countries") { route ->
+            route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":false}""")
+        }
+        page.route("**/api/v1/proposals/country-history") { route ->
+            route.fulfillJson(
+                409,
+                """{"type":"about:blank","title":"Conflict","status":409,"detail":"Could not load suggestions."}"""
+            )
+        }
+
+        page.navigate("$webBaseUrl/#/flights/import")
+        page.locator("#flight-import-tab-countries").clickCompose()
+        val failure = page.locator("#country-history-error")
+        failure.waitFor()
+        assertThat(failure).containsText("Could not load waiting country suggestions")
+        assertThat(page.locator("#country-history-stage")).isDisabled()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country memories require consent show mixed results and confirm only selected rows`() = withFailureArtifact {
+        var manualMarking = false
+        var pendingReads = 0
+        var stageAttempts = 0
+
+        page.route("**/api/v1/countries") { route ->
+            route.fulfillJson(
+                200,
+                """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":$manualMarking}"""
+            )
+        }
+        page.route("**/api/v1/countries/preferences") { route ->
+            if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
+            manualMarking = true
+            route.fulfillJson(
+                200,
+                """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":true}"""
+            )
+        }
+        page.route("**/api/v1/proposals/country-history") { route ->
+            when (route.request().method()) {
+                "GET" -> {
+                    pendingReads += 1
+                    if (pendingReads < 2) route.fulfillJson(200, "[]")
+                    else route.fulfillJson(
+                        200,
+                        """[
+                            {"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},
+                            {"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"}
+                        ]"""
+                    )
+                }
+                "POST" -> {
+                    stageAttempts += 1
+                    if (stageAttempts == 1) {
+                        route.fulfillJson(
+                            409,
+                            """{"type":"about:blank","title":"Conflict","status":409,"detail":"Turn on marking countries by hand."}"""
+                        )
+                    } else if (route.request().postData().orEmpty().contains(""""countryId":"c3"""")) {
+                        route.fulfillJson(
+                            201,
+                            """{"results":[{"index":0,"status":"STAGED","proposalId":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"}}]}"""
+                        )
+                    } else {
+                        route.fulfillJson(
+                            201,
+                            """{"results":[
+                                {"index":0,"status":"STAGED","proposalId":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"}},
+                                {"index":1,"status":"AMBIGUOUS","candidates":[
+                                    {"id":"c2","name":"Democratic Republic of the Congo","isoAlpha2":"CD"},
+                                    {"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"}
+                                ]},
+                                {"index":2,"status":"UNMATCHED"},
+                                {"index":3,"status":"DUPLICATE","country":{"id":"c4","name":"France","isoAlpha2":"FR"}},
+                                {"index":4,"status":"OUTSIDE_LENS","country":{"id":"c5","name":"Svalbard","isoAlpha2":"SJ"}}
+                            ]}"""
+                        )
+                    }
+                }
+            }
+        }
+        page.route("**/api/v1/proposals/country-history/confirm") { route ->
+            route.fulfillJson(200, """{"visitIds":["v1","v2"]}""")
+        }
+
+        page.navigate("$webBaseUrl/#/flights/import")
+        page.locator("#flight-import-tab-countries").clickCompose()
+        val input = page.locator("#country-history-input")
+        input.waitFor()
+        input.clickCompose()
+        page.keyboard().insertText("Poland\nCongo\nAtlantis\nFrance\nSvalbard")
+        assertThat(input).containsText("Poland")
+
+        page.locator("#country-history-when").clickCompose()
+        page.locator("#country-history-when-year-2019").clickCompose()
+        assertThat(page.locator("#country-history-when")).containsText("2019")
+
+        val stage = page.locator("#country-history-stage")
+        assertThat(stage).isDisabled()
+        page.getByRole(
+            com.microsoft.playwright.options.AriaRole.CHECKBOX,
+            com.microsoft.playwright.Page.GetByRoleOptions().setName("Mark countries manually").setExact(true)
+        ).clickCompose()
+        assertThat(stage).isEnabled()
+
+        stage.clickCompose()
+        page.locator("#country-history-error").waitFor()
+        assertThat(page.locator("#country-history-error")).containsText("Could not read the list")
+
+        stage.clickCompose()
+        page.locator("#country-history-result-4").waitFor()
+        assertThat(page.locator("#country-history-result-0")).containsText("Matched: Poland")
+        assertThat(page.locator("#country-history-result-1")).containsText("Choose the country")
+        assertThat(page.locator("#country-history-result-2")).containsText("No matching country")
+        assertThat(page.locator("#country-history-result-3")).containsText("Already in your history or suggestions: France")
+        assertThat(page.locator("#country-history-result-4")).containsText("Outside your country settings: Svalbard")
+
+        page.locator("#country-history-candidate-c3").clickCompose()
+        page.locator("#country-history-proposal-p2").waitFor()
+        page.locator("#country-history-select-p1").clickCompose()
+        page.locator("#country-history-select-p2").clickCompose()
+        val confirmed = page.locator("#country-history-message")
+        page.locator("#country-history-confirm").clickCompose()
+        confirmed.waitFor()
+        assertThat(confirmed).containsText("Added the selected countries to your history.")
+        captureResponsiveEvidence("country-history-wide", "country-history-phone", confirmed)
+    }
+}

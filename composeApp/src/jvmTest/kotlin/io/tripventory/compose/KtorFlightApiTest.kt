@@ -222,6 +222,44 @@ class KtorFlightApiTest {
     }
 
     @Test
+    fun `country history staging sends the exact proposal contract`() = runBlocking {
+        var requestedPath = ""
+        var requestedMethod: HttpMethod? = null
+        var requestBody = ""
+        val engine = MockEngine { request ->
+            requestedPath = request.url.encodedPath
+            requestedMethod = request.method
+            requestBody = request.body.toByteArray().decodeToString()
+            respond(
+                content = """{"results":[{"index":0,"status":"STAGED","proposalId":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"}}]}""",
+                status = HttpStatusCode.Created,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val response = KtorFlightApi(client, "https://api.tripventory.test")
+                .stageCountryHistory(
+                    io.tripventory.shared.api.StageCountryHistoryRequestDto(
+                        listOf(
+                            io.tripventory.shared.api.CountryHistoryEntryDto(
+                                "Poland", precision = "YEAR", startsOn = "2019-01-01", endsOn = "2019-12-31"
+                            )
+                        )
+                    )
+                )
+
+            assertEquals("/api/v1/proposals/country-history", requestedPath)
+            assertEquals(HttpMethod.Post, requestedMethod)
+            assertTrue(requestBody.contains(""""precision":"YEAR""""))
+            assertTrue(requestBody.contains(""""startsOn":"2019-01-01""""))
+            assertEquals("p1", response.results.single().proposalId)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `problem detail is mapped to a user-facing typed API exception`() = runBlocking {
         val engine = MockEngine {
             respond(
