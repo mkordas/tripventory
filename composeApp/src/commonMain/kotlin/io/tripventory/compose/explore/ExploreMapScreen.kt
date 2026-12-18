@@ -747,6 +747,11 @@ private fun ExploreInteractiveMapPane(
 
             selectedPlace?.let { place ->
                 val distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
+                // On a phone the full serial-property card can mask the map centre and its nearby
+                // components. Its existing internal scroller keeps the actions accessible.
+                val previewHeight = if (compactControls && place.componentCount > 1) {
+                    Modifier.heightIn(max = maxHeight * 0.48f)
+                } else Modifier
                 ExplorePlacePreview(
                     place = place,
                     detail = previewDetail,
@@ -757,6 +762,7 @@ private fun ExploreInteractiveMapPane(
                     onClose = { viewModel.selectPlace(null) },
                     modifier = Modifier
                         .align(Alignment.BottomStart)
+                        .then(previewHeight)
                         .padding(6.dp)
                         .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
                 )

@@ -738,6 +738,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         pins.first().waitFor()
         val map = page.locator("#explore-sight-map")
         map.scrollComposeIntoView()
+        if (checkNotNull(page.viewportSize()).width < 520) {
+            page.waitForCondition {
+                val mapBox = map.boundingBox() ?: return@waitForCondition false
+                val cardBox = preview.boundingBox() ?: return@waitForCondition false
+                cardBox.height <= mapBox.height * 0.5 + 1.0
+            }
+        }
 
         // A camera update clips pins and changes their order. Inspect all current pins
         // in one browser turn, then click the stable identity instead of a transient nth().
