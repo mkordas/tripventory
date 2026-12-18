@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:explore-304-reuse": {
+      "owner": "dot:app:304:1797633051736",
+      "key": "new:explore-304-reuse",
+      "operation": "open draft for Explore unchanged catalogue reuse",
+      "expectedHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:30:51.736Z",
+      "leaseUntil": "2026-12-18T22:50:51.736Z"
+    }
+  }
 }
