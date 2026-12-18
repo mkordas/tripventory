@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "dot:app:prominence:1797627544900",
+      "key": "new:app-performance",
+      "operation": "publish no-copy single-subset Explore query path",
+      "expectedHead": "8369a44ba99968d9195429624ea3203aed425660",
+      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
+      "acquiredAt": "2026-12-18T20:59:04.900Z",
+      "leaseUntil": "2026-12-18T21:19:04.900Z"
+    }
+  }
 }
