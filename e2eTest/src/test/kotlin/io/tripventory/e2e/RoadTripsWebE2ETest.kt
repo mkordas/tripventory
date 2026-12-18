@@ -134,8 +134,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Past trip saved").waitFor()
         page.fillCompose("Trip name (optional)", "Weekend / test GPX")
         page.locator("#road-trip-done").clickCompose()
-        page.getByText("Weekend / test GPX", Page.GetByTextOptions().setExact(true)).clickCompose()
+        // The dated editor and statistics can leave the saved trip below the canvas viewport.
+        page.locator("#road-trip-sort-added").scrollComposeInMainList()
+        page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Weekend / test GPX")
+        ).clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#road-trip-detail-title")
+        ).hasText("Weekend / test GPX")
 
         val download = page.waitForDownload { page.locator("#road-trip-detail-gpx-export").clickComposeInMainList() }
         assertEquals("tripventory-Weekend-test-GPX.gpx", download.suggestedFilename())
