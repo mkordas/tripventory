@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:305": {
+      "owner": "manual-visual-20261218T102627Z-scope-label",
+      "key": "pr:305",
+      "operation": "fix visible filter scope",
+      "expectedHead": "5ed8a8f2ead6df48112981ea2943d9a4c7a590c7",
+      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
+      "acquiredAt": "2026-12-18T10:30:25.630Z",
+      "leaseUntil": "2026-12-18T10:50:25.630Z"
+    }
+  }
 }
