@@ -2220,8 +2220,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the qualified CARTO basemap behind the existing map contract exactly as TV-888 states: tile fetch with bounded memory and only provider-permitted disk caching, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
-- **Accept:** Android, iOS and Web show tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; permitted cache is bounded and evicts; attribution always visible on tiles; no tile request carries account data; Web console clean.
-- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; device smoke recorded in the status file
+- **Accept:** Android, iOS and Web show synthetic tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; permitted cache is bounded and evicts; attribution is visible on tiles; no tile request carries account data; Web console clean. For the first delivery, live qualified CARTO is used only on the isolated owner-only Web origin under TV-900; native builds use `ATLAS` outside synthetic tests and must not enable live CARTO unless TV-888 platform restrictions are verified and native use is separately authorized.
+- **Verify:** `scripts/check.sh composeApp '*ExploreMap*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; record synthetic Android/iOS device smoke in the status file and confirm live CARTO separately in the isolated TV-900 Web preview. No live requests in CI.
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
@@ -2229,7 +2229,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Touch:** Qualified CARTO style selection or style source where supported and permitted by the decision record.
 - **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; Required provider and map-data attribution intact.
-- **Verify:** Screenshot review in the PR
+- **Verify:** Screenshot review in the PR with synthetic tile fixtures; confirm the qualified provider style separately on the isolated TV-900 Web origin. Never use live CARTO in CI or PR previews.
 
 ### TV-812 - Write the art registry, per-place briefs and shard plan
 **PLANNED** · High · M · P0 · Depends: none · Lanes: catalogue-art/registry, docs/explore-art
@@ -2518,7 +2518,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
 - **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, owner-only handoff evidence; keep wider release flags off.
 - **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, dark UI regardless of system preference, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged. First usable delivery is private owner-only Web from protected main via TV-900, not a public release or a change to supported platforms.
-- **Accept:** Budgets met and recorded; 100% reviewed originals for the fixed 24 featured keys (TV-817), with labelled category fallback elsewhere; cross-account isolation, no broken route, zero console errors, private Web on the exact protected main commit. Qualified TV-888 CARTO working with attribution; otherwise TV-836 remains blocked. ATLAS is runtime fallback, not an authorized standalone delivery. Full-catalogue art TV-901 and ratings TV-899 do not block this delivery.
+- **Accept:** Budgets met and recorded; 100% reviewed originals for the fixed 24 featured keys (TV-817), with labelled category fallback elsewhere; cross-account isolation, no broken route, zero console errors, private Web on the exact protected main commit. Qualified TV-888 live CARTO works with attribution on the isolated TV-900 Web origin; otherwise TV-836 remains blocked. Native qualification uses synthetic tile fixtures and the `ATLAS` fallback. ATLAS is runtime fallback, not an authorized standalone delivery. Full-catalogue art TV-901 and ratings TV-899 do not block this delivery.
 - **Verify:** `scripts/check-changed.sh` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-900 - Run an isolated owner-only CARTO Web preview from main
