@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:wasm-key-independent-ci-fixtures": {
+      "owner": "dot:new:wasm-key-independent-ci-fixtures:1797622008490",
+      "key": "new:wasm-key-independent-ci-fixtures",
+      "operation": "new scoped keep-wasm-cache-on-pure-ci-fixture-edits",
+      "expectedHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "acquiredAt": "2026-12-18T19:26:49.225Z",
+      "leaseUntil": "2026-12-18T19:46:49.225Z"
+    }
+  }
 }
