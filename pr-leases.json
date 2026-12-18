@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:420": {
+      "owner": "dot:static-complete:420:1797633376637",
+      "key": "pr:420",
+      "operation": "Remove misleading under-map route caption when there is only one mapped stop",
+      "expectedHead": "215da599cb0ba41bf1301c490d7aeab60df874d3",
+      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
+      "acquiredAt": "2026-12-18T22:36:16.637Z",
+      "leaseUntil": "2026-12-18T22:56:16.637Z"
+    }
+  }
 }
