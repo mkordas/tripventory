@@ -1,6 +1,10 @@
 # Tripventory world sights research (draft; capacity 5,000)
 
-Goal: maintain a quality-driven provisional shortlist of up to 5,000 exceptional attractions, then calibrate and rank the reviewed catalogue. The flagship Top 1000 remains a nested collection. No fixed 3,000 target or obligation to fill all 5,000 slots. This is editorial staging, not a production catalogue, visit authority, rarity/TP input, or replacement for World Icons. No user-visible changes yet.
+Goal: maintain a quality-driven provisional shortlist of up to 5,000 exceptional attractions, then calibrate and rank the reviewed catalogue. The flagship Top 1000 remains a nested collection. No fixed 3,000 target or obligation to fill all 5,000 slots. This is editorial staging, not a production catalogue, visit authority, rarity/TP input, or replacement for World Icons. Explore can browse the read-only candidate preview; this does not publish an edition.
+
+## Read-only Explore preview
+
+After changing the shortlist, canonical bindings or representative points, run `python3 docs/research/top-1000/generate_candidate_preview.py` and commit the regenerated `backend/src/main/resources/catalogue/candidate-preview.tsv`. Research CI compares it against the audited resolver. The preview includes selected IDs only, with representative points and explicit known identity references; it does not create database entities, transfer visits, set membership, scores or rarity. Preview names use the research English labels and aliases. The authoritative Places snapshot and publication gates are unchanged.
 
 ## Agent workflow
 

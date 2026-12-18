@@ -233,7 +233,7 @@ class FlightIcsImportService(
             { rs, _ -> rs.getString(1) }, batchId, userId
         ).firstOrNull() ?: throw NotFoundException("ICS import batch was not found")
         if (status == "COMMITTED") throw ConflictException("Import batch is already committed")
-        val cleanName = passengerName?.trim()?.takeIf(String::isNotEmpty)?.take(120)
+        val cleanName = normalizePassengerName(passengerName)
         jdbc.update(
             """UPDATE csv_import_batch
                SET passenger_confirmed = ?,
@@ -250,13 +250,10 @@ class FlightIcsImportService(
         return csvImports.readPreview(userId, batchId)
     }
 
-    /** Commits without loading rows; backs the compact view (`TV-326`). The passenger gate still applies. */
+    /** Commits without loading rows. The supplied passenger decision is an assertion, not consent. */
     @Transactional
     fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
-        flightRepository.lockUserTimeline(userId)
-        if (passengerConfirmed) {
-            applyConfirmPassenger(userId, batchId, true, passengerName)
-        }
+        verifyCommitPassenger(userId, batchId, passengerConfirmed, passengerName)
         csvImports.applyCommit(userId, batchId)
     }
 
@@ -266,14 +263,29 @@ class FlightIcsImportService(
         userId: UUID,
         batchId: UUID,
         passengerConfirmed: Boolean,
-        passengerName: String?
+        passengerName: String?,
     ): io.tripventory.shared.api.ConfirmedChangeDto {
-        flightRepository.lockUserTimeline(userId)
-        if (passengerConfirmed) {
-            applyConfirmPassenger(userId, batchId, true, passengerName)
-        }
+        verifyCommitPassenger(userId, batchId, passengerConfirmed, passengerName)
         return csvImports.commitResult(userId, batchId)
     }
+
+    private fun verifyCommitPassenger(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
+        // Both views take the timeline lock before the batch, exactly like CSV commit.
+        flightRepository.lockUserTimeline(userId)
+        if (!passengerConfirmed) return // CSV commit still enforces the persisted passenger gate.
+        val (confirmed, confirmedName) = jdbc.query(
+            """SELECT passenger_confirmed, passenger_confirmed_name
+               FROM csv_import_batch
+               WHERE id = ? AND user_id = ? AND source_schema = 'ICS' FOR UPDATE""".trimIndent(),
+            { rs, _ -> rs.getBoolean(1) to rs.getString(2) }, batchId, userId
+        ).firstOrNull() ?: throw NotFoundException("ICS import batch was not found")
+        if (!confirmed || confirmedName != normalizePassengerName(passengerName)) {
+            throw ConflictException("Passenger identity must be confirmed again before committing imported calendar flights")
+        }
+    }
+
+    private fun normalizePassengerName(name: String?): String? =
+        name?.trim()?.takeIf(String::isNotEmpty)?.take(120)
 
     private fun validateEvent(
         event: IcsExtractedFlight,

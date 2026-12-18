@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.FlightLandingDto
@@ -76,6 +77,10 @@ import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.formatDuration
 import io.tripventory.shared.domain.formatUtcOffset
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
@@ -108,7 +113,8 @@ internal fun FlightDetailPage(
     onOpenOptions: (() -> Unit)? = null,
     onQuickCapture: (() -> Unit)? = null,
     travelApi: TravelDataApi? = null,
-    onVisitsChanged: () -> Unit = {}
+    onVisitsChanged: () -> Unit = {},
+    onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -203,7 +209,8 @@ internal fun FlightDetailPage(
             }
         }
         FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, stayRevision, onStayChanged,
-            onVisitChanged = { stayRevision++; onVisitsChanged() })
+            onVisitChanged = { stayRevision++; onVisitsChanged() },
+            onAddAirportTrip = onAddAirportTrip)
     }
 }
 
@@ -627,18 +634,22 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     val scope = rememberCoroutineScope()
     var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
+    var loadError by remember(flight.id, flight.rowVersion) { mutableStateOf<UserFacingError?>(null) }
     var reload by remember(flight.id) { mutableStateOf(0) }
     if (flight.status == "CANCELLED") return
     LaunchedEffect(flight.id, flight.rowVersion, flight.status, reload, stayRevision, api) {
         if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
             landing = null
+            loadError = null
             loading = false
             return@LaunchedEffect
         }
         loading = true
-        val result = runCatching { api.flightLanding(flight.id) }.getOrNull()
+        loadError = null
+        val result = cancellableRunCatching { api.flightLanding(flight.id) }
         currentCoroutineContext().ensureActive()
-        landing = result
+        landing = result.getOrNull()
+        loadError = result.exceptionOrNull()?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
         loading = false
     }
     fun change(mode: String) {
@@ -649,14 +660,15 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     FlightDetailPanel(Modifier.testTag("flight-detail-country"), strings.text(UiTextAviation.FLIGHTD_STAY_TITLE), TripventoryIcons.Public) {
         val stay = landing
         if (stay == null) {
-            val message = when {
-                flight.status !in setOf("COMPLETED", "DIVERTED") -> UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED
-                loading -> UiText.STATE_LOADING
-                else -> UiText.GENERIC_ERROR
-            }
-            Text(strings.text(message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!loading && flight.status in setOf("COMPLETED", "DIVERTED")) {
-                TextButton(onClick = { reload++ }) { Text(strings.text(UiText.STATE_RETRY)) }
+            if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
+                Text(strings.text(UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (loading) {
+                LoadingState(tag = "flight-detail-stay-loading")
+            } else {
+                RetryState(
+                    error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
+                    onRetry = { reload++ }
+                )
             }
             return@FlightDetailPanel
         }

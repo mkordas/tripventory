@@ -452,6 +452,7 @@ class ConfirmedChangeCaptureIntegrationTest {
                 val f1 = pool.submit<ConfirmedChangeDto> {
                     ready.countDown()
                     go.await(5, TimeUnit.SECONDS)
+                    icsImports.applyConfirmPassenger(userId, icsBatch, confirmed = true, passengerName = "Alex")
                     icsImports.commitResult(userId, icsBatch, passengerConfirmed = true, passengerName = "Alex")
                 }
                 val f2 = pool.submit<ConfirmedChangeDto> {
@@ -588,14 +589,30 @@ class ConfirmedChangeCaptureIntegrationTest {
         assertFailsWith<IllegalArgumentException> {
             icsController.commit(icsBatch, IcsCommitRequest(passengerConfirmed = true), view = "bogus")
         }
-        val icsResponse = icsController.commit(
-            icsBatch,
-            IcsCommitRequest(passengerConfirmed = true, passengerName = "Alex"),
-            view = "result",
-        ) as ConfirmedChangeDto
+        val assertion = IcsCommitRequest(passengerConfirmed = true, passengerName = "Alex")
+        assertFailsWith<ConflictException> { icsController.commit(icsBatch, assertion, view = "result") }
+        icsImports.applyConfirmPassenger(devUser, icsBatch, confirmed = true, passengerName = "Alex")
+        icsImports.applyConfirmPassenger(devUser, icsBatch, confirmed = false, passengerName = null)
+        assertFailsWith<ConflictException> { icsController.commit(icsBatch, assertion, view = "result") }
+        icsImports.applyConfirmPassenger(devUser, icsBatch, confirmed = true, passengerName = "Alex")
+        val confirmedAt = jdbc.queryForObject(
+            "SELECT passenger_confirmed_at FROM csv_import_batch WHERE id = ?", java.sql.Timestamp::class.java, icsBatch,
+        )
+        assertNotNull(confirmedAt)
+        assertFailsWith<ConflictException> {
+            icsController.commit(icsBatch, IcsCommitRequest(passengerConfirmed = true, passengerName = "Other"), view = "result")
+        }
+        val icsResponse = icsController.commit(icsBatch, assertion, view = "result") as ConfirmedChangeDto
         assertEquals(1, icsResponse.accepted)
         assertEquals(DiscoveryAttribution.AVAILABLE, icsResponse.attribution)
         assertTrue(icsResponse.discoveries.any { it.key == "NEW_ENTITY:${airportId("CDG")}" })
+        val replay = icsController.commit(icsBatch, assertion, view = "result") as ConfirmedChangeDto
+        assertEquals(0, replay.accepted)
+        assertEquals(0, replay.totalDiscoveries)
+        assertTrue(replay.discoveries.isEmpty())
+        assertEquals(confirmedAt, jdbc.queryForObject(
+            "SELECT passenger_confirmed_at FROM csv_import_batch WHERE id = ?", java.sql.Timestamp::class.java, icsBatch,
+        ))
     }
 
     companion object {

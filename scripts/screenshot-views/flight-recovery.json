@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    ["flight-history-unavailable-wide", "desktop"],
+    ["flight-history-partial-phone", "mobile"],
+    ["flight-csv-retry-wide", "desktop"],
+    ["flight-ics-retry-phone", "mobile"],
+    ["flight-stay-retry-phone", "mobile"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/flightlistscreen.kt",
+    "composeapp/src/*/kotlin/io/tripventory/compose/flightdetailpage.kt",
+    "composeapp/src/*/kotlin/io/tripventory/compose/csvflightimportcard.kt",
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/flightimporthubscreen.kt",
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/importcommitguard.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": ["*flightrecoveryweb*"]
+    }
+  ]
+}
