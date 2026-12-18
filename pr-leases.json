@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:330": {
-      "owner": "dot:static-complete:330:1797635155601",
-      "key": "pr:330",
-      "operation": "one hosted iOS job rerun for warm-cache measurement requested by Michał",
-      "expectedHead": "7df551c6a3d876e0a64520db496e98c20f14239d",
-      "baseHead": "e6c72b0a9a725ab092c022affcc00f347fe055e8",
-      "acquiredAt": "2026-12-18T23:05:55.601Z",
-      "leaseUntil": "2026-12-18T23:25:55.601Z"
-    }
-  }
+  "leases": {}
 }
