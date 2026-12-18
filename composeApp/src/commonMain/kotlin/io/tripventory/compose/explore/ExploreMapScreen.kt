@@ -29,9 +29,11 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -179,7 +181,12 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val searchField: @Composable (Modifier) -> Unit = { fieldModifier ->
+    val dreamMapLabel = strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)
+    val toggleDreamMap = {
+        focusManager.clearFocus(force = true)
+        viewModel.toggleDreamMapLens()
+    }
+    val searchField: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, compact ->
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -223,6 +230,16 @@ internal fun ExploreMapScreen(
                             .testTag("explore-omni-search"),
                     )
                 }
+                if (compact) {
+                    // Keep the 48 dp lens action without adding a row to the narrow filter toolbar.
+                    IconToggleButton(
+                        checked = uiState.dreamMapActive,
+                        onCheckedChange = { toggleDreamMap() },
+                        modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
+                    ) {
+                        Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
+                    }
+                }
                 if (queryState.text.isNotEmpty()) {
                     IconButton(
                         onClick = {
@@ -245,20 +262,19 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val toolbarChips: @Composable () -> Unit = {
+    val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
         )
-        FilterChip(
-            selected = uiState.dreamMapActive,
-            onClick = {
-                focusManager.clearFocus(force = true)
-                viewModel.toggleDreamMapLens()
-            },
-            label = { Text(strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)) },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
-        )
+        if (!compact) {
+            FilterChip(
+                selected = uiState.dreamMapActive,
+                onClick = toggleDreamMap,
+                label = { Text(dreamMapLabel) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
+            )
+        }
         val activeFilterCount = listOf(
             uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
             uiState.query.filter.unescoKinds.isNotEmpty(),
@@ -330,21 +346,21 @@ internal fun ExploreMapScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    searchField(Modifier.weight(1f))
-                    toolbarChips()
+                    searchField(Modifier.weight(1f), false)
+                    toolbarChips(false)
                 }
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    searchField(Modifier.fillMaxWidth())
+                    searchField(Modifier.fillMaxWidth(), true)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        toolbarChips()
+                        toolbarChips(true)
                     }
                 }
             }

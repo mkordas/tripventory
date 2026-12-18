@@ -372,5 +372,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#unesco-kind-clear").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+
+        val dreamMap = page.locator("#explore-dream-map-toggle")
+        assertThat(dreamMap).hasAccessibleName("Dream Map")
+        assertTrue(checkNotNull(dreamMap.boundingBox()).width >= 48.0)
+        dreamMap.clickComposeInMainList()
+        assertThat(page.locator("#explore-dream-map-list")).isVisible()
+        dreamMap.clickComposeInMainList()
+        assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
     }
 }
