@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-med-600-543": {
+      "owner": "dot:new:backlog-med-600-543:1797615099265",
+      "key": "new:backlog-med-600-543",
+      "operation": "new scoped docs-backlog-tv-600-tv-543-medium",
+      "expectedHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
+      "acquiredAt": "2026-12-18T17:31:40.395Z",
+      "leaseUntil": "2026-12-18T17:51:40.395Z"
+    }
+  }
 }
