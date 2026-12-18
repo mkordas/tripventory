@@ -121,7 +121,9 @@ internal fun WrappedStudioScreen(
     val saveFile = rememberSaveBinaryFile()
     val saveFiles = rememberSaveBinaryFiles()
     val webBaseUrl = sharedSnapshotOrigin(platformWebBaseUrl())
-    val currentShareSelection by rememberUpdatedState(Triple(year, rangeMode, studioTab))
+    // Returning to the same selection creates new UI state; responses must target that exact instance.
+    val shareSelection = remember(year, rangeMode, studioTab) { Any() }
+    val currentShareSelection by rememberUpdatedState(shareSelection)
     var preparedShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     var showManualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     var shareMessage by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
@@ -295,17 +297,17 @@ internal fun WrappedStudioScreen(
             fun prepareLink() {
                 if (linkBusy || webBaseUrl == null || rangeMode) return
                 val requestedYear = year
-                val openSelection = Triple(requestedYear, false, WrappedStudioTab.CARDS)
+                val openSelection = shareSelection
                 linkBusy = true
                 shareMessage = null
                 showManualShareLink = false
                 scope.launch {
                     try {
                         val settings = cancellableRunCatching { api.getPrivacySettings() }.getOrElse {
-                            if (currentShareSelection == openSelection) shareMessage = strings.text(UiTextPrivacy.LOAD_FAILED)
+                            if (currentShareSelection === openSelection) shareMessage = strings.text(UiTextPrivacy.LOAD_FAILED)
                             return@launch
                         }
-                        if (currentShareSelection != openSelection) return@launch
+                        if (currentShareSelection !== openSelection) return@launch
                         val scopeSetting = settings.scopes.firstOrNull { it.scope == PrivacyScopeDto.WRAPPED_SUMMARY }
                         if (scopeSetting?.visibility != PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT) {
                             sharedSnapshot = null
@@ -323,7 +325,7 @@ internal fun WrappedStudioScreen(
                             sharedSnapshot = created
                             sharedLinkYear = requestedYear
                         }?.shareToken
-                        if (currentShareSelection != openSelection) return@launch
+                        if (currentShareSelection !== openSelection) return@launch
                         val link = shareToken?.let { sharedSnapshotLink(webBaseUrl, it) }
                         preparedShareLink = link
                         shareMessage = strings.text(if (link == null) UiTextPrivacy.CREATE_LINK_FAILED else UiTextPrivacy.NEW_LINK_READY)
@@ -335,14 +337,14 @@ internal fun WrappedStudioScreen(
             fun copyPreparedLink() {
                 val link = preparedShareLink ?: return
                 if (linkBusy || rangeMode) return
-                val openSelection = Triple(year, false, WrappedStudioTab.CARDS)
+                val openSelection = shareSelection
                 linkBusy = true
                 // The platform invokes navigator.clipboard before the first suspension, inside this click's activation.
                 scope.launch(start = CoroutineStart.UNDISPATCHED) {
                     try {
                         val copied = platformCopyTextConfirmed(link) ?:
                             runCatching { clipboard.setText(AnnotatedString(link)); true }.getOrDefault(false)
-                        if (currentShareSelection == openSelection) {
+                        if (currentShareSelection === openSelection) {
                             showManualShareLink = !copied
                             shareMessage = strings.text(if (copied) UiTextPrivacy.LINK_COPIED else UiTextPrivacy.COPY_LINK_FAILED)
                         }

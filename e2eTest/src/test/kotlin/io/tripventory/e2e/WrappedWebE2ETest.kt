@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -119,6 +120,50 @@ class WrappedWebE2ETest : WebE2ESupport() {
             verifyMobileShareFeedback()
             captureEvidence("wrapped-studio-share-copied-phone")
         } finally {
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `returning to a Wrapped period does not revive its stale prepare request`() {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
+        val privacyPath = "**/api/v1/privacy"
+        try {
+            page.navigate("$webBaseUrl/#/achievements")
+            page.locator("#wrapped-open").clickCompose()
+            val year = page.locator("#wrapped-period-2020")
+            val lifetime = page.locator("#wrapped-period-lifetime")
+            year.clickComposeInMainList()
+            page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
+
+            var pendingPrivacy: Route? = null
+            page.route(privacyPath) { pendingPrivacy = it }
+            var snapshotRequests = 0
+            page.onRequest { request ->
+                if (request.method() == "POST" && request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio")) {
+                    snapshotRequests++
+                }
+            }
+            val prepare = page.locator("#wrapped-prepare-link")
+            prepare.clickComposeInMainList()
+            page.waitForCondition { pendingPrivacy != null }
+
+            lifetime.clickComposeInMainList()
+            page.locator("#wrapped-period-lifetime[aria-selected=true]").waitFor()
+            year.clickComposeInMainList()
+            page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
+            checkNotNull(pendingPrivacy).resume()
+            page.unroute(privacyPath)
+
+            page.waitForCondition { prepare.count() == 1 && prepare.isEnabled }
+            assertEquals(0, snapshotRequests, "An abandoned selection must not create a public link")
+            prepare.clickComposeInMainList()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(1, snapshotRequests, "A fresh explicit click must still prepare a link")
+        } finally {
+            page.unroute(privacyPath)
             setWrappedPrivacy("ONLY_ME")
         }
     }
