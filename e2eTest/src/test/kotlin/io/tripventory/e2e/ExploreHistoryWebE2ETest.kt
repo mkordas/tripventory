@@ -1,0 +1,110 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.WaitForSelectorState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+class ExploreHistoryWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `cached history waits for live validation and Retry cannot start a second request`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first()
+        val open = row.locator("[id^='explore-place-open-']")
+        val id = UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+        val statePattern = "**/api/v1/explore/state"
+        val historyPattern = "**/api/v1/explore/state/history?**"
+        val historyPath = "/api/v1/explore/state/history?"
+        fun isThisHistory(url: String): Boolean = historyPath in url && "geoEntityId=$id" in url
+
+        // Prime the real browser cache with a live state revision and a real place-history read.
+        val primed = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { open.clickComposeInMainList() }
+        assertTrue(primed.ok())
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+
+        var stateCount = 0
+        var historyCount = 0
+        var prematureHistory = 0
+        var stateReleased = false
+        var initialState: Route? = null
+        var retryState: Route? = null
+        var retryHistory: Route? = null
+        var injectedError: String? = null
+        page.route(statePattern) { route ->
+            when (++stateCount) {
+                1 -> initialState = route
+                2 -> retryState = route
+                else -> route.resume()
+            }
+        }
+        page.route(historyPattern) { route ->
+            val url = route.request().url()
+            if (!isThisHistory(url)) {
+                route.resume()
+            } else {
+                if (!stateReleased) prematureHistory++
+                when (++historyCount) {
+                    1 -> {
+                        injectedError = "503 GET $url"
+                        route.fulfill(Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+                    }
+                    2 -> retryHistory = route
+                    else -> route.resume()
+                }
+            }
+        }
+        try {
+            page.reload()
+            page.waitForCondition { initialState != null }
+            val validating = checkNotNull(initialState)
+            assertTrue(validating.request().headers().any { (name, value) ->
+                name.equals("if-none-match", ignoreCase = true) && value.isNotBlank()
+            }, "The slow validation must be conditional on persisted state, not a cold cache")
+            page.locator("#explore-actions-$id").waitFor()
+            assertEquals(0, historyCount, "Loaded cached controls must not issue a request with the cached revision")
+            assertEquals(0, page.locator("#entity-history-retry").count(), "Waiting for live validation is not a failure")
+            stateReleased = true
+            validating.resume()
+
+            val retry = page.locator("#entity-history-retry")
+            retry.waitFor()
+            assertEquals(1, historyCount, "Exactly one history request follows live validation")
+            assertEquals(0, prematureHistory, "No history request may start before live validation")
+            val error = checkNotNull(injectedError)
+            page.waitForCondition { error in serverErrorResponses }
+            assertTrue(serverErrorResponses.remove(error))
+            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+
+            retry.clickComposeInMainList()
+            page.waitForCondition { retryState != null }
+            assertThat(retry).isDisabled()
+            fun pressDisabledRetry() {
+                val box = checkNotNull(retry.boundingBox())
+                page.mouse().click(box.x + box.width / 2, box.y + box.height / 2)
+            }
+            pressDisabledRetry()
+            assertEquals(2, stateCount, "A second press while revalidating must not start another refresh")
+            checkNotNull(retryState).resume()
+
+            page.waitForCondition { retryHistory != null }
+            assertThat(retry).isDisabled()
+            pressDisabledRetry()
+            assertEquals(2, historyCount, "A second press during the held history GET must not start another request")
+            val recovered = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { checkNotNull(retryHistory).resume() }
+            assertTrue(recovered.ok())
+            retry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            assertEquals(2, stateCount)
+            assertEquals(2, historyCount)
+        } finally {
+            page.unroute(historyPattern)
+            page.unroute(statePattern)
+        }
+    }
+}
