@@ -3,6 +3,8 @@ from pathlib import Path
 import runpy
 import json
 import subprocess
+import tempfile
+import os
 from contextlib import redirect_stdout
 from io import StringIO
 import unittest
@@ -63,19 +65,21 @@ class PullRequestHeadAgeTest(unittest.TestCase):
         main = MODULE["main"]
         calls = []
 
-        def pages(endpoint, *, paginated=False):
+        def pages(endpoint, *, paginated=False, timeout=30):
             calls.append((endpoint, paginated))
             return [[pr(1, A, draft=True), pr(2, B)]]
 
         current = StringIO()
         with patch.dict(main.__globals__, {
                 "gh": pages,
-                "commit_clock": lambda _, sha, **__: NOW if sha == A else None,
+                "commit_clock": lambda _, sha, **__: NOW - timedelta(minutes=41) if sha == A else None,
+                "utc_now": lambda: NOW,
         }), redirect_stdout(current):
             status = main([])
         self.assertEqual(status, 2)
         report = json.loads(current.getvalue())
         self.assertEqual(report["total"], 2)
+        self.assertEqual([x["number"] for x in report["overdue"]], [1])
         self.assertEqual([x["number"] for x in report["unknown"]], [2])
         self.assertEqual(calls, [("repos/mkordas/tripventory/pulls?state=open&per_page=100", True)])
 
@@ -146,7 +150,7 @@ class PullRequestHeadAgeTest(unittest.TestCase):
 
     def test_remote_service_outage_is_distinct_from_missing_commit(self):
         gh = MODULE["gh"]
-        for status in (401, 429, 502, 503, 504):
+        for status in (401, 429, 500, 502, 503, 504):
             proc = subprocess.CompletedProcess("gh", 1, "", f"HTTP {status}")
             with self.subTest(status=status), patch.object(subprocess, "run", return_value=proc):
                 with self.assertRaises(MODULE["GitHubUnavailable"]):
@@ -161,6 +165,32 @@ class PullRequestHeadAgeTest(unittest.TestCase):
                 result = MODULE["inventory"]([[pr(1, A)]], NOW, 40, lambda *_: stamp)
                 self.assertEqual(len(result["unknown"]), 1)
                 self.assertEqual(result["overdue"], [])
+
+
+    def test_expired_budget_prevents_subprocesses(self):
+        clock = MODULE["commit_clock"]
+        with patch.object(subprocess, "run") as runner:
+            with self.assertRaises(MODULE["GitHubUnavailable"]):
+                clock("mkordas/tripventory", A, deadline=0)
+            runner.assert_not_called()
+
+    def test_real_git_committer_clock_ignores_replacement(self):
+        clock = MODULE["commit_clock"]
+        with tempfile.TemporaryDirectory() as directory:
+            def git(*args, env=None):
+                return subprocess.check_output(["git", *args], cwd=directory, env=env, text=True).strip()
+            git("init", "-q")
+            env = {**os.environ, "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
+                   "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com",
+                   "GIT_AUTHOR_DATE": "2001-01-01T00:00:00Z", "GIT_COMMITTER_DATE": NOW.isoformat()}
+            git("commit", "--allow-empty", "-qm", "original", env=env)
+            original = git("rev-parse", "HEAD")
+            git("commit", "--allow-empty", "-qm", "replacement",
+                env={**env, "GIT_COMMITTER_DATE": (NOW + timedelta(days=1)).isoformat()})
+            git("replace", original, git("rev-parse", "HEAD"))
+            with patch.dict(clock.__globals__, {"ROOT": Path(directory),
+                                               "gh": lambda *_: self.fail("unexpected network read")}):
+                self.assertEqual(clock("mkordas/tripventory", original), NOW)
 
 
 if __name__ == "__main__":

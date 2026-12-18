@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -45,30 +46,39 @@ def decode_pages(output):
     return pages
 
 
-def gh(endpoint, *, paginated=False):
+def gh(endpoint, *, paginated=False, timeout=30):
     args = ["gh", "api", "--hostname", "github.com"]
     if paginated:
         args.append("--paginate")
     try:
-        proc = subprocess.run([*args, endpoint], capture_output=True, text=True, timeout=30, cwd=ROOT)
+        proc = subprocess.run([*args, endpoint], capture_output=True, text=True, timeout=timeout, cwd=ROOT)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise GitHubUnavailable("GitHub CLI unavailable") from exc
     if proc.returncode:
         reason = proc.stderr.lower()
-        if any(s in reason for s in ("rate limit", "http 429", "http 401", "gh auth login", "http 502", "http 503", "http 504",
-                                     "connection refused", "no such host", "network is unreachable")):
+        if any(s in reason for s in ("rate limit", "http 429", "http 401", "gh auth login", "http 500", "http 502", "http 503", "http 504",
+                                     "connection refused", "no such host", "network is unreachable", "tls handshake", "certificate verify",
+                                     "temporary failure in name resolution", "resource not accessible by integration")):
             raise GitHubUnavailable
         raise ValueError("GitHub read failed")
     return decode_pages(proc.stdout) if paginated else json.loads(proc.stdout)
 
 
-def commit_clock(repo, sha, *, allow_remote=True):
+def commit_clock(repo, sha, *, allow_remote=True, deadline=None):
+    def remaining(limit):
+        if deadline is None:
+            return limit
+        budget = deadline - time.monotonic()
+        if budget <= 0:
+            raise GitHubUnavailable("report time budget exhausted")
+        return min(limit, budget)
+
     # A Git object is content-addressed. Prefer its committer time without a
     # network fetch, even in a partial clone; do not honor local replacements.
     env = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1"}
     try:
         result = subprocess.run(["git", "show", "-s", "--format=%ct", sha], cwd=ROOT, env=env,
-                                capture_output=True, text=True, timeout=5)
+                                capture_output=True, text=True, timeout=remaining(5))
         stamp = result.stdout.strip()
         if result.returncode == 0 and stamp.isascii() and stamp.isdigit():
             return datetime.fromtimestamp(int(stamp), timezone.utc)
@@ -76,7 +86,8 @@ def commit_clock(repo, sha, *, allow_remote=True):
         pass  # Local Git is an optimization, not a prerequisite.
     if not allow_remote:
         return None
-    data = gh(f"repos/{repo}/commits/{sha}")
+    data = (gh(f"repos/{repo}/commits/{sha}") if deadline is None else
+            gh(f"repos/{repo}/commits/{sha}", timeout=remaining(30)))
     if data["sha"] != sha:
         raise ValueError("commit response does not match the listed head")
     return parse_time(data["commit"]["committer"]["date"])
@@ -132,18 +143,25 @@ def inventory(pages, now, minutes, lookup):
                 unknown=sorted(unknown, key=lambda x: x["number"]))
 
 
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--repo", default="mkordas/tripventory", help="explicit GitHub owner/repository")
     cli.add_argument("--minutes", type=int, default=40, help="include commits at least this old (not time since push)")
+    cli.add_argument("--timeout", type=int, default=120, help="total subprocess time budget in seconds")
     args = cli.parse_args(argv)
-    if not REPO.fullmatch(args.repo) or args.minutes < 0 or {".", ".."}.intersection(args.repo.split("/")):
-        cli.error("expected a GitHub owner/repository and a nonnegative threshold")
+    if not REPO.fullmatch(args.repo) or args.minutes < 0 or args.timeout <= 0 or {".", ".."}.intersection(args.repo.split("/")):
+        cli.error("expected a GitHub owner/repository, nonnegative threshold and positive timeout")
     try:
-        pages = gh(f"repos/{args.repo}/pulls?state=open&per_page=100", paginated=True)
-        now = datetime.now(timezone.utc)
+        deadline = time.monotonic() + args.timeout
+        pages = gh(f"repos/{args.repo}/pulls?state=open&per_page=100", paginated=True,
+                   timeout=min(30, args.timeout))
+        now = utc_now()
         result = inventory(pages, now, args.minutes,
-                           lambda sha, allow_remote: commit_clock(args.repo, sha, allow_remote=allow_remote))
+                           lambda sha, allow_remote: commit_clock(args.repo, sha, allow_remote=allow_remote, deadline=deadline))
     except (GitHubUnavailable, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         print("PR head-age inventory unavailable; do not treat this as an empty queue.", file=sys.stderr)
         return 2
