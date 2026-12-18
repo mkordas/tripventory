@@ -145,6 +145,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         confirmed.waitFor()
         assertThat(confirmed).containsText("Added the selected countries to your history.")
         assertEquals("""{"proposalIds":["p1"]}""", confirmedRequest?.filterNot(Char::isWhitespace))
+        // This scenario starts at the phone viewport. The responsive helper
+        // assumes the first frame already has the desktop dimensions.
+        if (evidenceRequested("country-history-wide")) {
+            page.setViewportSize(1440, 1000)
+            val mainList = page.locator("#main-scroll-list")
+            page.waitForCondition { (mainList.boundingBox()?.width ?: 0.0) > 400.0 }
+        }
         captureResponsiveEvidence("country-history-wide", "country-history-phone", confirmed)
     }
 }
