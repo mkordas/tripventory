@@ -48,7 +48,7 @@ import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.WhenPick
-import io.tripventory.compose.explore.WhenPick.Companion.fromVisit
+import io.tripventory.compose.explore.fromVisit
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -74,17 +74,16 @@ internal fun parseCountryNames(text: String): List<String> =
 internal fun countryWhen(pick: WhenPick): CountryWhen {
     val year = pick.year ?: return CountryWhen("UNKNOWN", null, null)
     val month = pick.month ?: return CountryWhen("YEAR", "$year-01-01", "$year-12-31")
-    if (pick.day == null) {
+    val start = pick.start
+    if (start == null) {
         val first = LocalDate(year, month, 1)
         val last = first.plus(DatePeriod(months = 1)).plus(DatePeriod(days = -1))
         return CountryWhen("MONTH", first.toString(), last.toString())
     }
-    val start = "$year-${month.pad2()}-${day.pad2()}"
-    val end = pick.endDay?.takeIf { it > pick.start }
-    return if (end == null) CountryWhen("EXACT_DAY", start, start) else CountryWhen("DATE_RANGE", start, end.toString())
+    val end = pick.endDay?.takeIf { it > start }
+    val date = start.toString()
+    return if (end == null) CountryWhen("EXACT_DAY", date, date) else CountryWhen("DATE_RANGE", date, end.toString())
 }
-
-private fun Int.pad2(): String = toString().padStart(2, '0')
 
 private fun countryEntry(name: String, whenPick: WhenPick): CountryHistoryEntryDto {
     val whenValue = countryWhen(whenPick)
@@ -96,7 +95,7 @@ private fun countryEntry(name: String, whenPick: WhenPick): CountryHistoryEntryD
     )
 }
 
-private fun CountryHistoryProposalDto.pick(): WhenPick = fromVisit(precision, startsOn, endsOn)
+private fun CountryHistoryProposalDto.pick(): WhenPick = WhenPick.fromVisit(precision, startsOn, endsOn)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
