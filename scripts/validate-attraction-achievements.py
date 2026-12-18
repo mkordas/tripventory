@@ -40,6 +40,22 @@ def validate_point(parent, slug, point):
         raise ValueError(f"Coordinates out of range: {(parent, slug)}")
 
 
+def validate_locales(expected, copy, context):
+    problems = []
+    for locale in LOCALES:
+        pack = copy.get(locale, {})
+        missing = {key for key in expected if not pack.get(key, "").strip()}
+        extra = set(pack) - expected
+        for label, keys in (("missing/blank", missing), ("unexpected", extra)):
+            if not keys:
+                continue
+            shown = ", ".join(sorted(keys)[:8])
+            remaining = f" (+{len(keys) - 8} more)" if len(keys) > 8 else ""
+            problems.append(f"{locale} {label} ({len(keys)}): {shown}{remaining}")
+    if problems:
+        raise ValueError(f"{context} locale coverage:\n" + "\n".join(problems))
+
+
 def validate(rows, parents, copy):
     """rows: [(parent, slug, tier[, latitude, longitude])], parents: known attraction slugs, copy: {locale: {key: text}}."""
     if not rows:
@@ -60,15 +76,8 @@ def validate(rows, parents, copy):
             raise ValueError(f"Duplicate achievement for canonical parent: {(parent, slug)}")
         seen.add((canonical, slug))
         raw_keys.add((parent, slug))
-        for locale in LOCALES:
-            for field in ("title", "criterion"):
-                if not copy.get(locale, {}).get(f"{parent}.{slug}.{field}", "").strip():
-                    raise ValueError(f"Missing {locale} {field}: {(parent, slug)}")
     expected = {f"{p}.{s}.{f}" for p, s in raw_keys for f in ("title", "criterion")}
-    for locale in LOCALES:
-        extra = set(copy.get(locale, {})) - expected
-        if extra:
-            raise ValueError(f"Unknown {locale} keys: {sorted(extra)}")
+    validate_locales(expected, copy, "Achievement")
     return len(seen)
 
 
@@ -122,10 +131,11 @@ def main():
         validate_point(row[0], row[0], row[4:6])
         standalone_slugs.add(row[0])
     expected = {f"{slug}.{field}" for slug in standalone_slugs for field in ("name", "description")}
-    for locale in LOCALES:
-        pack = parse_properties((CATALOGUE / "standalone-sights-i18n" / f"{locale}.properties").read_text(encoding="utf-8"))
-        if set(pack) != expected or not all(pack.values()):
-            raise ValueError(f"Standalone sight locale mismatch: {locale}")
+    standalone_copy = {
+        locale: parse_properties((CATALOGUE / "standalone-sights-i18n" / f"{locale}.properties").read_text(encoding="utf-8"))
+        for locale in LOCALES
+    }
+    validate_locales(expected, standalone_copy, "Standalone sight")
     parents.update({slug: slug for slug in standalone_slugs})
     unesco = [line for line in (CATALOGUE / "sets/unesco-sites.tsv").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.startswith("#")]
