@@ -9,6 +9,15 @@
       "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
       "acquiredAt": "2026-12-18T10:42:13.132Z",
       "leaseUntil": "2026-12-18T11:02:13.132Z"
+    },
+    "new:carto-main-preview": {
+      "owner": "manual-carto-main-preview-20261218T103746Z",
+      "key": "new:carto-main-preview",
+      "operation": "new safe CARTO preview draft",
+      "expectedHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:42:18.783Z",
+      "leaseUntil": "2026-12-18T11:02:18.783Z"
     }
   }
 }
