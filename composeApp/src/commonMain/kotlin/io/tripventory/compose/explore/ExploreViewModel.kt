@@ -633,9 +633,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val validOverlap = base.overlapCluster?.let { existing ->
             nodes.filterIsInstance<MapNode.Cluster>().firstOrNull { it.key == existing.key }
         }
-        // Filter changes may invalidate the preview, but panning alone must not clear it.
+        // A refresh or a Been/Want action can change membership without changing the controls.
+        // Panning alone must preserve selection, and must not run a global query.
+        val previous = _uiState.value
+        val membershipChanged = base.query.filter != previous.query.filter ||
+            base.catalogue !== previous.catalogue || exploreState != previous.stateSnapshot.state
         val selected = base.selectedPlaceId?.takeIf { id ->
-            base.query.filter == _uiState.value.query.filter ||
+            !membershipChanged || id in viewportResult.ids ||
                 id in index.query(scopedQuery.copy(bounds = null), exploreState).ids
         }
         return base.copy(

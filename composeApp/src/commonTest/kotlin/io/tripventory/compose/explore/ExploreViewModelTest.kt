@@ -401,6 +401,25 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `catalogue refresh closes a removed preview without changing the active filter`() = runTest {
+        val places = basePlaces()
+        val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-preview-refresh")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.selectPlace("p-fjord")
+
+        setFetch { PlaceSnapshotFetch.Updated(validSnapshot("v2", places.filterNot { it.geoEntityId == "p-fjord" })) }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+
+        assertEquals("Fjord", vm.uiState.value.query.filter.queryText)
+        assertTrue("p-fjord" !in vm.uiState.value.viewportResult.ids)
+        assertNull(vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
     fun `selection and camera persist across detail navigation and viewport resyncs while accounts stay isolated`() = runTest {
         ExploreViewModelStore.clear()
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
