@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "super-deep-20261218T2141Z-417",
-      "key": "pr:417",
-      "operation": "validate historical OurAirports synthetic ident in both manifests without changing data",
-      "expectedHead": "d2a7112b7deff39f0ae3f4da27a9d2de236267bb",
-      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
-      "acquiredAt": "2026-12-18T21:43:41.222Z",
-      "leaseUntil": "2026-12-18T22:03:41.222Z"
-    }
-  }
+  "leases": {}
 }
