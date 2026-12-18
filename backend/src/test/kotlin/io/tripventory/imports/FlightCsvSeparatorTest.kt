@@ -1,8 +1,8 @@
 package io.tripventory.imports
 
-import io.tripventory.imports.domain.Rfc4180Parser
 import io.tripventory.imports.domain.CsvSchema
 import io.tripventory.imports.domain.CsvSchemaDetector
+import io.tripventory.imports.domain.Rfc4180Parser
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -11,12 +11,14 @@ class FlightCsvSeparatorTest {
 
     @Test
     fun supportedLayoutsWithBothSeparators() {
-        val layouts = mapOf(
+        val layouts = listOf(
             CsvSchema.NATIVE to CsvSchemaDetector.nativeHeaders,
             CsvSchema.OPENFLIGHTS to listOf("Date", "From", "To", "Flight_Number"),
             CsvSchema.MYFLIGHTRADAR24 to listOf("Date", "Flight number", "From", "To", "Dep time", "Arr time"),
             CsvSchema.FLIGHTY to listOf("Date", "Airline", "Flight", "From", "To", "Gate departure (scheduled)", "Gate arrival (scheduled)"),
-            CsvSchema.APP_IN_THE_AIR to listOf("From", "To", "Departure date")
+            CsvSchema.APP_IN_THE_AIR to listOf("From", "To", "Departure date"),
+            CsvSchema.APP_IN_THE_AIR to listOf("Origin", "Destination", "Departure date"),
+            CsvSchema.APP_IN_THE_AIR to listOf("Airline", "Flight", "From", "To", "Departure", "Arrival")
         )
         for ((schema, headers) in layouts) {
             for (separator in listOf(',', ';')) {
@@ -37,6 +39,16 @@ class FlightCsvSeparatorTest {
     fun commaHeaderWithSemicolonInExtraColumn() {
         val csv = "Date,From,To,Flight_Number,\"Notes;Extra\"\n2019-05-09,FRA,KRK,LH1363,one;two"
         assertEquals(Rfc4180Parser.parse(csv), Rfc4180Parser.parseFlightLog(csv))
+    }
+
+    @Test
+    fun ambiguousHeaderRetainsCommaPrecedence() {
+        val csv = "Date,From,To,Flight_Number,Extra;Date;From;To;Flight_Number;Extra\n2019-05-09,FRA,KRK,LH1363,notes"
+        val comma = Rfc4180Parser.parse(csv)
+        val semicolonHeader = csv.substringBefore('\n').split(';')
+        assertEquals(CsvSchema.OPENFLIGHTS, CsvSchemaDetector.detect(comma.first().values))
+        assertEquals(CsvSchema.OPENFLIGHTS, CsvSchemaDetector.detect(semicolonHeader))
+        assertEquals(comma, Rfc4180Parser.parseFlightLog(csv))
     }
 
     @Test
