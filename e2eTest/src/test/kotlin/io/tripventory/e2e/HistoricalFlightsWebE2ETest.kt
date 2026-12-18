@@ -20,17 +20,13 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         shelf.scrollComposeIntoView()
         captureEvidence("lost-to-time-wide")
 
-        // Use genuine Tab traversal, then verify the accessible row actually owns focus
-        // before activation. Transient focus on the scroll container is not activation.
-        val arrival = shelf.locator("#lost-to-time-$flight-ARRIVAL")
+        // The empty airport search directly precedes the shelf. The DOM semantics
+        // mirror is not Compose's keyboard target; wait for its real focus indicator.
+        val arrivalFocus = shelf.locator("#lost-to-time-$flight-ARRIVAL-focus-ready")
         page.locator("#airport-search").clickComposeInMainList()
-        repeat(6) {
-            if (arrival.evaluate("node => node.matches(':focus')") != true) {
-                page.keyboard().press("Tab")
-                page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
-            }
-        }
-        assertThat(arrival).isFocused()
+        assertThat(arrivalFocus).hasCount(0)
+        page.keyboard().press("Tab")
+        assertThat(arrivalFocus).isVisible()
         page.keyboard().press("Enter")
         assertArchiveFlightOpened(flight)
         captureEvidence("lost-to-time-flight-wide")

@@ -1,7 +1,9 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -102,8 +105,13 @@ private fun LostToTimeRow(item: LostToTimeContactDto, onOpenFlight: ((String) ->
     val headline = strings.text(key, listOfNotNull(item.iataCode, item.airportName).joinToString(" · "))
     val detail = listOfNotNull(item.localDate, item.flightNumber, strings.text(UiTextAviation.AIRPORT_LOST_CLOSED, item.closedOn)).joinToString(" · ")
     val open = onOpenFlight?.let { { it(item.flightId) } }
+    val rowTag = "lost-to-time-${item.flightId}-${item.contact}"
+    val rowShape = RoundedCornerShape(12.dp)
+    var focused by remember(rowTag) { mutableStateOf(false) }
+    val showFocus = open != null && focused
     val tap = if (open != null) {
-        Modifier.clip(RoundedCornerShape(12.dp))
+        Modifier.clip(rowShape)
+            .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 if (event.key != Key.Enter) return@onPreviewKeyEvent false
                 // Keep one activation per press and do not also dispatch clickable's key handling.
@@ -112,16 +120,21 @@ private fun LostToTimeRow(item: LostToTimeContactDto, onOpenFlight: ((String) ->
             }
             .clickable(onClick = open)
     } else Modifier
-    Row(
-        Modifier.fillMaxWidth().then(tap).heightIn(min = 56.dp).padding(vertical = 4.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$headline, $detail"; if (open != null) role = Role.Button }
-            .testTag("lost-to-time-${item.flightId}-${item.contact}"),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(headline, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val focusIndicator = if (showFocus) {
+        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, rowShape).testTag("$rowTag-focus-ready")
+    } else Modifier
+    Box(Modifier.fillMaxWidth().then(focusIndicator)) {
+        Row(
+            Modifier.fillMaxWidth().then(tap).heightIn(min = 56.dp).padding(vertical = 4.dp)
+                .semantics(mergeDescendants = true) { contentDescription = "$headline, $detail"; if (open != null) role = Role.Button }
+                .testTag(rowTag),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(headline, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (open != null) Text(strings.text(UiTextAviation.AIRPORT_LOST_OPEN), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
-        if (open != null) Text(strings.text(UiTextAviation.AIRPORT_LOST_OPEN), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     }
 }
