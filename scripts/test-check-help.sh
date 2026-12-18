@@ -12,6 +12,7 @@ printf '%s\n' "$@" > gradle-called
 STUB
 chmod +x "$tmp/repo/gradlew"
 cd "$tmp/caller"
+unset TASK CHECK_GRADLE_SCOPE CHECK_INCLUDE_PERF CHECK_LOG_DIR CHECK_RERUN
 script=../repo/scripts/check.sh
 
 for mode in '' ci-only; do
