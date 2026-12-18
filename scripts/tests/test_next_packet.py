@@ -77,6 +77,14 @@ class PacketTest(unittest.TestCase):
         self.assertIn("### TV-98765", run.stdout)
         self.assertIn("- **Accept:** kept", run.stdout)
         self.assertIn("--claim-direct TV-98765 once", run.stdout)
+
+        post = [line for line in run.stdout.splitlines() if line.startswith("POSTCLAIM ")]
+        self.assertEqual(len(post), 1)
+        self.assertIn("wrapper-confirmed draft and branch", post[0])
+        self.assertIn("git log -1 --format='%H %D'", post[0])
+        self.assertIn("stop on mismatch or uncertainty", post[0])
+        self.assertIn("Do not query statusCheckRollup", post[0])
+        self.assertIn("after a push", post[0])
         self.assertNotIn("### TV-98766", run.stdout)
 
 

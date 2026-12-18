@@ -107,6 +107,9 @@ def packet(ticket, root=ROOT, tracked=()):
     if next_id:
         print(f"CLAIM Use the pinned launcher if supplied; otherwise bash scripts/backlog-item.sh --claim-direct {next_id[1]} once. "
               "Do not infer model metadata or retry an uncertain claim.")
+        print("POSTCLAIM Trust the wrapper-confirmed draft and branch. If local confirmation is missing, check once "
+              "with `git log -1 --format='%H %D'`; stop on mismatch or uncertainty. Do not query statusCheckRollup "
+              "or rescan ticket/PR metadata here; read exact-head CI only after a push.")
 
 
 def main():
