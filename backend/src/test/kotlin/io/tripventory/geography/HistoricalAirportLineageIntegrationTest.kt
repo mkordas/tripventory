@@ -129,6 +129,25 @@ class HistoricalAirportLineageIntegrationTest {
         assertEquals("SVD", repository.findByIdForUser(userId, cutover.id)!!.candidate.destinationIata)
     }
 
+    @Test
+    fun `Berlin Schoenefeld resolves through the last SXF day before switching to BER`() {
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            DE-0440,closed,Berlin-Schönefeld Airport,52.380001,13.5225,DE,Berlin,,
+            EDDB,large_airport,Berlin Brandenburg Airport,52.361738,13.502341,DE,Berlin,BER,EDDB
+            """.trimIndent()
+        )
+        jdbc.update("UPDATE airport_detail SET timezone_id = 'Europe/Berlin' WHERE source_ident IN ('DE-0440', 'EDDB')")
+
+        val old = fly("KRK", "SXF", "2020-10-24T10:00", "2020-10-24T12:00")
+        assertEquals("DE-0440", airportOf(old.id, "destination_airport_id"))
+        assertEquals("SXF", repository.findByIdForUser(userId, old.id)!!.candidate.destinationIata)
+        val current = fly("KRK", "BER", "2020-10-25T10:00", "2020-10-25T12:00")
+        assertEquals("EDDB", airportOf(current.id, "destination_airport_id"))
+        assertThrows<IllegalArgumentException> { fly("KRK", "SXF", "2020-10-25T13:00", "2020-10-25T15:00") }
+    }
+
     private fun importBasel() {
         importer.import(
             """

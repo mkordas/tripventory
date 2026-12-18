@@ -126,7 +126,7 @@ class HistoricalAirportResolverTest {
         assertEquals(
             setOf(
                 "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "UIO", "SVD", "MNI",
-                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT"
+                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT", "SXF"
             ),
             rows.map { it.iata }.toSet()
         )
