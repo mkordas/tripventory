@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:372": {
+      "owner": "dot:static-complete:372:1797634288237",
+      "key": "pr:372",
+      "operation": "Integrate merged GPX editor click fix from #418 to unblock Quick Capture",
+      "expectedHead": "4ce79ecbc9a574d0e09add32a91275bb0c2858f3",
+      "baseHead": "12ed4efabbf548e6a7aac9c994cac7dd03a37652",
+      "acquiredAt": "2026-12-18T22:51:28.237Z",
+      "leaseUntil": "2026-12-18T23:11:28.237Z"
+    }
+  }
 }
