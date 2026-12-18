@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:393": {
-      "owner": "dot:deep:393:1797624321418",
-      "key": "pr:393",
-      "operation": "compile-only preflight guard fix",
-      "expectedHead": "f5794f20dacbae6ac152efe99eeef73ff8aa9262",
-      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
-      "acquiredAt": "2026-12-18T20:05:21.418Z",
-      "leaseUntil": "2026-12-18T20:25:21.418Z"
-    }
-  }
+  "leases": {}
 }
