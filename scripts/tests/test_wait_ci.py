@@ -48,6 +48,23 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_unavailable_evidence_always_emits_machine_status(self):
+        launcher = ["bash", "scripts/wait-ci.sh"]
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "runs.json"
+            fixture.write_text("{", encoding="utf-8")
+            fake_gh = Path(td) / "gh"
+            fake_gh.write_text("#!/bin/sh\nprintf 'offline fixture\\n' >&2\nexit 42\n", encoding="utf-8")
+            fake_gh.chmod(0o755)
+            env = dict(os.environ, GITHUB_REPOSITORY="example/repo", PATH=td + os.pathsep + os.environ["PATH"])
+            for arguments in (["--evaluate-json", str(fixture)], ["27", "--once", "--summary-only"]):
+                with self.subTest(arguments=arguments):
+                    result = subprocess.run(launcher + arguments, cwd=ROOT, env=env,
+                                            capture_output=True, text=True, timeout=5)
+                    self.assertEqual(3, result.returncode, result.stderr)
+                    self.assertEqual("STATUS EVIDENCE_UNAVAILABLE", result.stdout.strip())
+                    self.assertIn("CI status unavailable:", result.stderr)
+
     def test_title_only_cli_never_passes(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "runs.json"

@@ -18,15 +18,19 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
-        unescoRows.nth(2).scrollComposeIntoView()
-        captureEvidence("collections-unesco-wide")
+        if (evidenceRequested("collections-unesco-wide")) {
+            unescoRows.nth(2).scrollComposeIntoView()
+            captureEvidence("collections-unesco-wide")
+        }
         page.setViewportSize(390, 844)
         assertThat(unescoRows).hasCount(30)
-        unescoRows.nth(5).scrollComposeIntoView()
-        captureEvidence("collections-unesco-phone")
+        if (evidenceRequested("collections-unesco-phone")) {
+            unescoRows.nth(5).scrollComposeIntoView()
+            captureEvidence("collections-unesco-phone")
+        }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
-        page.locator("#world-set-more-unesco-heritage").clickCompose()
+        page.locator("#world-set-more-unesco-heritage").clickComposeInMainList()
         assertThat(unescoRows).hasCount(30)
         assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
         page.locator("#world-set-more-unesco-heritage").scrollComposeIntoView()
@@ -48,8 +52,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
             assertThat(row).hasCount(1)
             assertThat(row).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
         }
-        iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
-        captureEvidence("collections-world-icons-wide")
+        if (evidenceRequested("collections-world-icons-wide")) {
+            iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
+            captureEvidence("collections-world-icons-wide")
+        }
         val heritageTrigger = page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")
         val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
         val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))
@@ -119,7 +125,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         parks.waitFor()
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
-        parks.clickCompose(bottomInset = 112.0)
+        // The global viewport can still accept a mirrored target above the scrolled list after reload.
+        parks.clickComposeInMainList()
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Describe one Actions run without retrying jobs or treating missing evidence as green."""
 import argparse
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -29,6 +30,18 @@ TEST_STEPS = {
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
+# Only literal selectors reviewed from the repository's E2E tests may reach output.
+# A syntactically valid CSS ID can still contain an account or record identifier.
+PLAYWRIGHT_REVIEWED_IDS = frozenset({
+    "#discovery-sight-card",
+    "#flight-origin-focus-ready",
+    "#motion-keyboard",
+})
+PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
+PLAYWRIGHT_ID_WAIT = re.compile(
+    r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
+    r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
+)
 
 
 def gh(repo, path, *, paginate=False, output=None):
@@ -51,13 +64,25 @@ def repo_name():
     return repo
 
 
-def assertion_lines(contents):
-    seen = set()
+def xml_roots(contents, *, skip_bad_encoding=False):
     for data in contents:
         try:
-            root = ET.fromstring(data)
+            yield ET.fromstring(data)
         except ET.ParseError:
             continue
+        except (LookupError, ValueError):
+            # Expat may raise these for unsupported encodings instead of ParseError.
+            if not skip_bad_encoding:
+                raise
+
+
+def assertion_lines(contents):
+    return assertions_from_reports(xml_roots(contents))
+
+
+def assertions_from_reports(reports):
+    seen = set()
+    for root in reports:
         for test in root.iter("testcase"):
             for kind in ("failure", "error"):
                 element = test.find(kind)
@@ -65,6 +90,17 @@ def assertion_lines(contents):
                     continue
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
+                if (element.get("type") == PLAYWRIGHT_TIMEOUT_TYPE or first == PLAYWRIGHT_TIMEOUT_TYPE
+                        or first.startswith(f"{PLAYWRIGHT_TIMEOUT_TYPE}:")):
+                    # Even the first Playwright line may contain raw selectors or private URLs.
+                    first = PLAYWRIGHT_TIMEOUT_TYPE
+                    candidates = chain(
+                        PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
+                        PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),
+                    )
+                    call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
+                    if call:
+                        first += f"; waiting for {call['id']} to be {call['state']}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:
@@ -221,7 +257,18 @@ def main():
             if ident is not None or args.expect_head or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
-            lines = assertion_lines(path.read_bytes() for path in files if path.stat().st_size <= MAX_XML)
+            reports = (root for root in xml_roots(
+                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
+                skip_bad_encoding=True,
+            ) if root.tag == "testsuite" or (
+                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+            ))
+            first = next(reports, None)
+            if first is None:
+                print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",
+                      file=sys.stderr)
+                return 2
+            lines = assertions_from_reports(chain((first,), reports))
             code = 0
         else:
             if not ident or ident < 1 or (args.expect_head and

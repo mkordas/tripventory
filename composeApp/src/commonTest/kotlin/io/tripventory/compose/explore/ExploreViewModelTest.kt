@@ -6,7 +6,12 @@ import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.api.SnapshotPoint
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.EvidencePrecision
+import io.tripventory.shared.explore.ExploreSort
+import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.PlaceEvidence
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
@@ -141,6 +146,7 @@ class ExploreViewModelTest {
                 accountNamespace = "acct-parity",
                 state = state,
                 serverRevision = "rev-1",
+                catalogueEdition = "v1",
                 freshness = ExploreFreshness.FRESH,
             )
         )
@@ -643,4 +649,402 @@ class ExploreViewModelTest {
         assertTrue("p-sydney" in restored.displayedIds)
         assertTrue(restored.nodes.any { it is MapNode.Place && it.id == "p-sydney" })
     }
+
+    @Test
+    fun `every map filter narrows the synchronized view model result and clear restores all places`() = runTest {
+        val places = basePlaces().map { row ->
+            val continents = when (row.geoEntityId) {
+                "p-eiffel" -> listOf("EU")
+                "p-colosseum" -> listOf("EU", "SA")
+                "p-fjord" -> listOf("SA")
+                else -> emptyList()
+            }
+            row.copy(
+                categoryCode = if (row.geoEntityId == "p-fjord") "PEAK" else row.categoryCode,
+                rarityTier = if (row.geoEntityId == "p-fjord") "MYTHIC" else row.rarityTier,
+                explore = row.explore?.copy(
+                    continentCodes = continents,
+                    countryIso3s = if (row.geoEntityId in setOf("p-eiffel", "p-louvre")) listOf("FRA") else listOf("TST"),
+                ),
+            )
+        }
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-filters")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+        vm.setMapHidden(true)
+
+        val state = ExploreState(
+            footprintBeenIds = setOf("p-eiffel", "p-fjord"),
+            wantEpisodesByPlace = mapOf(
+                "p-louvre" to listOf(WantEpisode("w-louvre", "p-louvre", LocalDate(2026, 2, 1))),
+                "p-fjord" to listOf(WantEpisode("w-fjord", "p-fjord", LocalDate(2026, 3, 1))),
+            ),
+        )
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-filters",
+                state = state,
+                serverRevision = "rev-filters",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.FRESH,
+            )
+        )
+
+        fun ids() = vm.uiState.value.displayedIds.toSet()
+        fun assertFiltered(expected: Set<String>) {
+            assertEquals(expected, ids())
+            vm.clearFilters()
+            assertEquals(places.map { it.geoEntityId }.toSet(), ids())
+        }
+
+        vm.setStatus(ExploreStatusFilter.NOT_BEEN)
+        assertFiltered(setOf("p-louvre", "p-colosseum", "p-kotor-mixed", "p-st-kilda", "p-unmapped"))
+        vm.setStatus(ExploreStatusFilter.WANT)
+        assertFiltered(setOf("p-louvre", "p-fjord"))
+        vm.setStatus(ExploreStatusFilter.BEEN)
+        assertFiltered(setOf("p-eiffel", "p-fjord"))
+        vm.setStatus(ExploreStatusFilter.GO_AGAIN)
+        assertFiltered(setOf("p-fjord"))
+        vm.setUnescoKinds(setOf(UnescoKind.MIXED))
+        assertFiltered(setOf("p-kotor-mixed", "p-st-kilda"))
+        vm.toggleCategory("PEAK")
+        assertFiltered(setOf("p-fjord"))
+        vm.toggleRarity(RarityTier.MYTHIC)
+        assertFiltered(setOf("p-fjord"))
+        vm.toggleSet("WORLD_ICONS_250")
+        assertFiltered(setOf("p-eiffel", "p-colosseum"))
+        vm.toggleCountry("FRA")
+        assertFiltered(setOf("p-eiffel", "p-louvre"))
+        vm.toggleCountry("FRA")
+        vm.toggleCountry("TST")
+        vm.toggleCategory("PEAK")
+        assertFiltered(setOf("p-fjord"))
+        vm.toggleContinent("EU")
+        assertFiltered(setOf("p-eiffel", "p-colosseum"))
+        vm.toggleContinent("EU")
+        vm.toggleContinent("SA")
+        assertEquals(setOf("p-eiffel", "p-colosseum", "p-fjord"), ids())
+        vm.clearFilters()
+        vm.setQueryText("Mixed")
+        assertFiltered(setOf("p-kotor-mixed", "p-st-kilda"))
+    }
+
+    @Test
+    fun `empty filtered result offers clear filters and search everywhere through view model state`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-empty-recovery")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.onViewportMeasured(800f)
+        vm.loadCatalogue(cat, "en")
+
+        vm.setQueryText("No such place")
+        assertTrue(vm.uiState.value.displayedIds.isEmpty())
+        assertTrue(vm.uiState.value.hasActiveFilters)
+
+        vm.searchEverywhere()
+        val global = vm.uiState.value
+        assertTrue(global.isGlobalListScope)
+        assertTrue(global.displayedIds.isEmpty())
+
+        vm.clearFilters()
+        val recovered = vm.uiState.value
+        assertFalse(recovered.hasActiveFilters)
+        assertTrue(recovered.displayedIds.isNotEmpty())
+    }
+
+    @Test
+    fun `every sort is stable through the view model and unknown date places stay last`() = runTest {
+        val places = basePlaces()
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-sorts")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.onViewportMeasured(800f)
+        vm.loadCatalogue(cat, "en")
+        vm.setMapHidden(true)
+
+        val state = ExploreState(
+            footprintBeenIds = setOf("p-eiffel", "p-fjord"),
+            evidencesByPlace = mapOf(
+                "p-eiffel" to listOf(
+                    PlaceEvidence("e-eiffel", "p-eiffel", EvidencePrecision.EXACT_DAY, LocalDate(2025, 12, 1), LocalDate(2025, 12, 1))
+                ),
+                "p-fjord" to listOf(
+                    PlaceEvidence("e-fjord", "p-fjord", EvidencePrecision.EXACT_DAY, LocalDate(2026, 1, 1), LocalDate(2026, 1, 1))
+                ),
+            ),
+            wantEpisodesByPlace = mapOf(
+                "p-louvre" to listOf(WantEpisode("w-louvre", "p-louvre", LocalDate(2026, 2, 1))),
+                "p-fjord" to listOf(WantEpisode("w-fjord", "p-fjord", LocalDate(2026, 3, 1))),
+            ),
+        )
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-sorts",
+                state = state,
+                serverRevision = "rev-sorts",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.FRESH,
+            )
+        )
+
+        fun ids() = vm.uiState.value.displayedIds
+
+        assertEquals(listOf("p-eiffel", "p-louvre", "p-colosseum", "p-fjord", "p-kotor-mixed", "p-st-kilda", "p-unmapped"), ids())
+
+        vm.setSort(ExploreSort.NAME)
+        assertEquals("p-colosseum", ids().first())
+        assertEquals("p-st-kilda", ids().last())
+
+        vm.setSort(ExploreSort.RARITY)
+        assertEquals(listOf("p-eiffel", "p-louvre", "p-colosseum", "p-fjord", "p-kotor-mixed", "p-st-kilda", "p-unmapped"), ids())
+
+        vm.camera.moveTo(GeoPoint(48.8584, 2.2945), 8.0)
+        vm.setSort(ExploreSort.DISTANCE)
+        assertEquals("p-eiffel", ids().first())
+        assertEquals("p-unmapped", ids().last())
+
+        vm.setSort(ExploreSort.DATE_INKED)
+        assertEquals("p-fjord", ids().first())
+        assertEquals("p-eiffel", ids()[1])
+        assertEquals("p-unmapped", ids().last())
+
+        vm.setSort(ExploreSort.DATE_WANTED)
+        assertEquals("p-fjord", ids().first())
+        assertEquals("p-louvre", ids()[1])
+        assertEquals("p-unmapped", ids().last())
+    }
+
+    @Test
+    fun `distance order follows map centre when panning and after switching sorts`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-moving-origin")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setMapHidden(true)
+
+        vm.camera.moveTo(GeoPoint(48.8584, 2.2945), 5.0)
+        vm.setSort(ExploreSort.DISTANCE)
+        assertEquals("p-eiffel", vm.uiState.value.displayedIds.first())
+
+        vm.camera.moveTo(GeoPoint(41.8902, 12.4922), 5.0)
+        vm.onMapSettled(GeoBounds.WORLD, 5)
+        assertEquals("p-colosseum", vm.uiState.value.displayedIds.first())
+        vm.setSort(ExploreSort.NAME)
+        assertNull(vm.uiState.value.query.origin)
+        vm.setSort(ExploreSort.DISTANCE)
+        assertEquals("p-colosseum", vm.uiState.value.displayedIds.first())
+    }
+
+    @Test
+    fun `clear restores camera before both facets and text even if cleared in list mode`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-clear-camera")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.camera.moveTo(GeoPoint(-34.0, 150.0), 5.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val original = vm.camera.center to vm.camera.zoom
+
+        vm.toggleSet("WORLD_ICONS_250")
+        assertNotEquals(original.first, vm.camera.center)
+        val beforeSearch = vm.camera.center to vm.camera.zoom
+        vm.setQueryText("Colosseum")
+        assertNotEquals(beforeSearch, vm.camera.center to vm.camera.zoom)
+        vm.setQueryText("")
+        assertEquals(setOf("WORLD_ICONS_250"), vm.uiState.value.query.filter.setCodes)
+        assertEquals(beforeSearch, vm.camera.center to vm.camera.zoom)
+
+        vm.searchEverywhere()
+        vm.clearFilters()
+        assertTrue(vm.uiState.value.isGlobalListScope)
+        assertEquals(original, vm.camera.center to vm.camera.zoom)
+        vm.setMapHidden(false)
+        assertEquals(original, vm.camera.center to vm.camera.zoom)
+    }
+
+    @Test
+    fun `canonical set scope survives map and list switches without personal collection state`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-scope")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.onViewportMeasured(800f)
+        vm.loadCatalogue(cat, "en")
+        vm.updateExploreSnapshot(
+            ExploreStoreSnapshot(
+                accountNamespace = "acct-scope",
+                state = ExploreState(footprintBeenIds = setOf("p-eiffel")),
+                serverRevision = "rev-scope",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.FRESH,
+            )
+        )
+
+        vm.setQueryText("Fjord")
+        val unrelated = vm.uiState.value
+        assertFalse(vm.applySystemSetScope("71173449-b692-476c-a2e4-af41e8b34192"))
+        assertFalse(vm.applySystemSetScope("UNKNOWN_WORLD_SET"))
+        assertSame(unrelated, vm.uiState.value)
+        assertTrue(vm.applySystemSetScope("world_icons_250", SetMemberFilter.MISSING))
+        val scoped = vm.uiState.value
+        assertEquals("WORLD_ICONS_250", scoped.systemSetScope)
+        assertEquals(SetMemberFilter.MISSING, scoped.systemSetMemberFilter)
+        assertEquals(setOf("WORLD_ICONS_250"), scoped.query.filter.setCodes)
+        assertEquals(ExploreStatusFilter.NOT_BEEN, scoped.query.filter.status)
+        assertNull(scoped.query.filter.queryText)
+        assertEquals(setOf("p-colosseum"), scoped.displayedIds.toSet())
+
+        vm.setMapHidden(true)
+        vm.setMapHidden(false)
+        val restored = vm.uiState.value
+        assertEquals("WORLD_ICONS_250", restored.systemSetScope)
+        assertEquals(SetMemberFilter.MISSING, restored.systemSetMemberFilter)
+        assertEquals(setOf("WORLD_ICONS_250"), restored.query.filter.setCodes)
+        assertEquals(setOf("p-colosseum"), restored.displayedIds.toSet())
+
+        vm.clearFilters()
+        val cleared = vm.uiState.value
+        assertNull(cleared.systemSetScope)
+        assertEquals(SetMemberFilter.ALL, cleared.systemSetMemberFilter)
+        assertEquals(emptySet(), cleared.query.filter.setCodes)
+        assertEquals(ExploreStatusFilter.ALL, cleared.query.filter.status)
+    }
+
+    @Test
+    fun `city layer uses only curated OD-11 cities and never changes attraction counts`() = runTest {
+        val capital = PlaceSnapshotEntryDto(
+            geoEntityId = "c-paris",
+            entityType = "CITY",
+            name = "Paris",
+            countryName = "France",
+            countryIso3 = "FRA",
+            latitude = 48.8566,
+            longitude = 2.3522,
+            worldSetCodes = listOf("NATIONAL_CAPITALS"),
+            searchRank = 100,
+        )
+        val ordinaryCity = capital.copy(
+            geoEntityId = "c-versailles",
+            name = "Versailles",
+            latitude = 48.8014,
+            longitude = 2.1301,
+            worldSetCodes = emptyList(),
+            searchRank = 50,
+        )
+        val (cat, _) = testCatalogue {
+            PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces() + capital + ordinaryCity))
+        }
+        val vm = ExploreViewModel("acct-city-layer")
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(cat, "en")
+        val before = vm.uiState.value
+
+        vm.loadCityLayer(cat)
+        assertTrue(vm.uiState.value.cityLayerPoints.isEmpty())
+        vm.setCityLayerVisible(true)
+        vm.loadCityLayer(cat)
+        val after = vm.uiState.value
+        assertEquals(listOf(ExploreCityPoint("c-paris", "Paris", GeoPoint(48.8566, 2.3522))), after.cityLayerPoints)
+        assertTrue(after.cityLayerVisible)
+        assertEquals(before.viewportResult.counts, after.viewportResult.counts)
+        assertEquals(before.displayedIds, after.displayedIds)
+        assertEquals(before.nodes, after.nodes)
+    }
+
+    @Test
+    fun `missing scope waits for known history and then uses real membership`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-unknown")
+        assertTrue(vm.supportsSystemSetScope("WORLD_NATIONAL_PARKS"))
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        assertTrue(vm.applySystemSetScope("WORLD_ICONS_250", SetMemberFilter.MISSING))
+        vm.searchEverywhere()
+        assertTrue(vm.uiState.value.statusFilterPending)
+        assertTrue(vm.uiState.value.displayedIds.isEmpty())
+        assertTrue(vm.uiState.value.nodes.isEmpty())
+        vm.updateExploreSnapshot(ExploreStoreSnapshot(
+            accountNamespace = "acct-unknown",
+            serverRevision = "rev",
+            catalogueEdition = "v1",
+            state = ExploreState(footprintBeenIds = setOf("p-eiffel")),
+            freshness = ExploreFreshness.FRESH,
+        ))
+        assertFalse(vm.uiState.value.statusFilterPending)
+        assertEquals(listOf("p-colosseum"), vm.uiState.value.displayedIds)
+    }
+
+    @Test
+    fun `new atlas edition waits for matching private history before computing missing places`() = runTest {
+        val places = basePlaces()
+        val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-edition-transition")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        val versionOne = ExploreStoreSnapshot(
+            accountNamespace = vm.accountNamespace,
+            serverRevision = "rev-1",
+            catalogueEdition = "v1",
+            state = ExploreState(footprintBeenIds = setOf("p-eiffel")),
+            freshness = ExploreFreshness.FRESH,
+        )
+        vm.updateExploreSnapshot(versionOne)
+        vm.setStatus(ExploreStatusFilter.NOT_BEEN)
+        vm.searchEverywhere()
+        assertTrue("p-colosseum" in vm.uiState.value.displayedIds)
+
+        // The public catalogue refresh finishes first, while private history is still in flight.
+        setFetch { PlaceSnapshotFetch.Updated(validSnapshot("v2", places)) }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+        val loadingHistory = vm.uiState.value
+        assertEquals("v2", loadingHistory.catalogue?.version)
+        assertEquals("v1", loadingHistory.stateSnapshot.catalogueEdition)
+        assertTrue(loadingHistory.statusFilterPending)
+        assertTrue(loadingHistory.displayedIds.isEmpty())
+        assertTrue(loadingHistory.nodes.isEmpty())
+
+        // An older request may still complete without the store's mismatch flag set.
+        vm.updateExploreSnapshot(versionOne.copy(serverRevision = "late-v1"))
+        assertTrue(vm.uiState.value.statusFilterPending)
+        vm.updateExploreSnapshot(versionOne.copy(
+            catalogueEdition = "v2",
+            serverRevision = "rev-2",
+            state = ExploreState(footprintBeenIds = setOf("p-colosseum")),
+        ))
+        assertFalse(vm.uiState.value.statusFilterPending)
+        assertTrue("p-eiffel" in vm.uiState.value.displayedIds)
+        assertFalse("p-colosseum" in vm.uiState.value.displayedIds)
+    }
+
+    @Test
+    fun `reset with no eligible map anchors restores overview without clearing filters`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-reset-camera")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        val overview = vm.camera.center to vm.camera.zoom
+
+        vm.camera.moveTo(GeoPoint(48.8566, 2.3522), 8.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        vm.setQueryText("No matching place")
+        assertTrue(vm.uiState.value.displayedIds.isEmpty())
+        vm.resetCamera()
+        assertEquals(overview, vm.camera.center to vm.camera.zoom)
+        assertEquals("No matching place", vm.uiState.value.query.filter.queryText)
+
+        vm.clearFilters()
+        vm.camera.moveTo(GeoPoint(48.8566, 2.3522), 8.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        vm.setStatus(ExploreStatusFilter.NOT_BEEN)
+        assertTrue(vm.uiState.value.statusFilterPending)
+        vm.resetCamera()
+        assertEquals(overview, vm.camera.center to vm.camera.zoom)
+        assertEquals(ExploreStatusFilter.NOT_BEEN, vm.uiState.value.query.filter.status)
+    }
+
 }

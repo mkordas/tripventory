@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -95,6 +98,7 @@ internal fun ExploreMapScreen(
     onCheckIn: (String) -> Unit,
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
+    onOpenCandidatePreview: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -113,6 +117,8 @@ internal fun ExploreMapScreen(
     }
 
     var searchInput by remember(viewModel) { mutableStateOf(uiState.query.filter.queryText.orEmpty()) }
+    var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
+    val filterToggleFocus = remember { FocusRequester() }
     LaunchedEffect(uiState.query.filter.queryText) {
         val modelText = uiState.query.filter.queryText.orEmpty()
         if (modelText.isEmpty() && searchInput.isNotBlank()) {
@@ -124,6 +130,10 @@ internal fun ExploreMapScreen(
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
+    }
+
+    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, uiState.catalogue?.version) {
+        if (active && uiState.cityLayerVisible) viewModel.loadCityLayer(placeCatalogue)
     }
 
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
@@ -235,6 +245,29 @@ internal fun ExploreMapScreen(
     }
 
     val toolbarChips: @Composable () -> Unit = {
+        ExploreSortMenu(
+            selected = uiState.query.sort,
+            onSelect = viewModel::setSort,
+        )
+        val activeFilterCount = listOf(
+            uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
+            uiState.query.filter.unescoKinds.isNotEmpty(),
+            uiState.query.filter.categories.isNotEmpty(),
+            uiState.query.filter.rarities.isNotEmpty(),
+            uiState.query.filter.setCodes.isNotEmpty(),
+            uiState.query.filter.countryIso3.isNotEmpty(),
+            uiState.query.filter.continentCodes.isNotEmpty(),
+            !uiState.query.filter.queryText.isNullOrBlank(),
+        ).count { it }
+        ExploreFilterToggle(
+            activeCount = activeFilterCount,
+            expanded = filterBarVisible,
+            onToggle = {
+                filterToggleFocus.requestFocus()
+                filterBarVisible = !filterBarVisible
+            },
+            modifier = Modifier.focusRequester(filterToggleFocus),
+        )
         FilterChip(
             selected = uiState.mapHidden,
             onClick = {
@@ -258,6 +291,19 @@ internal fun ExploreMapScreen(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
         )
+        ExploreLayers(
+            cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
+            cityLayerVisible = uiState.cityLayerVisible,
+            onToggleCities = viewModel::setCityLayerVisible,
+        )
+        onOpenCandidatePreview?.let { openPreview ->
+            TextButton(
+                onClick = openPreview,
+                modifier = Modifier.testTag("explore-candidate-preview-toggle"),
+            ) {
+                Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE))
+            }
+        }
     }
 
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -266,7 +312,9 @@ internal fun ExploreMapScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 640.dp * fontScale) {
+            // Keep search usable when the preview action is present beside the translated map controls.
+            val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -312,9 +360,47 @@ internal fun ExploreMapScreen(
             )
         }
 
+        if (filterBarVisible || uiState.hasActiveFilters) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val compactFilters = maxWidth < 840.dp
+                val clearFilters = {
+                    focusManager.clearFocus(force = true)
+                    searchInput = ""
+                    viewModel.clearFilters()
+                }
+                if (filterBarVisible) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ExploreFilterBar(
+                            catalogue = uiState.catalogue,
+                            filter = uiState.query.filter,
+                            onStatusChange = viewModel::setStatus,
+                            onToggleCategory = viewModel::toggleCategory,
+                            onToggleRarity = viewModel::toggleRarity,
+                            onToggleSet = viewModel::toggleSet,
+                            onToggleCountry = viewModel::toggleCountry,
+                            onToggleContinent = viewModel::toggleContinent,
+                            onClear = clearFilters,
+                            onCompactFacetDone = if (compactFilters) {
+                                {
+                                    filterToggleFocus.requestFocus()
+                                    filterBarVisible = false
+                                }
+                            } else null,
+                        )
+                        // On wide screens the toolbar stays open after applying a facet. Keep
+                        // selected names visible alongside the counts without repeating Clear.
+                        if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
+                    }
+                } else {
+                    ExploreCompactFilterSummary(uiState.query.filter, onClear = clearFilters)
+                }
+            }
+        }
+
         val retryLoad: () -> Unit = {
             scope.launch {
                 viewModel.loadCatalogue(placeCatalogue, strings.language.code, forceRefresh = true)
+                viewModel.loadCityLayer(placeCatalogue)
             }
         }
 
@@ -338,6 +424,7 @@ internal fun ExploreMapScreen(
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                 isGlobalScope = true,
                                 stateKnown = uiState.stateKnown,
+                                statusFilterPending = uiState.statusFilterPending,
                                 showingUnmapped = false,
                                 onToggleUnmapped = {},
                                 showBulkSelect = !uiState.stateSnapshot.editionMismatch,
@@ -348,6 +435,8 @@ internal fun ExploreMapScreen(
                                 onOpenPlace = openEntity,
                                 onRetryCatalogue = retryLoad,
                                 onDismissOverlap = viewModel::dismissOverlap,
+                                onClearFilters = viewModel::clearFilters,
+                                onSearchEverywhere = viewModel::searchEverywhere,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -380,6 +469,7 @@ internal fun ExploreMapScreen(
                                     unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                     isGlobalScope = uiState.showUnmapped,
                                     stateKnown = uiState.stateKnown,
+                                    statusFilterPending = uiState.statusFilterPending,
                                     showingUnmapped = uiState.showUnmapped,
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                                     showBulkSelect = !uiState.stateSnapshot.editionMismatch,
@@ -390,6 +480,8 @@ internal fun ExploreMapScreen(
                                     onOpenPlace = openEntity,
                                     onRetryCatalogue = retryLoad,
                                     onDismissOverlap = viewModel::dismissOverlap,
+                                    onClearFilters = viewModel::clearFilters,
+                                    onSearchEverywhere = viewModel::searchEverywhere,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -402,6 +494,7 @@ internal fun ExploreMapScreen(
                     uiState = uiState,
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
+                    filterBarVisible = filterBarVisible,
                 )
             }
         }
@@ -415,6 +508,7 @@ private fun PhoneExploreSheetLayout(
     uiState: ExploreUiState,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
+    filterBarVisible: Boolean,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -431,7 +525,7 @@ private fun PhoneExploreSheetLayout(
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
             val mapHeight = when {
                 uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
-                uiState.unescoBarVisible -> 152.dp
+                uiState.unescoBarVisible || filterBarVisible -> 152.dp
                 else -> 192.dp
             }
             ExploreInteractiveMapPane(
@@ -514,6 +608,7 @@ private fun PhoneExploreSheetLayout(
                             unmappedCount = uiState.viewportResult.unmappedCounts.total,
                             isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped,
                             stateKnown = uiState.stateKnown,
+                            statusFilterPending = uiState.statusFilterPending,
                             showingUnmapped = uiState.showUnmapped,
                             onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                             modifier = Modifier.weight(1f),
@@ -568,6 +663,8 @@ private fun PhoneExploreSheetLayout(
                         onOpenPlace = onOpenEntity,
                         onRetryCatalogue = onRetryCatalogue,
                         onDismissOverlap = viewModel::dismissOverlap,
+                        onClearFilters = viewModel::clearFilters,
+                        onSearchEverywhere = viewModel::searchEverywhere,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(if (isExpandedList) 500.dp else 320.dp),
@@ -628,6 +725,11 @@ private fun ExploreInteractiveMapPane(
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,
                 wheelZoomRequiresModifier = true,
+                contextLayer = if (uiState.cityLayerVisible) {
+                    { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
+                } else {
+                    null
+                },
                 showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
                 onSettled = viewModel::onMapSettled,
                 onTap = { node ->

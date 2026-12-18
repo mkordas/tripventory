@@ -36,55 +36,19 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import io.tripventory.shared.api.ConfirmedChangeDto
+import io.tripventory.shared.domain.footprint.FlightPrecision
+import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import java.time.ZoneOffset
 import java.util.UUID
-
-data class CsvImportIssue(
-    val code: String,
-    val message: String,
-    val sourceRowNumber: Int? = null,
-    val relatedRowNumbers: List<Int> = emptyList(),
-    val relatedActivityId: String? = null
-)
-
-data class CsvImportRowPreview(
-    val rowNumber: Int,
-    val originalRow: String,
-    val state: String,
-    val issues: List<CsvImportIssue>,
-    val flightNumber: String?,
-    val reviewed: Boolean = false,
-    val originIata: String? = null,
-    val destinationIata: String? = null,
-    val departureLocal: String? = null,
-    val arrivalLocal: String? = null,
-    /** True when the user removed this (broken) row from the import; it can no longer be kept. */
-    val removed: Boolean = false,
-    /** `DATE_ONLY` rows carry only [departureLocal]/[arrivalLocal] as plain dates; no clock time was ever recorded. */
-    val timePrecision: String = "EXACT_INSTANT",
-    /** Optional passenger name/email found in a calendar `.ics` event for identity confirmation. */
-    val passengerHint: String? = null
-)
-
-/** [reused] is true when the identical file was already previewed and that unfinished batch is being continued. */
-data class CsvImportPreview(
-    val batchId: UUID,
-    val status: String,
-    val rows: List<CsvImportRowPreview>,
-    val reused: Boolean = false,
-    val sourceSchema: String = CsvSchema.NATIVE.name,
-    val requiresPassengerConfirmation: Boolean = false,
-    val passengerConfirmed: Boolean = false,
-    val passengerConfirmedName: String? = null
-)
-data class CsvReviewDecision(val rowNumber: Int, val keep: Boolean)
 
 @Service
 class FlightCsvImportService(
     private val jdbc: JdbcTemplate,
     private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val confirmedChangeCapture: ConfirmedChangeCapture,
 ) {
     @Transactional
     fun preview(userId: UUID, csvText: String): CsvImportPreview {
@@ -409,9 +373,22 @@ class FlightCsvImportService(
     /** Commits the reviewed batch without loading rows; backs the compact view (`TV-326`). */
     @Transactional
     fun applyCommit(userId: UUID, batchId: UUID) {
+        applyCommitInternal(userId, batchId, captureResult = false)
+    }
+
+    /** Commits and returns bounded attributable discoveries (`?view=result`, `TV-331`). */
+    @Transactional
+    fun commitResult(userId: UUID, batchId: UUID): io.tripventory.shared.api.ConfirmedChangeDto =
+        applyCommitInternal(userId, batchId, captureResult = true)
+
+    private fun applyCommitInternal(
+        userId: UUID,
+        batchId: UUID,
+        captureResult: Boolean,
+    ): io.tripventory.shared.api.ConfirmedChangeDto {
         flightRepository.lockUserTimeline(userId)
         val batch = lockBatchMeta(userId, batchId)
-        if (batch.status == "COMMITTED") return
+        if (batch.status == "COMMITTED") return io.tripventory.shared.api.ConfirmedChangeDto()
         if (batch.requiresPassengerConfirmation && !batch.passengerConfirmed) {
             throw ConflictException("Passenger identity must be confirmed before committing imported calendar flights")
         }
@@ -427,16 +404,22 @@ class FlightCsvImportService(
                 rs.getString("time_precision") == "DATE_ONLY", rs.getObject("departure_date", LocalDate::class.java), rs.getObject("arrival_date", LocalDate::class.java)
             ) }, batchId
         )
-        if (rows.isEmpty()) return
+        if (rows.isEmpty()) return io.tripventory.shared.api.ConfirmedChangeDto()
+        val baseline = if (captureResult && rows.any { it.dateOnly }) confirmedChangeCapture.loadBaseline(userId) else null
         val existing = flightRepository.findActiveTimelineIntervals(userId).toMutableList()
         val relations = flightRepository.findRelationsForUser(userId)
         val committedRowByActivityId = mutableMapOf<String, Int>()
         val commitResolveCache = mutableMapOf<String, ResolvedAirport?>()
+        val addedFlights = mutableListOf<io.tripventory.shared.domain.footprint.FlightSegmentFact>()
+        var accepted = 0
+        var pending = 0
         rows.forEach { row ->
             if (row.dateOnly) {
                 // No clock time and no occupied window: nothing to compare on the timeline.
-                val flight = commitDateOnly(userId, batchId, row, commitResolveCache, provider, refPrefix)
-                jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ?, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ?", flight.id, batchId, row.rowNumber)
+                val segment = commitDateOnly(userId, batchId, row, commitResolveCache, provider, refPrefix)
+                jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ?, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ?", UUID.fromString(segment.id), batchId, row.rowNumber)
+                accepted++
+                if (captureResult) addedFlights += segment
                 return@forEach
             }
             val values = row.toCandidateParts()
@@ -470,6 +453,7 @@ class FlightCsvImportService(
             jdbc.update("UPDATE csv_import_row SET row_state = 'COMMITTED', committed_activity_id = ?, row_version = row_version + 1 WHERE batch_id = ? AND row_number = ?", saved.id, batchId, row.rowNumber)
             committedRowByActivityId[saved.id.toString()] = row.rowNumber
             existing += interval.copy(id = ActivityId(saved.id.toString()))
+            pending++
         }
         jdbc.update(
             """UPDATE csv_import_batch SET status = CASE
@@ -479,6 +463,13 @@ class FlightCsvImportService(
                  ELSE status END, committed_at = CASE WHEN EXISTS(SELECT 1 FROM csv_import_row WHERE batch_id = ? AND row_state = 'COMMITTED') THEN now() ELSE committed_at END
                WHERE id = ? AND user_id = ?""".trimIndent(),
             batchId, batchId, batchId, batchId, batchId, userId
+        )
+        if (!captureResult) return io.tripventory.shared.api.ConfirmedChangeDto()
+        return confirmedChangeCapture.capture(
+            userId = userId,
+            baseline = baseline,
+            delta = ConfirmedChangeDelta(addedFlights = addedFlights),
+            counts = ConfirmedChangeCounts(accepted = accepted, pending = pending),
         )
     }
 
@@ -662,18 +653,28 @@ class FlightCsvImportService(
         cache: MutableMap<String, ResolvedAirport?>,
         provider: String,
         refPrefix: String
-    ): DateOnlyFlight {
+    ): io.tripventory.shared.domain.footprint.FlightSegmentFact {
         val departureDate = requireNotNull(row.departureDate); val arrivalDate = requireNotNull(row.arrivalDate)
         val route = try {
             resolveOrThrow(cache, row.originIata, departureDate, "Origin") to resolveOrThrow(cache, row.destinationIata, arrivalDate, "Destination")
         } catch (error: IllegalArgumentException) {
             throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
         }
-        if (route.first.airport.geoEntityId == route.second.airport.geoEntityId) {
+        val originId = route.first.airport.geoEntityId
+        val destinationId = route.second.airport.geoEntityId
+        if (originId == destinationId) {
             throw ConflictException("Row ${row.rowNumber}: origin and destination must be different physical airports. Nothing was imported; review the preview again.")
         }
         val flight = DateOnlyFlight(UUID.randomUUID(), userId, "$refPrefix:$batchId:${row.rowNumber}", row.flightNumber, null, route.first.iata, route.second.iata, departureDate, arrivalDate, java.time.Instant.now())
-        return flightRepository.saveDateOnly(flight, route.first.airport.geoEntityId, route.second.airport.geoEntityId, provider, "USER_IMPORTED_UNCONFIRMED")
+        val saved = flightRepository.saveDateOnly(flight, originId, destinationId, provider, "USER_IMPORTED_UNCONFIRMED")
+        return io.tripventory.shared.domain.footprint.FlightSegmentFact(
+            id = saved.id.toString(),
+            departureAirportId = originId.toString(),
+            arrivalAirportId = destinationId.toString(),
+            precision = io.tripventory.shared.domain.footprint.FlightPrecision.DATE_ONLY,
+            departLocalDate = kotlinx.datetime.LocalDate(departureDate.year, departureDate.monthValue, departureDate.dayOfMonth),
+            arriveLocalDate = kotlinx.datetime.LocalDate(arrivalDate.year, arrivalDate.monthValue, arrivalDate.dayOfMonth),
+        )
     }
 
     private fun lockBatchStatus(userId: UUID, batchId: UUID): String = lockBatchMeta(userId, batchId).status

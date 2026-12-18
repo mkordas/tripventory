@@ -89,6 +89,11 @@ class ExploreIndexPropertyTest : FunSpec({
                 assertEquals(result.mappedCounts.been + result.unmappedCounts.been, result.counts.been)
                 assertEquals(result.mappedCounts.want + result.unmappedCounts.want, result.counts.want)
                 assertEquals(result.ids.size, result.counts.total)
+                // Each subset keeps its relative order in the full list for every sort.
+                val expectedMapped = result.ids.filter { index.anchorFor(it) != null }
+                val expectedUnmapped = result.ids.filter { index.anchorFor(it) == null }
+                assertEquals(expectedMapped, result.mappedIds, "Mapped order differs for $sort")
+                assertEquals(expectedUnmapped, result.unmappedIds, "Unmapped order differs for $sort")
             } else {
                 // Viewport scope: counts cover mapped IDs only; unmapped stay separate.
                 assertEquals(result.mappedCounts, result.counts)

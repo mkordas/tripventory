@@ -9,6 +9,10 @@
       "mobile"
     ],
     [
+      "explore-country-filter-phone",
+      "mobile"
+    ],
+    [
       "explore-want-phone",
       "mobile"
     ],
@@ -27,6 +31,14 @@
     [
       "explore-conflict-phone",
       "mobile"
+    ],
+    [
+      "explore-filter-applied-phone",
+      "mobile"
+    ],
+    [
+      "explore-set-scope-wide",
+      "desktop"
     ]
   ],
   "paths": [],
