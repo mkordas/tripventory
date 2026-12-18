@@ -759,8 +759,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             "Open place must be a complete, unobscured touch target")
         page.mouse().click(button.x + button.width / 2, button.y + button.height / 2)
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-name"))
-            .hasText("Matterhorn")
+        val destination = page.locator("#entity-name")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(destination).hasText("Matterhorn")
+        page.waitForCondition {
+            val title = destination.boundingBox() ?: return@waitForCondition false
+            val bottomNavigation = nav.boundingBox() ?: return@waitForCondition false
+            title.height > 0 && title.y >= 0 && title.y + title.height <= bottomNavigation.y + 1
+        }
+        captureEvidence("explore-expanded-result-detail-phone-dark")
     }
 
     @Test

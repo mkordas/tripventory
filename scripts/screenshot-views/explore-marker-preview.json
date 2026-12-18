@@ -19,6 +19,10 @@
     [
       "explore-expanded-results-phone-dark",
       "mobile"
+    ],
+    [
+      "explore-expanded-result-detail-phone-dark",
+      "mobile"
     ]
   ],
   "paths": [],
