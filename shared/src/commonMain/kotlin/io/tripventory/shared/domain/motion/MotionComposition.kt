@@ -102,7 +102,72 @@ sealed interface MotionNodeContent {
     @Serializable
     @SerialName("PROGRESS")
     data class Progress(val factId: String, val color: MotionColor = MotionColor.ACCENT) : MotionNodeContent
+
+    @Serializable
+    @SerialName("MAP_BACKGROUND")
+    data class MapBackground(val countries: List<String>) : MotionNodeContent
+
+    @Serializable
+    @SerialName("RANKED_ROUTE_MAP")
+    data class RankedRouteMap(
+        val countries: List<String>,
+        val routes: List<MotionRankedRoute>,
+    ) : MotionNodeContent
+
+    @Serializable
+    @SerialName("RANK_BADGE")
+    data class RankBadge(val rank: Int) : MotionNodeContent
+
+    @Serializable
+    @SerialName("STAT_CARD")
+    data class StatCard(
+        val label: String,
+        val value: Int,
+        val unit: String? = null,
+        val method: String? = null,
+    ) : MotionNodeContent
+
+    @Serializable
+    @SerialName("COUNTER")
+    data class Counter(val value: MotionCounterValue) : MotionNodeContent
+
+    @Serializable
+    @SerialName("COMPARISON")
+    data class Comparison(
+        val left: MotionCounterValue,
+        val right: MotionCounterValue,
+        val equalityKey: String? = null,
+    ) : MotionNodeContent
+
+    @Serializable
+    @SerialName("FLAG_LABEL")
+    data class FlagLabel(val assetId: String, val label: String) : MotionNodeContent
 }
+
+@Serializable
+data class MotionGeoCoordinate(val latitudeMicroDegrees: Int, val longitudeMicroDegrees: Int)
+
+@Serializable
+data class MotionRankedRoute(
+    val id: String,
+    val rank: Int,
+    val distanceKm: Int,
+    val originLabel: String,
+    val destinationLabel: String,
+    val origin: MotionGeoCoordinate,
+    val destination: MotionGeoCoordinate,
+    val startFrame: Int,
+    val durationFrames: Int,
+    val tieGroup: String? = null,
+)
+
+@Serializable
+data class MotionCounterValue(
+    val amount: Int,
+    val startFrame: Int,
+    val durationFrames: Int,
+    val unit: String? = null,
+)
 
 @Serializable
 enum class MotionTextStyle { BODY, EMPHASIS, HIGHLIGHT }

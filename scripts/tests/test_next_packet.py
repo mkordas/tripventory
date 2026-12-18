@@ -34,6 +34,23 @@ class PacketTest(unittest.TestCase):
             self.assertIn("SEARCH_SYMBOL Ambiguous", text)
             self.assertNotIn("DO_NOT_LOAD", text)
 
+    def test_lookup_hints_do_not_suggest_opening_or_broad_symbol_search(self):
+        ticket = "- **Lookup:** `catalogue/records.tsv`, `Missing`\n- **Touch:** `One.kt`"
+        self.assertEqual(list(packet.touch_hints(ticket, ["catalogue/records.tsv", "app/One.kt"])),
+                         ["LOOKUP catalogue/records.tsv", "OPEN app/One.kt"])
+
+    def test_owner_decision_is_an_exact_table_row_not_a_reference(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            doc = root / packet.OWNER_DECISIONS
+            doc.parent.mkdir(parents=True)
+            doc.write_text("# Decisions\n| **`OD-05`** | Trophy scale |\n"
+                           "| OD-44 / 10 | Fixed roster |\n| OD-45 | Other rule mentions OD-44 |\n")
+            self.assertEqual(packet.resolve_link("../architecture/OWNER_DECISIONS.md#od-44", root),
+                             (f"{packet.OWNER_DECISIONS}:3-3", "| OD-44 / 10 | Fixed roster |", "od-44"))
+            self.assertIn("Trophy scale", packet.resolve_link("../architecture/OWNER_DECISIONS.md#od-05", root)[1])
+            self.assertIsNone(packet.resolve_link("../architecture/OWNER_DECISIONS.md#od-46", root)[1])
+
     def test_large_section_is_a_range_not_partial_contract(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -59,6 +76,7 @@ class PacketTest(unittest.TestCase):
         self.assertEqual(0, run.returncode, run.stdout + run.stderr)
         self.assertIn("### TV-98765", run.stdout)
         self.assertIn("- **Accept:** kept", run.stdout)
+        self.assertIn("--claim-direct TV-98765 once", run.stdout)
         self.assertNotIn("### TV-98766", run.stdout)
 
 

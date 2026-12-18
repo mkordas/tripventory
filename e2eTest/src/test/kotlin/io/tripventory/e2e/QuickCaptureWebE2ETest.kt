@@ -11,6 +11,22 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#quick-capture-$action").clickCompose()
     }
 
+    private fun typeQuickCheckIn(query: String) {
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.locator("#quick-capture-sheet").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
+        // The map has a different search field with the same tag. Wait for the
+        // dedicated check-in panel and completed Compose focus handoff.
+        page.locator("#explore-quick-checkin").waitFor()
+        page.locator("#explore-quick-checkin-focus-ready").waitFor()
+        val search = page.locator("#explore-omni-search")
+        assertThat(search).isVisible()
+        // Verify real keyboard delivery, without clicking or focusing the input.
+        page.keyboard().insertText(query)
+        assertThat(search).containsText(query)
+    }
+
     @Test
     @Tag("smoke")
     fun `quick menu explains AI travel stories and returns to manual actions`() = withFailureArtifact {
@@ -22,6 +38,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#global-quick-capture").clickCompose()
         val story = page.locator("#quick-capture-paste-text")
+        // The story row is mounted only after the asynchronous parser availability check.
+        story.waitFor()
         assertThat(story).containsText("Tell your travel story")
         assertThat(page.locator("#quick-capture-import")).containsText("Import flights")
         captureResponsiveEvidence("quick-capture-wide", "quick-capture-phone", story)
@@ -54,7 +72,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
         page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        // Wait for Compose's completed focus handoff, not just visible accessibility nodes.
+        // Do not click or programmatically focus the input: actual keyboard delivery is the contract.
+        page.locator("#flight-origin-focus-ready").waitFor()
         page.keyboard().insertText("KRK")
         assertThat(origin).containsText("KRK")
     }
@@ -91,13 +111,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     fun `quick check in selects a place and opens the confirmation without an extra tap`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
         capture("check-in")
-        page.waitForCondition { page.url().endsWith("#/explore") }
-        val search = page.locator("#explore-omni-search")
-        assertThat(search).isVisible()
-        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        page.keyboard().insertText("Colosseum")
-        assertThat(search).containsText("Colosseum")
+        typeQuickCheckIn("Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         assertThat(page.locator("#checkin-sheet")).isVisible()
@@ -114,14 +128,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         resetDemoTravelData()
         page.navigate("$webBaseUrl/#/overview")
         capture("check-in")
-        page.waitForCondition { page.url().endsWith("#/explore") }
-        page.locator("#explore-quick-checkin").waitFor()
-        val search = page.locator("#explore-omni-search")
-        assertThat(search).isVisible()
-        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        page.keyboard().insertText("Paris")
-        assertThat(search).containsText("Paris")
+        typeQuickCheckIn("Paris")
         page.locator("[id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Paris"))
             .filter(Locator.FilterOptions().setHasText("Cities"))

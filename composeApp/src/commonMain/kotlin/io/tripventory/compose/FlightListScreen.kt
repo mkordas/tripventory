@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,12 +23,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -39,10 +44,33 @@ import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.ScreenStateNotice
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.resolveScreenState
 
 /** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
 internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
     widthDp / fontScale.coerceAtLeast(1f) >= 260f
+
+internal fun flightHistoryStateKind(flightCount: Int, availability: FlightHistoryAvailability): ScreenStateKind =
+    resolveScreenState(
+        count = flightCount.takeIf { it > 0 || availability.hasKnownTotal },
+        loading = availability == FlightHistoryAvailability.LOADING,
+        error = if (availability == FlightHistoryAvailability.UNAVAILABLE) UserFacingError("") else null,
+        offline = availability == FlightHistoryAvailability.CACHED,
+    )
+
+/** A non-ready history may still contain rows; its recovery notice is independent of content. */
+internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): String? = when (availability) {
+    FlightHistoryAvailability.CACHED -> "flight.list.cached"
+    FlightHistoryAvailability.PARTIAL -> "flight.list.partial"
+    FlightHistoryAvailability.UNAVAILABLE -> "flight.list.unavailable"
+    FlightHistoryAvailability.LOADING, FlightHistoryAvailability.READY -> null
+}
 
 /** The root Flights screen is a history first; capture and airport tools are explicit actions. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -85,21 +113,26 @@ internal fun FlightHistoryHeader(
         if (availability.hasKnownTotal) {
             Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (availability != FlightHistoryAvailability.READY) {
-            val label = when (availability) {
-                FlightHistoryAvailability.LOADING -> UiText.STATE_LOADING
-                FlightHistoryAvailability.CACHED -> "flight.list.cached"
-                FlightHistoryAvailability.PARTIAL -> "flight.list.partial"
-                FlightHistoryAvailability.UNAVAILABLE -> "flight.list.unavailable"
-                FlightHistoryAvailability.READY -> error("Ready has no availability notice")
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(label), modifier = Modifier.weight(1f).testTag("flight-history-availability"),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (availability != FlightHistoryAvailability.LOADING) {
-                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
+        when (availability) {
+            FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ScreenStateNotice(
+                        message = strings.text(requireNotNull(flightHistoryNoticeKey(availability))),
+                        tag = "flight-history-availability",
+                    )
+                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
                 }
             }
+            FlightHistoryAvailability.UNAVAILABLE -> RetryState(
+                error = UserFacingError(strings.text(requireNotNull(flightHistoryNoticeKey(availability)))),
+                onRetry = onRetry,
+                tag = "flight-history-availability",
+                actionTag = "flight-history-retry",
+            )
+            FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
+            FlightHistoryAvailability.READY -> Unit
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
@@ -131,8 +164,10 @@ internal fun LazyListScope.flightHistoryItems(
     val countryOf = { iata: String -> airports[iata]?.countryName }
     val shown = filter.apply(flights, countryOf)
     if (flights.isEmpty()) {
-        if (availability == FlightHistoryAvailability.READY) {
-            item("flight-history-empty") { Text(strings.text("flight.timeline.empty"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-history-empty")) }
+        if (flightHistoryStateKind(flights.size, availability) == ScreenStateKind.EMPTY) {
+            item("flight-history-empty") {
+                Box(Modifier.testTag("flight-history-empty")) { EmptyState() }
+            }
         }
         return
     }
@@ -173,12 +208,25 @@ internal fun FlightCaptureForm(
     val onDestinationChange = controller::onDestinationChanged
     val onDateChange = controller::onDepartureDateChanged
     val originFocus = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) {
-        if (requestFocus) {
+    var originFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(requestFocus, expandedLayout) {
+        if (!requestFocus) return@LaunchedEffect
+        // The dismissed quick-capture sheet may still restore its owner's focus.
+        // Wait for the field to be attached, and confirm the focus survives a frame
+        // before consuming the handoff. Bound the attempts to avoid stealing focus later.
+        repeat(12) {
             withFrameNanos { }
-            originFocus.requestFocus()
-            onFocusHandled()
+            if (!originFocused) originFocus.requestFocus()
+            withFrameNanos { }
+            if (originFocused) {
+                withFrameNanos { }
+                if (originFocused) {
+                    onFocusHandled()
+                    return@LaunchedEffect
+                }
+            }
         }
+        onFocusHandled()
     }
     Card(
         shape = RoundedCornerShape(22.dp),
@@ -186,7 +234,9 @@ internal fun FlightCaptureForm(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp).then(
+                if (originFocused && !requestFocus) Modifier.testTag("flight-origin-focus-ready") else Modifier
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(strings.text(UiTextAviation.FLIGHT_ADD), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -199,7 +249,8 @@ internal fun FlightCaptureForm(
                     OutlinedTextField(
                         value = state.originInput,
                         onValueChange = onOriginChange,
-                        modifier = Modifier.weight(1f).focusRequester(originFocus).testTag("origin-airport-field"),
+                        modifier = Modifier.weight(1f).focusRequester(originFocus)
+                            .onFocusChanged { originFocused = it.isFocused }.testTag("origin-airport-field"),
                         label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
                         placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                         singleLine = true
@@ -222,7 +273,8 @@ internal fun FlightCaptureForm(
                 OutlinedTextField(
                     value = state.originInput,
                     onValueChange = onOriginChange,
-                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus).testTag("origin-airport-field"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(originFocus)
+                            .onFocusChanged { originFocused = it.isFocused }.testTag("origin-airport-field"),
                     label = { Text(strings.text(UiText.ORIGIN_AIRPORT)) },
                     placeholder = { Text(strings.text(UiTextAviation.FLIGHT_ORIGIN_SEARCH)) },
                     singleLine = true

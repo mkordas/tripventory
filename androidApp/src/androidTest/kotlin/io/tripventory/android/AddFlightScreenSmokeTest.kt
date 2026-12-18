@@ -1,6 +1,7 @@
 package io.tripventory.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -38,7 +39,7 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("navigation-overview").performClick()
         composeRule.onNodeWithTag("global-quick-capture").performClick()
         composeRule.onNodeWithTag("quick-capture-add-flight").performClick()
-        composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
+        composeRule.onNodeWithTag("origin-airport-field").assertIsDisplayed().assertIsFocused()
     }
 
     @Test
