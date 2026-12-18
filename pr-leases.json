@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot:te1545:1797605241394",
-      "key": "new:test-engineering",
-      "operation": "stabilize flight discovery sight browser test",
-      "expectedHead": "744316f6858df6e5cb57fe774600ac3c015cb579",
-      "baseHead": "744316f6858df6e5cb57fe774600ac3c015cb579",
-      "acquiredAt": "2026-12-18T14:47:23.345Z",
-      "leaseUntil": "2026-12-18T15:07:23.345Z"
-    }
-  }
+  "leases": {}
 }
