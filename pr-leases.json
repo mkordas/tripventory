@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:375": {
-      "owner": "dot:red:1797614593646",
-      "key": "pr:375",
-      "operation": "Integrate exact #361 and targeted red fix",
-      "expectedHead": "c795d262137195b1fec5c2e363ef2eb8a207bbb9",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:23:14.929Z",
-      "leaseUntil": "2026-12-18T17:43:14.929Z"
-    },
-    "pr:377": {
-      "owner": "dot:red:1797614593646",
-      "key": "pr:377",
-      "operation": "Integrate exact #361 and targeted red fix",
-      "expectedHead": "1082b082fcca74225b91a5ff66ccf76d04bcbbf4",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:23:14.929Z",
-      "leaseUntil": "2026-12-18T17:43:14.929Z"
-    }
-  }
+  "leases": {}
 }
