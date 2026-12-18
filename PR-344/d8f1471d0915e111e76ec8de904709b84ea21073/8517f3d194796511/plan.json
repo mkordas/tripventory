@@ -1,12 +1,9 @@
 {
   "pr": 344,
-  "head": "5959494d0c7a1831bb48dc9f26da47f69151506d",
-  "revision": "5959494d0c7a1831bb48dc9f26da47f69151506d",
+  "head": "d8f1471d0915e111e76ec8de904709b84ea21073",
+  "revision": "d8f1471d0915e111e76ec8de904709b84ea21073",
   "spec": "auto",
   "views": [
-    "candidate-preview-wide",
-    "candidate-preview-phone",
-    "candidate-preview-detail-phone",
     "explore-wide",
     "explore-phone",
     "explore-country-filter-phone",
@@ -15,7 +12,10 @@
     "explore-place-phone",
     "explore-go-again-phone",
     "explore-conflict-phone",
-    "explore-filter-applied-phone"
+    "explore-filter-applied-phone",
+    "explore-set-scope-wide",
+    "candidate-preview-wide",
+    "candidate-preview-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -25,12 +25,13 @@
     "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/composeResources/files/place-photos/approved.tsv",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
     "Automatic selection exceeds image budget; specify affected views."
   ],
   "viewports": {
     "candidate-preview-wide": "desktop",
     "candidate-preview-phone": "mobile",
-    "candidate-preview-detail-phone": "mobile",
     "explore-wide": "desktop",
     "explore-phone": "mobile",
     "explore-country-filter-phone": "mobile",
@@ -39,7 +40,8 @@
     "explore-place-phone": "mobile",
     "explore-go-again-phone": "mobile",
     "explore-conflict-phone": "mobile",
-    "explore-filter-applied-phone": "mobile"
+    "explore-filter-applied-phone": "mobile",
+    "explore-set-scope-wide": "desktop"
   },
-  "key": "3352a692a4eef60a"
+  "key": "8517f3d194796511"
 }
