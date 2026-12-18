@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "manual-visual-20261218T102627Z-marker-retry",
+      "key": "pr:317",
+      "operation": "fix preview retry interaction",
+      "expectedHead": "426c2a70e5a94db3fd5ef3a38617b25613c757c9",
+      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
+      "acquiredAt": "2026-12-18T10:31:26.505Z",
+      "leaseUntil": "2026-12-18T10:51:26.505Z"
+    }
+  }
 }
