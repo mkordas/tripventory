@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:387": {
+      "owner": "dot:static-complete:387:1797634843563",
+      "key": "pr:387",
+      "operation": "push single-flight trash restore and mobile regression test",
+      "expectedHead": "0526c9d057dc1f3b1b2f0c3f2519fdc749d9adf0",
+      "baseHead": "e6c72b0a9a725ab092c022affcc00f347fe055e8",
+      "acquiredAt": "2026-12-18T23:00:43.563Z",
+      "leaseUntil": "2026-12-18T23:20:43.563Z"
+    }
+  }
 }
