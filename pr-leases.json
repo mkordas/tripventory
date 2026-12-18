@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:341": {
-      "owner": "owner-decisions-20261218T1134Z",
-      "key": "pr:341",
-      "operation": "apply five approved decisions in backlog and dispatch",
-      "expectedHead": "e2408dd2c76c285ed32f876646983e6653d10901",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T11:34:02.757Z",
-      "leaseUntil": "2026-12-18T11:54:02.757Z"
-    }
-  }
+  "leases": {}
 }
