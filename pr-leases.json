@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:401": {
-      "owner": "fix-20261218T2113Z",
-      "key": "pr:401",
-      "operation": "retry Wrapped runner infrastructure only",
-      "expectedHead": "1ab134073d37e3dc1c046c9fc8d0e5492ab4dd91",
-      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
-      "acquiredAt": "2026-12-18T21:14:13.016Z",
-      "leaseUntil": "2026-12-18T21:34:13.016Z"
-    }
-  }
+  "leases": {}
 }
