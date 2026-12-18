@@ -256,6 +256,9 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
+    val entityDetailApi = remember(activeTravelDataApi, readCache) {
+        activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
+    }
     val offlineTransport = remember(tokenProvider, offlineOutbox) {
         KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
@@ -823,7 +826,7 @@ fun App(
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
-                            api = activeTravelDataApi, entityId = card.entityId,
+                            api = entityDetailApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
