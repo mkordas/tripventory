@@ -22,3 +22,8 @@ The dashboard composes `FlightStatisticsService`; it does not reimplement eligib
 ## Product boundaries
 
 Road-trip metrics are supporting context, separate from air distance. The API does not infer visits from airports or GPS, and zero road-trip distance says nothing about how much the user has travelled.
+
+## Related endpoint
+
+[Rarest finds](RAREST_FINDS.md) is a separate, authenticated all-time list of
+individual collected places; it does not use this summary's year or time zone.
