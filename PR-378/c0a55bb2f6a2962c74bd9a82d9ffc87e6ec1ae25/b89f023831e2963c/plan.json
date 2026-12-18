@@ -1,0 +1,16 @@
+{
+  "pr": 378,
+  "head": "c0a55bb2f6a2962c74bd9a82d9ffc87e6ec1ae25",
+  "revision": "c0a55bb2f6a2962c74bd9a82d9ffc87e6ec1ae25",
+  "spec": "auto",
+  "views": [
+    "flight-number-one-digit-wide",
+    "flight-number-one-digit-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-number-one-digit-wide": "desktop",
+    "flight-number-one-digit-phone": "mobile"
+  },
+  "key": "b89f023831e2963c"
+}
