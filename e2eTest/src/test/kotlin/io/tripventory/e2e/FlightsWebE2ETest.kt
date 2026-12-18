@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
 import java.util.regex.Pattern
 
 // The parallel JUnit scheduler steals from the opposite end of the class queue.
@@ -74,7 +75,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
-        page.locator("#flight-airport-tools").clickCompose()
+        // The loading shell moves the tools above the search field when the seeded flight arrives.
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
@@ -644,6 +647,74 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `open jaw question shows the airport trip draft without saving it`() = withFailureArtifact {
+        page.route("https://api.open-meteo.com/**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        seedManualFlight("LO501", "KRK", "CDG", "2020-05-01T08:00", "2020-05-01T10:10")
+        seedManualFlight("LO502", "FRA", "KRK", "2020-05-03T10:00", "2020-05-03T11:40")
+        val tripPosts = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/road-trips/historical")) tripPosts += request.url()
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        openFlight("LO501")
+        val question = page.locator("#flight-discovery-open_jaw_gap")
+        val addTrip = question.locator("#flight-discovery-add-airport-trip")
+        revealBelow(addTrip)
+        captureEvidence("flight-open-jaw-prompt-wide")
+
+        page.setViewportSize(390, 844)
+        revealBelow(addTrip)
+        addTrip.clickCompose()
+        val editor = page.locator("#road-trip-editor")
+        val start = editor.getByText("1. CDG", Locator.GetByTextOptions().setExact(true))
+        val end = editor.getByText("2. FRA", Locator.GetByTextOptions().setExact(true))
+        revealBelow(end)
+        start.waitFor()
+        end.waitFor()
+        assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        captureEvidence("flight-open-jaw-draft-phone")
+        assertTrue(tripPosts.isEmpty(), "Opening the prefilled editor must not write a trip")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `GPX preview shows real landmarks without attaching unrelated discovery prompts or saving`() = withFailureArtifact {
+        val noWrites = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && (request.url().endsWith("/api/v1/visits") ||
+                    request.url().endsWith("/api/v1/road-trips/historical"))) noWrites += request.url()
+        }
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        val picker = page.locator("#road-trip-gpx-pick-file")
+        revealBelow(picker)
+        val gpx = Files.createTempFile("wawel-preview-", ".gpx")
+        try {
+            // Real catalogue anchor: Dragon's Den, a component of Kraków's Wawel Castle.
+            Files.writeString(gpx, """<gpx version="1.1" creator="Tripventory test" xmlns="http://www.topografix.com/GPX/1/1">
+              <trk><trkseg><trkpt lat="50.0538" lon="19.9348"><time>2026-07-01T08:00:00Z</time></trkpt>
+              <trkpt lat="50.0542" lon="19.9350"><time>2026-07-01T08:03:00Z</time></trkpt></trkseg></trk></gpx>""")
+            page.waitForFileChooser { picker.clickCompose() }.setFiles(gpx)
+            page.locator("#road-trip-gpx-points").waitFor()
+            val candidate = page.locator("[id^='road-trip-gpx-landmark-']").first()
+            revealBelow(candidate)
+            candidate.waitFor()
+            assertEquals(0, page.locator("#road-trip-gpx-discovery-prompts").count())
+            assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+            captureEvidence("road-gpx-preview-phone")
+            assertTrue(noWrites.isEmpty(), "Rendering a GPX preview must not save a visit or a trip")
+        } finally {
+            Files.deleteIfExists(gpx)
+        }
+    }
+    @Test
+    @Tag("smoke")
     fun `answering in the country card clears the same connection question`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
@@ -1046,10 +1117,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(390, requireNotNull(page.viewportSize()).width)
         assertEquals(844, requireNotNull(page.viewportSize()).height)
         page.navigate("$webBaseUrl/#/flights")
+        // Keep the loaded-empty assertion, then use the shared single-click/focus helper.
+        page.locator("#flight-history-empty").waitFor()
         page.openFlightEditor()
         page.locator("#origin-airport-field").waitFor()
-        val addFlightButton = page.locator("#close-flight-editor")
-        assertTrue(addFlightButton.isVisible)
         // The mobile viewport must expose the complete capture form within the app's
         // own scroll surface. Scrolling the document itself would hide the Compose canvas.
         val origin = page.getByLabel("Origin airport")

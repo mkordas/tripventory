@@ -147,6 +147,7 @@ class OfflineReadCache(
         const val KEY_WRAPPED_ACHIEVEMENTS = "wrapped.achievements"
         const val KEY_WRAPPED_AIRCRAFT_TIERS = "wrapped.aircraft-tiers"
         const val KEY_EXPLORE_STATE = "explore_state"
+        const val KEY_CANDIDATE_PREVIEW = "candidate_preview"
         const val KEY_RAREST_FINDS = "overview.rarest-finds"
 
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
@@ -156,7 +157,7 @@ class OfflineReadCache(
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
-            KEY_EXPLORE_STATE, KEY_RAREST_FINDS
+            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW
         )
     }
 }

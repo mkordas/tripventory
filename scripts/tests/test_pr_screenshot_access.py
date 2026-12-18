@@ -251,6 +251,40 @@ class AccessTest(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertEqual(list(path.parent.iterdir()), [])
 
+    def test_public_original_uses_immutable_raw_host_once_without_credentials(self):
+        _, m = fixture()
+        def raw(args, **kwargs):
+            self.assertEqual(args[-1], (
+                f"https://raw.githubusercontent.com/{a.PUBLIC_SCREENSHOT_REPO}/{COMMIT}"
+                f"/PR-42/{HEAD}/{KEY}/overview-phone.png"
+            ))
+            self.assertEqual(args[:2], ["curl", "-q"])
+            self.assertNotIn("--location", args)
+            self.assertNotIn("GH_TOKEN", kwargs["env"])
+            self.assertEqual(kwargs["env"].get("HTTPS_PROXY"), "http://127.0.0.1:8080")
+            self.assertLessEqual(kwargs["timeout"], 8)
+            kwargs["stdout"].write(PNG)
+            kwargs["stdout"].flush()
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.dict(os.environ, GH_TOKEN="not-forwarded", HTTPS_PROXY="http://127.0.0.1:8080"), \
+                patch.dict(a.METRICS, metadata_requests=0, image_requests=0, download_bytes=0), \
+                patch.object(a.subprocess, "run", side_effect=raw) as run, patch.object(a, "gh") as gh:
+            deadline = a.time.monotonic() + 8
+            path, hit = a.download(a.PUBLIC_SCREENSHOT_REPO, m, VIEW, Path(temp), deadline)
+            self.assertFalse(hit)
+            self.assertEqual(path.read_bytes(), PNG)
+            self.assertTrue(a.download(a.PUBLIC_SCREENSHOT_REPO, m, VIEW, Path(temp), deadline)[1])
+            run.assert_called_once()
+            gh.assert_not_called()
+            self.assertEqual(a.METRICS["image_requests"], 1)
+            self.assertEqual(a.METRICS["download_bytes"], len(PNG))
+            path.unlink()
+            run.side_effect = lambda *args, **kwargs: kwargs["stdout"].write(b"not-a-png")
+            with self.assertRaises(ValueError):
+                a.download(a.PUBLIC_SCREENSHOT_REPO, m, VIEW, Path(temp), deadline)
+            self.assertFalse(path.exists())
+            self.assertEqual(list(path.parent.iterdir()), [])
+
     def test_partial_download_stops_network_and_keeps_later_cache_hits(self):
         m = current()
         views = [dict(VIEW, id=name) for name in ("first", "failed", "cached", "cold")]

@@ -2,7 +2,7 @@
 # Full claim through local Git and a deterministic gh stub; never touches GitHub.
 set -eu
 if [ "$#" = 0 ]; then
-  for scenario in normal retry missing wrong-head earlier-claim; do
+  for scenario in normal direct retry missing wrong-head earlier-claim post-uncertain; do
     bash "$0" "$scenario"
   done
   exit 0
@@ -56,6 +56,7 @@ case " $* " in
       case "$arg" in body=*) printf '%s\n' "${arg#body=}" >"$CLAIM_TEST_DIR/pr-body";; esac
     done
     test -s "$CLAIM_TEST_DIR/pr-body"
+    if [ "$CLAIM_SCENARIO" = post-uncertain ]; then exit 1; fi
     printf 'https://github.example/pull/7\n'
     ;;
   *" -X PATCH "*) touch "$CLAIM_TEST_DIR/pr-closed" ;;
@@ -82,11 +83,25 @@ export TRIPVENTORY_CLAIM_REASONING_EFFORT='High'
 export TRIPVENTORY_CLAIM_TIER=med
 export CODEX_THREAD_ID=12345678-1234-1234-1234-123456789abc
 rc=0
-bash scripts/backlog-item.sh --claim TV-900 test >"$tmp/output" 2>&1 || rc=$?
+mode=--claim
+if [ "$CLAIM_SCENARIO" = direct ]; then
+  mode=--claim-direct
+  export TRIPVENTORY_CLAIM_MODEL='opaque-test-label-not-public'
+  export TRIPVENTORY_CLAIM_REASONING_EFFORT='unsupported-test-effort'
+fi
+bash scripts/backlog-item.sh "$mode" TV-900 test >"$tmp/output" 2>&1 || rc=$?
 cat "$tmp/output"
+if [ "$CLAIM_SCENARIO" = post-uncertain ]; then
+  [ "$rc" = 3 ]
+  grep -Fq 'Draft creation result unverified' "$tmp/output"
+  grep -Fq 'do not retry either claim command' "$tmp/output"
+  [ ! -e "$tmp/get-count" ] && [ ! -e "$tmp/pr-closed" ]
+  [ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]
+  exit 0
+fi
 grep -Fq 'Draft created for TV-900: https://github.example/pull/7' "$tmp/output"
 case "$CLAIM_SCENARIO" in
-  normal) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1 ;;
+  normal|direct) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 1 ] || exit 1 ;;
   retry) [ "$rc" = 0 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1 ;;
   missing|wrong-head)
     [ "$rc" = 3 ] && [ "$(cat "$tmp/get-count")" = 2 ] || exit 1
@@ -103,6 +118,11 @@ case "$CLAIM_SCENARIO" in
 esac
 status=docs/implementation/status/TV-900.md
 metadata="$(sed -n '/^## Claim metadata$/,$p' "$status")"
+if [ "$CLAIM_SCENARIO" = direct ]; then
+  grep -Fq -- '- model: `unknown`' "$status"
+  grep -Fq -- '- reasoning_effort: `unknown`' "$status"
+  if grep -Eq 'opaque-test-label-not-public|unsupported-test-effort' "$status" "$tmp/pr-body" "$tmp/output"; then exit 1; fi
+fi
 [ "$(sed -n '/^## Claim metadata$/,$p' "$tmp/pr-body")" = "$metadata" ]
 [ "$(git log -1 --format=%B | sed -n '/^## Claim metadata$/,$p')" = "$metadata" ]
 [ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/tv-900-test | cut -f1)" ]

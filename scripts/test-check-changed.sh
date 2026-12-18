@@ -172,4 +172,26 @@ run_case "gradle settings fail-safe fans out" \
   $'CHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh shared\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh composeApp\nCHECK_GRADLE_SCOPE=jvmOnly scripts/check.sh backend\nTASK=compileKotlinWasmJs scripts/check.sh composeApp' \
   $'settings.gradle.kts'
 
+git_shim="$(mktemp -d)"
+real_git="$(command -v git)"
+trap 'rm -rf "$git_shim"' EXIT
+cat > "$git_shim/git" <<'SH'
+#!/usr/bin/env bash
+if [[ "$1" == fetch ]]; then
+  : > "$FETCH_MARKER"
+  exit 91
+fi
+exec "$REAL_GIT" "$@"
+SH
+chmod +x "$git_shim/git"
+base_status=0
+base_error="$(PATH="$git_shim:$PATH" REAL_GIT="$real_git" FETCH_MARKER="$git_shim/fetched" \
+  CHECK_BASE=missing-check-base-fixture bash "$root/scripts/check-changed.sh" --dry-run 2>&1)" || base_status=$?
+if [[ "$base_status" == 2 && ! -e "$git_shim/fetched" && "$base_error" == *'Cannot resolve CHECK_BASE=missing-check-base-fixture'* ]]; then
+  echo 'ok   unresolved custom base is reported without fetching main'
+else
+  echo "FAIL unresolved custom base: $base_status [$base_error]"
+  fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
