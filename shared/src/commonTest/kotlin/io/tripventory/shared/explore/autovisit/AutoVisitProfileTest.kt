@@ -142,6 +142,27 @@ class AutoVisitProfileTest {
     }
 
     @Test
+    fun `AutoVisit rejects holes that cross the boundary or overlap other holes`() {
+        fun ring(vararg xy: Pair<Int, Int>) = xy.map { (x, y) -> listOf(x.toDouble(), y.toDouble()) }
+        val outer = ring(0 to 0, 6 to 0, 6 to 6, 4 to 6, 4 to 2, 2 to 2, 2 to 6, 0 to 6, 0 to 0)
+        val crossing = ring(1 to 5, 5 to 5, 3 to 1, 1 to 5)
+        assertEquals("hole outside outer ring", VisitGeometry.problem(VisitZone("concave", rings = listOf(outer, crossing))))
+
+        val squareOuter = square(0.0, 0.0, 10.0, 10.0)
+        val first = square(2.0, 2.0, 5.0, 5.0)
+        val badHoles = listOf(square(4.0, 4.0, 6.0, 6.0), square(3.0, 3.0, 4.0, 4.0), square(5.0, 3.0, 6.0, 4.0))
+        badHoles.forEach { hole ->
+            val geometry = squareOuter + first + hole
+            assertEquals("holes overlap or touch", VisitGeometry.problem(VisitZone("overlap", rings = geometry)))
+            val untrusted = profile().copy(exclusions = listOf(VisitExclusion("bad", VisitExclusionKind.ROAD, rings = geometry)))
+            assertEquals(AutoVisitMode.OFF, resolve(untrusted).mode)
+            assertFalse(untrusted.containsDisc(GeoPoint(48.859, 2.295), 20.0))
+        }
+        val disjoint = squareOuter + first + square(6.0, 6.0, 8.0, 8.0)
+        assertNull(VisitGeometry.problem(VisitZone("valid", rings = disjoint)))
+    }
+
+    @Test
     fun `AutoVisit unsafe or closed places are OFF`() {
         val unsafe = profile(mode = AutoVisitMode.OFF, offReason = VisitOffReason.UNSAFE)
         assertEquals(VisitModeReason.PROFILE_OFF, resolve(unsafe).reason)

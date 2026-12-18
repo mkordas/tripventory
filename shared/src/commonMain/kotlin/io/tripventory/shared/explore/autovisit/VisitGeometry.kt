@@ -58,7 +58,18 @@ object VisitGeometry {
             if (selfIntersects(ring)) return "ring self-intersects"
         }
         val outer = rings[0]
-        if (rings.drop(1).any { hole -> hole.any { !inRing(outer, it[0], it[1]) } }) return "hole outside outer ring"
+        for (i in 1 until rings.size) {
+            val hole = rings[i]
+            if (hole.any { !inRing(outer, it[0], it[1]) } || boundariesIntersect(outer, hole)) {
+                return "hole outside outer ring"
+            }
+            for (j in 1 until i) {
+                val other = rings[j]
+                if (boundariesIntersect(hole, other) ||
+                    inRing(hole, other[0][0], other[0][1]) || inRing(other, hole[0][0], hole[0][1])
+                ) return "holes overlap or touch"
+            }
+        }
         return null
     }
 
@@ -175,18 +186,28 @@ object VisitGeometry {
         val n = ring.size - 1
         for (i in 0 until n) for (j in i + 1 until n) {
             if (j == i + 1 || (i == 0 && j == n - 1)) continue
-            if (properCross(ring[i], ring[i + 1], ring[j], ring[j + 1])) return true
+            if (segmentsIntersect(ring[i], ring[i + 1], ring[j], ring[j + 1])) return true
         }
         return false
     }
 
-    private fun properCross(a: List<Double>, b: List<Double>, c: List<Double>, d: List<Double>): Boolean {
+    private fun boundariesIntersect(a: List<List<Double>>, b: List<List<Double>>): Boolean {
+        for (i in 0 until a.lastIndex) for (j in 0 until b.lastIndex) {
+            if (segmentsIntersect(a[i], a[i + 1], b[j], b[j + 1])) return true
+        }
+        return false
+    }
+
+    private fun segmentsIntersect(a: List<Double>, b: List<Double>, c: List<Double>, d: List<Double>): Boolean {
         fun orient(p: List<Double>, q: List<Double>, r: List<Double>) =
             (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        if (max(a[0], b[0]) < min(c[0], d[0]) || max(c[0], d[0]) < min(a[0], b[0]) ||
+            max(a[1], b[1]) < min(c[1], d[1]) || max(c[1], d[1]) < min(a[1], b[1])
+        ) return false
         val o1 = orient(a, b, c)
         val o2 = orient(a, b, d)
         val o3 = orient(c, d, a)
         val o4 = orient(c, d, b)
-        return o1 * o2 <= 0.0 && o3 * o4 <= 0.0 && !(o1 == 0.0 && o2 == 0.0)
+        return o1 * o2 <= 0.0 && o3 * o4 <= 0.0
     }
 }

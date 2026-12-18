@@ -66,7 +66,12 @@ class PlaceSnapshotAutoVisitTest {
 
         val auto = byId.getValue(qualified).explore!!
         assertEquals("AUTO", auto.autoVisit)
-        assertEquals(qualified.toString(), auto.visitProfile?.geoEntityId)
+        val reviewed = loader.bundle.profiles.getValue(qualified.toString())
+        val detectorProfile = requireNotNull(auto.visitProfile)
+        assertEquals(300, reviewed.dwellSeconds)
+        assertEquals(25.0, reviewed.maxAccuracyM)
+        assertEquals(3.0, reviewed.maxSpeedMps)
+        assertEquals(reviewed.copy(dwellSeconds = 600, maxAccuracyM = 15.0, maxSpeedMps = 2.0), detectorProfile)
         assertEquals("SUGGEST", byId.getValue(transboundary).explore!!.autoVisit)
         for (id in listOf(unsafe, unprofiled)) {
             assertEquals("OFF", byId.getValue(id).explore!!.autoVisit)

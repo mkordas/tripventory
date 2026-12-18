@@ -113,6 +113,20 @@ class GpsVisitProfilesTest(unittest.TestCase):
         self.assertEqual("hole outside outer ring", GEN.geometry_problem({"rings": hole_out}))
         self.assertEqual("exactly one of circle or rings is required", GEN.geometry_problem({"id": "x"}))
 
+    def test_polygon_holes_cannot_cross_touch_overlap_or_nest(self):
+        outer = [[0, 0], [6, 0], [6, 6], [4, 6], [4, 2], [2, 2], [2, 6], [0, 6], [0, 0]]
+        crossing = [[1, 5], [5, 5], [3, 1], [1, 5]]
+        self.assertEqual("hole outside outer ring", GEN.geometry_problem({"rings": [outer, crossing]}))
+
+        def box(w, s, e, n):
+            return [[w, s], [e, s], [e, n], [w, n], [w, s]]
+
+        outer, first = box(0, 0, 10, 10), box(2, 2, 5, 5)
+        for hole in (box(4, 4, 6, 6), box(3, 3, 4, 4), box(5, 3, 6, 4)):
+            with self.subTest(hole=hole):
+                self.assertEqual("holes overlap or touch", GEN.geometry_problem({"rings": [outer, first, hole]}))
+        self.assertIsNone(GEN.geometry_problem({"rings": [outer, first, box(6, 6, 8, 8)]}))
+
     def test_class_table_matches_categories_and_keeps_contract_caps(self):
         text = (CATALOGUE / GEN.CLASSES).read_text()
         classes = GEN.parse_classes(text, self.categories)

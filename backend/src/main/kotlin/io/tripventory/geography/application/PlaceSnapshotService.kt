@@ -202,7 +202,13 @@ class PlaceSnapshotService(
             unescoRef = row.unescoRef,
             profileVersion = bundle.version,
             autoVisit = resolved.mode.name,
-            visitProfile = resolved.profile.takeIf { resolved.mode != AutoVisitMode.OFF }
+            // The detector has no class table. Export the stricter thresholds without
+            // changing the reviewed profile's identity, version or geometry.
+            visitProfile = resolved.profile?.takeIf { resolved.mode != AutoVisitMode.OFF }?.copy(
+                dwellSeconds = resolved.dwellSeconds,
+                maxAccuracyM = resolved.maxAccuracyM,
+                maxSpeedMps = resolved.maxSpeedMps
+            )
         )
     }
 

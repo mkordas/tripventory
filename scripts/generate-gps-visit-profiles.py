@@ -83,11 +83,17 @@ def _finite(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _cross(a, b, c, d) -> bool:
+def _segments_intersect(a, b, c, d) -> bool:
     def orient(p, q, r):
         return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    if any(max(a[i], b[i]) < min(c[i], d[i]) or max(c[i], d[i]) < min(a[i], b[i]) for i in (0, 1)):
+        return False
     o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
-    return o1 * o2 <= 0 and o3 * o4 <= 0 and not (o1 == 0 and o2 == 0)
+    return o1 * o2 <= 0 and o3 * o4 <= 0
+
+
+def _boundaries_intersect(a, b) -> bool:
+    return any(_segments_intersect(p, q, r, s) for p, q in zip(a, a[1:]) for r, s in zip(b, b[1:]))
 
 
 def _in_ring(ring, lon, lat) -> bool:
@@ -142,11 +148,16 @@ def geometry_problem(zone: dict) -> str | None:
             for j in range(i + 1, n):
                 if j == i + 1 or (i == 0 and j == n - 1):
                     continue
-                if _cross(ring[i], ring[i + 1], ring[j], ring[j + 1]):
+                if _segments_intersect(ring[i], ring[i + 1], ring[j], ring[j + 1]):
                     return "ring self-intersects"
     outer = rings[0]
-    if any(not _in_ring(outer, p[0], p[1]) for hole in rings[1:] for p in hole):
-        return "hole outside outer ring"
+    for i, hole in enumerate(rings[1:], 1):
+        if any(not _in_ring(outer, *p) for p in hole) or _boundaries_intersect(outer, hole):
+            return "hole outside outer ring"
+        for other in rings[1:i]:
+            if (_boundaries_intersect(hole, other) or _in_ring(hole, *other[0])
+                    or _in_ring(other, *hole[0])):
+                return "holes overlap or touch"
     return None
 
 

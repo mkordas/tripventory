@@ -5,7 +5,7 @@ CAVE	SUGGEST	300	25	3.0	Underground location is unreliable; always suggestion-on
 DESERT	SUGGEST	300	25	3.0	Large area; always suggestion-only.
 GLACIER	SUGGEST	300	25	3.0	Large area seen from roads and flights; always suggestion-only.
 ISLAND	SUGGEST	300	25	3.0	Large area reached by ferry or flyover; always suggestion-only.
-LANDMARK	AUTO	300	25	3.0	Compact built site; AUTO still requires an individually reviewed physical-presence zone.
+LANDMARK	AUTO	600	15	2.0	Compact built site; AUTO still requires an individually reviewed physical-presence zone.
 PARK	SUGGEST	300	25	3.0	Large area crossed by transit roads; always suggestion-only.
 PEAK	SUGGEST	300	25	3.0	Summits are seen from below and from the air; always suggestion-only.
 UNESCO_CULTURAL	AUTO	300	25	3.0	Compact single-component cultural properties only; serial, transboundary and large zones stay suggestion-only.
