@@ -143,6 +143,10 @@ class HistoricalAirportLineageIntegrationTest {
         val old = fly("KRK", "SXF", "2020-10-24T10:00", "2020-10-24T12:00")
         assertEquals("DE-0440", airportOf(old.id, "destination_airport_id"))
         assertEquals("SXF", repository.findByIdForUser(userId, old.id)!!.candidate.destinationIata)
+        assertEquals(
+            "https://corporate.berlin-airport.de/en/company-media/history/berlin-brandenburg-airport.html",
+            jdbc.queryForObject("SELECT source_code FROM geo_entity_identifier WHERE identifier_type = 'IATA_LINEAGE' AND identifier_value = 'SXF'", String::class.java)
+        )
         val current = fly("KRK", "BER", "2020-10-25T10:00", "2020-10-25T12:00")
         assertEquals("EDDB", airportOf(current.id, "destination_airport_id"))
         assertThrows<IllegalArgumentException> { fly("KRK", "SXF", "2020-10-25T13:00", "2020-10-25T15:00") }
