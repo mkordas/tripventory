@@ -1340,12 +1340,14 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGIONAL_VOICES.md). Independent epic; no administrative-region entities or new scoring. The pure shared evaluator and policy tests are provided by TV-348; the following tickets deliver actual catalogue, integration and UI. TV-600 catalogue review and TV-601 projection implementation can proceed in parallel using the approved contract and fixtures. TV-602 integrates both; TV-603 can curate independently; TV-604 publishes only after the verified pilot.
 
 ### TV-600 - Review and resolve the Catalan Quartet pilot catalogue
-**PLANNED** · High · M · P1 · Depends: TV-348, TV-234 · Lanes: backend-places/regional-catalogue
+**PLANNED** · Med · M · P1 · Depends: TV-348, TV-234 · Lanes: backend-places/regional-catalogue
 - **Parallelization:** Resolve catalogue and criteria independently of country-seal publication; TV-602 integrates Explore.
 - **Source:** [Regional Voices A.1](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a1-approved-evidence-adapter-and-first-vertical-slice-2026-12-12)
 - **Touch:** reviewed catalogue JSON/TSV, canonical ID resolver, seven locale resources, source/version and rights evidence.
 - **Spec:** Resolve four fixed criteria (Catalonia, Andorra, Valencian Community, Balearic Islands) into typed existing airport, visible city, attraction and independently evidenced ISO alternatives. Audit real airport coordinates/dated identity, administrative or explicit language-area boundary, existing place IDs and exact scope. Use static reviewed membership, no fake regions, unreviewed aliases or full catalogue scan per user. Reject ambiguous/missing IDs, unsupported target types, multi-region ambiguity, empty criteria, duplicate criteria/collections; never reduce the denominator silently. Withhold pilot until all four are verified.
-- **Accept:** BCN/GRO inside Catalonia, LEU in Spain not Andorra, validated Valencian scope, Palma/IBZ only their island-region slot. No marketing-city inference. All seven labels, reviewed sources and stable IDs; exact aliases reused.
+- **Lookup:** `RegionalPresenceEvaluatorTest.kt` for existing STAY/TRANSIT and canonical-target semantics; extend the catalogue sync fixture, not the evaluator. Use the linked A.1 criterion table as the fixture seed, not proof.
+- **Execution:** This is the four-slot pilot only: Catalonia, Andorra, Valencian Community, Balearic Islands. Pin exact existing IDs, typed alternatives, and the catalogue edition; for each retained alternative record boundary/site evidence, its dated source and rights, and the seven labels. Document unresolved or disputed alternatives as withheld. If a criterion cannot be verified, keep the 4-slot denominator and report the pilot blocked. No runtime promotion, new geography, scoring, or TV-602 UI.
+- **Accept:** BCN/GRO inside Catalonia, LEU in Spain not Andorra, validated Valencian scope, Palma/IBZ only their island-region slot. In the same fixtures prove TRANSIT and airport ground-only do not qualify; an eligible airport stay does not imply a city visit. Reject ambiguous/unsupported targets, duplicate IDs and missing source/locale entries; leave the pilot unpublished if any slot is unresolved. No marketing-city inference. All seven labels, reviewed sources and stable IDs; exact aliases reused.
 - **Verify:** `scripts/check.sh backend '*Regional*'`, catalogue sync integration fixture.
 
 ### TV-601 - Project regional presence from existing confirmed travel facts
@@ -1581,11 +1583,13 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'; Android/iOS smoke
 
 ### TV-543 - Evaluate optional local browser encoding capability
-**PLANNED** · High · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
+**PLANNED** · Med · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** browser synthetic capability probe and documentation.
 - **Spec:** Evaluate WebCodecs support and local MP4 muxing within Kotlin/Wasm constraints, profile/permissions/device limits and distribution rights. No dependency adoption without approval, no remote fallback. TV-546 implements only if viable; browser preview remains usable.
-- **Accept:** Browser-specific evidence, true 4K/60, memory/cancel/feature detection, no frame upload, no implied production support.
+- **Lookup:** `MotionOutputProfile.kt` and `MotionOutputProfileTest.kt` fix native size, rate and frame-count limits. Do not edit the profile or implement TV-546.
+- **Execution:** Add one dev/test-only synthetic numbered-frame probe. For 2160×3840 and 2160×2700, request 60 fps, silent, using the exact TV-539 native profiles; agree the codec/config/container to test before running the probe; check at least 600 distinct frames and separately record whether the 3,600-frame ceiling is supported. Record browser/version/OS/device, codec/config/container, exact encoded and inspected frame count/cadence, peak memory or unavailable measurement, elapsed time, and cancellation results. A capability API alone is not encoding evidence; preserve the fallback preview when unsupported. Do not add a muxer dependency, output user data, upload frames, or treat a codec claim as rights approval.
+- **Accept:** Named browser fixtures for explicit unsupported status, verified native profile with no dropped/duplicated frames or silent fallback, cancellation with resource cleanup/no partial pickup, and zero frame upload. A reproducible unsupported, inconclusive, or rights-blocked finding satisfies qualification reporting, but does not enable export. TV-546 remains separate.
 - **Verify:** scripts/check.sh composeApp '*Motion*'; browser fixture
 
 ### TV-544 - Prepare codec and distribution rights dossier
