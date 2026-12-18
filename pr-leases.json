@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:continuous-feature-delivery": {
+      "owner": "dot:new:continuous-feature-delivery:1797613001262",
+      "key": "new:continuous-feature-delivery",
+      "operation": "new scoped feat/date-only-flight-calendar-export",
+      "expectedHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "acquiredAt": "2026-12-18T16:56:42.127Z",
+      "leaseUntil": "2026-12-18T17:16:42.127Z"
+    }
+  }
 }
