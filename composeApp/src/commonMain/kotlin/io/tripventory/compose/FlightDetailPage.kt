@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.FlightLandingDto
@@ -112,7 +113,8 @@ internal fun FlightDetailPage(
     onOpenOptions: (() -> Unit)? = null,
     onQuickCapture: (() -> Unit)? = null,
     travelApi: TravelDataApi? = null,
-    onVisitsChanged: () -> Unit = {}
+    onVisitsChanged: () -> Unit = {},
+    onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -207,7 +209,8 @@ internal fun FlightDetailPage(
             }
         }
         FlightDiscoveryPrompts(flight.id, api, strings, airports, travelApi, onOpenPlace, stayRevision, onStayChanged,
-            onVisitChanged = { stayRevision++; onVisitsChanged() })
+            onVisitChanged = { stayRevision++; onVisitsChanged() },
+            onAddAirportTrip = onAddAirportTrip)
     }
 }
 
