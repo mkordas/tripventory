@@ -675,6 +675,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("touch")
     fun `Explore shows the selected marker and serial parent in wide and phone layouts`() = withFailureArtifact {
         resetDemoTravelData()
         page.setViewportSize(1440, 1000)
@@ -711,6 +712,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 label.y >= card.y && label.y + label.height <= button.y
         }
         captureEvidence("explore-serial-components-phone-dark")
+
+        val parentId = checkNotNull(serialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertEquals("explore-preview-open-$parentId", openDetails.getAttribute("id"))
+        openDetails.tapCompose(bottomInset = 88.0)
+        page.waitForCondition { page.url().endsWith("#/explore/$parentId") }
+        page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Sagrada")).waitFor()
+        page.locator("#entity-back").tapCompose(bottomInset = 88.0)
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        serialPreview.waitFor()
+        assertEquals("explore-marker-preview-$parentId", serialPreview.getAttribute("id"))
     }
 
     @Test

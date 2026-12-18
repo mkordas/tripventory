@@ -127,6 +127,7 @@ abstract class WebE2ESupport {
             recordBrowserEvidence && "airline-visual" !in testInfo.tags
         )
         val options = Browser.NewContextOptions()
+            .setHasTouch("touch" in testInfo.tags)
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
@@ -365,6 +366,11 @@ abstract class WebE2ESupport {
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
         error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
+    }
+
+    protected fun Locator.tapCompose(bottomInset: Double) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds = true)
+        page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
     protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
