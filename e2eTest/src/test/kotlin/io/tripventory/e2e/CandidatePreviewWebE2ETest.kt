@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import java.util.regex.Pattern
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
@@ -69,48 +70,27 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `reviewed attraction with original art can explicitly save its score card`() = withFailureArtifact {
-        val entityRoute = "**/api/v1/entities/*"
-        page.route(entityRoute) { route ->
-            if (route.request().method() != "GET") {
-                route.resume()
-            } else {
-                val response = route.fetch()
-                val original = response.text().trim()
-                val absentScore = Regex("\"publishedScore\"\\s*:\\s*null")
-                val synthetic = """{"score":{"wow":991,"uniqueness":970,"significance":980,"atmosphere":930,"experience":940,"rationale":"Synthetic fixture","source":"https://example.invalid/synthetic","status":"REVIEWED"},"rank":1,"ordinal":1,"rankedCount":1,"reviewedOn":"2026-01-01"}"""
-                if (response.ok() && original.endsWith("}") && original.contains("Colosseum")) {
-                    val updated = if (absentScore.containsMatchIn(original)) {
-                        absentScore.replaceFirst(original, "\"publishedScore\":$synthetic")
-                    } else if ("\"publishedScore\"" !in original) {
-                        original.dropLast(1) + ",\"publishedScore\":$synthetic}"
-                    } else {
-                        original
-                    }
-                    route.fulfill(Route.FulfillOptions().setResponse(response).setBody(updated))
-                } else {
-                    route.fulfill(Route.FulfillOptions().setResponse(response))
-                }
-            }
-        }
-        try {
-            page.navigate("$webBaseUrl/#/explore")
-            page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-            page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum"))
-                .first().clickComposeInMainList()
-            assertThat(page.locator("#entity-name")).hasText("Colosseum")
-            val save = page.locator("#sight-score-share-card")
-            val download = page.waitForDownload { save.clickComposeInMainList() }
-            assertEquals("tripventory-score.png", download.suggestedFilename())
-            val image = javax.imageio.ImageIO.read(download.path().toFile())
-            assertEquals(768, image.width)
-            assertEquals(960, image.height)
-            val result = page.locator("#sight-score-share-result")
-            assertThat(result).hasText("Score card ready.")
-            result.scrollComposeInMainList()
-            captureEvidence("candidate-reviewed-score-card-saved")
-        } finally {
-            page.unroute(entityRoute)
-        }
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+        // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
+        // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
+        val member = page.locator("[id^='world-set-member-unesco-sights-']")
+            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
+        assertThat(member).hasCount(1)
+        assertThat(member).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
+        member.clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+
+        val save = page.locator("#sight-score-share-card")
+        val download = page.waitForDownload { save.clickComposeInMainList() }
+        assertEquals("tripventory-score.png", download.suggestedFilename())
+        val image = javax.imageio.ImageIO.read(download.path().toFile())
+        assertEquals(768, image.width)
+        assertEquals(960, image.height)
+        val result = page.locator("#sight-score-share-result")
+        assertThat(result).hasText("Score card ready.")
+        result.scrollComposeInMainList()
+        captureEvidence("candidate-reviewed-score-card-saved")
     }
 
     private fun exerciseSyntheticScorePilot(phone: Boolean, capture: () -> Unit) {
