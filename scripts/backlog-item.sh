@@ -12,7 +12,10 @@
 #                                              CLAIM BEFORE CODING: branch off origin/main, commit status/TV-xxx.md
 #                                              (**Status:** IN_PROGRESS), push, open a DRAFT PR. Other sessions then see the
 #                                              ticket as taken (open PR + remote branch). Exits 4 if already claimed.
-#   scripts/backlog-item.sh --claim-metadata TV-xxx   render public claim provenance without claiming.
+#   scripts/backlog-item.sh --claim-direct TV-xxx [branch]
+#                                              Same claim, for clients without a pinned launcher. Unsupported
+#                                              optional model/effort provenance is withheld as unknown.
+#   scripts/backlog-item.sh --claim-metadata TV-xxx [--direct]   render provenance without claiming.
 # Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
@@ -23,9 +26,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
 
-if [ "${1:-}" = "--claim" ]; then
+if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   tid="${2:-}"
-  case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh --claim TV-xxx [branch]" >&2; exit 2 ;; esac
+  case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   cd "$root"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Claim requires a clean tracked worktree and index." >&2
@@ -44,7 +47,11 @@ if [ "${1:-}" = "--claim" ]; then
       STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" "$@"
   }
   read_base --claimable "$tid"
-  metadata="$(read_base --claim-metadata "$tid")"
+  if [ "$1" = "--claim-direct" ]; then
+    metadata="$(read_base --claim-metadata "$tid" --direct)"
+  else
+    metadata="$(read_base --claim-metadata "$tid")"
+  fi
   lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
   title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
@@ -74,12 +81,18 @@ if [ "${1:-}" = "--claim" ]; then
   git add "$STATUS_DIR/$tid.md"
   git commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   claim_head="$(git rev-parse HEAD)"
-  git -c maintenance.auto=false -c gc.auto=0 push -q -u origin "$branch"
-  url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
+  if ! git -c maintenance.auto=false -c gc.auto=0 push -q -u origin "$branch"; then
+    echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
+    exit 3
+  fi
+  if ! url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
     -F draft=true -f body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
 
-$metadata" --jq .html_url)"
+$metadata" --jq .html_url)"; then
+    echo "Draft creation result unverified for $tid ($branch at $claim_head). Inspect the existing branch and open PRs; do not retry either claim command." >&2
+    exit 3
+  fi
   # Both contenders may have passed preflight. Use one GitHub REST snapshot
   # for our draft identity and earlier PRs. Pushed-only contenders are checked
   # before creation and must arbitrate when their own draft exists.
@@ -476,7 +489,8 @@ elif cmd == "--ready":
         busy = " (lane-busy)" if not lanes_available(it["lanes"], busy_lanes) else ""
         print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
 elif cmd == "--claim-metadata":
-    tid = args[1] if len(args) == 2 else ""
+    direct = len(args) == 3 and args[2] == "--direct"
+    tid = args[1] if len(args) == 2 or direct else ""
     if tid not in by_id:
         sys.stderr.write("Expected a known ticket for --claim-metadata.\n")
         sys.exit(2)
@@ -521,14 +535,20 @@ elif cmd == "--claim-metadata":
             continue
         default = detected if key == "agent" else "unknown"
         raw = os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or default
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
-            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
-            sys.exit(2)
-        value = re.sub(r"[ _]+", "-", raw.strip().lower())
-        value = aliases[key].get(value, value)
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
+            value = re.sub(r"[ _]+", "-", raw.strip().lower())
+            value = aliases[key].get(value, value)
+        else:
+            value = None
         if value != "unknown" and value not in public[key]:
-            sys.stderr.write(f"Unsupported public claim label: {key}.\n")
-            sys.exit(2)
+            # Optional direct-client provenance never controls model routing or ticket arbitration.
+            # Unsupported values must not be echoed or written anywhere public.
+            if direct and key in ("model", "reasoning_effort"):
+                value = "unknown"
+                sys.stderr.write(f"Direct claim: unsupported {key} recorded as unknown.\n")
+            else:
+                sys.stderr.write(f"Unsupported public claim label: {key}.\n")
+                sys.exit(2)
         metadata[key] = value
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
