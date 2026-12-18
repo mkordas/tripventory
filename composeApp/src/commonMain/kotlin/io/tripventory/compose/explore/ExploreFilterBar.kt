@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -77,7 +79,7 @@ internal fun ExploreFilterBar(
     onToggleCountry: (String) -> Unit,
     onToggleContinent: (String) -> Unit,
     onClear: () -> Unit,
-    onFacetDone: () -> Unit,
+    onCompactFacetDone: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -99,9 +101,11 @@ internal fun ExploreFilterBar(
     }
 
     var group by remember { mutableStateOf<ExploreFacet?>(null) }
+    val facetFocus = remember { ExploreFacet.entries.associateWith { FocusRequester() } }
 
     fun open(facet: ExploreFacet) {
-        focusManager.clearFocus(force = true)
+        // Keep the initiating chip focused instead of sending keyboard users back to the start.
+        facetFocus.getValue(facet).requestFocus()
         group = if (group == facet) null else facet
     }
 
@@ -138,7 +142,8 @@ internal fun ExploreFilterBar(
                         selected = status != null || count > 0,
                         onClick = { open(facet) },
                         label = { Text(status ?: if (count > 0) "$label · $count" else label) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-${facet.tag}"),
+                        modifier = Modifier.focusRequester(facetFocus.getValue(facet)).heightIn(min = 48.dp)
+                            .testTag("explore-facet-${facet.tag}"),
                     )
                 }
             }
@@ -146,9 +151,11 @@ internal fun ExploreFilterBar(
     }
 
     val activeGroup = group ?: return
-    val finish = {
+    val finish: () -> Unit = {
+        // The narrow panel disappears, so its parent focuses the persistent toolbar toggle.
+        // On wide screens the facet chips stay mounted and can take focus immediately.
+        if (onCompactFacetDone != null) onCompactFacetDone() else facetFocus.getValue(activeGroup).requestFocus()
         group = null
-        onFacetDone()
     }
     val options = when (activeGroup) {
         ExploreFacet.STATUS -> ExploreStatusFilter.entries.map { status ->
@@ -230,7 +237,6 @@ private data class ExploreFacetOption(val code: String, val label: String, val s
 @Composable
 private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
-    val focusManager = LocalFocusManager.current
     var query by remember(facet) { mutableStateOf("") }
     val needle = query.trim()
     val visible = options.filter { it.code.contains(needle, ignoreCase = true) || it.label.contains(needle, ignoreCase = true) }
@@ -255,10 +261,7 @@ private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOp
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(
-                    onClick = {
-                        focusManager.clearFocus()
-                        onDismiss()
-                    },
+                    onClick = onDismiss,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-done"),
                 ) { Text(strings.text(UiText.DONE)) }
             }
@@ -279,11 +282,7 @@ private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOp
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .toggleable(value = item.selected, role = if (radio) Role.RadioButton else Role.Checkbox,
-                                    onValueChange = {
-                                        // Only the radio choice dismisses the picker. Keep focus on multi-select rows.
-                                        if (radio) focusManager.clearFocus()
-                                        item.toggle()
-                                    })
+                                    onValueChange = { item.toggle() })
                                 .testTag("explore-filter-${facet.tag}-${item.code}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),

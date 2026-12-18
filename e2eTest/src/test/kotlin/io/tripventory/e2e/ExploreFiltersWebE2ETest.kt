@@ -30,6 +30,11 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-filter-toggle")).containsText("1")
         assertThat(page.locator("#explore-sight-map")).isVisible()
         captureEvidence("explore-filter-applied-phone")
+        // Dismissed phone panels must hand focus back to the persistent Filters toggle.
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
         val clear = page.locator("#explore-filter-clear")
         assertThat(clear).isVisible()
         clear.clickCompose()
@@ -58,5 +63,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-done").clickComposeInMainList()
         assertThat(page.locator("#explore-facet-picker-set")).isHidden()
         assertThat(set).containsText("1")
+        // The same keyboard action reopens the initiating facet, not the toolbar or search.
+        page.keyboard().press("Space")
+        assertThat(page.locator("#explore-facet-picker-set")).isVisible()
     }
 }

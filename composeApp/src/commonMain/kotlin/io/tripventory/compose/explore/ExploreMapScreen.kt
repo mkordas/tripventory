@@ -49,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -116,6 +118,7 @@ internal fun ExploreMapScreen(
 
     var searchInput by remember(viewModel) { mutableStateOf(uiState.query.filter.queryText.orEmpty()) }
     var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
+    val filterToggleFocus = remember { FocusRequester() }
     LaunchedEffect(uiState.query.filter.queryText) {
         val modelText = uiState.query.filter.queryText.orEmpty()
         if (modelText.isEmpty() && searchInput.isNotBlank()) {
@@ -260,9 +263,10 @@ internal fun ExploreMapScreen(
             activeCount = activeFilterCount,
             expanded = filterBarVisible,
             onToggle = {
-                focusManager.clearFocus(force = true)
+                filterToggleFocus.requestFocus()
                 filterBarVisible = !filterBarVisible
             },
+            modifier = Modifier.focusRequester(filterToggleFocus),
         )
         FilterChip(
             selected = uiState.mapHidden,
@@ -376,7 +380,12 @@ internal fun ExploreMapScreen(
                             onToggleCountry = viewModel::toggleCountry,
                             onToggleContinent = viewModel::toggleContinent,
                             onClear = clearFilters,
-                            onFacetDone = { if (compactFilters) filterBarVisible = false },
+                            onCompactFacetDone = if (compactFilters) {
+                                {
+                                    filterToggleFocus.requestFocus()
+                                    filterBarVisible = false
+                                }
+                            } else null,
                         )
                         // On wide screens the toolbar stays open after applying a facet. Keep
                         // selected names visible alongside the counts without repeating Clear.
