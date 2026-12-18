@@ -201,15 +201,36 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     }
 
     private fun assertCompactSupportActions(retryId: String) {
-        val code = requireNotNull(page.locator("#error-banner-support-code").boundingBox())
-        val actions = page.locator("#error-banner-actions")
-        val retry = requireNotNull(actions.locator("#$retryId").boundingBox())
-        val copy = requireNotNull(actions.locator("#error-banner-copy").boundingBox())
-        assertTrue(code.height <= 24.0, "A standard support code must fit on one phone line")
-        assertTrue(code.y + code.height <= minOf(retry.y, copy.y), "Recovery actions must not squeeze the support code")
-        assertTrue(retry.x + retry.width <= copy.x, "Retry and Copy must not overlap")
-        assertTrue(kotlin.math.abs((retry.y + retry.height / 2) - (copy.y + copy.height / 2)) <= 12.0,
-            "Standard recovery actions should share a phone row")
+        // A Compose semantics node can move with the lazy panel while scrolling settles. Sample
+        // all bounds in one browser frame and allow that same geometry contract to settle.
+        val sampleLayout = """
+            retryId => {
+                const rect = (root, selector) => {
+                    const nodes = root.querySelectorAll(selector);
+                    if (nodes.length !== 1) return null;
+                    const { x, y, width, height } = nodes[0].getBoundingClientRect();
+                    return width > 0 && height > 0 ? { x, y, width, height } : null;
+                };
+                const groups = document.querySelectorAll('#error-banner-actions');
+                const actions = groups.length === 1 ? groups[0] : null;
+                const code = rect(document, '#error-banner-support-code');
+                const retry = actions && rect(actions, '#' + CSS.escape(retryId));
+                const copy = actions && rect(actions, '#error-banner-copy');
+                const violation = !code || !retry || !copy ? 'Missing or ambiguous recovery bounds'
+                    : code.height > 24 ? 'A standard support code must fit on one phone line'
+                    : code.y + code.height > Math.min(retry.y, copy.y) ? 'Recovery actions must not squeeze the support code'
+                    : retry.x + retry.width > copy.x ? 'Retry and Copy must not overlap'
+                    : Math.abs(retry.y + retry.height / 2 - copy.y - copy.height / 2) > 12
+                        ? 'Standard recovery actions should share a phone row' : null;
+                return { code, retry, copy, violation };
+            }
+        """.trimIndent()
+        try {
+            page.waitForFunction("retryId => !($sampleLayout)(retryId).violation", retryId).dispose()
+        } catch (e: TimeoutError) {
+            val layout = page.evaluate(sampleLayout, retryId)
+            throw AssertionError("Compact support actions did not settle: $layout", e)
+        }
     }
 
     private fun openFailedImport(kind: String, input: String): List<String> {
