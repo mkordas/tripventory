@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:341": {
+      "owner": "dot:review:341:1797610757858",
+      "key": "pr:341",
+      "operation": "verified targeted fix",
+      "expectedHead": "1293cabd3adaf5d04b338356e84064d6fb3f4f66",
+      "baseHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
+      "acquiredAt": "2026-12-18T16:19:18.714Z",
+      "leaseUntil": "2026-12-18T16:39:18.714Z"
+    }
+  }
 }
