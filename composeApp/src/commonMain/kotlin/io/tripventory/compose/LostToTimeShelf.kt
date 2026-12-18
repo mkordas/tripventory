@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,9 +27,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,19 +42,25 @@ import io.tripventory.shared.api.LostToTimeShelfDto
 
 /**
  * TV-347: the private "Lost to Time" shelf in Flights. It lists the user's own flown endpoints at airports that have since
- * closed, dated before the closure; each row opens its flight. Hidden while empty or when the server cannot answer, so it never
- * claims history it could not read. Adds no tier, points or aircraft claim.
+ * closed, dated before the closure; each row opens its flight. A confirmed empty result is hidden; an unread shelf offers retry.
+ * Adds no tier, points or aircraft claim.
  */
 @Composable
 internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String, onOpenFlight: ((String) -> Unit)?) {
     val strings = LocalUiStrings.current
-    var shelf by remember(accountNamespace) { mutableStateOf<LostToTimeShelfDto?>(null) }
-    // Stale-response guard: cancelled with the effect on an account or client change, so only the current account's shelf is ever shown.
-    LaunchedEffect(api, accountNamespace) {
+    val focusManager = LocalFocusManager.current
+    var shelf by remember(api, accountNamespace) { mutableStateOf<LostToTimeShelfDto?>(null) }
+    var loadFailed by remember(api, accountNamespace) { mutableStateOf(false) }
+    var attempt by remember(api, accountNamespace) { mutableStateOf(0) }
+    LaunchedEffect(api, accountNamespace, attempt) {
         shelf = null
-        shelf = runCatching { api.lostToTime() }.getOrNull()
+        loadFailed = false
+        cancellableRunCatching { api.lostToTime() }
+            .onSuccess { shelf = it }
+            .onFailure { loadFailed = true }
     }
-    val current = shelf?.takeIf { it.items.isNotEmpty() } ?: return
+    val current = shelf?.takeIf { it.items.isNotEmpty() }
+    if (current == null && !loadFailed) return
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp),
@@ -61,9 +71,25 @@ internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String,
                 Text(strings.text(UiTextAviation.AIRPORT_LOST_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAviation.AIRPORT_LOST_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            current.items.forEach { LostToTimeRow(it, onOpenFlight) }
-            if (current.remaining > 0) {
-                Text(strings.text(UiTextAviation.AIRPORT_LOST_MORE, current.remaining), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (loadFailed) {
+                Text(
+                    strings.text(UiText.GENERIC_ERROR),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("lost-to-time-error").semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                OutlinedButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        loadFailed = false
+                        attempt++
+                    },
+                    modifier = Modifier.testTag("lost-to-time-retry"),
+                ) { Text(strings.text(UiText.STATE_RETRY)) }
+            } else if (current != null) {
+                current.items.forEach { LostToTimeRow(it, onOpenFlight) }
+                if (current.remaining > 0) {
+                    Text(strings.text(UiTextAviation.AIRPORT_LOST_MORE, current.remaining), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

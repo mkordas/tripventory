@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -59,6 +60,37 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         explorer.scrollComposeIntoView(bottomInset = 88.0)
         assertThat(page.locator("#lost-to-time")).hasCount(0)
         captureEvidence("lost-to-time-empty-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `an unread historical shelf can retry without losing the saved flight`() = withFailureArtifact {
+        seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
+        var requests = 0
+        page.route("**/api/v1/airports/lost-to-time") { route ->
+            if (++requests == 1) {
+                route.fulfill(Route.FulfillOptions().setStatus(503).setContentType("application/json").setBody("{}"))
+            } else {
+                route.resume()
+            }
+        }
+        val flight = openAirportExplorer()
+        val failure = page.locator("#lost-to-time-error")
+        assertThat(failure).isVisible()
+        failure.scrollComposeIntoView(bottomInset = 88.0)
+        captureEvidence("lost-to-time-error-phone")
+        page.setViewportSize(1440, 1000)
+        failure.scrollComposeIntoView()
+        captureEvidence("lost-to-time-error-wide")
+        assertEquals(1, requests, "The shelf must wait for an explicit retry")
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
+            page.locator("#lost-to-time-retry").clickComposeInMainList()
+        }
+        assertEquals(200, response.status())
+        assertThat(failure).hasCount(0)
+        assertThat(page.locator("#lost-to-time-$flight-ARRIVAL")).isVisible()
+        assertEquals(2, requests, "Retry should do exactly one additional shelf request")
     }
 
     private fun openArchiveShelf(): Pair<String, Locator> {
