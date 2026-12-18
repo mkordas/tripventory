@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
 import java.util.regex.Pattern
 
 class RoadTripsWebE2ETest : WebE2ESupport() {
@@ -118,6 +119,40 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#road-trip-undo-delete").clickCompose()
         page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `exported GPX uses the explicit trip name for its download`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
+        page.selectDate("road-trip-dates", "2025-03-08")
+        page.fillCompose("Search a place you visited", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
+        page.getByText("Past trip saved").waitFor()
+        page.fillCompose("Trip name (optional)", "Weekend / test GPX")
+        page.locator("#road-trip-done").clickCompose()
+        // The dated editor and statistics can leave the saved trip below the canvas viewport.
+        page.locator("#road-trip-sort-added").scrollComposeInMainList()
+        page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Weekend / test GPX")
+        ).clickComposeInMainList(horizontalFraction = 0.25)
+        page.locator("#road-trip-detail-page").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#road-trip-detail-title")
+        ).hasText("Weekend / test GPX")
+
+        val download = page.waitForDownload { page.locator("#road-trip-detail-gpx-export").clickComposeInMainList() }
+        assertEquals("tripventory-Weekend-test-GPX.gpx", download.suggestedFilename())
+        val gpx = Files.readString(download.path())
+        assertTrue(gpx.contains("<name>Weekend / test GPX</name>"), "Filename sanitation must not change the GPX track title")
+        assertTrue(gpx.contains("<trkpt "), "The GPX still contains the original trip coordinates")
+        val notice = page.locator("#road-trip-detail-notice")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(notice).hasText("GPX file ready.")
+        notice.scrollComposeInMainList()
+        captureEvidence("road-trip-named-gpx-ready")
     }
 
     @Test

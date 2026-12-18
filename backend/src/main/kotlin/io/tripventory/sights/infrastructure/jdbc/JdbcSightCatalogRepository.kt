@@ -132,24 +132,8 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
                         LIMIT 1),
                       ge.canonical_name
                   ) AS localized_name,
-                  (SELECT t.country_label FROM sight_catalog_entry_text t
-                    WHERE t.catalog_entry_id = entry.id
-                      AND lower(t.language_tag) IN (?, ?, 'en')
-                    ORDER BY CASE
-                        WHEN lower(t.language_tag) = ? THEN 0
-                        WHEN lower(t.language_tag) = ? THEN 1
-                        ELSE 2
-                    END
-                    LIMIT 1) AS localized_country,
-                  (SELECT t.short_description FROM sight_catalog_entry_text t
-                    WHERE t.catalog_entry_id = entry.id
-                      AND lower(t.language_tag) IN (?, ?, 'en')
-                    ORDER BY CASE
-                        WHEN lower(t.language_tag) = ? THEN 0
-                        WHEN lower(t.language_tag) = ? THEN 1
-                        ELSE 2
-                    END
-                    LIMIT 1) AS localized_description,
+                  localized.country_label AS localized_country,
+                  localized.short_description AS localized_description,
                   ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                   ST_X(ST_PointOnSurface(g.geom)) AS longitude,
                   pd.unesco_ref,
@@ -169,6 +153,18 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
              JOIN sight_collection collection ON collection.id = entry.collection_id
              JOIN geo_entity ge ON ge.id = entry.geo_entity_id
              LEFT JOIN place_detail pd ON pd.geo_entity_id = entry.geo_entity_id
+             LEFT JOIN LATERAL (
+                 SELECT t.country_label, t.short_description
+                   FROM sight_catalog_entry_text t
+                  WHERE t.catalog_entry_id = entry.id
+                    AND lower(t.language_tag) IN (?, ?, 'en')
+                  ORDER BY CASE
+                      WHEN lower(t.language_tag) = ? THEN 0
+                      WHEN lower(t.language_tag) = ? THEN 1
+                      ELSE 2
+                  END, t.language_tag
+                  LIMIT 1
+             ) localized ON TRUE
              LEFT JOIN LATERAL (
                  SELECT geom FROM geo_entity_geometry
                   WHERE geo_entity_id = entry.geo_entity_id AND geometry_role = 'PRIMARY'
@@ -215,9 +211,9 @@ class JdbcSightCatalogRepository(private val jdbc: JdbcTemplate, private val une
             )
         },
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+        userId, userId,
         language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-        language.exactTag, language.baseTag, language.exactTag, language.baseTag,
-        userId, userId, collectionCode
+        collectionCode
     )
 
     private val visited = """(

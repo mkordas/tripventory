@@ -106,6 +106,49 @@ run_case "screenshot pipeline runs contract tests without Gradle" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/pr-screenshots.py\nscripts/publish-evidence.sh\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/screenshot-views/new-view.json\n.github/workflows/pr-screenshots.yml'
 
+registry_check="python3 scripts/tests/test_pr_screenshots.py ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names"
+browser_case='e2eTest/src/test/kotlin/io/tripventory/e2e/CountryHistoryImportWebE2ETest.kt'
+run_case "E2E checkpoint check is local in CI-only mode" "$registry_check" "$browser_case" --ci-only --digest-already-passed
+run_case "E2E checkpoint check precedes the compile in local mode" \
+  "$registry_check"$'\n'"TASK=testClasses scripts/check.sh e2eTest" "$browser_case" --digest-already-passed
+run_case "E2E checkpoint check is not duplicated by full screenshot suite" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
+  "$browser_case"$'\n'"scripts/screenshot-views/country-history.json" --ci-only --digest-already-passed
+
+# Run the real CLI and screenshot parser, not just the dry-run plan, in an isolated fixture.
+probe_checkpoint_gate() (
+  set -eu
+  local tmp path status
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  path=e2eTest/src/test/kotlin/io/tripventory/e2e/FixtureWebE2ETest.kt
+  mkdir -p "$tmp/scripts/tests" "$tmp/scripts/screenshot-views" "$tmp/$(dirname "$path")"
+  cp "$root"/scripts/{check-changed.sh,ci-changes.sh,pr-screenshots.py} "$tmp/scripts/"
+  cp "$root/scripts/tests/test_pr_screenshots.py" "$tmp/scripts/tests/"
+  printf '%s
+' '{"checkpoints":[["fixture-wide","desktop"]],"paths":[]}' > "$tmp/scripts/screenshot-views/fixture.json"
+  printf '%s
+' 'fun test() { captureEvidence("fixture-wide") }' > "$tmp/$path"
+  cd "$tmp"
+  printf '%s
+' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > good 2>&1 || exit 1
+  grep -Fq 'ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names' good || exit 1
+  printf '%s
+' 'fun extra() { captureEvidence("fixture-missing") }' >> "$path"
+  status=0
+  printf '%s
+' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > rejected 2>&1 || status=$?
+  test "$status" -eq 1 || exit 1
+  grep -Fq 'Capture checkpoints missing from registry' rejected || exit 1
+  grep -Fq 'fixture-missing' rejected || exit 1
+)
+if probe_checkpoint_gate; then
+  echo 'ok   E2E checkpoint check blocks a missing registration'
+else
+  echo 'FAIL E2E checkpoint check did not validate the actual CI-only entry point'
+  fail=1
+fi
+
 run_case "screenshot contract test edit runs contract tests" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
