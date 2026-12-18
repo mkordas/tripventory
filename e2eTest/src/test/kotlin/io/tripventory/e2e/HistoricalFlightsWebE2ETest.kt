@@ -5,6 +5,7 @@ import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -63,7 +64,13 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
 
     private fun openArchiveShelf(): Pair<String, Locator> {
         seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
-        val flight = openAirportExplorer()
+        var openedFlight: String? = null
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
+            openedFlight = openAirportExplorer()
+        }
+        val flight = requireNotNull(openedFlight)
+        assertEquals(200, response.status(), "The real shelf API must load the seeded historical contact")
+        assertTrue(response.text().contains(flight), "The shelf API must return the same saved flight before UI assertions")
         val shelf = page.locator("#lost-to-time")
         assertThat(shelf).containsText("Lost to Time")
         val arrival = shelf.locator("#lost-to-time-$flight-ARRIVAL")
@@ -86,20 +93,25 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val search = page.locator("#airport-search")
         val list = page.locator("#main-scroll-list")
         list.waitFor()
-        // The explorer comes after lazily composed Airport Insights. Scroll the list gutter.
+        // A mirrored Compose node can be attached offscreen. Bring the real explorer
+        // into the canvas viewport; stopping at DOM visibility can leave the manual form in view.
         repeat(24) {
-            if (search.isVisible) return flight
+            if (search.count() > 0) {
+                search.scrollComposeInMainList()
+                return flight
+            }
             val frame = requireNotNull(list.boundingBox())
             page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
             page.mouse().wheel(0.0, frame.height * 0.4)
             try {
                 search.waitFor(Locator.WaitForOptions().setTimeout(500.0))
+                search.scrollComposeInMainList()
                 return flight
             } catch (_: TimeoutError) {
                 // A later wheel step composes the remaining items.
             }
         }
-        search.waitFor()
+        search.scrollComposeInMainList()
         return flight
     }
 
