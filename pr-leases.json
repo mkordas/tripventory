@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:324": {
-      "owner": "dot:static-complete:324:1797633907510",
-      "key": "pr:324",
-      "operation": "Fix confirmed stale Explore fixture 409 and real archive keyboard focus",
-      "expectedHead": "9cd1976ad9382d6c081b2096c39042bb12b62988",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:45:07.510Z",
-      "leaseUntil": "2026-12-18T23:05:07.510Z"
-    }
-  }
+  "leases": {}
 }
