@@ -77,6 +77,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(reset).hasCount(0)
         assertThat(page.locator("[id^='explore-filter-country-']").first()).isVisible()
         assertThat(page.locator("#explore-facet-picker-country")).isVisible()
+        // Do not refocus via fillCompose: the clear action must return keyboard input itself.
+        page.keyboard().type("France")
+        assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
+        assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
         page.locator("#explore-facet-done").clickComposeInMainList()
         assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
     }
