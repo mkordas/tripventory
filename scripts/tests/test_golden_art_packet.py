@@ -117,7 +117,8 @@ class GoldenArtPacketTest(unittest.TestCase):
         base = self.commit_all()
         result = self.invoke(KEYS[2], base=base)
         self.assertEqual(0, result.returncode, result.stdout)
-        self.assertIn(f"{KEYS[2]} | REUSE_ACCEPTED_DESIGN", result.stdout)
+        self.assertIn(f"{KEYS[2]} | USE_MERGED_DESIGN_REFERENCE", result.stdout)
+        self.assertNotIn(f"{KEYS[2]} | REUSE_ACCEPTED_DESIGN", result.stdout)
         self.assertIn(svg, result.stdout)
         self.assertIn("PROMOTION NOT AUTHORIZED", result.stdout)
         self.assertNotIn("SKETCH_DRAFT_ONLY", result.stdout)
@@ -140,6 +141,18 @@ class GoldenArtPacketTest(unittest.TestCase):
         self.assertEqual(2, result.returncode, result.stdout)
         self.assertNotIn("id='changed'", result.stdout)
         self.assertNotIn("ACCEPTED PILOT DESIGN", result.stdout)
+
+    def test_batch_checks_owner_approved_blob_before_emitting_disposition(self):
+        svg = f"catalogue-art/pilot/concept-3/{KEYS[3]}.svg"
+        self.write(GUIDE, f"Use the exact accepted [reference](../../{svg}).\n")
+        base = self.commit_all()
+        result = self.invoke(KEYS[3], base=base)
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn(f"{KEYS[3]} | REUSE_ACCEPTED_DESIGN", result.stdout)
+        self.write(svg, "<svg id='changed'/>\n")
+        result = self.invoke(KEYS[3], base=self.commit_all())
+        self.assertEqual(2, result.returncode, result.stdout)
+        self.assertNotIn(f"{KEYS[3]} | REUSE_ACCEPTED_DESIGN", result.stdout)
 
     def test_promotion_request_and_oversized_or_invalid_batches_fail_closed(self):
         result = self.invoke(KEYS[1], "--intent", "promote")

@@ -121,8 +121,11 @@ def packet(opts):
         print(f"NEXT: sync the reviewed base, then read {GUIDE} before research or drawing.")
         return 2
 
+    # Validate the approved library before advertising any row as approved.
+    refs = reference_library(base)
+    approved_paths = {path for _, _, path, _ in refs}
     guide = base_file(base, GUIDE)
-    # The merged guide declares design references, not production approval.
+    # A guide-only design is reusable for sketching but not explicitly owner-pinned.
     references = {
         Path(path).stem: path for path in re.findall(
             r"\(\.\./\.\./(catalogue-art/pilot/concept-3/[a-z0-9-]+\.svg)\)", guide
@@ -137,7 +140,7 @@ def packet(opts):
         raise ValueError("selected Golden Art keys are missing a valid merged shard assignment")
     protected = {row["canonicalKey"] for row in json.loads(base_file(base, APPROVALS))["artwork"]}
     briefs_by_path = {}
-    counts = dict(sketch=0, reuse=0, reference=0, evidence=0, missing=0, factual=0, artwork=0)
+    counts = dict(sketch=0, reuse=0, reference=0, merged_reference=0, evidence=0, missing=0, factual=0, artwork=0)
     for key in golden:
         if key not in chosen:
             continue
@@ -157,7 +160,7 @@ def packet(opts):
             disposition = "missing"
         elif opts.intent == "sketch" and not has_svg and key in references:
             git("cat-file", "-e", f"{base}:{references[key]}")
-            disposition = "reference"
+            disposition = "reference" if references[key] in approved_paths else "merged_reference"
         elif opts.intent == "sketch" and not has_svg:
             disposition = "sketch"
         else:
@@ -165,8 +168,8 @@ def packet(opts):
         counts[disposition] += 1
         marker = {"reuse": "REUSE_APPROVED_CONTROL", "missing": "NO_MERGED_BRIEF",
                   "sketch": "SKETCH_DRAFT_ONLY", "evidence": "EVIDENCE_ONLY",
-                  "reference": "REUSE_ACCEPTED_DESIGN"}[disposition]
-        reference = f" | {references[key]}" if disposition == "reference" else ""
+                  "reference": "REUSE_ACCEPTED_DESIGN", "merged_reference": "USE_MERGED_DESIGN_REFERENCE"}[disposition]
+        reference = f" | {references[key]}" if disposition in {"reference", "merged_reference"} else ""
         print(f"{key} | {marker} | {brief_path}{reference}")
 
     print("BATCH: " + " ".join(f"{key}={value}" for key, value in counts.items()) +
@@ -180,12 +183,12 @@ def packet(opts):
     if counts["missing"]:
         print("NEXT: establish the merged brief for missing keys before drawing them.")
         return 2
-    if counts["sketch"] or counts["reference"]:
-        print(f"NEXT: keep the accepted design references; sketch only new originals in {LOCAL_DRAFT}. "
+    if counts["sketch"] or counts["reference"] or counts["merged_reference"]:
+        print(f"NEXT: keep the merged design references; sketch only new originals in {LOCAL_DRAFT}. "
               "Read only the selected rows. No production writes.")
     else:
         print("NEXT: reuse exact controls; open only selected draft/review files for outstanding evidence.")
-    print_references(base, reference_library(base), opts.with_reference_svg)
+    print_references(base, refs, opts.with_reference_svg)
     return 0
 
 
