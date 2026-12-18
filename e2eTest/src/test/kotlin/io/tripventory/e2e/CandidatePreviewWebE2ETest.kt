@@ -70,6 +70,21 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `reviewed attraction with original art can explicitly save its score card`() = withFailureArtifact {
+        saveReviewedScoreCard()
+        captureEvidence("candidate-reviewed-score-card-saved")
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone can save the reviewed score card from the canonical attraction`() = withFailureArtifact {
+        assertEquals(390, checkNotNull(page.viewportSize()).width)
+        saveReviewedScoreCard()
+        assertThat(page.locator("#navigation-explore")).isVisible()
+        captureEvidence("candidate-reviewed-score-card-saved-phone")
+    }
+
+    private fun saveReviewedScoreCard() {
         page.navigate("$webBaseUrl/#/explore/collections")
         page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
@@ -90,7 +105,6 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val result = page.locator("#sight-score-share-result")
         assertThat(result).hasText("Score card ready.")
         result.scrollComposeInMainList()
-        captureEvidence("candidate-reviewed-score-card-saved")
     }
 
     private fun exerciseSyntheticScorePilot(phone: Boolean, capture: () -> Unit) {
