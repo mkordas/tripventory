@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:331": {
+      "owner": "m57-331-metadata",
+      "key": "pr:331",
+      "operation": "pin PR evidence reference",
+      "expectedHead": "8f7f55a4f250e3f02e9a2949bf75a4facc8e22b5",
+      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
+      "acquiredAt": "2026-12-18T10:58:08.957Z",
+      "leaseUntil": "2026-12-18T11:18:08.957Z"
+    }
+  }
 }
