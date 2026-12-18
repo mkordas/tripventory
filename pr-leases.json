@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:411": {
-      "owner": "dot:fix:411:1797624827052",
-      "key": "pr:411",
-      "operation": "integrate #364 for exact mobile pagination check",
-      "expectedHead": "0d9807513693be7b457aae7165d92a8f6ea49e94",
-      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
-      "acquiredAt": "2026-12-18T20:13:47.052Z",
-      "leaseUntil": "2026-12-18T20:33:47.052Z"
-    }
-  }
+  "leases": {}
 }
