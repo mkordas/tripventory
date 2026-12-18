@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:product-excellence": {
+      "owner": "dot:new:product-excellence:1797613277168",
+      "key": "new:product-excellence",
+      "operation": "new scoped fix/trash-expired-restore-state",
+      "expectedHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "acquiredAt": "2026-12-18T17:01:17.953Z",
+      "leaseUntil": "2026-12-18T17:21:17.953Z"
+    }
+  }
 }
