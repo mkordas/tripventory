@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
-import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
@@ -142,12 +140,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
     }
 
     private fun setWrappedPrivacy(visibility: String) {
-        val request = HttpRequest.newBuilder(URI.create("$backendBaseUrl/api/v1/privacy/scopes/WRAPPED_SUMMARY"))
+        val request = backendRequest("/api/v1/privacy/scopes/WRAPPED_SUMMARY")
             .timeout(java.time.Duration.ofSeconds(10))
             .header("Content-Type", "application/json")
             .PUT(HttpRequest.BodyPublishers.ofString("""{"visibility":"$visibility"}"""))
             .build()
-        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding())
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
         assertEquals(200, response.statusCode(), "Privacy fixture must change Wrapped visibility")
     }
 
