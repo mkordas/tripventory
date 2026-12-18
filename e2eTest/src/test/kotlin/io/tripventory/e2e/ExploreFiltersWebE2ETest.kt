@@ -11,8 +11,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `country picker is bounded searchable and clear remains outside it`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
-        page.locator("#explore-filter-toggle").clickCompose()
-        page.locator("#explore-facet-country").clickCompose()
+        // The initial map shell can shift as the published catalogue replaces its loading state.
+        page.locator("[id^='explore-result-']").first().waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
