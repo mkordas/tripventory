@@ -2209,7 +2209,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-802 - Add the approved OSM tile basemap behind the map contract
 **PLANNED** · High · M · P0 · Depends: TV-801, TV-888 · Lanes: compose-ui/explore-map/osm, file/libs-versions
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` (TV-800).
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) (TV-800).
 - **Touch:** `composeApp/.../explore/map/OsmBasemap*.kt` and, only if the record says so, thin platform adapters; `gradle/libs.versions.toml` only as approved in TV-888.
 - **Spec:** Implement the `OSM` basemap exactly as the approved decision record states: tile fetch with bounded memory and disk cache, attribution, cross-fade with `ATLAS` at the pinned zoom, automatic failover to `ATLAS` on error/offline. If the record selects per-platform adapters, split this ticket into one ticket per platform before coding.
 - **Accept:** Android, iOS and Web show tiles frame-locked to markers; airplane mode and a failing tile host fall back without an error screen; cache is bounded and evicts; attribution always visible on tiles; no tile request carries account data; Web console clean.
@@ -2217,7 +2217,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-803 - Author the quiet Tripventory dark map style
 **PLANNED** · Med · S · P0 · Depends: TV-888 · Lanes: ops/explore-style
-- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); `EXPLORE_MAP_DECISION.md`.
+- **Contract:** [Map](../product/EXPLORE_LIVING_ATLAS.md#map); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md).
 - **Touch:** Style source in the format and location the decision record names.
 - **Spec:** Paper-like land, soft water, hairline borders, minimal labels (countries, major cities, then towns from zoom 9), no POI icons, no commercial points. Dark style matched to `TripventoryTheme`. Labels follow the UI language where the tile source supports it, else the local name.
 - **Accept:** Miniatures and cluster rings keep ≥ 3:1 contrast on land, water, forest and urban fills in the dark style; screenshots at zoom 4/8/12/16 for five reference cities in the status file; OSM attribution intact.
@@ -2412,7 +2412,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-834 - Download offline map regions
 **PLANNED** · High · M · P1 · Depends: TV-802 · Lanes: compose-ui/explore-map/offline
-- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); `EXPLORE_MAP_DECISION.md` offline terms.
+- **Contract:** [Map surface](../architecture/EXPLORE_ARCHITECTURE.md#map-surface); [`EXPLORE_MAP_DECISION.md`](../architecture/EXPLORE_MAP_DECISION.md) offline terms.
 - **Touch:** New `composeApp/.../explore/map/OfflineRegions*.kt`, platform storage via `ChunkedLocalStore` blob storage (TV-266).
 - **Spec:** Only as the approved tile terms allow: download the visible region or a country to a size-capped pack with progress, cancel, checksum, expiry and delete; total quota with eviction. The catalogue, art and state are already offline; this adds tiles only.
 - **Accept:** Airplane-mode map of a downloaded region; interrupted and corrupt downloads recover; quota enforced; attribution kept; never bulk-fetch from a source whose terms forbid it.
