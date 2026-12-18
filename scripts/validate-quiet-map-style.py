@@ -28,6 +28,25 @@ class QuietMapStyleTest(unittest.TestCase):
             classes.update(self.layers[name]["filter"][2][1])
         self.assertTrue({"motorway", "trunk", "primary", "secondary", "tertiary", "minor", "path"} <= classes)
 
+    def test_empty_cluster_contrast(self):
+        palette = ROOT / "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/MapNodeLayer.kt"
+        import re
+        source = palette.read_text(encoding="utf-8")
+        def color(name):
+            return "#" + re.search(r"\b" + name + r" = Color\(0xFF([0-9A-Fa-f]{6})\)", source).group(1)
+        def luminance(value):
+            rgb = [int(value[i:i+2], 16) / 255 for i in (1, 3, 5)]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+            return sum(v * w for v, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+        ring = luminance(color("clusterTrack"))
+        backgrounds = [color("clusterFill")]
+        for name in ("background", "water", "landcover-forest", "urban"):
+            paint = self.layers[name]["paint"]
+            backgrounds.append(paint.get("fill-color", paint.get("background-color")))
+        for background in backgrounds:
+            low, high = sorted((ring, luminance(background)))
+            self.assertGreaterEqual((high + 0.05) / (low + 0.05), 3.5, background)
+
     def test_language_contract(self):
         groups = self.style["metadata"]["tripventory:language-layers"]
         self.assertEqual(set(groups), {"en", "pl", "de", "es", "fr", "it", "pt"})
