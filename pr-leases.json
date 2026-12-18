@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity-ci-run-head": {
-      "owner": "dot:new:agent-productivity-ci-run-head:1797614301307",
-      "key": "new:agent-productivity-ci-run-head",
-      "operation": "new scoped fix-ci-diagnosis-pin-explicit-run-head",
-      "expectedHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:18:22.121Z",
-      "leaseUntil": "2026-12-18T17:38:22.121Z"
-    }
-  }
+  "leases": {}
 }
