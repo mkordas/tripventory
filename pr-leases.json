@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:419": {
-      "owner": "dot:static-complete:419:1797633009965",
-      "key": "pr:419",
-      "operation": "Prevent an obsolete airport profile response from restoring the UI after Clear",
-      "expectedHead": "f6f6175813cba0cf9cb69aa4cbe810cb79a14800",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:30:09.965Z",
-      "leaseUntil": "2026-12-18T22:50:09.965Z"
-    }
-  }
+  "leases": {}
 }
