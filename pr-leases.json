@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:targeted-visual:344:1797622195875",
+      "key": "pr:344",
+      "operation": "request pinned current screenshot evidence: candidate-reviewed-score-card-saved",
+      "expectedHead": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
+      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "acquiredAt": "2026-12-18T19:29:57.378Z",
+      "leaseUntil": "2026-12-18T19:49:57.378Z"
+    }
+  }
 }
