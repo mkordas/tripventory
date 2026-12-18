@@ -6,9 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -33,6 +38,8 @@ import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.AircraftRarity
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.GeoCoordinate
@@ -68,7 +75,7 @@ internal fun PersonalRecordsCard(
     refreshKey: Any? = null,
     travelDataApi: TravelDataApi? = null,
     roadTripApi: RoadTripApi? = null,
-    onOpenEntity: ((String) -> Unit)? = null
+    onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null
 ) {
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
     var loadedOnce by remember { mutableStateOf(false) }
@@ -263,7 +270,7 @@ private fun String?.toRarityTier(): RarityTier? =
 
 /** The records as label/value tiles, two per row. */
 @Composable
-internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((String) -> Unit)? = null) {
+internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null) {
     val tiles = recordTiles(records, strings)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(2).forEach { pair ->
@@ -278,18 +285,27 @@ internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, o
 private data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null, val sourceId: String? = null)
 
 @Composable
-private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((String) -> Unit)?) {
+private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((AppRoute.EntityCard) -> Unit)?) {
     // The source link exists only where an entity page can show the evidence; otherwise the tile stays plain.
-    val open = tile.sourceId?.let { id -> onOpenEntity?.let { { it(id) } } }
+    val open = AppRoutes.flightRecordSource(tile.sourceId)?.let { route -> onOpenEntity?.let { { it(route) } } }
     val tagged = modifier.testTag("record-${tile.tag}")
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
         modifier = if (open != null) tagged.clickable(role = Role.Button, onClick = open) else tagged
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Row(
+            Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            if (open != null) Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp),
+            )
         }
     }
 }

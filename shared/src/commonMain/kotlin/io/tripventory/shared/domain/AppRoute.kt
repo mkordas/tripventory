@@ -14,7 +14,7 @@ sealed interface AppRoute {
     /** Explore destination (`#/explore`); [section] is `collections`, `countries`, or `visits`; null (or `#/explore/map`) opens the Explore map by default. */
     data class Explore(val section: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
-    data class EntityCard(val entityId: String, val overviewRoot: String? = null) : AppRoute
+    data class EntityCard(val entityId: String, val overviewRoot: String? = null, val fromFlightRecords: Boolean = false) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
     /** Travel Wrapped studio opened on a journey range (`#/achievements?wrapped=<from>..<to>`, TV-375); both ISO days, [to] may equal [from]. */
@@ -45,13 +45,21 @@ object AppRoutes {
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
         is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
-        is AppRoute.EntityCard -> "#/explore/${route.entityId}" + (route.overviewRoot?.let { "?overviewRoot=$it" } ?: "")
+        is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
+            route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
+            route.fromFlightRecords -> "?from=flight-records"
+            else -> ""
+        }
         AppRoute.Achievements -> "#/achievements"
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
         AppRoute.Trash -> "#/trash"
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
     }
+
+    /** Builds a Flights return link only for canonical IDs carried by a record's resolved source. */
+    fun flightRecordSource(entityId: String?): AppRoute.EntityCard? =
+        entityId?.takeIf(::isUuid)?.let { AppRoute.EntityCard(it.lowercase(), fromFlightRecords = true) }
 
     fun parse(hash: String): AppRoute {
         val path = hash.removePrefix("#").substringBefore('?')
@@ -69,7 +77,7 @@ object AppRoutes {
                 if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) {
                     val root = query.split('&').firstOrNull { it.startsWith("overviewRoot=") }
                         ?.removePrefix("overviewRoot=")?.takeIf(::isUuid)?.lowercase()
-                    AppRoute.EntityCard(second.lowercase(), root)
+                    AppRoute.EntityCard(second.lowercase(), root, root == null && "from=flight-records" in query.split('&'))
                 }
                 else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
             }
