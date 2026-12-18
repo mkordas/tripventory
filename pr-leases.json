@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:395": {
-      "owner": "dot:product:395-responsive:1797627631052",
-      "key": "pr:395",
-      "operation": "capture both desktop and phone without dropping original",
-      "expectedHead": "9a2dae81ef5ddac7b67473e6452e41eab3ebd3a1",
-      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
-      "acquiredAt": "2026-12-18T21:00:31.052Z",
-      "leaseUntil": "2026-12-18T21:20:31.052Z"
-    }
-  }
+  "leases": {}
 }
