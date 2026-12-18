@@ -48,6 +48,7 @@ internal data class ExploreUiState(
     val catalogueOffline: Boolean = false,
     val catalogueError: Throwable? = null,
     val catalogueLoadedDate: String? = null,
+    val dreamMapPreviousStatus: ExploreStatusFilter? = null,
     val query: ExploreQuery = ExploreQuery(),
     val zoom: Int = 1,
     val viewportResult: ExploreResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
@@ -69,6 +70,7 @@ internal data class ExploreUiState(
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
+    val dreamMapActive: Boolean get() = dreamMapPreviousStatus != null
     val stateKnown: Boolean
         get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch &&
             catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
@@ -370,13 +372,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Selects one status facet without changing any other criteria. */
     fun setStatus(status: ExploreStatusFilter) {
-        applyFilter({ copy(status = status) })
+        applyFilter({ copy(status = status) }) { copy(dreamMapPreviousStatus = null) }
     }
 
-    /** Opens or closes the Dream Map lens while preserving every other active facet. */
+    /** Opens a distinct lens on the Want projection and restores the previous status on exit. */
     fun toggleDreamMapLens() {
-        if (_uiState.value.query.filter.status == ExploreStatusFilter.WANT) {
-            setStatus(ExploreStatusFilter.ALL)
+        val current = _uiState.value
+        current.dreamMapPreviousStatus?.let { previous ->
+            setStatus(previous)
             return
         }
         applyFilter(
@@ -384,6 +387,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             filterTransform = { copy(status = ExploreStatusFilter.WANT) },
         ) {
             copy(
+                dreamMapPreviousStatus = current.query.filter.status,
                 mapHidden = false,
                 showUnmapped = false,
                 sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
@@ -510,6 +514,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             }
             next.copy(
                 query = next.query.copy(filter = nextFilter),
+                dreamMapPreviousStatus = next.dreamMapPreviousStatus.takeIf { nextFilter.status == ExploreStatusFilter.WANT },
                 systemSetScope = scope,
                 systemSetMemberFilter = when {
                     scope == null -> SetMemberFilter.ALL

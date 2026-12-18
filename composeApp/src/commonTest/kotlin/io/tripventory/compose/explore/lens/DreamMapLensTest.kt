@@ -1,9 +1,11 @@
 package io.tripventory.compose.explore.lens
 
+import io.tripventory.compose.explore.ExploreViewModel
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.EvidencePrecision
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.PlaceEvidence
@@ -13,6 +15,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DreamMapLensTest {
@@ -45,6 +48,36 @@ class DreamMapLensTest {
         placeId = id,
         wantedOn = date,
     )
+
+    @Test
+    fun `ordinary Want filter does not open the lens and can be restored`() {
+        val model = ExploreViewModel("owner")
+        model.setStatus(ExploreStatusFilter.WANT)
+        assertFalse(model.uiState.value.dreamMapActive)
+        model.toggleDreamMapLens()
+        assertTrue(model.uiState.value.dreamMapActive)
+        model.toggleDreamMapLens()
+        assertFalse(model.uiState.value.dreamMapActive)
+        assertEquals(ExploreStatusFilter.WANT, model.uiState.value.query.filter.status)
+    }
+
+    @Test
+    fun `leaving the lens restores Been and explicit filter changes close it`() {
+        val model = ExploreViewModel("owner")
+        model.setStatus(ExploreStatusFilter.BEEN)
+        model.toggleDreamMapLens()
+        assertEquals(ExploreStatusFilter.WANT, model.uiState.value.query.filter.status)
+        model.toggleDreamMapLens()
+        assertEquals(ExploreStatusFilter.BEEN, model.uiState.value.query.filter.status)
+        model.toggleDreamMapLens()
+        model.setStatus(ExploreStatusFilter.NOT_BEEN)
+        assertFalse(model.uiState.value.dreamMapActive)
+        assertEquals(ExploreStatusFilter.NOT_BEEN, model.uiState.value.query.filter.status)
+        model.toggleDreamMapLens()
+        model.clearFilters()
+        assertFalse(model.uiState.value.dreamMapActive)
+        assertEquals(ExploreStatusFilter.ALL, model.uiState.value.query.filter.status)
+    }
 
     @Test
     fun `known empty history renders an empty Dream Map`() {

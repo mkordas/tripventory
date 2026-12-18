@@ -251,7 +251,7 @@ internal fun ExploreMapScreen(
             onSelect = viewModel::setSort,
         )
         FilterChip(
-            selected = uiState.query.filter.status == io.tripventory.shared.explore.ExploreStatusFilter.WANT,
+            selected = uiState.dreamMapActive,
             onClick = {
                 focusManager.clearFocus(force = true)
                 viewModel.toggleDreamMapLens()
@@ -514,7 +514,7 @@ private fun ExploreSynchronizedList(
     onRetryCatalogue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (uiState.query.filter.status == io.tripventory.shared.explore.ExploreStatusFilter.WANT) {
+    if (uiState.dreamMapActive) {
         DreamMapLens(
             uiState = uiState,
             origin = viewModel.camera.center,
