@@ -157,9 +157,10 @@ internal fun visiblePositionedNodes(
 ): List<PositionedMapNode> {
     if (orderedNodes.isEmpty() || viewportWidthPx <= 0f || viewportHeightPx <= 0f) return emptyList()
     val out = ArrayList<PositionedMapNode>(minOf(orderedNodes.size, 256))
+    val project = camera.projector()
     for (node in orderedNodes) {
         val anchor = resolveNodeAnchor(node, anchorLookup) ?: continue
-        val pos = camera.project(anchor)
+        val pos = project(anchor)
         if (pos.x < -marginPx || pos.x > viewportWidthPx + marginPx ||
             pos.y < -marginPx || pos.y > viewportHeightPx + marginPx
         ) {
@@ -196,10 +197,12 @@ internal fun hitTestMapNode(
 ): MapNode? {
     var bestNode: MapNode? = null
     var bestDistSq = Float.POSITIVE_INFINITY
+    if (orderedNodes.isEmpty()) return null
     var bestSelected = false
+    val project = camera.projector()
     for (node in orderedNodes) {
         val anchor = resolveNodeAnchor(node, anchorLookup) ?: continue
-        val pos = camera.project(anchor)
+        val pos = project(anchor)
         val dx = tapOffset.x - pos.x
         val dy = tapOffset.y - pos.y
         val distSq = dx * dx + dy * dy

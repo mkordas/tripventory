@@ -208,6 +208,26 @@ else:
         self.assertEqual(len(result.stdout.splitlines()), 3)
         self.assertFalse(calls)
 
+    def test_timeout_without_reviewed_selector_only_reports_its_own_kotlin_call_site(self):
+        (self.directory / "TEST-explore.xml").write_text(
+            """<testsuite>
+               <testcase classname="io.tripventory.e2e.OverviewWebE2ETest" name="open card">
+                 <failure type="com.microsoft.playwright.TimeoutError">
+                   - waiting for locator('#private-locator') to be attached
+                   at app//io.tripventory.e2e.FlightsWebE2ETest.lookup(FlightsWebE2ETest.kt:88)
+                   at io.tripventory.e2e.OverviewWebE2ETest.lookup(PrivateFile.kt:92)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card$lambda$0(OverviewWebE2ETest.kt:491)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card(OverviewWebE2ETest.kt:485)
+                 </failure>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("TimeoutError; at OverviewWebE2ETest.kt:491", result.stdout)
+        for private in ["private-locator", "FlightsWebE2ETest.kt", "PrivateFile.kt", "lambda", ":485"]:
+            self.assertNotIn(private, result.stdout)
+        self.assertFalse(calls)
+
     def test_timeout_type_controls_redaction_without_hiding_jvm_assertions(self):
         (self.directory / "TEST-timeout.xml").write_text(
             """<testsuite>

@@ -62,6 +62,33 @@ class SightCatalogIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `catalogue country and description use the same exact base or English locale row`() {
+        val catalog = sightCatalogLoader.catalog("WORLD_ICONS_250")
+        val id = catalog.entries.single { it.slug == "colosseum" }.catalogEntryId
+        jdbc.update("DELETE FROM sight_catalog_entry_text WHERE catalog_entry_id = ?", id)
+        for (locale in listOf("pl-pl", "pl", "en")) {
+            jdbc.update(
+                "INSERT INTO sight_catalog_entry_text VALUES (?, ?, ?, ?)",
+                id, locale, "country-$locale", "description-$locale"
+            )
+        }
+        fun assertLocale(header: String, expected: String?) {
+            val item = sightCatalogRepository.findCatalogItems(
+                localUserId, catalog.collectionCode,
+                io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage(header)
+            ).single { it.catalogEntryId == id.toString() }
+            assertEquals(expected?.let { "country-$it" }, item.countryName)
+            assertEquals(expected?.let { "description-$it" }, item.shortDescription)
+        }
+        assertLocale("pl-PL", "pl-pl")
+        assertLocale("pl-CA", "pl")
+        assertLocale("ja", "en")
+        jdbc.update("DELETE FROM sight_catalog_entry_text WHERE catalog_entry_id = ?", id)
+        assertLocale("ja", null)
+    }
+
+    @Test
     fun `curated sights catalog syncs canonical geometry, multilingual search aliases, soft-delete safe progress and multi-country edges`() {
         val bySlug = sightCatalogLoader.catalog("WORLD_ICONS_250").entries.associateBy { it.slug }
         val colosseum = bySlug.getValue("colosseum")

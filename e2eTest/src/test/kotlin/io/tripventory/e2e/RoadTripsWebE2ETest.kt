@@ -133,9 +133,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
         page.fillCompose("Trip name (optional)", "Weekend / test GPX")
-        page.locator("#road-trip-done").clickCompose()
-        // The dated editor and statistics can leave the saved trip below the canvas viewport.
-        page.locator("#road-trip-sort-added").scrollComposeInMainList()
+        val done = page.locator("#road-trip-done")
+        // Naming the trip leaves the editor focused and can place Done outside the usable scroll viewport.
+        done.clickComposeInMainList()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(done).isHidden()
         page.locator("[id^='road-trip-item-']").filter(
             com.microsoft.playwright.Locator.FilterOptions().setHasText("Weekend / test GPX")
         ).clickComposeInMainList(horizontalFraction = 0.25)
