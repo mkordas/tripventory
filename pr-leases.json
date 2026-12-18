@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:407": {
-      "owner": "recovery-20261218T2123Z-407",
-      "key": "pr:407",
-      "operation": "resolve overlapping test wrapper fixtures with exact tested union",
-      "expectedHead": "d2530fe3df62c47a7b753ff81276c96f0233fdae",
-      "baseHead": "21a3abca0815326a934faad6e572a3e96e6c2a4c",
-      "acquiredAt": "2026-12-18T21:26:40.436Z",
-      "leaseUntil": "2026-12-18T21:46:40.436Z"
-    }
-  }
+  "leases": {}
 }
