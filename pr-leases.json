@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:352": {
+      "owner": "dot:merge-unblock:1797604377780",
+      "key": "pr:352",
+      "operation": "merge exact qualified combined E2E repair",
+      "expectedHead": "25f4718679d375515a40fdbfa679526f3f78a6ad",
+      "baseHead": "9cf1cb32b49a7ad1bf368d2be19d47e40a276a42",
+      "acquiredAt": "2026-12-18T14:33:00.504Z",
+      "leaseUntil": "2026-12-18T14:53:00.504Z"
+    },
+    "merge:main": {
+      "owner": "dot:merge-unblock:1797604377780",
+      "key": "merge:main",
+      "operation": "merge exact qualified combined E2E repair",
+      "expectedHead": "25f4718679d375515a40fdbfa679526f3f78a6ad",
+      "baseHead": "9cf1cb32b49a7ad1bf368d2be19d47e40a276a42",
+      "acquiredAt": "2026-12-18T14:33:00.504Z",
+      "leaseUntil": "2026-12-18T14:53:00.504Z"
+    }
+  }
 }
