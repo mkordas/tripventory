@@ -111,6 +111,20 @@ class LocalReferenceDataSeeder(
                 )
             }
         }
+        // A fictional, local-only vault entry for Lost to Time's real-API browser scenario.
+        // The reserved fixture UUID and non-real IATA token must never modify an imported airport.
+        val historicFixture = UUID.fromString("30000000-0000-4000-8000-000000000004")
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Sample Harbour Airport', 'CLOSED') ON CONFLICT (id) DO NOTHING",
+            historicFixture
+        )
+        jdbc.update(
+            """INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id, latitude, longitude,
+                   timezone_id, operational_to, vaulted_historic_tier, vaulted_source)
+               VALUES (?, 'X0Z', ?, 53.55, 10.00, 'Europe/Berlin', DATE '1998-07-06', 'MYTHIC', 'LOCAL_FIXTURE')
+               ON CONFLICT (geo_entity_id) DO NOTHING""".trimIndent(),
+            historicFixture, countryIds.getValue("10000000-0000-4000-8000-000000000002")
+        )
     }
 
     private data class CountrySeed(
