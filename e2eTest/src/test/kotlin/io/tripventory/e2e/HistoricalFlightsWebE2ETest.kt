@@ -27,6 +27,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertThat(arrivalFocus).hasCount(0)
         page.keyboard().press("Tab")
         assertThat(arrivalFocus).isVisible()
+        captureEvidence("lost-to-time-focus-wide")
         page.keyboard().press("Enter")
         assertArchiveFlightOpened(flight)
         captureEvidence("lost-to-time-flight-wide")
@@ -93,6 +94,8 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertEquals(200, response.status())
         assertThat(failure).hasCount(0)
         assertThat(page.locator("#lost-to-time-$flight-ARRIVAL")).isVisible()
+        page.locator("#lost-to-time").scrollComposeIntoView()
+        captureEvidence("lost-to-time-recovered-wide")
         assertEquals(2, requests, "Retry should do exactly one additional shelf request")
         // Consume only the single, scoped fixture response. Leave unrelated browser
         // errors and 5xx responses for the shared diagnostics to catch.
