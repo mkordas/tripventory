@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:317": {
-      "owner": "visual-urgent-20261218T123137Z",
-      "key": "pr:317",
-      "operation": "Keep the phone marker's primary action visible in the compact sheet",
-      "expectedHead": "d46a84bfa3df3b90cb215d6e2ec13af2ce6492a8",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:33:40.572Z",
-      "leaseUntil": "2026-12-18T12:53:40.572Z"
-    }
-  }
+  "leases": {}
 }
