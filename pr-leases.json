@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "dot:productivity:1797625188280",
-      "key": "new:agent-productivity",
-      "operation": "publish-only-recovery docs",
-      "expectedHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
-      "baseHead": "d3ec648b2a696b19adc2ef3b45c5534965497861",
-      "acquiredAt": "2026-12-18T20:19:48.280Z",
-      "leaseUntil": "2026-12-18T20:39:48.280Z"
-    }
-  }
+  "leases": {}
 }
