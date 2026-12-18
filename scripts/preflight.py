@@ -69,6 +69,13 @@ class Output:
         report("DETAIL", f"{label}: {actionable[:300]}")
 
 
+def checkout_unchanged(head):
+    if git("rev-parse", "HEAD") != head or git("status", "--porcelain", "--untracked-files=normal"):
+        report("NOT_RUN", "checkout changed during verification; evidence is stale.")
+        return False
+    return True
+
+
 def verify(output, ci_integration=False, ci_only=False, compile_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
@@ -101,19 +108,6 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             report("FAIL", "diff whitespace or conflict markers")
             return 1
         report("PASS", "diff integrity")
-        if compile_only:
-            report("RUN", "backend, shared and Compose JVM main sources; no local tests")
-            # Direct task allowlist; do not inherit check.sh's TASK or test-selection behavior.
-            # Stream Gradle output to the private log instead of buffering a build in memory.
-            output.detail("+ " + " ".join(COMPILE_ONLY_ARGS) + "\n")
-            result = subprocess.run(COMPILE_ONLY_ARGS, cwd=ROOT, stdout=output.log,
-                                    stderr=subprocess.STDOUT, check=False)
-            if result.returncode:
-                report("FAIL", f"local JVM compile (Gradle exit {result.returncode}); see private log")
-                return 1
-            report("PASS", "local JVM compile only (backend + shared/Compose commonMain/jvmMain)")
-            report("CI_ONLY", "tests and Android, iOS and Wasm verification remain in CI")
-            return 0
         paths = git("diff", "--name-only", "--no-renames", common, head)
         if not paths:
             report("PASS", "no changes relative to main; no local tests applicable.")
@@ -147,11 +141,6 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             report("FAIL", "repository integrity")
             return 1
         report("PASS", "repository integrity")
-        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
-        if ci_only:
-            selected_checks.append("--ci-only")
-        elif ci_integration:
-            selected_checks.append("--ci-backend")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",
@@ -164,6 +153,26 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
+        if compile_only:
+            report("RUN", "backend, shared and Compose JVM main sources; no local tests")
+            # Direct task allowlist; do not inherit check.sh's TASK or test-selection behavior.
+            # Stream Gradle output to the private log instead of buffering a build in memory.
+            output.detail("+ " + " ".join(COMPILE_ONLY_ARGS) + "\n")
+            result = subprocess.run(COMPILE_ONLY_ARGS, cwd=ROOT, stdout=output.log,
+                                    stderr=subprocess.STDOUT, check=False)
+            if result.returncode:
+                report("FAIL", f"local JVM compile (Gradle exit {result.returncode}); see private log")
+                return 1
+            if not checkout_unchanged(head):
+                return 2
+            report("PASS", "local JVM compile only (backend + shared/Compose commonMain/jvmMain)")
+            report("CI_ONLY", "tests and Android, iOS and Wasm verification remain in CI")
+            return 0
+        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
+        if ci_only:
+            selected_checks.append("--ci-only")
+        elif ci_integration:
+            selected_checks.append("--ci-backend")
         output.detail("+ " + " ".join(selected_checks) + "\n")
         incomplete = False
         first_lines, diagnostic_lines = [], []
@@ -210,8 +219,7 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             if flags[platform] == "true":
                 report("NOT_RUN", f"{platform} native checks (CI gate)")
         report("NOT_RUN", "exact merge-revision CI, applicable performance and review gates (not local preflight)")
-        if git("rev-parse", "HEAD") != head or git("status", "--porcelain", "--untracked-files=normal"):
-            report("NOT_RUN", "checkout changed during verification; evidence is stale.")
+        if not checkout_unchanged(head):
             return 2
         if incomplete:
             return 2

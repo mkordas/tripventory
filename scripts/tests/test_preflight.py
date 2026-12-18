@@ -131,8 +131,6 @@ echo compiler-diagnostic-on-stderr >&2
 exit "${MOCK_GRADLE_EXIT:-0}"
 """)
         (self.repo / "gradlew").chmod(0o755)
-        self.write("scripts/ci-changes.sh", "exit 91\n")
-        self.write("scripts/check-digest.sh", "exit 92\n")
         self.write("scripts/check-changed.sh", "exit 93\n")
         self.write("scripts/run-web-e2e.sh", "exit 94\n")
         self.commit("fake compile and fail-fast non-compile entrypoints")
@@ -144,6 +142,7 @@ exit "${MOCK_GRADLE_EXIT:-0}"
         self.assertNotIn("compiler-diagnostic-on-stderr", output)
         log = self.private_log(output).read_text()
         self.assertIn("compiler-diagnostic-on-stderr", log)
+        self.assertLess(log.index("digest-executed"), log.index("compiler-diagnostic-on-stderr"))
         self.assertEqual(
             [line[4:] for line in log.splitlines() if line.startswith("ARG=")],
             [":shared:compileKotlinJvm", ":backend:compileKotlin", ":composeApp:compileKotlinJvm",
@@ -157,6 +156,38 @@ exit "${MOCK_GRADLE_EXIT:-0}"
         self.assertIn("FAIL local JVM compile (Gradle exit 17)", output)
         self.assertNotIn("PASS local JVM compile", output)
         self.assertIn("compiler-diagnostic-on-stderr", self.private_log(output).read_text())
+
+    def test_compile_only_stops_before_gradle_when_digest_fails(self):
+        self.write("gradlew", "#!/bin/bash\necho unexpected-gradle\n")
+        (self.repo / "gradlew").chmod(0o755)
+        self.write("scripts/check-digest.sh", "exit 92\n")
+        self.commit("failing digest")
+        output = self.preflight(1, "--compile-only")
+        self.assertIn("FAIL repository integrity", output)
+        self.assertNotIn("unexpected-gradle", self.private_log(output).read_text())
+
+    def test_compile_only_stops_before_gradle_when_data_is_invalid(self):
+        self.write("gradlew", "#!/bin/bash\necho unexpected-gradle\n")
+        (self.repo / "gradlew").chmod(0o755)
+        self.write("backend/src/main/resources/catalogue/test.tsv", "data\n")
+        self.write("scripts/data-doctor.py", "raise SystemExit(1)\n")
+        self.commit("failing catalogue validation")
+        output = self.preflight(1, "--compile-only")
+        self.assertIn("FAIL scripts/data-doctor.py", output)
+        self.assertNotIn("unexpected-gradle", self.private_log(output).read_text())
+
+    def test_compile_only_rejects_a_checkout_changed_during_gradle(self):
+        self.write("gradlew", "#!/bin/bash\necho changed >> file.txt\n")
+        (self.repo / "gradlew").chmod(0o755)
+        self.commit("test drift during Gradle")
+        result = subprocess.run(
+            ["bash", "scripts/preflight.sh", "--compile-only"], cwd=self.repo,
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30,
+        )
+        self.assertEqual(2, result.returncode, result.stdout)
+        self.assertIn("checkout changed during verification", result.stdout)
+        self.assertNotIn("PASS local JVM compile only", result.stdout)
+        self.private_log(result.stdout)
 
     def test_compile_only_never_overrides_ci_only(self):
         output = self.preflight(2, "--compile-only", "--ci-only")
