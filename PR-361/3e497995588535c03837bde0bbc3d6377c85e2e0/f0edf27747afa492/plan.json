@@ -1,0 +1,30 @@
+{
+  "pr": 361,
+  "head": "3e497995588535c03837bde0bbc3d6377c85e2e0",
+  "revision": "3e497995588535c03837bde0bbc3d6377c85e2e0",
+  "spec": "lost-to-time",
+  "views": [
+    "lost-to-time-wide",
+    "lost-to-time-phone",
+    "lost-to-time-flight-wide",
+    "lost-to-time-flight-phone",
+    "lost-to-time-empty-phone",
+    "lost-to-time-error-phone",
+    "lost-to-time-error-wide",
+    "lost-to-time-focus-wide",
+    "lost-to-time-recovered-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "lost-to-time-wide": "desktop",
+    "lost-to-time-phone": "mobile",
+    "lost-to-time-flight-wide": "desktop",
+    "lost-to-time-flight-phone": "mobile",
+    "lost-to-time-empty-phone": "mobile",
+    "lost-to-time-error-phone": "mobile",
+    "lost-to-time-error-wide": "desktop",
+    "lost-to-time-focus-wide": "desktop",
+    "lost-to-time-recovered-wide": "desktop"
+  },
+  "key": "f0edf27747afa492"
+}
