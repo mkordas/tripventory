@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:320": {
+      "owner": "sync-after-338-manual-101642Z",
+      "key": "pr:320",
+      "operation": "sync with main",
+      "expectedHead": "57c96802afa3837e6442759bc3c37636d0682fb6",
+      "baseHead": "ffd6f9bc99c79118544b2d9c91a7e460cf463815",
+      "acquiredAt": "2026-12-18T10:19:04.874Z",
+      "leaseUntil": "2026-12-18T10:39:04.874Z"
+    }
+  }
 }
