@@ -1,0 +1,45 @@
+{
+  "pr": 344,
+  "head": "5959494d0c7a1831bb48dc9f26da47f69151506d",
+  "revision": "5959494d0c7a1831bb48dc9f26da47f69151506d",
+  "spec": "auto",
+  "views": [
+    "candidate-preview-wide",
+    "candidate-preview-phone",
+    "candidate-preview-detail-phone",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone",
+    "explore-conflict-phone",
+    "explore-filter-applied-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "candidate-preview-wide": "desktop",
+    "candidate-preview-phone": "mobile",
+    "candidate-preview-detail-phone": "mobile",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-conflict-phone": "mobile",
+    "explore-filter-applied-phone": "mobile"
+  },
+  "key": "3352a692a4eef60a"
+}
