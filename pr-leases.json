@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:launcher-claim": {
-      "owner": "dot:launcher-claim:1797598274769",
-      "key": "new:launcher-claim",
-      "operation": "new verified launcher draft",
-      "expectedHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T12:51:16.024Z",
-      "leaseUntil": "2026-12-18T13:11:16.024Z"
-    }
-  }
+  "leases": {}
 }
