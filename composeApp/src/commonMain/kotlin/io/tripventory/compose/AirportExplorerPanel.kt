@@ -62,6 +62,7 @@ fun AirportExplorerPanel(
     val uriHandler = LocalUriHandler.current
     var query by remember(accountNamespace) { mutableStateOf("") }
     var results by remember(accountNamespace) { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
+    var resolvedDirectoryQuery by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var selected by remember(accountNamespace) { mutableStateOf<AirportDirectoryItemDto?>(null) }
     var profile by remember(accountNamespace) { mutableStateOf<AirportProfileDto?>(null) }
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
@@ -69,13 +70,23 @@ fun AirportExplorerPanel(
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(query, selected, api, accountNamespace) {
-        if (selected != null || query.trim().length < 2) {
+        val term = query.trim()
+        resolvedDirectoryQuery = null
+        if (selected != null || term.length < 2) {
             results = emptyList()
         } else {
             delay(250)
-            runCatching { api.searchDirectory(query.trim()) }
-                .onSuccess { results = it; message = null }
-                .onFailure { results = emptyList(); message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED) }
+            val search = cancellableRunCatching { api.searchDirectory(term) }
+            if (selected == null && query.trim() == term) {
+                search.onSuccess {
+                    results = it
+                    resolvedDirectoryQuery = term
+                    message = null
+                }.onFailure {
+                    results = emptyList()
+                    message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+                }
+            }
         }
     }
 
@@ -118,7 +129,14 @@ fun AirportExplorerPanel(
             Text(strings.text(UiTextAviation.AIRPORT_INTELLIGENCE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it; selected = null; profile = null; message = null },
+                onValueChange = {
+                    query = it
+                    selected = null
+                    profile = null
+                    results = emptyList()
+                    resolvedDirectoryQuery = null
+                    message = null
+                },
                 modifier = Modifier.fillMaxWidth().testTag("airport-search"),
                 label = { Text(strings.text(UiTextAviation.AIRPORT_QUERY)) },
                 placeholder = { Text("KRK · EPKK · Kraków · Heathrow") },
@@ -142,6 +160,15 @@ fun AirportExplorerPanel(
                         )
                     }
                 }
+            }
+
+            if (selected == null && resolvedDirectoryQuery == query.trim() && results.isEmpty()) {
+                Text(
+                    strings.text(UiTextAviation.AIRPORT_SEARCH_EMPTY),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("airport-search-empty")
+                )
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
