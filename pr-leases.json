@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot:new:project-improvements:1797613324206",
-      "key": "new:project-improvements",
-      "operation": "new scoped docs/rarest-finds-api-contract",
-      "expectedHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
-      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
-      "acquiredAt": "2026-12-18T17:02:05.548Z",
-      "leaseUntil": "2026-12-18T17:22:05.548Z"
-    }
-  }
+  "leases": {}
 }
