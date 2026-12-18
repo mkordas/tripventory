@@ -1,0 +1,129 @@
+package io.tripventory.compose.explore.lens
+
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.ExploreFilter
+import io.tripventory.shared.explore.ExplorePlace
+import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.ExploreStatusFilter
+import io.tripventory.shared.explore.GeoPoint
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class ExploreLensTest {
+
+    @Test
+    fun `around me finds places across the antimeridian in distance order`() {
+        val index = exploreIndex(
+            place("west", lat = -16.8, lon = -179.99),
+            place("east", lat = -16.8, lon = 179.99),
+        )
+
+        val hits = aroundMeHits(
+            index = index,
+            filter = ExploreFilter(),
+            state = ExploreState(),
+            origin = GeoPoint(-16.8, 179.98),
+            radiusMeters = 20_000.0,
+        )
+
+        assertEquals(listOf("east", "west"), hits.map { it.placeId })
+        assertTrue(hits.all { it.distanceMeters <= 20_000.0 })
+    }
+
+    @Test
+    fun `around me handles a near-polar place and highlights nearest uncollected`() {
+        val index = exploreIndex(
+            place("collected", lat = 89.99, lon = 0.0),
+            place("uncollected", lat = 89.995, lon = 180.0),
+        )
+        val state = ExploreState(footprintBeenIds = setOf("collected"))
+
+        val hits = aroundMeHits(
+            index = index,
+            filter = ExploreFilter(),
+            state = state,
+            origin = GeoPoint(89.99, 0.0),
+            radiusMeters = 10_000.0,
+        )
+
+        assertEquals(listOf("collected", "uncollected"), hits.map { it.placeId })
+        assertEquals("uncollected", nearestUncollectedPlaceId(hits, state))
+    }
+
+    @Test
+    fun `around me offers the next radius when the current one is empty`() {
+        val index = exploreIndex(place("distant", lat = 12.0, lon = 0.0))
+
+        val hits = aroundMeHits(
+            index = index,
+            filter = ExploreFilter(),
+            state = ExploreState(),
+            origin = GeoPoint(0.0, 0.0),
+            radiusMeters = aroundMeRadiiMeters[0],
+        )
+
+        assertTrue(hits.isEmpty())
+        assertEquals(1, nextAroundMeRadiusIndex(0))
+        assertEquals(null, nextAroundMeRadiusIndex(aroundMeRadiiMeters.lastIndex))
+    }
+
+    @Test
+    fun `surprise pick is seeded reproducibly and avoids recent places`() {
+        val candidates = (0 until 12).map { "place-$it" }
+
+        val first = surpriseMePlaceId(candidates, seed = 7, recentIds = emptyList())
+        val repeated = surpriseMePlaceId(candidates, seed = 7, recentIds = emptyList())
+        val afterFirst = surpriseMePlaceId(candidates, seed = 7, recentIds = listOf(first))
+
+        assertEquals(first, repeated)
+        assertNotEquals(first, afterFirst)
+
+        val recent = candidates.take(10)
+        val afterTen = surpriseMePlaceId(candidates, seed = 7, recentIds = recent)
+        assertTrue(afterTen !in recent)
+    }
+
+    @Test
+    fun `surprise keeps current facets but always searches uncollected places`() {
+        val index = exploreIndex(
+            place("filtered-collected", lat = 0.0, lon = 0.0, categoryCode = "LANDMARK"),
+            place("filtered-uncollected", lat = 0.0, lon = 1.0, categoryCode = "LANDMARK"),
+            place("other-category", lat = 0.0, lon = 2.0, categoryCode = "MUSEUM"),
+        )
+        val filter = ExploreFilter(
+            status = ExploreStatusFilter.BEEN,
+            categories = setOf("LANDMARK"),
+        )
+
+        val ids = uncollectedPlaceIds(index, filter, ExploreState(footprintBeenIds = setOf("filtered-collected")))
+
+        assertEquals(listOf("filtered-uncollected"), ids)
+    }
+
+    private fun exploreIndex(vararg places: ExplorePlace) = io.tripventory.shared.explore.ExploreIndex(places.toList())
+
+    private fun place(
+        id: String,
+        lat: Double,
+        lon: Double,
+        categoryCode: String = "LANDMARK",
+    ) = ExplorePlace(
+        id = id,
+        name = id,
+        lat = lat,
+        lon = lon,
+        categoryCode = categoryCode,
+        unescoKind = null,
+        rarity = RarityTier.RARE,
+        prominence = id.hashCode(),
+        countryIso3 = listOf("TST"),
+        setCodes = emptyList(),
+        artKey = null,
+        componentCount = 1,
+        componentPoints = emptyList(),
+        autoVisit = AutoVisitMode.OFF,
+    )
+}

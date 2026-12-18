@@ -42,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,10 +67,20 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.explore.lens.AroundMeLensChip
+import io.tripventory.compose.explore.lens.AroundMeResults
+import io.tripventory.compose.explore.lens.AroundMeRing
+import io.tripventory.compose.explore.lens.AroundMeSession
+import io.tripventory.compose.explore.lens.SurpriseMe
+import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
+import io.tripventory.compose.explore.lens.aroundMeZoom
+import io.tripventory.compose.explore.lens.uncollectedPlaceIds
+import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -164,6 +175,60 @@ internal fun ExploreMapScreen(
     actionSession.onBeen = onCheckIn
     actionSession.afterChange = refreshOfflineQueue
 
+    var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
+    var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
+    val oneShotLocation = rememberOneShotLocation()
+    LaunchedEffect(aroundMeSession?.id) {
+        val session = aroundMeSession ?: return@LaunchedEffect
+        oneShotLocation { result ->
+            if (aroundMeSession?.id != session.id) return@oneShotLocation
+            val sample = result.sample
+            val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }
+            val currentRadiusIndex = aroundMeSession?.radiusIndex ?: session.radiusIndex
+            aroundMeSession = session.copy(
+                origin = origin ?: viewModel.camera.center,
+                locationResolved = origin != null,
+                radiusIndex = currentRadiusIndex,
+            )
+            if (origin != null) {
+                viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
+                viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+            }
+        }
+    }
+
+    fun toggleAroundMeLens() {
+        focusManager.clearFocus(force = true)
+        val current = aroundMeSession
+        if (current == null) {
+            aroundMeSessionCounter += 1
+            aroundMeSession = AroundMeSession(id = aroundMeSessionCounter)
+        } else {
+            aroundMeSession = null
+        }
+    }
+
+    fun setAroundMeRadius(radiusIndex: Int) {
+        val current = aroundMeSession ?: return
+        aroundMeSession = current.copy(radiusIndex = radiusIndex)
+        val origin = current.origin
+        if (origin != null && !uiState.mapHidden) {
+            viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
+            viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+        }
+    }
+
+    val surpriseCandidates = remember(
+        uiState.catalogue?.index,
+        uiState.query.filter,
+        uiState.stateSnapshot.state,
+    ) {
+        uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, uiState.stateSnapshot.state)
+    }
+    val surpriseSeed = remember(accountNamespace, uiState.catalogue?.version) {
+        accountNamespace.hashCode() * 31 + uiState.catalogue?.version.orEmpty().hashCode()
+    }
+
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     val queryState = rememberTextFieldState(initialText = searchInput)
     LaunchedEffect(searchInput) {
@@ -248,6 +313,15 @@ internal fun ExploreMapScreen(
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
+        )
+        AroundMeLensChip(
+            selected = aroundMeSession != null,
+            onToggle = { toggleAroundMeLens() },
+        )
+        SurpriseMe(
+            candidateIds = surpriseCandidates,
+            seed = surpriseSeed,
+            onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
         )
         val activeFilterCount = listOf(
             uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
@@ -429,16 +503,44 @@ internal fun ExploreMapScreen(
                                 onToggleUnmapped = {},
                                 showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
-                            ExplorePlaceList(
-                                uiState = uiState,
-                                onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                                onOpenPlace = openEntity,
-                                onRetryCatalogue = retryLoad,
-                                onDismissOverlap = viewModel::dismissOverlap,
-                                onClearFilters = viewModel::clearFilters,
-                                onSearchEverywhere = viewModel::searchEverywhere,
-                                modifier = Modifier.weight(1f),
-                            )
+                            val aroundSession = aroundMeSession
+                            if (aroundSession != null) {
+                                AroundMeResults(
+                                    session = aroundSession,
+                                    index = uiState.catalogue?.index,
+                                    filter = uiState.query.filter,
+                                    state = uiState.stateSnapshot.state,
+                                    onRadiusChange = { setAroundMeRadius(it) },
+                                    onSelectPlace = viewModel::selectPlaceAndCenter,
+                                    onOpenPlace = openEntity,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            } else {
+                                val aroundSession = aroundMeSession
+                                if (aroundSession != null) {
+                                    AroundMeResults(
+                                        session = aroundSession,
+                                        index = uiState.catalogue?.index,
+                                        filter = uiState.query.filter,
+                                        state = uiState.stateSnapshot.state,
+                                        onRadiusChange = { setAroundMeRadius(it) },
+                                        onSelectPlace = viewModel::selectPlaceAndCenter,
+                                        onOpenPlace = openEntity,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
+                                    ExplorePlaceList(
+                                        uiState = uiState,
+                                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                                        onOpenPlace = openEntity,
+                                        onRetryCatalogue = retryLoad,
+                                        onDismissOverlap = viewModel::dismissOverlap,
+                                        onClearFilters = viewModel::clearFilters,
+                                        onSearchEverywhere = viewModel::searchEverywhere,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
                         }
                     }
                 } else {
@@ -451,6 +553,7 @@ internal fun ExploreMapScreen(
                                 viewModel = viewModel,
                                 uiState = uiState,
                                 onOpenEntity = openEntity,
+                                aroundMeSession = aroundMeSession,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -495,6 +598,8 @@ internal fun ExploreMapScreen(
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
                     filterBarVisible = filterBarVisible,
+                    aroundMeSession = aroundMeSession,
+                    onAroundMeRadiusChange = { setAroundMeRadius(it) },
                 )
             }
         }
@@ -509,6 +614,8 @@ private fun PhoneExploreSheetLayout(
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
     filterBarVisible: Boolean,
+    aroundMeSession: AroundMeSession?,
+    onAroundMeRadiusChange: (Int) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -532,6 +639,7 @@ private fun PhoneExploreSheetLayout(
                 viewModel = viewModel,
                 uiState = uiState,
                 onOpenEntity = onOpenEntity,
+                aroundMeSession = aroundMeSession,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
@@ -657,18 +765,34 @@ private fun PhoneExploreSheetLayout(
                 }
 
                 if (showList) {
-                    ExplorePlaceList(
-                        uiState = uiState,
-                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                        onOpenPlace = onOpenEntity,
-                        onRetryCatalogue = onRetryCatalogue,
-                        onDismissOverlap = viewModel::dismissOverlap,
-                        onClearFilters = viewModel::clearFilters,
-                        onSearchEverywhere = viewModel::searchEverywhere,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (isExpandedList) 500.dp else 320.dp),
-                    )
+                    val aroundSession = aroundMeSession
+                    if (aroundSession != null) {
+                        AroundMeResults(
+                            session = aroundSession,
+                            index = uiState.catalogue?.index,
+                            filter = uiState.query.filter,
+                            state = uiState.stateSnapshot.state,
+                            onRadiusChange = onAroundMeRadiusChange,
+                            onSelectPlace = viewModel::selectPlaceAndCenter,
+                            onOpenPlace = onOpenEntity,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(if (isExpandedList) 500.dp else 320.dp),
+                        )
+                    } else {
+                        ExplorePlaceList(
+                            uiState = uiState,
+                            onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                            onOpenPlace = onOpenEntity,
+                            onRetryCatalogue = onRetryCatalogue,
+                            onDismissOverlap = viewModel::dismissOverlap,
+                            onClearFilters = viewModel::clearFilters,
+                            onSearchEverywhere = viewModel::searchEverywhere,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(if (isExpandedList) 500.dp else 320.dp),
+                        )
+                    }
                 }
             }
         }
@@ -680,6 +804,7 @@ private fun ExploreInteractiveMapPane(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
     onOpenEntity: (String) -> Unit,
+    aroundMeSession: AroundMeSession?,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -740,6 +865,15 @@ private fun ExploreInteractiveMapPane(
                 },
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
+
+            aroundMeSession?.let { session ->
+                AroundMeRing(
+                    origin = session.origin,
+                    radiusMeters = aroundMeRadiiMeters[session.radiusIndex.coerceIn(0, aroundMeRadiiMeters.lastIndex)],
+                    camera = viewModel.camera,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
 
             val compactControls = maxWidth < 520.dp
             val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd

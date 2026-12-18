@@ -63,3 +63,17 @@ expect fun rememberOpenMapPoint(): (latitude: Double, longitude: Double, label: 
  * build-config web base URL exists), in which case only the PNG share is offered (TV-376).
  */
 expect fun platformWebBaseUrl(): String?
+
+/** One user-triggered location result. Either a sample or a stable platform error, never a stored position. */
+data class OneShotLocationResult(
+    val sample: DeviceLocationSample? = null,
+    val error: DeviceLocationError? = null,
+)
+
+/** Starts one location request only when invoked; the caller consumes the position once and never records it. */
+fun interface OneShotLocationRequest {
+    operator fun invoke(onResult: (OneShotLocationResult) -> Unit)
+}
+
+@androidx.compose.runtime.Composable
+expect fun rememberOneShotLocation(): OneShotLocationRequest
