@@ -120,6 +120,23 @@ else:
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
+        result, calls = self.invoke(RUN, "--expect-head", BASE)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("run HEAD differs", result.stdout)
+        self.assertEqual(calls, [f"actions/runs/{RUN}"])
+        self.assertNotIn("Run ", result.stdout)
+
+    def test_explicit_run_with_matching_head_uses_only_that_attempt(self):
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Run {RUN} attempt 2", result.stdout)
+        self.assertEqual(calls, [
+            f"actions/runs/{RUN}",
+            f"actions/runs/{RUN}/attempts/2/jobs?per_page=100",
+            f"actions/runs/{RUN}",
+        ])
+
     def test_failed_setup_does_not_read_junit(self):
         self.jobs.append({"id": 406, "name": "Web E2E (chromium)", "status": "completed", "conclusion": "failure",
                           "started_at": STARTED, "steps": [{"name": "Download bundle revision", "conclusion": "failure"}]})
