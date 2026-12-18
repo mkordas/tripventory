@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:404": {
+      "owner": "dot:deep:404:1797626161705",
+      "key": "pr:404",
+      "operation": "integrate #390 and exact diagnostic fixtures",
+      "expectedHead": "a1f3da556741978535525e2985c75de36e005607",
+      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
+      "acquiredAt": "2026-12-18T20:36:01.705Z",
+      "leaseUntil": "2026-12-18T20:56:01.705Z"
+    }
+  }
 }
