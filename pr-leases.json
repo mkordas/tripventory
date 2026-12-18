@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:portable-next": {
-      "owner": "dot:portable-next:1797598667244",
-      "key": "new:portable-next",
-      "operation": "new verified portable launcher draft",
-      "expectedHead": "d8affac75aa27c2100b0a3246648ec3c50c4ebde",
-      "baseHead": "d8affac75aa27c2100b0a3246648ec3c50c4ebde",
-      "acquiredAt": "2026-12-18T12:57:49.243Z",
-      "leaseUntil": "2026-12-18T13:17:49.243Z"
-    }
-  }
+  "leases": {}
 }
