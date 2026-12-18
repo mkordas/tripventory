@@ -73,19 +73,57 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
-        openPersonalElevationRecords(bottomInset = 24.0)
+        val sight = openPersonalElevationRecords(bottomInset = 24.0)
         captureEvidence("personal-records-elevation-wide")
+        tabAndEnter("record-observed-highest")
+        assertRecordSource(sight)
+        tabAndEnter("entity-back")
+        assertReturnedToFlights()
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
-        openPersonalElevationRecords(bottomInset = 88.0)
+        val sight = openPersonalElevationRecords(bottomInset = 88.0)
         captureEvidence("personal-records-elevation-phone")
+        page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0)
+        assertRecordSource(sight)
+        page.locator("#entity-back").tapCompose(bottomInset = 88.0)
+        assertReturnedToFlights()
     }
 
-    private fun openPersonalElevationRecords(bottomInset: Double) {
+    private fun tabAndEnter(tag: String) {
+        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        val focused = page.locator("#$tag-focused")
+        repeat(48) {
+            page.keyboard().press("Tab")
+            try {
+                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+            } catch (_: TimeoutError) {
+                return@repeat
+            }
+            page.keyboard().press("Enter")
+            return
+        }
+        error("Tab did not reach $tag on ${page.url()}")
+    }
+
+    private fun assertRecordSource(sight: String) {
+        assertThat(page).hasURL("$webBaseUrl/#/explore/$sight?from=flight-records")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(page.locator("#entity-back")).containsText("Flights")
+    }
+
+    private fun assertReturnedToFlights() {
+        assertThat(page).hasURL("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        revealBelow(page.locator("#personal-records"))
+        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+    }
+
+    private fun openPersonalElevationRecords(bottomInset: Double): String {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
@@ -122,6 +160,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
             "Both personal elevation tiles must be visible above navigation: $frames")
+        return sight
     }
 
     @Test

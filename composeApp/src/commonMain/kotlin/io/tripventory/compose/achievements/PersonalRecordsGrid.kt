@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -288,17 +289,21 @@ private data class RecordTileData(val tag: String, val label: String, val value:
 private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((AppRoute.EntityCard) -> Unit)?) {
     // The source link exists only where an entity page can show the evidence; otherwise the tile stays plain.
     val open = AppRoutes.flightRecordSource(tile.sourceId)?.let { route -> onOpenEntity?.let { { it(route) } } }
+    var focused by remember(tile.tag) { mutableStateOf(false) }
     val tagged = modifier.testTag("record-${tile.tag}")
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        modifier = if (open != null) tagged.clickable(role = Role.Button, onClick = open) else tagged
+        modifier = if (open != null) tagged.onFocusChanged { focused = it.isFocused }.clickable(role = Role.Button, onClick = open) else tagged
     ) {
         Row(
             Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = if (focused) Modifier.testTag("record-${tile.tag}-focused") else Modifier
+                )
                 Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }

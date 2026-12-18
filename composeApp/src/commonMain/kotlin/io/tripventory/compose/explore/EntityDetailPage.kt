@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -152,7 +153,10 @@ internal fun EntityDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(backLabel ?: strings.text(UiTextEntity.BACK)) }
+        var backFocused by remember { mutableStateOf(false) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back").onFocusChanged { backFocused = it.isFocused }) {
+            Text(backLabel ?: strings.text(UiTextEntity.BACK), modifier = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier)
+        }
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
