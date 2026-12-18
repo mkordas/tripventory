@@ -304,8 +304,7 @@ fun ExploreMap(
             // Single tap on nodes and double-tap zoom in
             .pointerInput(camera) {
                 detectTapGestures(
-                    onTap = tap@{ tap ->
-                        if (latestOnAuxiliaryTap(tap)) return@tap
+                    onTap = { tap ->
                         val ordered = orderNodesByProminence(latestNodes, latestNodeMetadata)
                         val hit = hitTestMapNode(
                             tapOffset = tap,
@@ -316,9 +315,7 @@ fun ExploreMap(
                             selectedId = latestSelectedId,
                             anchorLookup = latestAnchorLookup,
                         )
-                        if (hit != null) {
-                            latestOnTap(hit)
-                        }
+                        dispatchSingleMapTap(hit, onAuxiliaryTap = { latestOnAuxiliaryTap(tap) }, onTap = latestOnTap)
                     },
                     onDoubleTap = { tap ->
                         cancelActiveMotion()
@@ -356,5 +353,18 @@ fun ExploreMap(
             showSinglePlaceLabel = showSinglePlaceLabel,
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+/** An overlap must keep receiving taps to cycle members, even over a serial component. */
+internal inline fun dispatchSingleMapTap(
+    hit: MapNode?,
+    onAuxiliaryTap: () -> Boolean,
+    onTap: (MapNode) -> Unit,
+) {
+    if (hit is MapNode.Cluster && hit.isOverlap) {
+        onTap(hit)
+    } else if (!onAuxiliaryTap() && hit != null) {
+        onTap(hit)
     }
 }
