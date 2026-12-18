@@ -30,12 +30,21 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
-        page.locator("#world-set-more-unesco-heritage").clickComposeInMainList()
+        val nextUnesco = page.locator("#world-set-more-unesco-heritage")
+        // The DOM viewport resizes before Compose lays out its semantics tree.
+        // Wait for the phone-width control before scrolling or sending a pointer click.
+        page.waitForCondition({
+            val bounds = nextUnesco.boundingBox()
+            val viewport = page.viewportSize()
+            bounds != null && viewport != null &&
+                bounds.width > 0 && bounds.x >= 0 && bounds.x + bounds.width <= viewport.width
+        }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(10000.0))
+        nextUnesco.clickComposeInMainList()
         assertThat(unescoRows).hasCount(30)
         assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
-        page.locator("#world-set-more-unesco-heritage").scrollComposeIntoView()
+        nextUnesco.scrollComposeInMainList()
         captureEvidence("collections-pagination-phone")
-        page.locator("#world-set-previous-unesco-heritage").clickCompose()
+        page.locator("#world-set-previous-unesco-heritage").clickComposeInMainList()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
         toggle.clickComposeInMainList()
         assertThat(unescoRows).hasCount(0)
