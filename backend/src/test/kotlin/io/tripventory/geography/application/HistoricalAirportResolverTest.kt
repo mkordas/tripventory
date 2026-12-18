@@ -176,4 +176,16 @@ class HistoricalAirportResolverTest {
         assertEquals(setOf("TVSV", "TVSA"), holders("SVD", "2017-02-14"))
         assertEquals(setOf("TVSA"), holders("SVD", "2017-02-15"))
     }
+    @Test
+    fun `lineage rejects overlapping inclusive dates but accepts a clean cutover`() {
+        val header = "iata\tident\tname\tlifecycle\tvalid_from\tvalid_to\tsource\n"
+        val previous = "SVD\tTVSV\tE. T. Joshua Airport\tCLOSED\t-\t2017-02-13\ts\n"
+        val next = "SVD\tTVSA\tArgyle International Airport\tACTIVE\t2017-02-14\t-\ts\n"
+        assertEquals(2, HistoricalIataCodeCatalog.parse(header + next + previous).size)
+        val error = assertThrows<IllegalArgumentException> {
+            HistoricalIataCodeCatalog.parse(header + previous.replace("2017-02-13", "2017-02-14") + next)
+        }
+        assertTrue("overlapping IATA holdings for SVD" in error.message.orEmpty())
+    }
+
 }

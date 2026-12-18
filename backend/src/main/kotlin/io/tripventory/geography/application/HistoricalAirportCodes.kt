@@ -36,6 +36,14 @@ object HistoricalIataCodeCatalog {
             require(from == null || to == null || !from.isAfter(to)) { "$FILE row $no: valid_from is after valid_to" }
             require(seen.add(Triple(iata, ident ?: r[2].lowercase(), from))) { "$FILE row $no: duplicate lineage row for $iata" }
             HistoricalIataCode(iata, ident, r[2], r[3], from, to, r[6])
+        }.also { rows ->
+            rows.groupBy { it.iata }.forEach { (iata, holdings) ->
+                holdings.sortedBy { it.validFrom ?: LocalDate.MIN }.zipWithNext().forEach { (old, next) ->
+                    require((old.validTo ?: LocalDate.MAX).isBefore(next.validFrom ?: LocalDate.MIN)) {
+                        "$FILE: overlapping IATA holdings for $iata (${old.name} and ${next.name})"
+                    }
+                }
+            }
         }
     }
 }
