@@ -252,6 +252,15 @@ for it in items:
         it["status_override"] = override
 
 by_id = {it["id"]: it for it in items}
+focus_lines = [line for line in lines if line.lstrip().startswith("<!-- active-sprint-next:")]
+sprint_focus = set()
+if focus_lines:
+    match = re.fullmatch(r"<!-- active-sprint-next: (TV-\d+(?:, TV-\d+)*) -->", focus_lines[0])
+    focus_ids = match[1].split(", ") if match else []
+    sprint_focus = set(focus_ids)
+    if len(focus_lines) != 1 or not sprint_focus or len(focus_ids) != len(sprint_focus) or not sprint_focus <= by_id.keys():
+        sys.stderr.write("Invalid active sprint ticket list. Fix NEXT_BACKLOG.md before dispatch.\n")
+        sys.exit(2)
 
 def is_implemented(tid):
     it = by_id.get(tid)
@@ -380,8 +389,12 @@ def descendants(tid):
 def priority_key(it):
     return (it["priority"], -len(descendants(it["id"])), items.index(it))
 
+def dispatchable_items(tier=""):
+    return [it for it in ready_items(tier)
+            if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)]
+
 def wave_items(tier=""):
-    candidates = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
+    candidates = dispatchable_items(tier)
     def conflicts(it):
         return sum(not lanes_available(it["lanes"], other["lanes"]) for other in candidates if other is not it)
     # Try multiple deterministic orderings; keep the widest, breaking ties by priority.
@@ -563,9 +576,10 @@ elif cmd == "--claimable":
         sys.exit(4)
 elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
-    rdy = [it for it in ready_items(tier) if lanes_available(it["lanes"], busy_lanes)]
+    rdy = dispatchable_items(tier)
     if not rdy:
-        sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
+        scope = " in the active sprint" if sprint_focus else ""
+        sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}{scope}.\n")
         sys.exit(1)
     print_item(min(rdy, key=priority_key))
 elif cmd == "--wave":

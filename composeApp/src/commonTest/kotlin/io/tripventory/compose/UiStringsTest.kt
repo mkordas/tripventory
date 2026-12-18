@@ -28,15 +28,22 @@ class UiStringsTest {
     }
 
     @Test
-    fun `Polish and English templates preserve parameter positions without fallback`() {
-        val english = UiStrings(UiLanguages.fromTag("en")).ownTranslations()
-        val polish = UiStrings(UiLanguages.fromTag("pl")).ownTranslations()
+    fun `every shipped translation preserves the English numbered parameters without fallback`() {
         val placeholder = Regex("\\{\\d+}")
-        english.forEach { (key, value) ->
-            val expected = placeholder.findAll(value).map { it.value }.toList().sorted()
-            val actual = placeholder.findAll(polish.getValue(key)).map { it.value }.toList().sorted()
-            assertEquals(expected, actual, "PL parameters for $key")
+        fun parameters(value: String): List<String> = placeholder.findAll(value).map { it.value }.toList().sorted()
+        val expected = UiStrings(UiLanguages.fromTag("en")).ownTranslations().mapValues { parameters(it.value) }
+        val errors = buildList {
+            UiLanguages.supported.filter { it.code != "en" }.forEach { locale ->
+                val translated = UiStrings(locale).ownTranslations()
+                expected.forEach { (key, englishParameters) ->
+                    val localizedParameters = translated[key]?.let(::parameters)
+                    if (localizedParameters != englishParameters) {
+                        add("${locale.code}: $key expected $englishParameters, found $localizedParameters")
+                    }
+                }
+            }
         }
+        assertTrue(errors.isEmpty(), "${errors.size} translation parameter mismatches: ${errors.take(24).joinToString("; ")}")
     }
 
     @Test
