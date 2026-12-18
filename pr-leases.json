@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:static-complete:417:1797633229105",
-      "key": "pr:417",
-      "operation": "Update database integration coverage to verify non-overlapping historical dates and SVD source import",
-      "expectedHead": "ea8486ce90ced7317b7ca241d661522ed2d5c05a",
-      "baseHead": "8c859a3489e6d16b6595960f4c9c8ee39c52782d",
-      "acquiredAt": "2026-12-18T22:33:49.105Z",
-      "leaseUntil": "2026-12-18T22:53:49.105Z"
-    }
-  }
+  "leases": {}
 }
