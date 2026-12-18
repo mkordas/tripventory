@@ -106,6 +106,15 @@ run_case "screenshot pipeline runs contract tests without Gradle" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/pr-screenshots.py\nscripts/publish-evidence.sh\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/screenshot-views/new-view.json\n.github/workflows/pr-screenshots.yml'
 
+registry_check="python3 scripts/tests/test_pr_screenshots.py ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names"
+browser_case='e2eTest/src/test/kotlin/io/tripventory/e2e/CountryHistoryImportWebE2ETest.kt'
+run_case "E2E checkpoint check is local in CI-only mode" "$registry_check" "$browser_case" --ci-only --digest-already-passed
+run_case "E2E checkpoint check precedes the compile in local mode" \
+  "$registry_check"$'\n'"TASK=testClasses scripts/check.sh e2eTest" "$browser_case" --digest-already-passed
+run_case "E2E checkpoint check is not duplicated by full screenshot suite" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
+  "$browser_case"$'\n'"scripts/screenshot-views/country-history.json" --ci-only --digest-already-passed
+
 run_case "screenshot contract test edit runs contract tests" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
