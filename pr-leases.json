@@ -1,24 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot:cfd:flight-csv-semicolon:1797609155",
-      "key": "new:continuous-feature-delivery",
-      "operation": "flight-csv-semicolon",
-      "expectedHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "baseHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "acquiredAt": "2026-12-18T15:53:24.000Z",
-      "leaseUntil": "2026-12-18T16:13:24.000Z"
-    },
-    "new:flight-csv-semicolon": {
-      "owner": "dot:cfd:flight-csv-semicolon:1797609155",
-      "key": "new:flight-csv-semicolon",
-      "operation": "flight-csv-semicolon",
-      "expectedHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "baseHead": "3f3b48ea6b29bb2603462049a909b3e8fe811f5e",
-      "acquiredAt": "2026-12-18T15:53:24.000Z",
-      "leaseUntil": "2026-12-18T16:13:24.000Z"
-    },
     "pr:324": {
       "owner": "dot:interaction:324:1555:6b22a8c7",
       "key": "pr:324",
