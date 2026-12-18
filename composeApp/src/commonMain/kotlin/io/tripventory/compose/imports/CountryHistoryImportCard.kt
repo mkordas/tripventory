@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightApi
@@ -237,9 +239,11 @@ fun CountryHistoryImportCard(
             Text(strings.text(UiTextCountryHistory.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(strings.text(UiTextCountryHistory.HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+            val consentTitle = strings.text(UiText.SETTINGS_MANUAL_MARKING_TITLE)
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .semantics { contentDescription = consentTitle }
                     .toggleable(
                         value = manualAllowed,
                         interactionSource = null,
@@ -254,11 +258,10 @@ fun CountryHistoryImportCard(
             ) {
                 Checkbox(
                     checked = manualAllowed,
-                    onCheckedChange = null,
-                    modifier = Modifier.testTag("country-history-manual-consent")
+                    onCheckedChange = null
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_TITLE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(consentTitle, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                     Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (preferencesBusy) CircularProgressIndicator(Modifier.heightIn(24.dp))
