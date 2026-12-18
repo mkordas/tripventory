@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:mac-preflight-compile-only": {
-      "owner": "dot:new:mac-preflight-compile-only:1797615190793",
-      "key": "new:mac-preflight-compile-only",
-      "operation": "new scoped feat-mac-low-memory-compile-only-preflight",
-      "expectedHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "baseHead": "6f8e7c347fce27a7981bd30076945a8ae9512be2",
-      "acquiredAt": "2026-12-18T17:33:11.563Z",
-      "leaseUntil": "2026-12-18T17:53:11.563Z"
-    }
-  }
+  "leases": {}
 }
