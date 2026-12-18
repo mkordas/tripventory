@@ -18,9 +18,20 @@ class PreflightTest(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
         os.environ.pop("TRIPVENTORY_VERIFY_MODE", None)
+        os.environ.pop("CI", None)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
+        # Inside the real Bash/Python entrypoint, mock only the OS query, never command selection.
+        # Default existing orchestration fixtures to Linux even when run by a Mac developer.
+        python_stubs = root / "python-stubs"
+        python_stubs.mkdir()
+        (python_stubs / "sitecustomize.py").write_text(
+            "import os, platform\nplatform.system = lambda: os.environ.get('PREFLIGHT_TEST_OS', 'Linux')\n",
+            encoding="utf-8",
+        )
+        os.environ["PYTHONPATH"] = str(python_stubs)
+        os.environ.pop("PREFLIGHT_TEST_OS", None)
         self.repo = root / "repo"
         self.repo.mkdir()
         self.remote = root / "origin.git"
@@ -155,6 +166,39 @@ exit "${MOCK_GRADLE_EXIT:-0}"
         self.assertIn("local Gradle disabled in ci-only mode", output)
         self.assertNotIn("LOG ", output)
         self.assertNotIn("RUN backend", output)
+
+    def test_mac_defaults_to_compile_but_explicit_no_compile_defers(self):
+        self.write("gradlew", '#!/bin/bash\nprintf "gradle-compile %s\\n" "$*"\n')
+        (self.repo / "gradlew").chmod(0o755)
+        self.write("scripts/check-changed.sh", 'printf "selected-mode %s\\n" "$*"\n')
+        self.commit("fake Gradle and alternate modes")
+
+        with patch.dict(os.environ, {"PREFLIGHT_TEST_OS": "Darwin"}):
+            output = self.preflight(0)
+            self.assertIn("PASS local JVM compile only", output)
+            self.assertIn("gradle-compile :shared:compileKotlinJvm", self.private_log(output).read_text())
+            for mode in ("--no-compile", "--ci-only"):
+                output = self.preflight(0, mode)
+                self.assertIn("selected-mode --digest-already-passed --ci-only", output)
+                self.assertNotIn("RUN backend", output)
+            output = self.preflight(0, "--ci-integration")
+            self.assertIn("selected-mode --digest-already-passed --ci-backend", output)
+            self.assertNotIn("RUN backend", output)
+            with patch.dict(os.environ, {"TRIPVENTORY_VERIFY_MODE": "ci-only"}):
+                output = self.preflight(0)
+                self.assertIn("selected-mode --digest-already-passed --ci-only", output)
+                self.assertNotIn("RUN backend", output)
+            with patch.dict(os.environ, {"CI": "true"}):
+                output = self.preflight(0)
+                self.assertIn("selected-mode --digest-already-passed\n", output)
+                self.assertNotIn("RUN backend", output)
+            self.assertIn("not allowed with argument", self.preflight(2, "--no-compile", "--compile-only"))
+
+        output = self.preflight(0)
+        self.assertIn("selected-mode --digest-already-passed\n", output)
+        self.assertNotIn("RUN backend", output)
+        output = self.preflight(0, "--no-compile")
+        self.assertIn("selected-mode --digest-already-passed --ci-only", output)
 
     def test_backend_without_docker_hands_off_to_ci_and_keeps_raw_gradle_log(self):
         # Exercise the actual selector/Gradle wrapper path from a backend change.

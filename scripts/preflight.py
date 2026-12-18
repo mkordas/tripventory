@@ -2,6 +2,7 @@
 """Read-only pre-push checks for a committed Tripventory change."""
 import argparse
 import os
+import platform
 from pathlib import Path
 import re
 import subprocess
@@ -227,7 +228,12 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Mac defaults to compile-only outside CI. Use --no-compile for lightweight "
+               "checks without Gradle. Explicit CI modes and CI-only launcher sessions keep "
+               "their existing behavior.",
+    )
     parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ci-only", action="store_true",
@@ -236,12 +242,19 @@ def main():
                         help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
     mode.add_argument("--compile-only", action="store_true",
                       help="low-memory backend + shared/Compose JVM main compilation; no tests")
+    mode.add_argument("--no-compile", action="store_true",
+                      help="run lightweight preflight without Gradle or Chromium; verify builds/tests in CI")
     opts = parser.parse_args()
-    if opts.compile_only and os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only":
+    launcher_ci_only = os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
+    if opts.compile_only and launcher_ci_only:
         report("NOT_RUN", "local Gradle disabled in ci-only mode; unset TRIPVENTORY_VERIFY_MODE to opt in")
         return 2
-    ci_only = opts.ci_only or os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
-    if not opts.summary_only and not opts.compile_only:
+    ci_only = opts.ci_only or opts.no_compile or launcher_ci_only
+    running_in_ci = os.environ.get("CI", "").strip().lower() not in ("", "0", "false", "no", "off")
+    compile_only = opts.compile_only or (
+        not ci_only and not opts.ci_integration and not running_in_ci and platform.system() == "Darwin"
+    )
+    if not opts.summary_only and not compile_only:
         return verify(Output(), opts.ci_integration, ci_only)
     try:
         # Keep logs out of the committed checkout and readable only by the caller.
@@ -249,7 +262,7 @@ def main():
         with open(logs / "preflight.log", "w", encoding="utf-8",
                   opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             report("LOG", log.name)
-            return verify(Output(log), opts.ci_integration, ci_only, opts.compile_only)
+            return verify(Output(log), opts.ci_integration, ci_only, compile_only)
     except OSError as exc:
         report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2
