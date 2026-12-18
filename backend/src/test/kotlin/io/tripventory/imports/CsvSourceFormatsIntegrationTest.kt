@@ -41,9 +41,8 @@ class CsvSourceFormatsIntegrationTest {
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
     }
 
-
     @Test
-    fun semicolonImportLifecycle() {
+    fun `semicolon import commits valid rows and detects duplicates across separators`() {
         val csv = openFlightsHeader.replace(',', ';') + "\n" +
             "2019-05-09;FRA;KRK;LH1363;Lufthansa;900;02:00\n" +
             "2019-05-10,KRK,FRA,LH1364,Lufthansa,900,02:00"
