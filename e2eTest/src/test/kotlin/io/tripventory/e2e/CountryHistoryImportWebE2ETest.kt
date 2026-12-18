@@ -46,6 +46,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         var pendingReads = 0
         var stageAttempts = 0
         var confirmedRequest: String? = null
+        var dismissed = false
 
         page.route("**/api/v1/countries") { route ->
             route.fulfillJson(
@@ -70,7 +71,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                         200,
                         """[
                             {"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},
-                            {"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"}
+                            ${if (dismissed) "" else """{"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},"""}
+                            {"id":"p3","country":{"id":"c6","name":"Croatia","isoAlpha2":"HR"},"precision":"YEAR","startsOn":"2018-01-01","endsOn":"2018-12-31"}
                         ]"""
                     )
                 }
@@ -103,6 +105,12 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                     }
                 }
             }
+        }
+        page.route("**/api/v1/proposals/p2") { route ->
+            if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
+            assertEquals("DELETE", route.request().method())
+            dismissed = true
+            route.fulfillJson(200, "{}")
         }
         page.route("**/api/v1/proposals/country-history/confirm") { route ->
             confirmedRequest = route.request().postData()
@@ -140,6 +148,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-candidate-c3").clickComposeInMainList()
         page.locator("#country-history-proposal-p2").waitFor()
         page.locator("#country-history-select-p1").clickComposeInMainList()
+        page.locator("#country-history-select-p2").clickComposeInMainList()
+        val confirmButton = page.locator("#country-history-confirm")
+        assertThat(confirmButton).hasText("Add selection (2)")
+        page.locator("#country-history-dismiss-p2").clickComposeInMainList()
+        assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
+        assertThat(confirmButton).hasText("Add selection (1)")
+        assertEquals(true, dismissed)
         val confirmed = page.locator("#country-history-message")
         page.locator("#country-history-confirm").clickComposeInMainList()
         confirmed.waitFor()

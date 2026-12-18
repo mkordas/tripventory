@@ -120,6 +120,8 @@ fun CountryHistoryImportCard(
     var staging by remember(api) { mutableStateOf(false) }
     var editingId by remember(api) { mutableStateOf<String?>(null) }
     var confirming by remember(api) { mutableStateOf(false) }
+    var dismissingId by remember(api) { mutableStateOf<String?>(null) }
+    var pendingRefreshGeneration by remember(api) { mutableStateOf(0) }
     var preferencesBusy by remember(api) { mutableStateOf(false) }
     var message by remember(api) { mutableStateOf<String?>(null) }
     var error by remember(api) { mutableStateOf<String?>(null) }
@@ -143,10 +145,14 @@ fun CountryHistoryImportCard(
     val canStage = !loading && !staging && manualAllowed && names.isNotEmpty() && names.size <= MAX_COUNTRY_HISTORY_ENTRIES
 
     fun refreshPending() {
+        val generation = ++pendingRefreshGeneration
         scope.launch {
-            cancellableRunCatching { flightApi.countryHistoryProposals() }
-                .onSuccess {
-                    pending = it
+            val result = cancellableRunCatching { flightApi.countryHistoryProposals() }
+            if (generation != pendingRefreshGeneration) return@launch
+            result
+                .onSuccess { refreshed ->
+                    pending = refreshed
+                    selected = selected.intersect(refreshed.map { it.id }.toSet())
                     editPicks.clear()
                     pendingLoadFailed = false
                 }
@@ -213,11 +219,30 @@ fun CountryHistoryImportCard(
         }
     }
 
+    fun dismiss(id: String) {
+        if (dismissingId != null || confirming) return
+        dismissingId = id
+        error = null
+        scope.launch {
+            cancellableRunCatching { flightApi.dismissProposal(id) }
+                .onSuccess {
+                    pending = pending.filterNot { it.id == id }
+                    selected = selected - id
+                    editPicks.remove(id)
+                    refreshPending()
+                }
+                .onFailure { error = strings.text(UiTextDiscovery.PROPOSAL_FAILED) }
+            dismissingId = null
+        }
+    }
+
     fun confirm() {
+        if (confirming || dismissingId != null || preferencesBusy || progress?.allowManualCountryMarking != true) return
+        val ids = pending.mapNotNull { proposal -> proposal.id.takeIf(selected::contains) }
+        if (ids.isEmpty()) return
         confirming = true
         error = null
         scope.launch {
-            val ids = selected.toList()
             cancellableRunCatching { flightApi.confirmCountryHistory(ConfirmCountryHistoryRequestDto(ids)) }
                 .onSuccess { confirmed ->
                     pending = pending.filterNot { it.id in ids }
@@ -373,7 +398,8 @@ fun CountryHistoryImportCard(
                                 )
                                 Text(proposal.country.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 TextButton(
-                                    onClick = { scope.launch { cancellableRunCatching { flightApi.dismissProposal(proposal.id) }.onSuccess { refreshPending() } } },
+                                    onClick = { dismiss(proposal.id) },
+                                    enabled = dismissingId == null && !confirming,
                                     modifier = Modifier.testTag("country-history-dismiss-${proposal.id}")
                                 ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
                             }
@@ -395,7 +421,7 @@ fun CountryHistoryImportCard(
                 }
                 Button(
                     onClick = ::confirm,
-                    enabled = !confirming && selected.isNotEmpty(),
+                    enabled = !confirming && dismissingId == null && !preferencesBusy && manualAllowed && selected.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().heightIn(48.dp).testTag("country-history-confirm")
                 ) {
                     if (confirming) CircularProgressIndicator(Modifier.heightIn(20.dp))
