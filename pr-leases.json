@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:373": {
-      "owner": "dot:recovery:checkout:1797625517641",
-      "key": "pr:373",
-      "operation": "retry exact checkout connection failure once",
-      "expectedHead": "a73c1c31cf542c12e2bba45b758d3dd5a279ad52",
-      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
-      "acquiredAt": "2026-12-18T20:25:17.641Z",
-      "leaseUntil": "2026-12-18T20:45:17.641Z"
-    },
-    "pr:413": {
-      "owner": "dot:recovery:checkout:1797625517641",
-      "key": "pr:413",
-      "operation": "retry exact checkout connection failure once",
-      "expectedHead": "c79159a2199cb8f8175074ad8bbf44401e19a5ff",
-      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
-      "acquiredAt": "2026-12-18T20:25:17.641Z",
-      "leaseUntil": "2026-12-18T20:45:17.641Z"
-    }
-  }
+  "leases": {}
 }
