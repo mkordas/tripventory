@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:independent-review-guidance": {
-      "owner": "dot:review-guidance:1797609764373",
-      "key": "new:independent-review-guidance",
-      "operation": "owner-requested independent review guidance",
-      "expectedHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
-      "baseHead": "a2ad6fc6f4e4112fc76ac55a8a99b95168e84f5c",
-      "acquiredAt": "2026-12-18T16:02:45.503Z",
-      "leaseUntil": "2026-12-18T16:22:45.503Z"
-    }
-  }
+  "leases": {}
 }
