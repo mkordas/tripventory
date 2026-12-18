@@ -54,6 +54,17 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `owner can load and clear a private score file in the research preview`() = withFailureArtifact {
+        exerciseSyntheticScorePilot(phone = false) { captureEvidence("candidate-preview-synthetic-score-method") }
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone shows the rounded synthetic score and its expanded method above navigation`() = withFailureArtifact {
+        exerciseSyntheticScorePilot(phone = true) { captureEvidence("candidate-preview-synthetic-score-method-phone") }
+    }
+
+    private fun exerciseSyntheticScorePilot(phone: Boolean, capture: () -> Unit) {
         val file = Files.createTempFile("candidate-pilot-synthetic-", ".tsv")
         try {
             Files.writeString(
@@ -75,8 +86,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val profile = details.locator("#sight-score-profile")
             assertThat(profile).isVisible()
             assertThat(profile).containsText("Tripventory Score")
-            assertThat(profile).containsText("9.3") // Exact fixture total 9.273, rounded only for display.
-            assertThat(profile).containsText("9.9") // Fixture WOW is 9.91 before display rounding.
+            val roundedTotal = profile.getByText("9.3", Locator.GetByTextOptions().setExact(true))
+            assertThat(roundedTotal).hasCount(1) // Exact fixture total 9.273, rounded only for display.
+            assertThat(profile.getByText("9.9", Locator.GetByTextOptions().setExact(true))).hasCount(1) // WOW 9.91.
             val explanation = profile.locator("#sight-score-explanation")
             assertThat(profile.getByText("Synthetic fixture.")).hasCount(0)
             explanation.clickComposeInMainList()
@@ -88,8 +100,26 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(profile).containsText("Editorial rationale (English)")
             assertThat(profile).containsText("Synthetic fixture.")
             assertThat(profile).containsText("https://example.invalid/synthetic")
-            profile.getByText("Synthetic fixture.").scrollComposeIntoView(bottomInset = 24.0)
-            captureEvidence("candidate-preview-synthetic-score-method")
+            val rounding = profile.getByText("Scores are rounded for display; ranking and filters use the exact values.")
+            assertThat(rounding).isVisible()
+            if (phone) {
+                val nav = page.locator("#navigation-explore")
+                val navY = checkNotNull(nav.boundingBox()).y
+                val height = checkNotNull(page.viewportSize()).height
+                profile.scrollComposeIntoView(bottomInset = height - navY)
+                val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+                val bottom = minOf(viewport.y + viewport.height, checkNotNull(nav.boundingBox()).y)
+                for (visible in listOf(roundedTotal, rounding)) {
+                    val bounds = checkNotNull(visible.boundingBox())
+                    org.junit.jupiter.api.Assertions.assertTrue(
+                        bounds.height > 0 && bounds.y >= viewport.y - 1 && bounds.y + bounds.height <= bottom + 1,
+                        "Rounded score and expanded explanation must both be in the actual viewport above navigation",
+                    )
+                }
+            } else {
+                profile.getByText("Synthetic fixture.").scrollComposeIntoView(bottomInset = 24.0)
+            }
+            capture()
             details.locator("#candidate-preview-detail-close").clickComposeInMainList()
 
             page.locator("#candidate-preview-clear-pilot").clickComposeInMainList()
