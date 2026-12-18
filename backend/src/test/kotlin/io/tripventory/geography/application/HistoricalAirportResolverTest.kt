@@ -126,7 +126,7 @@ class HistoricalAirportResolverTest {
         assertEquals(
             setOf(
                 "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "UIO", "SVD", "MNI",
-                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT", "SXF"
+                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT", "SXF", "HYD", "CAN", "KMG"
             ),
             rows.map { it.iata }.toSet()
         )
@@ -201,6 +201,20 @@ class HistoricalAirportResolverTest {
             HistoricalIataCodeCatalog.parse(header + previous.replace("2017-02-13", "2017-02-14") + next)
         }
         assertTrue("overlapping IATA holdings for SVD" in error.message.orEmpty())
+    }
+
+    @Test
+    fun `Asian airport transfers select one physical holder at the date boundary`() {
+        val rows = HistoricalIataCodeCatalog.parse(
+            javaClass.getResourceAsStream("/catalogue/airport-historical-codes.tsv")!!.bufferedReader().use { it.readText() }
+        )
+        fun holder(code: String, date: String) = rows.single { it.iata == code && it.covers(LocalDate.parse(date)) }.ident
+        assertEquals("VOHY", holder("HYD", "2008-03-22"))
+        assertEquals("VOHS", holder("HYD", "2008-03-23"))
+        assertEquals("CN-0001", holder("CAN", "2004-08-04"))
+        assertEquals("ZGGG", holder("CAN", "2004-08-05"))
+        assertEquals("CN-0032", holder("KMG", "2012-06-27"))
+        assertEquals("ZPPP", holder("KMG", "2012-06-28"))
     }
 
 }
