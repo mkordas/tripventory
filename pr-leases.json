@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:country-picker-bounds-first": {
-      "owner": "dot:new:country-picker-bounds-first:1797622225984",
-      "key": "new:country-picker-bounds-first",
-      "operation": "new scoped reject-distant-territory-rings-first",
-      "expectedHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
-      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
-      "acquiredAt": "2026-12-18T19:30:26.765Z",
-      "leaseUntil": "2026-12-18T19:50:26.765Z"
-    }
-  }
+  "leases": {}
 }
