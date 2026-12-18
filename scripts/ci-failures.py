@@ -90,6 +90,8 @@ def assertions_from_reports(reports):
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
                 if "TimeoutError" in first:
+                    # Even the first Playwright line may contain raw selectors or private URLs.
+                    first = "com.microsoft.playwright.TimeoutError"
                     candidates = chain(
                         PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
                         PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),

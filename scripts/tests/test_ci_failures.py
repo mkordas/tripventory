@@ -159,7 +159,7 @@ else:
         (self.directory / "TEST-playwright.xml").write_text(
             '''<testsuite>
                <testcase classname="FlightsE2E" name="nearby sights">
-                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                 <failure message="com.microsoft.playwright.TimeoutError: #customer-private https://example.invalid/private">
                    Call log:
                    - waiting for locator("#customer-flight-alice-123") to be hidden
                    -   - waiting for locator("#discovery-sight-card") to be visible
@@ -179,13 +179,15 @@ else:
                </testsuite>''', encoding="utf-8")
         result, calls = self.invoke("--from-dir", self.directory)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("nearby sights | com.microsoft.playwright.TimeoutError: Error {; "
+        self.assertIn("nearby sights | com.microsoft.playwright.TimeoutError; "
                       "waiting for #discovery-sight-card to be visible", result.stdout)
         self.assertNotIn("stack-frame", result.stdout)
+        self.assertNotIn("customer-private", result.stdout)
+        self.assertNotIn("example.invalid/private", result.stdout)
         self.assertNotIn("customer label", result.stdout)
         self.assertNotIn("customer-flight-alice-123", result.stdout)
         self.assertNotIn("discovery-sight-card-private", result.stdout)
-        self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError: Error {", result.stdout)
+        self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError", result.stdout)
         self.assertEqual(len(result.stdout.splitlines()), 3)
         self.assertFalse(calls)
 
