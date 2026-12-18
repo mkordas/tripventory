@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "test-engineering-20261218T114500Z",
+      "key": "new:test-engineering",
+      "operation": "new independent Wrapped test-engineering PR",
+      "expectedHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T11:48:56.350Z",
+      "leaseUntil": "2026-12-18T12:08:56.350Z"
+    }
+  }
 }
