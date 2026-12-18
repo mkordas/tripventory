@@ -85,6 +85,15 @@ class PacketTest(unittest.TestCase):
         self.assertIn("stop on mismatch or uncertainty", post[0])
         self.assertIn("Do not query statusCheckRollup", post[0])
         self.assertIn("after a push", post[0])
+        precommit = [line for line in run.stdout.splitlines() if line.startswith("PRECOMMIT ")]
+        self.assertEqual(len(precommit), 1)
+        self.assertIn("git diff --cached --check", precommit[0])
+        self.assertIn("before committing", precommit[0])
+        self.assertIn("Keep required preflight", precommit[0])
+        body = [line for line in run.stdout.splitlines() if line.startswith("PRBODY ")]
+        self.assertEqual(len(body), 1)
+        self.assertIn("Preserve exact Claim metadata", body[0])
+        self.assertIn("before updating GitHub", body[0])
         self.assertNotIn("### TV-98766", run.stdout)
 
 
