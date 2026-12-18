@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -77,11 +76,8 @@ private fun LostToTimeRow(item: LostToTimeContactDto, onOpenFlight: ((String) ->
     val headline = strings.text(key, listOfNotNull(item.iataCode, item.airportName).joinToString(" · "))
     val detail = listOfNotNull(item.localDate, item.flightNumber, strings.text(UiTextAviation.AIRPORT_LOST_CLOSED, item.closedOn)).joinToString(" · ")
     val open = onOpenFlight?.let { { it(item.flightId) } }
-    var focused by remember(item.flightId, item.contact) { mutableStateOf(false) }
-    val rowTag = "lost-to-time-${item.flightId}-${item.contact}"
     val tap = if (open != null) {
         Modifier.clip(RoundedCornerShape(12.dp))
-            .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 if (event.key != Key.Enter) return@onPreviewKeyEvent false
                 // Keep one activation per press and do not also dispatch clickable's key handling.
@@ -93,7 +89,7 @@ private fun LostToTimeRow(item: LostToTimeContactDto, onOpenFlight: ((String) ->
     Row(
         Modifier.fillMaxWidth().then(tap).heightIn(min = 56.dp).padding(vertical = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$headline, $detail"; if (open != null) role = Role.Button }
-            .testTag(if (focused) "$rowTag-focused" else rowTag),
+            .testTag("lost-to-time-${item.flightId}-${item.contact}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

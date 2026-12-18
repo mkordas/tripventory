@@ -19,10 +19,10 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         shelf.scrollComposeIntoView()
         captureEvidence("lost-to-time-wide")
 
-        // New controls may sit between search and the archive row. Follow real
-        // tab order until Compose reports focus on this exact saved flight.
+        // The search input is the focusable control immediately before the only shelf row.
+        // Use the real canvas and Tab instead of focusing a mirrored DOM semantics node.
         page.locator("#airport-search").clickComposeInMainList()
-        focusArchiveRow(flight)
+        page.keyboard().press("Tab")
         page.keyboard().press("Enter")
         assertArchiveFlightOpened(flight)
         captureEvidence("lost-to-time-flight-wide")
@@ -59,20 +59,6 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         explorer.scrollComposeIntoView(bottomInset = 88.0)
         assertThat(page.locator("#lost-to-time")).hasCount(0)
         captureEvidence("lost-to-time-empty-phone")
-    }
-
-    private fun focusArchiveRow(flight: String) {
-        val focused = page.locator("#lost-to-time-$flight-ARRIVAL-focused")
-        repeat(24) {
-            page.keyboard().press("Tab")
-            try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
-                return
-            } catch (_: TimeoutError) {
-                // Wait for the next real focus target; never force DOM focus.
-            }
-        }
-        error("Tab did not reach the historical arrival for $flight")
     }
 
     private fun openArchiveShelf(): Pair<String, Locator> {
