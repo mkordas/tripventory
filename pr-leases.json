@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:417": {
+      "owner": "deep-review-20261218T2202Z-417",
+      "key": "pr:417",
+      "operation": "enforce disjoint historical IATA windows and support confirmed Montserrat citation",
+      "expectedHead": "afd1ffa94ea5f7e4a91b761b4a541ebba485df91",
+      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
+      "acquiredAt": "2026-12-18T22:02:58.778Z",
+      "leaseUntil": "2026-12-18T22:22:58.778Z"
+    }
+  }
 }
