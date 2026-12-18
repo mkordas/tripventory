@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance": {
+      "owner": "manual-ci-overscope-20261218",
+      "key": "new:ci-performance",
+      "operation": "new exact CI scope patch",
+      "expectedHead": "bd8e980e14de8992d7d7e224b8109f672febd918",
+      "baseHead": "bd8e980e14de8992d7d7e224b8109f672febd918",
+      "acquiredAt": "2026-12-18T11:02:57.561Z",
+      "leaseUntil": "2026-12-18T11:22:57.561Z"
+    }
+  }
 }
