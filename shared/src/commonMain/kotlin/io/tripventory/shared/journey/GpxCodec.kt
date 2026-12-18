@@ -95,15 +95,41 @@ object GpxCodec {
         val startSlot = result.size
         result += GpxStopSuggestion(GpxSuggestionKind.START, first.latitude, first.longitude, first.timeMillis, first.timeMillis)
         var endsAtLast = false
+        val minimumDwellMillis = DWELL_MIN_MINUTES * 60_000L
+        var timedRunEnd = 0
+        var latestRunTime = 0L
+        var canSkipByTime = false
         var i = 0
         while (i < points.size) {
             val anchor = points[i]
             val anchorTime = anchor.timeMillis
             if (anchorTime == null) { i++; continue }
+            if (i >= timedRunEnd) {
+                // A missing timestamp already stops the distance scan. Scan each timed run only once, even
+                // for dense short tracks where testing every distance for each anchor would be quadratic.
+                timedRunEnd = i
+                var earliestRunTime: Long = anchorTime
+                latestRunTime = anchorTime
+                var validCoordinates = true
+                while (timedRunEnd < points.size) {
+                    val point = points[timedRunEnd]
+                    val time = point.timeMillis ?: break
+                    earliestRunTime = minOf(earliestRunTime, time)
+                    latestRunTime = maxOf(latestRunTime, time)
+                    validCoordinates = validCoordinates && point.latitude in -90.0..90.0 && point.longitude in -180.0..180.0
+                    timedRunEnd++
+                }
+                // Do not change the original distance/subtraction path for invalid coordinates or extreme ranges.
+                canSkipByTime = validCoordinates && (earliestRunTime >= 0L || latestRunTime <= Long.MAX_VALUE + earliestRunTime)
+            }
+            if (canSkipByTime && latestRunTime - anchorTime <= minimumDwellMillis) {
+                i++
+                continue
+            }
             var j = i
             while (j + 1 < points.size && points[j + 1].timeMillis != null && km(anchor, points[j + 1]) <= DWELL_RADIUS_KM) j++
             val leftAt = points[j].timeMillis ?: anchorTime
-            if (j > i && leftAt - anchorTime > DWELL_MIN_MINUTES * 60_000L) {
+            if (j > i && leftAt - anchorTime > minimumDwellMillis) {
                 val cluster = points.subList(i, j + 1)
                 result += GpxStopSuggestion(GpxSuggestionKind.DWELL, cluster.map { it.latitude }.average(), cluster.map { it.longitude }.average(), anchorTime, leftAt)
                 if (i == 0) result.removeAt(startSlot)
