@@ -23,7 +23,8 @@ internal object UnescoSetSummary {
         title: String,
         subtitle: String,
         countries: (Int) -> String,
-        components: (Int) -> String
+        components: (Int) -> String,
+        scores: Map<String, io.tripventory.shared.api.SightScore> = emptyMap(),
     ): WorldSetSummary = WorldSetSummary(
         id = "unesco-heritage",
         title = title,
@@ -36,7 +37,8 @@ internal object UnescoSetSummary {
             WorldSetMemberPreview(label = it.name, detail = detail(it, countries, components), visited = it.visited, entityId = it.geoEntityId,
                 unescoKind = unescoKind(it.unescoKind), artKey = it.illustrationAssetKey,
                 categoryCode = it.categoryCode, worldSetCodes = it.worldSetCodes,
-                thumbnailCategoryCode = it.thumbnailCategoryCode, countryName = it.countryName)
+                thumbnailCategoryCode = it.thumbnailCategoryCode, countryName = it.countryName,
+                score = scores[it.geoEntityId])
         }
     )
 }

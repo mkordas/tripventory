@@ -28,5 +28,12 @@ class ExploreScoreShortcutTest {
         assertNull(visited.minimumScoreDimension)
         assertNull(visited.topScoreCount)
         assertEquals(original.countryIso3, visited.countryIso3)
+        val gems = ExploreScoreShortcut.HIDDEN_GEMS.applyTo(original)
+        assertEquals(ExploreStatusFilter.NOT_BEEN, gems.status)
+        assertEquals(setOf("RARE", "EPIC", "LEGENDARY", "MYTHIC"), gems.rarities.map { it.name }.toSet())
+        assertEquals(original.countryIso3, gems.countryIso3)
+        assertNull(gems.minimumScoreHundredths)
+        assertNull(gems.topScoreCount)
+        assertEquals(io.tripventory.shared.explore.ExploreSort.RARITY, ExploreScoreShortcut.HIDDEN_GEMS.sort)
     }
 }

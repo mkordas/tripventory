@@ -109,6 +109,7 @@ interface TravelDataApi {
     suspend fun listTopSights(): List<SightCatalogItemDto>
     suspend fun candidatePreview(knownRevision: String? = null): CandidatePreviewSnapshotDto? =
         throw UnsupportedOperationException("Candidate preview not configured")
+    suspend fun candidatePilotAccess(): Boolean = false
     /** The UNESCO World Heritage set with the caller's collected state (TV-294). */
     suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
@@ -309,6 +310,10 @@ class KtorTravelDataApi(
         } catch (error: RedirectResponseException) {
             if (error.response.status == HttpStatusCode.NotModified) null else throw error
         }
+    }
+
+    override suspend fun candidatePilotAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/explore/candidate-preview/pilot-access") { auth(token) }.body()
     }
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->

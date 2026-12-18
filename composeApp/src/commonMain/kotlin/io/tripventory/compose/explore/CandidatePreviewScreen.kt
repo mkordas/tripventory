@@ -39,6 +39,7 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.rememberOpenTextFile
 import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
+import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
@@ -128,12 +129,19 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     val resultListState = rememberLazyListState()
     val pilotKey = OfflineReadCache.KEY_PRIVATE_SIGHT_SCORE_PILOT
     val pilotSerializer = String.serializer()
-    var pilot by remember(accountNamespace) {
-        mutableStateOf(
-            readCache.load(pilotKey, pilotSerializer)
+    var pilotAllowed by remember(accountNamespace, api) { mutableStateOf(false) }
+    var pilot by remember(accountNamespace, api) { mutableStateOf<Map<String, SightScore>>(emptyMap()) }
+    LaunchedEffect(accountNamespace, api, retry) {
+        val allowed = cancellableRunCatching { api.candidatePilotAccess() }.getOrNull()
+        if (allowed == true) {
+            pilot = readCache.load(pilotKey, pilotSerializer)
                 ?.let { runCatching { PrivateSightScorePilot.parse(it) }.getOrNull() }
                 .orEmpty()
-        )
+        } else {
+            pilot = emptyMap()
+            if (allowed == false) readCache.remove(pilotKey)
+        }
+        pilotAllowed = allowed == true
     }
     var pilotError by remember(accountNamespace) { mutableStateOf<String?>(null) }
     fun resetPilotSelection() {
@@ -145,7 +153,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     }
     val importPilot = key(accountNamespace) {
         rememberOpenTextFile(listOf("tsv"), PrivateSightScorePilot.MAX_BYTES) { picked ->
-            if (picked != null) {
+            if (picked != null && pilotAllowed) {
                 val imported = if (picked.tooLarge) null else
                     runCatching { PrivateSightScorePilot.parse(picked.content) }.getOrNull()
                 if (imported == null || snapshot?.places?.none { imported.containsKey(it.id) } != false) {
@@ -211,7 +219,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
             label = { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_SEARCH)) },
             modifier = Modifier.fillMaxWidth().testTag("candidate-preview-search"),
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (pilotAllowed) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = importPilot, modifier = Modifier.testTag("candidate-preview-import-pilot")) {
                 Text(strings.text(UiTextWorld.SIGHT_PILOT_IMPORT))
             }

@@ -95,7 +95,8 @@ internal data class WorldSetMemberPreview(
     val relatedUnescoKind: UnescoKind? = null,
     val relatedUnescoRefs: List<String> = emptyList(),
     val relatedUnescoLabels: Map<String, String> = emptyMap(),
-    val countryName: String? = null
+    val countryName: String? = null,
+    val score: io.tripventory.shared.api.SightScore? = null,
 )
 
 /** Summary model for a curated collectible World Set card on Explore. */
@@ -447,6 +448,7 @@ private fun WorldSetMemberRow(
                     countryName = member.countryName,
                     countriesByName = countriesByName
                 )
+                member.score?.let { CollectionSightScore(it) }
                 // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
                 if (memberId == null || onOpenMember == null) member.unescoKind?.let {
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },

@@ -64,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.compose.explore.CollectionMemberMetadata
+import io.tripventory.compose.explore.CollectionSightScore
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
@@ -184,6 +185,7 @@ internal fun CollectionsCard(
     showHeading: Boolean = true,
     representedSystemCodes: Set<String> = emptySet(),
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
+    sightScores: Map<String, io.tripventory.shared.api.SightScore> = emptyMap(),
     canBrowseSystemSet: (String) -> Boolean = { false },
     onBrowseSystemSet: ((String, io.tripventory.compose.explore.SetMemberFilter) -> Unit)? = null,
 ) {
@@ -487,6 +489,7 @@ internal fun CollectionsCard(
                                         CollectionMemberRow(
                                             member = member,
                                             showType = member.entityType != "ATTRACTION",
+                                            score = sightScores[member.geoEntityId].takeIf { member.entityType == "ATTRACTION" },
                                             countriesByName = countriesByName,
                                             modifier = Modifier.weight(1f).fillMaxHeight(),
                                             onOpen = onOpenEntity?.let { open -> { focus.clearFocus(force = true); open(member.geoEntityId) } },
@@ -629,6 +632,7 @@ private fun CollectionChoice(
 private fun CollectionMemberRow(
     member: CollectionMemberDto,
     showType: Boolean,
+    score: io.tripventory.shared.api.SightScore?,
     onOpen: (() -> Unit)?,
     onRemove: (() -> Unit)?,
     removalEnabled: Boolean,
@@ -675,6 +679,7 @@ private fun CollectionMemberRow(
                         countryName = member.countryName,
                         countriesByName = countriesByName
                     )
+                    score?.let { CollectionSightScore(it) }
                 }
                 if (member.visited) CollectionVisitMark()
             }

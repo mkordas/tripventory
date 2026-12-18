@@ -20,7 +20,21 @@ party requests; source/licence links open only on explicit tap.
 
 Data Doctor rejects missing files, unregistered assets, mismatched hashes,
 invalid or duplicate canonical IDs, missing attribution and oversized images.
-A blank ledger is intentional until actual rights are verified. No stock or
+An empty ledger is valid until actual rights are verified. No stock or
 sample image is passed off as the actual landmark. Expand beyond the budget
 only with a first-party storage/offline cache integration, not by bloating app
 downloads.
+
+
+## First source-reviewed fallback: Iguazú Falls
+
+The 330 × 175 Commons thumbnail of **Iguazu Falls Panorama 2009.jpg** is
+credited to Mariordo (Mario Roberto Durán Ortiz), under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+[File and license evidence](https://commons.wikimedia.org/w/index.php?title=File:Iguazu_Falls_Panorama_2009.jpg&oldid=1304734964).
+The image shows the broad transboundary cascade system from the Brazilian side;
+it is not a photograph of a different site or a claim that the viewpoint is
+the whole attraction. We reuse the upstream resize without further edits. The
+curated stable seed is `TRIPVENTORY_SIGHT:iguazu-falls`; neither of the separate
+UNESCO park entities inherits this photo. Approved individual artwork wins
+as soon as it exists on a detail screen.

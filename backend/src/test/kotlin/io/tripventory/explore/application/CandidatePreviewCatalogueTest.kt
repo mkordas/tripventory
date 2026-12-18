@@ -28,6 +28,25 @@ class CandidatePreviewCatalogueTest {
         assertEquals("9/11 Memorial", snapshot.places.first { it.id == "9-11-memorial" }.name)
     }
     @Test
+    fun `pilot entitlement denies missing or malformed config and other accounts without caching`() {
+        val owner = UUID(0, 1)
+        var account: UUID? = owner
+        val user = object : CurrentUserProvider {
+            override fun requireUserId(): UUID = account ?: throw UnauthorizedException("No session")
+        }
+        val catalogue = CandidatePreviewCatalogue()
+        assertEquals(false, CandidatePreviewController(user, catalogue).pilotAccess().body)
+        assertEquals(false, CandidatePreviewController(user, catalogue, "0-0-0-0-1").pilotAccess().body)
+        val enabled = CandidatePreviewController(user, catalogue, owner.toString())
+        assertEquals(true, enabled.pilotAccess().body)
+        assertEquals("no-store", enabled.pilotAccess().headers.cacheControl)
+        account = UUID(0, 2)
+        assertEquals(false, enabled.pilotAccess().body)
+        account = null
+        assertFailsWith<UnauthorizedException> { enabled.pilotAccess() }
+    }
+
+    @Test
     fun `conditional read verifies session and returns no payload for the same revision`() {
         var authorized = true
         val user = object : CurrentUserProvider {

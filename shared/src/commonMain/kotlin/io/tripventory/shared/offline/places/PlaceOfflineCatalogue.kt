@@ -4,6 +4,8 @@ import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.explore.ExploreCatalogue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -24,6 +26,10 @@ class PlaceOfflineCatalogue(
 ) {
     private val lock = Mutex()
     private var index: PlaceSearchIndex? = null
+    private val _snapshotUpdates = MutableStateFlow(0)
+    /** Invalidate visible projections only after a verified snapshot is replaced. */
+    val snapshotUpdates = _snapshotUpdates.asStateFlow()
+
 
     /** Diacritic-insensitive prefix search across offline World Sets and core cities; empty without a verified copy. */
     suspend fun search(query: String, entityType: String? = null, limit: Int = 12): List<PlaceSnapshotEntryDto> =
@@ -65,7 +71,12 @@ class PlaceOfflineCatalogue(
 
     /** Refreshes from the server; an updated copy invalidates the in-memory index so the next query reloads it. */
     suspend fun refresh(): PlaceRefreshResult = withContext(dispatcher) {
-        sync.refresh().also { if (it is PlaceRefreshResult.Updated) lock.withLock { index = null } }
+        sync.refresh().also {
+            if (it is PlaceRefreshResult.Updated) lock.withLock {
+                index = null
+                _snapshotUpdates.value++
+            }
+        }
     }
 
     private suspend fun index(): PlaceSearchIndex = lock.withLock {

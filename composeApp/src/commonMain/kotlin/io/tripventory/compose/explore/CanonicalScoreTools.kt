@@ -34,7 +34,25 @@ import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.api.SightRanking
 import io.tripventory.shared.api.TravelScoreProfile
 import io.tripventory.shared.explore.InkState
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.explore.ExplorePlace
 import kotlin.math.roundToInt
+
+/** The existing Rare+ uncollected lens, ranked by the exact published score. */
+internal fun rankedHiddenGems(
+    places: List<ExplorePlace>,
+    visitedIds: Set<String>,
+    stateKnown: Boolean,
+): List<ExplorePlace> {
+    if (!stateKnown) return emptyList()
+    return places.asSequence()
+        .filter { (it.rarity ?: RarityTier.COMMON) >= RarityTier.RARE && it.id !in visitedIds }
+        .mapNotNull { place -> place.publishedScore?.score?.totalTenThousandths?.let { place to it } }
+        .sortedWith(compareByDescending<Pair<ExplorePlace, Int>> { it.second }.thenBy { it.first.id })
+        .take(3)
+        .map { it.first }
+        .toList()
+}
 
 /** Private, deterministic discovery over canonical, reviewed facts; never operates on research candidates. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -121,6 +139,24 @@ internal fun CanonicalScoreTools(
                             Text(strings.text(dimension.labelKey()), Modifier.weight(1f))
                             Text(strings.decimal(((dna.averageHundredths[dimension.ordinal] + 5) / 10) / 10.0, 1))
                         }
+                    }
+                }
+            }
+        }
+
+        val hiddenGems = remember(scored, visited, uiState.stateKnown) {
+            rankedHiddenGems(scored, visited.mapTo(hashSetOf()) { it.id }, uiState.stateKnown)
+        }
+        if (hiddenGems.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth().testTag("canonical-score-hidden-gems")) {
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS), style = MaterialTheme.typography.titleMedium)
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS_NOTE), style = MaterialTheme.typography.bodySmall)
+                hiddenGems.forEach { place ->
+                    TextButton(onClick = { expanded = false; onOpen(place.id) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("canonical-score-hidden-gem-${place.id}")) {
+                        Text(place.name, Modifier.weight(1f))
+                        Text(requireNotNull(place.publishedScore).score.display(strings))
                     }
                 }
             }

@@ -531,6 +531,8 @@ object UiTextWorld {
     const val SIGHT_SCORE_BEST_VISITED = "sight.score.best.visited"
     const val SIGHT_SCORE_EXPLORE_MORE = "sight.score.explore.more"
     const val SIGHT_SCORE_COVERAGE = "sight.score.coverage"
+    const val SIGHT_SCORE_HIDDEN_GEMS = "sight.score.gems"
+    const val SIGHT_SCORE_HIDDEN_GEMS_NOTE = "sight.score.gems.note"
     const val SIGHT_SCORE_PERSONAL = "sight.score.personal"
     const val SIGHT_SCORE_PERSONAL_NOTE = "sight.score.personal.note"
     const val SIGHT_SCORE_RESET = "sight.score.reset"

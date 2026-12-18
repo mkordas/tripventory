@@ -45,13 +45,22 @@ internal enum class ExploreScoreShortcut(
     private val minimum: Int?,
 ) {
     UNVISITED(ExploreStatusFilter.NOT_BEEN, 900),
-    BEST_VISITED(ExploreStatusFilter.BEEN, null);
+    BEST_VISITED(ExploreStatusFilter.BEEN, null),
+    HIDDEN_GEMS(ExploreStatusFilter.NOT_BEEN, null);
+
+    val sort: ExploreSort
+        get() = if (this == HIDDEN_GEMS) ExploreSort.RARITY else ExploreSort.SCORE
 
     fun applyTo(filter: ExploreFilter): ExploreFilter = filter.copy(
         status = status,
         minimumScoreHundredths = minimum,
         minimumScoreDimension = null,
         topScoreCount = null,
+        rarities = if (this == HIDDEN_GEMS) {
+            io.tripventory.shared.domain.RarityTier.entries.filterTo(mutableSetOf()) {
+                it >= io.tripventory.shared.domain.RarityTier.RARE
+            }
+        } else filter.rarities,
     )
 }
 
@@ -427,8 +436,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     fun applyScoreShortcut(shortcut: ExploreScoreShortcut) {
+        if (!_uiState.value.stateKnown) return
         applyFilter({ shortcut.applyTo(this) }) {
-            copy(query = query.copy(sort = ExploreSort.SCORE))
+            copy(query = query.copy(sort = shortcut.sort))
         }
     }
 

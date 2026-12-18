@@ -326,9 +326,9 @@ internal fun EntityDetailPage(
                                     }
                                 } else {
                                     summary(Modifier.fillMaxWidth())
-                                    if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
-                                        ApprovedPlacePhotoFallback(card.id, card.name)
-                                    }
+                                }
+                                if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
+                                    ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
                                 if (sheetOpen) {
                                     LaunchedEffect(openCheckIn) {

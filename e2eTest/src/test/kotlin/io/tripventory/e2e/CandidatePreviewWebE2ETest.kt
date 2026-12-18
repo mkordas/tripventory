@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -14,6 +15,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `candidate map loads searches restores and revalidates the research snapshot`() = withFailureArtifact {
         openPreview()
         assertThat(page.locator("#candidate-preview-count")).containsText("candidate places")
+        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
         captureEvidence("candidate-preview-wide")
 
         page.fillCompose("Search candidate places", "krakow", testTagOverride = "candidate-preview-search")
@@ -72,6 +74,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
                 "id\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale\n" +
                     "sagrada-familia\t991\t900\t900\t900\t900\thttps://example.invalid/synthetic\tSynthetic fixture.\n"
             )
+            // Only synthetic fixture data is loaded after the simulated owner grant.
+            page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
+            }
             openPreview()
             val sort = page.locator("#candidate-preview-score-sort")
             assertThat(sort).hasCount(0)
@@ -126,6 +132,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(sort).hasCount(0)
             assertThat(page.locator("#candidate-preview-map")).isVisible()
         } finally {
+            page.unroute("**/api/v1/explore/candidate-preview/pilot-access")
             Files.deleteIfExists(file)
         }
     }

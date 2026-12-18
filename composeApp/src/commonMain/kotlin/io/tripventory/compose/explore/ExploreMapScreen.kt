@@ -391,6 +391,12 @@ internal fun ExploreMapScreen(
                                 }
                             } else null,
                         )
+                        if (uiState.stateKnown) {
+                            TextButton(
+                                onClick = { viewModel.applyScoreShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
+                                modifier = Modifier.testTag("explore-hidden-gems"),
+                            ) { Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS)) }
+                        }
                         if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
