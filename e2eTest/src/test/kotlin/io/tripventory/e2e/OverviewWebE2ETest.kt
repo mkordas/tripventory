@@ -739,18 +739,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-sight-map")
         map.scrollComposeIntoView()
 
-        fun exposedPin(): Locator? {
-            val viewport = checkNotNull(page.viewportSize()) { "The screenshot context must define a viewport" }
-            val card = preview.boundingBox() ?: return null
-            return pins.all().firstOrNull { pin ->
-                val box = pin.boundingBox() ?: return@firstOrNull false
-                val x = box.x + box.width / 2
-                val y = box.y + box.height / 2
-                (x < card.x || x > card.x + card.width || y < card.y || y > card.y + card.height) &&
-                    x > 0 && x < viewport.width && y > 0 && y < viewport.height
-            }
-        }
-        if (exposedPin() == null) {
+        // A camera update clips pins and changes their order. Inspect all current pins
+        // in one browser turn, then click the stable identity instead of a transient nth().
+        val previewId = checkNotNull(preview.getAttribute("id"))
+        fun exposedPinId(): String? = pins.evaluateAll(
+            """(nodes, previewId) => {
+                const card = document.getElementById(previewId)?.getBoundingClientRect();
+                const map = document.getElementById('explore-sight-map')?.getBoundingClientRect();
+                if (!card || !map) return null;
+                for (const pin of nodes) {
+                    const box = pin.getBoundingClientRect();
+                    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+                    if (box.width > 0 && box.height > 0 &&
+                        x > Math.max(0, map.left) && x < Math.min(innerWidth, map.right) &&
+                        y > Math.max(0, map.top) && y < Math.min(innerHeight, map.bottom) &&
+                        (x < card.left || x > card.right || y < card.top || y > card.bottom)) return pin.id;
+                }
+                return null;
+            }""".trimIndent(),
+            previewId,
+        ) as? String
+        if (exposedPinId() == null) {
             // Keep the selected parent and bring its pins above the compact preview with a real drag.
             val box = checkNotNull(map.boundingBox())
             val x = box.x + box.width * 0.4
@@ -760,8 +769,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.mouse().move(x, y - 45)
             page.mouse().up()
         }
-        page.waitForCondition { exposedPin() != null }
-        checkNotNull(exposedPin()).clickCompose()
+        var pinId: String? = null
+        page.waitForCondition {
+            pinId = exposedPinId()
+            pinId != null
+        }
+        page.locator("[id='${checkNotNull(pinId)}']").clickCompose()
         preview.waitFor()
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
