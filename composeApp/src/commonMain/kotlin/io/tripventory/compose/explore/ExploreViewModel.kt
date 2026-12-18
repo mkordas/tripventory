@@ -193,24 +193,22 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         }
                     }
                     is PlaceRefreshResult.Unchanged -> {
-                        // The sync verified this exact local version. Reuse the current-locale edition
-                        // instead of decoding and rebuilding it a second time on HTTP 304.
-                        // With no initial map edition, recover a complete edition written concurrently
-                        // (for example, when the request started with a legacy search-only snapshot).
-                        val current = cached?.takeIf { it.version == outcome.version }
+                        // Reuse only the edition confirmed by sync and still present in storage.
+                        val storedVersion = cancellableRunCatching { placeCatalogue.storedVersion() }.getOrNull()
+                        val current = cached?.takeIf { it.version == outcome.version && it.version == storedVersion }
                             ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
-                                ?.takeIf { cached == null || it.version == outcome.version }
+                        val confirmed = current != null && current.version == outcome.version
                         if (current != null) {
-                            refreshAttempted = true
+                            refreshAttempted = confirmed
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
                                     catalogue = current,
                                     catalogueLoading = false,
-                                    catalogueFresh = true,
+                                    catalogueFresh = confirmed,
                                     catalogueOffline = false,
-                                    catalogueError = null,
+                                    catalogueError = if (confirmed) null else IllegalStateException("Explore edition changed during refresh"),
                                     catalogueLoadedDate = catalogueLoadedDate ?: today,
                                 )
                             }
