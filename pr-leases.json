@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:350": {
+      "owner": "dot:backlog:350:1797626362729",
+      "key": "pr:350",
+      "operation": "correct existing catalogue PR progress tally",
+      "expectedHead": "ad4163837d21e6cd7bccb37a28d0d7d27a0ad816",
+      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
+      "acquiredAt": "2026-12-18T20:39:22.729Z",
+      "leaseUntil": "2026-12-18T20:59:22.729Z"
+    }
+  }
 }
