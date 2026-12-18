@@ -1,5 +1,17 @@
 package io.tripventory.shared.explore
 
+/** Keep the original localized options and order, even when the query omits accents. */
+fun <T> filterExploreOptionsByQuery(
+    options: List<T>,
+    query: String,
+    code: (T) -> String,
+    label: (T) -> String,
+): List<T> {
+    val needle = ExploreText.fold(query.trim())
+    if (needle.isEmpty()) return options
+    return options.filter { ExploreText.fold(code(it)).contains(needle) || ExploreText.fold(label(it)).contains(needle) }
+}
+
 /** Shared deterministic Latin search folding; not a general transliterator. */
 internal object ExploreText {
     // Common KMP Latin folding, including decomposed accents and non-decomposing letters.

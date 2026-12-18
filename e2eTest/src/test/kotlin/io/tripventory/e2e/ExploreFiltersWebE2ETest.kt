@@ -17,6 +17,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()
+        page.fillCompose("Find an option", "Cote", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("#explore-filter-country-CIV")).containsText("Côte d’Ivoire")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         assertThat(page.locator("#explore-filter-country-FRA")).containsText("France")
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
