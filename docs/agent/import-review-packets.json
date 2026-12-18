@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "tickets": {
+    "TV-700": {
+      "risk": [
+        "Stage only canonical country proposals; keep unknown precision, distinguish ambiguity and duplicates, and never write visits before explicit confirmation.",
+        "Recheck the signed-in account and manual-marking permission at confirmation; never disclose another account's pending rows."
+      ],
+      "anchors": [
+        {
+          "path": "backend/src/main/kotlin/io/tripventory/intelligence/api/CountryHistoryController.kt",
+          "anchor": "class CountryHistoryController(",
+          "after": 24
+        },
+        {
+          "path": "backend/src/main/kotlin/io/tripventory/intelligence/application/CountryHistoryStagingService.kt",
+          "anchor": "fun stage(userId: UUID",
+          "after": 20
+        },
+        {
+          "path": "backend/src/main/kotlin/io/tripventory/intelligence/application/CountryHistoryStagingService.kt",
+          "anchor": "fun confirmSelected(userId: UUID",
+          "after": 20
+        },
+        {
+          "path": "backend/src/test/kotlin/io/tripventory/intelligence/CountryHistoryProposalIntegrationTest.kt",
+          "anchor": "class CountryHistoryProposalIntegrationTest",
+          "after": 25
+        }
+      ]
+    },
+    "TV-701": {
+      "risk": [
+        "Opening or closing the import surface must preserve the user's global country lens; keep any import-only selector local and reversible.",
+        "Show pending-read failure with a retry, distinct from a genuinely empty result; preserve safe in-progress edits and discard stale account results.",
+        "Associate consent text with one operable, labelled control; stage without committing visits, confirm only selected rows, and label reveal counts accurately.",
+        "Before coding pin fixtures for lens preservation, pending empty/error/retry, and keyboard consent; after fixes independently re-review the affected delta."
+      ],
+      "anchors": [
+        {
+          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/App.kt",
+          "anchor": "if (route == AppRoute.FlightImport) {",
+          "after": 27
+        },
+        {
+          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/FlightImportHubScreen.kt",
+          "anchor": "fun FlightImportHubScreen(",
+          "after": 20
+        },
+        {
+          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt",
+          "anchor": "suspend fun stagedProposals():",
+          "after": 9
+        },
+        {
+          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt",
+          "anchor": "override suspend fun stagedProposals()",
+          "after": 16
+        },
+        {
+          "path": "backend/src/main/kotlin/io/tripventory/intelligence/api/CountryHistoryController.kt",
+          "anchor": "class CountryHistoryController(",
+          "after": 24
+        },
+        {
+          "path": "backend/src/main/kotlin/io/tripventory/intelligence/application/CountryHistoryStagingService.kt",
+          "anchor": "fun confirmSelected(userId: UUID",
+          "after": 20
+        }
+      ]
+    }
+  }
+}
