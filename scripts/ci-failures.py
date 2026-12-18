@@ -30,6 +30,18 @@ TEST_STEPS = {
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
+# Only literal selectors reviewed from the repository's E2E tests may reach output.
+# A syntactically valid CSS ID can still contain an account or record identifier.
+PLAYWRIGHT_REVIEWED_IDS = frozenset({
+    "#discovery-sight-card",
+    "#flight-origin-focus-ready",
+    "#motion-keyboard",
+})
+PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
+PLAYWRIGHT_ID_WAIT = re.compile(
+    r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
+    r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
+)
 
 
 def gh(repo, path, *, paginate=False, output=None):
@@ -78,6 +90,17 @@ def assertions_from_reports(reports):
                     continue
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
+                if (element.get("type") == PLAYWRIGHT_TIMEOUT_TYPE or first == PLAYWRIGHT_TIMEOUT_TYPE
+                        or first.startswith(f"{PLAYWRIGHT_TIMEOUT_TYPE}:")):
+                    # Even the first Playwright line may contain raw selectors or private URLs.
+                    first = PLAYWRIGHT_TIMEOUT_TYPE
+                    candidates = chain(
+                        PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
+                        PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),
+                    )
+                    call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
+                    if call:
+                        first += f"; waiting for {call['id']} to be {call['state']}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:
