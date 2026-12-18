@@ -262,6 +262,31 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `history retry handoff releases if another refresh invalidates it before the effect`() = runTest {
+        val cache = OfflineReadCache(TestCacheStorage(), "acct-1")
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-current", emptyList())) }
+        val store = ExploreStateStore("acct-1", api, cache, OfflineOutbox(MapSettingsFake(), "acct-1"))
+
+        // Retry has published a live revision, but Compose has not started the history effect.
+        val handedOff = requireNotNull(store.refresh("ed-1").historyRevision)
+        assertFalse(canRetryHistory(false, false, handedOff, store.snapshot.value.historyRevision))
+
+        api.handler = { throw IllegalStateException("connection lost during another refresh") }
+        val invalidated = store.refresh()
+        assertTrue(shouldOfferHistoryRetry(invalidated, requestFailed = false))
+        assertTrue(canRetryHistory(false, false, handedOff, invalidated.historyRevision),
+            "An ineligible revision has no request effect to release the gate")
+        assertFalse(canRetryHistory(true, false, handedOff, invalidated.historyRevision),
+            "Invalidation must not unlock an unrelated active refresh")
+        assertFalse(canRetryHistory(false, true, handedOff, invalidated.historyRevision),
+            "Invalidation must not unlock an unrelated active history request")
+
+        api.handler = { ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-new", emptyList())) }
+        assertTrue(canRetryHistory(false, false, handedOff, store.refresh().historyRevision),
+            "A superseding revision must not inherit the obsolete handoff")
+    }
+
+    @Test
     fun `offline failure, edition mismatch, and quota exceeded surface explicit stale labels`() = runTest {
         val storage = TestCacheStorage()
         val settings = MapSettingsFake()

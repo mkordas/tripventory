@@ -438,7 +438,12 @@ internal fun shouldOfferHistoryRetry(snapshot: ExploreStoreSnapshot, requestFail
     requestFailed || (snapshot.historyRevision == null &&
         snapshot.freshness == ExploreFreshness.STALE_OFFLINE && snapshot.lastError != null)
 
-internal fun canRetryHistory(refreshing: Boolean, loading: Boolean): Boolean = !refreshing && !loading
+internal fun canRetryHistory(
+    refreshing: Boolean,
+    loading: Boolean,
+    handoffRevision: String? = null,
+    eligibleRevision: String? = null,
+): Boolean = !refreshing && !loading && (handoffRevision == null || handoffRevision != eligibleRevision)
 
 @Composable
 private fun EntityWantActions(
@@ -459,18 +464,24 @@ private fun EntityWantActions(
     var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
     var historyRetry by remember(store, entityId) { mutableStateOf(0) }
     var refreshingHistory by remember(store, entityId) { mutableStateOf(false) }
-    var loadingHistory by remember(store, entityId) { mutableStateOf(false) }
+    var historyHandoffRevision by remember(store, entityId) { mutableStateOf<String?>(null) }
+    var historyRequest by remember(store, entityId) { mutableStateOf<Any?>(null) }
     LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
+        val eligible = store.snapshot.value.historyRevision
+        if (historyHandoffRevision != eligible) historyHandoffRevision = null
         val revision = snap.historyRevision ?: return@LaunchedEffect
-        if (store.snapshot.value.historyRevision != revision) return@LaunchedEffect
-        loadingHistory = true
+        // A manual refresh launches exactly one effect via historyRetry after it finishes.
+        if (eligible != revision || refreshingHistory) return@LaunchedEffect
+        val request = Any()
+        historyRequest = request
+        historyHandoffRevision = null
         try {
             cancellableRunCatching { store.closedHistory(entityId, revision) }
                 .onSuccess { history = it; historyFailed = false }
                 .onFailure { historyFailed = true }
         } finally {
-            loadingHistory = false
-            refreshingHistory = false
+            // A cancelled older effect cannot release a newer request's gate.
+            if (historyRequest === request) historyRequest = null
         }
     }
     if (snap.serverRevision == null || snap.editionMismatch) {
@@ -504,22 +515,20 @@ private fun EntityWantActions(
         if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
         if (shouldOfferHistoryRetry(snap, historyFailed)) {
             TextButton(
-                enabled = canRetryHistory(refreshingHistory, loadingHistory),
+                enabled = canRetryHistory(refreshingHistory, historyRequest != null, historyHandoffRevision, snap.historyRevision),
                 onClick = {
-                    if (canRetryHistory(refreshingHistory, loadingHistory)) {
+                    val eligible = store.snapshot.value.historyRevision
+                    if (canRetryHistory(refreshingHistory, historyRequest != null, historyHandoffRevision, eligible)) {
                         refreshingHistory = true
                         scope.launch {
-                            var handedOffToHistory = false
                             try {
-                                val previous = store.snapshot.value.historyRevision
                                 val refreshed = store.refresh().historyRevision
-                                if (refreshed != null) {
-                                    // Keep the button disabled across the refresh → history handoff.
-                                    handedOffToHistory = true
-                                    if (refreshed == previous) historyRetry++
-                                }
+                                historyHandoffRevision = refreshed
+                                if (refreshed != null) historyRetry++
                             } finally {
-                                if (!handedOffToHistory) refreshingHistory = false
+                                // Only this coroutine owns the refresh lock. The handoff can
+                                // block Retry only while the same revision is still eligible.
+                                refreshingHistory = false
                             }
                         }
                     }
