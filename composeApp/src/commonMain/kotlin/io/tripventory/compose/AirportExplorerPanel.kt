@@ -411,6 +411,9 @@ private fun AirportIdentityCard(
                     Text(location, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
             }
+            if (airport.lifecycleStatus == "ACTIVE" && !airport.timeZoneId.isNullOrBlank()) {
+                AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
+            }
             Text(
                 listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
