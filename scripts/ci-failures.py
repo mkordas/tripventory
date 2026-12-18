@@ -237,7 +237,9 @@ def main():
             reports = (root for root in xml_roots(
                 (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
                 skip_bad_encoding=True,
-            ) if root.tag in {"testsuite", "testsuites"})
+            ) if root.tag == "testsuite" or (
+                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+            ))
             first = next(reports, None)
             if first is None:
                 print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",

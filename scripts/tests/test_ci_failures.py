@@ -141,6 +141,8 @@ else:
         (self.directory / "TEST-unrelated.xml").write_text("<not-junit/>", encoding="utf-8")
         (self.directory / "TEST-bad-encoding.xml").write_bytes(
             b'<?xml version="1.0" encoding="no-such-encoding"?><testsuite/>')
+        (self.directory / "TEST-empty-wrapper.xml").write_text(
+            "<testsuites><unrelated/></testsuites>", encoding="utf-8")
         check_pending()
 
     def test_offline_accepts_valid_junit_without_assertions(self):
