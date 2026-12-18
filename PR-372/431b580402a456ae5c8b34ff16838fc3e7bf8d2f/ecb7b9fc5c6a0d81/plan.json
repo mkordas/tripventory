@@ -1,0 +1,20 @@
+{
+  "pr": 372,
+  "head": "431b580402a456ae5c8b34ff16838fc3e7bf8d2f",
+  "revision": "431b580402a456ae5c8b34ff16838fc3e7bf8d2f",
+  "spec": "auto",
+  "views": [
+    "quick-capture-wide",
+    "quick-capture-phone",
+    "quick-story-wide",
+    "quick-story-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "quick-capture-wide": "desktop",
+    "quick-capture-phone": "mobile",
+    "quick-story-wide": "desktop",
+    "quick-story-phone": "mobile"
+  },
+  "key": "ecb7b9fc5c6a0d81"
+}
