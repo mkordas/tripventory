@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:331": {
-      "owner": "merge-20261218T1050Z-doc",
-      "key": "pr:331",
-      "operation": "fix evidence reference",
-      "expectedHead": "0cd565700a6100a962c0a05f1f0b7629d1265a6d",
-      "baseHead": "9e22fe9861a62179f975f2c8e51f1410c9b0664f",
-      "acquiredAt": "2026-12-18T10:50:23.814Z",
-      "leaseUntil": "2026-12-18T11:10:23.814Z"
-    }
-  }
+  "leases": {}
 }
