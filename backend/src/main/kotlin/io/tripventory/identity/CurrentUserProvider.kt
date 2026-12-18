@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Profile
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.stereotype.Component
+import org.springframework.web.context.request.RequestContextHolder
+import org.springframework.web.context.request.ServletRequestAttributes
 import java.util.UUID
 
 interface CurrentUserProvider {
@@ -18,9 +20,22 @@ interface CurrentUserProvider {
 @Component
 @Profile("local")
 class LocalCurrentUserProvider(
-    @Value("\${tripventory.local.user-id}") private val userId: UUID
+    @Value("\${tripventory.local.user-id}") private val userId: UUID,
+    @Value("\${tripventory.local.e2e-parallel:false}") private val e2eParallel: Boolean = false,
+    @Value("\${server.address:}") private val serverAddress: String = ""
 ) : CurrentUserProvider {
-    override fun requireUserId(): UUID = userId
+    init {
+        require(!e2eParallel || serverAddress == "127.0.0.1") {
+            "Parallel E2E requires a loopback-bound local backend"
+        }
+    }
+
+    override fun requireUserId(): UUID {
+        if (!e2eParallel) return userId
+        val request = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request
+            ?: throw UnauthorizedException("Local E2E fixture requires an HTTP request")
+        return LocalE2eFixtureAccounts.requireUser(request.remoteAddr, request.getHeaders("Origin").toList())
+    }
 }
 
 internal fun canonicalGoogleIssuer(issuer: String): String =

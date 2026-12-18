@@ -1,12 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Help must work on a clean checkout, including CI-only Macs with no JVM cache.
+if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
+   [[ $# -eq 2 && ${1-} =~ ^(pack|validate|sheet|recognize)$ && ( ${2-} == --help || ${2-} == -h ) ]] ||
+   [[ $# -eq 3 && ${1-} == recognize && ${2-} =~ ^(prepare|record)$ && ( ${3-} == --help || ${3-} == -h ) ]]; then
+  cat <<'EOF'
+Usage: scripts/place-art.sh <subcommand> [options]
+
+  pack [--src <dir>] [--out <dir>] [--max-chunk-bytes <bytes>]
+  validate (--shard <name> | --final) [--art-root <dir>]
+  sheet --shard <name> [--out <file>] [--art-root <dir>]
+  recognize prepare --shard <name> [--art-key <key>] [--out <dir>] [--seed <seed>] [--art-root <dir>]
+  recognize record --key <answer-key.json> (--item <id> --choice <choice> | --answers <json>)
+                   --reviewer <id> [--author <id>] [--date <yyyy-MM-dd>] [--update-registry]
+                   [--art-root <dir>] [--shard <name>]
+EOF
+  exit 0
+fi
+
+if [[ "${TRIPVENTORY_VERIFY_MODE:-}" == ci-only ]]; then
+  printf '%s\n' 'Place art rendering/validation runs in CI or on a cloud runner (CI-only mode).' >&2
+  exit 2
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
-
-if [[ $# -eq 0 ]]; then
-  set -- --help
-fi
 
 CACHE_DIR="$ROOT_DIR/composeApp/build/place-art"
 ARGFILE="$CACHE_DIR/classpath.argfile"
