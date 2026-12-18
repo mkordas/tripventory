@@ -237,8 +237,8 @@ private data class ExploreFacetOption(val code: String, val label: String, val s
 @Composable
 private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
-    var query by remember(facet) { mutableStateOf("") }
     val searchFocus = remember(facet) { FocusRequester() }
+    var query by remember(facet) { mutableStateOf("") }
     val needle = query.trim()
     val visible = options.filter { it.code.contains(needle, ignoreCase = true) || it.label.contains(needle, ignoreCase = true) }
     val radio = facet == ExploreFacet.STATUS
