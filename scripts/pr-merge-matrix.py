@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Check exact PR head merges without fetching, checking out, or moving refs."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations
+import json
+import os
+import re
+import subprocess
+import sys
+
+
+def git(*args):
+    return subprocess.run(
+        ("git", *args), capture_output=True, timeout=8,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
+    )
+
+
+def changes(row):
+    number, head, base = row
+    try:
+        result = git("diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", f"{base}...{head}", "--")
+        if result.returncode == 0:
+            return number, set(result.stdout.split(b"\0")) - {b""}
+    except subprocess.TimeoutExpired:
+        pass
+    return number, None
+
+
+def check(pair):
+    (n, left, _), (m, right, _) = pair
+    result = {"left": n, "right": m, "left_sha": left, "right_sha": right}
+    try:
+        merge = git("merge-tree", "--write-tree", "--name-only", "-z", left, right)
+    except subprocess.TimeoutExpired:
+        return {**result, "status": "pending", "reason": "timeout"}
+    if merge.returncode == 0:
+        return {**result, "status": "clean"}
+    if merge.returncode == 1 and merge.stdout:
+        paths = merge.stdout.split(b"\0")[1:]
+        paths = paths[:paths.index(b"")] if b"" in paths else paths
+        return {**result, "status": "conflict", "paths": [os.fsdecode(p) for p in paths]}
+    missing = b"promisor remote" in merge.stderr
+    return {**result, "status": "pending", "reason": "missing-object" if missing else "git-error"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=argparse.FileType("r"),
+                        help="TSV: PR number, exact head SHA, exact base tip SHA; one PR per line")
+    args = parser.parse_args()
+    rows = []
+    for line in args.snapshot:
+        fields = line.rstrip("\n").split("\t")
+        if len(fields) != 3 or not re.fullmatch(r"[1-9][0-9]*", fields[0]) or any(
+            not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in fields[1:]
+        ):
+            parser.error("expected a PR number and two full lowercase Git SHAs per row")
+        rows.append((int(fields[0]), fields[1], fields[2]))
+    if len({r[0] for r in rows}) != len(rows):
+        parser.error("duplicate PR number")
+    rows.sort()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        changed = dict(pool.map(changes, rows))
+        to_base = [((0, base, base), (n, head, base)) for n, head, base in rows]
+        pairs = [(a, b) for a, b in combinations(rows, 2) if a[2] == b[2] and
+                 changed[a[0]] is not None and changed[b[0]] is not None and changed[a[0]] & changed[b[0]]]
+        report = {"base_checks": list(pool.map(check, to_base)),
+                  "overlap_checks": list(pool.map(check, pairs)),
+                  "unavailable_path_lists": [n for n, paths in changed.items() if paths is None],
+                  "omitted_pairs": len(rows) * (len(rows)-1) // 2 - len(pairs)}
+    json.dump(report, sys.stdout, indent=2)
+    print()
+
+
+if __name__ == "__main__":
+    main()
