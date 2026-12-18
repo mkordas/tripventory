@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:recovery:344:1797627350473",
+      "key": "pr:344",
+      "operation": "integrate main after #373 while preserving approved rating data",
+      "expectedHead": "7b53c87408d00a7598c03fd2a992e8742e1e9914",
+      "baseHead": "8369a44ba99968d9195429624ea3203aed425660",
+      "acquiredAt": "2026-12-18T20:55:50.473Z",
+      "leaseUntil": "2026-12-18T21:15:50.473Z"
+    }
+  }
 }
