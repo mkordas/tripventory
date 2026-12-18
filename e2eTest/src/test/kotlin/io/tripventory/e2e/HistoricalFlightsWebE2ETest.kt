@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.UUID
-import java.util.regex.Pattern
 
 /** The real local API serves a synthetic historical flight, not a mocked shelf response. */
 class HistoricalFlightsWebE2ETest : WebE2ESupport() {
@@ -74,9 +73,10 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val shelf = page.locator("#lost-to-time")
         assertThat(shelf).containsText("Lost to Time")
         val arrival = shelf.locator("#lost-to-time-$flight-ARRIVAL")
-        assertThat(arrival).hasAccessibleName(Pattern.compile(Pattern.quote(
+        // A literal assertion keeps Java's \Q…\E regex escapes out of the browser matcher.
+        assertThat(arrival).hasAccessibleName(
             "Landed at X0Z · Sample Harbour Airport, 1998-07-04 · TV347 · Closed 1998-07-06"
-        )))
+        )
         return flight to shelf
     }
 
