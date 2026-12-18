@@ -38,6 +38,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#global-quick-capture").clickCompose()
         val story = page.locator("#quick-capture-paste-text")
+        // The story row is mounted only after the asynchronous parser availability check.
+        // Wait for that UI state before asserting its copy, rather than timing both together.
+        story.waitFor()
         assertThat(story).containsText("Tell your travel story")
         assertThat(page.locator("#quick-capture-import")).containsText("Import flights")
         captureResponsiveEvidence("quick-capture-wide", "quick-capture-phone", story)
