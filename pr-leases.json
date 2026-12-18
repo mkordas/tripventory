@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "dot:new:app-performance:1797613255798",
+      "key": "new:app-performance",
+      "operation": "new scoped perf/gpx-short-track-dwell",
+      "expectedHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "baseHead": "d78d1f8b6a6ba22242f8601e18000a657bd751de",
+      "acquiredAt": "2026-12-18T17:00:56.593Z",
+      "leaseUntil": "2026-12-18T17:20:56.593Z"
+    }
+  }
 }
