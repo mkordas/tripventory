@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:product-excellence": {
-      "owner": "product-excellence-20261218T115434Z",
-      "key": "new:product-excellence",
-      "operation": "new Explore accented filter search PR",
-      "expectedHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
-      "acquiredAt": "2026-12-18T11:57:37.367Z",
-      "leaseUntil": "2026-12-18T12:17:37.367Z"
-    }
-  }
+  "leases": {}
 }
