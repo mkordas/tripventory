@@ -91,6 +91,17 @@ class ScreenshotSelectionTest(unittest.TestCase):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         self.assertEqual(len(screens.scenario_filters(root, names)), 3)
 
+    def test_candidate_preview_is_distinct_from_published_explore_evidence(self):
+        names = ["candidate-preview-wide", "candidate-preview-phone", "candidate-preview-detail-phone"]
+        self.assertEqual(screens.select("candidate-preview", []), (names, []))
+        changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
+        auto_names, auto_unknown = screens.select("auto", [changed])
+        self.assertTrue(set(names) <= set(auto_names))
+        self.assertFalse(auto_unknown)
+        all_names, unknown = screens.select("explore, candidate-preview", [])
+        self.assertEqual(len(all_names), 10)
+        self.assertFalse(unknown)
+
     def test_collection_checkpoints_are_selectable(self):
         names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
         self.assertEqual(screens.select("collection-related-unesco", [])[0], names)

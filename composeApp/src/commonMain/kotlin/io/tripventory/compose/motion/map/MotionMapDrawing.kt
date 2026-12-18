@@ -23,8 +23,13 @@ internal data class MotionMapColors(val land: Color, val fill: Color, val route:
  * copies (-360, 0, +360 degrees) so a camera fitted across the antimeridian shows continuous land. Label text is
  * placed by [MotionMapFrame.labels] and painted by the scene with the collector typography.
  */
-internal fun DrawScope.drawMotionMap(frame: MotionMapFrame, rings: List<WorldMapRing>, colors: MotionMapColors) {
-    val w = size.width
+internal fun DrawScope.drawMotionMap(
+    frame: MotionMapFrame,
+    rings: List<WorldMapRing>,
+    colors: MotionMapColors,
+    viewportWidth: Float = size.width,
+) {
+    val w = viewportWidth
     val baseH = w / WorldMapProjection.ASPECT_RATIO
     val v = frame.viewport
     fun toScreen(nx: Float, ny: Float) = Offset(nx * w * v.zoom + v.translateX, ny * baseH * v.zoom + v.translateY)
@@ -47,7 +52,7 @@ internal fun DrawScope.drawMotionMap(frame: MotionMapFrame, rings: List<WorldMap
     fun visible(ring: WorldMapRing, copy: Int): Boolean {
         val (x0, _) = WorldMapProjection.projectUnwrapped(ring.minLon.toDouble() + 360.0 * copy, 0.0)
         val (x1, _) = WorldMapProjection.projectUnwrapped(ring.maxLon.toDouble() + 360.0 * copy, 0.0)
-        return toScreen(x1, 0f).x >= 0f && toScreen(x0, 0f).x <= size.width
+        return toScreen(x1, 0f).x >= 0f && toScreen(x0, 0f).x <= w
     }
 
     // coordinates are stored as (longitude, latitude) pairs.
