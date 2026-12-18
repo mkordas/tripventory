@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:explore-lens-copy-ownership": {
-      "owner": "dot:new:explore-lens-copy-ownership:1797621153388",
-      "key": "new:explore-lens-copy-ownership",
-      "operation": "new scoped document-explore-lens-copy-ownership",
-      "expectedHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "baseHead": "bd17ea2d20698cf71928d5b7b2482e363199a3d3",
-      "acquiredAt": "2026-12-18T19:12:34.127Z",
-      "leaseUntil": "2026-12-18T19:32:34.127Z"
-    }
-  }
+  "leases": {}
 }
