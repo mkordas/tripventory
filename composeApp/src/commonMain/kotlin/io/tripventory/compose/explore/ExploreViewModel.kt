@@ -373,6 +373,24 @@ internal class ExploreViewModel(val accountNamespace: String) {
         applyFilter({ copy(status = status) })
     }
 
+    /** Opens or closes the Dream Map lens while preserving every other active facet. */
+    fun toggleDreamMapLens() {
+        if (_uiState.value.query.filter.status == ExploreStatusFilter.WANT) {
+            setStatus(ExploreStatusFilter.ALL)
+            return
+        }
+        applyFilter(
+            reframeText = true,
+            filterTransform = { copy(status = ExploreStatusFilter.WANT) },
+        ) {
+            copy(
+                mapHidden = false,
+                showUnmapped = false,
+                sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
+            )
+        }
+    }
+
     /** Toggles one physical category facet; multiple categories form a union. */
     fun toggleCategory(code: String) {
         toggleFacet(code.uppercase(), { categories }, { copy(categories = it) })

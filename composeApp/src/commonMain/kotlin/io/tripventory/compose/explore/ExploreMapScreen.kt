@@ -66,6 +66,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
@@ -249,6 +250,15 @@ internal fun ExploreMapScreen(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
         )
+        FilterChip(
+            selected = uiState.query.filter.status == io.tripventory.shared.explore.ExploreStatusFilter.WANT,
+            onClick = {
+                focusManager.clearFocus(force = true)
+                viewModel.toggleDreamMapLens()
+            },
+            label = { Text(strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
+        )
         val activeFilterCount = listOf(
             uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
             uiState.query.filter.unescoKinds.isNotEmpty(),
@@ -429,14 +439,11 @@ internal fun ExploreMapScreen(
                                 onToggleUnmapped = {},
                                 showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
-                            ExplorePlaceList(
+                            ExploreSynchronizedList(
                                 uiState = uiState,
-                                onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                                onOpenPlace = openEntity,
+                                viewModel = viewModel,
+                                onOpenEntity = openEntity,
                                 onRetryCatalogue = retryLoad,
-                                onDismissOverlap = viewModel::dismissOverlap,
-                                onClearFilters = viewModel::clearFilters,
-                                onSearchEverywhere = viewModel::searchEverywhere,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -474,14 +481,11 @@ internal fun ExploreMapScreen(
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                                     showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
-                                ExplorePlaceList(
+                                ExploreSynchronizedList(
                                     uiState = uiState,
-                                    onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                                    onOpenPlace = openEntity,
+                                    viewModel = viewModel,
+                                    onOpenEntity = openEntity,
                                     onRetryCatalogue = retryLoad,
-                                    onDismissOverlap = viewModel::dismissOverlap,
-                                    onClearFilters = viewModel::clearFilters,
-                                    onSearchEverywhere = viewModel::searchEverywhere,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -499,6 +503,36 @@ internal fun ExploreMapScreen(
             }
         }
         }
+    }
+}
+
+@Composable
+private fun ExploreSynchronizedList(
+    uiState: ExploreUiState,
+    viewModel: ExploreViewModel,
+    onOpenEntity: (String) -> Unit,
+    onRetryCatalogue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (uiState.query.filter.status == io.tripventory.shared.explore.ExploreStatusFilter.WANT) {
+        DreamMapLens(
+            uiState = uiState,
+            origin = viewModel.camera.center,
+            onOpenPlace = onOpenEntity,
+            onRetryCatalogue = onRetryCatalogue,
+            modifier = modifier,
+        )
+    } else {
+        ExplorePlaceList(
+            uiState = uiState,
+            onSelectAndCenter = viewModel::selectPlaceAndCenter,
+            onOpenPlace = onOpenEntity,
+            onRetryCatalogue = onRetryCatalogue,
+            onDismissOverlap = viewModel::dismissOverlap,
+            onClearFilters = viewModel::clearFilters,
+            onSearchEverywhere = viewModel::searchEverywhere,
+            modifier = modifier,
+        )
     }
 }
 
@@ -657,14 +691,11 @@ private fun PhoneExploreSheetLayout(
                 }
 
                 if (showList) {
-                    ExplorePlaceList(
+                    ExploreSynchronizedList(
                         uiState = uiState,
-                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                        onOpenPlace = onOpenEntity,
+                        viewModel = viewModel,
+                        onOpenEntity = onOpenEntity,
                         onRetryCatalogue = onRetryCatalogue,
-                        onDismissOverlap = viewModel::dismissOverlap,
-                        onClearFilters = viewModel::clearFilters,
-                        onSearchEverywhere = viewModel::searchEverywhere,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(if (isExpandedList) 500.dp else 320.dp),
