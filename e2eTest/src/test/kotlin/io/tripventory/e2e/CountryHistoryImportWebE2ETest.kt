@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -17,6 +18,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `country history load failure is shown instead of an empty review list`() = withFailureArtifact {
+        allowExpectedConflictConsoleError = true // The fixture returns an intentional 409.
         page.route("**/api/v1/countries") { route ->
             route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":false}""")
         }
@@ -39,9 +41,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `country memories require consent show mixed results and confirm only selected rows`() = withFailureArtifact {
+        allowExpectedConflictConsoleError = true // First staging request deliberately returns a 409.
         var manualMarking = false
         var pendingReads = 0
         var stageAttempts = 0
+        var confirmedRequest: String? = null
 
         page.route("**/api/v1/countries") { route ->
             route.fulfillJson(
@@ -101,16 +105,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             }
         }
         page.route("**/api/v1/proposals/country-history/confirm") { route ->
-            route.fulfillJson(200, """{"visitIds":["v1","v2"]}""")
+            confirmedRequest = route.request().postData()
+            route.fulfillJson(200, """{"visitIds":["v1"]}""")
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
         page.locator("#flight-import-tab-countries").clickCompose()
-        val input = page.locator("#country-history-input")
-        input.waitFor()
-        input.clickCompose()
-        page.keyboard().insertText("Poland\nCongo\nAtlantis\nFrance\nSvalbard")
-        assertThat(input).containsText("Poland")
+        page.fillCompose("Country memories", "Poland\nCongo\nAtlantis\nFrance\nSvalbard", testTagOverride = "country-history-input")
 
         page.locator("#country-history-when").clickCompose()
         page.locator("#country-history-when-year-2019").clickCompose()
@@ -139,11 +140,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-candidate-c3").clickCompose()
         page.locator("#country-history-proposal-p2").waitFor()
         page.locator("#country-history-select-p1").clickCompose()
-        page.locator("#country-history-select-p2").clickCompose()
         val confirmed = page.locator("#country-history-message")
         page.locator("#country-history-confirm").clickCompose()
         confirmed.waitFor()
         assertThat(confirmed).containsText("Added the selected countries to your history.")
+        assertEquals("""{"proposalIds":["p1"]}""", confirmedRequest?.filterNot(Char::isWhitespace))
         captureResponsiveEvidence("country-history-wide", "country-history-phone", confirmed)
     }
 }
