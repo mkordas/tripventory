@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:395": {
+      "owner": "dot:interaction:395-selection:1797626457586",
+      "key": "pr:395",
+      "operation": "select both registered map consent views",
+      "expectedHead": "9a2dae81ef5ddac7b67473e6452e41eab3ebd3a1",
+      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
+      "acquiredAt": "2026-12-18T20:40:57.586Z",
+      "leaseUntil": "2026-12-18T21:00:57.586Z"
+    }
+  }
 }
