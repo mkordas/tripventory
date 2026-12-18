@@ -17,10 +17,9 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Lost to Time shelf opens the same historical flight from the keyboard`() = withFailureArtifact {
         val (flight, shelf) = openArchiveShelf()
-        if (evidenceRequested("lost-to-time-wide")) {
-            shelf.scrollComposeIntoView()
-            captureEvidence("lost-to-time-wide")
-        }
+        // Keep keyboard setup identical in smoke and evidence runs.
+        shelf.scrollComposeIntoView()
+        captureEvidence("lost-to-time-wide")
 
         // The empty airport search directly precedes the shelf. The DOM semantics
         // mirror is not Compose's keyboard target; wait for its real focus indicator.
@@ -62,11 +61,10 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(200, response.status())
         assertFalse(response.text().contains("\"flightId\""), "The real shelf API must return no historical contacts")
+        // Compose the explorer before asserting that the historical shelf is absent.
+        page.locator("#airport-explorer").scrollComposeIntoView(bottomInset = 88.0)
         assertThat(page.locator("#lost-to-time")).hasCount(0)
-        if (evidenceRequested("lost-to-time-empty-phone")) {
-            page.locator("#airport-explorer").scrollComposeIntoView(bottomInset = 88.0)
-            captureEvidence("lost-to-time-empty-phone")
-        }
+        captureEvidence("lost-to-time-empty-phone")
     }
 
     @Test
