@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "super-deep-20261218T2211Z-417",
-      "key": "pr:417",
-      "operation": "restore missing return in combined historical parser",
-      "expectedHead": "d0cfb729976f9912bc3242759309b8b1bb3c4819",
-      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
-      "acquiredAt": "2026-12-18T22:10:52.846Z",
-      "leaseUntil": "2026-12-18T22:30:52.846Z"
-    }
-  }
+  "leases": {}
 }
