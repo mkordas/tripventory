@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Describe one Actions run without retrying jobs or treating missing evidence as green."""
 import argparse
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -51,13 +52,25 @@ def repo_name():
     return repo
 
 
-def assertion_lines(contents):
-    seen = set()
+def xml_roots(contents, *, skip_bad_encoding=False):
     for data in contents:
         try:
-            root = ET.fromstring(data)
+            yield ET.fromstring(data)
         except ET.ParseError:
             continue
+        except (LookupError, ValueError):
+            # Expat may raise these for unsupported encodings instead of ParseError.
+            if not skip_bad_encoding:
+                raise
+
+
+def assertion_lines(contents):
+    return assertions_from_reports(xml_roots(contents))
+
+
+def assertions_from_reports(reports):
+    seen = set()
+    for root in reports:
         for test in root.iter("testcase"):
             for kind in ("failure", "error"):
                 element = test.find(kind)
@@ -221,7 +234,18 @@ def main():
             if ident is not None or args.expect_head or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
-            lines = assertion_lines(path.read_bytes() for path in files if path.stat().st_size <= MAX_XML)
+            reports = (root for root in xml_roots(
+                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
+                skip_bad_encoding=True,
+            ) if root.tag == "testsuite" or (
+                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+            ))
+            first = next(reports, None)
+            if first is None:
+                print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",
+                      file=sys.stderr)
+                return 2
+            lines = assertions_from_reports(chain((first,), reports))
             code = 0
         else:
             if not ident or ident < 1 or (args.expect_head and

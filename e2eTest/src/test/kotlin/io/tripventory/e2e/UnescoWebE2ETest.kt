@@ -119,7 +119,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         parks.waitFor()
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
-        parks.clickCompose(bottomInset = 112.0)
+        // The global viewport can still accept a mirrored target above the scrolled list after reload.
+        parks.clickComposeInMainList()
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)

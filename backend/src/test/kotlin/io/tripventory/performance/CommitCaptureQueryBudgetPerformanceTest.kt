@@ -1,0 +1,154 @@
+package io.tripventory.performance
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.imports.application.FlightCsvImportService
+import io.tripventory.shared.api.DiscoveryAttribution
+import io.tripventory.shared.domain.reveal.ConfirmedChangeDiff
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * TV-331 performance measurements for confirmed-change capture on 100-row and 5,000-row imports
+ * with 0, 1, and 100+ discoveries. Verifies bounded output (<= 100 discoveries) and exact totals.
+ */
+@Tag("perf")
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+class CommitCaptureQueryBudgetPerformanceTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var csvImports: FlightCsvImportService
+
+    private val userId: UUID = UUID.fromString("33199999-0000-4000-8000-000000000001")
+    private val openFlightsHeader = "Date,From,To,Flight_Number,Airline,Distance,Duration"
+    private val seededAirports = mutableListOf<UUID>()
+
+    @BeforeEach
+    @AfterEach
+    fun reset() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        if (seededAirports.isNotEmpty()) {
+            val ids = seededAirports.toTypedArray()
+            jdbc.update("DELETE FROM airport_detail WHERE geo_entity_id = ANY(?)", ids)
+            jdbc.update("DELETE FROM geo_entity WHERE id = ANY(?)", ids)
+            seededAirports.clear()
+        }
+    }
+
+    private fun seedAirport(iata: String, countryId: UUID): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?)", id, "Perf Airport $iata")
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id) VALUES (?, ?, ?)", id, iata, countryId)
+        seededAirports += id
+        return id
+    }
+
+    @Test
+    fun `measure 100 and 5000 row commits with 0, 1 and 100+ discoveries`() {
+        val germany = jdbc.queryForObject(
+            "SELECT country_geo_entity_id FROM airport_detail WHERE upper(trim(current_iata_code)) = 'FRA' LIMIT 1",
+            UUID::class.java,
+        )!!
+        val oneNewAirport = "ZAA"
+
+        for (rowCount in listOf(100, 5_000)) {
+            // Case A: 0 discoveries (pre-seed KRK <-> FRA, then import rowCount rows on the same route).
+            reset()
+            val seedBatch = csvImports.stagePreview(
+                userId,
+                listOf(openFlightsHeader, "2010-01-01,KRK,FRA,LH1,Lufthansa,900,02:00", "2010-01-02,FRA,KRK,LH2,Lufthansa,900,02:00").joinToString("\n"),
+            ).batchId
+            csvImports.commitResult(userId, seedBatch)
+
+            val zeroRows = (0 until rowCount).map { i ->
+                val date = LocalDate.of(2011, 1, 1).plusDays((i / 2).toLong())
+                if (i % 2 == 0) "$date,KRK,FRA,LH${1000 + i},Lufthansa,900,02:00"
+                else "$date,FRA,KRK,LH${1000 + i},Lufthansa,900,02:00"
+            }
+            val zeroBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + zeroRows).joinToString("\n")).batchId
+            val zeroStart = System.nanoTime()
+            val zeroRes = csvImports.commitResult(userId, zeroBatch)
+            val zeroMs = (System.nanoTime() - zeroStart) / 1_000_000.0
+            assertEquals(rowCount, zeroRes.accepted)
+            assertEquals(0, zeroRes.totalDiscoveries)
+            assertEquals(DiscoveryAttribution.AVAILABLE, zeroRes.attribution)
+            println("PERF tv331.commit.$rowCount.zero_discoveries=${"%.1f".format(zeroMs)}ms accepted=${zeroRes.accepted} total=${zeroRes.totalDiscoveries}")
+
+            // Case B: 1 discovery (same KRK <-> FRA history, plus 1 new airport in Germany: ZAA -> 1 new airport, Germany already counted).
+            reset()
+            seedAirport(oneNewAirport, germany)
+            val seedBatch1 = csvImports.stagePreview(
+                userId,
+                listOf(openFlightsHeader, "2010-01-01,KRK,FRA,LH1,Lufthansa,900,02:00", "2010-01-02,FRA,KRK,LH2,Lufthansa,900,02:00").joinToString("\n"),
+            ).batchId
+            csvImports.commitResult(userId, seedBatch1)
+
+            val oneRows = (0 until rowCount).map { i ->
+                val date = LocalDate.of(2011, 1, 1).plusDays((i / 2).toLong())
+                if (i == 0) "$date,KRK,$oneNewAirport,AF1000,Lufthansa,900,02:00"
+                else if (i % 2 == 0) "$date,KRK,FRA,AF${1000 + i},Lufthansa,900,02:00"
+                else "$date,FRA,KRK,AF${1000 + i},Lufthansa,900,02:00"
+            }
+            val oneBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + oneRows).joinToString("\n")).batchId
+            val oneStart = System.nanoTime()
+            val oneRes = csvImports.commitResult(userId, oneBatch)
+            val oneMs = (System.nanoTime() - oneStart) / 1_000_000.0
+            assertEquals(rowCount, oneRes.accepted)
+            assertEquals(1, oneRes.totalDiscoveries)
+            assertEquals(1, oneRes.discoveries.size)
+            assertEquals(DiscoveryAttribution.AVAILABLE, oneRes.attribution)
+            println("PERF tv331.commit.$rowCount.one_discovery=${"%.1f".format(oneMs)}ms accepted=${oneRes.accepted} total=${oneRes.totalDiscoveries}")
+
+            // Case C: 100+ discoveries (fresh user, 60 distinct airport pairs + repeated rows up to rowCount).
+            reset()
+            val iatas = (0 until 120).map { i ->
+                val code = "Z${'A' + (i / 26)}${'A' + (i % 26)}"
+                seedAirport(code, germany)
+                code
+            }
+            val manyRows = (0 until rowCount).map { i ->
+                val date = LocalDate.of(2011, 1, 1).plusDays((i / 2).toLong())
+                val pairIdx = i % 60
+                val from = iatas[pairIdx * 2]
+                val to = iatas[pairIdx * 2 + 1]
+                "$date,$from,$to,BA${1000 + i},TestAir,600,01:30"
+            }
+            val manyBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + manyRows).joinToString("\n")).batchId
+            val manyStart = System.nanoTime()
+            val manyRes = csvImports.commitResult(userId, manyBatch)
+            val manyMs = (System.nanoTime() - manyStart) / 1_000_000.0
+            assertEquals(rowCount, manyRes.accepted)
+            assertEquals(ConfirmedChangeDiff.MAX_DISCOVERIES, manyRes.discoveries.size)
+            assertTrue(manyRes.totalDiscoveries > ConfirmedChangeDiff.MAX_DISCOVERIES)
+            assertEquals(DiscoveryAttribution.AVAILABLE, manyRes.attribution)
+            println("PERF tv331.commit.$rowCount.many_discoveries=${"%.1f".format(manyMs)}ms accepted=${manyRes.accepted} returned=${manyRes.discoveries.size} total=${manyRes.totalDiscoveries}")
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_import_capture_perf_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

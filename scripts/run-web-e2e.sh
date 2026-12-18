@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ $# == 1 && ( "$1" == --help || "$1" == -h ) ]]; then
+  cat <<'USAGE'
+Usage: scripts/run-web-e2e.sh [Gradle test arguments]
+Example: TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh --tests '*Explore*'
+Normal runs may start PostGIS and build the backend and web app.
+In ci-only mode, use scripts/preflight.sh --ci-only and draft CI instead.
+USAGE
+  exit 0
+fi
 if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
   echo "NOT_RUN local Playwright disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2
   exit 2

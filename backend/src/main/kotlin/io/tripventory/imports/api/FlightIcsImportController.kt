@@ -84,9 +84,16 @@ class FlightIcsImportController(
     ): Any {
         val userId = currentUser.requireUserId()
         val passengerConfirmed = request?.passengerConfirmed == true
-        if (!importViewIsCompact(view)) return icsImports.commit(userId, batchId, passengerConfirmed, request?.passengerName)
-        icsImports.applyCommit(userId, batchId, passengerConfirmed, request?.passengerName)
-        return views.compact(userId, batchId)
+        return when (io.tripventory.imports.application.parseImportCommitView(view)) {
+            io.tripventory.imports.application.ImportCommitView.FULL ->
+                icsImports.commit(userId, batchId, passengerConfirmed, request?.passengerName)
+            io.tripventory.imports.application.ImportCommitView.COMPACT -> {
+                icsImports.applyCommit(userId, batchId, passengerConfirmed, request?.passengerName)
+                views.compact(userId, batchId)
+            }
+            io.tripventory.imports.application.ImportCommitView.RESULT ->
+                icsImports.commitResult(userId, batchId, passengerConfirmed, request?.passengerName)
+        }
     }
 }
 

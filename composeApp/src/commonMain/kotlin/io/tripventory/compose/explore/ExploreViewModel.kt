@@ -12,11 +12,14 @@ import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreQuery
 import io.tripventory.shared.explore.ExploreResult
+import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.ExploreState
+import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceRefreshResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,13 +59,30 @@ internal data class ExploreUiState(
     val mapHidden: Boolean = false,
     val showUnmapped: Boolean = false,
     val unescoBarVisible: Boolean = false,
+    val cityLayerVisible: Boolean = false,
+    val cityLayerPoints: List<ExploreCityPoint> = emptyList(),
+    val cityLayerVersion: String? = null,
+    val systemSetScope: String? = null,
+    val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
     val visitedCountryKeys: Set<String> = emptySet(),
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
-    val stateKnown: Boolean get() = stateSnapshot.serverRevision != null
+    val stateKnown: Boolean
+        get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch &&
+            catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
+    val statusFilterPending: Boolean get() = query.filter.status != ExploreStatusFilter.ALL && !stateKnown
     val activeUnmappedIds: List<String> get() = viewportResult.unmappedIds
+    val hasActiveFilters: Boolean
+        get() = query.filter.status != ExploreStatusFilter.ALL ||
+            query.filter.unescoKinds.isNotEmpty() ||
+            query.filter.categories.isNotEmpty() ||
+            query.filter.rarities.isNotEmpty() ||
+            query.filter.setCodes.isNotEmpty() ||
+            query.filter.countryIso3.isNotEmpty() ||
+            query.filter.continentCodes.isNotEmpty() ||
+            !query.filter.queryText.isNullOrBlank()
 }
 
 /**
@@ -87,9 +107,15 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var hasUserCameraPosition: Boolean = false
     private var lastOverviewWidthDp: Float = 0f
     private var lastViewportSize: IntSize = IntSize.Zero
-    private var preSearchCamera: Pair<GeoPoint, Double>? = null
-    private var preSearchWasOverview: Boolean = false
+    private data class CameraBookmark(val center: GeoPoint, val zoom: Double, val wasOverview: Boolean)
+
+    private var preFilterCamera: CameraBookmark? = null
+    private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
+    private val canonicalAttractionSetCodes = setOf(
+        "WORLD_ICONS_250", "WORLD_UNESCO", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
+        "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS",
+    )
 
     /**
      * Loads ONLY validated [ExploreCatalogue] editions via [PlaceOfflineCatalogue.exploreCatalogue].
@@ -250,6 +276,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             return
         }
         updateState { copy(stateSnapshot = snapshot) }
+        _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
     }
 
     /** Updates visited countries and territory overlay rules for the `ATLAS` basemap. */
@@ -282,7 +309,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
             lastViewportSize = camera.viewportSize
             hasUserCameraPosition = true
             syncBoundsFromCamera()
-            _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
+            if (_uiState.value.hasActiveFilters && preFilterCamera == null && pendingFilterFit) {
+                preFilterCamera = cameraBookmark()
+            }
+            if (_uiState.value.query.filter.queryText != null && preSearchCamera == null && pendingFilterFit) {
+                preSearchCamera = cameraBookmark()
+            }
         } else if (lastOverviewWidthDp > 0f && widthDp != lastOverviewWidthDp &&
             kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6
         ) {
@@ -294,14 +326,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
             lastViewportSize = camera.viewportSize
             syncBoundsFromCamera()
         }
+        _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
     }
 
     /** Recomputes synchronized list + map nodes when the map settles on a new viewport/zoom. */
     fun onMapSettled(bounds: GeoBounds, zoom: Int) {
         hasUserCameraPosition = true
-        pendingFilterFit = false
-        preSearchCamera = null
-        preSearchWasOverview = false
+        if (!_uiState.value.statusFilterPending) pendingFilterFit = false
         updateState {
             copy(
                 query = query.copy(bounds = bounds),
@@ -313,46 +344,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Updates the text search query and fits the map to matching places when non-blank, restoring prior camera when cleared. */
     fun setQueryText(rawText: String) {
         val normalized = rawText.trim().ifEmpty { null }
-        val previous = _uiState.value.query.filter.queryText
-        if (normalized == previous) return
-        if (previous == null && normalized != null) {
-            preSearchCamera = camera.center to camera.zoom
-            preSearchWasOverview = kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6
-        }
-        val nextFilter = _uiState.value.query.filter.copy(queryText = normalized)
-        updateState {
-            copy(
-                query = query.copy(filter = nextFilter),
-                overlapCluster = null,
-                showUnmapped = false,
-                sheetStop = if (normalized != null && sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
-            )
-        }
-        val index = _uiState.value.catalogue?.index
-        if (normalized != null) {
-            if (!_uiState.value.mapHidden && index != null && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
-                pendingFilterFit = false
-                fitCameraToMatchingPlaces(index, nextFilter, _uiState.value.stateSnapshot.state)
-            } else {
-                pendingFilterFit = true
-            }
-        } else {
-            pendingFilterFit = false
-            if (previous != null) {
-                val saved = preSearchCamera
-                preSearchCamera = null
-                val wasOverview = preSearchWasOverview
-                preSearchWasOverview = false
-                if (saved != null && !_uiState.value.mapHidden) {
-                    if (wasOverview) {
-                        resetSightOverview(camera)
-                    } else {
-                        camera.moveTo(saved.first, saved.second)
-                    }
-                    syncBoundsFromCamera()
-                }
-            }
-        }
+        if (normalized == _uiState.value.query.filter.queryText) return
+        applyFilter(
+            reframeText = normalized != null,
+            restoreSearchCamera = normalized == null,
+            filterTransform = { copy(queryText = normalized) },
+        )
     }
 
     /**
@@ -361,42 +358,192 @@ internal class ExploreViewModel(val accountNamespace: String) {
      */
     fun applyUnescoBrowse(kind: UnescoKind?) {
         val selected = kind?.let { setOf(it) } ?: UnescoKind.entries.toSet()
-        val nextFilter = _uiState.value.query.filter.copy(unescoKinds = selected)
-        updateState {
-            copy(
-                query = query.copy(filter = nextFilter),
-                unescoBarVisible = true,
-                overlapCluster = null,
-                showUnmapped = false,
-                sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
-            )
-        }
-        val cat = _uiState.value.catalogue
-        if (cat != null && !_uiState.value.mapHidden && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
-            pendingFilterFit = false
-            if (_uiState.value.viewportResult.mappedIds.isEmpty()) {
-                fitCameraToMatchingPlaces(cat.index, nextFilter, _uiState.value.stateSnapshot.state)
-            }
-        } else {
-            pendingFilterFit = true
+        applyFilter({ copy(unescoKinds = selected) }) {
+            copy(unescoBarVisible = true, sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop)
         }
     }
 
     /** Toggles or clears the UNESCO facet bar filter without disturbing other filter criteria. */
     fun setUnescoKinds(kinds: Set<UnescoKind>) {
-        val nextFilter = _uiState.value.query.filter.copy(unescoKinds = kinds)
-        if (kinds.isEmpty()) {
-            pendingFilterFit = false
-        } else if (_uiState.value.mapHidden) {
-            pendingFilterFit = true
-        }
+        applyFilter({ copy(unescoKinds = kinds) })
+    }
+
+    /** Selects one status facet without changing any other criteria. */
+    fun setStatus(status: ExploreStatusFilter) {
+        applyFilter({ copy(status = status) })
+    }
+
+    /** Toggles one physical category facet; multiple categories form a union. */
+    fun toggleCategory(code: String) {
+        toggleFacet(code.uppercase(), { categories }, { copy(categories = it) })
+    }
+
+    /** Toggles one rarity facet; multiple rarities form a union. */
+    fun toggleRarity(tier: io.tripventory.shared.domain.RarityTier) {
+        toggleFacet(tier, { rarities }, { copy(rarities = it) })
+    }
+
+    /** Toggles one curated set; multiple sets form a union and never duplicate a place. */
+    fun toggleSet(code: String) {
+        toggleFacet(code.uppercase(), { setCodes }, { copy(setCodes = it) })
+    }
+
+    /** Toggles one country facet; transboundary places can match more than one country. */
+    fun toggleCountry(iso3: String) {
+        toggleFacet(iso3.uppercase(), { countryIso3 }, { copy(countryIso3 = it) })
+    }
+
+    /** Toggles one backend-resolved continent facet. */
+    fun toggleContinent(code: String) {
+        toggleFacet(code.uppercase(), { continentCodes }, { copy(continentCodes = it) })
+    }
+
+    /** Changes the stable result order; distance uses the current map centre unless a richer origin is supplied. */
+    fun setSort(sort: ExploreSort) {
         updateState {
-            copy(
-                query = query.copy(filter = nextFilter),
+            copy(query = query.copy(sort = sort), overlapCluster = null)
+        }
+    }
+
+    /** The built-in attraction sets are known before the map has loaded its catalogue. */
+    fun supportsSystemSetScope(code: String): Boolean =
+        code.trim().uppercase() in canonicalAttractionSetCodes ||
+            _uiState.value.catalogue?.places?.any { code.trim().uppercase() in it.setCodes } == true
+
+    /**
+     * Accepts a canonical system-set handoff from Collection Passport/TV-336 without accepting personal collection IDs.
+     * The member filter is public and read-time; private visit state remains only in the account-scoped snapshot.
+     */
+    fun applySystemSetScope(setCode: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL): Boolean {
+        val code = setCode.trim().uppercase()
+        if (!supportsSystemSetScope(code)) return false
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(setCodes = setOf(code), status = status) }) {
+            copy(systemSetScope = code, systemSetMemberFilter = memberFilter, unescoBarVisible = false, mapHidden = false)
+        }
+        return true
+    }
+
+    /** Clears every public filter and restores the camera saved before the first active filter. */
+    fun clearFilters() {
+        applyFilter({ ExploreFilter() }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false)
+        }
+    }
+
+    /** Keeps the active filters and searches the full curated catalogue, including unmapped places. */
+    fun searchEverywhere() {
+        setMapHidden(true)
+    }
+
+    /** Loads only visible curated cities (capitals and Top Cities 250), independently of the attraction index. */
+    suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?) {
+        val current = _uiState.value
+        val version = current.catalogue?.version ?: return
+        if (!current.cityLayerVisible || current.cityLayerVersion == version) return
+        val rows = cancellableRunCatching { placeCatalogue?.curatedCities(version) }.getOrNull() ?: return
+        val cities = rows.mapNotNull(::cityPoint).sortedWith(compareBy({ it.name }, { it.id }))
+        val latest = _uiState.value
+        if (latest.catalogue?.version == version && latest.cityLayerVisible) {
+            _uiState.value = latest.copy(cityLayerPoints = cities, cityLayerVersion = version)
+        }
+    }
+
+    fun setCityLayerVisible(visible: Boolean) {
+        _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
+    }
+
+    private fun <T> toggleFacet(
+        value: T,
+        current: ExploreFilter.() -> Set<T>,
+        replace: ExploreFilter.(Set<T>) -> ExploreFilter,
+    ) {
+        val active = current(_uiState.value.query.filter)
+        val next = if (value in active) active - value else active + value
+        applyFilter(filterTransform = { replace(next) })
+    }
+
+    private fun applyFilter(
+        filterTransform: ExploreFilter.() -> ExploreFilter,
+        reframeText: Boolean = false,
+        restoreSearchCamera: Boolean = false,
+        stateTransform: ExploreUiState.() -> ExploreUiState = { this },
+    ) {
+        val previous = _uiState.value
+        val nextFilter = previous.query.filter.filterTransform()
+        val hasFilters = nextFilter != ExploreFilter()
+        if (camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
+            if (!previous.hasActiveFilters && hasFilters) preFilterCamera = cameraBookmark()
+            if (previous.query.filter.queryText == null && nextFilter.queryText != null) {
+                preSearchCamera = cameraBookmark()
+            }
+        }
+        val searchBookmark = preSearchCamera.takeIf { restoreSearchCamera }
+        if (nextFilter.queryText == null) preSearchCamera = null
+        updateState {
+            val next = stateTransform()
+            val scope = next.systemSetScope?.takeIf {
+                nextFilter.setCodes == setOf(it) && nextFilter.status in
+                    setOf(ExploreStatusFilter.ALL, ExploreStatusFilter.BEEN, ExploreStatusFilter.NOT_BEEN)
+            }
+            next.copy(
+                query = next.query.copy(filter = nextFilter),
+                systemSetScope = scope,
+                systemSetMemberFilter = when {
+                    scope == null -> SetMemberFilter.ALL
+                    nextFilter.status == ExploreStatusFilter.BEEN -> SetMemberFilter.COLLECTED
+                    nextFilter.status == ExploreStatusFilter.NOT_BEEN -> SetMemberFilter.MISSING
+                    else -> SetMemberFilter.ALL
+                },
                 overlapCluster = null,
                 showUnmapped = false,
+                sheetStop = if (hasFilters && next.sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else next.sheetStop,
             )
         }
+        if (!hasFilters) {
+            pendingFilterFit = false
+            preFilterCamera?.let(::restoreCamera)
+            preFilterCamera = null
+            return
+        }
+        if (searchBookmark != null) {
+            pendingFilterFit = false
+            restoreCamera(searchBookmark)
+            return
+        }
+        val current = _uiState.value
+        val catalogue = current.catalogue
+        if (catalogue == null || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) {
+            pendingFilterFit = true
+            return
+        }
+        pendingFilterFit = false
+        if (reframeText || current.viewportResult.mappedIds.isEmpty()) {
+            fitCameraToMatchingPlaces(catalogue.index, nextFilter, current.stateSnapshot.state)
+        }
+    }
+
+    private fun cameraBookmark() = CameraBookmark(
+        camera.center,
+        camera.zoom,
+        wasOverview = kotlin.math.abs(camera.zoom - camera.minimumZoom) < 1e-6,
+    )
+
+    private fun restoreCamera(bookmark: CameraBookmark) {
+        if (bookmark.wasOverview) resetSightOverview(camera) else camera.moveTo(bookmark.center, bookmark.zoom)
+        syncBoundsFromCamera()
+    }
+
+    private fun cityPoint(row: PlaceSnapshotEntryDto): ExploreCityPoint? {
+        if (!row.isCuratedCity) return null
+        val lat = row.latitude ?: return null
+        val lon = row.longitude ?: return null
+        val point = GeoPoint(lat, lon).takeIf { it.isValid } ?: return null
+        return ExploreCityPoint(row.geoEntityId, row.name, point)
     }
 
     fun toggleUnescoBarVisible() {
@@ -406,6 +553,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Computes per-kind UNESCO counts matching the current viewport/global scope and other active filters. */
     fun unescoKindCounts(): Map<UnescoKind, Int> {
         val current = _uiState.value
+        if (current.statusFilterPending) return emptyMap()
         val index = current.catalogue?.index ?: return emptyMap()
         val scopeBounds = if (current.isGlobalListScope) null else current.query.bounds
         val baseQuery = current.query.copy(
@@ -494,8 +642,6 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun zoomIn() {
         hasUserCameraPosition = true
         pendingFilterFit = false
-        preSearchCamera = null
-        preSearchWasOverview = false
         camera.moveTo(camera.center, camera.zoom + 1.0)
         syncBoundsFromCamera()
     }
@@ -503,8 +649,6 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun zoomOut() {
         hasUserCameraPosition = true
         pendingFilterFit = false
-        preSearchCamera = null
-        preSearchWasOverview = false
         camera.moveTo(camera.center, camera.zoom - 1.0)
         syncBoundsFromCamera()
     }
@@ -512,14 +656,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun resetCamera() {
         hasUserCameraPosition = true
         pendingFilterFit = false
-        preSearchCamera = null
-        preSearchWasOverview = false
         val index = _uiState.value.catalogue?.index
         val filter = _uiState.value.query.filter
-        val hasQuery = !filter.queryText.isNullOrBlank() || filter.unescoKinds.isNotEmpty()
-        if (hasQuery && index != null) {
+        val fitted = _uiState.value.hasActiveFilters && index != null &&
             fitCameraToMatchingPlaces(index, filter, _uiState.value.stateSnapshot.state)
-        } else {
+        if (!fitted) {
             resetSightOverview(camera)
             syncBoundsFromCamera()
         }
@@ -548,8 +689,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             val current = _uiState.value
             val cat = current.catalogue
             if (cat != null) {
-                val filter = current.query.filter
-                if (!filter.queryText.isNullOrBlank() && current.viewportResult.mappedIds.isEmpty()) {
+                if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
                     pendingFilterFit = true
                 }
                 applyInitialFilterFramingIfNeeded(cat)
@@ -588,33 +728,43 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     private fun applyInitialFilterFramingIfNeeded(catalogue: ExploreCatalogue) {
         val current = _uiState.value
-        if (!pendingFilterFit || current.mapHidden || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
+        if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
         if (!filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
-        } else if (filter.unescoKinds.isNotEmpty() && current.viewportResult.mappedIds.isEmpty()) {
+        } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
         }
         pendingFilterFit = false
     }
 
-    private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState) {
-        val globalMatches = index.query(ExploreQuery(bounds = null, filter = filter, sort = _uiState.value.query.sort), state)
+    private fun fitCameraToMatchingPlaces(index: ExploreIndex, filter: ExploreFilter, state: ExploreState): Boolean {
+        if (_uiState.value.statusFilterPending) return false
+        val globalMatches = index.query(ExploreQuery(bounds = null, filter = filter), state)
         val anchors = globalMatches.mappedIds.mapNotNull { id -> index.anchorFor(id, null) }
-        if (anchors.isEmpty()) return
-        if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
+        if (anchors.isEmpty()) return false
+        if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return false
         hasUserCameraPosition = true
         fitSightSearch(camera, anchors)
         syncBoundsFromCamera()
+        return true
     }
 
     private inline fun updateState(transform: ExploreUiState.() -> ExploreUiState) {
-        val next = _uiState.value.transform()
-        _uiState.value = recompute(next)
+        val transformed = _uiState.value.transform()
+        val next = if (transformed.cityLayerVersion != transformed.catalogue?.version) {
+            transformed.copy(cityLayerPoints = emptyList(), cityLayerVersion = null)
+        } else transformed
+        val origin = camera.center.takeIf { next.query.sort == ExploreSort.DISTANCE }
+        _uiState.value = recompute(next.copy(query = next.query.copy(origin = origin)))
     }
 
     private fun recompute(base: ExploreUiState): ExploreUiState {
         val index = base.catalogue?.index ?: return base
+        if (base.statusFilterPending) return base.copy(
+            viewportResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
+            displayedIds = emptyList(), nodes = emptyList(), overlapCluster = null,
+        )
         val exploreState = base.stateSnapshot.state
         val scopeBounds = if (base.isGlobalListScope) null else base.query.bounds
         val scopedQuery = base.query.copy(bounds = scopeBounds)

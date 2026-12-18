@@ -91,6 +91,8 @@ internal fun ExploreCollectionsHub(
     onOpenEntity: ((String) -> Unit)? = null,
     onSearchEntity: ((String) -> Unit)? = onOpenEntity,
     onBrowseUnesco: (UnescoKind?) -> Unit,
+    canBrowseSystemSet: (String) -> Boolean,
+    onBrowseSystemSet: (String, SetMemberFilter) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -486,6 +488,11 @@ internal fun ExploreCollectionsHub(
                                 onAction = action,
                                 onOpenMember = onOpenEntity,
                                 countriesByName = countriesByName,
+                                onBrowseSystemSet = when (summary.id) {
+                                    "unesco-sights" -> { filter -> onBrowseSystemSet("WORLD_ICONS_250", filter) }
+                                    "unesco-heritage" -> { filter -> onBrowseSystemSet("WORLD_UNESCO", filter) }
+                                    else -> null
+                                },
                                 onBrowseUnesco = if (summary.id == "unesco-heritage") {
                                     { kind ->
                                         focusManager.clearFocus(force = true)
@@ -575,6 +582,8 @@ internal fun ExploreCollectionsHub(
             onOpenEntity = onOpenEntity,
             showHeading = false,
             countriesByName = countriesByName,
+            canBrowseSystemSet = canBrowseSystemSet,
+            onBrowseSystemSet = onBrowseSystemSet,
             representedSystemCodes = buildSet {
                 if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                 if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")

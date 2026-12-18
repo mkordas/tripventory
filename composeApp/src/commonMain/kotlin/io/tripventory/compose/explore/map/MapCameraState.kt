@@ -353,7 +353,8 @@ class MapCameraState(
         } else {
             my.coerceIn(halfH, 1.0 - halfH)
         }
-        return GeoPoint(mercatorYToLat(clampedMy), clamped.lon)
+        // Do not introduce round-trip projection drift when the input is already in bounds.
+        return if (clampedMy == my) clamped else GeoPoint(mercatorYToLat(clampedMy), clamped.lon)
     }
 
     companion object {
