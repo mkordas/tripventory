@@ -146,6 +146,7 @@ class PlaceSnapshotService(
     private fun toAttractionRecord(row: AttractionSnapshotRow): PlaceSnapshotRecord {
         val countries = row.parentCountries.distinctBy { it.geoEntityId }.sortedBy { it.name }
         val singleCountry = countries.singleOrNull()
+        val countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted()
         val countryRarity = singleCountry?.let(::countryRarityOf)
         val rarity = PlaceRarity.of(
             PlaceRarityInputs(
@@ -178,12 +179,12 @@ class PlaceSnapshotService(
             parentCountryIds = countries.map { it.geoEntityId }.sorted(),
             worldSetCodes = sets,
             searchRank = null,
-            explore = withAutoVisit(row, countries)
+            explore = withAutoVisit(row, countries, countryIso3s)
         )
     }
 
     /** Resolves the reviewed automatic-visit mode; only a non-`OFF` place ships its profile geometry (TV-819). */
-    private fun withAutoVisit(row: AttractionSnapshotRow, countries: List<SnapshotCountryParent>): ExploreMetadata {
+    private fun withAutoVisit(row: AttractionSnapshotRow, countries: List<SnapshotCountryParent>, countryIso3s: List<String>): ExploreMetadata {
         val bundle = visitProfiles.bundle
         val resolved = bundle.resolve(
             VisitPlaceFacts(
@@ -196,7 +197,8 @@ class PlaceSnapshotService(
             )
         )
         return row.explore.copy(
-            countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted(),
+            countryIso3s = countryIso3s,
+            continentCodes = countryIso3s.mapNotNull { continents.assignmentOf(it)?.productContinent?.name }.distinct().sorted(),
             unescoRef = row.unescoRef,
             profileVersion = bundle.version,
             autoVisit = resolved.mode.name,
@@ -284,6 +286,7 @@ class PlaceSnapshotService(
         const val WORLD_TOP_CITIES_SET_CODE = "WORLD_TOP_CITIES_250"
         const val UNESCO_SET_CODE = "UNESCO_SITES"
         private const val NO_DATA_BECAUSE = "no visitor figure or accessibility data"
+        private val continents by lazy { ContinentCatalogLoader.loadResource() }
 
         /** First 16 hex characters of SHA-256 over every snapshot field so any catalogue change changes the ETag. */
         fun versionOf(places: List<PlaceSnapshotRecord>, edition: ExploreEdition? = null): String {

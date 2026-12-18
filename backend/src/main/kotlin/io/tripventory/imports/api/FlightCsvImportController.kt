@@ -68,9 +68,14 @@ class FlightCsvImportController(
     @PostMapping("/{batchId}/commit")
     fun commit(@PathVariable batchId: UUID, @RequestParam(required = false) view: String?): Any {
         val userId = currentUser.requireUserId()
-        if (!importViewIsCompact(view)) return imports.commit(userId, batchId)
-        imports.applyCommit(userId, batchId)
-        return views.compact(userId, batchId)
+        return when (io.tripventory.imports.application.parseImportCommitView(view)) {
+            io.tripventory.imports.application.ImportCommitView.FULL -> imports.commit(userId, batchId)
+            io.tripventory.imports.application.ImportCommitView.COMPACT -> {
+                imports.applyCommit(userId, batchId)
+                views.compact(userId, batchId)
+            }
+            io.tripventory.imports.application.ImportCommitView.RESULT -> imports.commitResult(userId, batchId)
+        }
     }
 }
 

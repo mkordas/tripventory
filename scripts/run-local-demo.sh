@@ -7,7 +7,8 @@
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
-#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities (imported by default); --city-names adds localized names
+#   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities; incompatible with --cities or --city-names
+#   scripts/run-local-demo.sh --city-names  add localized names to the imported list
 #   scripts/run-local-demo.sh --no-airports skip the one-time import of commercial and scheduled-service airports (imported by default, after the cities)
 #   scripts/run-local-demo.sh --preview-lite  small, isolated PR demo; no catalogue downloads or watcher
 #   scripts/run-local-demo.sh --preview  serve web and API together on private loopback port 8081
@@ -57,6 +58,10 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
+if $NO_CITIES && { [[ -n "$CITIES" ]] || $CITY_NAMES; }; then
+  echo "Cannot combine --no-cities with --cities or --city-names. Choose whether to import the city catalogue." >&2
+  exit 2
+fi
 DEMO_VARIANT=demo
 if $PREVIEW_LITE; then
   [[ -z "$CITIES" && "$CITY_NAMES" == false ]] || { echo "Lite preview cannot import city catalogues." >&2; exit 2; }

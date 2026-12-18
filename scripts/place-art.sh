@@ -19,6 +19,21 @@ EOF
   exit 0
 fi
 
+# Reject command-name mistakes before touching the build cache or invoking Gradle.
+case "$1" in
+  pack|validate|sheet) ;;
+  recognize)
+    case "${2-}" in
+      prepare|record) ;;
+      *) printf '%s\n' 'Usage: scripts/place-art.sh recognize <prepare|record> [options]' >&2; exit 2 ;;
+    esac
+    ;;
+  *)
+    printf '%s\n' 'Unknown place-art subcommand. See scripts/place-art.sh --help.' >&2
+    exit 2
+    ;;
+esac
+
 if [[ "${TRIPVENTORY_VERIFY_MODE:-}" == ci-only ]]; then
   printf '%s\n' 'Place art rendering/validation runs in CI or on a cloud runner (CI-only mode).' >&2
   exit 2

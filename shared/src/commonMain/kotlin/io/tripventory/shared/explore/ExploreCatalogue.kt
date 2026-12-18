@@ -78,6 +78,7 @@ class ExploreCatalogue private constructor(
                     rarity = RarityTier.entries.firstOrNull { it.name == row.rarityTier },
                     prominence = meta.prominence,
                     countryIso3 = meta.countryIso3s,
+                    continentCodes = meta.continentCodes,
                     setCodes = row.worldSetCodes,
                     artKey = meta.artKey,
                     componentCount = meta.componentCount,

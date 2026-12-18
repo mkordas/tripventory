@@ -8,6 +8,8 @@ Read ticket, diff, touched code/tests and relevant sections only:
 Search symbols/ranges; widen when evidence is missing. No bulk backlog/catalogue/docs, repeated logs or unchanged evidence. Never guess owner decisions.
 
 ## Screenshots
+For each changed UI flow, tie acceptance to a real user action and expected state. Inspect the matching registered screen/state on the tested revision at applicable phone/desktop sizes. A green publication, generic capture, or static frame alone is not interaction proof. Missing action or matching evidence: PENDING, not PASS.
+
 V0: skip. CI captures automatically. Review current evidence: `scripts/screenshots.sh PR` (targeted: `--view ID`), or CI comment via [API/browser access](docs/architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path). Views: `scripts/screenshots.sh --registry FILTER`. No vision: pending, no downloads. One attempt + one supported fallback; no polling, base64, artifact hunts or rebuilds for evidence. Inspect relevant images once; fix/reinspect. Missing evidence blocks readiness; report blocker and continue.
 
 ## Invariants

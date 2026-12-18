@@ -37,8 +37,18 @@ if $use_stdin; then
   mb="$base"
   files="$(cat | awk 'NF' | sort -u)"
 else
-  git rev-parse --verify -q "$base" >/dev/null || git fetch -q origin main || { echo "Cannot resolve $base" >&2; exit 2; }
-  mb="$(git merge-base "$base" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
+  if ! base_commit="$(git rev-parse --verify -q --end-of-options "$base^{commit}")"; then
+    # Fetching main cannot resolve an explicitly selected alternative base.
+    if [ "$base" != origin/main ]; then
+      printf 'Cannot resolve CHECK_BASE=%s to a local commit. Fetch the intended branch or provide a local commit.\n' "$base" >&2
+      exit 2
+    fi
+    git fetch -q origin main || { echo "Cannot fetch origin/main" >&2; exit 2; }
+    base_commit="$(git rev-parse --verify -q --end-of-options "$base^{commit}")" || {
+      echo "Cannot resolve origin/main after fetch" >&2; exit 2;
+    }
+  fi
+  mb="$(git merge-base "$base_commit" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
   files="$({ git diff --name-only --no-renames "$mb"; git ls-files --others --exclude-standard; } | awk 'NF' | sort -u)"
 fi
 
