@@ -1,1 +1,1 @@
-{"schema":1,"leases":{}}
+{"schema":1,"leases":{"pr:324":{"owner":"super-20261218T0841-c1ughd2396","expectedHead":"eaf9b723a3bcb91c09343fffb1b881df74d6b46a","baseHead":"b94de9e759ec216e7cbaeba252aa7c0bc8e8c0fc","operation":"fix-confirmed-elevation-race","acquiredAt":"2026-12-18T08:41:54.589Z","leaseUntil":"2026-12-18T09:01:54.589Z"}}}
