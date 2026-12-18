@@ -19,11 +19,12 @@ Weighted numerator uses integers, 0..100000 (score * 10000). Compare exact
 values; round half-up to one visible decimal for the locale only. Filters compare unrounded scores. Exact ties remain legitimate and use canonical ID for stable ordering; never adjust scores merely to break ties. Do not rank using rounded values,
 number of visitors, entrance fees, accessibility, rarity or travel points.
 
-The pilot sidecar is separate from candidate-preview geometry and from published
-canonical places. Scores in it are PILOT only and cannot establish membership,
-rank, visits or TP; a second independent review and owner agreement on anchors
-are mandatory before reviewed data can enter the canonical catalogue. A provisional order in
-the research preview is not an official ranking. Re-score missing candidates in
+Keep real pilot rows in private owner evidence outside the public repository,
+general candidate-preview API, and general offline cache. Repository tests use
+only synthetic scores. Owner-only access, if added, must be enforced on the
+server and use isolated storage. Pilot scores cannot establish membership,
+rank, visits or TP; independent review and owner agreement on anchors are
+mandatory before reviewed data can enter the canonical catalogue. Re-score missing candidates in
 batches, with blind comparison across types and continents; never extrapolate.
 Source identifiers refer to the existing audited nominee catalogue; do not infer
 independent factual verification from them. Rationale is currently English and

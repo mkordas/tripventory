@@ -55,6 +55,16 @@ class CandidatePreviewMapTest {
     }
 
     @Test
+    fun `old offline snapshot removes pilot ratings without losing map geometry`() {
+        val scored = place.copy(score = SightScore(990, 500, 500, 500, 500, "fixture", "catalogue:candidate"))
+        val cached = CandidatePreviewSnapshotDto("cached", listOf(scored))
+        val scrubbed = cached.withoutPilotScores()
+        assertEquals("cached", scrubbed.revision)
+        assertEquals(listOf(place), scrubbed.places)
+        assertEquals(scrubbed, scrubbed.withoutPilotScores())
+    }
+
+    @Test
     fun `world clusters cover every preview candidate exactly once`() {
         val candidates = List(5000) { i ->
             place.copy(id = "candidate-$i", latitude = -60.0 + (i % 120), longitude = -179.0 + (i % 358))

@@ -36,4 +36,10 @@ data class CandidatePreviewSnapshotDto(val revision: String, val places: List<Ca
         val canonical = places.mapNotNull { it.canonicalIdentity }
         require(canonical.toSet().size == canonical.size)
     }
+
+    /** The general preview may cache geometry, never draft editorial ratings. */
+    fun withoutPilotScores(): CandidatePreviewSnapshotDto =
+        if (places.none { it.score != null }) this else copy(
+            places = places.map { if (it.score == null) it else it.copy(score = null) },
+        )
 }

@@ -108,7 +108,9 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     val focus = LocalFocusManager.current
     val cacheKey = OfflineReadCache.KEY_CANDIDATE_PREVIEW
     val serializer = CandidatePreviewSnapshotDto.serializer()
-    var snapshot by remember(accountNamespace) { mutableStateOf(readCache.load(cacheKey, serializer)) }
+    val cached = remember(accountNamespace) { readCache.load(cacheKey, serializer) }
+    var snapshot by remember(accountNamespace) { mutableStateOf(cached?.withoutPilotScores()) }
+    var scrubCache by remember(accountNamespace) { mutableStateOf(cached !== snapshot) }
     var retry by remember(accountNamespace) { mutableStateOf(0) }
     var loading by remember(accountNamespace) { mutableStateOf(true) }
     var stale by remember(accountNamespace) { mutableStateOf(false) }
@@ -125,8 +127,19 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
     LaunchedEffect(accountNamespace, api, retry) {
         loading = true
         val known = snapshot
+        if (scrubCache && known != null) {
+            // Drop old score-bearing bytes even if the device cannot refresh the public preview.
+            readCache.remove(cacheKey)
+            scrubCache = false
+            cacheFailed = readCache.save(cacheKey, serializer, known) != LocalWriteResult.Stored
+            if (!cacheFailed) {
+                cacheFailed = !cancellableRunCatching {
+                    readCache.confirmsPersisted(cacheKey, serializer, known)
+                }.getOrDefault(false)
+            }
+        }
         cancellableRunCatching {
-            api.candidatePreview(known?.revision) ?: requireNotNull(known)
+            api.candidatePreview(known?.revision)?.withoutPilotScores() ?: requireNotNull(known)
         }.onSuccess { fresh ->
             snapshot = fresh
             stale = false
@@ -169,27 +182,30 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                     label = { Text(previewCategoryLabel(code, strings)) })
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !scoreSort, onClick = { scoreSort = false; scoreDimension = null; minimumScore = null; selected = null },
-                label = { Text(strings.text(UiTextWorld.EXPLORE_SORT_NAME)) })
-            FilterChip(selected = scoreSort && scoreDimension == null,
-                onClick = { scoreSort = true; scoreDimension = null; selected = null },
-                label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) }, modifier = Modifier.testTag("candidate-preview-score-sort"))
-            SightScoreDimension.entries.forEach { dimension ->
-                FilterChip(selected = scoreSort && scoreDimension == dimension,
-                    onClick = { scoreSort = true; scoreDimension = dimension; selected = null },
-                    label = { Text(strings.text(dimension.labelKey())) })
-            }
-        }
-        if (scoreSort) {
+        val hasScores = remember(current) { current.places.any { it.score != null } }
+        if (hasScores) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = minimumScore == null, onClick = { minimumScore = null; selected = null },
-                    label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_ANY)) })
-                listOf(800, 900, 950, 980).forEach { threshold ->
-                    FilterChip(selected = minimumScore == threshold,
-                        onClick = { minimumScore = threshold; selected = null },
-                        label = { Text(strings.decimal(threshold / 100.0, if (threshold % 10 == 0) 1 else 2) + "+") },
-                        modifier = Modifier.testTag("candidate-preview-score-min-$threshold"))
+                FilterChip(selected = !scoreSort, onClick = { scoreSort = false; scoreDimension = null; minimumScore = null; selected = null },
+                    label = { Text(strings.text(UiTextWorld.EXPLORE_SORT_NAME)) })
+                FilterChip(selected = scoreSort && scoreDimension == null,
+                    onClick = { scoreSort = true; scoreDimension = null; selected = null },
+                    label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) }, modifier = Modifier.testTag("candidate-preview-score-sort"))
+                SightScoreDimension.entries.forEach { dimension ->
+                    FilterChip(selected = scoreSort && scoreDimension == dimension,
+                        onClick = { scoreSort = true; scoreDimension = dimension; selected = null },
+                        label = { Text(strings.text(dimension.labelKey())) })
+                }
+            }
+            if (scoreSort) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = minimumScore == null, onClick = { minimumScore = null; selected = null },
+                        label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_ANY)) })
+                    listOf(800, 900, 950, 980).forEach { threshold ->
+                        FilterChip(selected = minimumScore == threshold,
+                            onClick = { minimumScore = threshold; selected = null },
+                            label = { Text(strings.decimal(threshold / 100.0, if (threshold % 10 == 0) 1 else 2) + "+") },
+                            modifier = Modifier.testTag("candidate-preview-score-min-$threshold"))
+                    }
                 }
             }
         }
@@ -250,7 +266,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                                 Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_SELECT))
                             }
                         }
-                    } else {
+                    } else if (hasScores) {
                         Text(strings.text(UiTextWorld.SIGHT_SCORE_UNRATED), style = MaterialTheme.typography.bodyMedium)
                     }
                     TextButton(

@@ -24,9 +24,7 @@ class CandidatePreviewCatalogueTest {
         assertTrue(known.isNotEmpty())
         assertEquals(known.size, known.toSet().size)
         assertTrue(snapshot.places.all { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 })
-        assertTrue(snapshot.places.count { it.score != null } >= 48)
-        assertTrue(snapshot.places.any { it.score == null })
-        assertTrue(snapshot.places.mapNotNull { it.score }.all { it.status.name == "PILOT" })
+        assertTrue(snapshot.places.all { it.score == null }, "The preview catalogue must not contain pilot scores")
         assertEquals("9/11 Memorial", snapshot.places.first { it.id == "9-11-memorial" }.name)
     }
     @Test
@@ -47,6 +45,9 @@ class CandidatePreviewCatalogueTest {
         val first = controller.preview(request())
         val tag = requireNotNull(first.headers.eTag)
         assertEquals(200, first.statusCode.value())
+        val payload = requireNotNull(first.body)
+        assertTrue(payload.places.size >= 3000)
+        assertTrue(payload.places.all { it.score == null }, "A normal authenticated account receives geometry only")
         val same = controller.preview(request(tag))
         assertEquals(304, same.statusCode.value())
         assertNull(same.body)
