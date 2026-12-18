@@ -88,6 +88,7 @@ jobs:
         run: |
           bash scripts/test-ci-changes.sh
           python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
+          python3 -m unittest discover -s scripts/tests -p 'test_pr_head_age.py'
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
@@ -179,7 +180,7 @@ jobs:
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
-        # Screenshot tests already passed in the required changes job.
+        # Screenshot and PR head-age tests already passed in the required changes job.
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -188,7 +189,7 @@ jobs:
           loader = unittest.TestLoader()
           suite = unittest.TestSuite()
           for path in sorted(root.glob("test_*.py")):
-              if not path.name.startswith("test_pr_screenshot"):
+              if not path.name.startswith("test_pr_screenshot") and path.name != "test_pr_head_age.py":
                   suite.addTests(loader.discover(str(root), pattern=path.name))
           raise SystemExit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
           PY
