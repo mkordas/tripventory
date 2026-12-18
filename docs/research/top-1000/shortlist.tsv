@@ -78,6 +78,7 @@ alofaaga-blowholes	Alofaaga Blowholes	WSM	NATURAL_SITE	https://www.samoa.travel/
 alpamayo	Alpamayo	PER	NATURAL_SITE	https://en.wikipedia.org/wiki/Alpamayo							mountain-peak
 alpe-di-siusi	Alpe di Siusi	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=22068083							mountain-landform
 altai-tavan-bogd	Altai Tavan Bogd	MNG	NATURAL_SITE	https://mapress.com/zootaxa/2012/f/zt03541p118.pdf#page=108							mountain-landform
+alton-towers	Alton Towers Theme Park	GBR	LANDMARK	https://www.altontowers.com/explore/theme-park/							
 altos-de-chavon	Altos de Chavón	DOM	LANDMARK	https://dgcine.gob.do/locaciones/en/location/altos-de-chavon/							architecture
 altun-ha	Altun Ha	BLZ	LANDMARK	https://ticketing.nichbelize.org/product/altun-ha/							ancient-settlement|maya-civilization
 altyn-emel-singing-dune	Altyn Emel Singing Dune	KAZ	NATURAL_SITE	https://kazakhstan.travel/en/attractions/780							dune
@@ -491,6 +492,7 @@ chief-roi-mata-s-domain	Chief Roi Mata's Domain	VUT	NATURAL_SITE	https://whc.une
 chilbo-mountains	Chilbo Mountains	PRK	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/6960/							mountain-landform
 chiloe-churches	Churches of Chiloé	CHL	LANDMARK	https://whc.unesco.org/en/list/971	Chiloe Churches						church
 chimborazo	Chimborazo	ECU	VOLCANO	https://oceanservice.noaa.gov/facts/highestpoint.html							mountain-peak
+chimelong-ocean-kingdom	Chimelong Ocean Kingdom	CHN	LANDMARK	https://www.chimelong.com/zh/oceankingdom/news/2700.html							
 chinguetti	Chinguetti	MRT	LANDMARK	https://whc.unesco.org/en/list/750/							historic-quarter
 chinhoyi-caves	Chinhoyi Caves	ZWE	CAVE	https://en.wikipedia.org/?curid=991962							cave
 chitrakote-falls	Chitrakote Falls	IND	WATERFALL	https://www.wikidata.org/wiki/Q38372							waterfall
@@ -645,6 +647,7 @@ dinosaur-provincial-park-hoodoos	Dinosaur Provincial Park Hoodoos	CAN	NATURAL_SI
 diriyah-at-turaif	Diriyah At-Turaif	SAU	LANDMARK	https://www.diriyah.sa/en/places-to-go/at-turaif							historic-quarter
 disko-bay	Disko Bay	GRL	NATURAL_SITE	https://www.geonames.org/advanced-search.html?q=Disko%2F							ice-feature
 disko-island-qeqertarsuaq	Disko Island Qeqertarsuaq	GRL	NATURAL_SITE	https://www.openstreetmap.org/node/4399888525							island-landscape
+disneyland-park-paris	Disneyland Park Paris	FRA	LANDMARK	https://www.disneylandparis.com/en-int/destinations/disneyland-park							
 divrigi-great-mosque	Divriği Great Mosque	TUR	LANDMARK	https://whc.unesco.org/en/list/358/	Great Mosque and Hospital of Divriği						mosque
 djanet-rock-art	Djanet Rock Art	DZA	LANDMARK	https://www.openstreetmap.org/node/4529065143							rock-art
 djemila	Djemila	DZA	LANDMARK	https://whc.unesco.org/en/list/191/							ancient-rome|ancient-settlement
@@ -701,6 +704,7 @@ edfu-temple	Edfu Temple	EGY	LANDMARK	https://egymonuments.gov.eg/en/monuments/te
 edge-of-the-world	Edge of the World	SAU	NATURAL_SITE	https://www.visitsaudi.com/en/see-do/destinations/riyadh/edge-of-the-world							desert-formation
 edinburgh-castle	Edinburgh Castle	GBR	LANDMARK	https://www.edinburghcastle.scot/plan-your-visit/getting-here/							castle
 eduardo-avaroa-national-reserve	Eduardo Avaroa National Reserve	BOL	NATURAL_SITE	https://en.wikipedia.org/?curid=21405709							protected-area
+efteling	Efteling	NLD	LANDMARK	https://www.efteling.com/en							
 egeskov-castle	Egeskov Castle	DNK	LANDMARK	https://en.wikipedia.org/?curid=3439924							castle
 egyptian-museum-cairo	Egyptian Museum Cairo	EGY	LANDMARK	https://egymonuments.gov.eg/museums/egyptian-museum							history-museum
 eiffel-tower	Eiffel Tower	FRA	LANDMARK	catalogue:eiffel-tower							engineering|observation-deck|observation-tower
@@ -745,8 +749,10 @@ esperance-cape-le-grand-lucky-bay	Lucky Bay, Cape Le Grand	AUS	NATURAL_SITE	http
 esztergom-basilica	Esztergom Basilica	HUN	LANDMARK	https://en.wikipedia.org/?curid=1792544							basilica|cathedral
 etchmiadzin-cathedral	Etchmiadzin Cathedral	ARM	LANDMARK	https://en.wikipedia.org/?curid=906754							cathedral
 etretat-cliffs	Étretat Cliffs	FRA	LANDMARK	https://www.wikidata.org/wiki/Q113840948							coastal-cliff
+europa-park	Europa-Park	DEU	LANDMARK	https://www.europapark.de/en/park							
 everest	Mount Everest	CHN|NPL	PEAK	catalogue:everest							mountain-peak
 everglades-anhinga-trail	Anhinga Trail, Everglades	USA	NATURAL_SITE	https://www.nps.gov/ever/planyourvisit/anhinga-trail.htm							birdwatching
+everland	Everland	KOR	LANDMARK	https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111173							
 exuma-cays-land-and-sea-park	Exuma Cays Land and Sea Park	BHS	NATURAL_SITE	https://en.wikipedia.org/?curid=23376502							marine-protected-area
 exuma-pig-beach	Exuma Pig Beach	BHS	NATURAL_SITE	https://virginislandsailing.com/wp-content/uploads/2021/11/Nassau-Bahamas-Useful-Information.pdf#page=13							beach
 eyjafjallajokull	Eyjafjallajökull	ISL	VOLCANO	catalogue:eyjafjallajokull							volcanic-landform
@@ -769,6 +775,7 @@ fathala-wildlife-reserve	Fathala Wildlife Reserve	SEN	PARK	https://fr.wikipedia.
 fatu-hiva-bay-of-virgins	Fatu Hiva Bay of Virgins	PYF	NATURAL_SITE	https://en.wikipedia.org/?curid=1626114							coastal-landscape
 fenghuang-ancient-town	Fenghuang Ancient Town	CHN	LANDMARK	https://www.wikidata.org/wiki/Q132776323							historic-quarter
 fernando-de-noronha-baia-do-sancho	Fernando de Noronha Baía do Sancho	BRA	NATURAL_SITE	https://geographic.org/geographic_names/name.php?c=brazil&fid=799&uni=-938980							beach
+ferrari-world-abu-dhabi	Ferrari World Abu Dhabi	ARE	LANDMARK	https://www.ferrariworldabudhabi.com/en/faq							
 fingal-cave	Fingal's Cave	GBR	CAVE	catalogue:fingal-cave							sea-cave
 fiordland-gertrude-saddle	Gertrude Saddle	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/gertrude-saddle-route/							mountain-pass
 fish-river-canyon	Fish River Canyon	NAM	CANYON	https://visitnamibia.com.na/2022/02/fish-river-canyon/							canyon
@@ -804,9 +811,11 @@ frida-kahlo-museum	Frida Kahlo Museum	MEX	LANDMARK	https://www.museofridakahlo.o
 fuego-volcano	Fuego Volcano	GTM	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=342090							mountain-peak|volcanic-landform
 fuentes-georginas	Fuentes Georginas	GTM	NATURAL_SITE	https://mapcarta.com/W387414760							hot-spring
 fuji	Mount Fuji	JPN	VOLCANO	catalogue:fuji							mountain-peak
+fuji-q-highland	Fuji-Q Highland	JPN	LANDMARK	https://www.fujiq.jp/en/ticket/attraction.html							
 fujian-tulou	Fujian Tulou	CHN	LANDMARK	https://whc.unesco.org/en/list/1113/							architecture
 furka-pass	Furka Pass	CHE	NATURAL_SITE	https://en.wikipedia.org/?curid=2247766							mountain-pass
 fushimi-inari	Fushimi Inari Shrine	JPN	LANDMARK	catalogue:fushimi-inari							shinto-shrine
+futuroscope	Futuroscope	FRA	LANDMARK	https://www.futuroscope.com/en/resort/futuroscope							
 fuvahmulah-tiger-shark-waters	Fuvahmulah Tiger Shark Waters	MDV	NATURAL_SITE	https://evendo.com/locations/maldives/fuvahmulah-island/landmark/fuvahmulah-harbour							dive-site|shark-watching
 galapagos-bartolome-pinnacle-rock	Pinnacle Rock, Bartolomé	ECU	NATURAL_SITE	https://www.galapagos.org/about_galapagos/the-islands/bartolome-island/							rock-formation
 galapagos-espanola-punta-suarez	Punta Suárez, Española	ECU	NATURAL_SITE	https://www.galapagos.gob.ec/wp-content/uploads/downloads/2016/07/DPNG_Plan_de_Manejo_2014.pdf#page=104							seabird-colony
@@ -825,6 +834,7 @@ gangtey-monastery	Gangtey Monastery	BTN	LANDMARK	https://www.openstreetmap.org/w
 ganja-nizami-mausoleum	Ganja Nizami Mausoleum	AZE	LANDMARK	https://en.wikipedia.org/?curid=1403549							mausoleum
 ganvie-stilt-village	Ganvie Stilt Village	BEN	LANDMARK	https://en.wikipedia.org/?curid=1427597							historic-quarter
 gap-of-dunloe	Gap of Dunloe	IRL	NATURAL_SITE	https://www.discoverireland.ie/kerry/gap-of-dunloe							mountain-pass
+gardaland-park	Gardaland Park	ITA	LANDMARK	https://www.gardaland.it/en/explore-gardaland/gardaland-park/							
 gardens-by-the-bay	Gardens by the Bay	SGP	LANDMARK	catalogue:gardens-by-the-bay							botanical-garden|urban-park
 garibaldi-lake	Garibaldi Lake	CAN	NATURAL_SITE	https://bcparks.ca/garibaldi-park/black-tusk-garibaldi-lake-area/							lake
 garm-chashma-hot-springs	Garm Chashma Hot Springs	TJK	NATURAL_SITE	https://mapcarta.com/W355131523							hot-spring
@@ -1022,6 +1032,7 @@ hohenzollern-castle	Hohenzollern Castle	DEU	LANDMARK	https://en.wikipedia.org/?c
 hoi-an-ancient-town	Hoi An Ancient Town	VNM	LANDMARK	https://whc.unesco.org/en/list/948/							historic-quarter
 hol-chan-marine-reserve	Hol Chan Marine Reserve	BLZ	NATURAL_SITE	https://fisheries.gov.bz/hcmr/							dive-site|marine-protected-area
 hollywood-sign	Hollywood Sign	USA	LANDMARK	catalogue:hollywood-sign							monument
+hong-kong-disneyland	Hong Kong Disneyland	HKG	LANDMARK	https://www.hongkongdisneyland.com/destinations/theme-park/							
 hong-kong-unesco-global-geopark	Hong Kong UNESCO Global Geopark	HKG	NATURAL_SITE	https://www.unesco.org/en/iggp/hong-kong-unesco-global-geopark?hub=67817							geology
 hooker-valley	Hooker Valley Track	NZL	NATURAL_SITE	https://www.doc.govt.nz/hooker-valley-track	Hooker Valley						glacial-valley
 hoover-dam	Hoover Dam	USA	LANDMARK	https://www.usbr.gov/lc/hooverdam/service/							dam|engineering
@@ -1047,6 +1058,7 @@ huayhuash-circuit	Huayhuash Circuit	PER	NATURAL_SITE	https://www.openstreetmap.o
 huayna-picchu	Huayna Picchu	PER	PEAK	catalogue:huayna-picchu							mountain-peak
 hue-imperial-city	Hue Imperial City	VNM	LANDMARK	https://whc.unesco.org/en/list/678/							palace
 huilo-huilo-biological-reserve	Huilo Huilo Biological Reserve	CHL	NATURAL_SITE	https://en.wikipedia.org/?curid=8440333							protected-area
+huis-ten-bosch	Huis Ten Bosch	JPN	LANDMARK	https://www.huistenbosch.co.jp/map/assets/pdf/2025-10-15-01_en.pdf#page=1							recreation-site
 hulbuk-fortress	Hulbuk Fortress	TJK	LANDMARK	https://ru.wikipedia.org/?curid=6146495							fortress
 humantay-lake	Humantay Lake	PER	NATURAL_SITE	https://www.peru.travel/destinations/cusco							lake
 humayun-s-tomb	Humayun's Tomb	IND	LANDMARK	https://whc.unesco.org/en/list/232/							mausoleum
@@ -1279,6 +1291,7 @@ konigstein-fortress	Königstein Fortress	DEU	LANDMARK	https://en.wikipedia.org/?
 kornati-islands	Kornati Islands	HRV	NATURAL_SITE	https://en.wikipedia.org/?curid=362513							archipelago
 korouoma-canyon	Korouoma Canyon	FIN	CANYON	https://en.wikipedia.org/?curid=21684758							canyon
 kotor-city-walls	Kotor City Walls	MNE	LANDMARK	https://www.kotorcitywalls.me/							defensive-architecture
+kourion-ancient-theatre	Kourion Ancient Theatre	CYP	LANDMARK	https://www.visitcyprus.com/discover-cyprus/culture/sites-and-monuments/theatre-of-kourion/							ancient-rome|ancient-theatre
 koutammakou	Koutammakou	BEN|TGO	LANDMARK	https://whc.unesco.org/en/list/1140/							cultural-landscape
 koutoubia-mosque	Koutoubia Mosque	MAR	LANDMARK	https://en.wikipedia.org/?curid=2014723							mosque
 kow-ata-underground-lake	Kow Ata Underground Lake	TKM	NATURAL_SITE	https://en.wikipedia.org/?curid=69178820							lake
@@ -1395,6 +1408,7 @@ larabanga-mosque	Larabanga Mosque	GHA	LANDMARK	https://en.wikipedia.org/?curid=2
 larco-museum	Larco Museum	PER	LANDMARK	https://www.museolarco.org/en/plan-your-visit/							history-museum
 las-cuevas-bay	Las Cuevas Bay	TTO	NATURAL_SITE	https://mapcarta.com/19494316							beach
 las-lajas-sanctuary	Las Lajas Sanctuary	COL	LANDMARK	https://en.wikipedia.org/?curid=9401381							church
+las-medulas	Las Médulas	ESP	NATURAL_SITE	https://whc.unesco.org/en/list/803/							mine
 las-pozas-xilitla	Las Pozas Xilitla	MEX	NATURAL_SITE	https://en.wikipedia.org/?curid=16678600							garden
 las-vegas-strip	Las Vegas Strip	USA	LANDMARK	https://www.wikidata.org/wiki/Q745608							iconic-street
 lascaux-iv	Lascaux IV	FRA	LANDMARK	https://lascaux.fr/en/visit-lascaux-iv/							archaeological-replica
@@ -1795,6 +1809,7 @@ nyerere-national-park	Nyerere National Park	TZA	PARK	https://www.tanzaniaparks.g
 nyhavn	Nyhavn	DNK	LANDMARK	https://en.wikipedia.org/?curid=2395393							iconic-street|waterfront
 nyika-national-park	Nyika National Park	MWI	PARK	https://en.wikipedia.org/?curid=3490508							national-park
 obo-national-park	Obo National Park	STP	PARK	https://en.wikipedia.org/?curid=33703941							national-park
+ocean-park-hong-kong	Ocean Park Hong Kong	HKG	LANDMARK	https://www.oceanpark.com.hk/							
 oceanographic-museum-monaco	Oceanographic Museum Monaco	MCO	LANDMARK	https://en.wikipedia.org/?curid=1835511							science-museum
 ochtinska-aragonite-cave	Ochtinská Aragonite Cave	SVK	CAVE	https://www.ssj.sk/en/jaskyna/12-ochtinska-aragonite-cave							cave
 odesa-opera-house	Odesa Opera House	UKR	LANDMARK	https://www.wikidata.org/wiki/Q195513							opera-house
@@ -1888,6 +1903,7 @@ paradise-bay	Paradise Bay	ATA	NATURAL_SITE	https://www.ats.aq/eiesreports/mostvi
 paradise-cave	Thiên Đường Cave (Paradise Cave)	VNM	CAVE	https://en.wikipedia.org/?curid=32311433	Paradise Cave|Thien Duong Cave						cave
 paranal-observatory	Paranal Observatory	CHL	LANDMARK	https://www.eso.org/public/about-eso/visitors/paranal/	Very Large Telescope						observatory
 paraty-historic-waterfront	Paraty Historic Waterfront	BRA	LANDMARK	https://whc.unesco.org/en/list/1308/maps/							waterfront
+parc-asterix	Parc Astérix	FRA	LANDMARK	https://www.parcasterix.fr/en/getting-to-the-park							
 paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	https://en.wikipedia.org/?curid=358810							mountain-peak|volcanic-landform
 paris-catacombs	Paris Catacombs	FRA	LANDMARK	https://www.catacombes.paris.fr/en							archaeology
 park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell							urban-park
@@ -1926,6 +1942,7 @@ petronas-towers	Petronas Towers	MYS	LANDMARK	catalogue:petronas-towers							eng
 peyto-lake	Peyto Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/promenadedesglaciers-icefieldsparkway							lake
 pha-that-luang	Pha That Luang	LAO	LANDMARK	https://en.wikipedia.org/?curid=1984000							buddhist-temple
 phang-nga-bay	Phang Nga Bay	THA	NATURAL_SITE	https://en.wikipedia.org/?curid=5306245							coastal-landscape|karst-landscape
+phantasialand	Phantasialand	DEU	LANDMARK	https://www.phantasialand.de/en/facts/facts-and-figures/							
 philae-temple	Philae Temple	EGY	LANDMARK	https://whc.unesco.org/en/list/88/maps/	Philae Temple Complex|Agilkia						ancient-egypt|ancient-temple
 phobjikha-valley	Phobjikha Valley	BTN	NATURAL_SITE	https://en.wikipedia.org/?curid=28538774							valley
 phraya-nakhon-cave	Phraya Nakhon Cave	THA	CAVE	https://en.wikipedia.org/?curid=78437161							cave
@@ -1980,6 +1997,7 @@ popocatepetl	Popocatépetl	MEX	VOLCANO	catalogue:popocatepetl							mountain-pea
 porec-euphrasian-basilica	Poreč Euphrasian Basilica	HRV	LANDMARK	https://whc.unesco.org/en/list/809/							basilica
 port-arthur-historic-site	Port Arthur Historic Site	AUS	LANDMARK	https://www.dcceew.gov.au/parks-heritage/heritage/places/national/port-arthur							historic-prison
 port-lockroy	Port Lockroy	ATA	LANDMARK	https://ukaht.org/places/port-lockroy/	Goudier Island Base A						museum
+portaventura-park	PortAventura Park	ESP	LANDMARK	https://www.portaventuraworld.com/en/portaventura							
 porto-jofre-jaguar-waters	Porto Jofre Jaguar Waters	BRA	NATURAL_SITE	https://pmc.ncbi.nlm.nih.gov/articles/PMC11445268/							terrestrial-wildlife
 porto-katsiki	Porto Katsiki	GRC	NATURAL_SITE	https://en.wikipedia.org/?curid=12930355							beach
 positano	Positano	ITA	LANDMARK	https://whc.unesco.org/en/list/830/							historic-quarter
@@ -2014,6 +2032,7 @@ punta-tombo	Punta Tombo	ARG	NATURAL_SITE	https://en.wikipedia.org/?curid=2143686
 purace-national-park	Puracé National Park	COL	PARK	https://www.parquesnacionales.gov.co/nuestros-parques/pnn-purace/	Parque Nacional Natural Puracé						national-park
 purmamarca-hill-of-seven-colors	Purmamarca Hill of Seven Colors	ARG	NATURAL_SITE	https://en.wikipedia.org/?curid=39160685							rock-formation
 putangirua-pinnacles	Pūtangirua Pinnacles	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/putangirua-pinnacles-scenic-reserve/things-to-do/pinnacles-ridge-track/							rock-formation
+puy-du-fou	Puy du Fou	FRA	LANDMARK	https://www.ot-lesherbiers.fr/puy-du-fou-2026-2027/							
 pyongyang-arch-of-triumph	Pyongyang Arch of Triumph	PRK	LANDMARK	https://en.wikipedia.org/?curid=3769733							monument
 pyramiden-ghost-town	Pyramiden Ghost Town	SJM	LANDMARK	https://en.wikipedia.org/?curid=1249958	Pyramiden						industrial-heritage
 pyramids-giza	Pyramids of Giza	EGY	LANDMARK	catalogue:pyramids-giza							ancient-egypt|pyramid
@@ -2247,6 +2266,7 @@ shah-mosque-isfahan	Shah Mosque Isfahan	IRN	LANDMARK	https://en.wikipedia.org/?c
 shahdag-mountain	Shahdag Mountain	AZE	NATURAL_SITE	https://en.wikipedia.org/?curid=20328835							mountain-landform
 shahrisabz-ak-saray-palace	Shahrisabz Ak Saray Palace	UZB	LANDMARK	https://whc.unesco.org/en/list/885/							palace
 shala-river	Shala River	ALB	NATURAL_SITE	https://www.openstreetmap.org/node/5579248680							water-feature
+shanghai-disneyland	Shanghai Disneyland	CHN	LANDMARK	https://disneyexperiences.com/parks/							
 shanghai-tower-observation-deck	Shanghai Tower Observation Deck	CHN	LANDMARK	https://en.wikipedia.org/?curid=16450146							engineering|observation-deck|skyscraper
 shaolin-temple	Shaolin Temple	CHN	LANDMARK	https://www.unesco.org/en/memory-world/steles-shaolin-temple-566-1990							buddhist-temple
 sheikh-zayed-mosque	Sheikh Zayed Grand Mosque	ARE	LANDMARK	catalogue:sheikh-zayed-mosque							mosque
@@ -2506,10 +2526,12 @@ timbuktu	Timbuktu	MLI	LANDMARK	https://whc.unesco.org/en/list/119/							histori
 times-square	Times Square	USA	LANDMARK	catalogue:times-square							city-square
 timgad	Timgad	DZA	LANDMARK	https://whc.unesco.org/en/list/194/							ancient-rome|ancient-settlement
 timna-park	Timna Park	ISR	NATURAL_SITE	https://en.wikipedia.org/?curid=3081931							archaeology|industrial-heritage
+tintagel-castle	Tintagel Castle	GBR	LANDMARK	https://www.english-heritage.org.uk/visit/places/tintagel-castle/plan-your-visit/directions/							castle
 tintamarre-island	Tintamarre Island	MAF	NATURAL_SITE	https://en.wikipedia.org/?curid=15142974							island-landscape
 tipasa	Tipasa	DZA	LANDMARK	https://whc.unesco.org/en/list/193/							ancient-rome|ancient-settlement
 tirta-empul-temple	Tirta Empul Temple	IDN	LANDMARK	https://en.wikipedia.org/?curid=26144387							hindu-temple
 titanic-belfast	Titanic Belfast	GBR	LANDMARK	https://www.titanicbelfast.com/							museum
+tivoli-gardens-copenhagen	Tivoli Gardens Copenhagen	DNK	LANDMARK	https://www.tivoli.dk/en							
 tiwai-island	Tiwai Island	SLE	ISLAND	https://whc.unesco.org/en/list/1746/							island-landscape
 tiwanaku	Tiwanaku	BOL	LANDMARK	https://whc.unesco.org/en/list/567/							ancient-settlement
 tiya-stelae	Tiya Stelae	ETH	LANDMARK	https://whc.unesco.org/en/list/12/							megalithic-site
@@ -2520,6 +2542,8 @@ tobago-main-ridge-forest	Tobago Main Ridge Forest	TTO	NATURAL_SITE	https://en.wi
 tobago-nylon-pool	Tobago Nylon Pool	TTO	NATURAL_SITE	https://en.wikipedia.org/?curid=34998349							water-feature
 todra-gorge	Todra Gorge	MAR	CANYON	https://en.wikipedia.org/?curid=1544803							canyon
 tofo-marine-waters	Tofo Marine Waters	MOZ	NATURAL_SITE	https://marinemegafauna.org/projects/mozambique-whale-sharks							dive-site|whale-shark-watching
+tokyo-disneyland	Tokyo Disneyland	JPN	LANDMARK	https://www.tokyodisneyresort.co.jp/en/tdl/							
+tokyo-disneysea	Tokyo DisneySea	JPN	LANDMARK	https://www.tokyodisneyresort.co.jp/en/tds/							
 tokyo-skytree	Tokyo Skytree	JPN	LANDMARK	https://www.gotokyo.org/en/see-and-do/attractions/index.html							engineering|observation-deck|observation-tower
 tokyo-tower	Tokyo Tower	JPN	LANDMARK	https://en.tokyotower.co.jp/							observation-deck|observation-tower
 tolar-grande-ojos-de-mar	Tolar Grande Ojos de Mar	ARG	NATURAL_SITE	https://en.wikipedia.org/?curid=58952599							unusual-water-colour
@@ -2830,8 +2854,10 @@ unesco-393	Archaeological Site of Delphi	GRC	LANDMARK	https://whc.unesco.org/en/
 unesco-402	Manú National Park	PER	PARK	https://whc.unesco.org/en/list/402/							national-park|wildlife-site
 unesco-405	Sinharaja Forest Reserve	LKA	NATURAL_SITE	https://whc.unesco.org/en/list/405/							forest|protected-area
 unesco-407	Dja Faunal Reserve	CMR	NATURAL_SITE	https://whc.unesco.org/en/list/407/							protected-area|wildlife-site
+unesco-417	Ibiza, Biodiversity and Culture	ESP	MIXED_SITE	https://whc.unesco.org/en/list/417/							coastal-landscape|cultural-landscape
 unesco-419	Gros Morne National Park	CAN	PARK	https://whc.unesco.org/en/list/419/							national-park
 unesco-42	Boyana Church	BGR	LANDMARK	https://whc.unesco.org/en/list/42/							church
+unesco-422	Lake District National Park	GBR	PARK	https://whc.unesco.org/en/list/422/	The English Lake District						national-park
 unesco-425	Blenheim Palace	GBR	LANDMARK	https://whc.unesco.org/en/list/425/							palace
 unesco-433	Bahla Fort	OMN	LANDMARK	https://whc.unesco.org/en/list/433/							fortress
 unesco-434	Archaeological Sites of Bat, Al-Khutm and Al-Ayn	OMN	LANDMARK	https://whc.unesco.org/en/list/434/							archaeology
@@ -2978,6 +3004,8 @@ unesco-988	Catalan Romanesque Churches of the Vall de Boí	ESP	LANDMARK	https://
 unesco-989	Archaeological Site of Atapuerca	ESP	LANDMARK	https://whc.unesco.org/en/list/989/							prehistoric-site
 unesco-99	Natural and Cultural Heritage of the Ohrid region	ALB|MKD	MIXED_SITE	https://whc.unesco.org/en/list/99/							cultural-landscape
 unesco-990	Assisi, the Basilica of San Francesco and Other Franciscan Sites	ITA	LANDMARK	https://whc.unesco.org/en/list/990/							basilica
+universal-studios-japan	Universal Studios Japan	JPN	LANDMARK	https://www.usj.co.jp/web/en/us/areas							recreation-site
+universal-studios-singapore	Universal Studios Singapore	SGP	LANDMARK	https://www.rwsentosa.com/en/play/universal-studios-singapore							
 upper-mustang-lo-manthang	Upper Mustang Lo Manthang	NPL	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/5256/	Lo Manthang|Lo Mantang (walled city)						historic-quarter
 us-capitol	US Capitol	USA	LANDMARK	https://www.visitthecapitol.gov/							architecture
 ushguli	Ushguli	GEO	NATURAL_SITE	https://en.wikipedia.org/?curid=3339875							historic-quarter
@@ -3063,6 +3091,7 @@ waitomo	Waitomo Glowworm Caves	NZL	CAVE	catalogue:waitomo							bioluminescence-
 wakatobi-national-park	Wakatobi National Park	IDN	PARK	https://en.wikipedia.org/?curid=26306081							coral-reef|dive-site|national-park
 wakhan-corridor	Wakhan Corridor	AFG	NATURAL_SITE	https://en.wikipedia.org/?curid=416272							geographic-corridor
 wakhan-valley	Wakhan Valley	TJK	NATURAL_SITE	https://commons.wikimedia.org/wiki/File:Panj_river,_Wakhan_(42417057070).jpg							valley
+warner-bros-world-abu-dhabi	Warner Bros. World Abu Dhabi	ARE	LANDMARK	https://www.wbworldabudhabi.com/							
 warsaw-royal-castle	Warsaw Royal Castle	POL	LANDMARK	https://bilety.zamek-krolewski.pl/?lang=en							palace
 washington-monument	Washington Monument	USA	LANDMARK	https://www.nps.gov/wamo/index.htm							monument
 washington-slagbaai-national-park	Washington Slagbaai National Park	BES	PARK	https://en.wikipedia.org/?curid=32891790							national-park
