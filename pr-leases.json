@@ -1,4 +1,32 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "merge:main": {
+      "owner": "dot:merge:1797615585353",
+      "key": "merge:main",
+      "operation": "Merge verified documentation Ready PRs",
+      "expectedHead": "2b3b885224412c93fd5217ae80c7713584d685d8",
+      "baseHead": "2b3b885224412c93fd5217ae80c7713584d685d8",
+      "acquiredAt": "2026-12-18T17:39:46.758Z",
+      "leaseUntil": "2026-12-18T17:59:46.758Z"
+    },
+    "pr:383": {
+      "owner": "dot:merge:1797615585353",
+      "key": "pr:383",
+      "operation": "Merge verified documentation Ready PRs",
+      "expectedHead": "a16e75fb894479dc5b6749d8443d45982f095c98",
+      "baseHead": "2b3b885224412c93fd5217ae80c7713584d685d8",
+      "acquiredAt": "2026-12-18T17:39:46.758Z",
+      "leaseUntil": "2026-12-18T17:59:46.758Z"
+    },
+    "pr:388": {
+      "owner": "dot:merge:1797615585353",
+      "key": "pr:388",
+      "operation": "Merge verified documentation Ready PRs",
+      "expectedHead": "c7283a03e482f40773931de40b602aa8c7eb2707",
+      "baseHead": "2b3b885224412c93fd5217ae80c7713584d685d8",
+      "acquiredAt": "2026-12-18T17:39:46.758Z",
+      "leaseUntil": "2026-12-18T17:59:46.758Z"
+    }
+  }
 }
