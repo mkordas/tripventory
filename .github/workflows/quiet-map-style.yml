@@ -1,0 +1,22 @@
+name: Quiet map style
+on:
+  pull_request:
+    paths:
+      - 'composeApp/src/commonMain/composeResources/files/map/**'
+      - 'scripts/validate-quiet-map-style.py'
+      - '.github/workflows/quiet-map-style.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression contract
+        run: python3 scripts/validate-quiet-map-style.py
+      - name: MapLibre style specification
+        run: npx --yes --package=@maplibre/maplibre-gl-style-spec@23.3.0 gl-style-validate composeApp/src/commonMain/composeResources/files/map/tripventory-quiet-dark.style.json
