@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:354": {
-      "owner": "dot:review354:1797599174314",
-      "key": "pr:354",
-      "operation": "verified post-review PR patch",
-      "expectedHead": "18ea5031928fab61928308efed25e810395d9ff2",
-      "baseHead": "d8affac75aa27c2100b0a3246648ec3c50c4ebde",
-      "acquiredAt": "2026-12-18T13:06:17.380Z",
-      "leaseUntil": "2026-12-18T13:26:17.380Z"
-    }
-  }
+  "leases": {}
 }
