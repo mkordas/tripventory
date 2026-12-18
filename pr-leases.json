@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:325": {
+      "owner": "recovery-20261218T1123Z-325",
+      "key": "pr:325",
+      "operation": "sync PR branch with resolved actual main conflict",
+      "expectedHead": "d33295ca024f2b2ca7ed2bf99273b4afd7516dba",
+      "baseHead": "f92b82a3a70cdeef530300dc5922158794c4ef2e",
+      "acquiredAt": "2026-12-18T11:25:20.007Z",
+      "leaseUntil": "2026-12-18T11:45:20.007Z"
+    }
+  }
 }
