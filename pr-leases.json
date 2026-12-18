@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:static-complete:350:1797632254782",
-      "key": "pr:350",
-      "operation": "Correct required PR metadata and keep scope/evidence accurate",
-      "expectedHead": "1be5fde5a8bab52281ab2142f93b35ae347bab11",
-      "baseHead": "14e24ab7c3a323b7388e110bb392884a3f4339f2",
-      "acquiredAt": "2026-12-18T22:17:34.782Z",
-      "leaseUntil": "2026-12-18T22:37:34.782Z"
-    }
-  }
+  "leases": {}
 }
