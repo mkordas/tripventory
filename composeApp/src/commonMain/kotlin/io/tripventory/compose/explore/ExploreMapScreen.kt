@@ -104,6 +104,7 @@ internal fun ExploreMapScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
         sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
@@ -244,7 +245,6 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
     val toolbarChips: @Composable () -> Unit = {
         ExploreSortMenu(
             selected = uiState.query.sort,
