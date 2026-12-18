@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:conflict-prevention": {
-      "owner": "dot:conflict-matrix:1797601463146",
-      "key": "new:conflict-prevention",
-      "operation": "publish exact conflict matrix",
-      "expectedHead": "4906a09b2b05b75c1e7b71a21e4aeeac6cca29f4",
-      "baseHead": "4906a09b2b05b75c1e7b71a21e4aeeac6cca29f4",
-      "acquiredAt": "2026-12-18T13:44:23.812Z",
-      "leaseUntil": "2026-12-18T14:04:23.812Z"
-    }
-  }
+  "leases": {}
 }
