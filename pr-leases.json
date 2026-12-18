@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "dot:fix:391-registry:1797626813085",
+      "key": "pr:391",
+      "operation": "register existing country history screenshot checkpoints",
+      "expectedHead": "c09ac32711e27039374c72277cc979169ae1ec37",
+      "baseHead": "f8f32e92468503ad2e14ccb3e1df72b7ca24e25b",
+      "acquiredAt": "2026-12-18T20:46:53.085Z",
+      "leaseUntil": "2026-12-18T21:06:53.085Z"
+    }
+  }
 }
