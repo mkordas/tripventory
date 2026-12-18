@@ -1,10 +1,10 @@
 package io.tripventory.compose.explore.lens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalLayoutApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +40,7 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.OfflineOrStaleNotice
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.explore.emblem
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.explore.ExplorePlace
