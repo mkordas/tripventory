@@ -15,23 +15,28 @@ class PortableWorkflowTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="portable next ")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.helper = self.root / WORKFLOW.name
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin",
+                        "https://github.com/mkordas/tripventory.git"], check=True)
+        self.scripts = self.root / "scripts"
+        self.scripts.mkdir()
+        self.helper = self.scripts / WORKFLOW.name
         shutil.copyfile(WORKFLOW, self.helper)
         self.events = self.root / "events"
-        (self.root / "next-packet.py").write_text(
+        (self.scripts / "next-packet.py").write_text(
             "import os, sys\n"
             "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
             "assert not any(k in os.environ for k in ('SKIP_GH', 'OPEN_PRS_TEXT', 'BACKLOG_FILE', 'STATUS_DIR'))\n"
             "print(' '.join(sys.argv[1:]))\n"
         )
-        (self.root / "wait-ci.py").write_text(
+        (self.scripts / "wait-ci.py").write_text(
             "import os, sys\n"
             "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
             "assert os.environ['GITHUB_REPOSITORY'] == 'mkordas/tripventory'\n"
             "with open(os.environ['EVENTS'], 'a') as f: f.write('wait ' + ' '.join(sys.argv[1:]) + '\\n')\n"
             "sys.exit(int(os.environ['WAIT_RC']))\n"
         )
-        (self.root / "ci-failures.sh").write_text('printf "diag %s\\n" "$*" >> "$EVENTS"\nexit 1\n')
+        (self.scripts / "ci-failures.sh").write_text('printf "diag %s\\n" "$*" >> "$EVENTS"\nexit 1\n')
 
     def run_workflow(self, *args, wait=0):
         return subprocess.run(
@@ -49,6 +54,16 @@ class PortableWorkflowTest(unittest.TestCase):
         self.assertEqual((0, "--next med"), (tier.returncode, tier.stdout.strip()), tier.stderr)
         self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()), named.stderr)
         self.assertFalse(self.events.exists())
+
+    def test_fork_cannot_supply_branch_claims_but_named_packet_is_available(self):
+        subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin",
+                        "https://github.com/other/tripventory.git"], check=True)
+        auto = self.run_workflow("plan", "med")
+        self.assertEqual(3, auto.returncode)
+        self.assertEqual("", auto.stdout)
+        self.assertIn("canonical Tripventory origin", auto.stderr)
+        named = self.run_workflow("plan", "--ticket", "TV-27")
+        self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()))
 
     def test_ci_is_exact_read_only_and_preserves_verdict(self):
         sha = "aB" * 20
