@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:326": {
-      "owner": "manual-tv888-hobby-20261218T101535Z",
-      "key": "pr:326",
-      "operation": "correct TV-888 intended use",
-      "expectedHead": "e1246e51500e17bc11dffd614359eba871da419f",
-      "baseHead": "ac3edd97463bdbcf0b8754ed9ea300245cda85ab",
-      "acquiredAt": "2026-12-18T10:17:10.176Z",
-      "leaseUntil": "2026-12-18T10:37:10.176Z"
-    }
-  }
+  "leases": {}
 }
