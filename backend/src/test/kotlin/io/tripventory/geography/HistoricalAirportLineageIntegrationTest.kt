@@ -65,7 +65,7 @@ class HistoricalAirportLineageIntegrationTest {
             "SELECT i.identifier_value, a.source_ident, i.valid_from, i.valid_to, i.source_code FROM geo_entity_identifier i JOIN airport_detail a ON a.geo_entity_id = i.geo_entity_id WHERE i.identifier_type = 'IATA_LINEAGE' AND i.identifier_value = 'HKG' ORDER BY a.source_ident"
         )
         assertEquals(listOf("VHHH", "VHHX"), rows.map { it["source_ident"] })
-        assertEquals("1998-07-06", rows.single { it["source_ident"] == "VHHX" }["valid_to"].toString())
+        assertEquals("1998-07-05", rows.single { it["source_ident"] == "VHHX" }["valid_to"].toString())
         assertEquals("wikipedia:Kai_Tak_Airport", rows.single { it["source_ident"] == "VHHX" }["source_code"])
         importer.import("ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code\nVHHX,closed,Kai Tak Airport,22.3292,114.1989,HK,Hong Kong,,VHHX")
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM geo_entity_identifier WHERE identifier_type = 'IATA_LINEAGE' AND identifier_value = 'HKG'", Int::class.java))
@@ -82,16 +82,14 @@ class HistoricalAirportLineageIntegrationTest {
     }
 
     @Test
-    fun `the cutover day needs the ICAO code and closed airports reject later flights with their source`() {
-        val ambiguous = assertThrows<IllegalArgumentException> { fly("KRK", "HKG", "1998-07-05T10:00", "1998-07-06T06:00") }
-        assertTrue("VHHX" in ambiguous.message!!)
-        assertEquals("VHHH", airportOf(fly("KRK", "VHHH", "1998-07-05T10:00", "1998-07-06T06:00").id, "destination_airport_id"))
+    fun `the cutover day resolves the three-letter code to the new airport while the old airport rejects later flights`() {
+        assertEquals("VHHH", airportOf(fly("KRK", "HKG", "1998-07-05T10:00", "1998-07-06T06:00").id, "destination_airport_id"))
         val closed = assertThrows<IllegalArgumentException> { fly("KRK", "VHHX", "2001-03-01T10:00", "2001-03-02T06:00") }
         assertTrue("wikipedia:Kai_Tak_Airport" in closed.message!!)
     }
 
     @Test
-    fun `CSV import resolves historical codes by date, refuses ambiguous or closed rows and commits the historical airport`() {
+    fun `CSV import resolves both date windows and persists the new holder on the cutover day`() {
         jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
         val csv = listOf(
             "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset",
@@ -103,12 +101,32 @@ class HistoricalAirportLineageIntegrationTest {
         val rows = preview.rows.associateBy { it.rowNumber }
         assertEquals("READY", rows.getValue(2).state)
         assertEquals("READY", rows.getValue(3).state)
-        assertEquals("INVALID", rows.getValue(4).state)
-        assertEquals("DESTINATION_AIRPORT_NOT_VALID_ON_DATE", rows.getValue(4).issues.single().code)
+        assertEquals("READY", rows.getValue(4).state)
         csvImports.commit(userId, preview.batchId)
         val ids = jdbc.queryForList("SELECT o.source_ident AS o, d.source_ident AS d FROM flight_activity f JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id JOIN airport_detail d ON d.geo_entity_id = f.destination_airport_id WHERE f.user_id = ? ORDER BY f.scheduled_departure_at", userId)
+        assertEquals(3, ids.size)
         assertEquals("VHHX", ids[0]["o"])
-        assertEquals("VHHH", ids[1]["d"])
+        assertEquals("VHHH", ids[1]["d"]) // 1998 cutover
+        assertEquals("VHHH", ids[2]["d"]) // current airport
+    }
+
+    @Test
+    fun `closed source record without current codes resolves Saint Vincent IATA before the transfer`() {
+        importer.import(
+            """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code
+            VC-0001,closed,E T Joshua Airport,13.1443,-61.210899,VC,Kingstown,,
+            TVSA,large_airport,Argyle International Airport,13.159725,-61.148801,VC,Kingstown,SVD,TVSA
+            """.trimIndent()
+        )
+        jdbc.update("UPDATE airport_detail SET timezone_id = 'America/St_Vincent' WHERE source_ident IN ('VC-0001', 'TVSA')")
+
+        val before = fly("KRK", "SVD", "2017-02-13T10:00", "2017-02-13T16:00")
+        val cutover = fly("KRK", "SVD", "2017-02-14T10:00", "2017-02-14T16:00")
+        assertEquals("VC-0001", airportOf(before.id, "destination_airport_id"))
+        assertEquals("TVSA", airportOf(cutover.id, "destination_airport_id"))
+        assertEquals("SVD", repository.findByIdForUser(userId, before.id)!!.candidate.destinationIata)
+        assertEquals("SVD", repository.findByIdForUser(userId, cutover.id)!!.candidate.destinationIata)
     }
 
     private fun importBasel() {
