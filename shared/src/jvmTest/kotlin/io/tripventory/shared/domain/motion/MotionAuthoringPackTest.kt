@@ -59,6 +59,22 @@ class MotionAuthoringPackTest {
     }
 
     @Test
+    fun finalRankBadgesKeepTheirOwnStripBetweenMapAndStatistics() {
+        val example = packDirectory.resolve("editorial.motion.json").readText()
+        val result = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(example))
+        val finalPairs = result.script.scenes.single { it.id == "countdown_final_pairs" }
+        val map = finalPairs.nodes.single { it.content is MotionNodeContent.RankedRouteMap }.placement
+        val badges = finalPairs.nodes.filter { it.content is MotionNodeContent.RankBadge }.map { it.placement }.sortedBy { it.x }
+        val firstStatistic = finalPairs.nodes
+            .filter { it.content is MotionNodeContent.StatCard || it.content is MotionNodeContent.Comparison }
+            .minOf { it.placement.y }
+
+        assertEquals(4, badges.size)
+        assertTrue(badges.all { it.y > map.y + map.height && it.y + it.height < firstStatistic })
+        assertTrue(badges.zipWithNext().all { (left, right) -> left.x + left.width < right.x })
+    }
+
+    @Test
     fun exampleNeverOverlapsCardsInTheSameSlot() {
         val example = packDirectory.resolve("editorial.motion.json").readText()
         val result = assertIs<MotionDocumentResult.Composition>(MotionScriptDecoder.decodeVersioned(example))

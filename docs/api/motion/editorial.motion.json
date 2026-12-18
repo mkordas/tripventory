@@ -88,13 +88,13 @@
           }
         },
         { "id": "source", "placement": { "width": 900, "height": 100, "x": 50, "y": 900 }, "content": { "type": "TEXT", "spans": [{ "type": "KEY", "key": "motion.travel.demo.source" }] } },
-        { "id": "badge_4", "placement": { "width": 100, "height": 52, "x": 70, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 4 }, "startFrame": 30 },
-        { "id": "badge_3", "placement": { "width": 100, "height": 52, "x": 830, "y": 76 }, "content": { "type": "RANK_BADGE", "rank": 3 }, "startFrame": 90 },
-        { "id": "badge_2", "placement": { "width": 100, "height": 52, "x": 70, "y": 222 }, "content": { "type": "RANK_BADGE", "rank": 2 }, "startFrame": 210 },
-        { "id": "badge_1", "placement": { "width": 100, "height": 52, "x": 830, "y": 222 }, "content": { "type": "RANK_BADGE", "rank": 1 }, "startFrame": 270 },
+        { "id": "badge_4", "placement": { "width": 100, "height": 52, "x": 70, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 4 }, "startFrame": 30 },
+        { "id": "badge_3", "placement": { "width": 100, "height": 52, "x": 323, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 3 }, "startFrame": 90 },
+        { "id": "badge_2", "placement": { "width": 100, "height": 52, "x": 577, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 2 }, "startFrame": 210 },
+        { "id": "badge_1", "placement": { "width": 100, "height": 52, "x": 830, "y": 564 }, "content": { "type": "RANK_BADGE", "rank": 1 }, "startFrame": 270 },
         { "id": "comparison", "placement": { "width": 900, "height": 220, "x": 50, "y": 620 }, "content": { "type": "COMPARISON", "left": { "amount": 9452, "startFrame": 210, "durationFrames": 150, "unit": "km" }, "right": { "amount": 9452, "startFrame": 270, "durationFrames": 150, "unit": "km" }, "equalityKey": "motion.compare.tie" }, "startFrame": 210 },
-        { "id": "stat_4", "placement": { "width": 430, "height": 130, "x": 40, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Eluna to Faron", "value": 8564, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
-        { "id": "stat_3", "placement": { "width": 430, "height": 130, "x": 530, "y": 590 }, "content": { "type": "STAT_CARD", "label": "Cindra to Dorala", "value": 9275, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 210 }
+        { "id": "stat_4", "placement": { "width": 430, "height": 130, "x": 40, "y": 624 }, "content": { "type": "STAT_CARD", "label": "Eluna to Faron", "value": 8564, "unit": "km", "method": "great-circle" }, "startFrame": 30, "endFrame": 210 },
+        { "id": "stat_3", "placement": { "width": 430, "height": 130, "x": 530, "y": 624 }, "content": { "type": "STAT_CARD", "label": "Cindra to Dorala", "value": 9275, "unit": "km", "method": "great-circle" }, "startFrame": 90, "endFrame": 210 }
       ],
       "tracks": [
         { "nodeId": "stat_4", "property": "REVEAL", "keyframes": [{ "frame": 30, "value": { "type": "SCALAR", "amount": 0 } }, { "frame": 70, "value": { "type": "SCALAR", "amount": 1000 } }] },
