@@ -15,10 +15,11 @@ BACKLOG = "docs/implementation/NEXT_BACKLOG.md"
 DRAFT = "docs/explore-art/golden-drafts/pilot/golden"
 LOCAL_DRAFT = "build/place-art/golden-drafts/pilot/golden"
 APPROVALS = "catalogue-art/places/production/owner-approved.json"
+PILOT_REVIEW = "catalogue-art/pilot/COMPARISON.md"
 POLICY = (
     "AGENTS.md", GUIDE, "catalogue-art/REVIEW.md", "docs/explore-art/SHARD_PLAN.md",
     "docs/architecture/EXPLORE_ARCHITECTURE.md", "docs/architecture/OWNER_DECISIONS.md",
-    "scripts/generate-art-registry.py", "scripts/golden-icon-compositions.json", APPROVALS,
+    "scripts/generate-art-registry.py", "scripts/golden-icon-compositions.json", APPROVALS, PILOT_REVIEW,
 )
 MAX_BATCH = 6
 
@@ -46,6 +47,52 @@ def ticket_section(content):
     return lines[start:end]
 
 
+def reference_library(base):
+    production = [
+        ("PRODUCTION", row["canonicalKey"], f"catalogue-art/places/production/{row['packKey']}.svg", row["svgGitBlob"])
+        for row in json.loads(base_file(base, APPROVALS))["artwork"]
+    ]
+    review = base_file(base, PILOT_REVIEW).split("## Owner acceptance of pilot designs\n", 1)
+    if len(review) != 2:
+        raise ValueError("the owner acceptance table is missing")
+    table = review[1].split("\n## ", 1)[0]
+    pilot = [
+        ("ACCEPTED PILOT DESIGN", label.strip(), "catalogue-art/pilot/" + path, sha)
+        for label, path, sha in re.findall(
+            r"(?m)^\| ([^|\n]+) \| \[`[a-z0-9-]+`\]\((concept-3/[a-z0-9-]+\.svg)\) \| `([a-f0-9]{40})` \|$",
+            table,
+        )
+    ]
+    refs = production + pilot
+    if not production or not pilot or len({item[2] for item in refs}) != len(refs):
+        raise ValueError("the merged reference library is incomplete or ambiguous")
+    paths = [item[2] for item in refs]
+    if any(not re.fullmatch(r"catalogue-art/(?:places/production|pilot/concept-3)/[a-z0-9-]+\.svg", path)
+           for path in paths):
+        raise ValueError("unexpected approved reference path")
+    objects = {}
+    for entry in git("ls-tree", "-r", "--full-tree", base, "--", *paths).splitlines():
+        meta, path = entry.split("\t", 1)
+        mode, kind, sha = meta.split()
+        if mode == "100644" and kind == "blob":
+            objects[path] = sha
+    if any(objects.get(path) != sha for _, _, path, sha in refs):
+        raise ValueError("merged SVG does not match the recorded owner-approved blob")
+    return refs
+
+
+def print_references(base, refs, with_svg):
+    print("REFERENCE LIBRARY (merged, exact approved blobs; pilot design is not production evidence):")
+    for tier, label, path, sha in refs:
+        print(f"{tier} | {label} | {path} | {sha[:12]}")
+    if with_svg:
+        print("REFERENCE SVG CONTENTS (read once per authoring session):")
+        for _, _, path, _ in refs:
+            print(f"--- {path} ---")
+            print(base_file(base, path))
+
+
+
 def packet(opts):
     # This is the generator's fixed set, not a second list of approved keys.
     generator = runpy.run_path(str(ROOT / "scripts/generate-art-registry.py"))
@@ -55,6 +102,9 @@ def packet(opts):
     chosen = set(opts.keys)
     head = git("rev-parse", "HEAD")
     base = git("rev-parse", "--verify", "--end-of-options", opts.base + "^{commit}")
+    if opts.references_only:
+        print_references(base, reference_library(base), opts.with_reference_svg)
+        return 0
     fork = git("merge-base", head, base)
     print(f"TV-890 packet: {len(chosen)}/{len(golden)} keys · HEAD {head[:8]} · cached base {base[:8]}")
     if opts.planned_workflow_change or git("diff", "--name-only", fork, head, "--", ".github/workflows") or git(
@@ -135,16 +185,23 @@ def packet(opts):
               "Read only the selected rows. No production writes.")
     else:
         print("NEXT: reuse exact controls; open only selected draft/review files for outstanding evidence.")
+    print_references(base, reference_library(base), opts.with_reference_svg)
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("keys", metavar="ART_KEY", nargs="+", help="one to six exact canonical Golden Art keys")
+    parser.add_argument("keys", metavar="ART_KEY", nargs="*", help="one to six exact canonical Golden Art keys")
     parser.add_argument("--base", default="origin/main", help="locally cached reviewed base ref (no fetch)")
     parser.add_argument("--intent", choices=("sketch", "evidence", "promote"), default="sketch")
     parser.add_argument("--planned-workflow-change", action="store_true", help="surface publish prerequisite before editing")
+    parser.add_argument("--references-only", action="store_true", help="List all merged owner-approved references")
+    parser.add_argument("--with-reference-svg", action="store_true", help="Include exact SVG source once for authoring")
     opts = parser.parse_args()
+    if opts.references_only and (opts.keys or opts.intent != "sketch" or opts.planned_workflow_change):
+        parser.error("--references-only does not take a batch or workflow intent")
+    if not opts.references_only and not opts.keys:
+        parser.error("select an authoring batch or use --references-only")
     if len(opts.keys) > MAX_BATCH:
         parser.error(f"select at most {MAX_BATCH} keys per packet")
     try:

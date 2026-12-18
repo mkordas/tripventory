@@ -45,8 +45,18 @@ class GoldenArtPacketTest(unittest.TestCase):
         self.write("catalogue-art/briefs/a-01.tsv",
                    "art_key\tbrief_review_status\tsubject\n"
                    + "".join(f"{key}\tDRAFT\tDO NOT DUMP\n" for key in KEYS[:-1]))
+        production = f"catalogue-art/places/production/{KEYS[0]}.svg"
+        self.write(production, "<svg id='production'/>\n")
+        production_sha = self.git("hash-object", production)
         self.write("catalogue-art/places/production/owner-approved.json",
-                   f'{{"artwork": [{{"canonicalKey": "{KEYS[0]}"}}]}}')
+                   '{"artwork": [{"canonicalKey": "%s", "packKey": "%s", "svgGitBlob": "%s"}]}'
+                   % (KEYS[0], KEYS[0], production_sha))
+        pilot = f"catalogue-art/pilot/concept-3/{KEYS[3]}.svg"
+        self.write(pilot, "<svg id='pilot'/>\n")
+        pilot_sha = self.git("hash-object", pilot)
+        self.write("catalogue-art/pilot/COMPARISON.md",
+                   f"## Owner acceptance of pilot designs\n"
+                   f"| Approved study | [`{KEYS[3]}`](concept-3/{KEYS[3]}.svg) | `{pilot_sha}` |\n")
         self.base = self.commit_all()
 
     def invoke(self, *args, base=None):
@@ -62,7 +72,8 @@ class GoldenArtPacketTest(unittest.TestCase):
         for key, state in zip(KEYS, ["REUSE_APPROVED_CONTROL", "EVIDENCE_ONLY", "SKETCH_DRAFT_ONLY"]):
             self.assertIn(f"{key} | {state}", result.stdout)
         self.assertIn("factual=1 artwork=0", result.stdout)
-        self.assertNotIn(KEYS[3], result.stdout)
+        self.assertNotIn(f"{KEYS[3]} | SKETCH_DRAFT_ONLY", result.stdout)
+        self.assertIn(f"concept-3/{KEYS[3]}.svg", result.stdout)
         self.assertNotIn("DO NOT DUMP", result.stdout)
         self.assertLessEqual(len(result.stdout.splitlines()), 12)
 
@@ -110,6 +121,25 @@ class GoldenArtPacketTest(unittest.TestCase):
         self.assertIn(svg, result.stdout)
         self.assertIn("PROMOTION NOT AUTHORIZED", result.stdout)
         self.assertNotIn("SKETCH_DRAFT_ONLY", result.stdout)
+
+    def test_complete_references_are_compact_by_default_and_svg_is_opt_in(self):
+        index = self.invoke("--references-only")
+        self.assertEqual(0, index.returncode, index.stdout)
+        self.assertIn(f"PRODUCTION | {KEYS[0]}", index.stdout)
+        self.assertIn("ACCEPTED PILOT DESIGN | Approved study", index.stdout)
+        self.assertNotIn("<svg", index.stdout)
+        bundle = self.invoke("--references-only", "--with-reference-svg")
+        self.assertEqual(0, bundle.returncode, bundle.stdout)
+        self.assertIn("<svg id='production'/>", bundle.stdout)
+        self.assertIn("<svg id='pilot'/>", bundle.stdout)
+
+    def test_edited_merged_svg_is_not_presented_as_owner_approved(self):
+        self.write(f"catalogue-art/pilot/concept-3/{KEYS[3]}.svg", "<svg id='changed'/>\n")
+        base = self.commit_all()
+        result = self.invoke("--references-only", "--with-reference-svg", base=base)
+        self.assertEqual(2, result.returncode, result.stdout)
+        self.assertNotIn("id='changed'", result.stdout)
+        self.assertNotIn("ACCEPTED PILOT DESIGN", result.stdout)
 
     def test_promotion_request_and_oversized_or_invalid_batches_fail_closed(self):
         result = self.invoke(KEYS[1], "--intent", "promote")

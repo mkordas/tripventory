@@ -22,6 +22,13 @@ files are also flagged. Confirm authorized workflow-write access with the
 publisher rather than inspecting credentials. This is not a release validator:
 file presence is not approval; `--intent promote` points to the existing gates.
 
+Every planning packet also includes the full owner-accepted reference index from
+the merged production manifest and the pilot review table, checking blob hashes
+against the reviewed base. Use `--references-only` for the index alone, or
+`--references-only --with-reference-svg` to read all approved SVG sources in
+one go at the start of an art session. Do not pass full sources again for
+each batch. Historical previews, draft PRs and synthetic fixtures are excluded.
+
 ## Reference hierarchy
 
 - **Production anchors, unchanged.** Use the exact [Matterhorn, Eiffel Tower and Taj Mahal](../../catalogue-art/places/production/owner-approved.json) for broad light/shadow planes, open negative spaces and optical centering. Reuse these three files byte-for-byte; Taj Mahal's canonical key and UNESCO pack aliases stay unchanged. Do not redraw them or regenerate the protected pack.
