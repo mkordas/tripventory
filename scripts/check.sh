@@ -25,7 +25,8 @@ if [ -z "$module" ]; then
   print_usage
   exit 2
 fi
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
+cd "$root" || exit 1
 module="${module#:}"
 
 task="${TASK:-test}"
@@ -104,7 +105,9 @@ if [ $status -eq 0 ]; then
   esac
   if [ "${skipped:-0}" -gt 0 ] && [ -z "${CHECK_RERUN:-}${CHECK_NO_RETRY:-}" ] && docker info >/dev/null 2>&1; then
     echo "(${skipped} skipped but Docker is running: re-running to replace stale cached results)"
-    CHECK_RERUN=1 exec "$0" "$@"
+    # exec does not run this shell's EXIT trap. Retain only explicitly requested logs.
+    if [ -z "${CHECK_LOG_DIR:-}" ]; then rm -f -- "$log"; fi
+    CHECK_RERUN=1 exec bash "$root/scripts/check.sh" "$@"
   fi
   echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}${perf_note}"
   [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable? run 'start-docker' or 'dockerd &') - not verified locally."
