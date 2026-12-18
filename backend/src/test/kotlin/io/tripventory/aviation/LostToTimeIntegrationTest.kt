@@ -2,9 +2,8 @@ package io.tripventory.aviation
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.AirportCatalog
-import io.tripventory.shared.api.LostToTimeShelfDto
-import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -119,9 +118,12 @@ class LostToTimeIntegrationTest {
     private fun contacts(): List<Pair<UUID, String>> {
         val response = get("/api/v1/airports/lost-to-time")
         assertEquals(200, response.statusCode(), response.body())
-        return Json.decodeFromString<LostToTimeShelfDto>(response.body()).items.map {
-            UUID.fromString(it.flightId) to it.contact
-        }
+        val payload = mapper.readTree(response.body())
+        assertTrue(payload.isObject, "Expected a shelf response object")
+        // The serialized default empty list can be omitted from the wire response.
+        val items = payload["items"] ?: return emptyList()
+        assertTrue(items.isArray, "Expected an array of contacts")
+        return items.toList().map { UUID.fromString(it["flightId"].asString()) to it["contact"].asString() }
     }
 
     private fun airportId(iata: String): UUID = airportCatalog.findByIataCode(iata)!!.geoEntityId
