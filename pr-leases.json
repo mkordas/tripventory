@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:compose-ui-numbered-translation-parity": {
+      "owner": "dot:new:compose-ui-numbered-translation-parity:1797622381973",
+      "key": "new:compose-ui-numbered-translation-parity",
+      "operation": "new scoped check-ui-parameters-in-all-seven-locales",
+      "expectedHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "baseHead": "6f5ee0071102184369a28854b2cd6cba014d2a9a",
+      "acquiredAt": "2026-12-18T19:33:02.670Z",
+      "leaseUntil": "2026-12-18T19:53:02.670Z"
+    }
+  }
 }
