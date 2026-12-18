@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:static-complete:417:1797634477117",
-      "key": "pr:417",
-      "operation": "Add sourced historic Berlin Schönefeld and verify SXF/BER date transition",
-      "expectedHead": "61c3666542f99fd1d3b230488b64084413483c43",
-      "baseHead": "12ed4efabbf548e6a7aac9c994cac7dd03a37652",
-      "acquiredAt": "2026-12-18T22:54:37.117Z",
-      "leaseUntil": "2026-12-18T23:14:37.117Z"
-    }
-  }
+  "leases": {}
 }
