@@ -13,6 +13,43 @@ import java.util.UUID
 class ExploreHistoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `failure diagnostics find focus and bound and redact controls inside open shadow roots`() {
+        page.setContent(
+            """
+            <div id="semantic-shell"></div>
+            <script>
+                const root = document.querySelector('#semantic-shell').attachShadow({ mode: 'open' });
+                const nested = root.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
+                nested.innerHTML = '<input id="explore-facet-search" role="searchbox" value="sensitive-value" aria-label="sensitive-label">'
+                    + '<input id="private-account-alpha-123" role="private-role" aria-checked="true">'
+                    + '<button id="wrapped-tab-cards" aria-selected="true">sensitive-text</button>';
+                for (let i = 0; i < 16; i++) {
+                    const entry = nested.appendChild(document.createElement('button'));
+                    entry.id = 'explore-filter-country-private-option-' + i;
+                    entry.setAttribute(i === 0 ? 'aria-checked' : 'aria-pressed', 'true');
+                    entry.textContent = 'sensitive-text';
+                }
+                nested.querySelector('#explore-facet-search').focus();
+            </script>
+            """.trimIndent(),
+        )
+        val result = page.collectFailureSemantics()
+        assertTrue(result.contains("""{"tag":"input","id":"explore-facet-search","role":"searchbox"}"""))
+        assertTrue(result.contains(""""id":"wrapped-tab-cards""""))
+        assertEquals(11, Regex(""""id":"explore-filter-country"""").findAll(result).count())
+        assertTrue("sensitive-" !in result && "private-" !in result, "Diagnostics must not include private DOM content")
+
+        page.evaluate(
+            """() => document.querySelector('#semantic-shell').shadowRoot.querySelector('section')
+                .shadowRoot.querySelector('#private-account-alpha-123').focus()"""
+        )
+        val unknownFocus = page.collectFailureSemantics()
+        assertTrue(unknownFocus.contains("""{"tag":"input","id":null,"role":null}"""))
+        assertTrue("private-" !in unknownFocus, "An arbitrary focused identifier or role must not be logged")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `cached history waits for live validation and Retry cannot start a second request`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")

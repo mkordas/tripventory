@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    [
+      "explore-lens-controls-phone",
+      "mobile"
+    ],
+    [
+      "explore-around-fallback-phone",
+      "mobile"
+    ],
+    [
+      "explore-around-radius-wide",
+      "desktop"
+    ],
+    [
+      "explore-around-granted-wide",
+      "desktop"
+    ],
+    [
+      "explore-surprise-country-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/AroundMeLens.kt",
+    "composeApp/src/**/SurpriseMe.kt",
+    "composeApp/src/**/OneShotLocationBridge.kt"
+  ]
+}

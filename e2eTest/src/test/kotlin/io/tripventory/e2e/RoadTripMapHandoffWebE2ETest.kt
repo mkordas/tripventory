@@ -27,7 +27,9 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
             page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
         }
         page.getByText("Past trip saved").waitFor()
-        page.locator("#road-trip-done").clickCompose()
+        val done = page.locator("#road-trip-done")
+        done.clickComposeInMainList()
+        assertThat(done).hasCount(0)
         page.locator("#road-trip-sort-added").scrollComposeInMainList()
         page.locator("[id^='road-trip-item-']")
             .filter(Locator.FilterOptions().setHasText("Paris → Frankfurt"))

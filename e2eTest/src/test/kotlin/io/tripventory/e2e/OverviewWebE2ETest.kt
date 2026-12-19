@@ -17,6 +17,65 @@ import java.util.regex.Pattern
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `unlocked World Icons trophy displays named loaded miniatures after filtering`() = withFailureArtifact {
+        page.route(Pattern.compile("""/api/v1/achievements$""")) { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                .setContentType("application/json")
+                .setBody("""
+                    {"families":[{
+                      "familyId":"world_icons","titleKey":"achievement.family.world_icons.title",
+                      "setId":"world_icons","resolved":true,"collected":2,"total":3,"highest":"RARE",
+                      "tiers":[
+                        {"tier":"RARE","threshold":2,"unlocked":true,"evidenceArt":[
+                          {"id":"fixture-eiffel","name":"Eiffel Tower","artKey":"sight-eiffel-tower","categoryCode":"LANDMARK"},
+                          {"id":"fixture-matterhorn","name":"Matterhorn","artKey":"sight-matterhorn","categoryCode":"MOUNTAIN"}
+                        ]},
+                        {"tier":"EPIC","threshold":3,"unlocked":false,"evidenceArt":[
+                          {"id":"fixture-locked","name":"Eiffel Tower","artKey":"sight-eiffel-tower","categoryCode":"LANDMARK"}
+                        ]}
+                      ]
+                    }]}
+                """.trimIndent()))
+        }
+        page.navigate("$webBaseUrl/#/achievements")
+        val trophy = page.locator("#trophy-world_icons-rare")
+        val locked = page.locator("#trophy-world_icons-epic")
+        locked.waitFor()
+        assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
+        val rare = page.locator("#cabinet-filter-rare")
+        rare.clickComposeInMainList()
+        locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val strip = trophy.locator("#trophy-member-art-world_icons-rare")
+        fun assertTrophyArtworkVisible() {
+            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+                strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
+                    it.waitFor()
+                    assertEquals("Collected place: $name", it.getAttribute("aria-label"))
+                }
+            }
+            trophy.getByText("Unlocked", Locator.GetByTextOptions().setExact(true)).waitFor()
+            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            val bounds = checkNotNull(trophy.boundingBox())
+            val viewport = checkNotNull(page.viewportSize())
+            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
+                bounds.y + bounds.height <= viewport.height, "The entire trophy must be on-screen before capture")
+            for (miniature in art) {
+                val image = checkNotNull(miniature.boundingBox())
+                assertTrue(image.width > 0 && image.height > 0 &&
+                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
+                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
+                    "Loaded artwork must fit inside the actual trophy card")
+            }
+        }
+        assertTrophyArtworkVisible()
+        captureEvidence("trophy-unlocked-art-wide-dark", stable = true)
+        page.setViewportSize(390, 844)
+        assertTrophyArtworkVisible()
+        captureEvidence("trophy-unlocked-art-phone-dark", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("polish")
     @Tag("mobile")
     fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
@@ -482,6 +541,100 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `real dark Atlas cluster displays a partial progress ring after one visit`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        val row = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        row.locator("#explore-place-open-$id").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        val visit = page.locator("#entity-mark-visited")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
+        visit.clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        page.navigate("$webBaseUrl/#/explore/map")
+        val results = page.locator("#explore-place-list [id^='explore-result-']")
+        results.first().waitFor()
+        // The Atlas intentionally preserves the Colosseum query on return from its detail.
+        // Reset view only re-frames current filters; clear search explicitly to let places cluster.
+        val clearSearch = page.locator("#explore-search-clear")
+        if (clearSearch.isVisible) {
+            clearSearch.clickComposeInMainList()
+            clearSearch.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        }
+        page.waitForCondition { results.count() > 1 }
+        val filters = page.locator("#explore-filter-toggle")
+        filters.clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "Italy", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-ITA").clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        filters.clickComposeInMainList()
+        page.locator("#explore-map-reset").clickComposeInMainList()
+        val partial = page.locator("[id^='explore-map-node-c:']").and(
+            // Returning from detail can keep the Colosseum cluster selected.
+            page.getByLabel(Pattern.compile("^Cluster of (?:[2-9]|[1-9][0-9]+) places(?: including .+)?, 1 visited, [0-9]+ wanted(?:, selected)?$")),
+        ).first()
+        partial.waitFor()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
+        val pin = checkNotNull(partial.boundingBox())
+        val viewport = checkNotNull(page.viewportSize())
+        assertTrue(pin.x >= 0 && pin.y >= 0 && pin.x + pin.width <= viewport.width &&
+            pin.y + pin.height <= viewport.height, "The partial cluster must be inside the actual captured viewport")
+        captureEvidence("atlas-partial-cluster-wide-dark")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `collected world map category emblem responds outside the old nine dp hit area`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Stonehenge")
+        val row = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        row.locator("#explore-place-open-$id").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        val visit = page.locator("#entity-mark-visited")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
+        visit.clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.locator("#navigation-overview").clickCompose()
+
+        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
+        landmarks.and(page.locator("[aria-selected=true]")).waitFor()
+        val canvas = page.locator("#country-map-canvas")
+        val popup = page.locator("#collected-landmark-popup")
+        canvas.scrollComposeInMainList()
+        val map = checkNotNull(canvas.boundingBox())
+        val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        // Stonehenge is BRIEFED without bundled art. Its built-in catalogue anchor
+        // (51.1789, -1.8262) projects to (0.49577, 0.20000) on the Robinson world view.
+        // Click 14 dp east: outside the old 9 dp fallback target but inside 18 dp.
+        val x = map.x + map.width * 0.49577 + 14.0
+        val y = map.y + map.height * 0.20000
+        assertTrue(x in viewport.x..(viewport.x + viewport.width) && y in viewport.y..(viewport.y + viewport.height),
+            "Stonehenge must be inside the actual map scroll viewport")
+        val overviewUrl = page.url()
+        page.mouse().click(x, y)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Stonehenge")
+        assertEquals(overviewUrl, page.url(), "Collected landmarks name the place without leaving Overview")
+        captureEvidence("overview-collected-emblem-wide-dark")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
@@ -881,28 +1034,31 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
 
-        // A camera update clips pins and changes their order. Inspect all current pins
-        // in one browser turn, then click the stable identity instead of a transient nth().
-        fun exposedPinId(): String? {
-            // Playwright resolves Compose semantics across shadow roots. document.getElementById
-            // inside an evaluation does not reliably reach the preview or map wrapper.
+        // A settling camera can dispose a previously visible Compose node. Resolve
+        // the exposed pin and its actual pointer coordinates together on each frame.
+        data class ExposedPin(val id: String, val x: Double, val y: Double)
+        fun exposedPin(): ExposedPin? {
             val card = preview.boundingBox() ?: return null
-            return pins.evaluateAll(
-                """(nodes, card) => {
-                    const [left, top, right, bottom] = card;
+            val frame = map.boundingBox() ?: return null
+            val hit = pins.evaluateAll(
+                """(nodes, bounds) => {
+                    const [left, top, right, bottom, mapLeft, mapTop, mapRight, mapBottom] = bounds;
                     for (const pin of nodes) {
                         const box = pin.getBoundingClientRect();
                         const x = box.x + box.width / 2, y = box.y + box.height / 2;
                         if (box.width > 0 && box.height > 0 && x > 0 && x < innerWidth &&
                             y > 0 && y < innerHeight &&
-                            (x < left || x > right || y < top || y > bottom)) return pin.id;
+                            x > mapLeft && x < mapRight && y > mapTop && y < mapBottom &&
+                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y];
                     }
                     return null;
                 }""".trimIndent(),
-                listOf(card.x, card.y, card.x + card.width, card.y + card.height),
-            ) as? String
+                listOf(card.x, card.y, card.x + card.width, card.y + card.height,
+                    frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
+            ) as? List<*> ?: return null
+            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble())
         }
-        if (!phone && exposedPinId() == null) {
+        if (!phone && exposedPin() == null) {
             // The desktop card remains an overlay; retain the real drag if a point is hidden there.
             val box = checkNotNull(map.boundingBox())
             val x = box.x + box.width * 0.4
@@ -912,15 +1068,78 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.mouse().move(x, y - 45)
             page.mouse().up()
         }
-        var pinId: String? = null
+        var previous: ExposedPin? = null
+        var stableFrames = 0
         page.waitForCondition {
-            pinId = exposedPinId()
-            pinId != null
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+            val current = exposedPin()
+            val old = previous
+            stableFrames = if (current != null && old != null && current.id == old.id &&
+                kotlin.math.abs(current.x - old.x) < 1.0 && kotlin.math.abs(current.y - old.y) < 1.0
+            ) stableFrames + 1 else 0
+            previous = current
+            stableFrames >= 3
         }
-        page.locator("[id='${checkNotNull(pinId)}']").clickCompose()
+        val point = checkNotNull(previous)
+        // Pins preserve the parent preview. Its separate action opens the parent detail.
+        val expectedParent = checkNotNull(preview.getAttribute("id"))
+        val parentId = expectedParent.removePrefix("explore-marker-preview-")
+        assertTrue(point.id.startsWith("explore-component-$parentId-"))
+        if (phone) {
+            page.touchscreen().tap(point.x, point.y)
+        } else {
+            page.mouse().click(point.x, point.y)
+        }
         preview.waitFor()
+        assertEquals(expectedParent, preview.getAttribute("id"))
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `tapping a drawn Explore cluster drills down without losing the map artwork on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        val map = page.locator("#explore-sight-map")
+        prepareSignatureEvidence(map)
+        val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
+        fun targetCluster(): Locator? {
+            val viewport = requireNotNull(page.viewportSize())
+            val m = map.boundingBox() ?: return null
+            return readyClusters.all().firstOrNull { candidate ->
+                val b = candidate.boundingBox() ?: return@firstOrNull false
+                val x = b.x + b.width / 2
+                val y = b.y + b.height / 2
+                // Playwright resolves Compose's shadow-root semantics and returns viewport CSS coordinates.
+                // Leave clearance for the map controls and bottom navigation before sending a real touch.
+                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 16 &&
+                    y < m.y + m.height - 16 && y > 0 && y < viewport.height - 100
+            }
+        }
+        page.waitForCondition { targetCluster() != null }
+        val clusterId = checkNotNull(checkNotNull(targetCluster()).getAttribute("id"))
+        val cluster = page.locator("[id='$clusterId']")
+        val key = clusterId.removePrefix("explore-map-cluster-art-")
+        val previousZoom = key.substringBefore('/').toInt()
+        val topArtwork = key.substringAfter(':')
+        assertTrue(cluster.getAttribute("aria-label")?.startsWith("Cluster of ") == true)
+        captureEvidence("explore-miniature-cluster-phone-dark", stable = true)
+
+        val target = checkNotNull(cluster.boundingBox())
+        page.touchscreen().tap(target.x + target.width / 2, target.y + target.height / 2)
+        cluster.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.waitForCondition {
+            page.locator("[id='explore-map-art-$topArtwork']").count() != 0 ||
+                (page.locator("[id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
+                    .evaluateAll("nodes => nodes.map(n => n.id)") as List<*>).any { value ->
+                    val id = value.toString()
+                    val child = id.removePrefix("explore-map-cluster-art-").removePrefix("explore-map-overlap-art-")
+                    (child.substringBefore('/').toIntOrNull() ?: -1) > previousZoom
+                }
+        }
+        captureEvidence("explore-miniature-cluster-drilldown-phone-dark", stable = true)
     }
 
     @Test

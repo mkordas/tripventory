@@ -208,6 +208,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn("[verification=ci-only]", self.events()[1])
         self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
         self.assertIn("Request one-time approval for that exact command first", self.events()[1])
+        self.assertIn("apply AGENTS adaptive scope", self.events()[1])
+        self.assertNotIn("Stop on any collision or uncertainty", self.events()[1])
         self.assertIn("Use an explicit push to the existing draft branch without -u", self.events()[1])
         self.assertIn("On the first Git metadata permission denial, stop before retrying", self.events()[1])
         self.assertIn("bounded symbol/line ranges; no broad file dumps", self.events()[1])

@@ -74,19 +74,21 @@ class OnThisDayIntegrationTest {
         jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", deleted)
         trip(otherId, "Not mine", "2020-03-10")
         val tripId = trip(userId, "Starts today", "2018-03-10")
-        assertEquals(listOf(tripId), onThisDay.page(userId, LocalDate.parse("2025-03-10"), 30, null).entries.map { it.activityId })
-        assertEquals(LogbookKind.TRIP, onThisDay.page(userId, LocalDate.parse("2025-03-10"), 30, null).entries.single().kind)
+        val today = LocalDate.parse("2025-03-10")
+        val initial = onThisDay.page(userId, today, 30, null).entries
+        assertEquals(listOf(tripId), initial.map { it.activityId })
+        assertEquals(LogbookKind.TRIP, initial.single().kind)
 
-        for (y in 2010..2014) visit(userId, cityB, "$y-03-10", "EXACT_DAY")
-        val first = onThisDay.page(userId, LocalDate.parse("2025-03-10"), 2, null)
-        assertEquals(3, first.highlights.size)
-        assertEquals(2, first.entries.size)
+        val visits = (2010..2014).map { year -> visit(userId, cityB, "$year-03-10", "EXACT_DAY") }
+        val expected = listOf(tripId) + visits.asReversed()
+        val first = onThisDay.page(userId, today, 2, null)
+        assertEquals(expected.take(3), first.highlights.map { it.activityId })
+        assertEquals(expected.take(2), first.entries.map { it.activityId })
         assertNotNull(first.nextCursor)
-        val second = onThisDay.page(userId, LocalDate.parse("2025-03-10"), 10, first.nextCursor)
+        val second = onThisDay.page(userId, today, 10, first.nextCursor)
         assertTrue(second.highlights.isEmpty())
-        assertEquals(4, second.entries.size)
+        assertEquals(expected.drop(2), second.entries.map { it.activityId })
         assertNull(second.nextCursor)
-        assertEquals(6, (first.entries + second.entries).map { it.activityId }.toSet().size)
     }
 
     @Test

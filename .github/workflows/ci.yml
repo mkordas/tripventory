@@ -103,6 +103,18 @@ jobs:
           wait "$screenshot_tests" || rc=1
           cat "$work/path.log" "$work/screenshot.log"
           exit "$rc"
+      - name: Test E2E run metrics
+        run: |
+          python3 - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("scripts/tests", pattern="test_e2e_run_metrics.py")
+          if not suite.countTestCases():
+              raise SystemExit("Required E2E run-metrics tests were not discovered")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+              raise SystemExit("Required E2E run-metrics tests did not pass or were all skipped")
+          PY
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
@@ -194,7 +206,7 @@ jobs:
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
-        # Screenshot and PR head-age tests already passed in the required changes job.
+        # Screenshot, PR head-age and E2E run-metrics tests already passed in the required changes job.
         env:
           WEB_BUNDLE_SELECTED: ${{ needs.changes.outputs.web }}
         run: |
@@ -204,18 +216,17 @@ jobs:
           import unittest
 
           # Match the suites in Build web E2E bundle → Fingerprint production Wasm inputs.
-          # On JVM-only changes that job is skipped; retain all four suites here.
+          # On JVM-only changes that job is skipped; retain these three suites here.
           covered_in_bundle = {
               "test_ci_wasm_cache_key.py",
               "test_run_web_e2e.py",
-              "test_e2e_run_metrics.py",
               "test_e2e_shards.py",
           } if os.environ.get("WEB_BUNDLE_SELECTED") == "true" else set()
           root = Path("scripts/tests")
           loader = unittest.TestLoader()
           suite = unittest.TestSuite()
           for path in sorted(root.glob("test_*.py")):
-              if path.name.startswith("test_pr_screenshot") or path.name == "test_pr_head_age.py":
+              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py"}:
                   continue
               if path.name not in covered_in_bundle:
                   suite.addTests(loader.discover(str(root), pattern=path.name))
@@ -456,7 +467,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: iosApp/build/SourcePackages
-          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj', 'iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
       - name: Cache Xcode DerivedData (SPM build products)
@@ -464,7 +475,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: iosApp/build/DerivedData
-          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj', 'iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
       - uses: actions/setup-java@v5
         if: steps.ios-framework-cache.outputs.cache-hit != 'true'
         with:
@@ -499,6 +510,15 @@ jobs:
           path: iosApp/build/*.xcresult
           if-no-files-found: warn
           retention-days: 14
+      - name: Retain the resolved Swift package lockfile
+        if: ${{ always() && hashFiles('iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: ios-swiftpm-resolved
+          path: iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 7
       - name: Collect CoreSimulator logs
         if: failure()
         run: |
@@ -546,7 +566,6 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
-          python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
           python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
@@ -677,6 +696,7 @@ jobs:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_E2E_OVERLAP_READY: ${{ matrix.browser == 'chromium' && matrix.shard != 'all' }}
       TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
       TRIPVENTORY_E2E_WORKERS: ${{ matrix.workers }}
       TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}

@@ -348,6 +348,32 @@ class ScreenshotSelectionTest(unittest.TestCase):
             with self.assertRaisesRegex(screens.StalePlan, "selection changed"):
                 screens.head_plan("owner/repo", 42, head)
 
+    def test_missing_screenshot_scenario_names_the_literal_capture_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "ExampleWebE2ETest.kt").write_text(
+                '''class ExampleWebE2ETest {
+    @Test
+    fun `captures real checkpoints`() {
+        captureEvidence("known")
+        captureResponsiveEvidence("known-phone", "known-wide") {}
+        val deferredCheckpoint = "alpha"
+        captureEvidence(deferredCheckpoint)
+    }
+}''',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                screens.scenario_filters(root, ["known", "known-phone", "known-wide"]),
+                ["io.tripventory.e2e.ExampleWebE2ETest.captures real checkpoints"],
+            )
+            with self.assertRaisesRegex(
+                ValueError,
+                r"No scenario for alpha, beta\. Declare each checkpoint as a literal "
+                r"captureEvidence or captureResponsiveEvidence argument in its owning JUnit test method",
+            ):
+                screens.scenario_filters(root, ["beta", "known", "alpha", "beta"])
+
     def test_scenario_filters_are_exact_and_deduplicated(self):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         checkpoint_owners = screens.scenario_owners(root)

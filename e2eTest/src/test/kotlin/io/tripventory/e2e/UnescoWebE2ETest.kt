@@ -49,7 +49,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
         saveWant("Matterhorn")
         val fulfilled = saveWant("Taj Mahal")
-        page.locator("#entity-mark-visited").clickCompose()
+        val markVisited = page.locator("#entity-mark-visited")
+        // Want updates the visible label before its shared mutation session is idle.
+        assertThat(markVisited).isEnabled()
+        markVisited.clickCompose()
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
@@ -464,6 +467,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
             mapBox != null && listBox != null && listBox.y > mapBox.y
         }
         assertThat(firstResult).containsText("UNESCO · Mixed")
+        val searchBox = checkNotNull(page.locator("#explore-omni-search").boundingBox())
+        for (lens in listOf("around", "surprise")) {
+            val control = page.locator("#explore-lens-$lens")
+            assertThat(control).isVisible()
+            val bounds = checkNotNull(control.boundingBox())
+            assertTrue(
+                bounds.width >= 48.0 && bounds.height >= 48.0 &&
+                    searchBox.y + searchBox.height / 2 in bounds.y..(bounds.y + bounds.height),
+                "Mobile lens $lens must stay on the search row with a 48 px touch target"
+            )
+        }
         val listBox = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         val firstBox = checkNotNull(firstResult.boundingBox())
         assertTrue(
@@ -486,5 +500,216 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-dream-map-phone")
         dreamMap.clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `Surprise Me keeps the country facet and avoids repeating without logging a visit`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val filters = page.locator("#explore-filter-toggle")
+        filters.clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
+        filters.clickComposeInMainList()
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+
+        var mutationRequests = 0
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")) mutationRequests++
+        }
+        val surprise = page.locator("#explore-lens-surprise")
+        val preview = page.locator("[id^='explore-marker-preview-']")
+        val french = Pattern.compile("(^| · )(France|FRA)( · |$)")
+        assertThat(surprise).isEnabled()
+        surprise.clickComposeInMainList()
+        assertThat(preview).hasCount(1)
+        assertThat(preview.getByText(french)).isVisible()
+        val firstPreview = checkNotNull(preview.getAttribute("id"))
+
+        surprise.clickComposeInMainList()
+        assertThat(page.locator("[id='$firstPreview']")).isHidden()
+        assertThat(preview).hasCount(1)
+        assertThat(preview.getByText(french)).isVisible()
+        val secondId = checkNotNull(preview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertThat(page.locator("#checkin-sheet")).isHidden()
+        val detail = preview.locator("#explore-preview-open-$secondId")
+        captureEvidence("explore-surprise-country-wide")
+        detail.clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$secondId") }
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        assertTrue(mutationRequests == 0, "Surprise must only select and centre a place, not persist a mutation")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        exerciseDeniedAroundMe(
+            beforeToggle = {
+                assertThat(page.locator("#explore-search-placeholder")).hasText("Find a place")
+                captureEvidence("explore-lens-controls-phone")
+            },
+            afterToggle = { captureEvidence("explore-around-fallback-phone") },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Explore with map open shows and operates Around Me radius after location denial`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        val tajLabel = "Taj Mahal"
+        val map = page.locator("#explore-sight-map")
+        val marker = page.locator(
+            "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252",
+        ).first()
+        exerciseDeniedAroundMe(beforeToggle = {
+            assertThat(page.locator("#explore-search-placeholder")).hasText("Search sights and UNESCO places")
+            // Search itself fits the map to the matching sight; clicking its list result opens detail.
+            page.fillCompose("Search countries, cities, sights or airports", tajLabel)
+            page.waitForCondition {
+                val frame = map.boundingBox() ?: return@waitForCondition false
+                val pin = marker.boundingBox() ?: return@waitForCondition false
+                kotlin.math.abs(pin.x + pin.width / 2 - frame.x - frame.width / 2) <= 36.0 &&
+                    kotlin.math.abs(pin.y + pin.height / 2 - frame.y - frame.height / 2) <= 36.0
+            }
+        })
+
+        val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
+            .filter(Locator.FilterOptions().setHasText(tajLabel))
+        val firstRadius = page.locator("#explore-around-radius-0")
+        val secondRadius = page.locator("#explore-around-radius-1")
+        assertThat(nearby).isVisible()
+        secondRadius.clickCompose()
+        assertThat(secondRadius).hasAttribute("aria-selected", "true")
+        assertThat(firstRadius).hasAttribute("aria-selected", "false")
+        assertThat(nearby).isVisible()
+
+        // At the 25 km chip's zoom, drag the map left by over one third the map width.
+        // Confirm the real marker moves; merely clicking a radius around the old origin would keep Taj Mahal.
+        map.scrollComposeIntoView()
+        marker.waitFor()
+        val frame = checkNotNull(map.boundingBox())
+        val markerStart = checkNotNull(marker.boundingBox()).x
+        val y = frame.y + frame.height * 0.38
+        page.mouse().move(frame.x + frame.width * 0.69, y)
+        page.mouse().down()
+        try {
+            page.mouse().move(
+                frame.x + frame.width * 0.30, y, com.microsoft.playwright.Mouse.MoveOptions().setSteps(12),
+            )
+            page.waitForCondition {
+                marker.boundingBox()?.let { markerStart - it.x >= frame.width * 0.25 } == true
+            }
+        } finally {
+            page.mouse().up()
+        }
+        // A pan alone keeps the active radius's original origin; choosing a new one must adopt the new centre.
+        assertThat(nearby).isVisible()
+        firstRadius.clickCompose()
+        assertThat(firstRadius).hasAttribute("aria-selected", "true")
+        assertThat(secondRadius).hasAttribute("aria-selected", "false")
+        assertThat(nearby).hasCount(0)
+        val expandRadius = page.locator("#explore-around-next-radius")
+        assertThat(expandRadius).isVisible()
+        assertThat(map).isVisible()
+        captureEvidence("explore-around-radius-wide")
+
+        // The empty state must be actionable, not just describe the next radius.
+        expandRadius.clickCompose()
+        assertThat(firstRadius).hasAttribute("aria-selected", "false")
+        assertThat(secondRadius).hasAttribute("aria-selected", "true")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Explore shows a nearby place after a one-shot browser location grant`() = withFailureArtifact {
+        org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium")
+        page.setViewportSize(1440, 1000)
+        // Public fixture near the Taj Mahal; do not use the test runner's or owner's location.
+        context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
+        context.grantPermissions(listOf("geolocation"))
+        val stateRoute = "**/api/v1/explore/state"
+        val held = mutableListOf<com.microsoft.playwright.Route>()
+        var stateReleased = false
+        page.route(stateRoute) { route ->
+            if (stateReleased) route.resume() else held += route
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore")
+            assertThat(page.locator("#explore-sight-map")).isVisible()
+            page.waitForCondition { held.isNotEmpty() }
+            val surprise = page.locator("#explore-lens-surprise")
+            assertThat(surprise).isDisabled()
+            page.locator("#explore-lens-around").clickComposeInMainList()
+            assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
+            val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
+                .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+            assertThat(nearby).isVisible()
+            assertThat(nearby.getByText("Closest unvisited place")).hasCount(0)
+            assertThat(surprise).isDisabled()
+            assertTrue("°" !in nearby.textContent().orEmpty(), "Sub-50 m results must not suggest a precise compass bearing")
+
+            stateReleased = true
+            val pending = held.toList()
+            held.clear()
+            pending.forEach { it.resume() }
+            assertThat(surprise).isEnabled()
+            assertThat(nearby).containsText("Closest unvisited place")
+            captureEvidence("explore-around-granted-wide")
+        } finally {
+            held.forEach { it.resume() }
+            page.unroute(stateRoute)
+        }
+    }
+
+    private fun exerciseDeniedAroundMe(beforeToggle: () -> Unit = {}, afterToggle: () -> Unit = {}) {
+        org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium",
+            "The explicit denied-permission fixture uses Chromium's DevTools protocol")
+        // Deny only geolocation in this Chromium fixture. Fulfilling the top-level
+        // document via a route strips its loopback address-space attribution and
+        // blocks the real API requests before any map interaction.
+        val devtools = context.newCDPSession(page)
+        val contextId = devtools.send("Target.getTargetInfo").getAsJsonObject("targetInfo")
+            .get("browserContextId").asString
+        try {
+            devtools.send("Browser.setPermission", com.google.gson.JsonObject().apply {
+                add("permission", com.google.gson.JsonObject().apply { addProperty("name", "geolocation") })
+                addProperty("setting", "denied")
+                addProperty("origin", webBaseUrl.trimEnd('/'))
+                addProperty("browserContextId", contextId)
+            })
+            page.navigate("$webBaseUrl/#/explore")
+            assertTrue(page.evaluate("async () => (await navigator.permissions.query({name:'geolocation'})).state") == "denied",
+                "Chromium must deny geolocation before Around Me is exercised")
+            page.locator("#explore-sight-map").waitFor()
+            page.locator("#explore-place-list").waitFor()
+            page.locator("[id^='explore-result-']").first().waitFor()
+            val around = page.locator("#explore-lens-around")
+            val surprise = page.locator("#explore-lens-surprise")
+            around.scrollComposeIntoView(bottomInset = 112.0)
+            for (control in listOf(around, surprise)) {
+                val box = requireNotNull(control.boundingBox())
+                assertTrue(box.width >= 48.0 && box.height >= 48.0, "Lens targets must be at least 48 px")
+            }
+            beforeToggle()
+
+            around.clickComposeInMainList()
+            assertThat(around).hasAttribute("aria-selected", "true")
+            assertThat(page.locator("#explore-counter-line")).hasText(Pattern.compile("^Around me$", Pattern.CASE_INSENSITIVE))
+            val source = page.locator("#explore-around-source")
+            source.waitFor()
+            assertThat(source).hasText("Location unavailable — using the map centre")
+            val defaultRadius = page.locator("#explore-around-radius-0")
+            assertThat(defaultRadius).hasAttribute("aria-selected", "true")
+            source.scrollComposeIntoView(bottomInset = 112.0)
+            afterToggle()
+        } finally {
+            devtools.detach()
+        }
     }
 }

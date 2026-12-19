@@ -1019,7 +1019,9 @@ data class DiscoveryPromptDto(
     /** Exact GPX candidate source supplied by the producer, not a landmark ID (TV-359). */
     val gpxCandidateId: String? = null,
     /** Connection prompts: the stay already counts without an answer (the canonical decision for this gap and the user's transit limit); `null` for other kinds. */
-    val countedByDefault: Boolean? = null
+    val countedByDefault: Boolean? = null,
+    /** Sight prompts: canonical GeoEntity artwork identifier, when reviewed original art is available. */
+    val artKey: String? = null
 )
 
 @Serializable

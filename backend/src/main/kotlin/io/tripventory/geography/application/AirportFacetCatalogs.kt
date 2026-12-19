@@ -23,13 +23,16 @@ internal fun tsvRows(file: String, text: String, header: List<String>): List<Pai
     }
 }
 
+// OurAirports also assigns synthetic country-prefixed identifiers to some closed airfields.
+internal val historicAirportIdent = Regex("(?:[A-Z0-9]{3,8}|[A-Z]{2}-[0-9]{4})")
+
 object AirportVaultCatalog {
     private const val FILE = "airport-historic-vault.tsv"
     fun parse(text: String): List<AirportVaultEntry> {
         val seen = mutableSetOf<String>()
         return tsvRows(FILE, text, listOf("ident", "name", "closed_on", "tier", "source")).map { (no, r) ->
             val ident = r[0].uppercase()
-            require(Regex("[A-Z0-9]{3,8}").matches(ident)) { "$FILE row $no: bad ident" }
+            require(historicAirportIdent.matches(ident)) { "$FILE row $no: bad ident" }
             require(seen.add(ident)) { "$FILE row $no: duplicate $ident" }
             val closed = runCatching { LocalDate.parse(r[2]) }.getOrNull()
                 ?.takeIf { !it.isAfter(LocalDate.now()) }
