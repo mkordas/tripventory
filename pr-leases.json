@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync-merged-status": {
-      "owner": "dot:b2308:merged-status",
-      "key": "new:backlog-sync-merged-status",
-      "operation": "Create status-only backlog evidence sync PR",
-      "expectedHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
-      "baseHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
-      "acquiredAt": "2026-12-19T22:09:36.028Z",
-      "leaseUntil": "2026-12-19T22:29:36.028Z"
-    }
-  }
+  "leases": {}
 }
