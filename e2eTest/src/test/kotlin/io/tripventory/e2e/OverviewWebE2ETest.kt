@@ -520,7 +520,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         filters.clickComposeInMainList()
         page.locator("#explore-map-reset").clickComposeInMainList()
         val partial = page.locator("[id^='explore-map-node-c:']").and(
-            page.getByLabel(Pattern.compile("^Cluster of (?:[2-9]|[1-9][0-9]+) places(?: including .+)?, 1 visited, [0-9]+ wanted$")),
+            // Returning from detail can keep the Colosseum cluster selected.
+            page.getByLabel(Pattern.compile("^Cluster of (?:[2-9]|[1-9][0-9]+) places(?: including .+)?, 1 visited, [0-9]+ wanted(?:, selected)?$")),
         ).first()
         partial.waitFor()
         page.locator("#explore-sight-map").scrollComposeIntoView()
