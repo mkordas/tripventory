@@ -35,6 +35,14 @@ Source identifiers refer to the existing audited nominee catalogue; do not infer
 independent factual verification from them. Rationale is currently English and
 labelled as such.
 
+The approved seed stores one `place_key`: `unesco:<ref>` for an exact property,
+`curated:<slug>` for a verified local identity, or `candidate:<slug>` when only
+the preview subject is established. The second column, `preview_id_override`,
+is empty unless an existing UNESCO candidate uses a different preview ID (for
+example `acropolis`). A blank override keeps the established default:
+`unesco-<ref>` for UNESCO and the literal slug otherwise. Guessing by name or
+pin proximity is not allowed.
+
 After review, prefer `unesco:<ref>` for an exact UNESCO property. Resolve the
 external reference to the existing canonical UUID, including a reviewed shared
 curated/UNESCO identity. Use a curated key only without exact UNESCO identity.

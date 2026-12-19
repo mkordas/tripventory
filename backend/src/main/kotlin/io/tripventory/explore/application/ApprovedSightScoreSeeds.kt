@@ -13,7 +13,9 @@ internal object ApprovedSightScoreSeeds {
     const val REVIEWED_ON = "2026-12-18"
     const val REVIEW_REFERENCE = "TV-902 owner-approved editorial batch"
     private const val RESOURCE = "catalogue/approved-sight-score-seeds.tsv"
-    private const val HEADER = "id\tbinding\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
+    private const val HEADER = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
+    private val previewIdPattern = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
+    private val unescoRefPattern = Regex("[1-9][0-9]*")
 
     val entries: List<Entry> by lazy {
         ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readLines()) }
@@ -47,23 +49,36 @@ internal object ApprovedSightScoreSeeds {
         require(lines.firstOrNull() == HEADER && lines.size in 2..5001)
         val rows = lines.drop(1).map { line ->
             val cells = line.split('\t')
-            require(cells.size == 10 && cells[0].matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && cells[2].isNotBlank())
-            val binding = when {
-                cells[1].isEmpty() -> null
-                cells[1] == "curated:${cells[0]}" -> Binding(
-                    "TRIPVENTORY_CURATED_SIGHT", cells[0],
-                    CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${cells[0]}"),
-                )
-                cells[1].matches(Regex("unesco:[1-9][0-9]*")) -> {
-                    val ref = cells[1].substringAfter(':')
-                    Binding(UnescoCatalogLoader.SOURCE_CODE, ref, UnescoCatalogLoader.entityId(ref))
+            require(cells.size == 10 && cells[2].isNotBlank())
+            val namespace = cells[0].substringBefore(':')
+            val key = cells[0].substringAfter(':', "")
+            val defaultPreviewId = if (namespace == "unesco") "unesco-$key" else key
+            val previewOverride = cells[1]
+            require(previewOverride.isEmpty() || (
+                namespace == "unesco" && previewIdPattern.matches(previewOverride) && previewOverride != defaultPreviewId
+            )) { "Preview override is only for a different established UNESCO candidate ID" }
+            val binding = when (namespace) {
+                "candidate" -> {
+                    require(previewIdPattern.matches(key))
+                    null
                 }
-                else -> error("Invalid approved score binding")
+                "curated" -> {
+                    require(previewIdPattern.matches(key))
+                    Binding(
+                        "TRIPVENTORY_CURATED_SIGHT", key,
+                        CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$key"),
+                    )
+                }
+                "unesco" -> {
+                    require(unescoRefPattern.matches(key))
+                    Binding(UnescoCatalogLoader.SOURCE_CODE, key, UnescoCatalogLoader.entityId(key))
+                }
+                else -> error("Invalid approved score place key")
             }
             require(cells[8].length <= 512 && cells[9].length <= 800)
             require(cells[8].startsWith("https://") || cells[8].startsWith("catalogue:"))
             Entry(
-                cells[0], binding,
+                previewOverride.ifEmpty { defaultPreviewId }, binding,
                 SightScore(
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
                     rationale = cells[9], source = cells[8], status = SightScoreStatus.REVIEWED,

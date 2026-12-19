@@ -107,9 +107,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         auto_names, auto_unknown = screens.select("auto", [changed])
         self.assertEqual(auto_names, names)
         self.assertFalse(auto_unknown)
+        self.assertEqual(screens.select("explore-wide, candidate-preview", []),
+                         (["explore-wide"] + names, []))
         explore_desktop = [name for name, size in screens.VIEWS["explore"] if size == "desktop"]
-        self.assertEqual(screens.select("explore desktop, candidate-preview", []),
-                         (explore_desktop + names, []))
+        combined = explore_desktop + names
+        if len(combined) > screens.MAX_IMAGES:
+            with self.assertRaisesRegex(ValueError, "At most .* screenshots per request"):
+                screens.select("explore desktop, candidate-preview", [])
+        else:
+            self.assertEqual(screens.select("explore desktop, candidate-preview", []), (combined, []))
         with self.assertRaisesRegex(ValueError, "At most .* screenshots per request"):
             screens.select("explore, candidate-preview", [])
 
