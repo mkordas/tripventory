@@ -6,8 +6,8 @@
 iata	ident	name	lifecycle	valid_from	valid_to	source
 HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-05	https://www.cad.gov.hk/reports/an1998-99/c1_dr.pdf#page=1
 HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	https://www.info.gov.hk/archive/napco/milestone.html
-IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-05	wikipedia:Istanbul_Airport
-IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	wikipedia:Istanbul_Airport
+IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-05	https://investor.turkishairlines.com/documents/2019_annual_report.pdf#page=46
+IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	https://investor.turkishairlines.com/documents/2019_annual_report.pdf#page=46
 TXL	EDDT	Berlin Tegel Airport	CLOSED	-	2020-11-08	wikipedia:Berlin_Tegel_Airport
 THF	EDDI	Berlin Tempelhof Airport	CLOSED	-	2008-10-30	wikipedia:Berlin_Tempelhof_Airport
 SXF	DE-0440	Berlin-Schönefeld Airport	CLOSED	-	2020-10-24	https://corporate.berlin-airport.de/en/company-media/history/berlin-brandenburg-airport.html
@@ -17,13 +17,13 @@ OSL	ENFB	Oslo Fornebu Airport	CLOSED	-	1998-10-07	wikipedia:Oslo_Airport,_Forneb
 OSL	ENGM	Oslo Airport, Gardermoen	ACTIVE	1998-10-08	-	wikipedia:Oslo_Airport,_Gardermoen
 MUC	-	Munich-Riem Airport	CLOSED	-	1992-05-16	wikipedia:Munich-Riem_Airport
 MUC	EDDM	Munich Airport	ACTIVE	1992-05-17	-	wikipedia:Munich_Airport
-ATH	LGAT	Hellinikon International Airport	CLOSED	-	2001-03-27	wikipedia:Ellinikon_International_Airport
-ATH	LGAV	Athens Eleftherios Venizelos International Airport	ACTIVE	2001-03-28	-	wikipedia:Athens_International_Airport
+ATH	LGAT	Hellinikon International Airport	CLOSED	-	2001-03-27	https://media.aia.gr/ebooks/annual-report/ar2010/files/basic-html/page12.html
+ATH	LGAV	Athens Eleftherios Venizelos International Airport	ACTIVE	2001-03-28	-	https://www.aia.gr/en/corporate/news-announcements/2001/eleftherios-venizelos-airport-copes-with-easter-traffic-successfully
 BKK	VTBD	Don Mueang International Airport	ANY	-	2006-09-27	wikipedia:Don_Mueang_International_Airport
 BKK	VTBS	Suvarnabhumi Airport	ACTIVE	2006-09-28	-	wikipedia:Suvarnabhumi_Airport
 VDA	LLOV	Ovda Airport	ANY	-	2019-03-31	wikipedia:Ovda_Airport
-ETH	IL-0021	Eilat Airport	CLOSED	-	2019-03-18	wikipedia:Eilat_Airport
-REP	KH-0003	Siem Reap International Airport	CLOSED	-	2023-10-15	wikipedia:Siem_Reap_International_Airport
+ETH	IL-0021	Eilat Airport	CLOSED	-	2019-03-18	https://www.iaa.gov.il/en/airports/ramon/about/
+REP	KH-0003	Siem Reap International Airport	CLOSED	-	2023-10-15	https://cambodia-airlines.com/travel_information/news
 UIO	SEQU	Old Mariscal Sucre International Airport	CLOSED	-	2013-02-19	https://www.quiport.com/we-are-quiport/?lang=en
 UIO	SEQM	Mariscal Sucre International Airport	ACTIVE	2013-02-20	-	https://www.quiport.com/we-are-quiport/?lang=en
 SVD	VC-0001	E. T. Joshua Airport	CLOSED	-	2017-02-13	https://www.gov.vc/images/RequestForExpressionsOfInterest/master_tor_final.pdf#page=2
