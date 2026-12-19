@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "dot:retry:382:1797646545631",
+      "key": "pr:382",
+      "operation": "fix browser policy fixture to intercept actual document request",
+      "expectedHead": "821ae98fa11a3e0744846e0d49d4be882b355092",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T02:15:48.809Z",
+      "leaseUntil": "2026-12-19T02:35:48.809Z"
+    }
+  }
 }
