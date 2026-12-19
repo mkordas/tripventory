@@ -138,9 +138,15 @@ if [[ $1 == --claim ]]; then
     printf 'claim caps %s\n' "$TRIPVENTORY_CAPS" >> "$EVENTS"
   fi
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
-  exit 4
+  [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
+  git switch -q -c tv-27-example
+  exit
 fi
-printf '**TODO** · Med · TV-27\n'
+case "$TRIPVENTORY_MODELS" in
+  gpt-6.2-sol) label=High ;;
+  *) label=${FIXTURE_TIER:-Med} ;;
+esac
+printf '**TODO** · %s · TV-27\n' "$label"
 """)
         self.write("scripts/wait-ci.py",
                    "import os,sys\n"
@@ -163,6 +169,13 @@ printf '**TODO** · Med · TV-27\n'
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
 if [[ $1 == login && $2 == status ]]; then echo "Logged in using ChatGPT"; exit; fi
+if [[ $1 == sandbox ]]; then
+  printf '%s\n' "$*" >> "$EVENTS.probe"
+  [[ -z ${SANDBOX_RC:-} ]] || exit "$SANDBOX_RC"
+  while [[ $1 != -- ]]; do shift; done
+  shift
+  exec "$@"
+fi
 if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
   printf 'git config %s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" >> "$EVENTS"
 fi
@@ -190,7 +203,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         return subprocess.run(
             ["zsh", "-fc", """
              gh() {
-               if [[ $2 == user ]]; then print mkordas; else print true; fi
+               if [[ $2 == user ]]; then print mkordas; elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"; else print true; fi
              }
              git() {
                if [[ $3 == fetch ]]; then return 0; fi
@@ -218,72 +231,96 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         run_log = self.log.with_name(self.log.name + ".run")
         return run_log.read_text().splitlines() if run_log.exists() else []
 
-    def test_selects_once_before_model_and_pins_exactly_one_claim_attempt(self):
-        result = self.launch("/next", "med")
+    def test_claim_precedes_model_and_never_asks_for_approval(self):
+        result = self.launch("/next", "med", TRIPVENTORY_APPROVAL_POLICY="on-request",
+                             TRIPVENTORY_CLAIM_SESSION_ID="not-for-publication")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual("packet --next med", self.events()[0])
-        self.assertEqual(["run-model TV-27 models=glm-5.3 caps="], self.run_events())
-        self.assertEqual(2, len(self.events()))
-        self.assertIn("--model glm-5.3", self.events()[1])
-        self.assertIn('model_reasoning_effort="medium"', self.events()[1])
-        self.assertIn("Execute only TV-27", self.events()[1])
-        self.assertIn("[verification=ci-only]", self.events()[1])
-        self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
-        self.assertIn("Request one-time approval for that exact command first", self.events()[1])
-        self.assertIn("apply AGENTS adaptive scope", self.events()[1])
-        self.assertNotIn("Stop on any collision or uncertainty", self.events()[1])
-        self.assertIn("Use an explicit push to the existing draft branch without -u", self.events()[1])
-        self.assertIn("On the first Git metadata permission denial, stop before retrying", self.events()[1])
-        self.assertIn("bounded symbol/line ranges; no broad file dumps", self.events()[1])
-        self.assertIn(f"--add-dir {self.coord}", self.events()[1])
-        self.assertEqual(1, self.events()[1].count("--add-dir"))
-        self.assertIn("--sandbox workspace-write --ask-for-approval on-request", self.events()[1])
+        events = self.events()
+        self.assertEqual(["packet --next med", "claim TV-27",
+                          "provenance codex:glm-5.3:med:medium:unset"], events[:3])
+        self.assertEqual(4, len(events))
+        model = events[-1]
+        self.assertIn("--model glm-5.3", model)
+        self.assertIn('model_reasoning_effort="medium"', model)
+        self.assertIn("Execute only TV-27", model)
+        self.assertIn("already claimed", model)
+        self.assertIn("never select or claim again", model)
+        self.assertIn("preflight.sh --summary-only --ci-only", model)
+        self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
+        self.assertIn("--ask-for-approval never", model)
+        self.assertIn('default_permissions="tripventory-local"', model)
+        self.assertNotIn("--add-dir", model)
+        self.assertNotIn("on-request", model)
+        self.assertNotIn("danger-full-access", model)
         worktree, = self.root.iterdir()
-        self.assertIn("Acceptance: bounded fixture", (self.coord / worktree.name / "packet.md").read_text())
-        self.assertEqual(1, self.launch("/claim", "med", "TV-28", cwd=worktree).returncode)
-        denied = self.launch("/claim", "med", "TV-27", cwd=worktree, DENY_GIT_METADATA="1")
-        self.assertEqual(1, denied.returncode, denied.stderr)
-        self.assertIn("Nie zużyto próby", denied.stderr)
-        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
-        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree,
-                                       TRIPVENTORY_CLAIM_MODEL="untrusted",
-                                       TRIPVENTORY_CLAIM_SESSION_ID="not-for-publication").returncode)
-        self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
-        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
-        self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+        selection = self.coord / worktree.name
+        self.assertIn("Acceptance: bounded fixture", (selection / "packet.md").read_text())
+        self.assertTrue((selection / "claim-attempted").exists())
+        self.assertEqual("tv-27-example", (selection / "claimed-branch").read_text().strip())
+        self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
+        common = self.repo / ".git"
+        for path in (common / "worktrees" / worktree.name, common / "refs",
+                     common / "objects", common / "logs"):
+            self.assertIn(f'"{path}" = "write"', model)
+        self.assertNotIn(f'"{common}" = "write"', model)
+        self.assertNotIn(f'"{self.repo}" = "write"', model)
+        self.assertNotIn(f'"{self.coord}" = "write"', model)
 
-    def test_ticket_run_line_sets_the_effort_for_the_pinned_tier_model(self):
+    def test_ticket_effort_and_provider_survive_resume(self):
         result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("--model glm-5.3", self.events()[1])
-        self.assertIn('model_reasoning_effort="high"', self.events()[1])
+        self.assertIn('model_reasoning_effort="high"', self.events()[-1])
         worktree, = self.root.iterdir()
         self.assertEqual("glm-5.3 high", (self.coord / worktree.name / "runtime").read_text().strip())
-        # A changed recommendation between selection and claim stops before the one claim attempt.
-        changed = self.launch("/claim", "med", "TV-27", cwd=worktree, RUN_MODEL="glm-5.3 medium")
-        self.assertEqual(1, changed.returncode, changed.stderr)
-        self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
-        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
-        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree, RUN_MODEL="glm-5.3 high").returncode)
-        self.assertIn("provenance codex:glm-5.3:med:high:unset", self.events())
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
-        self.assertIn("--model glm-5.3", self.events()[-1])
+        self.assertIn("--profile go --model glm-5.3", self.events()[-1])
         self.assertIn('model_reasoning_effort="high"', self.events()[-1])
+        self.assertIn("resume --last", self.events()[-1])
+        self.assertIn("supersede any old claim or approval instructions", self.events()[-1])
+        self.assertNotIn("--add-dir", self.events()[-1])
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+        # Each independent fixture uses its own repo; remove the claimed test branch before trying HIGH.
+        self.git("worktree", "remove", str(worktree))
+        self.git("branch", "-D", "tv-27-example")
         high = self.launch("/next", "high")
         self.assertEqual(0, high.returncode, high.stderr)
         self.assertIn("--model gpt-6.2-sol", self.events()[-1])
         self.assertIn('model_provider="openai"', self.events()[-1])
-        self.assertEqual("run-model TV-27 models=gpt-6.2-sol caps=", self.run_events()[-1])
 
-    def test_low_tier_uses_the_flat_rate_text_model_and_strips_vision(self):
-        result = self.launch("/next", "low", TRIPVENTORY_CAPS="render,vision")
+    def test_low_uses_same_approval_free_path(self):
+        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision")
         self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
         self.assertEqual("packet --next low", self.events()[0])
-        self.assertIn("--model glm-5.3", self.events()[1])
-        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"], self.run_events())
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"] * 2, self.run_events())
         worktree, = self.root.iterdir()
         self.assertTrue(worktree.name.startswith("low-"))
+        self.assertIn("--profile go --model glm-5.3", self.events()[-1])
+        self.assertIn("--ask-for-approval never", self.events()[-1])
+
+    def test_collision_stops_before_model_and_cannot_reclaim(self):
+        result = self.launch("/next", "med", CLAIM_RC="4")
+        self.assertEqual(4, result.returncode, result.stderr)
+        worktree, = self.root.iterdir()
+        self.assertTrue((self.coord / worktree.name / "claim-attempted").exists())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+        self.assertFalse(any(line.startswith("model ") for line in self.events()))
+
+    def test_sandbox_denial_is_before_claim_and_can_resume_unattempted_ticket(self):
+        result = self.launch("/next", "med", SANDBOX_RC="1")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("sandbox Codex", result.stderr)
+        worktree, = self.root.iterdir()
+        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
+        self.assertEqual(["packet --next med"], self.events())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("already claimed", self.events()[-1])
+        self.assertNotIn("resume --last", self.events()[-1])
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
 
     def test_ticket_that_does_not_recommend_the_tier_model_never_starts_one(self):
         # The launcher never switches models: another tier's model is refused like an unknown one.
@@ -297,25 +334,43 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
                 self.assertEqual(["packet --next med"], self.events())
                 self.assertEqual([], list(self.root.iterdir()))
 
-    def test_operator_capabilities_reach_the_run_model_check(self):
-        self.assertEqual(0, self.launch("/next", "high", TRIPVENTORY_CAPS="render,vision").returncode)
-        self.assertEqual(0, self.launch("/next", "med", TRIPVENTORY_CAPS="render,vision").returncode)
-        self.assertEqual(["run-model TV-27 models=gpt-6.2-sol caps=render,vision",
-                          "run-model TV-27 models=glm-5.3 caps=render"], self.run_events())
-
     def test_model_capability_gate_applies_before_local_selection_and_claim(self):
         declared = "web, ViSiOn ,render,vision"
         env = dict(RECORD_CAPS="1", TRIPVENTORY_CAPS=declared)
         med = self.launch("/next", "med", **env)
         self.assertEqual(0, med.returncode, med.stderr)
-        med_worktree, = self.root.iterdir()
-        high = self.launch("/next", "high", **env)
-        self.assertEqual(0, high.returncode, high.stderr)
-        claim = self.launch("/claim", "med", "TV-27", cwd=med_worktree, **env)
-        self.assertEqual(4, claim.returncode, claim.stderr)
         cap_events = [line for line in self.events() if " caps " in line]
-        self.assertEqual(["plan caps web,render", f"plan caps {declared}",
-                          "claim caps web,render"], cap_events)
+        self.assertEqual(["plan caps web,render", "claim caps web,render"], cap_events)
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=web,render"] * 2, self.run_events())
+
+    def test_high_retains_vision_capability(self):
+        declared = "web,vision,render"
+        result = self.launch("/next", "high", RECORD_CAPS="1", TRIPVENTORY_CAPS=declared)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual([f"plan caps {declared}", f"claim caps {declared}"],
+                         [line for line in self.events() if " caps " in line])
+
+    def test_resume_rejects_changed_run_before_consuming_claim(self):
+        started = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", SANDBOX_RC="1")
+        self.assertEqual(1, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        changed = self.launch("/resume", "med", str(worktree), RUN_MODEL="glm-5.3 medium",
+                              TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(1, changed.returncode, changed.stderr)
+        self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
+        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
+        self.assertEqual(["packet --next med"], self.events())
+
+    def test_resume_refuses_unverified_pr_without_reclaiming(self):
+        started = self.launch("/next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), RESUME_BRANCH="another",
+                              TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("nie można potwierdzić istniejącego PR", resumed.stderr)
+        self.assertEqual(before, self.events())
 
     def test_interactive_git_disables_incidental_maintenance_and_preserves_inherited_config(self):
         result = self.launch(
@@ -335,10 +390,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
                 result = self.launch("/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(f"git config {fixture}:false:0", self.events())
+                worktree, = self.root.iterdir()
+                self.git("worktree", "remove", str(worktree))
+                self.git("branch", "-D", "tv-27-example")
 
     def new_claim_worktree(self):
-        started = self.launch("/next", "med")
-        self.assertEqual(0, started.returncode, started.stderr)
+        started = self.launch("/next", "med", SANDBOX_RC="1")
+        self.assertEqual(1, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         git_dir = Path(subprocess.check_output(
             ["git", "-C", str(worktree), "rev-parse", "--absolute-git-dir"], text=True
@@ -353,23 +411,23 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         fetch_head.chmod(0o400)
         if os.access(fetch_head, os.W_OK):
             self.skipTest("fixture needs a user that cannot write a read-only file")
-        denied = self.launch("/claim", "med", "TV-27", cwd=worktree)
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(1, denied.returncode, denied.stderr)
         self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
         self.assertFalse(attempt.exists())
         self.assertFalse(any(line.startswith("claim ") for line in self.events()))
         self.assertEqual(prior, fetch_head.read_bytes())
         fetch_head.chmod(0o600)
-        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
+        self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         self.assertTrue(attempt.exists())
         self.assertEqual(prior, fetch_head.read_bytes())
-        self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
+        self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
 
     def test_fetch_head_probe_does_not_use_append_or_truncate(self):
         worktree, fetch_head, attempt = self.new_claim_worktree()
         fetch_head.write_text("unchanged")
-        denied = self.launch("/claim", "med", "TV-27", cwd=worktree, DENY_NORMAL_FETCH_HEAD_OPEN="1")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", DENY_NORMAL_FETCH_HEAD_OPEN="1")
         self.assertEqual(1, denied.returncode, denied.stderr)
         self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
         self.assertEqual(f"open -w -o nofollow,nonblock -u fetch_probe_fd {fetch_head}", self.events()[-1])
@@ -381,7 +439,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         target = self.home / "outside-fetch-head"
         target.write_text("unchanged")
         fetch_head.symlink_to(target)
-        denied = self.launch("/claim", "med", "TV-27", cwd=worktree)
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(1, denied.returncode, denied.stderr)
         self.assertIn("FETCH_HEAD. Nie zużyto próby", denied.stderr)
         self.assertFalse(attempt.exists())
@@ -393,8 +451,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertFalse(self.log.exists())
         local = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(0, local.returncode, local.stderr)
-        self.assertIn("[verification=local]", self.events()[1])
-        self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[1])
+        self.assertIn("[verification=local]", self.events()[-1])
+        self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[-1])
 
     def test_resume_rejects_legacy_ci_only_checkout_without_starting_model(self):
         started = self.launch("/next", "med")
@@ -407,7 +465,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(before, self.events())
         local = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(0, local.returncode, local.stderr)
-        self.assertIn("resume --last [verification=local]", self.events()[-1])
+        self.assertIn("resume --last Current launcher instructions", self.events()[-1])
         self.assertEqual(before, self.events()[:-1])
 
     def test_resume_accepts_compatible_ci_only_checkout_without_reselection(self):
@@ -422,7 +480,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         before = self.events()
         resumed = self.launch("/resume", "med", str(worktree))
         self.assertEqual(0, resumed.returncode, resumed.stderr)
-        self.assertIn("resume --last [verification=ci-only]", self.events()[-1])
+        self.assertIn("resume --last Current launcher instructions", self.events()[-1])
         self.assertEqual(before, self.events()[:-1])
 
     def test_empty_selection_removes_worktree_without_model(self):
