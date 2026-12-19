@@ -104,6 +104,9 @@ abstract class WebE2ESupport {
     protected val serverErrorResponses = mutableListOf<String>()
     protected var allowExpectedConflictConsoleError = false
 
+    /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
+    protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
         val artifacts = artifactsDirectory().resolve(currentTestName)
@@ -118,6 +121,7 @@ abstract class WebE2ESupport {
         failedApiRequests.clear()
         serverErrorResponses.clear()
         allowExpectedConflictConsoleError = false
+        allowedConsoleErrorFragments.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -165,7 +169,8 @@ abstract class WebE2ESupport {
     }
 
     private fun unexpectedConsoleErrors(): List<String> = consoleErrors.filterNot {
-        allowExpectedConflictConsoleError && it.contains("409")
+        (allowExpectedConflictConsoleError && it.contains("409")) ||
+            allowedConsoleErrorFragments.any { fragment -> it.contains(fragment) }
     }
 
     private fun hasBrowserErrors(): Boolean =

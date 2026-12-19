@@ -59,6 +59,14 @@
     [
       "explore-miniature-cluster-drilldown-phone-dark",
       "mobile"
+    ],
+    [
+      "explore-basemap-synthetic-wide",
+      "desktop"
+    ],
+    [
+      "explore-basemap-synthetic-phone",
+      "mobile"
     ]
   ],
   "paths": [],

@@ -1,6 +1,7 @@
 package io.tripventory.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +58,19 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
         composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
         composeRule.onNodeWithTag("trip-mode").assertTextContains("Ferry")
+    }
+
+    @Test
+    fun exploreUsesAtlasAfterZoomAndPanWithoutACartoKey() {
+        composeRule.onNodeWithTag("navigation-explore").performClick()
+        val map = composeRule.onNodeWithTag("explore-sight-map")
+        map.assertIsDisplayed()
+        // Go beyond the raster handover and use a real gesture on the packaged Atlas.
+        repeat(4) { composeRule.onNodeWithTag("explore-map-zoom-in").performClick() }
+        composeRule.onNodeWithTag("explore-map-zoom-out").assertIsEnabled()
+        map.performTouchInput { swipeLeft() }
+        map.assertIsDisplayed()
+        composeRule.onNodeWithTag("explore-map-attribution").assertDoesNotExist()
     }
 
     @Test
