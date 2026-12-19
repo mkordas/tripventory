@@ -98,6 +98,7 @@ anakao	Anakao	MDG	NATURAL_SITE	https://www.wikidata.org/wiki/Q125961947#P625				
 anavilhanas-archipelago	Anavilhanas Archipelago	BRA	NATURAL_SITE	https://mapcarta.com/19676346							archipelago
 ancient-merv	Ancient Merv	TKM	LANDMARK	https://whc.unesco.org/en/list/886/							ancient-settlement
 ancient-penjikent-ruins	Ancient Penjikent Ruins	TJK	LANDMARK	https://whc.unesco.org/en/tentativelists/1385							ancient-settlement
+ancient-siam-muang-boran	Ancient Siam	THA	LANDMARK	https://www.muangboran.co.th/en/	Muang Boran						
 andaman-radhanagar-beach	Andaman Radhanagar Beach	IND	NATURAL_SITE	https://en.wikipedia.org/?curid=48381681							beach
 andasibe-mantadia-national-park	Andasibe Mantadia National Park	MDG	PARK	https://protectedareas.mg/landscape/show/44							national-park|primate-watching
 andringitra-national-park	Andringitra National Park	MDG	PARK	https://parcs-madagascar.com/en/parc/andringitra/							national-park
@@ -167,6 +168,7 @@ attabad-lake	Attabad Lake	PAK	NATURAL_SITE	https://en.wikipedia.org/wiki/Attabad
 auckland-sky-tower	Auckland Sky Tower	NZL	LANDMARK	https://skycityauckland.co.nz/sky-tower/							observation-deck|observation-tower
 ausangate	Ausangate	PER	NATURAL_SITE	https://en.wikipedia.org/wiki/Ausangate							mountain-peak
 auschwitz-birkenau	Auschwitz-Birkenau Memorial	POL	LANDMARK	catalogue:auschwitz-birkenau							memorial
+autostadt-wolfsburg	Autostadt Wolfsburg	DEU	LANDMARK	https://www.autostadt.de/service-kontakt/anreise							
 auyan-tepui	Auyán-tepui	VEN	NATURAL_SITE	https://whc.unesco.org/en/list/701/							mountain-landform
 auyuittuq-national-park	Auyuittuq National Park	CAN	PARK	https://parks.canada.ca/pn-np/nu/auyuittuq							mountain-landform|national-park
 avakas-gorge	Avakas Gorge	CYP	CANYON	https://www.visitcyprus.com/discover-cyprus/rural/nature-trails/avakas-gorge-linear-pafos-paphos-district-akamas-forest-nature-trail-2/							canyon
@@ -284,6 +286,7 @@ blagaj-tekke	Blagaj Tekke	BIH	LANDMARK	https://www.wikidata.org/wiki/Q43951226		
 blanche-marie-falls	Blanche Marie Falls	SUR	WATERFALL	https://www.wikidata.org/wiki/Q31916969							waterfall
 blarney-castle	Blarney Castle	IRL	LANDMARK	https://www.discoverireland.ie/cork/blarney-castle-and-gardens							castle
 bled-castle	Bled Castle	SVN	LANDMARK	https://en.wikipedia.org/wiki/Bled_Castle							castle
+bletchley-park	Bletchley Park	GBR	LANDMARK	https://onlinepayments.bletchleypark.org.uk/tickets/							
 block-arcade-melbourne	Block Arcade Melbourne	AUS	LANDMARK	https://www.visitvictoria.com/regions/Melbourne/See-and-do/Art-and-culture/Architecture-and-design/VV-The-Block-Arcade							shopping-arcade
 bloody-bay-wall-little-cayman	Bloody Bay Wall Little Cayman	CYM	NATURAL_SITE	https://www.nature.com/articles/s41598-025-01813-6							dive-site
 blue-bay-marine-park	Blue Bay Marine Park	MUS	PARK	https://www.wikidata.org/wiki/Q107094318							coral-reef|marine-protected-area
@@ -740,6 +743,7 @@ ephesus	Ephesus	TUR	LANDMARK	catalogue:ephesus							ancient-greece|ancient-rome
 epupa-falls	Epupa Falls	AGO|NAM	WATERFALL	https://eia.meft.gov.na/screening/3108_eia_epl_9162_full_compressed.pdf#page=29							waterfall
 eqi-glacier	Eqi Glacier	GRL	NATURAL_SITE	https://tc.copernicus.org/articles/14/1051/2020/index.html							glacier
 erawan-falls	Erawan Falls	THA	WATERFALL	https://www.openstreetmap.org/node/2509420743							waterfall
+erawan-museum-samut-prakan	Erawan Museum	THA	LANDMARK	https://www.erawanmuseum.com/en/							
 erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	https://www.openstreetmap.org/way/744502319							canyon
 erdene-zuu-monastery	Erdene Zuu Monastery	MNG	LANDMARK	https://whc.unesco.org/en/documents/209467							buddhist-temple|monastery
 erg-chebbi-dunes	Erg Chebbi Dunes	MAR	DESERT	https://en.wikipedia.org/?curid=6275494							desert-formation|dune
@@ -1110,6 +1114,7 @@ isletas-de-granada	Isletas de Granada	NIC	NATURAL_SITE	https://es.wikipedia.org/
 issyk-kul-lake	Issyk Kul Lake	KGZ	NATURAL_SITE	https://en.wikipedia.org/?curid=231745							lake
 itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	https://www.itaipu.gov.br/energia/barragem							dam|engineering
 itsukushima-shrine	Itsukushima Shrine	JPN	LANDMARK	catalogue:itsukushima-shrine							shinto-shrine
+iwm-duxford	Imperial War Museum Duxford	GBR	LANDMARK	https://www.iwm.org.uk/visits/iwm-duxford	IWM Duxford						
 iwokrama-forest-canopy	Iwokrama Forest Canopy	GUY	NATURAL_SITE	https://luxaterra.com/iwokrama-canopy-walkway-guyana/							forest|scenic-trail
 iwokrama-rainforest	Iwokrama Rainforest	GUY	NATURAL_SITE	https://iwokrama.org/							forest
 iximche	Iximché	GTM	LANDMARK	https://en.wikipedia.org/?curid=8665643							ancient-settlement|maya-civilization
@@ -2488,6 +2493,7 @@ te-puia-pohutu-geyser	Te Puia Pohutu Geyser	NZL	NATURAL_SITE	https://en.wikipedi
 teamlab-phenomena-abu-dhabi	teamLab Phenomena Abu Dhabi	ARE	LANDMARK	https://www.teamlababudhabi.com/en/plan-your-visit/getting-here	teamLab Phenomena						art-museum|modern-architecture
 teatro-colon	Teatro Colón	ARG	LANDMARK	https://en.wikipedia.org/?curid=82778							opera-house
 teatro-solis	Teatro Solís	URY	LANDMARK	https://en.wikipedia.org/?curid=13440107							performing-arts-venue
+technik-museum-sinsheim	Technik Museum Sinsheim	DEU	LANDMARK	https://www.sinsheim.technik-museum.de/en/discover/exhibitions/aircraft-sinsheim/							
 tegallalang-rice-terraces	Tegallalang Rice Terraces	IDN	NATURAL_SITE	https://www.openstreetmap.org/way/123203251	Ceking Rice Terraces|Tegalalang Rice Terraces						rice-terraces
 teide	Teide	ESP	VOLCANO	catalogue:teide							mountain-peak
 telica-volcano	Telica Volcano	NIC	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform

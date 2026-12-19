@@ -98,6 +98,7 @@ anakao	Anakao	MDG	NATURAL_SITE	-23.65978860	43.64541710
 anavilhanas-archipelago	Anavilhanas Archipelago	BRA	NATURAL_SITE	-2.70000000	-60.75000000		
 ancient-merv	Ancient Merv	TKM	LANDMARK	37.79479000	62.13278000		
 ancient-penjikent-ruins	Ancient Penjikent Ruins	TJK	LANDMARK	39.48694400	67.61944400		
+ancient-siam-muang-boran	Ancient Siam	THA	LANDMARK	13.54104000	100.62418000		Muang Boran
 andaman-radhanagar-beach	Andaman Radhanagar Beach	IND	NATURAL_SITE	11.98200000	92.96400000		
 andasibe-mantadia-national-park	Andasibe Mantadia National Park	MDG	PARK	-18.80000000	48.41666700		
 andringitra-national-park	Andringitra National Park	MDG	PARK	-22.19496000	46.88499000		
@@ -167,6 +168,7 @@ attabad-lake	Attabad Lake	PAK	NATURAL_SITE	36.33694000	74.86750000
 auckland-sky-tower	Auckland Sky Tower	NZL	LANDMARK	-36.84847000	174.76231000		
 ausangate	Ausangate	PER	NATURAL_SITE	-13.78861000	-71.23111000		
 auschwitz-birkenau	Auschwitz-Birkenau Memorial	POL	LANDMARK	50.03430000	19.20980000	unesco:31	
+autostadt-wolfsburg	Autostadt Wolfsburg	DEU	LANDMARK	52.43248000	10.79310200		
 auyan-tepui	Auyán-tepui	VEN	NATURAL_SITE	5.90087210	-62.54997290		
 auyuittuq-national-park	Auyuittuq National Park	CAN	PARK	67.88300000	-65.01700000		
 avakas-gorge	Avakas Gorge	CYP	CANYON	34.92460000	32.34630000		
@@ -284,6 +286,7 @@ blagaj-tekke	Blagaj Tekke	BIH	LANDMARK	43.25698560	17.90301970
 blanche-marie-falls	Blanche Marie Falls	SUR	WATERFALL	4.75583330	-56.87944440		
 blarney-castle	Blarney Castle	IRL	LANDMARK	51.92890000	-8.57080000		
 bled-castle	Bled Castle	SVN	LANDMARK	46.36972000	14.10056000		
+bletchley-park	Bletchley Park	GBR	LANDMARK	51.99701400	-0.73908900		
 block-arcade-melbourne	Block Arcade Melbourne	AUS	LANDMARK	-37.81583300	144.96444400		
 bloody-bay-wall-little-cayman	Bloody Bay Wall Little Cayman	CYM	NATURAL_SITE	19.68492000	-80.07800000		
 blue-bay-marine-park	Blue Bay Marine Park	MUS	PARK	-20.44479660	57.70981780		
@@ -740,6 +743,7 @@ ephesus	Ephesus	TUR	LANDMARK	37.93950000	27.34170000	unesco:1018
 epupa-falls	Epupa Falls	AGO|NAM	WATERFALL	-17.00058000	13.24399000		
 eqi-glacier	Eqi Glacier	GRL	NATURAL_SITE	69.81000000	-50.20000000		
 erawan-falls	Erawan Falls	THA	WATERFALL	14.36829000	99.14430000		
+erawan-museum-samut-prakan	Erawan Museum	THA	LANDMARK	13.62857000	100.58949000		
 erdap-iron-gates	Đerdap Iron Gates	SRB	NATURAL_SITE	44.46674000	22.15098000		
 erdene-zuu-monastery	Erdene Zuu Monastery	MNG	LANDMARK	47.20166667	102.84333333		
 erg-chebbi-dunes	Erg Chebbi Dunes	MAR	DESERT	31.16666700	-3.98333300		
@@ -1110,6 +1114,7 @@ isletas-de-granada	Isletas de Granada	NIC	NATURAL_SITE	11.90200000	-85.90900000
 issyk-kul-lake	Issyk Kul Lake	KGZ	NATURAL_SITE	42.41666667	77.25000000		
 itaipu-dam	Itaipu Dam	BRA|PRY	LANDMARK	-25.40777780	-54.59000000		
 itsukushima-shrine	Itsukushima Shrine	JPN	LANDMARK	34.29590000	132.31980000	unesco:776	
+iwm-duxford	Imperial War Museum Duxford	GBR	LANDMARK	52.09164000	0.13048000		IWM Duxford
 iwokrama-forest-canopy	Iwokrama Forest Canopy	GUY	NATURAL_SITE	4.07260000	-58.72030000		
 iwokrama-rainforest	Iwokrama Rainforest	GUY	NATURAL_SITE	4.67255000	-58.68520000		
 iximche	Iximché	GTM	LANDMARK	14.73580000	-90.99620000		
@@ -2488,6 +2493,7 @@ te-puia-pohutu-geyser	Te Puia Pohutu Geyser	NZL	NATURAL_SITE	-38.16351111	176.25
 teamlab-phenomena-abu-dhabi	teamLab Phenomena Abu Dhabi	ARE	LANDMARK	24.52747000	54.40499000		teamLab Phenomena
 teatro-colon	Teatro Colón	ARG	LANDMARK	-34.60108333	-58.38308333		
 teatro-solis	Teatro Solís	URY	LANDMARK	-34.90805556	-56.20111111		
+technik-museum-sinsheim	Technik Museum Sinsheim	DEU	LANDMARK	49.23942900	8.89875400		
 tegallalang-rice-terraces	Tegallalang Rice Terraces	IDN	NATURAL_SITE	-8.43362000	115.28054000		Ceking Rice Terraces|Tegalalang Rice Terraces
 teide	Teide	ESP	VOLCANO	28.27230000	-16.64250000	unesco:1258	
 telica-volcano	Telica Volcano	NIC	VOLCANO	12.60470000	-86.84420000		
