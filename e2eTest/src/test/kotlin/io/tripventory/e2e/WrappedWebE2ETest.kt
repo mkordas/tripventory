@@ -47,8 +47,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertTrue(saved.statusCode() in 200..299, saved.body())
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
 
+        // Wrapped reads the account's cached visit timeline. Populate it via the real Visits screen.
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val visitRow = page.locator("[id^='visit-timeline-entry-']")
+            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
+        assertThat(visitRow).hasCount(1)
         page.navigate("$webBaseUrl/#/achievements")
-        page.reload() // Read the newly persisted visit instead of reusing Explore's initial timeline state.
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         assertThat(page.locator("#wrapped-tab-cards[aria-selected=true]")).isVisible()
         val summary = page.locator("#wrapped-private-editorial-score")
