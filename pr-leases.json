@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:450": {
+      "owner": "dot:visual1204:airport-focus",
+      "key": "pr:450",
+      "operation": "test(flights): await the actual airport search keyboard target",
+      "expectedHead": "e8e26da19c92e252656cda4caf8eb2bd8dd5a352",
+      "baseHead": "bd78f4fef2187df40993c4d69eb02d7f61dc6f51",
+      "acquiredAt": "2026-12-19T11:05:40.622Z",
+      "leaseUntil": "2026-12-19T11:25:40.622Z"
+    }
+  }
 }
