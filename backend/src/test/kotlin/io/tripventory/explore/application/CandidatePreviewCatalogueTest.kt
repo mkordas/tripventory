@@ -50,7 +50,9 @@ class CandidatePreviewCatalogueTest {
         val ownerBatch = enabled.approvedScores()
         assertEquals("no-store", ownerBatch.headers.cacheControl)
         assertEquals(ApprovedSightScoreSeeds.entries.size, ownerBatch.body?.size)
-        assertEquals(966, ownerBatch.body?.get("ha-long-bay")?.wow)
+        assertEquals(ApprovedSightScoreSeeds.entries.single { it.subjectId == "sight:sung-sot-cave" }.score,
+            ownerBatch.body?.get("sung-sot-cave"))
+        assertTrue("ha-long-bay" !in ownerBatch.body.orEmpty())
         account = UUID(0, 2)
         assertEquals(false, enabled.pilotAccess().body)
         val ordinaryBatch = enabled.approvedScores()
@@ -83,8 +85,8 @@ class CandidatePreviewCatalogueTest {
         val rankByExactScore = rows.groupBy { it.publishedScore.score.totalTenThousandths }
             .mapValues { (_, ties) -> ties.minOf { it.publishedScore.ordinal } }
         assertTrue(rows.all { it.publishedScore.rank == rankByExactScore[it.publishedScore.score.totalTenThousandths] })
-        val named = rows.single { it.subjectId == "sight:technik-museum-sinsheim" }
-        assertEquals(940, named.publishedScore.score.wow)
+        val named = rows.single { it.subjectId == "sight:old-faithful-geyser" }
+        assertEquals(ApprovedSightScoreSeeds.entries.single { it.subjectId == named.subjectId }.score, named.publishedScore.score)
         assertNull(named.canonicalEntityId)
         assertNull(named.place.canonicalIdentity)
         assertTrue(!named.canRecordVisit)

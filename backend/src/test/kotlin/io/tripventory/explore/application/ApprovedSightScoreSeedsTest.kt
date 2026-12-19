@@ -73,11 +73,10 @@ class ApprovedSightScoreSeedsTest {
         val entries = ApprovedSightScoreSeeds.entries
         val bySubject = entries.associateBy { it.subjectId }
         val activeIds = entries.mapTo(hashSetOf()) { it.researchId }
-        val audit = ClassPathResource("catalogue/official-sight-scope-audit.tsv")
-        val replacement = if (audit.exists()) audit.inputStream.bufferedReader(Charsets.UTF_8)
-            .use { parseScopeAudit(it.readLines()) } else emptyMap()
+        val replacement = OfficialSightScopeAudit.rows.associateBy { it.previousResearchId }
 
-        for ((previousId, subject) in replacement) {
+        for ((previousId, change) in replacement) {
+            val subject = change.subjectId
             assertTrue(previousId !in activeIds, "Old broad subject still rated: $previousId")
             val target = bySubject.getValue(subject)
             val point = OfficialSightPoints.bySubjectId[subject]
@@ -98,31 +97,24 @@ class ApprovedSightScoreSeedsTest {
 
     @Test
     fun `scope audit rejects ambiguous retired and replacement identities`() {
-        val header = "previous_research_id\tsubject_id"
-        val row = "unesco-246\tsight:old-faithful"
-        assertEquals(mapOf("unesco-246" to "sight:old-faithful"), parseScopeAudit(listOf(header, row)))
-        assertFails { parseScopeAudit(listOf(header, row, "unesco-246\tsight:tunnel-view")) }
-        assertFails { parseScopeAudit(listOf(header, row, "some-other-area\tsight:old-faithful")) }
-        assertFails { parseScopeAudit(listOf(header, "old-area\tcandidate:new-spot")) }
-    }
-
-    private fun parseScopeAudit(lines: List<String>): Map<String, String> {
-        require(lines.firstOrNull() == "previous_research_id\tsubject_id")
-        val entries = lines.drop(1).map { line ->
-            val cells = line.split('\t')
-            require(cells.size == 2 && auditResearchId.matches(cells[0]) && auditSubjectId.matches(cells[1]))
-            cells[0] to cells[1]
-        }
-        require(entries.map { it.first }.distinct().size == entries.size)
-        require(entries.map { it.second }.distinct().size == entries.size)
-        return entries.toMap()
+        val header = "previous_research_id\tsubject_id\tprevious_binding"
+        val row = "yellowstone\tsight:old-faithful\tunesco:28"
+        assertEquals(
+            listOf(OfficialSightScopeAudit.Replacement("yellowstone", "sight:old-faithful", "unesco:28")),
+            OfficialSightScopeAudit.parse(listOf(header, row)),
+        )
+        assertFails { OfficialSightScopeAudit.parse(listOf(header, row, "yellowstone\tsight:tunnel-view\t")) }
+        assertFails { OfficialSightScopeAudit.parse(listOf(header, row, "some-other-area\tsight:old-faithful\t")) }
+        assertFails { OfficialSightScopeAudit.parse(listOf(header, "old-area\tcandidate:new-spot\t")) }
+        assertFails { OfficialSightScopeAudit.parse(listOf(header, "old-area\tsight:new-spot\tcurated:other-spot")) }
+        val retired = OfficialSightScopeAudit.retiredCanonicalIds(UnescoCatalogLoader().curatedLinks)
+        assertTrue(UnescoCatalogLoader.entityId("28") in retired)
+        assertTrue(UnescoCatalogLoader.entityId("404") !in retired)
     }
 
     private companion object {
         const val seedHeader = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
         const val scoreFixture = "\tverified\t900\t900\t900\t900\t900\thttps://example.invalid\tfixture"
-        val auditResearchId = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
-        val auditSubjectId = Regex("(?:unesco:[1-9][0-9]*|(?:curated|sight):[a-z0-9]+(?:-[a-z0-9]+)*)")
     }
 
     @Test

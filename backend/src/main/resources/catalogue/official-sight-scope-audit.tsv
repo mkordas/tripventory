@@ -1,85 +1,85 @@
-previous_research_id	subject_id
-absheron-national-park	sight:yanar-dag-flame-front
-abuko-nature-reserve	sight:wassu-stone-circles
-adrspach-teplice-rocks	sight:great-adrspach-waterfall
-aletsch-glacier	sight:eggishorn-viewpoint
-antelope-canyon	sight:upper-antelope-canyon
-antigua-guatemala	sight:antigua-santa-catalina-arch
-autostadt-wolfsburg	sight:zeithaus-museum-wolfsburg
-bagan-temples	sight:bagan-shwezigon-pagoda
-belvedere-palace-vienna	sight:upper-belvedere
-buda-castle	sight:hungarian-national-gallery
-cappadocia-fairy-chimneys	sight:goreme-dark-church
-chichen-itza	sight:chichen-itza-kukulcan-temple
-chiloe-churches	sight:achao-santa-maria-de-loreto-church
-dilmun-burial-mounds	sight:dilmun-royal-mound-1
-dubrovnik-old-town	sight:dubrovnik-fort-lovrijenac
-dunajec-gorge	sight:okraglica-viewing-platform
-furka-pass	sight:rhone-glacier-ice-grotto
-gornergrat	sight:gornergrat-summit-viewing-platform
-grand-canyon	sight:mather-point-overlook
-great-wall	sight:mutianyu-watchtower-14
-grossglockner-high-alpine-road	sight:nationalpark-kristall-grossglockner
-ha-long-bay	sight:sung-sot-cave
-hallstatt-village	sight:hallstatt-welterbeblick-skywalk
-hegra-alula	sight:hegra-tomb-lihyan-son-of-kuza
-jasmund-chalk-cliffs	sight:konigsstuhl-skywalk
-konigssee	sight:st-bartholoma-koenigssee-church
-lake-bled	sight:ojstrica-bled-viewpoint
-lake-bohinj	sight:savica-waterfall
-lalibela	sight:lalibela-biete-ghiorgis
-lauterbrunnen-valley	sight:staubbach-falls
-lunersee	sight:douglasshuette-luenersee
-meteora	sight:meteora-great-meteoron
-milford-sound	sight:lady-bowen-falls
-mont-saint-michel	sight:mont-saint-michel-abbey
-morteratsch-glacier	sight:chunetta-glacier-viewpoint
-museum-island-pergamon-museum	sight:neues-museum-berlin
-old-quebec	sight:quebec-citadelle
-petra	sight:petra-al-khazneh
-plitvice-lakes	sight:plitvice-veliki-slap
-pyramids-giza	sight:great-pyramid-of-khufu
-robben-island	sight:robben-island-maximum-security-prison
-ruinaulta-rhine-gorge	sight:il-spir-viewing-platform
-rysy	sight:rysy-northwest-summit
-slowinski-national-park-moving-dunes	sight:lacka-dune
-sniezne-kotly	sight:czarcia-ambona-viewpoint
-sulov-rocks	sight:sulovsky-hrad-castle
-swiss-national-park	sight:margunet-viewpoint
-tatra	sight:kasprowy-wierch-summit
-teotihuacan	sight:teotihuacan-pyramid-of-the-sun
-tikal	sight:tikal-temple-of-the-great-jaguar
-torres-del-paine	sight:mirador-base-las-torres
-unesco-1029	sight:durdle-door
-unesco-1053	sight:debno-st-michael-archangel-church
-unesco-1078	sight:st-procopius-basilica-trebic
-unesco-1084	sight:kew-palm-house
-unesco-134	sight:lady-bird-johnson-grove-trail
-unesco-1386	sight:jellyfish-lake
-unesco-1518	sight:cathedral-of-ani
-unesco-160	sight:fontainebleau-horseshoe-staircase
-unesco-187	sight:hildesheim-st-michaelis
-unesco-2	sight:quito-la-compania-de-jesus
-unesco-204	sight:havana-morro-castle
-unesco-24	sight:nahanni-virginia-falls
-unesco-333	sight:laguna-69
-unesco-367	sight:trier-porta-nigra
-unesco-393	sight:delphi-temple-of-apollo
-unesco-419	sight:gros-morne-lobster-cove-head-lighthouse
-unesco-485	sight:hierapolis-roman-theatre
-unesco-491	sight:epidaurus-ancient-theatre
-unesco-515	sight:lorsch-kings-hall
-unesco-517	sight:olympia-ancient-stadium
-unesco-534	sight:worlitz-pantheon
-unesco-546	sight:maulbronn-abbey-church
-unesco-662	sight:yakushima-jomon-sugi
-unesco-732	sight:st-barbara-cathedral-kutna-hora
-unesco-764	sight:belize-great-blue-hole
-unesco-850	sight:qadisha-qannoubine-monastery
-unesco-853	sight:pecs-cella-septichora
-unesco-860	sight:kromeriz-flower-garden-rotunda
-unesco-880	sight:beijing-summer-palace-marble-boat
-velika-planina	sight:preskar-museum
-wadi-rum	sight:khazali-canyon
-yellowstone	sight:old-faithful-geyser
-yosemite	sight:yosemite-tunnel-view
+previous_research_id	subject_id	previous_binding
+absheron-national-park	sight:yanar-dag-flame-front	
+abuko-nature-reserve	sight:wassu-stone-circles	
+adrspach-teplice-rocks	sight:great-adrspach-waterfall	
+aletsch-glacier	sight:eggishorn-viewpoint	
+antelope-canyon	sight:upper-antelope-canyon	
+antigua-guatemala	sight:antigua-santa-catalina-arch	unesco:65
+autostadt-wolfsburg	sight:zeithaus-museum-wolfsburg	
+bagan-temples	sight:bagan-shwezigon-pagoda	unesco:1588
+belvedere-palace-vienna	sight:upper-belvedere	
+buda-castle	sight:hungarian-national-gallery	
+cappadocia-fairy-chimneys	sight:goreme-dark-church	
+chichen-itza	sight:chichen-itza-kukulcan-temple	unesco:483
+chiloe-churches	sight:achao-santa-maria-de-loreto-church	unesco:971
+dilmun-burial-mounds	sight:dilmun-royal-mound-1	unesco:1542
+dubrovnik-old-town	sight:dubrovnik-fort-lovrijenac	unesco:95
+dunajec-gorge	sight:okraglica-viewing-platform	
+furka-pass	sight:rhone-glacier-ice-grotto	
+gornergrat	sight:gornergrat-summit-viewing-platform	
+grand-canyon	sight:mather-point-overlook	
+great-wall	sight:mutianyu-watchtower-14	curated:great-wall
+grossglockner-high-alpine-road	sight:nationalpark-kristall-grossglockner	
+ha-long-bay	sight:sung-sot-cave	
+hallstatt-village	sight:hallstatt-welterbeblick-skywalk	
+hegra-alula	sight:hegra-tomb-lihyan-son-of-kuza	unesco:1293
+jasmund-chalk-cliffs	sight:konigsstuhl-skywalk	
+konigssee	sight:st-bartholoma-koenigssee-church	
+lake-bled	sight:ojstrica-bled-viewpoint	
+lake-bohinj	sight:savica-waterfall	
+lalibela	sight:lalibela-biete-ghiorgis	unesco:18
+lauterbrunnen-valley	sight:staubbach-falls	
+lunersee	sight:douglasshuette-luenersee	
+meteora	sight:meteora-great-meteoron	unesco:455
+milford-sound	sight:lady-bowen-falls	curated:milford-sound
+mont-saint-michel	sight:mont-saint-michel-abbey	
+morteratsch-glacier	sight:chunetta-glacier-viewpoint	
+museum-island-pergamon-museum	sight:neues-museum-berlin	
+old-quebec	sight:quebec-citadelle	unesco:300
+petra	sight:petra-al-khazneh	unesco:326
+plitvice-lakes	sight:plitvice-veliki-slap	unesco:98
+pyramids-giza	sight:great-pyramid-of-khufu	
+robben-island	sight:robben-island-maximum-security-prison	unesco:916
+ruinaulta-rhine-gorge	sight:il-spir-viewing-platform	
+rysy	sight:rysy-northwest-summit	curated:rysy
+slowinski-national-park-moving-dunes	sight:lacka-dune	
+sniezne-kotly	sight:czarcia-ambona-viewpoint	
+sulov-rocks	sight:sulovsky-hrad-castle	
+swiss-national-park	sight:margunet-viewpoint	curated:swiss-national-park
+tatra	sight:kasprowy-wierch-summit	curated:tatra
+teotihuacan	sight:teotihuacan-pyramid-of-the-sun	unesco:414
+tikal	sight:tikal-temple-of-the-great-jaguar	unesco:64
+torres-del-paine	sight:mirador-base-las-torres	curated:torres-del-paine
+unesco-1029	sight:durdle-door	unesco:1029
+unesco-1053	sight:debno-st-michael-archangel-church	unesco:1053
+unesco-1078	sight:st-procopius-basilica-trebic	unesco:1078
+unesco-1084	sight:kew-palm-house	unesco:1084
+unesco-134	sight:lady-bird-johnson-grove-trail	unesco:134
+unesco-1386	sight:jellyfish-lake	unesco:1386
+unesco-1518	sight:cathedral-of-ani	unesco:1518
+unesco-160	sight:fontainebleau-horseshoe-staircase	unesco:160
+unesco-187	sight:hildesheim-st-michaelis	unesco:187
+unesco-2	sight:quito-la-compania-de-jesus	unesco:2
+unesco-204	sight:havana-morro-castle	unesco:204
+unesco-24	sight:nahanni-virginia-falls	unesco:24
+unesco-333	sight:laguna-69	unesco:333
+unesco-367	sight:trier-porta-nigra	unesco:367
+unesco-393	sight:delphi-temple-of-apollo	unesco:393
+unesco-419	sight:gros-morne-lobster-cove-head-lighthouse	unesco:419
+unesco-485	sight:hierapolis-roman-theatre	unesco:485
+unesco-491	sight:epidaurus-ancient-theatre	unesco:491
+unesco-515	sight:lorsch-kings-hall	unesco:515
+unesco-517	sight:olympia-ancient-stadium	unesco:517
+unesco-534	sight:worlitz-pantheon	unesco:534
+unesco-546	sight:maulbronn-abbey-church	unesco:546
+unesco-662	sight:yakushima-jomon-sugi	unesco:662
+unesco-732	sight:st-barbara-cathedral-kutna-hora	
+unesco-764	sight:belize-great-blue-hole	unesco:764
+unesco-850	sight:qadisha-qannoubine-monastery	unesco:850
+unesco-853	sight:pecs-cella-septichora	unesco:853
+unesco-860	sight:kromeriz-flower-garden-rotunda	unesco:860
+unesco-880	sight:beijing-summer-palace-marble-boat	unesco:880
+velika-planina	sight:preskar-museum	
+wadi-rum	sight:khazali-canyon	unesco:1377
+yellowstone	sight:old-faithful-geyser	unesco:28
+yosemite	sight:yosemite-tunnel-view	unesco:308

@@ -18,6 +18,9 @@ class EditorialCandidateScores(
     private val unesco: UnescoCatalogLoader,
 ) {
     private val targets by lazy { ApprovedSightScoreSeeds.publicationTargets(unesco.curatedLinks) }
+    private val retiredCanonicalIds by lazy { OfficialSightScopeAudit.retiredCanonicalIds(unesco.curatedLinks) }
+
+    internal fun isRetiredCanonical(id: UUID): Boolean = id in retiredCanonicalIds
 
     private data class ExactScore(val entityId: UUID, val score: SightScore, val reviewedOn: String)
     private data class RankedSubject(

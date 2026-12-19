@@ -15,12 +15,13 @@ internal class JdbcPublishedSightScores(
     fun forEntities(ids: Collection<UUID>): Map<UUID, PublishedSightScore> {
         if (ids.isEmpty()) return emptyMap()
         val official = editorial.forCanonicalEntities(ids)
-        val remaining = ids.filterNot(official::containsKey)
+        val remaining = ids.filterNot { it in official || editorial.isRetiredCanonical(it) }
         if (remaining.isEmpty()) return official
-        // A separately approved canonical score can predate or sit outside the repository editorial catalogue.
+        // Preserve separately approved exact scores, not stale repository-managed or explicitly retired scopes.
         return official + jdbc.query(
             """SELECT s.* FROM current_sight_score s
-                WHERE s.geo_entity_id = ANY(?)""".trimIndent(),
+                JOIN sight_score origin ON origin.geo_entity_id = s.geo_entity_id
+                WHERE s.geo_entity_id = ANY(?) AND origin.repository_managed IS NOT TRUE""".trimIndent(),
             { rs, _ ->
                 rs.getObject("geo_entity_id", UUID::class.java) to PublishedSightScore(
                     score = SightScore(
