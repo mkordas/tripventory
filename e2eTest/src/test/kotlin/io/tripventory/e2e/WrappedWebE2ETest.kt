@@ -21,14 +21,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         setWrappedPrivacy("ONLY_ME")
         page.navigate("$webBaseUrl/#/achievements")
-        page.locator("#wrapped-open").clickCompose()
-        page.locator("#wrapped-prepare-link").scrollComposeIntoView()
+        openLoadedWrappedCards()
 
         var snapshotRequests = 0
         page.onRequest { request ->
             if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
         }
-        page.locator("#wrapped-prepare-link").clickCompose()
+        page.locator("#wrapped-prepare-link").clickComposeInMainList()
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
         page.waitForCondition {
@@ -232,7 +231,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         val privacyPath = "**/api/v1/privacy"
         try {
             page.navigate("$webBaseUrl/#/achievements")
-            page.locator("#wrapped-open").clickCompose()
+            openLoadedWrappedCards()
             val year = page.locator("#wrapped-period-2020")
             val lifetime = page.locator("#wrapped-period-lifetime")
             year.clickComposeInMainList()
@@ -459,6 +458,34 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("2 of ")).waitFor()
         page.keyboard().press("ArrowLeft")
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
+    }
+
+    private fun openLoadedWrappedCards() {
+        page.locator("#wrapped-open").clickCompose()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        val preview = page.locator("#wrapped-preview")
+        preview.waitFor()
+        page.locator("#global-quick-capture").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
+        // Studio takes Compose focus on entry, which can still move the parent's virtual list
+        // after the tagged controls mount. Wait for the loaded canvas layout before clicking.
+        val controls = page.locator("#wrapped-controls")
+        var stable = ""
+        var since = 0L
+        page.waitForCondition {
+            val boxes = listOf(controls.boundingBox(), preview.boundingBox())
+            val current = if (boxes.any { it == null }) "" else boxes.joinToString { bounds ->
+                val box = requireNotNull(bounds)
+                listOf(box.x, box.y, box.width, box.height).joinToString(",") { it.toInt().toString() }
+            }
+            val now = System.nanoTime()
+            if (current != stable) {
+                stable = current
+                since = now
+            }
+            stable.isNotEmpty() && now - since >= 180_000_000L
+        }
     }
 
     private fun enterVideoFromCards() {
