@@ -594,13 +594,31 @@ abstract class WebE2ESupport {
         }
     }
 
-    /** Snapshot only bounded semantic IDs; open shadow roots contain the actual Compose controls. */
+    /** Snapshot bounded, known control IDs only; do not log arbitrary DOM identifiers or suffixes. */
     protected fun Page.collectFailureSemantics(): String = evaluate(
         """
         () => {
-            const safe = value => /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value || "") ? value : null;
+            const knownIds = new Set([
+                'explore-omni-search', 'explore-filter-toggle', 'explore-facet-search',
+                'explore-facet-search-reset', 'explore-facet-done', 'entity-history-retry',
+                'wrapped-tab-cards', 'wrapped-tab-video', 'wrapped-period-lifetime',
+                'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
+                'motion-settings-toggle', 'motion-keyboard'
+            ]);
+            const knownFamilies = [
+                'explore-filter-status', 'explore-filter-category', 'explore-filter-rarity',
+                'explore-filter-set', 'explore-filter-country', 'explore-filter-continent',
+                'wrapped-period'
+            ];
+            const tags = new Set(['button', 'canvas', 'div', 'input', 'select', 'textarea']);
+            const roles = new Set(['button', 'checkbox', 'combobox', 'option', 'radio',
+                'searchbox', 'slider', 'switch', 'tab', 'textbox']);
+            const known = (allowed, value) => allowed.has(value) ? value : null;
+            // Keep a known family only, even when its suffix looks like a valid safe token.
+            const controlId = id => known(knownIds, id) ??
+                knownFamilies.find(family => id.startsWith(family + '-')) ?? null;
             const describe = node => node ? {
-                tag: safe(node.localName), id: safe(node.id), role: safe(node.getAttribute("role"))
+                tag: known(tags, node.localName), id: controlId(node.id), role: known(roles, node.getAttribute("role"))
             } : null;
             let focus = document.activeElement;
             for (let depth = 0; depth < 12 && focus?.shadowRoot?.activeElement; depth++) {
@@ -615,7 +633,10 @@ abstract class WebE2ESupport {
                 const node = stack[stack.length - 1].nextNode();
                 if (!node) { stack.pop(); continue; }
                 visited++;
-                if (node.matches(findMarked) && safe(node.id)) selected.push(describe(node));
+                if (node.matches(findMarked)) {
+                    const control = describe(node);
+                    if (control.id !== null) selected.push(control);
+                }
                 if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
             }
             return JSON.stringify({ focus: describe(focus), selected });

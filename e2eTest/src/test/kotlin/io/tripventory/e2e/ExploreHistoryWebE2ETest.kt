@@ -13,29 +13,39 @@ import java.util.UUID
 class ExploreHistoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `failure diagnostics find focus and bounded state inside open shadow roots`() {
+    fun `failure diagnostics find focus and bound and redact controls inside open shadow roots`() {
         page.setContent(
             """
             <div id="semantic-shell"></div>
             <script>
                 const root = document.querySelector('#semantic-shell').attachShadow({ mode: 'open' });
                 const nested = root.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
-                nested.innerHTML = '<input id="nested-focus" value="sensitive-value" aria-label="sensitive-label">';
+                nested.innerHTML = '<input id="explore-facet-search" role="searchbox" value="sensitive-value" aria-label="sensitive-label">'
+                    + '<input id="private-account-alpha-123" role="private-role" aria-checked="true">'
+                    + '<button id="wrapped-tab-cards" aria-selected="true">sensitive-text</button>';
                 for (let i = 0; i < 16; i++) {
                     const entry = nested.appendChild(document.createElement('button'));
-                    entry.id = 'entry-' + i;
+                    entry.id = 'explore-filter-country-private-option-' + i;
                     entry.setAttribute(i === 0 ? 'aria-checked' : 'aria-pressed', 'true');
                     entry.textContent = 'sensitive-text';
                 }
-                nested.querySelector('input').focus();
+                nested.querySelector('#explore-facet-search').focus();
             </script>
             """.trimIndent(),
         )
         val result = page.collectFailureSemantics()
-        assertTrue(result.contains("\"id\":\"nested-focus\""))
-        assertTrue(result.contains("\"id\":\"entry-0\""))
-        assertEquals(12, Regex("\"id\":\"entry-[0-9]+\"").findAll(result).count())
-        assertTrue(!result.contains("sensitive-"), "Diagnostics must not include values, labels, or text")
+        assertTrue(result.contains("""{"tag":"input","id":"explore-facet-search","role":"searchbox"}"""))
+        assertTrue(result.contains(""""id":"wrapped-tab-cards""""))
+        assertEquals(11, Regex(""""id":"explore-filter-country"""").findAll(result).count())
+        assertTrue("sensitive-" !in result && "private-" !in result, "Diagnostics must not include private DOM content")
+
+        page.evaluate(
+            """() => document.querySelector('#semantic-shell').shadowRoot.querySelector('section')
+                .shadowRoot.querySelector('#private-account-alpha-123').focus()"""
+        )
+        val unknownFocus = page.collectFailureSemantics()
+        assertTrue(unknownFocus.contains("""{"tag":"input","id":null,"role":null}"""))
+        assertTrue("private-" !in unknownFocus, "An arbitrary focused identifier or role must not be logged")
     }
 
     @Test
