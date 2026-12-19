@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "key": "pr:317",
+      "owner": "dot:edit:317:1797647759855",
+      "operation": "fix(explore): dock desktop serial preview below map",
+      "expectedHead": "83077d7b06374875c25d09325886481ec0b30be9",
+      "baseHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
+      "acquiredAt": "2026-12-19T02:36:02.268Z",
+      "leaseUntil": "2026-12-19T02:56:02.269Z"
+    }
+  }
 }
