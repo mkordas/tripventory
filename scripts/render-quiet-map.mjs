@@ -53,12 +53,23 @@ try {
   for (const [city, center] of Object.entries(cities)) {
     const views = [4, 8, 12, 16].map(zoom => ({ zoom, phone: false }));
     if (city === "warsaw" || city === "barcelona") views.push({ zoom: 12, phone: true });
-    for (const { zoom, phone } of views) {
+    if (city === "warsaw") {
+      views.push({ zoom: 12, phone: true, locale: "pl", expectedLabel: "Warszawa" });
+      views.push({ zoom: 12, phone: true, locale: "de", expectedLabel: "Warschau" });
+    }
+    for (const { zoom, phone, locale = "en", expectedLabel } of views) {
       await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1120, height: 760 });
       await page.goto(url);
-      const features = await page.evaluate(({ style, city, center, zoom }) =>
+      const features = await page.evaluate(({ style, city, center, zoom, locale, expectedLabel }) =>
         new Promise((resolve, reject) => {
-          document.querySelector("#label").textContent = city + " • z" + zoom + " • sample ring";
+          document.querySelector("#label").textContent = city + " • z" + zoom + " • " + locale + " • sample ring";
+          if (locale !== "en") {
+            for (const layer of style.layers) {
+              if (layer.type === "symbol" && layer.id.startsWith("place-")) {
+                layer.layout.visibility = layer.id.endsWith("-" + locale) ? "visible" : "none";
+              }
+            }
+          }
           const map = new maplibregl.Map({ container: "map", style, center, zoom,
             attributionControl: { compact: false }, interactive: false, fadeDuration: 0 });
           const timer = setTimeout(() => reject(new Error("Vector tiles did not settle: " + city + " z" + zoom)), 30_000);
@@ -68,9 +79,15 @@ try {
             const data = map.queryRenderedFeatures().filter(feature => feature.layer.type !== "background");
             if (data.length === 0) return;
             clearTimeout(timer);
+            if (expectedLabel && !data.some(feature =>
+              feature.layer.id === "place-city-major-" + locale &&
+              feature.properties["name:" + locale] === expectedLabel)) {
+              reject(new Error("Missing rendered local name " + expectedLabel + " in " + locale));
+              return;
+            }
             resolve(data.length);
           });
-        }), { style, city, center, zoom });
+        }), { style, city, center, zoom, locale, expectedLabel });
       await page.locator('.maplibregl-ctrl-attrib a[href*="openstreetmap.org"]').first().waitFor({ state: "visible" });
       await page.locator('.maplibregl-ctrl-attrib a[href*="openfreemap.org"]').first().waitFor({ state: "visible" });
       // Attribution must be fully on the screen, including with a narrow viewport.
@@ -81,7 +98,7 @@ try {
           attribution.y + attribution.height > bounds.height + 1) {
         throw new Error("Clipped attribution: " + city + " z" + zoom + (phone ? " phone" : ""));
       }
-      await page.screenshot({ path: join(output, city + "-z" + zoom + (phone ? "-phone" : "") + ".png") });
+      await page.screenshot({ path: join(output, city + "-z" + zoom + (phone ? "-phone" : "") + (locale !== "en" ? "-" + locale : "") + ".png") });
       console.log(city + " z" + zoom + " rendered " + features + " vector features");
     }
   }
