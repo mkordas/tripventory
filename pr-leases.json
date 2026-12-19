@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "recovery653",
-      "key": "pr:382",
-      "operation": "test(explore): await visit readiness after persisting a dream",
-      "expectedHead": "6320e1842624f3a1be9a1c87715ec39880f2313a",
-      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
-      "acquiredAt": "2026-12-19T05:53:21.306Z",
-      "leaseUntil": "2026-12-19T06:13:21.306Z"
-    }
-  }
+  "leases": {}
 }
