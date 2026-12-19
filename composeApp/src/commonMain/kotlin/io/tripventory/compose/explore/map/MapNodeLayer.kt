@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -463,6 +464,17 @@ private fun DrawScope.drawMapNodes(
         fontWeight = FontWeight.Bold,
     )
 
+    val badges = mutableListOf<DeferredClusterCountBadge>()
+    fun deferBadge(center: Offset, radius: Float, label: String) {
+        if (center.x + radius < 0f || center.x - radius > size.width ||
+            center.y + radius < 0f || center.y - radius > size.height
+        ) return
+        val measured = textMeasurer.measure(label, style = clusterTextStyle.copy(fontSize = 9.sp))
+        val height = maxOf(18.dp.toPx(), measured.size.height + 2.dp.toPx())
+        val width = maxOf(height, measured.size.width + 6.dp.toPx())
+        badges += DeferredClusterCountBadge(ClusterCountBadge(center, radius, Size(width, height)), measured)
+    }
+
     // Draw in reverse prominence order so the most prominent nodes render on top;
     // draw selected node last so it is never occluded.
     var selectedItem: PositionedMapNode? = null
@@ -487,7 +499,7 @@ private fun DrawScope.drawMapNodes(
             emblems = emblems,
             placeGlyphSizePx = placeGlyphSizePx,
             clusterGlyphSizePx = clusterGlyphSizePx,
-            clusterBadgeObstruction = clusterBadgeObstruction,
+            deferClusterCountBadge = ::deferBadge,
         )
     }
     if (selectedItem != null) {
@@ -506,10 +518,28 @@ private fun DrawScope.drawMapNodes(
             emblems = emblems,
             placeGlyphSizePx = placeGlyphSizePx,
             clusterGlyphSizePx = clusterGlyphSizePx,
-            clusterBadgeObstruction = clusterBadgeObstruction,
+            deferClusterCountBadge = ::deferBadge,
         )
     }
+    if (badges.isNotEmpty()) {
+        // Selected and prominent badges choose space first. Draw them last, after all marker bodies.
+        val priorityOrder = badges.asReversed()
+        val nearbyCenters = visibleNodes.asSequence()
+            .filter { it.node is MapNode.Cluster }
+            .take(MAX_FOCUSABLE_OVERLAY_NODES)
+            .map { it.position }
+            .toList()
+        val positions = layoutClusterCountBadges(
+            priorityOrder.map { it.layout }, nearbyCenters, size, clusterBadgeObstruction,
+            inset = 1.dp.toPx(), markerCoreHalfSize = 8.dp.toPx()
+        )
+        for (i in priorityOrder.lastIndex downTo 0) {
+            drawClusterCountBadge(priorityOrder[i].text, positions[i], palette)
+        }
+    }
 }
+
+private data class DeferredClusterCountBadge(val layout: ClusterCountBadge, val text: TextLayoutResult)
 
 private fun DrawScope.drawSingleNode(
     item: PositionedMapNode,
@@ -526,7 +556,7 @@ private fun DrawScope.drawSingleNode(
     emblems: Map<CollectibleCategory, VectorPainter>,
     placeGlyphSizePx: Int,
     clusterGlyphSizePx: Int,
-    clusterBadgeObstruction: Rect?,
+    deferClusterCountBadge: (Offset, Float, String) -> Unit,
 ) {
     val center = item.position
     when (val node = item.node) {
@@ -612,7 +642,7 @@ private fun DrawScope.drawSingleNode(
                     ),
                     dstSize = IntSize(artSide.roundToInt(), artSide.roundToInt())
                 )
-                drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle, clusterBadgeObstruction)
+                deferClusterCountBadge(center, radius, label)
             } else {
                 val emblem = markerFallbackCategory(item.metadata)?.let { emblems[it] }
                 if (emblem != null) {
@@ -625,7 +655,7 @@ private fun DrawScope.drawSingleNode(
                             draw(size = Size(artSide, artSide), colorFilter = ColorFilter.tint(palette.clusterText))
                         }
                     }
-                    drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle, clusterBadgeObstruction)
+                    deferClusterCountBadge(center, radius, label)
                 } else {
                     drawClusterCount(center, label, clusterTextStyle, textMeasurer)
                 }
@@ -650,6 +680,49 @@ private fun DrawScope.drawClusterCount(
     )
 }
 
+internal data class ClusterCountBadge(val markerCenter: Offset, val markerRadius: Float, val size: Size)
+
+private fun paddedOverlap(a: Rect, b: Rect, inset: Float): Float =
+    (minOf(a.right, b.right + inset) - maxOf(a.left, b.left - inset)).coerceAtLeast(0f) *
+        (minOf(a.bottom, b.bottom + inset) - maxOf(a.top, b.top - inset)).coerceAtLeast(0f)
+
+/** Lay out every badge but bound neighbor checks to the existing visible marker budget. */
+internal fun layoutClusterCountBadges(
+    priorityOrder: List<ClusterCountBadge>,
+    clusterCenters: List<Offset>,
+    viewport: Size,
+    controls: Rect?,
+    inset: Float,
+    markerCoreHalfSize: Float,
+): List<Rect> {
+    val reserved = ArrayList<Rect>(minOf(priorityOrder.size, MAX_FOCUSABLE_OVERLAY_NODES))
+    val markerCores = clusterCenters.take(MAX_FOCUSABLE_OVERLAY_NODES).map { offset ->
+        offset to Rect(
+            offset.x - markerCoreHalfSize, offset.y - markerCoreHalfSize,
+            offset.x + markerCoreHalfSize, offset.y + markerCoreHalfSize
+        )
+    }
+    return priorityOrder.map { badge ->
+        val bounds = clusterCountBadgeBounds(
+            badge.markerCenter, badge.markerRadius, badge.size, viewport, controls, inset,
+            badgeOverlap = { candidate ->
+                var overlap = 0f
+                for (other in reserved) overlap += paddedOverlap(candidate, other, inset)
+                overlap
+            },
+            markerOverlap = { candidate ->
+                var overlap = 0f
+                for ((center, core) in markerCores) {
+                    if (center != badge.markerCenter) overlap += paddedOverlap(candidate, core, inset)
+                }
+                overlap
+            },
+        )
+        if (reserved.size < MAX_FOCUSABLE_OVERLAY_NODES) reserved += bounds
+        bounds
+    }
+}
+
 /** Position the label without moving the geographic marker or its accessibility hit target. */
 internal fun clusterCountBadgeBounds(
     center: Offset,
@@ -658,6 +731,8 @@ internal fun clusterCountBadgeBounds(
     viewport: Size,
     obstruction: Rect?,
     inset: Float,
+    badgeOverlap: (Rect) -> Float = { 0f },
+    markerOverlap: (Rect) -> Float = { 0f },
 ): Rect {
     val dx = markerRadius * 0.76f
     val halfWidth = badgeSize.width / 2f
@@ -666,23 +741,30 @@ internal fun clusterCountBadgeBounds(
         if (length < 2f * (half + inset)) length / 2f else value.coerceIn(half + inset, length - half - inset)
 
     var best: Rect? = null
-    var bestOverlap = Float.POSITIVE_INFINITY
+    var bestControlOverlap = Float.POSITIVE_INFINITY
+    var bestBadgeOverlap = Float.POSITIVE_INFINITY
+    var bestMarkerOverlap = Float.POSITIVE_INFINITY
     var bestShift = Float.POSITIVE_INFINITY
-    // Prefer the usual lower-right placement; mirror inward only when the edge or actual UI gets in the way.
+    // Prefer the usual lower-right placement, after controls and other nearby map content.
     for (quadrant in 0..3) {
         val x = center.x + if (quadrant % 2 == 0) dx else -dx
         val y = center.y + if (quadrant < 2) dx else -dx
         val px = clamp(x, halfWidth, viewport.width)
         val py = clamp(y, halfHeight, viewport.height)
         val rect = Rect(px - halfWidth, py - halfHeight, px + halfWidth, py + halfHeight)
-        val overlap = obstruction?.let {
-            (minOf(rect.right, it.right + inset) - maxOf(rect.left, it.left - inset)).coerceAtLeast(0f) *
-                (minOf(rect.bottom, it.bottom + inset) - maxOf(rect.top, it.top - inset)).coerceAtLeast(0f)
-        } ?: 0f
+        val control = obstruction?.let { paddedOverlap(rect, it, inset) } ?: 0f
+        if (control > bestControlOverlap) continue
+        val badge = badgeOverlap(rect)
+        if (control == bestControlOverlap && badge > bestBadgeOverlap) continue
+        val marker = markerOverlap(rect)
         val shift = (px - x) * (px - x) + (py - y) * (py - y)
-        if (overlap < bestOverlap || (overlap == bestOverlap && shift < bestShift)) {
+        if (control < bestControlOverlap || badge < bestBadgeOverlap || marker < bestMarkerOverlap ||
+            (marker == bestMarkerOverlap && shift < bestShift)
+        ) {
             best = rect
-            bestOverlap = overlap
+            bestControlOverlap = control
+            bestBadgeOverlap = badge
+            bestMarkerOverlap = marker
             bestShift = shift
         }
     }
@@ -690,22 +772,11 @@ internal fun clusterCountBadgeBounds(
 }
 
 private fun DrawScope.drawClusterCountBadge(
-    center: Offset,
-    radius: Float,
-    label: String,
+    measured: TextLayoutResult,
+    bounds: Rect,
     palette: MapNodePalette,
-    textMeasurer: TextMeasurer,
-    clusterTextStyle: TextStyle,
-    obstruction: Rect?,
 ) {
-    if (center.x + radius < 0f || center.x - radius > size.width ||
-        center.y + radius < 0f || center.y - radius > size.height
-    ) return
-    val measured = textMeasurer.measure(label, style = clusterTextStyle.copy(fontSize = 9.sp))
-    val height = maxOf(18.dp.toPx(), measured.size.height + 2.dp.toPx())
-    val width = maxOf(height, measured.size.width + 6.dp.toPx())
-    val bounds = clusterCountBadgeBounds(center, radius, Size(width, height), size, obstruction, 1.dp.toPx())
-    val rounding = CornerRadius(height / 2f)
+    val rounding = CornerRadius(bounds.height / 2f)
     drawRoundRect(palette.clusterFill, bounds.topLeft, bounds.size, rounding)
     drawRoundRect(palette.clusterTrack, bounds.topLeft, bounds.size, rounding, style = Stroke(width = 1.dp.toPx()))
     drawText(

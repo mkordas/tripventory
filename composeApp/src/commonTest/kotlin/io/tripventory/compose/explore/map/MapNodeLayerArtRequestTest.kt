@@ -9,6 +9,7 @@ import io.tripventory.shared.explore.MapNode
 import io.tripventory.compose.icons.CollectibleCategory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -35,6 +36,31 @@ class MapNodeLayerArtRequestTest {
         val badge = clusterCountBadgeBounds(center, 16f, Size(22f, 18f), Size(350f, 192f), controls, 1f)
         assertTrue(badge.center.y < center.y)
         assertTrue(badge.bottom <= controls.top - 1f)
+    }
+
+    @Test
+    fun `neighboring cluster counts reserve space in priority order without moving their centers`() {
+        val map = Size(350f, 192f)
+        val controls = Rect(204f, 145f, 337f, 186f)
+        // The narrow phone map's east edge: selected "116" above its nearby "10" cluster.
+        val selected = ClusterCountBadge(Offset(322f, 98f), 18f, Size(23f, 18f))
+        val neighbor = ClusterCountBadge(Offset(331f, 127f), 16f, Size(18f, 18f))
+        val badges = listOf(selected, neighbor)
+        val centers = badges.map { it.markerCenter }
+        val independent = badges.map { clusterCountBadgeBounds(it.markerCenter, it.markerRadius, it.size, map, controls, 1f) }
+        assertTrue(independent[0].overlaps(independent[1]))
+
+        val laidOut = layoutClusterCountBadges(badges, centers, map, controls, 1f, 8f)
+        assertEquals(2, laidOut.size)
+        assertEquals(layoutClusterCountBadges(listOf(selected), centers, map, controls, 1f, 8f).single(), laidOut[0])
+        assertFalse(laidOut[0].overlaps(laidOut[1]))
+        for ((badge, position) in badges.zip(laidOut)) {
+            assertFalse(controls.overlaps(position))
+            assertTrue(position.left >= 1f && position.top >= 1f && position.right <= 349f && position.bottom <= 191f)
+            assertEquals(badge.size.width, position.width, 0.01f)
+            assertTrue((position.center - badge.markerCenter).getDistance() <= badge.markerRadius * 1.1f)
+        }
+        assertEquals(listOf(Offset(322f, 98f), Offset(331f, 127f)), centers)
     }
 
     @Test
