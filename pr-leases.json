@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:visual1634:comparison",
+      "key": "pr:344",
+      "operation": "fix(explore): surface score comparison at the top of its dialog",
+      "expectedHead": "4e34904f6849f292570c3b308b1118c54c76c66c",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T15:35:09.457Z",
+      "leaseUntil": "2026-12-19T15:55:09.457Z"
+    }
+  }
 }
