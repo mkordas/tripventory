@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:351": {
-      "key": "pr:351",
-      "owner": "dot:quality330:1797647585965",
-      "operation": "fix selector for actual exposed Dream Map rows",
-      "expectedHead": "dada280a97d295a6023c6aeb18276b13126be5bc",
-      "baseHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
-      "acquiredAt": "2026-12-19T02:33:09.202Z",
-      "leaseUntil": "2026-12-19T02:53:09.202Z"
-    }
-  }
+  "leases": {}
 }
