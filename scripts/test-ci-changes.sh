@@ -79,6 +79,9 @@ run_case "other Python test" "true false false false false" $'scripts/tests/test
 run_case "release planner only" "false false false false false" "scripts/release-plan.sh"
 run_case "release planner plus backend" "true true false false false" $'scripts/release-plan.sh\nbackend/src/main/kotlin/A.kt'
 run_case "unclassified release sibling fails safe" "true true true true false" $'scripts/release-plan.sh\nscripts/release-plan-experimental.sh'
+run_case "dependency snapshot workflow only" "false false false false false" ".github/workflows/gradle-dependency-snapshot.yml"
+run_case "dependency snapshot mixed with native" "true false true true false" $'.github/workflows/gradle-dependency-snapshot.yml\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "neighboring dependency workflow fails safe" "true true true true false" ".github/workflows/gradle-dependency-update.yml"
 run_case "workflow-lint selector only" "false false false false false" $'scripts/ci-workflow-lint-needed.sh'
 run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
