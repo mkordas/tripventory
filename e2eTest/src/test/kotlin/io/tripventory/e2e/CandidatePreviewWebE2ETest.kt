@@ -167,6 +167,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertThat(member).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
         member.clickComposeInMainList()
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        val profile = page.locator("#sight-score-profile")
+        assertThat(profile).containsText(Pattern.compile("Rank .+ of .+ rated places"))
+        assertThat(profile.getByText("Tripventory Score", Locator.GetByTextOptions().setExact(true))).hasCount(0)
 
         val save = page.locator("#sight-score-share-card")
         val download = page.waitForDownload { save.clickComposeInMainList() }

@@ -377,9 +377,14 @@ internal fun EntityDetailPage(
                 }
                 card.publishedScore?.let { published ->
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
-                        Text(strings.text(UiTextWorld.SIGHT_SCORE_RANK, strings.integer(published.rank.toLong()), strings.integer(published.rankedCount.toLong())),
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        SightScoreProfile(published.score)
+                        SightScoreProfile(
+                            score = published.score,
+                            heading = strings.text(
+                                UiTextWorld.SIGHT_SCORE_RANK,
+                                strings.integer(published.rank.toLong()),
+                                strings.integer(published.rankedCount.toLong()),
+                            ),
+                        )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }
                 }
