@@ -1,0 +1,14 @@
+{
+  "pr": 347,
+  "head": "f0b17cd895ddca757fa25397fddef4a4aa39df45",
+  "revision": "f0b17cd895ddca757fa25397fddef4a4aa39df45",
+  "spec": "explore-country-accent-match-phone",
+  "views": [
+    "explore-country-accent-match-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-country-accent-match-phone": "mobile"
+  },
+  "key": "65739de32fd73cf9"
+}
