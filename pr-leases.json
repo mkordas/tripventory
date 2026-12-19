@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:repair-350:1797644711603",
-      "key": "pr:350",
-      "operation": "Repair RoadTrip Done click and exact editor-close assertion",
-      "expectedHead": "41efeafef34f019639165eb18fca2d3b2af71dfa",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:45:28.434Z",
-      "leaseUntil": "2026-12-19T01:53:28.434Z"
-    }
-  }
+  "leases": {}
 }
