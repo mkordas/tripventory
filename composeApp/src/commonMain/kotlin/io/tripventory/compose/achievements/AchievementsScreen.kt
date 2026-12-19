@@ -59,12 +59,13 @@ import kotlinx.serialization.builtins.serializer
 @Composable
 internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false,
     onWrappedVisibilityChanged: (Boolean) -> Unit = {},
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged)
+            journey, worldmark, onWrappedVisibilityChanged, placeCatalogue)
     }
 }
 
@@ -80,6 +81,7 @@ private fun AccountAchievementsScreen(
     airportCatalogue: AirportOfflineCatalogue?, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?,
     journey: io.tripventory.shared.domain.wrapped.WrappedRange?, worldmark: Boolean,
     onWrappedVisibilityChanged: (Boolean) -> Unit,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -136,7 +138,8 @@ private fun AccountAchievementsScreen(
         }
         WrappedStudioScreen(
             it, api, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
-            initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null
+            initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null,
+            placeCatalogue = placeCatalogue
         )
         return
     }

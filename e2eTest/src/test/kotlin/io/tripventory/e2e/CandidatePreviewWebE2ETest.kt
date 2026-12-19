@@ -1,13 +1,36 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.ConsoleMessage
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
+import java.util.regex.Pattern
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
+import java.util.function.Consumer
 
 class CandidatePreviewWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
+        page.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).isVisible()
+        val photo = page.locator("#approved-place-photo")
+        assertThat(photo).isVisible()
+        photo.scrollComposeIntoView(bottomInset = 112.0)
+        assertThat(page.getByText("Photo: Mariordo (Mario Roberto Durán Ortiz)",
+            Page.GetByTextOptions().setExact(false))).isVisible()
+        assertThat(page.getByText("Photo source",
+            Page.GetByTextOptions().setExact(true))).isVisible()
+        captureEvidence("approved-iguazu-photo-detail")
+    }
     @Test
     @Tag("smoke")
     fun `candidate map loads searches restores and revalidates the research snapshot`() = withFailureArtifact {
@@ -50,7 +73,335 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
 
+    @Test
+    @Tag("smoke")
+    fun `official scores recover independently and atlas search still accepts the keyboard`() = withFailureArtifact {
+        val scorePath = "**/api/v1/explore/editorial-sights"
+        var initialScores: Route? = null
+        var scoreRequests = 0
+        var geometryRequests = 0
+        var injectedScoreUrl: String? = null
+        var handledInjectedDiagnostic = false
+        val expectedScoreDiagnostic = Consumer<ConsoleMessage> { message ->
+            val url = injectedScoreUrl
+            if (url != null && !handledInjectedDiagnostic && message.type() == "error" &&
+                (message.location() == url || message.location().startsWith("$url:")) &&
+                message.text() == "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+            ) {
+                // WebE2ESupport registers first and synchronously appends this event.
+                // Remove only this event, never an earlier identical diagnostic for another endpoint.
+                val last = consoleErrors.lastIndex
+                if (last >= 0 && consoleErrors[last] == message.text()) {
+                    consoleErrors.removeAt(last)
+                    handledInjectedDiagnostic = true
+                }
+            }
+        }
+        page.onConsoleMessage(expectedScoreDiagnostic)
+        page.onRequest { request ->
+            if (request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests++
+        }
+        page.route(scorePath) { route ->
+            if (++scoreRequests == 1) initialScores = route else route.resume()
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore/map")
+            val map = page.locator("#explore-map-screen")
+            map.waitFor()
+            page.locator("#explore-sight-map").waitFor()
+            page.waitForCondition { initialScores != null }
+            page.locator("#explore-filter-toggle").clickComposeInMainList()
+            val loading = page.locator("#editorial-sights-loading")
+            val retry = page.locator("#editorial-sights-retry")
+            assertThat(loading).isVisible()
+            val loadedGeometry = geometryRequests
+            val failedRequest = checkNotNull(initialScores)
+            val failedUrl = failedRequest.request().url()
+            injectedScoreUrl = failedUrl
+            val injectedError = "503 GET $failedUrl"
+            failedRequest.fulfill(Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+            page.waitForCondition { injectedError in serverErrorResponses }
+            serverErrorResponses.remove(injectedError)
+            if (page.context().browser()?.browserType()?.name() == "chromium") {
+                page.waitForCondition { handledInjectedDiagnostic }
+            }
+
+            assertThat(retry).isVisible()
+            assertThat(page.locator("#explore-sight-map")).isVisible()
+            assertThat(retry).isEnabled()
+            retry.scrollComposeInMainList()
+            captureEvidence("candidate-approved-scores-retry-wide")
+            retry.clickComposeInMainList()
+            assertThat(retry).hasCount(0)
+            assertThat(loading).hasCount(0)
+            assertEquals(2, scoreRequests)
+            assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
+
+            val search = page.locator("#explore-omni-search")
+            // This helper clicks the actual Compose field and waits for the backing input to
+            // accept keyboard events; a pointer hit is not yet a ready editor on Wasm.
+            page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
+            assertThat(search).hasValue("no match xvzz0")
+            assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
+            // Do not call fillCompose again: prove that the same editor retains keyboard focus.
+            page.keyboard().press("Control+A")
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            page.keyboard().insertText("Technik Museum Sinsheim")
+            assertThat(search).hasValue("Technik Museum Sinsheim")
+            val result = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
+            result.waitFor()
+            assertThat(page.locator("#explore-empty-search-everywhere")).hasCount(0)
+            result.clickComposeInMainList()
+            assertThat(page.locator("#editorial-sight-detail #sight-score-profile")).containsText("rated places")
+        } finally {
+            page.offConsoleMessage(expectedScoreDiagnostic)
+            page.unroute(scorePath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a regular account sees an exact independently rated site in normal Explore`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        assertThat(page.locator("#explore-candidate-preview-toggle")).hasCount(0)
+        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
+        val item = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
+        assertThat(item).hasCount(1)
+        assertThat(item).containsText("Technik Museum Sinsheim")
+        assertThat(item.locator("[id^='explore-actions-']")).hasCount(0)
+        val marker = page.locator("[id='explore-map-node-p:sight:technik-museum-sinsheim']")
+        marker.waitFor()
+        marker.clickCompose()
+        page.locator("[id='explore-preview-open-sight:technik-museum-sinsheim']").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/sight:technik-museum-sinsheim") }
+        val detail = page.locator("#editorial-sight-detail")
+        assertThat(detail.locator("#sight-score-profile")).containsText("rated places")
+        assertThat(detail.locator("#entity-mark-visited")).hasCount(0)
+        assertThat(detail.locator("#entity-no-visits")).hasCount(0)
+        page.reload()
+        val profile = page.locator("#editorial-sight-detail #sight-score-profile")
+        assertThat(profile).containsText("rated places")
+        profile.scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val tools = page.locator("#canonical-score-tools")
+        tools.waitFor()
+        tools.locator("#canonical-score-more").clickComposeInMainList()
+
+        val panel = page.locator("#canonical-score-panel")
+        panel.waitFor()
+        fun comparisonSearch(value: String) {
+            // HTML interop renders in the Web layer, not under the Compose semantics panel.
+            val search = page.locator("input#canonical-score-compare-search")
+            assertThat(panel).isVisible()
+            assertThat(search).hasValue("")
+            search.click()
+            page.keyboard().type(value)
+            assertThat(search).hasValue(value)
+        }
+        comparisonSearch("Acropolis")
+        val acropolis = panel.locator("[id^='canonical-score-compare-choice-']")
+            .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
+        assertThat(acropolis).isVisible()
+        acropolis.clickComposeInMainList()
+        assertThat(panel.locator("[id^='canonical-score-compare-picked-']")).containsText("Acropolis")
+        comparisonSearch("Technik Museum Sinsheim")
+        val sinsheim = "sight:technik-museum-sinsheim"
+        panel.locator("[id='canonical-score-compare-choice-$sinsheim']").clickComposeInMainList()
+        assertThat(panel.locator("[id='canonical-score-compare-picked-$sinsheim']")).hasText("Technik Museum Sinsheim")
+
+        val comparison = panel.locator("#sight-score-comparison")
+        assertThat(comparison).containsText("Acropolis")
+        assertThat(comparison).containsText("Technik Museum Sinsheim")
+        for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
+            assertThat(comparison).containsText(criterion)
+        }
+        comparison.scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-comparison")
+        if (evidenceRequested("official-score-comparison-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            comparison.scrollComposeIntoView(bottomInset = 80.0)
+            assertThat(comparison).containsText("Acropolis")
+            assertThat(comparison).containsText("Technik Museum Sinsheim")
+            for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
+                assertThat(comparison).containsText(criterion)
+            }
+            val bounds = checkNotNull(comparison.boundingBox())
+            check(bounds.x >= 0 && bounds.x + bounds.width <= 391.0 &&
+                bounds.y >= 0 && bounds.y + bounds.height <= 765.0) {
+                "The full phone comparison must fit above bottom navigation, with both places and all five axes"
+            }
+            val leftTotal = checkNotNull(comparison.locator("#sight-score-total-left").boundingBox())
+            val rightTotal = checkNotNull(comparison.locator("#sight-score-total-right").boundingBox())
+            check(kotlin.math.abs(leftTotal.y - rightTotal.y) <= 1.0) {
+                "Comparison totals must align even when only one place name wraps"
+            }
+            captureEvidence("official-score-comparison-phone")
+            page.setViewportSize(wide.width, wide.height)
+        }
+        panel.locator("#canonical-score-done").clickComposeInMainList()
+        panel.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+
+        val threshold = tools.locator("#canonical-score-min-950")
+        threshold.clickComposeInMainList()
+        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
+        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
+        val empty = page.locator("#explore-empty-search-everywhere")
+        assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
+        assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
+        empty.scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-filter")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `owner can load and clear a private score file in the research preview`() = withFailureArtifact {
+        exerciseSyntheticScorePilot(phone = false) { captureEvidence("candidate-preview-synthetic-score-method") }
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone shows the rounded synthetic score and its expanded method above navigation`() = withFailureArtifact {
+        exerciseSyntheticScorePilot(phone = true) { captureEvidence("candidate-preview-synthetic-score-method-phone") }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `reviewed attraction with original art can explicitly save its score card`() = withFailureArtifact {
+        saveReviewedScoreCard()
+        captureEvidence("candidate-reviewed-score-card-saved")
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone can save the reviewed score card from the canonical attraction`() = withFailureArtifact {
+        assertEquals(390, checkNotNull(page.viewportSize()).width)
+        saveReviewedScoreCard()
+        assertThat(page.locator("#navigation-explore")).isVisible()
+        captureEvidence("candidate-reviewed-score-card-saved-phone")
+    }
+
+    private fun saveReviewedScoreCard() {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+        // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
+        // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
+        val member = page.locator("[id^='world-set-member-unesco-sights-']")
+            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
+        assertThat(member).hasCount(1)
+        assertThat(member).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
+        member.clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        val profile = page.locator("#sight-score-profile")
+        assertThat(profile).containsText(Pattern.compile("Rank .+ of .+ rated places"))
+        assertThat(profile.getByText("Tripventory Score", Locator.GetByTextOptions().setExact(true))).hasCount(0)
+
+        val save = page.locator("#sight-score-share-card")
+        val download = page.waitForDownload { save.clickComposeInMainList() }
+        assertEquals("tripventory-score.png", download.suggestedFilename())
+        val image = javax.imageio.ImageIO.read(download.path().toFile())
+        assertEquals(768, image.width)
+        assertEquals(960, image.height)
+        val result = page.locator("#sight-score-share-result")
+        assertThat(result).hasText("Score card ready.")
+        result.scrollComposeInMainList()
+    }
+
+    private fun exerciseSyntheticScorePilot(phone: Boolean, capture: () -> Unit) {
+        val file = Files.createTempFile("candidate-pilot-synthetic-", ".tsv")
+        try {
+            Files.writeString(
+                file,
+                "id\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale\n" +
+                    "sagrada-familia\t991\t900\t900\t900\t900\thttps://example.invalid/synthetic\tSynthetic fixture.\n"
+            )
+            // Only synthetic fixture data is loaded after the simulated owner grant.
+            page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
+            }
+            page.route("**/api/v1/explore/candidate-preview/approved-scores") { route ->
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("{}"))
+            }
+            openPreview()
+            val sort = page.locator("#candidate-preview-score-sort")
+            assertThat(sort).hasCount(0)
+            val pick = page.locator("#candidate-preview-import-pilot")
+            page.waitForFileChooser { pick.clickComposeInMainList() }.setFiles(file)
+            assertThat(page.locator("#candidate-preview-pilot-count")).containsText("1")
+            assertThat(sort).isVisible()
+            page.fillCompose("Search candidate places", "sagrada familia", testTagOverride = "candidate-preview-search")
+            page.locator("#candidate-preview-item-sagrada-familia").clickComposeInMainList()
+
+            val details = page.locator("#candidate-preview-detail")
+            val profile = details.locator("#sight-score-profile")
+            assertThat(profile).isVisible()
+            assertThat(profile).containsText("Tripventory Score")
+            val roundedTotal = profile.getByText("9.3", Locator.GetByTextOptions().setExact(true))
+            assertThat(roundedTotal).hasCount(1) // Exact fixture total 9.273, rounded only for display.
+            assertThat(profile.getByText("9.9", Locator.GetByTextOptions().setExact(true))).hasCount(1) // WOW 9.91.
+            val explanation = profile.locator("#sight-score-explanation")
+            assertThat(profile.getByText("Synthetic fixture.")).hasCount(0)
+            explanation.clickComposeInMainList()
+            assertThat(profile).containsText("WOW · 30%")
+            assertThat(profile).containsText("Unique · 25%")
+            assertThat(profile).containsText("Story · 20%")
+            assertThat(profile).containsText("Vibe · 15%")
+            assertThat(profile).containsText("Adventure · 10%")
+            assertThat(profile).containsText("Editorial rationale (English)")
+            assertThat(profile).containsText("Synthetic fixture.")
+            assertThat(profile).containsText("https://example.invalid/synthetic")
+            val rounding = profile.getByText("Scores are rounded for display; ranking and filters use the exact values.")
+            assertThat(rounding).isVisible()
+            if (phone) {
+                val nav = page.locator("#navigation-explore")
+                val navY = checkNotNull(nav.boundingBox()).y
+                val height = checkNotNull(page.viewportSize()).height
+                profile.scrollComposeIntoView(bottomInset = height - navY)
+                val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+                val bottom = minOf(viewport.y + viewport.height, checkNotNull(nav.boundingBox()).y)
+                for (visible in listOf(roundedTotal, rounding)) {
+                    val bounds = checkNotNull(visible.boundingBox())
+                    org.junit.jupiter.api.Assertions.assertTrue(
+                        bounds.height > 0 && bounds.y >= viewport.y - 1 && bounds.y + bounds.height <= bottom + 1,
+                        "Rounded score and expanded explanation must both be in the actual viewport above navigation",
+                    )
+                }
+            } else {
+                profile.getByText("Synthetic fixture.").scrollComposeIntoView(bottomInset = 24.0)
+            }
+            capture()
+            details.locator("#candidate-preview-detail-close").clickComposeInMainList()
+
+            page.locator("#candidate-preview-clear-pilot").clickComposeInMainList()
+            assertThat(sort).hasCount(0)
+            assertThat(page.locator("#candidate-preview-map")).isVisible()
+        } finally {
+            page.unroute("**/api/v1/explore/candidate-preview/pilot-access")
+            page.unroute("**/api/v1/explore/candidate-preview/approved-scores")
+            Files.deleteIfExists(file)
+        }
+    }
+
+    /** Compatibility calibration tests use the explicit owner surface, never the ordinary Explore route. */
     private fun openPreview() {
+        page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
+        }
         page.navigate("$webBaseUrl/#/explore")
         openPreviewFromMapToolbar()
         page.locator("#candidate-preview-map").waitFor()

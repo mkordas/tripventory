@@ -48,13 +48,32 @@ WRAPPED_ONLY_PREFIXES = tuple(
     for source in ("commonMain", "commonTest") for domain in ("wrapped", "motion")
 )
 NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", "docs/", "scripts/screenshot-views/")
-# Agent instructions and the standalone Bash ticket dispatcher do not feed a
-# Gradle or benchmark input. Keep all normal PR/Backlog Doctor checks unchanged.
-NON_BENCHMARK_FILES = frozenset({"AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh"})
+# Agent instructions, the standalone ticket dispatcher and the local
+# interactive launcher do not feed Gradle or either benchmark. Keep their
+# normal workflow/Backlog Doctor checks unchanged.
+NON_BENCHMARK_FILES = frozenset({
+    "AGENTS.md",
+    "scripts/backlog-item.sh",
+    "scripts/test-backlog-item.sh",
+    "scripts/next-local.zsh",
+    "scripts/tests/test_next_local.py",
+})
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured
 # by the ordinary paired baseline/candidate comparison.
-COMPARISON_TOOLING = frozenset({"scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"})
+COMPARISON_TOOLING = frozenset({
+    ".github/workflows/performance.yml",
+    "scripts/performance_compare.py",
+    "scripts/tests/test_performance_compare.py",
+    "scripts/tests/test_performance_workflow_reuse.py",
+})
+# A workflow edit must still exercise the real calibration harness. Policy
+# fixture edits are covered by the workflow's Python tests without running Gradle.
+CALIBRATION_INPUTS = frozenset({
+    ".github/workflows/performance.yml",
+    "scripts/performance_compare.py",
+    "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt",
+})
 
 
 def select_benchmarks(paths):
@@ -347,6 +366,7 @@ def write_scope(base, candidate, output):
     (output / "scope.json").write_text(json.dumps({
         "changed_paths": sorted(paths), "selected": sorted(selected),
         "not_measured": sorted(BENCHMARKS.keys() - selected),
+        "calibrate": not CALIBRATION_INPUTS.isdisjoint(paths),
     }, indent=2) + "\n")
     return selected
 
@@ -372,8 +392,12 @@ def calibrate(base, candidate, output):
                 for path in sorted(aa.glob("pair-*-base/result.json"))]
     if len(measured) not in (4, 6):
         raise ValueError("Missing A/A calibration samples")
-    # Add 50% of the observed baseline time to the actual query, not to reported numbers.
-    delay_ns = max(1_500_000, round(statistics.median(measured) * 500_000))
+    # This positive control validates end-to-end detection, not the verdict boundary.
+    # A delay close to the observed A/A variation can be inconclusive on a hosted
+    # runner even though the same revision and product thresholds behave correctly.
+    # Apply twice the A/A median (at least 3 ms) to the real disposable query;
+    # unit tests cover near-threshold paired samples without runner noise.
+    delay_ns = max(3_000_000, round(statistics.median(measured) * 2_000_000))
     path = candidate / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
     original = path.read_text()
     anchor = "fun query(q: ExploreQuery, state: ExploreState): ExploreResult {"

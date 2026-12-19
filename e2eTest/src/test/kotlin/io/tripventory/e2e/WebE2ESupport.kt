@@ -490,6 +490,14 @@ abstract class WebE2ESupport {
         }
         val field = locator("#$testTag")
         val expected = value.trim()
+        if (field.evaluate("element => element instanceof HTMLInputElement") == true) {
+            if (field.inputValue().trim() == expected) return
+            field.click()
+            keyboard().press("ControlOrMeta+A")
+            keyboard().insertText(value)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(field).hasValue(value)
+            return
+        }
         val browserName = context().browser()?.browserType()?.name()
         for (attempt in 1..3) {
             if (field.textContent().orEmpty().trim() == expected) return

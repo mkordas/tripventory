@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Validate rating batch files (rating guide v0.4 worldwide roadmap) and rank only complete coverage.
+
+Read-only: it never edits ratings, seeds, rarity or published rankings.
+"""
+import argparse
+import csv
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+CURRENT_RUBRIC = "v0.4"
+DIMENSIONS = ("wow", "uniqueness", "significance", "atmosphere", "experience")
+WEIGHTS = (30, 25, 20, 15, 10)
+HEADER = ["place_key", "subject", "rubric", "status", *DIMENSIONS, "total", "compared_with", "source", "note"]
+MANIFEST_HEADER = ["batch", "place_key"]
+STATUSES = {"RATED", "SEEDED", "UNKNOWN"}
+BATCH_PATTERN = re.compile(r"^(attractions|airports|reseed|delta)-\d{2}$")
+BATCH_LIMIT = 120
+KEY_PATTERNS = {
+    # `seed:<seed key>` rows re-score a TV-902 seed (TV-1030-TV-1032); shortlist places use `candidate:<id>`.
+    "attraction": re.compile(r"^(?:seed:(?:candidate|sight|unesco|curated)|candidate):[a-z0-9]+(?:[-_][a-z0-9]+)*$"),
+    "airport": re.compile(r"^airport:[A-Z0-9]{3}$"),
+}
+SEED_KEY = re.compile(r"\bseed:(?:sight|unesco|candidate|curated):[a-z0-9]+(?:[-_][a-z0-9]+)*")
+
+
+class RatingError(ValueError):
+    pass
+
+
+def weighted(values):
+    return sum(int(value) * weight for value, weight in zip(values, WEIGHTS, strict=True))
+
+
+def display_total(values):
+    """Weighted mean / 100, rounded half-up to two decimals (rating guide v0.4)."""
+    hundredths = (weighted(values) + 50) // 100
+    return f"{hundredths // 100}.{hundredths % 100:02d}"
+
+
+def subject_of(key):
+    for subject, pattern in KEY_PATTERNS.items():
+        if pattern.match(key):
+            return subject
+    return None
+
+
+def read_tsv(path, header):
+    with path.open(encoding="utf-8", newline="") as file:
+        lines = [line for line in file if not line.startswith("#")]
+    reader = csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
+    rows = list(reader)
+    if not rows or rows[0] != header:
+        raise RatingError(f"{path.name}: header must be {' '.join(header)}")
+    for number, row in enumerate(rows[1:], start=2):
+        if len(row) != len(header):
+            raise RatingError(f"{path.name}:{number}: expected {len(header)} fields, found {len(row)}")
+    return [dict(zip(header, row)) for row in rows[1:]]
+
+
+def load_anchors(path):
+    with path.open(encoding="utf-8") as file:
+        rows = list(csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t"))
+    by_key = {}
+    for row in rows:
+        values = tuple(row[d] for d in DIMENSIONS)
+        by_key[row["place_key"]] = values
+        by_key[f"seed:{row['place_key']}"] = values
+        by_key[f"candidate:{row['anchor']}"] = values
+    return {row["anchor"] for row in rows}, by_key
+
+
+def load_manifest(path):
+    owner, sizes = {}, {}
+    for row in read_tsv(path, MANIFEST_HEADER):
+        batch, key = row["batch"], row["place_key"]
+        if not BATCH_PATTERN.match(batch):
+            raise RatingError(f"manifest: invalid batch {batch!r}")
+        if subject_of(key) is None:
+            raise RatingError(f"manifest: invalid place key {key!r}")
+        if key in owner:
+            raise RatingError(f"manifest: {key} belongs to {owner[key]} and {batch}")
+        owner[key] = batch
+        sizes[batch] = sizes.get(batch, 0) + 1
+    oversized = [batch for batch, size in sizes.items() if size > BATCH_LIMIT]
+    if oversized:
+        raise RatingError(f"manifest: batches over {BATCH_LIMIT} rows: {', '.join(sorted(oversized))}")
+    return owner
+
+
+def check_row(name, row, owner, anchor_ids, anchors):
+    key, status = row["place_key"], row["status"]
+    where = f"{name}: {key}"
+    subject = subject_of(key)
+    if subject is None or row["subject"] != subject:
+        raise RatingError(f"{where}: subject must be {subject or 'attraction or airport'} for this key")
+    if owner.get(key) != name:
+        raise RatingError(f"{where}: the manifest assigns it to {owner.get(key, 'no batch')}")
+    if status not in STATUSES:
+        raise RatingError(f"{where}: status must be one of {', '.join(sorted(STATUSES))}")
+    values = [row[d] for d in DIMENSIONS]
+    if status != "RATED":
+        if any(values) or row["total"]:
+            raise RatingError(f"{where}: {status} rows leave scores and total empty")
+        if not row["note"].strip():
+            raise RatingError(f"{where}: {status} rows explain themselves in the note")
+        if status == "SEEDED" and not SEED_KEY.search(row["note"]):
+            raise RatingError(f"{where}: SEEDED note must name its re-score key, seed:<seed key>")
+        return
+    if not all(re.fullmatch(r"\d{1,4}", value or "") and int(value) <= 1000 for value in values):
+        raise RatingError(f"{where}: scores are integers 0-1000")
+    if row["total"] != display_total(values):
+        raise RatingError(f"{where}: total {row['total']} should be {display_total(values)}")
+    compared = [item for item in row["compared_with"].split("|") if item]
+    if not compared or any(item not in anchor_ids for item in compared):
+        raise RatingError(f"{where}: compared_with must name rating anchors")
+    sources = row["source"].split("|")
+    if not row["source"] or any(not re.fullmatch(r"https://\S+", source) for source in sources):
+        raise RatingError(f"{where}: sources are https URLs separated by |")
+    if not row["note"].strip():
+        raise RatingError(f"{where}: RATED rows need a note")
+    if key in anchors and tuple(values) != anchors[key]:
+        raise RatingError(f"{where}: an anchor keeps its anchor values {'/'.join(anchors[key])}")
+
+
+def load_batches(ratings_dir, owner, anchor_ids, anchors):
+    rows, rubrics, seen = [], set(), {}
+    for path in sorted(ratings_dir.glob("*.tsv")):
+        if path.name == "manifest.tsv":
+            continue
+        name = path.stem
+        if name not in set(owner.values()):
+            raise RatingError(f"{path.name}: no manifest batch of that name")
+        for row in read_tsv(path, HEADER):
+            if row["place_key"] in seen:
+                raise RatingError(f"{name}: {row['place_key']} is already in {seen[row['place_key']]}")
+            seen[row["place_key"]] = name
+            rubrics.add(row["rubric"])
+            check_row(name, row, owner, anchor_ids, anchors)
+            rows.append(row)
+    if len(rubrics) > 1:
+        raise RatingError(f"mixed rubric versions {', '.join(sorted(rubrics))}: re-score every file first")
+    if rubrics and rubrics != {CURRENT_RUBRIC}:
+        raise RatingError(f"rubric must be {CURRENT_RUBRIC}")
+    return rows
+
+
+def ranking(rows, owner, subject):
+    """Rank one subject; refuse while any manifest place lacks a row or a seed lacks its re-score."""
+    by_key = {row["place_key"]: row for row in rows}
+    missing = sorted(key for key, batch in owner.items() if subject_of(key) == subject and key not in by_key)
+    rated = {key: row for key, row in by_key.items() if row["subject"] == subject and row["status"] == "RATED"}
+    unresolved = sorted(row["place_key"] for row in by_key.values() if row["subject"] == subject
+                        and row["status"] == "SEEDED" and SEED_KEY.search(row["note"]).group(0) not in rated)
+    if missing or unresolved:
+        raise RatingError(f"{subject} coverage incomplete: {len(missing)} without a row, "
+                          f"{len(unresolved)} seeds without a re-score; no ranking")
+    ordered = sorted(rated.values(), key=lambda row: (-weighted([row[d] for d in DIMENSIONS]), row["place_key"]))
+    result, previous, rank = [], None, 0
+    for index, row in enumerate(ordered, start=1):
+        score = weighted([row[d] for d in DIMENSIONS])
+        if score != previous:
+            rank, previous = index, score
+        result.append((rank, row["place_key"], row["total"]))
+    return result
+
+
+def validate(root=ROOT):
+    anchor_ids, anchors = load_anchors(root / "rating-anchors-v04.tsv")
+    owner = load_manifest(root / "ratings" / "manifest.tsv")
+    return owner, load_batches(root / "ratings", owner, anchor_ids, anchors)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    args = parser.parse_args(argv)
+    try:
+        owner, rows = validate()
+        if args.rank:
+            for rank, key, total in ranking(rows, owner, args.rank):
+                print(f"{rank}\t{key}\t{total}")
+            return 0
+    except RatingError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    batches = sorted(set(owner.values()))
+    done = {row["place_key"] for row in rows}
+    print(f"ratings: {len(rows)} rows in files; {len(owner) - len(done & owner.keys())} of {len(owner)} "
+          f"manifest places still unrated across {len(batches)} batches")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

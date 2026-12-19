@@ -6,3 +6,4 @@ flights	QuickCaptureWebE2ETest
 wrapped	WrappedWebE2ETest
 wrapped	AirlineArtworkGlobal3xWebE2ETest
 wrapped	AirlineArtworkRemote3xWebE2ETest
+wrapped	UnescoWebE2ETest

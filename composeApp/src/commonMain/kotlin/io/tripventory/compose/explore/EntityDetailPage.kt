@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -103,6 +104,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    officialScore: io.tripventory.shared.api.PublishedSightScore? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -189,8 +191,10 @@ internal fun EntityDetailPage(
                     var publishedArt by remember(card.artKey, artStore) {
                         mutableStateOf(card.artKey?.let { artStore.cachedOrNull(it) } != null)
                     }
+                    var artResolved by remember(card.artKey, artStore) { mutableStateOf(card.artKey == null || publishedArt) }
                     LaunchedEffect(card.artKey, artStore) {
                         publishedArt = artStore.get(card.artKey) != null
+                        artResolved = true
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
@@ -333,6 +337,9 @@ internal fun EntityDetailPage(
                                 } else {
                                     summary(Modifier.fillMaxWidth())
                                 }
+                                if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
+                                    ApprovedPlacePhotoFallback(card.id, card.name)
+                                }
                                 if (sheetOpen) {
                                     LaunchedEffect(openCheckIn) {
                                         if (openCheckIn) {
@@ -377,6 +384,19 @@ internal fun EntityDetailPage(
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
+                }
+                (officialScore ?: card.publishedScore?.takeUnless { it.officialRank })?.let { published ->
+                    EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
+                        SightScoreProfile(
+                            score = published.score,
+                            heading = if (published.officialRank) strings.text(
+                                UiTextWorld.SIGHT_SCORE_RANK,
+                                strings.integer(published.rank.toLong()),
+                                strings.integer(published.rankedCount.toLong()),
+                            ) else null,
+                        )
+                        if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
+                    }
                 }
                 card.shortDescription?.takeIf { it.isNotBlank() }?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium,

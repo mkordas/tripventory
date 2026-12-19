@@ -155,9 +155,9 @@ All 20 quiz responses are recorded below: 18 answered and two unanswered. Condit
 
 | ID | Binding owner decision | Implementation boundary |
 |---|---|---|
-| OD-58 | Explore first for the next sprint; other areas focus on confirmed regressions. First usable build: owner-only private Web from protected main, only after CARTO qualifies. Stage original artwork for the featured edition, with labelled category icons elsewhere. Run a private 48-place rating pilot with reasons. | Canonical sprint dispatch in NEXT_BACKLOG; TV-888/802/803 gate CARTO, TV-817 and TV-836 gate the handoff; reuse the existing private Web environment without duplicate provisioning; TV-901 is full-art follow-up. ATLAS remains a development/offline/error fallback, not a substitute release. TV-899 is a private calibration exercise only; it may be presented in an owner-only local preview, isolated from the deployed app and public data. No public sign-up, spend, production exposure, publication of scores, final rubric, or pin/visit/credit changes. |
+| OD-58 | Explore first for the next sprint; other areas focus on confirmed regressions. First usable build: owner-only private Web from protected main, only after CARTO qualifies. Stage original artwork for the featured edition, with labelled category icons elsewhere. Run a private 48-place rating pilot with reasons. | Canonical sprint dispatch in NEXT_BACKLOG; TV-888/802/803 gate CARTO, TV-817 and TV-836 gate the handoff; reuse the existing private Web environment without duplicate provisioning; TV-901 is full-art follow-up. ATLAS remains a development/offline/error fallback, not a substitute release. TV-899 is a private calibration exercise only; it may be presented in an owner-only local preview, isolated from the deployed app and public data. No public sign-up, spend, production exposure, publication of raw calibration data, or pin/visit/credit changes. TV-902 displays approved editorial ratings for every signed-in app account; it does not change deployment access, sign-up, or the privacy of TV-899 source data. |
 
-**OD-58 follow-up (2026-12-18):** The owner approved the 50 supplied editorial scores for inclusion in TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)). This is distinct from TV-899's private 48-place calibration and does not authorize publishing its underlying packet, exposing the owner preview to other accounts, changing the rubric, or starting a deployment. Reviewed canonical bindings and owner-only preview visibility follow the TV-902 implementation contract.
+**OD-58 follow-up (2026-12-19):** The owner wants reviewed editorial ratings in the repository from the first implementation. TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)) ships the [reviewed editorial seed](../../backend/src/main/resources/catalogue/approved-sight-score-seeds.tsv) with the app, available by default to every signed-in app account without owner entitlement or a manual import. The seed can grow as new entries are reviewed. Keep TV-899's raw calibration sheets, disagreement packet and any optional personal TSV outside the repository. This decision does not change the protected-main, owner-only Web deployment or CARTO gates, allow public sign-up or production rollout, change the five-criterion rubric, or give preview-only entries a canonical rank.
 
 ### TV-511 local Wrapped geography (owner approval, 2026-12-17)
 
@@ -193,3 +193,24 @@ Applies OD-38/51 to the [TV-800 dossier](EXPLORE_MAP_DECISION.md) without a repe
 - **E3 – Privacy notice:** Tripventory's user-facing privacy notice lists CARTO as map-tile processor (Request Data, truncated IP, 30-day US retention and verified transfer safeguards) before release.
 
 If E2 reveals a conflict, the terms no longer cover the hobby use, or the project changes its declared use, keep `ATLAS` and ask the owner to requalify the provider or approve an `ATLAS`-only release. Do not silently change the plan or launch scope.
+
+## Owner brief directives (2026-12-19, recorded by TV-1000)
+
+These directives were stated explicitly in the owner's strategic brief, so they are not agent inferences. They bind the R0 tickets in [NEXT_BACKLOG](../implementation/NEXT_BACKLOG.md). Contracts: [production readiness](../product/PRODUCTION_READINESS.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md) and [live moments](LIVE_MOMENTS.md).
+
+- **Ratings.** Start the rating initiative by reusing the existing five-dimension architecture. Separate intrinsic appeal from realistic experience. Acropolis, Singapore Changi and Matterhorn are required calibration anchors, plus a contrasting set. Research uses real sources.
+  - Merging the calibration PR is the owner's approval. There is no separate approval infrastructure.
+  - Worldwide rating batches start only after that merge.
+- **Rarity and WOW** stay independent. Rarity semantics are unchanged.
+- **Crown Jewels** is the working name of the curated airport edition. Never "Holy Grails".
+- **Travel intelligence.** Structured Experience Intelligence (visit guidance) and an Airport Knowledge Engine (structured airport facts) are wanted. For these structured, sourced facts this supersedes the FP-05 de-prioritisation of lounge and shower information.
+- **Live moments ("Notify My People").**
+  - Historical edits, imports, recalculations and migrations never trigger live notifications.
+  - Eligibility respects freshness and confidence.
+  - Link sharing is anonymous, scoped, expiring, revocable and `noindex`, with no exact GPS by default.
+  - Public pages are lightweight and mobile-first.
+  - Notification text uses deterministic multilingual templates, with no paid LLM.
+- **Later work.** The Live Flight Companion and the Smart Connection Assistant come later.
+- **Architecture.** Stay unified: no Kafka, no microservices.
+- **Statistics.** Personal statistics must not mislead.
+- **Process.** Agents do not merge their own PRs.

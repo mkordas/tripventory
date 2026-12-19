@@ -25,9 +25,10 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Neither a guard-only run nor a legacy green comparison with
-          # incomplete baseline results can provide this exact-merge proof.
+          # Guard-only runs have neither exact-merge completion marker. A
+          # calibration-only PR needs the A/A + A/B proof, not a product comparison.
           proof="Complete paired performance comparison [merge=$GITHUB_SHA]"
+          calibration_proof="Complete benchmark calibration only [merge=$GITHUB_SHA]"
           endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/performance.yml/runs?event=pull_request&status=completed&head_sha=$HEAD_SHA&per_page=100"
           if ! runs="$(gh api --paginate "$endpoint" | jq -sr \
             --argjson pr "$PR" --arg head "$HEAD_SHA" '
@@ -41,8 +42,9 @@ jobs:
             [[ -n "$run" && -n "$attempt" ]] || continue
             [[ "$conclusion" == success ]] || break
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/attempts/$attempt/jobs" |
-              jq -e --arg proof "$proof" 'any(.jobs[]? | .steps[]?;
-                .name == $proof and .conclusion == "success")' >/dev/null; then
+              jq -e --arg proof "$proof" --arg calibration "$calibration_proof" '
+                any(.jobs[]? | .steps[]?;
+                  (.name == $proof or .name == $calibration) and .conclusion == "success")' >/dev/null; then
               echo "Reusing passing benchmark run $run for merge $GITHUB_SHA."
               echo "passed=true" >> "$GITHUB_OUTPUT"
               break
@@ -76,7 +78,7 @@ jobs:
           python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --scope-only
           scope="$RUNNER_TEMP/performance-results/scope.json"
           echo "selected=$(jq -r '.selected | length > 0' "$scope")" >> "$GITHUB_OUTPUT"
-          echo "calibrate=$(jq -r 'any(.changed_paths[]; . == "scripts/performance_compare.py" or . == "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt")' "$scope")" >> "$GITHUB_OUTPUT"
+          echo "calibrate=$(jq -r '.calibrate' "$scope")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
         if: steps.reuse.outputs.passed != 'true' && (steps.scope.outputs.selected == 'true' || steps.scope.outputs.calibrate == 'true')
         with:
@@ -92,7 +94,7 @@ jobs:
       - name: Test comparison policy
         if: steps.reuse.outputs.passed != 'true'
         working-directory: candidate
-        run: python3 -m unittest discover -s scripts/tests -p test_performance_compare.py
+        run: python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'
       - name: Compare exact base and proposed merge on one runner
         if: steps.reuse.outputs.passed != 'true'
         env:
@@ -105,6 +107,7 @@ jobs:
           fi
           python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --affected
       - name: Calibrate changed comparison harness on identical revisions
+        id: calibration
         if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.calibrate == 'true'
         run: |
           calibration="$RUNNER_TEMP/perf-calibration"
@@ -113,6 +116,12 @@ jobs:
           python3 candidate/scripts/performance_compare.py candidate "$calibration" "$RUNNER_TEMP/performance-results/calibration" --calibrate
       - name: Complete paired performance comparison [merge=${{ github.sha }}]
         if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
+        run: "true"
+      - name: Complete benchmark calibration only [merge=${{ github.sha }}]
+        if: >-
+          steps.reuse.outputs.passed != 'true' &&
+          steps.calibration.outcome == 'success' &&
+          steps.scope.outputs.selected == 'false'
         run: "true"
       - uses: actions/upload-artifact@v5
         if: always() && steps.reuse.outputs.passed != 'true'

@@ -1,10 +1,13 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.explore.BrowserExploreSearchEditor
+import io.tripventory.compose.explore.LocalExploreWebSearchEditor
 import io.tripventory.compose.explore.map.OsmBasemapRuntime
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.offline.store.OfflineStorageProvider
@@ -56,7 +59,9 @@ fun main() {
                 }
             }
             ComposeViewport(document.getElementById("tripventory-app") as HTMLElement) {
-                App(googleAuthProvider = platformGoogleAuthProvider())
+                CompositionLocalProvider(LocalExploreWebSearchEditor provides BrowserExploreSearchEditor) {
+                    App(googleAuthProvider = platformGoogleAuthProvider())
+                }
                 LaunchedEffect(Unit) {
                     withFrameNanos { }
                     withFrameNanos { }

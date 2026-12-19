@@ -827,11 +827,24 @@ fun App(
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
-                        io.tripventory.compose.explore.EntityDetailPage(
+                        val mapModel = remember(accountNamespace) {
+                            io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                        }
+                        val editorial by mapModel.editorial.collectAsState()
+                        LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
+                        if (AppRoutes.isEditorialSubject(card.entityId)) {
+                            io.tripventory.compose.explore.EditorialSightDetail(
+                                subjectId = card.entityId,
+                                state = editorial,
+                                onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
+                                onBack = { navigate(AppRoute.Explore()) },
+                            )
+                        } else io.tripventory.compose.explore.EntityDetailPage(
                             api = entityDetailApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
+                            officialScore = editorial.rows.firstOrNull { it.canonicalEntityId == card.entityId }?.publishedScore,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
@@ -871,6 +884,7 @@ fun App(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            placeCatalogue = placeCatalogue,
                             onWrappedVisibilityChanged = { wrappedStudioOpen = it }
                         )
                     }
@@ -902,6 +916,7 @@ fun App(
                             },
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
+                            searchEditorObscured = showQuickCapture || showOptionsDialog || showConflictDrawer,
                             placeCatalogue = placeCatalogue
                         ) { controller.refreshPendingMutations() }
                     }

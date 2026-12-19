@@ -1,0 +1,146 @@
+"""Rating batches: exact totals, anchor parity, one rubric, frozen ownership and no partial ranking."""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import generate_rating_manifest as manifest
+import validate_ratings as ratings
+
+ROOT = Path(__file__).parent
+HEADER = "\t".join(ratings.HEADER)
+
+
+def row(key, status="RATED", values=("800", "700", "600", "500", "400"), total=None, subject=None,
+        rubric="v0.4", compared="acropolis", source="https://example.org/place", note="Reason."):
+    if status == "RATED":
+        total = ratings.display_total(values) if total is None else total
+    else:
+        values, total = ("",) * 5, ""
+    subject = subject or ("airport" if key.startswith("airport:") else "attraction")
+    return "\t".join([key, subject, rubric, status, *values, total, compared, source, note])
+
+
+class RatingBatchTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        shutil.copy(ROOT / "rating-anchors-v04.tsv", self.root)
+        (self.root / "ratings").mkdir()
+        self.write("manifest", "batch\tplace_key\n" + "\n".join([
+            "attractions-01\tcandidate:alpha", "attractions-01\tcandidate:beta",
+            "attractions-02\tcandidate:trevi-fountain", "airports-01\tairport:SIN",
+            "reseed-01\tseed:sight:sagrada-familia",
+        ]))
+
+    def write(self, name, text):
+        (self.root / "ratings" / f"{name}.tsv").write_text(text + "\n", encoding="utf-8")
+
+    def batch(self, name, *rows):
+        self.write(name, "\n".join([HEADER, *rows]))
+
+    def check(self):
+        return ratings.validate(self.root)
+
+    def fails(self, message):
+        with self.assertRaisesRegex(ratings.RatingError, message):
+            self.check()
+
+    def test_valid_rows_and_half_up_total(self):
+        self.batch("attractions-01", row("candidate:alpha", values=("795", "700", "600", "500", "400")),
+                   row("candidate:beta", status="UNKNOWN", note="No source describes a typical visit."))
+        _, rows = self.check()
+        self.assertEqual("6.49", rows[0]["total"])  # 64850 -> 648.5 hundredths: half-up 6.49, never half-even 6.48
+        self.assertEqual("9.22", ratings.display_total(("950", "970", "995", "820", "720")))
+        self.assertEqual("0.01", ratings.display_total(("0", "0", "0", "0", "5")))
+
+    def test_wrong_total_out_of_range_and_bad_source(self):
+        self.batch("attractions-01", row("candidate:alpha", total="6.60"))
+        self.fails("total 6.60 should be")
+        self.batch("attractions-01", row("candidate:alpha", values=("1001", "1", "1", "1", "1")))
+        self.fails("integers 0-1000")
+        self.batch("attractions-01", row("candidate:alpha", source="http://example.org"))
+        self.fails("https URLs")
+
+    def test_anchor_parity_by_anchor_id_and_place_key(self):
+        self.batch("attractions-02", row("candidate:trevi-fountain", values=("820", "700", "760", "600", "560")))
+        self.fails("anchor keeps its anchor values 820/700/760/560/560")
+        self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "880", "950")))
+        self.fails("anchor keeps its anchor values 860/880/750/760/820")
+        self.batch("reseed-01", row("seed:sight:sagrada-familia", values=("980", "960", "930", "950", "920")))
+        self.fails("anchor keeps")
+
+    def test_compared_with_must_name_anchors(self):
+        self.batch("attractions-01", row("candidate:alpha", compared="eiffel-tower"))
+        self.fails("compared_with")
+
+    def test_one_rubric_and_frozen_ownership(self):
+        self.batch("attractions-01", row("candidate:alpha"))
+        self.batch("airports-01", row("airport:SIN", rubric="v0.3", values=("860", "880", "750", "760", "820")))
+        self.fails("mixed rubric versions")
+        self.batch("airports-01", row("candidate:beta"))
+        self.fails("assigns it to attractions-01")
+        self.batch("airports-01")
+        self.batch("attractions-01", row("candidate:alpha"), row("candidate:alpha"))
+        self.fails("already in attractions-01")
+        self.batch("attractions-01")
+        self.batch("attractions-09", row("candidate:alpha"))
+        self.fails("no manifest batch")
+
+    def test_seeded_rows_point_at_their_re_score_and_stay_empty(self):
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Seeded as sight:alpha."))
+        self.fails("seed:<seed key>")
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Re-scored as seed:sight:alpha."))
+        self.check()
+
+    def test_rank_refuses_partial_coverage_then_ranks_with_ties(self):
+        self.batch("attractions-01", row("candidate:alpha"),
+                   row("candidate:beta", status="SEEDED", note="Re-scored as seed:sight:sagrada-familia."))
+        owner, rows = self.check()
+        with self.assertRaisesRegex(ratings.RatingError, "coverage incomplete: 2 without a row, 1 seeds"):
+            ratings.ranking(rows, owner, "attraction")
+        self.batch("attractions-02", row("candidate:trevi-fountain", values=("820", "700", "760", "560", "560")))
+        self.batch("reseed-01", row("seed:sight:sagrada-familia", values=("980", "960", "930", "880", "800")))
+        owner, rows = self.check()
+        ranked = ratings.ranking(rows, owner, "attraction")
+        self.assertEqual(["seed:sight:sagrada-familia", "candidate:trevi-fountain", "candidate:alpha"],
+                         [key for _, key, _ in ranked])
+        self.assertNotIn("candidate:beta", [key for _, key, _ in ranked])
+        with self.assertRaisesRegex(ratings.RatingError, "airport coverage incomplete"):
+            ratings.ranking(rows, owner, "airport")
+
+    def test_exact_ties_share_a_rank(self):
+        rows = [dict(zip(ratings.HEADER, line.split("\t"))) for line in (
+            row("candidate:alpha"), row("candidate:beta"))]
+        owner = {"candidate:alpha": "attractions-01", "candidate:beta": "attractions-01"}
+        self.assertEqual([1, 1], [rank for rank, _, _ in ratings.ranking(rows, owner, "attraction")])
+
+
+class ManifestTest(unittest.TestCase):
+    def test_chunks_are_near_equal_and_bounded(self):
+        self.assertEqual([100, 100], [len(c) for c in manifest.chunks(list(range(200)))])
+        self.assertEqual([67, 67, 67], [len(c) for c in manifest.chunks(list(range(201)))])
+        self.assertEqual([], manifest.chunks([]))
+
+    def test_committed_manifest_and_batches_validate(self):
+        owner, _ = ratings.validate(ROOT)
+        batches = {}
+        for key, batch in owner.items():
+            batches.setdefault(batch, []).append(key)
+        attractions = [b for b in batches if b.startswith("attractions-")]
+        self.assertEqual(34, len(attractions))
+        self.assertTrue(all(len(batches[b]) <= 100 for b in attractions))
+        self.assertEqual(100, len(batches["airports-01"]))
+        self.assertEqual([107, 107, 107], [len(batches[f"reseed-0{i}"]) for i in (1, 2, 3)])
+        self.assertTrue(all(key.startswith("seed:") for i in (1, 2, 3) for key in batches[f"reseed-0{i}"]))
+        self.assertIn("airport:SIN", batches["airports-01"])
+        self.assertLess((ROOT / "ratings" / "manifest.tsv").stat().st_size, 512 * 1024)
+
+    def test_guide_names_the_current_rubric_and_validator(self):
+        guide = (ROOT / "RATING_GUIDE.md").read_text(encoding="utf-8")
+        self.assertIn(f"`rubric` is `{ratings.CURRENT_RUBRIC}`", guide)
+        self.assertIn("\t".join(ratings.HEADER), guide)
+
+
+if __name__ == "__main__":
+    unittest.main()
