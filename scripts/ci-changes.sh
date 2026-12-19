@@ -22,6 +22,8 @@ while IFS= read -r f; do
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    # The required changes job exercises the workflow-lint selector's shell contract.
+    scripts/ci-workflow-lint-needed.sh) ;;
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
