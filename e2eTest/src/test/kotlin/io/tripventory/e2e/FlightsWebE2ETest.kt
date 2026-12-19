@@ -1201,7 +1201,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
         revealBelow(searchField, frame = false)
-        page.fillCompose("Search airports", "EPKK", testTagOverride = "airport-search")
+        // The finder is inside the main list. Frame and activate its actual
+        // controls there; generic canvas framing can land on a recent flight row.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("")
+        searchField.clickComposeInMainList()
+        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
+        page.keyboard().insertText("EPKK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("EPKK")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
 
         val weatherCard = page.locator("#airport-weather-card")
