@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:447": {
+      "owner": "dot:cip1055:body:447",
+      "key": "pr:447",
+      "operation": "Document checked iOS cold/cold result",
+      "expectedHead": "57bed41759bcc3c44572d0ccddf167c8558c264d",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T09:56:24.899Z",
+      "leaseUntil": "2026-12-19T10:16:24.899Z"
+    }
+  }
 }
