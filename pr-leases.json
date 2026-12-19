@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:424": {
+      "owner": "dot:retry:424:1797645599618",
+      "key": "pr:424",
+      "operation": "restore completed TV-899 status and gate future research before claim",
+      "expectedHead": "6b25eee28f89f39a4c454957708a0dd51d2d47c9",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T02:00:01.923Z",
+      "leaseUntil": "2026-12-19T02:20:01.923Z"
+    }
+  }
 }
