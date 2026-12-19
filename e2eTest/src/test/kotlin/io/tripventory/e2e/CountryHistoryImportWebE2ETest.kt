@@ -174,7 +174,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
         assertThat(page.locator("#country-history-result-1")).containsText("2. Congo")
-        page.locator("#country-history-candidate-c3").clickComposeInMainList()
+        // Both proposal IDs can already be visible from the earlier staging attempt.
+        // Wait for this candidate's proposal refresh, not just for its outgoing request.
+        val refreshed = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            { page.locator("#country-history-candidate-c3").clickComposeInMainList() },
+        )
+        assertTrue(refreshed.ok(), "Choosing the ambiguous country must refresh the proposals")
         page.waitForCondition { selectedCandidateRequest != null }
         val selection = selectedCandidateRequest.orEmpty().filterNot(Char::isWhitespace)
         assertTrue(selection.contains(""""startsOn":"2019-01-01"""") && selection.contains(""""endsOn":"2019-12-31""""),
@@ -184,9 +190,19 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.options.AriaRole.CHECKBOX,
             com.microsoft.playwright.Page.GetByRoleOptions().setName("Poland").setExact(true)
         )).hasCount(1)
-        page.locator("#country-history-select-p1").clickComposeInMainList()
-        page.locator("#country-history-select-p2").clickComposeInMainList()
+        assertThat(page.locator("#country-history-result-1")).containsText("Matched: Republic of the Congo")
+        val firstChoice = page.locator("#country-history-select-p1")
+        val secondChoice = page.locator("#country-history-select-p2")
         val confirmButton = page.locator("#country-history-confirm")
+        assertThat(firstChoice).isEnabled()
+        assertThat(firstChoice).hasAttribute("aria-checked", "false")
+        firstChoice.clickComposeInMainList()
+        assertThat(firstChoice).hasAttribute("aria-checked", "true")
+        assertThat(confirmButton).hasText("Add selection (1)")
+        assertThat(secondChoice).isEnabled()
+        assertThat(secondChoice).hasAttribute("aria-checked", "false")
+        secondChoice.clickComposeInMainList()
+        assertThat(secondChoice).hasAttribute("aria-checked", "true")
         assertThat(confirmButton).hasText("Add selection (2)")
         page.locator("#country-history-dismiss-p2").clickComposeInMainList()
         assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
@@ -201,13 +217,27 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val save = page.locator("#country-history-save-p1")
         assertThat(save).isEnabled()
         val consent = page.locator("#country-history-manual-consent")
-        consent.clickComposeInMainList()
-        page.waitForCondition { !manualMarking }
+        fun changeConsent(allowed: Boolean) {
+            assertThat(consent).isEnabled()
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/countries/preferences") && it.request().method() == "PUT" },
+                {
+                    // Click the toggle side of the row, not its selectable label. Use distinct real
+                    // points for off/on so a fast pair does not become a browser double click.
+                    consent.clickComposeInMainList(horizontalFraction = if (allowed) 0.10 else 0.045)
+                },
+            )
+            assertTrue(response.ok(), "Country marking preference must be accepted")
+            assertEquals(allowed, manualMarking)
+            // The route may have updated before Compose publishes the checkbox state.
+            assertThat(consent).hasAttribute("aria-checked", allowed.toString())
+            assertThat(consent).isEnabled()
+        }
+        changeConsent(false)
         assertThat(save).isDisabled()
         assertThat(page.locator("#country-history-when-p1")).isDisabled()
         assertThat(page.locator("#country-history-dismiss-p1")).isEnabled()
-        consent.clickComposeInMainList()
-        page.waitForCondition { manualMarking }
+        changeConsent(true)
         assertThat(save).isEnabled()
         save.clickComposeInMainList()
         page.waitForCondition { editRoute != null }

@@ -1,0 +1,14 @@
+{
+  "checkpoints": [
+    ["personal-records-elevation-wide", "desktop"],
+    ["personal-records-elevation-phone", "mobile"]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 120,
+      "order": 0,
+      "patterns": ["*personalrecords*", "*elevationrecord*"]
+    }
+  ]
+}

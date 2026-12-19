@@ -108,11 +108,13 @@ fun ExploreMap(
     contextLayer: (@Composable (MapCameraState, Modifier) -> Unit)? = null,
     wheelZoomRequiresModifier: Boolean = false,
     showSinglePlaceLabel: Boolean = false,
+    onAuxiliaryTap: (Offset) -> Boolean = { false },
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val settleTracker = remember(camera) { MapSettleTracker() }
     val latestOnTap by rememberUpdatedState(onTap)
+    val latestOnAuxiliaryTap by rememberUpdatedState(onAuxiliaryTap)
     val latestOnSettled by rememberUpdatedState(onSettled)
     val latestNodes by rememberUpdatedState(nodes)
     val latestSelectedId by rememberUpdatedState(selectedId)
@@ -314,9 +316,7 @@ fun ExploreMap(
                             selectedId = latestSelectedId,
                             anchorLookup = latestAnchorLookup,
                         )
-                        if (hit != null) {
-                            latestOnTap(hit)
-                        }
+                        dispatchSingleMapTap(hit, onAuxiliaryTap = { latestOnAuxiliaryTap(tap) }, onTap = latestOnTap)
                     },
                     onDoubleTap = { tap ->
                         cancelActiveMotion()
@@ -358,3 +358,23 @@ fun ExploreMap(
         )
     }
 }
+
+/** An overlap must keep receiving taps to cycle members, even over a serial component. */
+internal inline fun dispatchSingleMapTap(
+    hit: MapNode?,
+    onAuxiliaryTap: () -> Boolean,
+    onTap: (MapNode) -> Unit,
+) {
+    if (hit is MapNode.Cluster && hit.isOverlap) {
+        onTap(hit)
+    } else if (!onAuxiliaryTap() && hit != null) {
+        onTap(hit)
+    }
+}
+
+internal fun hitsSerialComponent(
+    tap: Offset,
+    components: List<Pair<Int, GeoPoint>>,
+    camera: MapCameraState,
+    radiusPx: Float,
+): Boolean = components.any { (_, point) -> (camera.project(point) - tap).getDistance() <= radiusPx }

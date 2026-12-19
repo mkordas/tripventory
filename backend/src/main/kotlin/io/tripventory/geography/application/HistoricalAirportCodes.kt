@@ -27,7 +27,7 @@ object HistoricalIataCodeCatalog {
             val iata = r[0].uppercase()
             require(Regex("[A-Z0-9]{3}").matches(iata)) { "$FILE row $no: bad IATA code" }
             val ident = r[1].takeIf { it != "-" }?.uppercase()
-            require(ident == null || Regex("[A-Z0-9]{3,8}").matches(ident)) { "$FILE row $no: bad ident" }
+            require(ident == null || historicAirportIdent.matches(ident)) { "$FILE row $no: bad ident" }
             require(r[3] in LIFECYCLES) { "$FILE row $no: lifecycle must be one of $LIFECYCLES" }
             fun date(value: String, column: String) = if (value == "-") null else runCatching { LocalDate.parse(value) }.getOrNull()
                 ?: throw IllegalArgumentException("$FILE row $no: $column must be an ISO date or -")
@@ -36,6 +36,14 @@ object HistoricalIataCodeCatalog {
             require(from == null || to == null || !from.isAfter(to)) { "$FILE row $no: valid_from is after valid_to" }
             require(seen.add(Triple(iata, ident ?: r[2].lowercase(), from))) { "$FILE row $no: duplicate lineage row for $iata" }
             HistoricalIataCode(iata, ident, r[2], r[3], from, to, r[6])
+        }.also { rows ->
+            rows.groupBy { it.iata }.forEach { (iata, holdings) ->
+                holdings.sortedBy { it.validFrom ?: LocalDate.MIN }.zipWithNext().forEach { (old, next) ->
+                    require((old.validTo ?: LocalDate.MAX).isBefore(next.validFrom ?: LocalDate.MIN)) {
+                        "$FILE: overlapping IATA holdings for $iata (${old.name} and ${next.name})"
+                    }
+                }
+            }
         }
     }
 }

@@ -45,8 +45,12 @@ class OurAirportsImportService(
             if (ident.isBlank() || name.isBlank() || latitude == null || longitude == null || latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
                 skipped++; return@forEach
             }
-            // Closed historical airports receive dated IATA lineage, never a current code that can shadow an open airport.
-            val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf { !type.equals("closed", true) && it.matches(Regex("[A-Z0-9]{3}")) }
+            // Historical-only airfields keep their physical identity and dated lineage, not a current passenger code.
+            val scheduledServiceRaw = CsvRowValue(row, "scheduled_service")
+            val formerCivil = OurAirportsCommercialFilter.isFormerCivilReference(ident, type, scheduledServiceRaw)
+            val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf {
+                !type.equals("closed", true) && !formerCivil && it.matches(Regex("[A-Z0-9]{3}"))
+            }
             val airportId = UUID.nameUUIDFromBytes("OURAIRPORTS:$ident".toByteArray(StandardCharsets.UTF_8))
             val duplicate = iataCandidate?.let { code ->
                 jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM airport_detail WHERE current_iata_code = ? AND geo_entity_id <> ?)", Boolean::class.java, code, airportId) ?: false
@@ -81,7 +85,7 @@ class OurAirportsImportService(
             val timeZone = CsvRowValue(row, "timezone_id").takeIf { it.isNotBlank() }
             val websiteUrl = CsvRowValue(row, "home_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
             val wikipediaUrl = CsvRowValue(row, "wikipedia_link").takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
-            val scheduledService = when (CsvRowValue(row, "scheduled_service").lowercase()) { "yes" -> true; "no" -> false; else -> null }
+            val scheduledService = when (scheduledServiceRaw.lowercase()) { "yes" -> true; "no" -> false; else -> null }
             val elevationMeters = CsvRowValue(row, "elevation_ft").toDoubleOrNull()?.let { Math.round(it * 0.3048).toInt() }?.takeIf { it in -500..6000 }
             val previousCityId = jdbc.query(
                 "SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",

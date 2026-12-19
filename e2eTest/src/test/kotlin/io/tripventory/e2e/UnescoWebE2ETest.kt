@@ -9,6 +9,92 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
 class UnescoWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
+        fun awaitWantWrite(placeId: String, action: String, click: () -> Unit) {
+            val response = page.waitForResponse(
+                { response ->
+                    val request = response.request()
+                    val body = request.postData().orEmpty()
+                    request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                        body.contains("WANT_MUTATE") && body.contains(placeId) && body.contains(action)
+                },
+                { click() },
+            )
+            assertTrue(response.ok(), "Dream Map must save $action before leaving the place")
+        }
+
+        fun saveWant(name: String): String {
+            page.navigate("$webBaseUrl/#/explore/collections")
+            val toggle = page.locator("#world-set-toggle-unesco-sights")
+            val member = page.locator("[id^='world-set-member-unesco-sights-']")
+                .filter(Locator.FilterOptions().setHasText(name))
+            toggle.scrollComposeInMainList()
+            if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
+            assertThat(member).hasCount(1)
+            assertThat(member).hasAttribute("id", Pattern.compile(".*-published"))
+            member.clickComposeInMainList()
+            assertThat(page.locator("#entity-name")).hasText(name)
+            val want = page.locator("#entity-page [id^='explore-want-']").filter(
+                Locator.FilterOptions().setHasText(Pattern.compile("^Want$")),
+            )
+            assertThat(want).hasCount(1)
+            val id = checkNotNull(want.getAttribute("id")).removePrefix("explore-want-")
+            awaitWantWrite(id, "SET") { want.clickComposeInMainList() }
+            assertThat(page.locator("#explore-want-$id")).hasAccessibleName(Pattern.compile("Clear Want.*"))
+            return id
+        }
+
+        saveWant("Matterhorn")
+        val fulfilled = saveWant("Taj Mahal")
+        val markVisited = page.locator("#entity-mark-visited")
+        // Want updates the visible label before its shared mutation session is idle.
+        assertThat(markVisited).isEnabled()
+        markVisited.clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        // The default visit has no date. Explicitly reconcile it with the saved dream in the real UI.
+        val link = page.locator("#entity-page [id^='explore-want-link-']")
+        val unlink = page.locator("#explore-want-unlink-$fulfilled")
+        val previouslyWanted = page.locator("#explore-want-$fulfilled")
+        page.waitForCondition {
+            link.isVisible || (previouslyWanted.isVisible &&
+                previouslyWanted.getAttribute("aria-label")?.startsWith("Go again") == true)
+        }
+        if (link.isVisible) {
+            awaitWantWrite(fulfilled, "LINK") { link.clickComposeInMainList() }
+            assertThat(unlink).isVisible()
+        }
+
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-dream-map-toggle").clickComposeInMainList()
+        val dreams = page.locator("#explore-dream-map-list")
+        // Compose merges each name and state into its clickable row. Use the actual accessible surface.
+        fun row(name: Regex) = dreams.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Locator.GetByRoleOptions().setName(Pattern.compile(name.pattern)),
+        )
+        assertThat(dreams.getByText("Dreams fulfilled")).isVisible()
+        val wanted = row(Regex("^Matterhorn .* Want(?: |$)"))
+        val visited = row(Regex("^Taj Mahal .* Inked(?: |$)"))
+        assertThat(wanted).isVisible()
+        assertThat(visited).isVisible()
+        assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
+        visited.scrollComposeIntoView()
+        captureEvidence("explore-dream-map-populated-wide")
+
+        page.setViewportSize(390, 844)
+        assertThat(wanted).isVisible()
+        visited.scrollComposeIntoView(bottomInset = 112.0)
+        val box = checkNotNull(visited.boundingBox())
+        val bottom = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(box.y >= 0.0 && box.y + box.height <= bottom.y, "Fulfilled dream must fit above mobile navigation")
+        captureEvidence("explore-dream-map-populated-phone")
+    }
     @Test
     @Tag("smoke")
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
@@ -394,5 +480,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#unesco-kind-clear").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+
+        val dreamMap = page.locator("#explore-dream-map-toggle")
+        assertThat(dreamMap).hasAccessibleName("Dream Map")
+        assertTrue(checkNotNull(dreamMap.boundingBox()).width >= 48.0)
+        dreamMap.clickComposeInMainList()
+        assertThat(page.locator("#explore-dream-map-list")).isVisible()
+        captureEvidence("explore-dream-map-phone")
+        dreamMap.clickComposeInMainList()
+        assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
     }
 }
