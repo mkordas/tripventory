@@ -114,12 +114,20 @@ class DiscoveryPromptIntegrationTest {
         val open = prompts.prompts(userId, en)
         val gaps = open.prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
         assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
-        val eiffelId = jdbc.queryForList(
-            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'eiffel-tower'",
+    }
+
+    @Test
+    fun `nearby wonder prompt carries canonical artwork`() {
+        flight(userId, "KRK", "IGR", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
+        flight(userId, "IGR", "KRK", "2025-04-14", "2025-04-14", precision = FlightTimePrecision.DATE_ONLY)
+        val sightId = jdbc.queryForList(
+            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'iguazu-falls'",
             UUID::class.java
         ).single()
-        val eiffel = open.prompts.single { it.kind == DiscoveryPromptKind.NEARBY_WONDER && it.sightId == eiffelId.toString() }
-        assertEquals("sight-eiffel-tower", eiffel.artKey)
+        val wonder = prompts.prompts(userId, en).prompts.single {
+            it.kind == DiscoveryPromptKind.NEARBY_WONDER && it.sightId == sightId.toString()
+        }
+        assertEquals("sight-iguazu-falls", wonder.artKey)
     }
 
     @Test
