@@ -1,7 +1,7 @@
 {
   "pr": 382,
-  "head": "4861ba72c60e855d23f63f8fc1bdfc5dcda5fba3",
-  "revision": "4861ba72c60e855d23f63f8fc1bdfc5dcda5fba3",
+  "head": "aaf5dfb17fba62a440a8b722ed1464725cc1eb7c",
+  "revision": "aaf5dfb17fba62a440a8b722ed1464725cc1eb7c",
   "spec": "explore-lenses",
   "views": [
     "explore-lens-controls-phone",
@@ -16,5 +16,5 @@
     "explore-around-radius-wide": "desktop",
     "explore-around-granted-wide": "desktop"
   },
-  "key": "72a1d4776829ad96"
+  "key": "e4595c06ab4158f3"
 }
