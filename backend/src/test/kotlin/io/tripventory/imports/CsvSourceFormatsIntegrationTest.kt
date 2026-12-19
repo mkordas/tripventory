@@ -49,7 +49,10 @@ class CsvSourceFormatsIntegrationTest {
         val preview = imports.preview(userId, csv)
         assertEquals(listOf("READY", "INVALID"), preview.rows.map { it.state })
         assertEquals(1, imports.commit(userId, preview.batchId).rows.count { it.state == "COMMITTED" })
-        assertEquals(listOf("DUPLICATE", "INVALID"), imports.preview(userId, csv).rows.map { it.state })
+        // Identical bytes replay the committed batch; different bytes still deduplicate the saved flight.
+        val replay = imports.preview(userId, csv)
+        assertEquals(preview.batchId, replay.batchId)
+        assertEquals(listOf("COMMITTED", "INVALID"), replay.rows.map { it.state })
         val comma = "$openFlightsHeader\n2019-05-09,FRA,KRK,LH1363,Lufthansa,900,02:00"
         val duplicate = imports.preview(userId, comma).rows.single()
         assertEquals("DUPLICATE", duplicate.state)
