@@ -18,6 +18,12 @@ run_case() { # name expected files
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "E2E metrics fixture only" "false false false false false" "scripts/tests/test_e2e_run_metrics.py"
+run_case "E2E metrics fixture with Android" "true false true false false" $'scripts/tests/test_e2e_run_metrics.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "E2E metrics fixture with iOS and browser" "true true false true true" $'scripts/tests/test_e2e_run_metrics.py\nshared/src/iosMain/kotlin/Platform.kt\ne2eTest/src/test/kotlin/A.kt'
+run_case "E2E metrics fixture with unrecognized neighboring script" "true true true true false" $'scripts/tests/test_e2e_run_metrics.py\nscripts/e2e-run-metrics-experimental.py'
+run_case "E2E metrics production implementation" "true true true true false" "scripts/e2e-run-metrics.py"
+run_case "unrecognized neighboring metrics fixture" "true false false false false" "scripts/tests/test_e2e_run_metrics_experimental.py"
 run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
