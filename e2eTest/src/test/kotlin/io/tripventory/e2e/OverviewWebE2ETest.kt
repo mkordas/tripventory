@@ -858,14 +858,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         pins.first().waitFor()
         val map = page.locator("#explore-sight-map")
         map.scrollComposeIntoView()
-        if (checkNotNull(page.viewportSize()).width < 520) {
+        val phone = checkNotNull(page.viewportSize()).width < 520
+        if (phone) {
             page.waitForCondition {
                 val mapBox = map.boundingBox() ?: return@waitForCondition false
                 val cardBox = preview.boundingBox() ?: return@waitForCondition false
-                // The short HALF sheet allows a taller card for the component count and action.
-                // Require a strip of usable map above it; the test also taps a real exposed pin below.
-                cardBox.y - mapBox.y >= 24.0 &&
-                    cardBox.y + cardBox.height <= mapBox.y + mapBox.height + 1.0
+                // On phones the serial preview may not cover any part of the actual map.
+                mapBox.height >= 160.0 && cardBox.y >= mapBox.y + mapBox.height - 1.0
             }
         }
 
@@ -890,8 +889,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 listOf(card.x, card.y, card.x + card.width, card.y + card.height),
             ) as? String
         }
-        if (exposedPinId() == null) {
-            // Keep the selected parent and bring its pins above the compact preview with a real drag.
+        if (!phone && exposedPinId() == null) {
+            // The desktop card remains an overlay; retain the real drag if a point is hidden there.
             val box = checkNotNull(map.boundingBox())
             val x = box.x + box.width * 0.4
             val y = box.y + box.height * 0.18

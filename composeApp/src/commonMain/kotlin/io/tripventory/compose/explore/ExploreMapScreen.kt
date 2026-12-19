@@ -546,7 +546,11 @@ private fun PhoneExploreSheetLayout(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
+            val selected = uiState.selectedPlaceId?.let { uiState.catalogue?.index?.findById(it) }
+            val dockSerialPreview = selected != null && selected.componentCount > 1
             val mapHeight = when {
+                // Keep a useful map viewport even when the serial card is docked directly below it.
+                dockSerialPreview -> 368.dp
                 uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
                 uiState.selectedPlaceId != null -> 224.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
@@ -561,6 +565,7 @@ private fun PhoneExploreSheetLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
+                dockSerialPreview = dockSerialPreview,
             )
         }
 
@@ -709,6 +714,7 @@ private fun ExploreInteractiveMapPane(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     modifier: Modifier = Modifier,
+    dockSerialPreview: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -764,13 +770,30 @@ private fun ExploreInteractiveMapPane(
         }
     } else emptyList()
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-        modifier = modifier,
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))) {
+    @Composable
+    fun PlacePreview(place: ExplorePlace, previewModifier: Modifier) {
+        ExplorePlacePreview(
+            place = place,
+            detail = previewDetail,
+            snapshot = uiState.stateSnapshot,
+            distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds),
+            onRetryDetail = if (previewFailed) {
+                {
+                    if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
+                        previewFailed = false
+                        previewAttempt++
+                    }
+                }
+            } else null,
+            onOpen = { onOpenEntity(place.id) },
+            onClose = { viewModel.selectPlace(null) },
+            modifier = previewModifier,
+        )
+    }
+
+    @Composable
+    fun MapViewport(viewportModifier: Modifier) {
+        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
             val widthDp = maxWidth.value
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
@@ -849,32 +872,10 @@ private fun ExploreInteractiveMapPane(
                 }
             }
 
-            selectedPlace?.let { place ->
-                val distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
-                // On a phone the full serial-property card can mask the map centre and its nearby
-                // components. The card scrolls its details and keeps Open details visible.
-                val previewHeight = if (compactControls && place.componentCount > 1) {
-                    // Keep the title, serial count and primary action in view even in the short half sheet.
-                    Modifier.heightIn(max = maxOf(maxHeight * 0.48f, minOf(160.dp, maxHeight - 24.dp)))
-                } else Modifier
-                ExplorePlacePreview(
-                    place = place,
-                    detail = previewDetail,
-                    snapshot = uiState.stateSnapshot,
-                    distanceKm = distanceKm,
-                    onRetryDetail = if (previewFailed) {
-                        {
-                            if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
-                                previewFailed = false
-                                previewAttempt++
-                            }
-                        }
-                    } else null,
-                    onOpen = { onOpenEntity(place.id) },
-                    onClose = { viewModel.selectPlace(null) },
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .then(previewHeight)
+            if (!dockSerialPreview && selectedPlace != null) {
+                PlacePreview(
+                    selectedPlace,
+                    Modifier.align(Alignment.BottomStart)
                         .padding(6.dp)
                         .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
                 )
@@ -923,6 +924,23 @@ private fun ExploreInteractiveMapPane(
                 }
                 // A selected preview reserves only a 64 dp gutter at the trailing edge.
                 if (compactControls && selectedPlace == null) Row { controls() } else Column { controls() }
+            }
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            MapViewport(Modifier.weight(1f).fillMaxWidth())
+            if (dockSerialPreview && selectedPlace != null) {
+                PlacePreview(
+                    selectedPlace,
+                    Modifier.padding(6.dp).heightIn(max = 160.dp).widthIn(max = 340.dp),
+                )
             }
         }
     }
