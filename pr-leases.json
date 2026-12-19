@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:all-pr-10:score-recovery-344",
-      "key": "pr:344",
-      "operation": "fix(explore): let official scores recover independently",
-      "expectedHead": "78cb5148a35ff5306a18459bd8bf068b4d18c6f9",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:28:48.907Z",
-      "leaseUntil": "2026-12-19T12:48:48.907Z"
-    }
-  }
+  "leases": {}
 }
