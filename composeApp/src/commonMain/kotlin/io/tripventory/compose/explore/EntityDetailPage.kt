@@ -385,7 +385,7 @@ internal fun EntityDetailPage(
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
-                (officialScore ?: card.publishedScore)?.let { published ->
+                (officialScore ?: card.publishedScore?.takeUnless { it.officialRank })?.let { published ->
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
                         SightScoreProfile(
                             score = published.score,

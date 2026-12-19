@@ -34,7 +34,9 @@ internal data class EditorialSightLoad(
 
 /** Only exact physical matches may reuse a live GeoEntity. Named editorial subjects stand on their own. */
 internal fun ExploreCatalogue.withEditorialSights(rows: List<EditorialSightDto>): ExploreCatalogue {
-    if (rows.isEmpty()) return this
+    // A persisted Places edition can outlive a retired ranking scope. Only the live editorial
+    // feed supplies official scores; keep offline geometry but never use its score as fallback.
+    if (rows.isEmpty() && places.none { it.publishedScore != null }) return this
     val known = places.mapTo(hashSetOf()) { it.id }
     val replacement = mutableMapOf<String, EditorialSightDto>()
     val additional = mutableListOf<ExplorePlace>()
@@ -42,7 +44,7 @@ internal fun ExploreCatalogue.withEditorialSights(rows: List<EditorialSightDto>)
     for (row in rows.sortedBy { it.publishedScore.ordinal }) {
         if (!AppRoutes.isEditorialSubject(row.subjectId) || !subjects.add(row.subjectId)) continue
         val id = row.canonicalEntityId
-        if (row.canRecordVisit && id != null && id in known && id !in replacement) {
+        if (id != null && id in known && id !in replacement) {
             replacement[id] = row
         } else if (id == null || id !in replacement) {
             additional += row.toDiscoveryPlace()
@@ -51,7 +53,7 @@ internal fun ExploreCatalogue.withEditorialSights(rows: List<EditorialSightDto>)
     return withDiscoveryPlaces(places.map { place ->
         replacement[place.id]?.let { editorial ->
             place.copy(publishedScore = editorial.publishedScore, aliases = (place.aliases + editorial.place.aliases).distinct())
-        } ?: place
+        } ?: if (place.publishedScore == null) place else place.copy(publishedScore = null)
     } + additional)
 }
 
