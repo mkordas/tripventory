@@ -29,6 +29,7 @@ BENCHMARKS = {
     ),
 }
 MARKER = re.compile(r"^TRIPVENTORY_BENCHMARK ([a-z0-9.]+) (\S+)$")
+KOTLIN_COMPILE_FAILURE = re.compile(r"^> Task :[\w:.\-]*:compile[\w]*Kotlin[\w]* FAILED$")
 ROUNDS = (("base", "pr"), ("pr", "base"), ("pr", "base"), ("base", "pr"))
 CONFIRMATION_ROUNDS = (("pr", "base"), ("base", "pr"))
 # Tail/median companion metrics are diagnostic; the existing backend p95 and Explore p50 gates remain.
@@ -218,7 +219,10 @@ def compare(base, candidate, output, selected=None):
     collected = {"base": [], "pr": []}
     failures = {"base": [], "pr": []}
 
+    stopped_on_compile_failure = False
+
     def run_rounds(rounds, offset=0):
+        nonlocal stopped_on_compile_failure
         for number, order in enumerate(rounds, offset + 1):
             for side in order:
                 print(f"Benchmark pair {number}: {side}", flush=True)
@@ -231,9 +235,13 @@ def compare(base, candidate, output, selected=None):
                         print(f"  {error}", flush=True)
                     log = output / f"pair-{number}-{side}" / "gradle.log"
                     if log.is_file():
-                        for line in log.read_text(errors="replace").splitlines():
+                        log_lines = log.read_text(errors="replace").splitlines()
+                        for line in log_lines:
                             if " FAILED" in line or line.startswith("e: "):
                                 print(f"  {line[:500]}", flush=True)
+                        if side == "pr" and any(KOTLIN_COMPILE_FAILURE.fullmatch(line) for line in log_lines):
+                            stopped_on_compile_failure = True
+                            return
 
     def series(metric):
         return ([v[metric] for v in collected["base"]], [v[metric] for v in collected["pr"]])
@@ -269,6 +277,8 @@ def compare(base, candidate, output, selected=None):
     # A missing baseline cannot establish a passing paired comparison.
     hard_failure = bool(failures["pr"] or failures["base"])
     regressions = []
+    if stopped_on_compile_failure:
+        lines += ["Stopped after the first candidate Kotlin compile failure; later pairs cannot make this check pass.", ""]
     if failures["pr"]:
         lines += [f"**ERROR:** candidate benchmark failed or was incomplete in pairs {failures['pr']}.", ""]
     baseline_blocked = bool(changed_harness and failures["base"] and not failures["pr"])
@@ -304,7 +314,7 @@ def compare(base, candidate, output, selected=None):
             elif status in ("WARNING", "INCONCLUSIVE"):
                 print(f"::warning::{metric}: {status} ({(ratio - 1) * 100:+.1f}%)")
     elapsed = time.monotonic() - started
-    lines += ["", f"Comparison runtime: {elapsed:.1f} s; pairs: {len(collected['base'])}.", "",
+    lines += ["", f"Comparison runtime: {elapsed:.1f} s; pairs: {min(map(len, collected.values()))}.", "",
               "Hard relative regression: >30% and >=1 ms slower in at least five of six pairs, with median change >30%. "
               "A new 50 ms breach fails when at least five of six pairs cross from below to at or above 50 ms. "
               "Confirmation uses all six pairs; mixed evidence remains visible, never a retry-until-green. "
@@ -318,7 +328,7 @@ def compare(base, candidate, output, selected=None):
     print(report)
     (output / "verdict.json").write_text(json.dumps({
         "regressions": sorted(set(regressions)), "failures": failures,
-        "pairs": len(collected["base"]), "initial_flags": initial_flags, "elapsed_seconds": elapsed,
+        "pairs": min(map(len, collected.values())), "initial_flags": initial_flags, "elapsed_seconds": elapsed,
     }, indent=2) + "\n")
     return 2 if baseline_blocked else int(hard_failure or bool(regressions))
 

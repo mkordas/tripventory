@@ -69,6 +69,23 @@ class PrivacyController(
             .body(created)
     }
 
+    /** Studio cannot use the legacy endpoint that intentionally opts in from Settings. */
+    @PostMapping("/snapshots/wrapped-studio")
+    fun createWrappedStudioSnapshot(
+        @RequestBody request: CreateRedactedSnapshotRequestDto,
+        @RequestParam(name = "timeZone", required = false) timeZone: String?,
+        @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) acceptLanguage: String?
+    ): ResponseEntity<CreatedRedactedSnapshotDto> {
+        require(request.scope == PrivacyScopeDto.WRAPPED_SUMMARY) { "Wrapped Studio can share only its summary." }
+        val created = service.createRedactedSnapshot(
+            currentUser.requireUserId(), request, timeZone, acceptLanguage, fromWrappedStudio = true
+        )
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .header(HttpHeaders.PRAGMA, "no-cache")
+            .body(created)
+    }
+
     @DeleteMapping("/snapshots/{snapshotId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun revokeSnapshot(@PathVariable snapshotId: UUID) {
