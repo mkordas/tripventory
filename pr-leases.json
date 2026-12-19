@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "fix1943-rating-main",
-      "key": "pr:344",
-      "operation": "Merge main into TV-902 while preserving native search and map controls",
-      "expectedHead": "34c478358c9411aedcf6bd86d7564e551df03064",
-      "baseHead": "27e0adf23dc6e7ddc98882b9bba314f30e65841a",
-      "acquiredAt": "2026-12-19T18:45:32.294Z",
-      "leaseUntil": "2026-12-19T19:05:32.294Z"
-    }
-  }
+  "leases": {}
 }
