@@ -541,6 +541,7 @@ object UiTextWorld {
     const val EXPLORE_DISTANCE_FROM_MAP_CENTER = "explore.distance_from_map_center"
     const val EXPLORE_UNESCO_FILTER = "explore.unesco_filter"
     const val EXPLORE_MAP_SEARCH_LABEL = "explore.map_search_label"
+    const val EXPLORE_MAP_SEARCH_COMPACT = "explore.map_search_compact"
     const val EXPLORE_SHEET_EXPAND = "explore.sheet_expand"
     const val EXPLORE_SHEET_COLLAPSE = "explore.sheet_collapse"
     const val EXPLORE_ACTION_CLEAR_WANT = "explore.action_clear_want"

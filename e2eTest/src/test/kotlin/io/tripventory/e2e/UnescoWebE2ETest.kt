@@ -507,7 +507,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         exerciseDeniedAroundMe(
-            beforeToggle = { captureEvidence("explore-lens-controls-phone") },
+            beforeToggle = {
+                assertThat(page.locator("#explore-search-placeholder")).hasText("Find a place")
+                captureEvidence("explore-lens-controls-phone")
+            },
             afterToggle = { captureEvidence("explore-around-fallback-phone") },
         )
     }
@@ -516,7 +519,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Explore with map open shows and operates Around Me radius after location denial`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
-        exerciseDeniedAroundMe()
+        exerciseDeniedAroundMe(beforeToggle = {
+            assertThat(page.locator("#explore-search-placeholder")).hasText("Search sights and UNESCO places")
+        })
         val secondRadius = page.locator("#explore-around-radius-1")
         secondRadius.clickCompose()
         assertThat(secondRadius).hasAttribute("aria-selected", "true")

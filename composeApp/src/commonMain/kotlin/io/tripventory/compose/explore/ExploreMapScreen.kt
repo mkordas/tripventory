@@ -302,7 +302,8 @@ internal fun ExploreMapScreen(
                 ) {
                     if (queryState.text.isEmpty()) {
                         Text(
-                            text = mapSearchLabel,
+                            text = if (compact) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT) else mapSearchLabel,
+                            modifier = Modifier.testTag("explore-search-placeholder"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
