@@ -1,7 +1,7 @@
 {
   "pr": 450,
-  "head": "80c3bf6633029067747600c28cf45bcf48a369b1",
-  "revision": "80c3bf6633029067747600c28cf45bcf48a369b1",
+  "head": "1965598f013baadaaa58c6aa72f5e3422b9fecec",
+  "revision": "1965598f013baadaaa58c6aa72f5e3422b9fecec",
   "spec": "airport-connections-wide, airport-connections-phone",
   "views": [
     "airport-connections-wide",
@@ -12,5 +12,5 @@
     "airport-connections-wide": "desktop",
     "airport-connections-phone": "mobile"
   },
-  "key": "d1d19e21b51a6ddb"
+  "key": "114971394133c76d"
 }
