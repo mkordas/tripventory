@@ -758,7 +758,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         want.waitFor()
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
         if (!before) captureWanted()
-        undo.clickCompose(bottomInset = 90.0)
+        // The Want marker changes optimistically. Verify the actual undo was accepted
+        // before opening the detail and reloading the document to check persistence.
+        val undoResponse = page.waitForResponse(
+            { response ->
+                val request = response.request()
+                val body = request.postData().orEmpty()
+                request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                    body.contains("WANT_MUTATE") && body.contains(id) && body.contains("UNDO")
+            },
+            { undo.clickCompose(bottomInset = 90.0) },
+        )
+        assertTrue(undoResponse.ok(), "The server must accept the Undo request before reload")
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
 
         row.clickCompose(bottomInset = 90.0)
