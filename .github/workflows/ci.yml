@@ -534,6 +534,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
           python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
           python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
+          python3 -m unittest discover -s scripts/tests -p test_ci_web_postgis_prefetch.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
@@ -671,6 +672,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
+      - name: Start PostGIS image prefetch
+        run: bash e2eTest/ci/postgis-prefetch.sh start
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -699,21 +702,22 @@ jobs:
           [[ -s "$revision" && "$actual" == "$GITHUB_SHA" && "$(cat "$revision")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
           compgen -G 'build/ci-web-e2e/web-e2e-backend-jar/backend-*.jar' > /dev/null || { echo "Missing Web E2E backend JAR"; exit 1; }
           [[ -s "$TRIPVENTORY_WEB_DIST_DIR/preview-web-mode.txt" ]] || { echo "Missing Web E2E Wasm distribution"; exit 1; }
-      - name: Prepare PostGIS image and Mesa software WebGL
+      - name: Prepare Mesa software WebGL
         run: |
-          # Independent setup work overlaps, without starting another test job.
-          docker compose pull postgres &
-          pull_pid=$!
           # The hosted image normally has apt indexes already; refresh only if installation fails.
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
             (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
-          wait "$pull_pid"
+      - name: Require completed PostGIS image prefetch
+        run: bash e2eTest/ci/postgis-prefetch.sh wait
       - name: Run PostGIS-backed web E2E
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/web-e2e-backend-jar -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
           python3 scripts/e2e-run-metrics.py run \
             --output e2eTest/build/e2e-artifacts/run-metrics.json \
             -- bash scripts/run-web-e2e.sh
+      - name: Stop PostGIS image prefetch
+        if: always()
+        run: bash e2eTest/ci/postgis-prefetch.sh stop
       - name: Summarize E2E execution overhead
         if: always()
         run: |
