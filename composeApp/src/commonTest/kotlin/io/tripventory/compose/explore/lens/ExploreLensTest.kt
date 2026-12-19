@@ -17,6 +17,19 @@ import kotlin.test.assertTrue
 class ExploreLensTest {
 
     @Test
+    fun `radius selection follows a panned map only after location falls back`() {
+        val original = GeoPoint(10.0, 20.0)
+        val panned = GeoPoint(30.0, 40.0)
+        val fallback = AroundMeSession(id = 1, origin = original)
+        assertEquals(fallback.copy(origin = panned, radiusIndex = 2), fallback.withRadius(2, panned))
+        assertEquals(fallback.copy(radiusIndex = 2), fallback.withRadius(2, null))
+        val device = fallback.copy(locationResolved = true)
+        assertEquals(device.copy(radiusIndex = 2), device.withRadius(2, panned))
+        val pending = AroundMeSession(id = 2)
+        assertEquals(pending.copy(radiusIndex = 2), pending.withRadius(2, panned))
+    }
+
+    @Test
     fun `compass points round to the nearest sector and wrap at north`() {
         val points = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
         points.forEachIndexed { index, point ->

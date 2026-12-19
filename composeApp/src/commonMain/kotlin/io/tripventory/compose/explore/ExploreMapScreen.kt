@@ -239,8 +239,9 @@ internal fun ExploreMapScreen(
 
     fun setAroundMeRadius(radiusIndex: Int) {
         val current = aroundMeSession ?: return
-        aroundMeSession = current.copy(radiusIndex = radiusIndex)
-        val origin = current.origin
+        val updated = current.withRadius(radiusIndex, viewModel.camera.center.takeUnless { uiState.mapHidden })
+        aroundMeSession = updated
+        val origin = updated.origin
         if (origin != null && !uiState.mapHidden) {
             viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)

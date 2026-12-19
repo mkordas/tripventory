@@ -57,7 +57,13 @@ internal data class AroundMeSession(
     val origin: GeoPoint? = null,
     val locationResolved: Boolean = false,
     val radiusIndex: Int = 0,
-)
+) {
+    /** A deliberate radius change uses the visible map centre only for an already active fallback. */
+    fun withRadius(index: Int, visibleMapCenter: GeoPoint?): AroundMeSession {
+        val fallbackCenter = visibleMapCenter?.takeIf { it.isValid && origin != null && !locationResolved }
+        return copy(radiusIndex = index, origin = fallbackCenter ?: origin)
+    }
+}
 
 internal val aroundMeRadiiMeters = doubleArrayOf(10_000.0, 25_000.0, 50_000.0, 100_000.0, 250_000.0)
 
