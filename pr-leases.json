@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-test-impact-model-release": {
+      "owner": "dot:ci2255:tool-routing",
+      "key": "new:ci-test-impact-model-release",
+      "operation": "Create isolated CI path-routing PR",
+      "expectedHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
+      "baseHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
+      "acquiredAt": "2026-12-19T21:56:59.787Z",
+      "leaseUntil": "2026-12-19T22:16:59.787Z"
+    }
+  }
 }
