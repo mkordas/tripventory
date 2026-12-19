@@ -471,6 +471,9 @@ internal fun ExploreMapScreen(
                                 api = api,
                                 active = active,
                                 onOpenEntity = openEntity,
+                                dockSerialPreview = (uiState.selectedPlaceId?.let { id ->
+                                    uiState.catalogue?.index?.findById(id)?.componentCount
+                                } ?: 0) > 1,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

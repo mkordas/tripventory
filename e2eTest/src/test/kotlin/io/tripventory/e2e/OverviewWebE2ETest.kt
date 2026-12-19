@@ -680,6 +680,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-preview-close-']").clickCompose()
         markerPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         openGaudiComponents()
+        val wideMap = page.locator("#explore-sight-map")
+        val wideSerialPreview = page.locator("[id^='explore-marker-preview-']")
+            .filter(Locator.FilterOptions().setHasText("Sagrada"))
+        page.waitForCondition {
+            val map = wideMap.boundingBox() ?: return@waitForCondition false
+            val card = wideSerialPreview.boundingBox() ?: return@waitForCondition false
+            card.y + 1.0 >= map.y + map.height
+        }
         captureEvidence("explore-serial-components-wide-dark")
 
         page.setViewportSize(390, 844)
