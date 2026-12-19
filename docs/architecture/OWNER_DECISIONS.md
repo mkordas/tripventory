@@ -193,3 +193,24 @@ Applies OD-38/51 to the [TV-800 dossier](EXPLORE_MAP_DECISION.md) without a repe
 - **E3 – Privacy notice:** Tripventory's user-facing privacy notice lists CARTO as map-tile processor (Request Data, truncated IP, 30-day US retention and verified transfer safeguards) before release.
 
 If E2 reveals a conflict, the terms no longer cover the hobby use, or the project changes its declared use, keep `ATLAS` and ask the owner to requalify the provider or approve an `ATLAS`-only release. Do not silently change the plan or launch scope.
+
+## Owner brief directives (2026-12-19, recorded by TV-1000)
+
+These directives were stated explicitly in the owner's strategic brief, so they are not agent inferences. They bind the R0 tickets in [NEXT_BACKLOG](../implementation/NEXT_BACKLOG.md). Contracts: [production readiness](../product/PRODUCTION_READINESS.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md) and [live moments](LIVE_MOMENTS.md).
+
+- **Ratings.** Start the rating initiative by reusing the existing five-dimension architecture. Separate intrinsic appeal from realistic experience. Acropolis, Singapore Changi and Matterhorn are required calibration anchors, plus a contrasting set. Research uses real sources.
+  - Merging the calibration PR is the owner's approval. There is no separate approval infrastructure.
+  - Worldwide rating batches start only after that merge.
+- **Rarity and WOW** stay independent. Rarity semantics are unchanged.
+- **Crown Jewels** is the working name of the curated airport edition. Never "Holy Grails".
+- **Travel intelligence.** Structured Experience Intelligence (visit guidance) and an Airport Knowledge Engine (structured airport facts) are wanted. For these structured, sourced facts this supersedes the FP-05 de-prioritisation of lounge and shower information.
+- **Live moments ("Notify My People").**
+  - Historical edits, imports, recalculations and migrations never trigger live notifications.
+  - Eligibility respects freshness and confidence.
+  - Link sharing is anonymous, scoped, expiring, revocable and `noindex`, with no exact GPS by default.
+  - Public pages are lightweight and mobile-first.
+  - Notification text uses deterministic multilingual templates, with no paid LLM.
+- **Later work.** The Live Flight Companion and the Smart Connection Assistant come later.
+- **Architecture.** Stay unified: no Kafka, no microservices.
+- **Statistics.** Personal statistics must not mislead.
+- **Process.** Agents do not merge their own PRs.

@@ -4,7 +4,7 @@
 Read ticket, diff, touched code/tests and relevant sections only:
 - [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): history/overlap/privacy → Independent history; Timeline, deletion, privacy and scope. Geo/flight → Canonical entities and facets through Flight and airport policy; City visibility. Achievements → Rarity and TP. Backend/schema/tests → Engineering and testing.
 - [PRODUCT_PRINCIPLES](docs/architecture/PRODUCT_PRINCIPLES.md): UI §3/§5; platform §2; consistency §4. [TEST_STRATEGY](docs/testing/TEST_STRATEGY.md): risk matrix/review; UI visual gate.
-- [CONTEXT_DIGEST](docs/agent/CONTEXT_DIGEST.md): optional. /next or $next → [skill](.agents/skills/next/SKILL.md), low/med/high (default med).
+- [CONTEXT_DIGEST](docs/agent/CONTEXT_DIGEST.md): optional. /next or $next → [skill](.agents/skills/next/SKILL.md), low/med/high (default med). The ticket `Run:` line names model, effort and hard prerequisites ([MODEL_GUIDE](docs/agent/MODEL_GUIDE.md)); without a listed `Needs:` capability, stop before claiming.
 Batch related symbol/range lookups; widen when evidence is missing. Reread only new ranges or changed content; inspect history only to resolve a concrete question. No bulk backlog/catalogue/docs or repeated logs. Never guess owner decisions.
 
 ## Screenshots
