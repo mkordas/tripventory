@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344:retired-score-projection",
+      "key": "pr:344",
+      "operation": "hide retired broad editorial scores from reads without deleting history",
+      "expectedHead": "8591439e226cc032343e5d648c9f95c5376ab6e0",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:12:16.900Z",
+      "leaseUntil": "2026-12-19T14:23:16.900Z"
+    }
+  }
 }
