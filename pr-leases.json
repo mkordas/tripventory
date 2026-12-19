@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "Deep Review 2026-12-19 13:02 CET #417",
-      "key": "pr:417",
-      "operation": "merge main into PR branch",
-      "expectedHead": "00a291908986f383ec87a8622957bceb7eba3e26",
-      "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
-      "acquiredAt": "2026-12-19T12:03:36.101Z",
-      "leaseUntil": "2026-12-19T12:23:36.101Z"
-    }
-  }
+  "leases": {}
 }
