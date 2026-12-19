@@ -573,7 +573,7 @@ colca-canyon	Colca Canyon	PER	CANYON	-15.59722222	-71.87916667
 colmar-petite-venise	Colmar Petite Venise	FRA	LANDMARK	48.07402200	7.35761000		
 cologne-cathedral	Cologne Cathedral	DEU	LANDMARK	50.94130000	6.95830000	unesco:292	
 colonia-del-sacramento-porton-de-campo	Colonia del Sacramento Portón de Campo	URY	LANDMARK	-34.47266700	-57.85041700		
-colosseum	Colosseum	ITA	LANDMARK	41.89020000	12.49220000	unesco:91	
+colosseum	Colosseum Amphitheatre	ITA	LANDMARK	41.89020000	12.49220000	unesco:91	Colosseum
 columbia-river-gorge	Columbia River Gorge	USA	CANYON	45.70472200	-121.79166700		
 comino-blue-lagoon	Comino Blue Lagoon	MLT	NATURAL_SITE	36.01395700	14.32431500		
 comuna-13-medellin	Comuna 13 Medellín	COL	LANDMARK	6.24822700	-75.62203600		
@@ -1575,7 +1575,7 @@ mabul-island	Mabul Island	MYS	ISLAND	4.24583333	118.63111111
 macau-tower	Macau Tower	MAC	LANDMARK	22.17972222	113.53666667		
 macaw-mountain	Macaw Mountain Bird Park	HND	LANDMARK	14.85358000	-89.15464000		Macaw Mountain Bird Park and Nature Reserve
 machapuchare	Machapuchare	NPL	NATURAL_SITE	28.49500000	83.94916667		
-machu-picchu	Machu Picchu	PER	LANDMARK	-13.16310000	-72.54500000	unesco:274	
+machu-picchu	Machu Picchu Citadel	PER	LANDMARK	-13.16310000	-72.54500000	unesco:274	Machu Picchu
 madaba-st-george-mosaic-map	Madaba St George Mosaic Map	JOR	LANDMARK	31.71765000	35.79420000		
 madidi-national-park	Madidi National Park	BOL	PARK	-13.80000000	-67.63333333		
 madikwe-game-reserve	Madikwe Game Reserve	ZAF	PARK	-24.81666667	26.21666667		
@@ -2284,7 +2284,7 @@ saba-marine-park	Saba Marine Park	BES	NATURAL_SITE	17.63500000	-63.24990000
 sacre-c-ur	Sacré-Cœur	FRA	LANDMARK	48.88665000	2.34295000		Sacré-Cœur de Montmartre|Basilica of the Sacred Heart of Paris
 sacsayhuaman	Sacsayhuamán	PER	LANDMARK	-13.50777778	-71.98222222		
 sagada-hanging-coffins	Sagada Hanging Coffins	PHL	LANDMARK	17.08107600	120.90581000		
-sagrada-familia	Sagrada Família	ESP	LANDMARK	41.40360000	2.17440000	unesco:320	
+sagrada-familia	Sagrada Família Basilica	ESP	LANDMARK	41.40360000	2.17440000	unesco:320	Sagrada Família
 saguaro-signal-hill	Signal Hill, Saguaro	USA	NATURAL_SITE	32.29009140	-111.20898536		
 saguenay-fjord	Saguenay Fjord	CAN	NATURAL_SITE	48.30108300	-70.33508300		
 saimaluu-tash-petroglyphs	Saimaluu Tash Petroglyphs	KGZ	LANDMARK	41.17833890	73.81442780		Saimaly-Tash|Saymaluu-Tash

@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -851,6 +852,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
+        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        assertThat(exactBasilica).containsText("Sagrada Família Basilica")
+        // The scored basilica and the seven-part World Heritage property can share a cluster.
+        // Narrow by UNESCO before clicking the original serial-property marker on the map.
+        page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
+        page.locator("#unesco-kind-cultural").clickComposeInMainList()
+        assertThat(exactBasilica).hasCount(0)
         val item = page.locator("#explore-map-art-sight-sagrada-familia, #explore-map-art-unesco-0320, " +
             "#explore-map-art-unesco-320, [id^='explore-map-node-'][aria-label^='Sagrada']").first()
         item.clickCompose()
@@ -1134,9 +1142,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
+        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
-            .containsText("0 of 1 here")
+            .containsText("0 of 2 here")
 
         page.locator("#explore-sheet-expand").clickComposeAndDismiss()
         page.locator("#explore-sight-map").waitFor(
@@ -1152,9 +1164,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-toggle-map").clickCompose()
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-sheet-expand").waitFor()
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+        val citadel = page.locator("[id='explore-result-sight:machu-picchu']")
+        assertThat(citadel).containsText("Machu Picchu Citadel")
+        val sanctuary = page.locator("[id^='explore-result-']:not([id='explore-result-sight:machu-picchu'])")
+            .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
+        assertThat(sanctuary).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
-            .containsText("0 of 1 here")
+            .containsText("0 of 2 here")
     }
 
     @Test
