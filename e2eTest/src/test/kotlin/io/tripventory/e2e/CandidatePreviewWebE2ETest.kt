@@ -113,12 +113,16 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
 
             val search = page.locator("#candidate-preview-search")
-            search.clickComposeInMainList()
-            page.keyboard().insertText("no match xvzz0")
+            // This helper clicks the actual Compose field and waits for the backing input to
+            // accept keyboard events; a pointer hit is not yet a ready editor on Wasm.
+            page.fillCompose("Search candidate places", "no match xvzz0", testTagOverride = "candidate-preview-search")
+            assertThat(search).hasText("no match xvzz0")
             assertThat(page.locator("#candidate-preview-empty")).isVisible()
-            // The same keyboard focus must stay in the search as the map and result list disappear.
+            // Do not call fillCompose again: prove that the same editor retains keyboard focus.
             page.keyboard().press("Control+A")
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             page.keyboard().insertText("Ha Long Bay")
+            assertThat(search).hasText("Ha Long Bay")
             val result = page.locator("#candidate-preview-item-ha-long-bay")
             result.waitFor()
             assertThat(page.locator("#candidate-preview-empty")).hasCount(0)
