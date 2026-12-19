@@ -308,10 +308,10 @@ private const val RING_SEGMENTS = 96
 private const val DEG_TO_RAD = PI / 180.0
 private const val RAD_TO_DEG = 180.0 / PI
 
-private fun compassPoint(bearingDegrees: Double): String {
+internal fun compassPoint(bearingDegrees: Double): String {
     val points = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
     val normalized = ((bearingDegrees % 360.0) + 360.0) % 360.0
-    return points[((normalized + 22.5) / 45.0).roundToInt() % points.size]
+    return points[(normalized / 45.0).roundToInt() % points.size]
 }
 
 private fun geodesicDestination(

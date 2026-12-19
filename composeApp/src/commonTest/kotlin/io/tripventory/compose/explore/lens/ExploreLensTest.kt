@@ -17,6 +17,19 @@ import kotlin.test.assertTrue
 class ExploreLensTest {
 
     @Test
+    fun `compass points round to the nearest sector and wrap at north`() {
+        val points = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        points.forEachIndexed { index, point ->
+            val centre = index * 45.0
+            assertEquals(point, compassPoint(centre), "centre at $centre")
+            assertEquals(point, compassPoint(centre + 22.49), "just below upper boundary")
+            assertEquals(points[(index + 1) % points.size], compassPoint(centre + 22.5), "at upper boundary")
+        }
+        assertEquals("N", compassPoint(360.0))
+        assertEquals("NW", compassPoint(-45.0))
+    }
+
+    @Test
     fun `around me finds places across the antimeridian in distance order`() {
         val index = exploreIndex(
             place("west", lat = -16.8, lon = -179.99),
