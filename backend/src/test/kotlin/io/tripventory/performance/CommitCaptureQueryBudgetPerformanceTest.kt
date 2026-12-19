@@ -17,6 +17,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
+import java.util.Locale
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -52,7 +53,11 @@ class CommitCaptureQueryBudgetPerformanceTest {
         }
     }
 
+    private fun millisSince(start: Long): String =
+        String.format(Locale.ROOT, "%.1f", (System.nanoTime() - start) / 1_000_000.0)
+
     private fun seedAirports(iatas: List<String>, countryId: UUID) {
+        val start = System.nanoTime()
         val airports = iatas.map { iata -> iata to UUID.randomUUID() }
         // Register every ID before the first write so teardown also removes a partial batch.
         seededAirports.addAll(airports.map { it.second })
@@ -64,14 +69,14 @@ class CommitCaptureQueryBudgetPerformanceTest {
             "INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id) VALUES (?, ?, ?)",
             airports.map { (iata, id) -> arrayOf<Any>(id, iata, countryId) }
         )
+        println("FIXTURE tv331.seed_airports.${iatas.size}=${millisSince(start)}ms")
     }
 
     private fun stageMeasuredFixture(rows: List<String>, scenario: String): UUID {
         val csv = (listOf(openFlightsHeader) + rows).joinToString("\n")
         val start = System.nanoTime()
         val batchId = csvImports.stagePreview(userId, csv).batchId
-        val milliseconds = (System.nanoTime() - start) / 1_000_000.0
-        println("FIXTURE tv331.stage.${rows.size}.$scenario=${"%.1f".format(milliseconds)}ms")
+        println("FIXTURE tv331.stage.${rows.size}.$scenario=${millisSince(start)}ms")
         return batchId
     }
 
@@ -100,11 +105,11 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val zeroBatch = stageMeasuredFixture(zeroRows, "zero_discoveries")
             val zeroStart = System.nanoTime()
             val zeroRes = csvImports.commitResult(userId, zeroBatch)
-            val zeroMs = (System.nanoTime() - zeroStart) / 1_000_000.0
+            val zeroMillis = millisSince(zeroStart)
             assertEquals(rowCount, zeroRes.accepted)
             assertEquals(0, zeroRes.totalDiscoveries)
             assertEquals(DiscoveryAttribution.AVAILABLE, zeroRes.attribution)
-            println("PERF tv331.commit.$rowCount.zero_discoveries=${"%.1f".format(zeroMs)}ms accepted=${zeroRes.accepted} total=${zeroRes.totalDiscoveries}")
+            println("PERF tv331.commit.$rowCount.zero_discoveries=${zeroMillis}ms accepted=${zeroRes.accepted} total=${zeroRes.totalDiscoveries}")
 
             // Case B: 1 discovery (same KRK <-> FRA history, plus 1 new airport in Germany: ZAA -> 1 new airport, Germany already counted).
             reset()
@@ -124,12 +129,12 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val oneBatch = stageMeasuredFixture(oneRows, "one_discovery")
             val oneStart = System.nanoTime()
             val oneRes = csvImports.commitResult(userId, oneBatch)
-            val oneMs = (System.nanoTime() - oneStart) / 1_000_000.0
+            val oneMillis = millisSince(oneStart)
             assertEquals(rowCount, oneRes.accepted)
             assertEquals(1, oneRes.totalDiscoveries)
             assertEquals(1, oneRes.discoveries.size)
             assertEquals(DiscoveryAttribution.AVAILABLE, oneRes.attribution)
-            println("PERF tv331.commit.$rowCount.one_discovery=${"%.1f".format(oneMs)}ms accepted=${oneRes.accepted} total=${oneRes.totalDiscoveries}")
+            println("PERF tv331.commit.$rowCount.one_discovery=${oneMillis}ms accepted=${oneRes.accepted} total=${oneRes.totalDiscoveries}")
 
             // Case C: 100+ discoveries (fresh user, 60 distinct airport pairs + repeated rows up to rowCount).
             reset()
@@ -147,12 +152,12 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val manyBatch = stageMeasuredFixture(manyRows, "many_discoveries")
             val manyStart = System.nanoTime()
             val manyRes = csvImports.commitResult(userId, manyBatch)
-            val manyMs = (System.nanoTime() - manyStart) / 1_000_000.0
+            val manyMillis = millisSince(manyStart)
             assertEquals(rowCount, manyRes.accepted)
             assertEquals(ConfirmedChangeDiff.MAX_DISCOVERIES, manyRes.discoveries.size)
             assertTrue(manyRes.totalDiscoveries > ConfirmedChangeDiff.MAX_DISCOVERIES)
             assertEquals(DiscoveryAttribution.AVAILABLE, manyRes.attribution)
-            println("PERF tv331.commit.$rowCount.many_discoveries=${"%.1f".format(manyMs)}ms accepted=${manyRes.accepted} returned=${manyRes.discoveries.size} total=${manyRes.totalDiscoveries}")
+            println("PERF tv331.commit.$rowCount.many_discoveries=${manyMillis}ms accepted=${manyRes.accepted} returned=${manyRes.discoveries.size} total=${manyRes.totalDiscoveries}")
         }
     }
 
