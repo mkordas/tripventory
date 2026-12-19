@@ -50,6 +50,18 @@ class ModelOutcomesTest(unittest.TestCase):
         self.assertEqual((True, 0), M["pushes"](commits[:1], look))  # abandoned after the claim
         self.assertIsNone(M["pushes"](commits[1:], look))  # no claim commit: not measurable
 
+    def test_merge_without_observed_post_claim_ci_is_not_classified(self):
+        commits = [commit("c0", "chore(workflow): claim TV-7 (TV-7)"),
+                   commit("c1", "feat(x): thing (TV-7)")]
+        for checks in ({}, {"c0": [run()]}, {"c1": [run("cancelled"), run("skipped")]}):
+            with self.subTest(checks=checks):
+                lookup = lambda sha: checks.get(sha, [])
+                self.assertIsNone(M["pushes"](commits, lookup, require_observed=True))
+                self.assertEqual((True, 0), M["pushes"](commits, lookup))  # abandoned attempt retained
+        for result, clean in (("success", True), ("failure", False)):
+            self.assertEqual((clean, 0), M["pushes"](
+                commits, lambda sha: [run(result)] if sha == "c1" else [], require_observed=True))
+
     def test_collect_pages_commits_and_skips_unmeasurable_claims(self):
         claimed = [commit("c0", "chore(workflow): claim TV-7 (TV-7)")] + [
             commit(f"c{i}", f"feat(x): step {i} (TV-7)") for i in range(1, 120)]

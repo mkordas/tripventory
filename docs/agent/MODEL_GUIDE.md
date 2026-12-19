@@ -170,7 +170,8 @@ If its own model is not listed for the ticket, it stops before claiming and repo
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
   claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
   profile, model and effort:
-  - attempts and merges; a PR without its claim commit is skipped, because it cannot be measured
+  - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
+    after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
   - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
     a completed check failed or timed out; cancelled, skipped and unfinished runs do not count.
   - median fix pushes, where a fix push is a head pushed after a red head or a requested change. Draft
