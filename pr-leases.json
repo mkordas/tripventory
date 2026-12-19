@@ -9,15 +9,6 @@
       "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
       "acquiredAt": "2026-12-19T12:29:15.875Z",
       "leaseUntil": "2026-12-19T12:49:15.875Z"
-    },
-    "pr:344": {
-      "owner": "dot:all-pr-10:score-registry-344",
-      "key": "pr:344",
-      "operation": "test(explore): expect editorial retry checkpoint",
-      "expectedHead": "cddd42a5524d7983124d8014caf08a2a4022e9a1",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:29:31.412Z",
-      "leaseUntil": "2026-12-19T12:49:31.412Z"
     }
   }
 }
