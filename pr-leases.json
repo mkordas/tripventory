@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:376": {
-      "owner": "dot:retry:376:1797641107506",
-      "key": "pr:376",
-      "operation": "test(ci): correct PostGIS prefetch fixture syntax",
-      "expectedHead": "f8998d72ab634771610f81918869d38ce860125d",
-      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
-      "acquiredAt": "2026-12-19T00:45:09.869Z",
-      "leaseUntil": "2026-12-19T01:05:09.869Z"
-    }
-  }
+  "leases": {}
 }
