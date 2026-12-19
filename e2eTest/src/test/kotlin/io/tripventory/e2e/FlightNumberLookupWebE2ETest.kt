@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -12,19 +13,25 @@ class FlightNumberLookupWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `one-digit flight number opens number lookup on desktop`() = withFailureArtifact {
-        checkOneDigitNumber(" BA 1 ", "BA1")
-        captureEvidence("flight-number-one-digit-wide")
+        val result = checkOneDigitNumber(" BA 1 ", "BA1")
+        if (evidenceRequested("flight-number-one-digit-wide")) {
+            result.scrollComposeInMainList()
+            captureEvidence("flight-number-one-digit-wide")
+        }
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `one-digit flight number opens number lookup on phone`() = withFailureArtifact {
-        checkOneDigitNumber("u2 7", "U27")
-        captureEvidence("flight-number-one-digit-phone")
+        val result = checkOneDigitNumber("u2 7", "U27")
+        if (evidenceRequested("flight-number-one-digit-phone")) {
+            result.scrollComposeInMainList()
+            captureEvidence("flight-number-one-digit-phone")
+        }
     }
 
-    private fun checkOneDigitNumber(input: String, expected: String) {
+    private fun checkOneDigitNumber(input: String, expected: String): Locator {
         // Exercise the real UI and request without consulting a schedule provider or saving a flight.
         page.route("**/api/v1/flights/search-by-number") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("[]"))
@@ -49,6 +56,6 @@ class FlightNumberLookupWebE2ETest : WebE2ESupport() {
         assertTrue(Regex("\"departureDate\"\\s*:\\s*\"2027-06-15\"").containsMatchIn(wire))
         val noMatches = page.getByText("No matching flights found. Try another date or route.")
         assertThat(noMatches).isVisible()
-        noMatches.scrollComposeInMainList()
+        return noMatches
     }
 }
