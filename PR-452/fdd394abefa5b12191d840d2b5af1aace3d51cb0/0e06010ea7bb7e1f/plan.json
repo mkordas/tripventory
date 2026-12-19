@@ -1,7 +1,7 @@
 {
   "pr": 452,
-  "head": "1139853c8f7089c2eec294ee3e884b59d0573a45",
-  "revision": "1139853c8f7089c2eec294ee3e884b59d0573a45",
+  "head": "fdd394abefa5b12191d840d2b5af1aace3d51cb0",
+  "revision": "fdd394abefa5b12191d840d2b5af1aace3d51cb0",
   "spec": "auto",
   "views": [
     "flight-list-wide",
@@ -22,5 +22,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "key": "4e99f0d999dfbb98"
+  "key": "0e06010ea7bb7e1f"
 }
