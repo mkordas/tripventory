@@ -123,6 +123,7 @@ bobotov-kuk	durmitor-black-lake	APPROVED_DISTINCT	Black Lake is a named lake at 
 bodleian-library	oxford-radcliffe-camera	APPROVED_DISTINCT	The Old Schools Quadrangle/Old Bodleian and Radcliffe Camera are different buildings despite the same library institution and close distance.
 boiling-lake	titou-gorge	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Titou Gorge. Neither point implies a visit to the other.
 boiling-lake	trafalgar-falls	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Boiling Lake and Trafalgar Falls. Neither point implies a visit to the other.
+bois-cheri-tea-museum	grand-bassin	APPROVED_DISTINCT	Separate visitor destinations: the Bois Chéri tea museum and factory tour, and Grand Bassin’s sacred Ganga Talao lake and temple precinct.
 bora-bora-matira-beach	bora-bora-mount-otemanu	APPROVED_DISTINCT	Matira Beach is the named southern strand; Mount Otemanu is a separate high point in the island’s interior.
 borghese-gallery	castel-sant-angelo	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; mausoleum and fortress.
 borghese-gallery	colosseum	APPROVED_DISTINCT	Distinct visitor destinations: art museum in Villa Borghese; Roman amphitheatre.
@@ -255,6 +256,7 @@ colosseum	st-peters-basilica	APPROVED_DISTINCT	Separate amphitheatre and basilic
 colosseum	trevi-fountain	APPROVED_DISTINCT	Separate amphitheatre and fountain.
 copacabana-beach	ipanema-beach	APPROVED_DISTINCT	Ipanema and Copacabana are separate named Rio beaches on opposite sides of the Arpoador peninsula; no alternate-name merge.
 copacabana-beach	sugarloaf-mountain	APPROVED_DISTINCT	A named beach and the Sugarloaf peak are physically distinct; the existing Copacabana New Year event marker does not turn the beach into Sugarloaf or the event itself.
+copan-ruins	macaw-mountain	APPROVED_DISTINCT	Separate ticketed visitor destinations outside the same town: the Maya archaeological park, and the Macaw Mountain bird rescue centre and visitor trail.
 coricancha-cusco	cusco-cathedral	APPROVED_DISTINCT	Cusco Cathedral and the Qorikancha temple/Santo Domingo complex are independently named buildings on separate plots.
 coricancha-cusco	sacsayhuaman	APPROVED_DISTINCT	Qorikancha and Sacsayhuamán are separately mapped Inca sites; adjacency within Cusco does not combine them.
 coron-kayangan-lake	coron-twin-lagoon	APPROVED_DISTINCT	Kayangan is a named inland lake; Twin Lagoon is a separately located pair of lagoons on Coron Island.
@@ -343,6 +345,7 @@ gardens-by-the-bay	singapore-flyer	APPROVED_DISTINCT	The Singapore Flyer is an i
 garni-temple	symphony-of-stones-garni	APPROVED_DISTINCT	Garni Temple is a named building on the plateau; the basalt columns are a distinct geological attraction below it.
 gerlach	rysy	APPROVED_DISTINCT	Separate named mountain summits.
 ggantija-temples	gozo-cittadella	APPROVED_DISTINCT	Distinct visitor destinations or visible features: prehistoric temple site in Xagħra; fortified hilltop complex in Victoria.
+ghana-national-museum	web-du-bois-centre	APPROVED_DISTINCT	Separate Accra visitor institutions: the National Museum on Barnes Road and the W.E.B. Du Bois memorial house and research centre on First Circular Road.
 gold-museum-bogota	monserrate-sanctuary-bogota	APPROVED_DISTINCT	Distinct visitor destinations or visible features: archaeological museum in central Bogotá; separate hilltop sanctuary.
 golden-waterfall-taiwan	jiufen	APPROVED_DISTINCT	Distinct visitor destinations: waterfall in the Jinguashi area; historical settlement and old street.
 grand-bazaar-istanbul	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered historic market precinct; former Byzantine basilica and later mosque.
