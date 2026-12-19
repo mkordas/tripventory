@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:344": {
-      "owner": "dot:retry:344:1797645127591",
-      "key": "pr:344",
-      "operation": "publish revised OD-58 and TV-902 project contracts",
-      "expectedHead": "dc6d79acedd72bc7582f3e022fbd516d55680400",
-      "baseHead": "791ab8759923ccf55d433b10ba593799422beb70",
-      "acquiredAt": "2026-12-19T01:52:11.628Z",
-      "leaseUntil": "2026-12-19T02:12:11.628Z"
-    },
     "pr:367": {
       "owner": "dot:retry:367:1797645134829",
       "key": "pr:367",
