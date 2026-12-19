@@ -157,15 +157,41 @@ internal fun CanonicalScoreTools(
                 )
             }
         }
-        scored.asSequence()
-            .filter { it.name.contains(comparisonQuery, ignoreCase = true) || it.aliases.any { alias -> alias.contains(comparisonQuery, ignoreCase = true) } }
-            .take(6).forEach { place ->
-            FilterChip(selected = place.id in comparison,
-                onClick = { comparison = if (place.id in comparison) comparison - place.id else (comparison + place.id).takeLast(2) },
-                label = { Text(place.name) },
-                modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"))
-        }
         val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
+        if (pair.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                pair.forEach { place ->
+                    FilterChip(
+                        selected = true,
+                        onClick = { comparison = comparison - place.id },
+                        label = { Text(place.name) },
+                        modifier = Modifier.testTag("canonical-score-compare-picked-${place.id}"),
+                    )
+                }
+            }
+        }
+        if (comparisonQuery.isNotBlank()) {
+            TextButton(
+                onClick = { search.edit { replace(0, length, "") } },
+                modifier = Modifier.testTag("canonical-score-compare-search-clear"),
+            ) { Text(strings.text(UiTextWorld.UNESCO_CLEAR)) }
+        }
+        if (comparisonQuery.isNotBlank() || pair.isEmpty()) {
+            scored.asSequence()
+                .filter { it.id !in comparison && (it.name.contains(comparisonQuery, ignoreCase = true) ||
+                    it.aliases.any { alias -> alias.contains(comparisonQuery, ignoreCase = true) }) }
+                .take(6).forEach { place ->
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            comparison = (comparison + place.id).takeLast(2)
+                            search.edit { replace(0, length, "") }
+                        },
+                        label = { Text(place.name) },
+                        modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"),
+                    )
+                }
+        }
         if (pair.size == 2) {
             SightScoreComparison(pair[0].name, requireNotNull(pair[0].publishedScore).score,
                 pair[1].name, requireNotNull(pair[1].publishedScore).score)

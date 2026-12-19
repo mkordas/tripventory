@@ -204,10 +204,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val search = dialog.locator("#canonical-score-compare-search")
             search.clickCompose()
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            if (search.textContent().orEmpty().trim().isNotEmpty()) {
-                page.keyboard().press("Control+A")
-                page.keyboard().press("Backspace")
-            }
+            assertThat(search).hasText("")
             page.keyboard().type(value)
             assertThat(search).hasText(value)
         }
@@ -215,8 +212,11 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val acropolis = dialog.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
         acropolis.clickCompose()
+        assertThat(dialog.locator("[id^='canonical-score-compare-picked-']")).containsText("Acropolis")
         comparisonSearch("Technik Museum Sinsheim")
-        dialog.locator("[id='canonical-score-compare-choice-sight:technik-museum-sinsheim']").clickCompose()
+        val sinsheim = "sight:technik-museum-sinsheim"
+        dialog.locator("[id='canonical-score-compare-choice-$sinsheim']").clickCompose()
+        assertThat(dialog.locator("[id='canonical-score-compare-picked-$sinsheim']")).hasText("Technik Museum Sinsheim")
 
         val comparison = dialog.locator("#sight-score-comparison")
         assertThat(comparison).containsText("Acropolis")
