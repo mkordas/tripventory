@@ -59,6 +59,32 @@ class GpxCodecTest {
     }
 
     @Test
+    fun denselySampledShortAndExactlyTwentyMinuteRunsHaveNoDwells() {
+        val points = (0..1200).map { seconds ->
+            GpxPoint(50.0 + (seconds % 20) * 0.00001, 14.0, t0 + seconds * 1000L)
+        }
+        val proposed = GpxCodec.suggestStops(points)
+        assertEquals(listOf(GpxSuggestionKind.START, GpxSuggestionKind.END), proposed.map { it.kind })
+        assertEquals(points.first().timeMillis, proposed.first().arrivedAtMillis)
+        assertEquals(points.last().timeMillis, proposed.last().departedAtMillis)
+    }
+
+    @Test
+    fun timeBoundKeepsUnorderedDwellBeforeSpatialBreakAndDoesNotCrossUntimedGap() {
+        val points = listOf(
+            GpxPoint(50.0, 14.0, min(0)),
+            GpxPoint(50.0, 14.0, min(25)), // Valid dwell; the run's last timestamp is earlier.
+            GpxPoint(51.0, 14.0, min(5)),
+            GpxPoint(51.0, 14.0), // The 35-minute difference across this unknown point must not count.
+            GpxPoint(51.0, 14.0, min(40)),
+        )
+        val proposed = GpxCodec.suggestStops(points)
+        assertEquals(listOf(GpxSuggestionKind.DWELL, GpxSuggestionKind.END), proposed.map { it.kind })
+        assertEquals(25L, proposed.first().dwellMinutes)
+        assertEquals(min(40), proposed.last().arrivedAtMillis)
+    }
+
+    @Test
     fun stayFarBeyondThreeKmIsNotACluster() {
         val slow = (0..6).map { GpxPoint(50.0 + it * 0.05, 14.0, min(it * 10L)) } // ~5.5 km per step
         assertEquals(listOf(GpxSuggestionKind.START, GpxSuggestionKind.END), GpxCodec.suggestStops(slow).map { it.kind })

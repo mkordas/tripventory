@@ -17,6 +17,9 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()
+        page.fillCompose("Find an option", "Cote", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("#explore-filter-country-CIV")).containsText("Côte d’Ivoire")
+        captureEvidence("explore-country-accent-match-phone")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         assertThat(page.locator("#explore-filter-country-FRA")).containsText("France")
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
@@ -40,6 +43,50 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         clear.clickCompose()
         assertThat(clear).hasCount(0)
         assertThat(summary).isHidden()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone country search can recover an empty result without clearing filters`() = withFailureArtifact {
+        openEmptyCountrySearch()
+        captureEvidence("explore-country-search-empty-phone")
+        clearEmptyCountrySearch()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop country search can recover an empty result without clearing filters`() = withFailureArtifact {
+        openEmptyCountrySearch()
+        captureEvidence("explore-country-search-empty-wide")
+        clearEmptyCountrySearch()
+    }
+
+    private fun openEmptyCountrySearch() {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("[id^='explore-result-']").first().waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        page.fillCompose("Find an option", "no-matching-country-000", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("[id^='explore-filter-country-']")).hasCount(0)
+        assertThat(page.locator("#explore-facet-search-reset")).isVisible()
+    }
+
+    private fun clearEmptyCountrySearch() {
+        val reset = page.locator("#explore-facet-search-reset")
+        reset.clickComposeInMainList()
+        assertThat(reset).hasCount(0)
+        assertThat(page.locator("[id^='explore-filter-country-']").first()).isVisible()
+        assertThat(page.locator("#explore-facet-picker-country")).isVisible()
+        // Do not refocus via fillCompose: the clear action must return keyboard input itself.
+        // Send one real input event so the Compose canvas bridge cannot reorder a synthetic zero-delay key burst.
+        page.keyboard().insertText("France")
+        assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
+        assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
     }
 
     @Test

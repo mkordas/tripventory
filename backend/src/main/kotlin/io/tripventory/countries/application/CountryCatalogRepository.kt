@@ -2,6 +2,7 @@ package io.tripventory.countries.application
 
 import io.tripventory.geography.api.LanguagePreferences
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 /** Persistence port of the country catalogue; the parameterized SQL lives in `infrastructure/jdbc` (TV-205). */
@@ -70,6 +71,7 @@ data class TimedFlightRead(
     val origin: FlightAirportRead,
     val destination: FlightAirportRead,
     val carrier: String?,
+    val scheduledDepartureDate: LocalDate,
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)

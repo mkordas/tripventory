@@ -138,8 +138,15 @@ internal fun FlightHistoryHeader(
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
             }
-            TextButton(onClick = onTools, modifier = Modifier.testTag("flight-airport-tools")) {
-                Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
+            var toolsFocused by remember { mutableStateOf(false) }
+            Box(Modifier.testTag("flight-airport-tools")) {
+                TextButton(
+                    onClick = onTools,
+                    modifier = Modifier.onFocusChanged { toolsFocused = it.isFocused }
+                        .then(if (toolsFocused) Modifier.testTag("flight-airport-tools-focused") else Modifier)
+                ) {
+                    Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
+                }
             }
         }
     }

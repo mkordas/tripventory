@@ -108,6 +108,17 @@ interface FlightApi {
     suspend fun dismissProposal(id: String) {}
     suspend fun confirmProposal(id: String, request: io.tripventory.shared.api.ConfirmProposalRequestDto): io.tripventory.shared.api.ProposalConfirmedDto =
         throw UnsupportedOperationException("Proposals are not supported by this FlightApi")
+    /** TV-700/701: remembered countries stay Tier C until selected rows are confirmed. */
+    suspend fun countryHistoryProposals(): List<io.tripventory.shared.api.CountryHistoryProposalDto> = emptyList()
+    suspend fun stageCountryHistory(request: io.tripventory.shared.api.StageCountryHistoryRequestDto): io.tripventory.shared.api.StageCountryHistoryResponseDto =
+        throw UnsupportedOperationException("Country history is not supported by this FlightApi")
+    suspend fun editCountryHistoryProposal(
+        id: String,
+        request: io.tripventory.shared.api.EditCountryHistoryRequestDto
+    ): io.tripventory.shared.api.CountryHistoryProposalDto =
+        throw UnsupportedOperationException("Country history is not supported by this FlightApi")
+    suspend fun confirmCountryHistory(request: io.tripventory.shared.api.ConfirmCountryHistoryRequestDto): io.tripventory.shared.api.ConfirmCountryHistoryResponseDto =
+        throw UnsupportedOperationException("Country history is not supported by this FlightApi")
     /** TV-256: registers a visit from a Discovery prompt (`POST /api/v1/visits`, user-initiated). */
     suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) {
         throw UnsupportedOperationException("Registering visits is not supported by this FlightApi")
@@ -375,6 +386,32 @@ class KtorFlightApi(
         http.post("$baseUrl/api/v1/proposals/$id/confirm") {
             authed(token); contentType(ContentType.Application.Json); setBody(request)
         }.body<io.tripventory.shared.api.ProposalConfirmedDto>()
+    }
+
+    override suspend fun countryHistoryProposals() = call { token ->
+        http.get("$baseUrl/api/v1/proposals/country-history") { authed(token) }
+            .body<List<io.tripventory.shared.api.CountryHistoryProposalDto>>()
+    }
+
+    override suspend fun stageCountryHistory(request: io.tripventory.shared.api.StageCountryHistoryRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/proposals/country-history") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<io.tripventory.shared.api.StageCountryHistoryResponseDto>()
+    }
+
+    override suspend fun editCountryHistoryProposal(
+        id: String,
+        request: io.tripventory.shared.api.EditCountryHistoryRequestDto
+    ) = call { token ->
+        http.put("$baseUrl/api/v1/proposals/country-history/$id") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<io.tripventory.shared.api.CountryHistoryProposalDto>()
+    }
+
+    override suspend fun confirmCountryHistory(request: io.tripventory.shared.api.ConfirmCountryHistoryRequestDto) = call { token ->
+        http.post("$baseUrl/api/v1/proposals/country-history/confirm") {
+            authed(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body<io.tripventory.shared.api.ConfirmCountryHistoryResponseDto>()
     }
 
     override suspend fun dismissDiscoveryPrompt(key: String) = call { token ->

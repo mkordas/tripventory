@@ -27,6 +27,7 @@ import io.tripventory.shared.api.ProfileDto
 import io.tripventory.shared.api.UpdateProfileRequestDto
 import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
@@ -125,6 +126,8 @@ interface TravelDataApi {
     /** One page of unmarked places inside a collected country or OD-11 city; read-only (TV-353). */
     suspend fun memoryHunt(entityId: String, cursor: String? = null, limit: Int = 30): MemoryHuntPageDto = MemoryHuntPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
+    /** The caller's observed-elevation extremes for the Record Book (TV-346); one bounded read, owner-only. */
+    suspend fun attractionElevationExtrema(): AchievementElevationExtremaDto? = null
     suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto): Unit =
         throw UnsupportedOperationException("Attraction achievements not configured")
     suspend fun revokeAttractionAchievement(attractionId: String, slug: String): Unit =
@@ -154,6 +157,8 @@ interface TravelDataApi {
         throw UnsupportedOperationException("Privacy settings not configured")
     suspend fun createRedactedSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
         throw UnsupportedOperationException("Redacted snapshots not configured")
+    suspend fun createWrappedStudioSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
+        throw UnsupportedOperationException("Wrapped Studio snapshots not configured")
     suspend fun revokeRedactedSnapshot(snapshotId: String): Unit =
         throw UnsupportedOperationException("Redacted snapshots not configured")
     /** Owner-only private Explore state with strong ETag revalidation (`GET /api/v1/explore/state`). */
@@ -353,6 +358,10 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/sights/$attractionId/achievements") { auth(token) }.body()
     }
 
+    override suspend fun attractionElevationExtrema(): AchievementElevationExtremaDto = call { token ->
+        http.get("$baseUrl/api/v1/sights/achievement-elevations") { auth(token) }.body()
+    }
+
     override suspend fun confirmAttractionAchievement(attractionId: String, slug: String, observation: AchievementObservationDto) = call { token ->
         http.put("$baseUrl/api/v1/sights/$attractionId/achievements/$slug/confirmation") {
             auth(token); contentType(ContentType.Application.Json); setBody(observation)
@@ -464,6 +473,16 @@ class KtorTravelDataApi(
         request: CreateRedactedSnapshotRequestDto
     ): CreatedRedactedSnapshotDto = call { token ->
         http.post("$baseUrl/api/v1/privacy/snapshots") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun createWrappedStudioSnapshot(
+        request: CreateRedactedSnapshotRequestDto
+    ): CreatedRedactedSnapshotDto = call { token ->
+        http.post("$baseUrl/api/v1/privacy/snapshots/wrapped-studio") {
             auth(token)
             contentType(ContentType.Application.Json)
             setBody(request)
