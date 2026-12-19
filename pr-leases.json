@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot:te315:1797646657943",
+      "key": "new:test-engineering",
+      "operation": "create test-only draft for UNESCO capture framing",
+      "expectedHead": "984933e34130327007b07141f132c4472825775f",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T02:17:40.702Z",
+      "leaseUntil": "2026-12-19T02:37:40.703Z"
+    }
+  }
 }
