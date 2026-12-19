@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "interaction807",
-      "key": "new:test-engineering",
-      "operation": "test(imports): wait for applied Country History consent between toggles",
-      "expectedHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
-      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
-      "acquiredAt": "2026-12-19T07:08:38.503Z",
-      "leaseUntil": "2026-12-19T07:28:38.503Z"
-    }
-  }
+  "leases": {}
 }
