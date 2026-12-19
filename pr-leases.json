@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:dream-map-visit-readiness": {
-      "owner": "dot:test1145:dream-map",
-      "key": "new:dream-map-visit-readiness",
-      "operation": "test(explore): await visit readiness after saving a dream",
-      "expectedHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:44:54.946Z",
-      "leaseUntil": "2026-12-19T11:04:54.946Z"
-    }
-  }
+  "leases": {}
 }
