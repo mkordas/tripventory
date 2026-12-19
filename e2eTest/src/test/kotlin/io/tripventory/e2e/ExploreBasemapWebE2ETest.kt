@@ -17,7 +17,7 @@ import javax.imageio.ImageIO
 
 /**
  * TV-802: the qualified CARTO basemap, driven only by synthetic tiles. The runtime key is injected
- * the way TV-900 will do it (`window.TRIPVENTORY_MAP_TILE_KEY`); every tile host request is
+ * through the runtime contract (`window.TRIPVENTORY_MAP_TILE_KEY`); every tile host request is
  * intercepted, so CI never reaches CARTO. Tiles are solid magenta, a colour the dark `ATLAS` never uses,
  * so a pixel count proves tiles were fetched, decoded and drawn (not merely requested).
  */
@@ -25,7 +25,9 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
     private val tileHost = "https://*.basemaps.cartocdn.com/**"
     private val requests = Collections.synchronizedList(mutableListOf<com.microsoft.playwright.Request>())
 
-    private fun tilePng(px: Int): ByteArray {
+    private val tilePngs by lazy { mapOf(256 to encodeTilePng(256), 512 to encodeTilePng(512)) }
+
+    private fun encodeTilePng(px: Int): ByteArray {
         val image = BufferedImage(px, px, BufferedImage.TYPE_INT_ARGB)
         val g = image.createGraphics()
         g.color = Color(255, 0, 255)
@@ -41,7 +43,7 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
             route.fulfill(
                 Route.FulfillOptions().setStatus(200).setContentType("image/png")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
-                    .setBodyBytes(tilePng(px)),
+                    .setBodyBytes(tilePngs.getValue(px)),
             )
         }
     }
@@ -66,9 +68,15 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         val shot = page.locator("#explore-sight-map").screenshot()
         val image = ImageIO.read(ByteArrayInputStream(shot))
         var hits = 0L
-        for (y in 0 until image.height) for (x in 0 until image.width) {
-            val c = Color(image.getRGB(x, y))
-            if (c.red > 200 && c.blue > 200 && c.green < 80) hits++
+        val row = IntArray(image.width)
+        for (y in 0 until image.height) {
+            image.getRGB(0, y, image.width, 1, row, 0, image.width)
+            for (rgb in row) {
+                val red = (rgb ushr 16) and 0xff
+                val green = (rgb ushr 8) and 0xff
+                val blue = rgb and 0xff
+                if (red > 200 && blue > 200 && green < 80) hits++
+            }
         }
         return hits.toDouble() / (image.width.toLong() * image.height)
     }
