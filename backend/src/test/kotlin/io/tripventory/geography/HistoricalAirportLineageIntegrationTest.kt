@@ -6,6 +6,7 @@ import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.imports.OurAirportsCommercialFilter
 import io.tripventory.geography.imports.OurAirportsImportService
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -108,6 +109,38 @@ class HistoricalAirportLineageIntegrationTest {
         assertEquals("VHHX", ids[0]["o"])
         assertEquals("VHHH", ids[1]["d"]) // 1998 cutover
         assertEquals("VHHH", ids[2]["d"]) // current airport
+    }
+
+    @Test
+    fun `filtered seed keeps former civil fields as dated references without current passenger codes`() {
+        val raw = """
+            ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code,scheduled_service,timezone_id
+            CN-0443,small_airport,Yantai Laishan Airport,37.396825,121.369571,CN,Yantai,,,no,Asia/Shanghai
+            ZSYT,large_airport,Yantai Penglai International Airport,37.659724,120.978124,CN,Yantai,YNT,ZSYT,yes,Asia/Shanghai
+            LLOV,small_airport,Ovda Airport,29.940300,34.935799,IL,Eilat,VDA,LLOV,no,Asia/Jerusalem
+            CN-9999,small_airport,Yantai Laishan Airport,37.1,121.3,CN,,,,no,Asia/Shanghai
+            EC-0070,heliport,Mariscal Sucre Air Base,0,0,EC,Quito,,,no,America/Guayaquil
+        """.trimIndent()
+        val filtered = OurAirportsCommercialFilter.commercialAirportsCsv(raw)
+        assertEquals(3, importer.import(filtered).importedAirports)
+        val references = jdbc.queryForList(
+            """
+            SELECT source_ident, current_iata_code, scheduled_service FROM airport_detail
+            WHERE source_ident IN ('CN-0443', 'LLOV') ORDER BY source_ident
+            """.trimIndent()
+        )
+        assertEquals(listOf("CN-0443", "LLOV"), references.map { it["source_ident"] })
+        assertTrue(references.all { it["current_iata_code"] == null && it["scheduled_service"] == false })
+
+        val before = fly("KRK", "YNT", "2015-05-26T10:00", "2015-05-27T06:00")
+        val cutover = fly("KRK", "YNT", "2015-05-27T10:00", "2015-05-28T06:00")
+        assertEquals("CN-0443", airportOf(before.id, "destination_airport_id"))
+        assertEquals("ZSYT", airportOf(cutover.id, "destination_airport_id"))
+        assertEquals("YNT", repository.findByIdForUser(userId, before.id)!!.candidate.destinationIata)
+
+        val ovda = fly("KRK", "VDA", "2019-03-30T10:00", "2019-03-30T16:00")
+        assertEquals("LLOV", airportOf(ovda.id, "destination_airport_id"))
+        assertThrows<IllegalArgumentException> { fly("KRK", "VDA", "2019-04-01T10:00", "2019-04-01T16:00") }
     }
 
     @Test

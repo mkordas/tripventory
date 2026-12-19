@@ -17,7 +17,7 @@ class AirportFacetCatalogsTest {
     @Test
     fun `shipped manifests parse and the vault covers the reviewed closures`() {
         val vault = AirportVaultCatalog.parse(resource("airport-historic-vault.tsv"))
-        assertEquals(setOf("VHHX", "EDDI", "EDDT", "LGAT", "KDEN", "ENFB", "IL-0021", "KH-0003", "SEQU", "VC-0001", "MS-0001"), vault.map { it.ident }.toSet())
+        assertEquals(setOf("VHHX", "EDDI", "EDDT", "LGAT", "KDEN", "ENFB", "IL-0021", "KH-0003", "VC-0001", "MS-0001"), vault.map { it.ident }.toSet())
         assertTrue(vault.all { it.closedOn.isBefore(LocalDate.now()) })
         assertTrue(AirportSpecialApproachCatalog.parse(resource("airport-special-approaches.tsv")).isNotEmpty())
     }
