@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "dot:all-pr-10:atlas-query-369",
+      "key": "pr:369",
+      "operation": "test(explore): clear restored search before capturing an Atlas cluster",
+      "expectedHead": "f630423fee35b8d9c57910f9328f7c5f6c57c130",
+      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
+      "acquiredAt": "2026-12-19T13:49:52.477Z",
+      "leaseUntil": "2026-12-19T14:09:52.477Z"
+    }
+  }
 }
