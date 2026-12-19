@@ -1,7 +1,7 @@
 {
   "pr": 466,
-  "head": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
-  "revision": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
+  "head": "97192d67ef41cca2f7600b098bcd9e6c02995143",
+  "revision": "97192d67ef41cca2f7600b098bcd9e6c02995143",
   "spec": "explore-basemap-synthetic-wide, explore-basemap-synthetic-phone",
   "views": [
     "explore-basemap-synthetic-wide",
@@ -12,5 +12,5 @@
     "explore-basemap-synthetic-wide": "desktop",
     "explore-basemap-synthetic-phone": "mobile"
   },
-  "key": "f04452f969c2d942"
+  "key": "00a7e281588b4f88"
 }
