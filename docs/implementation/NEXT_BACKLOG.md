@@ -4072,7 +4072,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Deferred:** Needs an owner decision on provider and cost. Web Push (TV-1056) covers delivery until then.
 
 ### TV-1070 - Qualify the production release candidate
-**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355, TV-1092 · Lanes: release/r0-qualification
+**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-1092, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
 - **Run:** review · Needs: device, render, vision, owner · Why: an independent release judgement against written criteria.
 - **Contract:** [Production readiness](../product/PRODUCTION_READINESS.md) release criteria R1–R12.
 - **Release map:** every criterion has implementation tickets. Depends lists only the edges that are not already implied through another dependency.
@@ -4082,7 +4082,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - R4 Operations: TV-714, TV-275, TV-1007, TV-1071
   - R5 Core flows: TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354
   - R6 Premium design: TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894
-  - R7 Honest numbers: TV-1024, TV-377, TV-1092 (TV-902 is on `main`)
+  - R7 Honest numbers: TV-1024, TV-377, TV-1092
   - R8 Performance: TV-836
   - R9 Mobile release: TV-1010
   - R10 Accessibility and locales: TV-377, TV-355
