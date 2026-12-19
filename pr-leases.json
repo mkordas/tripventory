@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:474": {
+      "owner": "recovery1953-474-vision",
+      "key": "pr:474",
+      "operation": "fix(workflow): keep vision tasks off the text-only GLM launcher",
+      "expectedHead": "ca161598df39a483149bc85af9c3c5b30d902a0e",
+      "baseHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
+      "acquiredAt": "2026-12-19T18:54:05.779Z",
+      "leaseUntil": "2026-12-19T19:14:05.779Z"
+    }
+  }
 }
