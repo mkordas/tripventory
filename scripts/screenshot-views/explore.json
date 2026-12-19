@@ -51,6 +51,14 @@
     [
       "explore-country-accent-match-phone",
       "mobile"
+    ],
+    [
+      "explore-miniature-cluster-phone-dark",
+      "mobile"
+    ],
+    [
+      "explore-miniature-cluster-drilldown-phone-dark",
+      "mobile"
     ]
   ],
   "paths": [],

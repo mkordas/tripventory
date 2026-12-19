@@ -405,8 +405,15 @@ fun MapNodeLayer(
             val offsetX = (item.position.x - halfTargetPx).roundToInt()
             val offsetY = (item.position.y - halfTargetPx).roundToInt()
             val artRequest = markerArtRequest(item.node, item.metadata, placeGlyphSizePx, clusterGlyphSizePx)
-            val artTag = if (item.node is MapNode.Place && artRequest != null && glyphs[artRequest] != null) {
-                "explore-map-art-${artRequest.key}"
+            val artTag = if (artRequest != null && glyphs[artRequest] != null) {
+                when (val node = item.node) {
+                    is MapNode.Place -> "explore-map-art-${artRequest.key}"
+                    is MapNode.Cluster -> if (node.isOverlap) {
+                        "explore-map-overlap-art-${node.key}:${artRequest.key}"
+                    } else {
+                        "explore-map-cluster-art-${node.key}:${artRequest.key}"
+                    }
+                }
             } else {
                 "explore-map-node-${stableNodeKey(item.node)}"
             }

@@ -984,6 +984,52 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `tapping a drawn Explore cluster drills down without losing the map artwork on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        val map = page.locator("#explore-sight-map")
+        prepareSignatureEvidence(map)
+        val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
+        readyClusters.first().waitFor()
+        val source = readyClusters.evaluateAll("""
+            nodes => nodes.flatMap(n => {
+                const b = n.getBoundingClientRect();
+                const map = document.getElementById("explore-sight-map");
+                if (!map) return [];
+                const m = map.getBoundingClientRect();
+                const x = b.x + b.width / 2, y = b.y + b.height / 2;
+                // Keep the tap away from map edges, control overlay, and bottom chrome.
+                return x > m.left + 18 && x < m.right - 46 && y > m.top + 16 &&
+                    y < m.bottom - 16 && y > 0 && y < window.innerHeight - 100 ? [n.id] : [];
+            })
+        """.trimIndent())
+        val clusterId = (source as List<*>).firstOrNull()?.toString()
+            ?: error("No fully visible drawn cluster at the phone Explore overview")
+        val cluster = page.locator("[id='$clusterId']")
+        val key = clusterId.removePrefix("explore-map-cluster-art-")
+        val previousZoom = key.substringBefore('/').toInt()
+        val topArtwork = key.substringAfter(':')
+        assertTrue(cluster.getAttribute("aria-label")?.startsWith("Cluster of ") == true)
+        captureEvidence("explore-miniature-cluster-phone-dark", stable = true)
+
+        val target = checkNotNull(cluster.boundingBox())
+        page.touchscreen().tap(target.x + target.width / 2, target.y + target.height / 2)
+        cluster.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.waitForCondition {
+            page.locator("[id='explore-map-art-$topArtwork']").count() != 0 ||
+                (page.locator("[id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
+                    .evaluateAll("nodes => nodes.map(n => n.id)") as List<*>).any { value ->
+                    val id = value.toString()
+                    val child = id.removePrefix("explore-map-cluster-art-").removePrefix("explore-map-overlap-art-")
+                    (child.substringBefore('/').toIntOrNull() ?: -1) > previousZoom
+                }
+        }
+        captureEvidence("explore-miniature-cluster-drilldown-phone-dark", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Explore map draws signature glyphs and opens the actual attraction`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
