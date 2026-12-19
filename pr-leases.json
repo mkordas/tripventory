@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "dot:records-10-integrate-450-369",
+      "key": "pr:369",
+      "operation": "integrate merged shared #450 Flights test fix from exact main",
+      "expectedHead": "a301e39d2158f2475a040f8d2e9c88251c69a488",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:24:05.512Z",
+      "leaseUntil": "2026-12-19T14:32:05.512Z"
+    }
+  }
 }
