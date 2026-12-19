@@ -39,6 +39,19 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn("needs: [changes, verify-browser]", gate)
         self.assertIn('run: test "$MATRIX_RESULT" = success', gate)
 
+    def test_artifacts_are_downloaded_together_but_verified_before_execution(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        self.assertEqual(1, job.count("uses: actions/download-artifact@v5"))
+        self.assertIn("pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'", job)
+        self.assertIn("merge-multiple: false", job)
+        verification = job.split("- name: Verify the tested bundle revision", 1)[1].split("- name:", 1)[0]
+        self.assertIn('$(cat "$revision")" == "$actual"', verification)
+        self.assertIn('"$actual" == "$GITHUB_SHA"', verification)
+        self.assertIn("web-e2e-backend-jar/backend-*.jar", verification)
+        self.assertIn("$TRIPVENTORY_WEB_DIST_DIR/preview-web-mode.txt", verification)
+        self.assertLess(job.index("- name: Verify the tested bundle revision"), job.index("- name: Run PostGIS-backed web E2E"))
+
 
 if __name__ == "__main__":
     unittest.main()

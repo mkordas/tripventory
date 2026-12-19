@@ -238,6 +238,7 @@ private data class ExploreFacetOption(val code: String, val label: String, val s
 @Composable
 private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOption>, onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
+    val searchFocus = remember(facet) { FocusRequester() }
     var query by remember(facet) { mutableStateOf("") }
     val visible = filterExploreOptionsByQuery(options, query, ExploreFacetOption::code, ExploreFacetOption::label)
     val radio = facet == ExploreFacet.STATUS
@@ -271,11 +272,20 @@ private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOp
                     onValueChange = { query = it.take(100) },
                     label = { Text(strings.text(UiTextWorld.EXPLORE_FILTER_FIND)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("explore-facet-search"),
+                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).testTag("explore-facet-search"),
                 )
             }
             if (visible.isEmpty()) {
                 Text(strings.text(UiText.STATE_EMPTY), modifier = Modifier.padding(vertical = 8.dp))
+                if (query.isNotBlank()) {
+                    TextButton(
+                        onClick = {
+                            searchFocus.requestFocus()
+                            query = ""
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-facet-search-reset"),
+                    ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_RESET_SEARCH)) }
+                }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 192.dp)) {
                     items(visible, key = { it.code }) { item ->
