@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:466": {
-      "owner": "dot-recovery-1823-466-body",
-      "key": "pr:466",
-      "operation": "PR body screenshot selection",
-      "expectedHead": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
-      "baseHead": "446a8437edd6aa3d3c3997dfecb74967f9dc7ee8",
-      "acquiredAt": "2026-12-19T17:25:46.462Z",
-      "leaseUntil": "2026-12-19T17:45:46.462Z"
-    }
-  }
+  "leases": {}
 }
