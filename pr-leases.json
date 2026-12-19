@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:cross-pr-integration": {
+      "owner": "fix713",
+      "key": "new:cross-pr-integration",
+      "operation": "test(explore): click a serial marker after camera settles",
+      "expectedHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
+      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
+      "acquiredAt": "2026-12-19T06:15:26.465Z",
+      "leaseUntil": "2026-12-19T06:35:26.465Z"
+    }
+  }
 }
