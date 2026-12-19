@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "quality730",
+      "key": "pr:344",
+      "operation": "fix(wrapped): hydrate ratings on demand for the selected year",
+      "expectedHead": "3aac2ea3345b502ce512e66475fcd26f889ea3a4",
+      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "acquiredAt": "2026-12-19T06:32:49.539Z",
+      "leaseUntil": "2026-12-19T06:52:49.539Z"
+    }
+  }
 }
