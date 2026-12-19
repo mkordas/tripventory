@@ -86,9 +86,23 @@ jobs:
           fi
       - name: Verify path-rule table and screenshot selection tests
         run: |
-          bash scripts/test-ci-changes.sh
-          python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
-          python3 -m unittest discover -s scripts/tests -p 'test_pr_head_age.py'
+          # Both groups use separate temporary fixtures. Join before computing any
+          # outputs, and propagate either failure after printing both logs.
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          bash scripts/test-ci-changes.sh >"$work/path.log" 2>&1 &
+          path_tests=$!
+          (
+            set -e
+            python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
+            python3 -m unittest discover -s scripts/tests -p 'test_pr_head_age.py'
+          ) >"$work/screenshot.log" 2>&1 &
+          screenshot_tests=$!
+          rc=0
+          wait "$path_tests" || rc=1
+          wait "$screenshot_tests" || rc=1
+          cat "$work/path.log" "$work/screenshot.log"
+          exit "$rc"
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
