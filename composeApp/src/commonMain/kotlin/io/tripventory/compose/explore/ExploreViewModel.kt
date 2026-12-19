@@ -786,7 +786,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         // A refresh or a Been/Want action can change membership without changing the controls.
         // Panning alone must preserve selection, and must not run a global query.
         val previous = _uiState.value
-        val membershipChanged = base.query.filter != previous.query.filter ||
+        val membershipChanged = previous.statusFilterPending || base.query.filter != previous.query.filter ||
             base.catalogue !== previous.catalogue || exploreState != previous.stateSnapshot.state
         val selected = base.selectedPlaceId?.takeIf { id ->
             !membershipChanged || id in viewportResult.ids ||

@@ -407,6 +407,36 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `preview observes status membership when unchanged history becomes authoritative`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        for ((status, expected) in listOf(
+            ExploreStatusFilter.BEEN to null,
+            ExploreStatusFilter.NOT_BEEN to "p-fjord",
+        )) {
+            val vm = ExploreViewModel("acct-preview-status")
+            vm.camera.updateViewport(IntSize(900, 560), 1f)
+            vm.onViewportMeasured(900f)
+            vm.loadCatalogue(cat, "en")
+            vm.selectPlace("p-fjord")
+            vm.setStatus(status)
+            val pending = vm.uiState.value
+            assertTrue(pending.statusFilterPending)
+            assertEquals("p-fjord", pending.selectedPlaceId)
+
+            vm.updateExploreSnapshot(pending.stateSnapshot.copy(
+                serverRevision = "first-authoritative",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.FRESH,
+            ))
+
+            val resolved = vm.uiState.value
+            assertFalse(resolved.statusFilterPending)
+            assertEquals(pending.stateSnapshot.state, resolved.stateSnapshot.state)
+            assertEquals(expected, resolved.selectedPlaceId)
+        }
+    }
+
+    @Test
     fun `catalogue refresh closes a removed preview without changing the active filter`() = runTest {
         val places = basePlaces()
         val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
