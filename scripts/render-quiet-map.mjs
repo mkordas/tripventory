@@ -43,6 +43,8 @@ const server = createServer((req, res) => {
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const url = "http://127.0.0.1:" + server.address().port;
+const warsawLabels = { en: "Warsaw", pl: "Warszawa", de: "Warschau", es: "Varsovia",
+  fr: "Varsovie", it: "Varsavia", pt: "Varsóvia" };
 const cities = { warsaw: [21.0122, 52.2297], paris: [2.3522, 48.8566], rome: [12.4964, 41.9028],
   barcelona: [2.1734, 41.3851], lisbon: [-9.1393, 38.7223] };
 await mkdir(output, { recursive: true });
@@ -52,10 +54,11 @@ try {
   const page = await browser.newPage({ viewport: { width: 1120, height: 760 } });
   for (const [city, center] of Object.entries(cities)) {
     const views = [4, 8, 12, 16].map(zoom => ({ zoom, phone: false }));
-    if (city === "warsaw" || city === "barcelona") views.push({ zoom: 12, phone: true });
+    if (city === "barcelona") views.push({ zoom: 12, phone: true });
     if (city === "warsaw") {
-      views.push({ zoom: 12, phone: true, locale: "pl", expectedLabel: "Warszawa" });
-      views.push({ zoom: 12, phone: true, locale: "de", expectedLabel: "Warschau" });
+      for (const [locale, expectedLabel] of Object.entries(warsawLabels)) {
+        views.push({ zoom: 12, phone: true, locale, expectedLabel });
+      }
     }
     for (const { zoom, phone, locale = "en", expectedLabel } of views) {
       await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1120, height: 760 });
@@ -63,10 +66,14 @@ try {
       const features = await page.evaluate(({ style, city, center, zoom, locale, expectedLabel }) =>
         new Promise((resolve, reject) => {
           document.querySelector("#label").textContent = city + " • z" + zoom + " • " + locale + " • sample ring";
+          // Keep the shipped default style untouched for English; use the same
+          // metadata contract that an eventual in-app renderer will consume.
+          const languageGroups = style.metadata["tripventory:language-layers"];
+          const activeLabels = new Set(languageGroups[locale]);
           if (locale !== "en") {
             for (const layer of style.layers) {
-              if (layer.type === "symbol" && layer.id.startsWith("place-")) {
-                layer.layout.visibility = layer.id.endsWith("-" + locale) ? "visible" : "none";
+              if (layer.type === "symbol") {
+                layer.layout.visibility = activeLabels.has(layer.id) ? "visible" : "none";
               }
             }
           }
@@ -79,8 +86,13 @@ try {
             const data = map.queryRenderedFeatures().filter(feature => feature.layer.type !== "background");
             if (data.length === 0) return;
             clearTimeout(timer);
+            if (data.some(feature => feature.layer.type === "symbol" && !activeLabels.has(feature.layer.id))) {
+              reject(new Error("Unexpected active language layer in " + locale));
+              return;
+            }
             if (expectedLabel && !data.some(feature =>
               feature.layer.id === "place-city-major-" + locale &&
+              feature.properties.name === "Warszawa" &&
               feature.properties["name:" + locale] === expectedLabel)) {
               reject(new Error("Missing rendered local name " + expectedLabel + " in " + locale));
               return;
@@ -99,7 +111,8 @@ try {
         throw new Error("Clipped attribution: " + city + " z" + zoom + (phone ? " phone" : ""));
       }
       await page.screenshot({ path: join(output, city + "-z" + zoom + (phone ? "-phone" : "") + (locale !== "en" ? "-" + locale : "") + ".png") });
-      console.log(city + " z" + zoom + " rendered " + features + " vector features");
+      console.log(city + " z" + zoom + " " + locale + " rendered " + features + " vector features" +
+        (expectedLabel ? "; verified label " + expectedLabel : ""));
     }
   }
 } finally {

@@ -5,6 +5,7 @@ on:
       - 'composeApp/src/commonMain/composeResources/files/map/**'
       - 'scripts/validate-quiet-map-style.py'
       - 'scripts/render-quiet-map.mjs'
+      - 'composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/MapNodeLayer.kt'
       - '.github/workflows/quiet-map-style.yml'
   workflow_dispatch:
 permissions:
