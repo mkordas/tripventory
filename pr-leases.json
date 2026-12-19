@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:448": {
-      "owner": "dot:manual:records_10:448",
-      "key": "pr:448",
-      "operation": "wait for mobile Cards before opening Video",
-      "expectedHead": "e96f9d2b57bfc9c18ea96319b7a49ae78658c6a7",
-      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
-      "acquiredAt": "2026-12-19T13:20:50.224Z",
-      "leaseUntil": "2026-12-19T13:35:50.224Z"
-    }
-  }
+  "leases": {}
 }
