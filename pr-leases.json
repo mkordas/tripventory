@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "fix913",
-      "key": "pr:417",
-      "operation": "fix(airports): keep Explore history behavior on main",
-      "expectedHead": "1a4dee69284ac939801ead758dbfc33e2964c20d",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T08:14:12.529Z",
-      "leaseUntil": "2026-12-19T08:34:12.529Z"
-    }
-  }
+  "leases": {}
 }
