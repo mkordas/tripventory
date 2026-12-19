@@ -555,6 +555,7 @@ object UiTextWorld {
     const val EXPLORE_FILTER_CATEGORY = "explore.filter_category"
     const val EXPLORE_FILTER_CONTINENT = "explore.filter_continent"
     const val EXPLORE_FILTER_FIND = "explore.filter_find"
+    const val EXPLORE_FILTER_RESET_SEARCH = "explore.filter_reset_search"
     const val EXPLORE_SET_OPEN_MAP = "explore.set_open_map"
     const val EXPLORE_SEARCH_EVERYWHERE = "explore.search_everywhere"
     const val EXPLORE_SORT = "explore.sort"
