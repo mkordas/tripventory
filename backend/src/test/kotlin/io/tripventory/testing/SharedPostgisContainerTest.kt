@@ -5,6 +5,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.sql.DriverManager
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 @Testcontainers(disabledWithoutDocker = true)
@@ -50,6 +51,15 @@ class SharedPostgisContainerTest {
                     assertEquals(42, result.getInt(1))
                 }
             }
+        }
+    }
+
+    @Test
+    fun `reject names PostgreSQL would truncate before they could alias another suite database`() {
+        val fullName = "suite_" + "a".repeat(57)
+        assertEquals(63, fullName.length)
+        for (tooLong in listOf(fullName + "_a", fullName + "_b")) {
+            assertFailsWith<IllegalArgumentException> { SharedPostgisContainer.jdbcUrlFor(tooLong) }
         }
     }
 

@@ -11,6 +11,8 @@ import java.sql.DriverManager
  */
 object SharedPostgisContainer {
     private const val TEMPLATE_NAME = "tripventory_postgis_template"
+    // PostgreSQL folds overlength identifiers to 63 bytes. These names are ASCII.
+    private val databaseNamePattern = Regex("[a-z][a-z0-9_]{0,62}")
     private val container: PostgreSQLContainer by lazy {
         PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
@@ -49,7 +51,7 @@ object SharedPostgisContainer {
 
     @Synchronized
     fun jdbcUrlFor(databaseName: String): String {
-        require(databaseName != TEMPLATE_NAME && databaseName.matches(Regex("[a-z][a-z0-9_]*"))) {
+        require(databaseName != TEMPLATE_NAME && databaseNamePattern.matches(databaseName)) {
             "Unsupported test database name: $databaseName"
         }
         val started = container
