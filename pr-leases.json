@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:manual1014:body:350",
-      "key": "pr:350",
-      "operation": "Document actual 61-candidate coverage and validation",
-      "expectedHead": "66391ee6f8a609b14ed594ac5b38e24aab8c11ea",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:25:02.491Z",
-      "leaseUntil": "2026-12-19T10:45:02.491Z"
-    }
-  }
+  "leases": {}
 }
