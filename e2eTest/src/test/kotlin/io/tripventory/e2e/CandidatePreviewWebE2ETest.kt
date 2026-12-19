@@ -74,6 +74,63 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `official scores recover independently and candidate search still accepts the keyboard`() = withFailureArtifact {
+        val scorePath = "**/api/v1/explore/candidate-preview/approved-scores"
+        var initialScores: Route? = null
+        var scoreRequests = 0
+        var geometryRequests = 0
+        page.onRequest { request ->
+            if (request.url().endsWith("/api/v1/explore/candidate-preview")) geometryRequests++
+        }
+        page.route(scorePath) { route ->
+            if (++scoreRequests == 1) initialScores = route else route.resume()
+        }
+        try {
+            openPreview()
+            page.waitForCondition { initialScores != null }
+            val loading = page.locator("#candidate-preview-scores-loading")
+            val retry = page.locator("#candidate-preview-scores-retry")
+            val sort = page.locator("#candidate-preview-score-sort")
+            assertThat(loading).isVisible()
+            assertThat(sort).hasCount(0)
+            val loadedGeometry = geometryRequests
+            val failedRequest = checkNotNull(initialScores)
+            val injectedError = "503 GET ${failedRequest.request().url()}"
+            failedRequest.fulfill(Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+            page.waitForCondition { injectedError in serverErrorResponses }
+            serverErrorResponses.remove(injectedError)
+            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+
+            assertThat(page.locator("#candidate-preview-scores-failed")).isVisible()
+            assertThat(page.locator("#candidate-preview-map")).isVisible()
+            assertThat(retry).isEnabled()
+            retry.scrollComposeInMainList()
+            captureEvidence("candidate-approved-scores-retry-wide")
+            retry.clickComposeInMainList()
+            sort.waitFor()
+            assertThat(retry).hasCount(0)
+            assertEquals(2, scoreRequests)
+            assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
+
+            val search = page.locator("#candidate-preview-search")
+            search.clickComposeInMainList()
+            page.keyboard().insertText("no match xvzz0")
+            assertThat(page.locator("#candidate-preview-empty")).isVisible()
+            // The same keyboard focus must stay in the search as the map and result list disappear.
+            page.keyboard().press("Control+A")
+            page.keyboard().insertText("Ha Long Bay")
+            val result = page.locator("#candidate-preview-item-ha-long-bay")
+            result.waitFor()
+            assertThat(page.locator("#candidate-preview-empty")).hasCount(0)
+            result.clickComposeInMainList()
+            assertThat(page.locator("#candidate-preview-detail #sight-score-profile")).containsText("Tripventory Score")
+        } finally {
+            page.unroute(scorePath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `a regular account sees an approved candidate score without enabling the private pilot`() = withFailureArtifact {
         openPreview()

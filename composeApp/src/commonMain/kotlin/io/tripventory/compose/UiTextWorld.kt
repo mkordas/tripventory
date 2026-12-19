@@ -513,6 +513,8 @@ object UiTextWorld {
     const val SIGHT_PHOTO_CREDIT = "sight.photo.credit"
     const val SIGHT_PHOTO_SOURCE = "sight.photo.source"
     const val SIGHT_SCORE_TITLE = "sight.score.title"
+    const val SIGHT_SCORE_LOADING = "sight.score.loading"
+    const val SIGHT_SCORE_LOAD_FAILED = "sight.score.load_failed"
     const val SIGHT_SCORE_WOW = "sight.score.wow"
     const val SIGHT_SCORE_UNIQUE = "sight.score.unique"
     const val SIGHT_SCORE_SIGNIFICANCE = "sight.score.significance"

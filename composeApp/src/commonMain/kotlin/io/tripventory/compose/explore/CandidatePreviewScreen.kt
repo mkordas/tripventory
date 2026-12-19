@@ -144,8 +144,15 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
         }
         pilotAllowed = allowed == true
     }
-    LaunchedEffect(accountNamespace, api, retry) {
-        cancellableRunCatching { api.approvedCandidateScores() }.onSuccess { approvedScores = it }
+    var scoreRetry by remember(accountNamespace, api) { mutableStateOf(0) }
+    var scoreLoading by remember(accountNamespace, api) { mutableStateOf(true) }
+    var scoreFailed by remember(accountNamespace, api) { mutableStateOf(false) }
+    LaunchedEffect(accountNamespace, api, retry, scoreRetry) {
+        scoreLoading = true
+        cancellableRunCatching { api.approvedCandidateScores() }
+            .onSuccess { approvedScores = it; scoreFailed = false }
+            .onFailure { scoreFailed = true }
+        scoreLoading = false
     }
     var pilotError by remember(accountNamespace) { mutableStateOf<String?>(null) }
     fun resetPilotSelection() {
@@ -220,6 +227,29 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
         if (current == null) {
             if (loading) Text(strings.text(UiText.STATE_LOADING))
             return@Column
+        }
+        if (scoreLoading || scoreFailed) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    strings.text(
+                        if (scoreLoading) UiTextWorld.SIGHT_SCORE_LOADING else UiTextWorld.SIGHT_SCORE_LOAD_FAILED
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f)
+                        .testTag(if (scoreLoading) "candidate-preview-scores-loading" else "candidate-preview-scores-failed"),
+                )
+                if (scoreFailed) {
+                    TextButton(
+                        onClick = { scoreLoading = true; scoreRetry++ },
+                        enabled = !scoreLoading,
+                        modifier = Modifier.testTag("candidate-preview-scores-retry"),
+                    ) { Text(strings.text(UiText.STATE_RETRY)) }
+                }
+            }
         }
         OutlinedTextField(
             value = query, onValueChange = { query = it; selected = null }, singleLine = true,

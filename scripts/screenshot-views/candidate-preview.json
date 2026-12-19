@@ -8,6 +8,7 @@
     ["candidate-reviewed-score-card-saved", "desktop"],
     ["candidate-reviewed-score-card-saved-phone", "mobile"],
     ["candidate-approved-score-phone", "mobile"],
+    ["candidate-approved-scores-retry-wide", "desktop"],
     ["candidate-approved-score-comparison", "desktop"],
     ["candidate-approved-score-filter", "desktop"],
     ["approved-iguazu-photo-detail", "desktop"]
