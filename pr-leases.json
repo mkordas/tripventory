@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-owner-decision-check": {
+      "owner": "dot:ci1555:C",
+      "key": "new:ci-owner-decision-check",
+      "operation": "Open CI scope fix for exact Owner Decision Doctor path",
+      "expectedHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
+      "baseHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
+      "acquiredAt": "2026-12-19T14:57:19.651Z",
+      "leaseUntil": "2026-12-19T15:17:19.651Z"
+    }
+  }
 }
