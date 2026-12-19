@@ -248,12 +248,9 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val surpriseCandidates = remember(
-        uiState.catalogue?.index,
-        uiState.query.filter,
-        uiState.stateSnapshot.state,
-    ) {
-        uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, uiState.stateSnapshot.state)
+    val knownPlaceState = uiState.stateSnapshot.state.takeIf { uiState.stateKnown }
+    val surpriseCandidates = remember(uiState.catalogue?.index, uiState.query.filter, knownPlaceState) {
+        uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, knownPlaceState)
     }
     val surpriseSeed = remember(accountNamespace, uiState.catalogue?.version) {
         accountNamespace.hashCode() * 31 + uiState.catalogue?.version.orEmpty().hashCode()
@@ -582,6 +579,7 @@ internal fun ExploreMapScreen(
                                     index = uiState.catalogue?.index,
                                     filter = uiState.query.filter,
                                     state = uiState.stateSnapshot.state,
+                                    stateKnown = uiState.stateKnown,
                                     onRadiusChange = { setAroundMeRadius(it) },
                                     onSelectPlace = viewModel::selectPlaceAndCenter,
                                     onOpenPlace = openEntity,
@@ -645,6 +643,7 @@ internal fun ExploreMapScreen(
                                         index = uiState.catalogue?.index,
                                         filter = uiState.query.filter,
                                         state = uiState.stateSnapshot.state,
+                                        stateKnown = uiState.stateKnown,
                                         onRadiusChange = { setAroundMeRadius(it) },
                                         onSelectPlace = viewModel::selectPlaceAndCenter,
                                         onOpenPlace = openEntity,
@@ -887,6 +886,7 @@ private fun PhoneExploreSheetLayout(
                             index = uiState.catalogue?.index,
                             filter = uiState.query.filter,
                             state = uiState.stateSnapshot.state,
+                            stateKnown = uiState.stateKnown,
                             onRadiusChange = onAroundMeRadiusChange,
                             onSelectPlace = viewModel::selectPlaceAndCenter,
                             onOpenPlace = onOpenEntity,

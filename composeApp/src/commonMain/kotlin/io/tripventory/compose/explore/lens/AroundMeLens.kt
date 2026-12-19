@@ -85,11 +85,13 @@ internal fun aroundMeHits(
 
 internal fun nearestUncollectedPlaceId(
     hits: List<Hit>,
-    state: ExploreState,
-): String? = hits
-    .filter { state.inkStateOf(it.placeId).let { status -> status == InkState.GHOST || status == InkState.WANT } }
-    .minByOrNull { it.distanceMeters }
-    ?.placeId
+    state: ExploreState?,
+): String? {
+    if (state == null) return null
+    return hits.filter { state.inkStateOf(it.placeId).let { status -> status == InkState.GHOST || status == InkState.WANT } }
+        .minByOrNull { it.distanceMeters }
+        ?.placeId
+}
 
 internal fun nextAroundMeRadiusIndex(current: Int): Int? =
     (current + 1).takeIf { it < aroundMeRadiiMeters.size }
@@ -132,6 +134,7 @@ internal fun AroundMeResults(
     index: ExploreIndex?,
     filter: ExploreFilter,
     state: ExploreState,
+    stateKnown: Boolean,
     onRadiusChange: (Int) -> Unit,
     onSelectPlace: (String) -> Unit,
     onOpenPlace: (String) -> Unit,
@@ -142,7 +145,8 @@ internal fun AroundMeResults(
     val hits = remember(index, filter, state, session.origin, radiusMeters) {
         aroundMeHits(index, filter, state, session.origin, radiusMeters)
     }
-    val nearestUncollected = remember(hits, state) { nearestUncollectedPlaceId(hits, state) }
+    val knownState = state.takeIf { stateKnown }
+    val nearestUncollected = remember(hits, knownState) { nearestUncollectedPlaceId(hits, knownState) }
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("explore-around-results"),

@@ -633,16 +633,38 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Public fixture near the Taj Mahal; do not use the test runner's or owner's location.
         context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
         context.grantPermissions(listOf("geolocation"))
-        page.navigate("$webBaseUrl/#/explore")
-        assertThat(page.locator("#explore-sight-map")).isVisible()
-        page.locator("#explore-lens-around").clickComposeInMainList()
-        assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
-        val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
-            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
-        assertThat(nearby).isVisible()
-        assertThat(nearby).containsText("Closest unvisited place")
-        assertTrue("°" !in nearby.textContent().orEmpty(), "Sub-50 m results must not suggest a precise compass bearing")
-        captureEvidence("explore-around-granted-wide")
+        val stateRoute = "**/api/v1/explore/state"
+        val held = mutableListOf<com.microsoft.playwright.Route>()
+        var stateReleased = false
+        page.route(stateRoute) { route ->
+            if (stateReleased) route.resume() else held += route
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore")
+            assertThat(page.locator("#explore-sight-map")).isVisible()
+            page.waitForCondition { held.isNotEmpty() }
+            val surprise = page.locator("#explore-lens-surprise")
+            assertThat(surprise).isDisabled()
+            page.locator("#explore-lens-around").clickComposeInMainList()
+            assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
+            val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
+                .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+            assertThat(nearby).isVisible()
+            assertThat(nearby.getByText("Closest unvisited place")).hasCount(0)
+            assertThat(surprise).isDisabled()
+            assertTrue("°" !in nearby.textContent().orEmpty(), "Sub-50 m results must not suggest a precise compass bearing")
+
+            stateReleased = true
+            val pending = held.toList()
+            held.clear()
+            pending.forEach { it.resume() }
+            assertThat(surprise).isEnabled()
+            assertThat(nearby).containsText("Closest unvisited place")
+            captureEvidence("explore-around-granted-wide")
+        } finally {
+            held.forEach { it.resume() }
+            page.unroute(stateRoute)
+        }
     }
 
     private fun exerciseDeniedAroundMe(beforeToggle: () -> Unit = {}, afterToggle: () -> Unit = {}) {

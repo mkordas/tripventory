@@ -105,6 +105,7 @@ class ExploreLensTest {
         )
 
         assertEquals(listOf("collected", "uncollected"), hits.map { it.placeId })
+        assertNull(nearestUncollectedPlaceId(hits, null), "Public results do not prove an uncollected place")
         assertEquals("uncollected", nearestUncollectedPlaceId(hits, state))
     }
 
@@ -158,6 +159,7 @@ class ExploreLensTest {
             categories = setOf("LANDMARK"),
         )
 
+        assertTrue(uncollectedPlaceIds(index, filter, null).isEmpty(), "Unknown private state is not an empty footprint")
         val ids = uncollectedPlaceIds(index, filter, ExploreState(footprintBeenIds = setOf("filtered-collected")))
 
         assertEquals(listOf("filtered-uncollected"), ids)

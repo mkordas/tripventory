@@ -26,9 +26,9 @@ import io.tripventory.shared.explore.ExploreStatusFilter
 internal fun uncollectedPlaceIds(
     index: ExploreIndex?,
     filter: ExploreFilter,
-    state: ExploreState,
+    state: ExploreState?,
 ): List<String> {
-    if (index == null) return emptyList()
+    if (index == null || state == null) return emptyList()
     return index
         .query(ExploreQuery(bounds = null, filter = filter.copy(status = ExploreStatusFilter.NOT_BEEN)), state)
         .ids
