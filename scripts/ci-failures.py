@@ -30,6 +30,36 @@ TEST_STEPS = {
 LIMIT = 60
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
+# Only literal selectors reviewed from the repository's E2E tests may reach output.
+# A syntactically valid CSS ID can still contain an account or record identifier.
+PLAYWRIGHT_REVIEWED_IDS = frozenset({
+    "#discovery-sight-card",
+    "#flight-origin-focus-ready",
+    "#motion-keyboard",
+})
+PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
+PLAYWRIGHT_ID_WAIT = re.compile(
+    r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
+    r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
+)
+
+
+PLAYWRIGHT_TEST_CLASS = re.compile(r"io\.tripventory\.e2e\.([A-Za-z][A-Za-z0-9]{0,60}WebE2ETest)")
+PLAYWRIGHT_STACK_FRAME = re.compile(
+    r"(?m)^[ \t]+at (?:app//)?(?P<owner>io\.tripventory\.e2e\.[A-Za-z][A-Za-z0-9]{0,70})"
+    r"\.[A-Za-z0-9_$]+\((?P<file>[A-Za-z][A-Za-z0-9]{0,70}\.kt):(?P<line>[1-9][0-9]{0,4})\)$"
+)
+
+
+def playwright_source_site(classname, stack):
+    owner = PLAYWRIGHT_TEST_CLASS.fullmatch(classname)
+    if owner is None:
+        return None
+    filename = owner[1] + ".kt"
+    for frame in PLAYWRIGHT_STACK_FRAME.finditer(stack[:8192]):
+        if frame["owner"] == classname and frame["file"] == filename:
+            return f"{filename}:{frame['line']}"
+    return None
 
 
 def gh(repo, path, *, paginate=False, output=None):
@@ -78,6 +108,21 @@ def assertions_from_reports(reports):
                     continue
                 message = element.get("message") or element.text or ""
                 first = next((line.strip() for line in message.splitlines() if line.strip()), kind)
+                if (element.get("type") == PLAYWRIGHT_TIMEOUT_TYPE or first == PLAYWRIGHT_TIMEOUT_TYPE
+                        or first.startswith(f"{PLAYWRIGHT_TIMEOUT_TYPE}:")):
+                    # Even the first Playwright line may contain raw selectors or private URLs.
+                    first = PLAYWRIGHT_TIMEOUT_TYPE
+                    candidates = chain(
+                        PLAYWRIGHT_ID_WAIT.finditer((element.text or "")[:8192]),
+                        PLAYWRIGHT_ID_WAIT.finditer(message[:8192]),
+                    )
+                    call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
+                    if call:
+                        first += f"; waiting for {call['id']} to be {call['state']}"
+                    if not call:
+                        site = playwright_source_site(test.get("classname", ""), element.text or "")
+                        if site:
+                            first += f"; at {site}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:
@@ -198,8 +243,10 @@ def inspect(repo, ident, expected):
             return 2, ["PENDING: no Tripventory CI run for the current PR head/base."]
     else:
         run = gh(repo, f"actions/runs/{ident}")
-        if run["id"] != ident:
+        if run["id"] != ident or not SHA.fullmatch(run.get("head_sha") or ""):
             raise ValueError("invalid run metadata")
+        if expected and run["head_sha"] != expected:
+            return 2, ["Workflow run HEAD differs from the requested SHA; no CI diagnosis."]
 
     jobs = jobs_for_attempt(repo, run)
     if by_pr:
@@ -217,7 +264,8 @@ def inspect(repo, ident, expected):
         current_run = pr_run(repo, current, ready)
     else:
         current_run = gh(repo, f"actions/runs/{ident}")
-    if not current_run or (current_run["id"], current_run["run_attempt"]) != (run["id"], run["run_attempt"]):
+    if not current_run or any(current_run.get(key) != run.get(key)
+                              for key in ("id", "run_attempt", "head_sha")):
         return 2, ["Workflow run or attempt changed; previous diagnosis discarded."]
     return 0, lines
 
@@ -225,7 +273,7 @@ def inspect(repo, ident, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
-    parser.add_argument("--expect-head", help="exact pushed SHA required in PR mode")
+    parser.add_argument("--expect-head", help="verify the exact pushed SHA in PR or explicit run mode")
     parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")
     args = parser.parse_args()
     ident = args.pr_or_run
@@ -248,9 +296,8 @@ def main():
             lines = assertions_from_reports(chain((first,), reports))
             code = 0
         else:
-            if not ident or ident < 1 or (args.expect_head and
-                                         (ident >= 1_000_000_000 or not SHA.fullmatch(args.expect_head))):
-                parser.error("provide a positive PR/run ID; --expect-head requires PR mode and a full SHA")
+            if not ident or ident < 1 or (args.expect_head is not None and not SHA.fullmatch(args.expect_head)):
+                parser.error("provide a positive PR/run ID; --expect-head requires a full SHA")
             code, lines = inspect(repo_name(), ident, args.expect_head)
         for i, line in enumerate(lines):
             if i >= LIMIT:

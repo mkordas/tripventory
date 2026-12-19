@@ -696,6 +696,7 @@ fun App(
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },

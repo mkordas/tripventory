@@ -32,15 +32,40 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
             if (rows.any { it.iata == q && it.airport.geoEntityId != airport.geoEntityId }) return emptyList()
             return listOf(airport)
         }
-        return rows.mapNotNull { row -> score(row, q).takeIf { it > 0 }?.let { it to row } }
-            .sortedWith(
-                compareByDescending<Pair<Int, Row>> { it.first }
-                    .thenBy { it.second.airport.lifecycleStatus != "ACTIVE" }
-                    .thenBy { it.second.iata }
-                    .thenBy { it.second.airport.geoEntityId }
-            )
+        if (limit <= BOUNDED_RESULT_LIMIT) return bestMatches(q, limit)
+        return rows.mapNotNull { row -> score(row, q).takeIf { it > 0 }?.let { Ranked(row, it) } }
+            .sortedWith { a, b -> compareRank(a.row, a.score, b) }
             .take(limit)
-            .map { it.second.airport }
+            .map { it.row.airport }
+    }
+
+    private class Ranked(val row: Row, val score: Int)
+
+    /** Keep only the small requested prefix when a broad query matches many airports. */
+    private fun bestMatches(query: String, limit: Int): List<AirportSnapshotEntryDto> {
+        val best = ArrayList<Ranked>(limit)
+        for (row in rows) {
+            val value = score(row, query)
+            if (value == 0 || (best.size == limit && compareRank(row, value, best.last()) >= 0)) continue
+            // Insert after equal-ranked rows to retain the old stable sort's input order.
+            var lower = 0
+            var upper = best.size
+            while (lower < upper) {
+                val middle = (lower + upper) / 2
+                if (compareRank(row, value, best[middle]) < 0) upper = middle else lower = middle + 1
+            }
+            if (best.size == limit) best.removeAt(best.lastIndex)
+            best.add(lower, Ranked(row, value))
+        }
+        return best.map { it.row.airport }
+    }
+
+    private fun compareRank(row: Row, value: Int, ranked: Ranked): Int {
+        val other = ranked.row
+        return ranked.score.compareTo(value).takeIf { it != 0 }
+            ?: (row.airport.lifecycleStatus != "ACTIVE").compareTo(other.airport.lifecycleStatus != "ACTIVE").takeIf { it != 0 }
+            ?: row.iata.compareTo(other.iata).takeIf { it != 0 }
+            ?: row.airport.geoEntityId.compareTo(other.airport.geoEntityId)
     }
 
     private fun score(row: Row, q: String): Int = when {
@@ -62,6 +87,8 @@ class AirportSearchIndex(airports: List<AirportSnapshotEntryDto>) {
         text.startsWith(q) || text.contains(" $q") || text.contains("-$q")
 
     companion object {
+        private const val BOUNDED_RESULT_LIMIT = 32
+
         private val folds: Map<Char, String> = buildMap {
             fun add(target: String, chars: String) = chars.forEach { put(it, target) }
             add("a", "àáâãäåāăąǎ"); add("c", "çćĉċč"); add("d", "ďđð"); add("e", "èéêëēĕėęě")

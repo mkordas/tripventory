@@ -141,11 +141,11 @@ For a manual fallback, create a Codespace from the PR branch using **Tripventory
 
 ## Run locally
 
-Start the database:
+For manual development with Docker, start PostGIS and wait for its health check.
+A fresh checkout needs no `.env` file for the built-in local defaults.
 
 ```bash
-cp .env.example .env
-docker compose up -d postgres
+docker compose up -d --wait postgres
 ```
 
 Start the backend:
@@ -182,6 +182,9 @@ Create OAuth client IDs in the same Google Cloud project and configure the conse
   ```
 - **Android:** register package `io.tripventory.app` and the SHA-1 fingerprints for every signing certificate (debug, internal release and production). Pass the Web client ID to the build as `GOOGLE_WEB_CLIENT_ID` or `-PgoogleWebClientId=...`; Credential Manager requests a Google ID token for that server client ID, which the client exchanges for a first-party rotating refresh-token session.
 - **iOS:** register bundle ID `io.tripventory.app`, then copy `iosApp/Tripventory/GoogleAuth.example.xcconfig` to `GoogleAuth.xcconfig` and set `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_REVERSED_CLIENT_ID`. The Swift host only bridges the Google SDK; the login screen and app state are Compose/Kotlin.
+
+**Optional native Wrapped share links.** Leave the web origin unset for PNG-only sharing. To enable links, use the HTTPS origin (no path or fragment) of your own Tripventory web app, configured against the same backend as the native app. The address contains a viewing token, so do not point it at another service. Android accepts `TRIPVENTORY_WEB_BASE_URL` or `-PtripventoryWebBaseUrl=...`; iOS reads `TRIPVENTORY_WEB_BASE_URL` in your local `GoogleAuth.xcconfig` (write `https:/$()/your-host` so the URL is not truncated as a comment).
+
 - **Backend:** set `GOOGLE_OAUTH_CLIENT_IDS` to a comma-separated allowlist of Web/server OAuth client IDs accepted by the API, `GOOGLE_OAUTH_ISSUERS=https://accounts.google.com,accounts.google.com`, and optionally `GOOGLE_OAUTH_JWKS_URI` (default `https://www.googleapis.com/oauth2/v3/certs`). First-party session lifetimes and cookie settings can be tuned via `TRIPVENTORY_SESSION_ACCESS_TTL` (default `15m`), `TRIPVENTORY_SESSION_REFRESH_TTL` (default `30d`), `TRIPVENTORY_SESSION_MAX_LIFETIME` (default `90d`), `TRIPVENTORY_SESSION_COOKIE_SECURE` (default `true`), and `TRIPVENTORY_SESSION_COOKIE_SAME_SITE` (default `Lax`).
 
 OAuth client IDs are public identifiers, not client secrets. Never commit service-account credentials or OAuth client secrets. The API verifies Google token signature, expiry, issuer and audience; it uses Google's `sub` as the external identity key and never uses the email address to merge accounts. First-party session access tokens stay in memory only, refresh tokens are stored strictly as SHA-256 hashes in PostgreSQL and rotated on every refresh, and replaying a previously rotated refresh token revokes the entire session family.
@@ -258,7 +261,7 @@ The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, histor
 ./gradlew runLocalWebE2E        # PostGIS + backend + Wasm + Playwright
 ```
 
-CI runs JVM/PostGIS, Android emulator, Xcode simulator and Chromium/Firefox/WebKit jobs independently. Full instructions are in `docs/testing/TEST_STRATEGY.md` and `docs/testing/RUN_E2E_LOCALLY.md`.
+[CI](.github/workflows/ci.yml) selects platform jobs from the tested changes. On a normal PR, applicable Web smoke runs in four Chromium shards (Explore, Flights, Wrapped and Catalogue); the Chromium gate requires all selected shards to pass. The nightly schedule and a manual dispatch with `full_e2e` enabled run the full Chromium suite plus the `cross-browser` subset on Firefox and WebKit. An absent Firefox/WebKit result on an ordinary PR is expected, not a missing test result. See the [test strategy](docs/testing/TEST_STRATEGY.md) and [local E2E guide](docs/testing/RUN_E2E_LOCALLY.md).
 
 ## Product boundaries and roadmap discipline
 

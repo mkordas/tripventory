@@ -1,5 +1,6 @@
 package io.tripventory.shared.api
 
+import io.tripventory.shared.explore.autovisit.VisitProfile
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,7 +19,9 @@ data class PlaceSnapshotDto(
 data class ExploreEdition(
     val activeAttractionCount: Int,
     val unescoKindsByRef: Map<String, String>,
-    val curatedIdsBySet: Map<String, List<String>> = emptyMap()
+    val curatedIdsBySet: Map<String, List<String>> = emptyMap(),
+    /** Version of the reviewed automatic-visit profile bundle the per-place modes were resolved with (TV-819). */
+    val visitProfileVersion: String? = null
 ) {
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
 }
@@ -85,8 +88,11 @@ data class ExploreMetadata(
     val localizedNames: Map<String, String> = emptyMap(),
     val componentPoints: List<SnapshotPoint> = emptyList(),
     val aliasConflict: Boolean = false,
+    /** Profile bundle version that resolved [autoVisit]; a mismatch with the local bundle means `OFF`. */
     val profileVersion: String? = null,
     val autoVisit: String = "OFF",
+    /** The reviewed profile, shipped only when [autoVisit] is not `OFF`, so mode and geometry sync atomically. */
+    val visitProfile: VisitProfile? = null,
     val unescoRef: String? = null,
     /** Localized catalogue descriptions for standalone sights, including withdrawn historical entries. */
     val localizedDescriptions: Map<String, String> = emptyMap(),

@@ -28,7 +28,8 @@ internal fun CollectionArtwork(
     entityType: String = "ATTRACTION",
     fallbackCategory: CollectibleCategory = CollectibleCategory.LANDMARK,
     onPublishedArt: ((Boolean) -> Unit)? = null,
-    thumbnailCategoryCode: String? = null
+    thumbnailCategoryCode: String? = null,
+    artInkState: InkState? = null,
 ) {
     val category = CollectibleCategory.fromPlaceCode(categoryCode)
         ?.takeUnless { it == CollectibleCategory.LANDMARK &&
@@ -63,7 +64,7 @@ internal fun CollectionArtwork(
     Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
         .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
         if (entityType == "ATTRACTION") {
-            PlaceArt(artKey, category, if (visited) InkState.INKED else InkState.GHOST, 44.dp,
+            PlaceArt(artKey, category, artInkState ?: if (visited) InkState.INKED else InkState.GHOST, 44.dp,
                 reducedMotion = true, missingArt = fallback, onArtReady = onPublishedArt)
         } else fallback()
     }

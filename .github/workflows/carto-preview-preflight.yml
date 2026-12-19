@@ -1,0 +1,32 @@
+name: CARTO main preview preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+# This validates source admission only. It never uses an environment, secret,
+# preview URL, Codespace, or PR artifact, and cannot deploy.
+jobs:
+  admission:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Require branch protection before checkout
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          if [[ "$REF_PROTECTED" != true ]]; then
+            echo '::error::CARTO preview requires an owner-approved protection rule for main.'
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate protected main source
+        run: bash scripts/preview-main-preflight.sh

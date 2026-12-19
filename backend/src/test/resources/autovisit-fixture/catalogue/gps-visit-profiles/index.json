@@ -1,0 +1,21 @@
+{
+ "bundleVersion": "cb77f66b9fe1b79c",
+ "profiles": {
+  "a0000000-0000-4000-8000-000000000001": {
+   "sha256": "33e2d3be717a66411ad47361d61a2d49d09076f398f92e1f9ce89ab00b0093d0",
+   "version": 1
+  },
+  "a0000000-0000-4000-8000-000000000002": {
+   "sha256": "2f8f1e62e1d578946b130b065b8357cceb0e7464b308a92655eb1a32eafafbe0",
+   "version": 1
+  },
+  "a0000000-0000-4000-8000-000000000003": {
+   "sha256": "ac0eaa51cdbbda97933bb515bc1aa8b7a40903785b445daa690434ad575e6eb7",
+   "version": 1
+  }
+ },
+ "schemaVersion": 1,
+ "shards": [
+  "a"
+ ]
+}

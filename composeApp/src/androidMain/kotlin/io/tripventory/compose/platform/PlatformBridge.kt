@@ -25,6 +25,14 @@ actual fun platformSetRouteHash(hash: String) {
 // Native apps copy through the Compose clipboard (see FlightDetailPage), not through a browser call.
 actual fun platformCopyText(text: String): Boolean = false
 
+actual suspend fun platformCopyTextConfirmed(text: String): Boolean? = null
+
+private var configuredWebBaseUrl: String? = null
+
+actual fun initializePlatformWebBaseUrl(url: String?) {
+    configuredWebBaseUrl = url?.trim()?.takeIf(String::isNotEmpty)
+}
+
 /** Writes the file to the app cache and opens the system share sheet (calendar apps accept `text/calendar`). */
 @Composable
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
@@ -172,4 +180,4 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
     }
 }
 
-actual fun platformWebBaseUrl(): String? = null
+actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl

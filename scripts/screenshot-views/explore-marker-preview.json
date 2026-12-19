@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    [
+      "explore-marker-preview-wide-dark",
+      "desktop"
+    ],
+    [
+      "explore-marker-preview-phone-dark",
+      "mobile"
+    ],
+    [
+      "explore-serial-components-wide-dark",
+      "desktop"
+    ],
+    [
+      "explore-serial-components-phone-dark",
+      "mobile"
+    ],
+    [
+      "explore-expanded-results-phone-dark",
+      "mobile"
+    ],
+    [
+      "explore-expanded-result-detail-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 100,
+      "order": 0,
+      "patterns": [
+        "*exploreplacepreview*"
+      ]
+    }
+  ]
+}

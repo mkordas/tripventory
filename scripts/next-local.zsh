@@ -74,22 +74,15 @@ esac
 if [[ "$cmd" == /ci ]]; then
   (
     revision="$(git -C "$repo" rev-parse --verify 'origin/main^{commit}')"
+    git -C "$repo" cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
+      die 'origin/main nie zawiera wspólnego /ci. Odśwież przejrzane origin/main i spróbuj ponownie.'
     scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
     trap 'rm -rf -- "$scratch"' EXIT
     mkdir "$scratch/scripts"
-    for script in wait-ci.py ci-failures.sh ci-failures.py; do
+    for script in next-workflow.sh wait-ci.py ci-failures.sh ci-failures.py; do
       git -C "$repo" show "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
-    export GITHUB_REPOSITORY=mkordas/tripventory
-    rc=0
-    python3 -I "$scratch/scripts/wait-ci.py" "$2" --expect-head "${3:l}" --once --summary-only >"$scratch/status" || rc=$?
-    cat "$scratch/status"
-    if (( rc == 1 )); then
-      # The waiter has already established that this PR/head has a red required run.
-      # The reader independently discards changed revisions and leaves the verdict alone.
-      bash "$scratch/scripts/ci-failures.sh" "$2" --expect-head "${3:l}" || true
-    fi
-    exit "$rc"
+    bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
   )
   exit $?
 fi
@@ -208,7 +201,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && python3 -I scripts/next-packet.py --next "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -246,13 +239,22 @@ args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --
 if [[ "$cmd" == /resume ]]; then
   args+=(resume --last)
 else
-  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Request one-time approval for that exact command first; it needs to write shared Git worktree metadata. Stop on any collision or uncertainty. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
+  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Request one-time approval for that exact command first; it needs to write shared Git worktree metadata. Stop on any collision or uncertainty. After a successful claim, continue that branch without claiming again. Use an explicit push to the existing draft branch without -u. On the first Git metadata permission denial, stop before retrying or reading more; report the exact blocked action and request approval only for that action if needed. Continue from packet paths and bounded symbol/line ranges; no broad file dumps. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
   if [[ "$verify_mode" == ci-only ]]; then
     prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
   fi
   args+=("$prompt")
 fi
 check_model_access
+# A normal commit can trigger opportunistic pack-refs in the shared Git directory.
+# Scope these two overrides to the interactive session; preserve inherited Git config.
+git_config_count="${GIT_CONFIG_COUNT:-0}"
+[[ "$git_config_count" == <0-999998> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
+git_config_count=$(( 10#$git_config_count ))
+export "GIT_CONFIG_KEY_$git_config_count=maintenance.auto" "GIT_CONFIG_VALUE_$git_config_count=false"
+(( git_config_count += 1 ))
+export "GIT_CONFIG_KEY_$git_config_count=gc.auto" "GIT_CONFIG_VALUE_$git_config_count=0"
+export GIT_CONFIG_COUNT=$(( git_config_count + 1 ))
 if [[ "$cmd" == /next ]]; then
   print -r -- "$local_model $local_effort" > "$selection/runtime"
 fi

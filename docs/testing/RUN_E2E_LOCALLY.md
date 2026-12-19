@@ -1,29 +1,43 @@
 # Run Tripventory web E2E locally
 
-## Prerequisites
+## Quick start
 
-- JDK 21;
-- Docker Engine + Compose;
-- `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1);
-- Playwright browser(s) installed with the repository's pinned Playwright Java version.
-
-## One-command workflow
-
-The repository exposes a single Gradle entry point that starts PostGIS in the background, builds the backend `bootJar` and Compose Wasm development distribution in a single Gradle invocation, serves them with `java -jar` and JDK 21's `jwebserver`, installs the pinned browser, and runs the suite:
+From the repository root, use JDK 21 for the Gradle wrapper and run:
 
 ```bash
 ./gradlew runLocalWebE2E
 ```
 
-CI (or repeated local runs) can also pass prebuilt artifacts via `TRIPVENTORY_BACKEND_JAR` and `TRIPVENTORY_WEB_DIST_DIR` to skip recompiling the backend and Wasm bundle.
+The launcher prepares PostGIS, the backend, the Compose Wasm bundle and the
+pinned Playwright browser. With Docker Compose it starts the bundled PostGIS
+service; without usable Docker, it can install a local PostGIS under
+`.local/demo/` via micromamba. The first run may download tools and browser
+binaries. A clean checkout needs no `.env` file.
 
-The rest of this guide describes the equivalent manual steps.
+To debug a single class without running the whole suite, call the launcher
+directly so it can forward Gradle's test filter:
+
+```bash
+bash scripts/run-web-e2e.sh --tests '*ExploreFiltersWebE2ETest'
+```
+
+Use a dedicated local test database with synthetic data: the suite resets its
+fixture user's travel data. Do not point it at a shared or production database.
+In CI-only mode, use `bash scripts/preflight.sh --summary-only --ci-only` and
+the draft PR's CI instead; preflight does not run Playwright.
+
+If you already built matching artifacts, set both `TRIPVENTORY_BACKEND_JAR`
+and `TRIPVENTORY_WEB_DIST_DIR` to skip rebuilding the backend and Wasm bundle.
+
+## Manual setup with Docker Compose
+
+Use these steps when you want to keep the backend and UI running in separate
+terminals between browser runs. For Docker-free setup, use the launcher above.
 
 ## 1. Start PostGIS
 
 ```bash
-cp .env.example .env
-docker compose up -d postgres
+docker compose up -d --wait postgres
 ```
 
 ## 2. Start the Kotlin/Spring backend
@@ -47,11 +61,11 @@ The web development server is expected at `http://127.0.0.1:8080` and calls the 
 ## 4. Install browser and run the Kotlin Playwright suite
 
 ```bash
-./gradlew :shared:jvmTest :composeApp:jvmTest :backend:test
-./gradlew :shared:koverXmlReport :composeApp:koverXmlReport :backend:koverXmlReport
 ./gradlew :e2eTest:installPlaywrightBrowsers
 ./gradlew :e2eTest:test
 ```
+
+If your change only touches Playwright Kotlin tests, an optional compile check catches type and scope errors without a browser, PostGIS or a Wasm build: `TASK=testClasses scripts/check.sh e2eTest`. It configures only the E2E and shared JVM projects. Never use it as a browser PASS; managed CI-only sessions still leave all Gradle work to CI.
 
 Select browser:
 

@@ -172,6 +172,84 @@ class PrivacyVisibilityIntegrationTest {
     }
 
     @Test
+    fun `studio HTTP route cannot re-enable revoked sharing or create another scope`() {
+        val root = "http://localhost:$port/api/v1/privacy"
+        fun json(path: String, method: String, body: Any): HttpResponse<String> = http.send(
+            HttpRequest.newBuilder(URI.create("$root/$path"))
+                .header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        fun visibility(value: PrivacyVisibilityDto) = json(
+            "scopes/WRAPPED_SUMMARY", "PUT", UpdatePrivacyScopeRequestDto(value)
+        )
+        val route = "snapshots/wrapped-studio"
+        val wrapped = CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY, year = 2025)
+        assertEquals(409, json(route, "POST", wrapped).statusCode())
+        assertEquals(400, json(route, "POST", CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)).statusCode())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM redacted_share_snapshot WHERE user_id = ?", Int::class.java, localUserId))
+
+        assertEquals(200, visibility(PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT).statusCode())
+        val issued = json(route, "POST", wrapped)
+        assertEquals(201, issued.statusCode())
+        assertEquals("no-store", issued.headers().firstValue("Cache-Control").orElse(""))
+        val snapshot = objectMapper.readValue(issued.body(), CreatedRedactedSnapshotDto::class.java)
+        assertEquals(2025, snapshot.snapshot.periodYear)
+
+        assertEquals(200, visibility(PrivacyVisibilityDto.ONLY_ME).statusCode())
+        assertEquals(409, json(route, "POST", wrapped).statusCode())
+        val replay = http.send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port${snapshot.sharePath}")).GET().build(),
+            HttpResponse.BodyHandlers.discarding()
+        )
+        assertEquals(404, replay.statusCode())
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT count(*) FROM redacted_share_snapshot WHERE user_id = ? AND revoked_at IS NULL", Int::class.java, localUserId
+        ))
+    }
+
+    @Test
+    fun `studio uses the scheduled origin day at New Year without changing Settings snapshots`() {
+        val root = "http://localhost:$port"
+        fun post(path: String, data: String): HttpResponse<String> = http.send(
+            HttpRequest.newBuilder(URI.create("$root$path"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(data)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        // 00:30 Jan 1 at the origin is still Dec 31 UTC. The Studio includes it in 2025.
+        val flight = post(
+            "/api/v1/flights/manual",
+            """{"clientMutationId":"${UUID.randomUUID()}","flight":{"flightNumber":"LO3912",
+                "originIata":"KRK","destinationIata":"FRA","departure":{"localDateTime":"2025-01-01T00:30"},
+                "arrival":{"localDateTime":"2025-01-01T02:05"},"status":"COMPLETED"}}""",
+        )
+        assertEquals(201, flight.statusCode())
+        fun snapshot(suffix: String, year: Int): PublicRedactedSnapshotDto {
+            val issued = post(
+                "/api/v1/privacy/snapshots$suffix",
+                objectMapper.writeValueAsString(CreateRedactedSnapshotRequestDto(PrivacyScopeDto.WRAPPED_SUMMARY, year)),
+            )
+            assertEquals(201, issued.statusCode())
+            val created = objectMapper.readValue(issued.body(), CreatedRedactedSnapshotDto::class.java)
+            val read = http.send(
+                HttpRequest.newBuilder(URI.create("$root${created.sharePath}")).GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, read.statusCode())
+            return objectMapper.readValue(read.body(), PublicRedactedSnapshotDto::class.java)
+        }
+        // Settings retains UTC/effective-departure semantics and its explicit opt-in behavior.
+        assertEquals(1, snapshot("", 2024).wrappedSummary?.flights)
+        assertEquals(0, snapshot("", 2025).wrappedSummary?.flights)
+        val studio = snapshot("/wrapped-studio", 2025)
+        assertEquals(2025, studio.periodYear)
+        assertEquals(1, studio.wrappedSummary?.flights)
+        assertEquals(0, snapshot("/wrapped-studio", 2024).wrappedSummary?.flights)
+    }
+
+    @Test
     fun `account erasure deletes privacy scopes and redacted snapshots`() {
         val tempUser = UUID.randomUUID()
         jdbc.update("INSERT INTO app_user(id) VALUES (?)", tempUser)

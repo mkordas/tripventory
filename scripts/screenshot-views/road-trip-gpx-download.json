@@ -1,0 +1,10 @@
+{
+  "checkpoints": [["road-trip-named-gpx-ready", "desktop"]],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/roadtripdetailpage.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/roadtripswebe2etest.kt"
+  ],
+  "rules": [
+    { "priority": 150, "order": 0, "patterns": ["*gpxdownloadname*"] }
+  ]
+}

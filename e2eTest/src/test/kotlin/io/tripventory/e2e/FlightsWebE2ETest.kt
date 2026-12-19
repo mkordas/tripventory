@@ -21,18 +21,20 @@ import java.util.regex.Pattern
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
-    private fun revealBelow(locator: Locator) {
+    private fun revealBelow(locator: Locator, frame: Boolean = true) {
+        // Field entry performs its own Compose framing before the real pointer tap.
+        // Allow those callers to mount a lazy row without settling it twice.
         val viewport = requireNotNull(page.viewportSize()) { "The E2E browser context must have a fixed viewport" }
         page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
         repeat(24) {
             if (locator.isVisible) {
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             }
             page.mouse().wheel(0.0, viewport.height * 0.4)
             try {
                 locator.waitFor(Locator.WaitForOptions().setTimeout(750.0))
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             } catch (_: TimeoutError) {
                 // The next wheel step composes more of the real list.
@@ -525,17 +527,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(edit)
         page.getByText("Enter actual flight details", Page.GetByTextOptions().setExact(true)).waitFor()
         edit.clickCompose()
-        revealBelow(page.locator("#flight-actual-departure-local"))
+        revealBelow(page.locator("#flight-actual-departure-local"), frame = false)
         page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
-        revealBelow(page.locator("#flight-actual-departure-offset"))
+        revealBelow(page.locator("#flight-actual-departure-offset"), frame = false)
         page.fillCompose("Actual departure UTC offset", "+02:00")
         val arrival = page.locator("#flight-actual-arrival-local")
-        revealBelow(arrival)
+        revealBelow(arrival, frame = false)
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
-        revealBelow(page.locator("#flight-actual-arrival-offset"))
+        revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
         val actualDestination = page.locator("#flight-actual-destination")
-        revealBelow(actualDestination)
+        revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)
@@ -931,7 +933,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             "Wide layout must reserve a trailing action column")
         assertEquals(1, page.locator("#flight-discovery-interval").count(), "Shared flight interval appears only once")
         captureEvidence("flight-nearby-sights-wide-dark")
-        sight.clickCompose()
+        // The semantic node can be inside the window but clipped by the actual Compose list.
+        sight.clickComposeInMainList()
         page.locator("#discovery-sight-card").waitFor()
         page.locator("#discovery-sight-open-full").waitFor()
         captureEvidence("flight-nearby-sight-dialog-dark", stable = true)
@@ -1289,21 +1292,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
         page.locator("#flight-history-header").waitFor()
-        // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
+        // The loaded history moves Airport tools above the flight search. Wait for
+        // the actual saved flight count and a row before clicking, not just for the shell.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#flight-history-total")
+        ).hasText("4")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
-        page.mouse().move(720.0, 500.0)
-        repeat(30) {
-            if (searchField.count() == 0) {
-                page.mouse().wheel(0.0, 500.0)
-                bestEffortCapture {
-                    page.waitForCondition({ searchField.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
-                }
-            }
-        }
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+        revealBelow(searchField, frame = false)
+        // The finder is inside the main list. Frame and activate its actual
+        // controls there; generic canvas framing can land on a recent flight row.
+        searchField.clickComposeInMainList()
+        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
+        // Give Compose a frame to install its actual canvas keyboard target.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            { page.keyboard().insertText("EPKK") },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
+        val result = page.locator("#airport-result-KRK")
+        revealBelow(result, frame = false)
+        result.clickComposeInMainList()
 
         val weatherCard = page.locator("#airport-weather-card")
         revealBelow(weatherCard)
