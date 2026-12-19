@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "key": "pr:344",
+      "owner": "dot:int337:1797647947973",
+      "operation": "fix Wrapped score year fixture",
+      "expectedHead": "2faa25491eea0e65cbcdf80ab4940a45d3419c26",
+      "baseHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
+      "acquiredAt": "2026-12-19T02:39:10.821Z",
+      "leaseUntil": "2026-12-19T02:59:10.822Z"
+    }
+  }
 }
