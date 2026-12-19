@@ -565,7 +565,12 @@ def scenario_owners(root):
 def filters_from_owners(owners, views):
     missing = set(views) - owners.keys()
     if missing:
-        raise ValueError("No scenario for " + ", ".join(sorted(missing)))
+        names = ", ".join(sorted(missing))
+        raise ValueError(
+            f"No scenario for {names}. Declare each checkpoint as a literal captureEvidence or "
+            "captureResponsiveEvidence argument in its owning JUnit test method. "
+            "A variable passed to a helper is not discoverable."
+        )
     return list(dict.fromkeys("io.tripventory.e2e." + owners[view] for view in views))
 
 

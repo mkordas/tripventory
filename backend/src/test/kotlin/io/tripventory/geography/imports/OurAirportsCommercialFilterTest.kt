@@ -58,6 +58,26 @@ class OurAirportsCommercialFilterTest {
     }
 
     @Test
+    fun keepsReviewedClosedSourceRecordsEvenWithoutCurrentIataOrIcao() {
+        val csv = listOf(
+            header,
+            "1,IL-0021,closed,Eilat Airport,29.56,34.96,no,",
+            "2,KH-0003,closed,Siem Reap International Airport,13.41,103.81,no,",
+            "3,VC-0001,closed,E T Joshua Airport,13.14,-61.21,no,",
+            "4,MS-0001,closed,W H Bramble Airport,16.76,-62.16,no,",
+            "5,PH-0283,closed,Iloilo/Mandurriao Airport,10.71,122.55,no,",
+            "6,CN-0164,closed,Qingdao Liuting International Airport,36.27,120.37,no,",
+            "7,ZA-0327,closed,Durban International Airport,-29.97,30.95,no,",
+            "8,RPVI,large_airport,Iloilo International Airport,10.83,122.49,yes,ILO",
+            "9,ZZ-0001,closed,Unrelated closed airport,1.0,1.0,no,"
+        ).joinToString("\n")
+        assertEquals(
+            listOf("IL-0021", "KH-0003", "VC-0001", "MS-0001", "PH-0283", "CN-0164", "ZA-0327", "RPVI"),
+            idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv))
+        )
+    }
+
+    @Test
     fun failsClearlyWhenNothingCommercialIsLeft() {
         val csv = listOf(header, "6,\"HELI\",\"heliport\",\"Heli\",1.0,1.0,\"yes\",\"\"").joinToString("\n")
         assertFailsWith<IllegalArgumentException> { OurAirportsCommercialFilter.commercialAirportsCsv(csv) }

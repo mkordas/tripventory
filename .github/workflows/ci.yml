@@ -442,7 +442,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: iosApp/build/SourcePackages
-          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj', 'iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
       - name: Cache Xcode DerivedData (SPM build products)
@@ -450,7 +450,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: iosApp/build/DerivedData
-          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj', 'iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
       - uses: actions/setup-java@v5
         if: steps.ios-framework-cache.outputs.cache-hit != 'true'
         with:
@@ -485,6 +485,15 @@ jobs:
           path: iosApp/build/*.xcresult
           if-no-files-found: warn
           retention-days: 14
+      - name: Retain the resolved Swift package lockfile
+        if: ${{ always() && hashFiles('iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: ios-swiftpm-resolved
+          path: iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 7
       - name: Collect CoreSimulator logs
         if: failure()
         run: |
