@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "Dopieszczanie 2026-12-19 05:41 CET",
+      "key": "pr:382",
+      "operation": "fix(explore): cancel one-shot location on exit or timeout (TV-827)",
+      "expectedHead": "9340c7eb0ba0ec81061ace949159402f1b03a72a",
+      "baseHead": "b361e2c89f2b1313e59526f716e55cdbf30e8e6d",
+      "acquiredAt": "2026-12-19T04:41:29.300Z",
+      "leaseUntil": "2026-12-19T05:01:29.300Z"
+    }
+  }
 }
