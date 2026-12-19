@@ -74,14 +74,14 @@ Automatic arrival moments come in cost order. Each step adds no server polling a
 1. **Explicit actions (TV-1060).** "I'm here now", "Departed" and "I've landed". There is no running cost.
 2. **On-device automatic visits (TV-820 to TV-824, TV-1063).** The existing detector confirms a dwell from location fixes on the phone, and only the place ID reaches the server.
 3. **On-device landing detection (TV-1066).** It is off unless the user turns on "Announce my landings", and it is never inferred from the schedule alone.
-   - **Arming.** Only an own `PLANNED` segment with scheduled departure and arrival times arms one geofence of radius 3 km around the arrival airport, active from scheduled arrival − 1 h to + 6 h. It uses Android geofencing and iOS region monitoring from TV-822 and TV-823. The fence is removed when the segment stops being `PLANNED` (cancelled, diverted, completed or unconfirmed), is deleted or edited (it re-arms with the new times), or the window ends.
-   - **A fence fix** is inside the fence, after the scheduled departure, inside the window, with ground speed under 50 km/h.
+   - **Arming.** Only an own `PLANNED` segment with scheduled departure and arrival times arms. At scheduled departure − 4 h it registers two geofences of radius 3 km: one around the departure airport until departure + 1 h, and one around the arrival airport until arrival + 6 h. An initial "already inside" report counts as a fix. It uses Android geofencing and iOS region monitoring from TV-822 and TV-823. The fences are removed when the segment stops being `PLANNED` (cancelled, diverted, completed or unconfirmed), is deleted or edited (they re-arm with the new times), or the window ends.
+   - **A fence fix** is inside the arrival fence, after the scheduled departure, between scheduled arrival − 1 h and + 6 h, with ground speed under 50 km/h. Arrival-fence fixes before that only feed rule 2 below.
    - **Credible journey evidence.** The device announces on its own only when all of these hold. Every check runs on the device, and no fix leaves it:
      1. *It left from the departure airport.* There was a fix within 3 km of the departure airport between scheduled departure − 4 h and + 1 h, or the user tapped "Departed" on this segment.
      2. *It was not already there.* No fix fell within 3 km of the arrival airport between that departure evidence and scheduled departure + half the scheduled block time. This rules out living or staying near the arrival airport.
      3. *Ground travel could not explain it.* The airports are at least 1,000 km apart, and the fence fix comes no later than scheduled arrival + 90 min. Shorter routes compete with fast trains and cars, so they always ask.
    - **Announcing.** With evidence, the phone shows "Announcing your landing at Lisbon (LIS) · Cancel" and sends `LIVE_LANDING_DETECTED` 2 minutes later unless the user cancels. The server re-checks that the segment is still `PLANNED` with times, the 1,000 km distance and the arrival + 90 min limit. Only then does it set `confidence = HIGH`; otherwise it returns 409 and records nothing.
-   - **Uncertain cases ask.** Without full evidence the phone asks "Did you land at Lisbon (LIS)?". "Yes, announce" sends an explicit `LIVE_FLIGHT_STATE` `LANDED` tap; "No" removes the fence. Nothing is sent without that tap, and the question expires with the window.
+   - **Uncertain cases ask.** Without full evidence the phone asks "Did you land at Lisbon (LIS)?". "Yes, announce" sends an explicit `LIVE_FLIGHT_STATE` `LANDED` tap; "No" removes the fence. Nothing is sent without that tap. The question expires 30 minutes after the fence fix, so a late answer never records a landing time hours off; the flight can still be recorded normally.
    - **Later corrections.** If the segment later becomes `CANCELLED` or `DIVERTED`, or is deleted, its detected landing moment is soft-deleted without a push, like any edit below.
 4. **Provider flight status (TV-1058, deferred).** It needs an owner cost decision. Until then, no server-side flight polling exists.
 
@@ -129,7 +129,7 @@ Each ticket owns its Flyway migration and tables:
 | TV-1051 | `V1051__sharing_circles.sql` | `sharing_circle(id, user_id, name, created_at, deleted_at)`; `circle_consent(id, circle_id, consent_kind, granted_at, expires_at, revoked_at)` with one active row per circle and consent kind |
 | TV-1052 | `V1052__live_links.sql` | `live_link(id, circle_id, token_hash, token_prefix, created_at, expires_at, revoked_at)` |
 | TV-1061 | `V1061__live_moments.sql` | `live_moment(id, user_id, kind, origin, place_entity_id, source_ref, occurred_at, observed_at, processed_at, local_date, zone_id, dedup_key, payload jsonb, revision, deleted_at)`, unique on `(user_id, dedup_key)`; `live_moment_suppression(user_id, day, kind, reason, count)`; `live_moment_outbox(id, moment_id, created_at, due_at, drained_at)` |
-| TV-1056 | `V1056__live_push.sql` | `live_push_subscription(id, link_id, endpoint, endpoint_host, created_at, last_success_at)`, unique on `(link_id, endpoint)`; `live_delivery(moment_id, subscription_id, status, attempts, next_attempt_at, sent_at)`, unique on `(moment_id, subscription_id)` |
+| TV-1056 | `V1056__live_push.sql` | `live_push_endpoint(id, endpoint, endpoint_host, last_push_at, created_at)`, unique on `endpoint`; `live_push_subscription(id, link_id, endpoint_id, created_at, last_success_at)`, unique on `(link_id, endpoint_id)`; `live_delivery(moment_id, subscription_id, status, attempts, next_attempt_at, sent_at)`, unique on `(moment_id, subscription_id)` |
 
 `payload` holds the template variables only: names as canonical IDs, the ordinal and the denominator. It never holds coordinates, addresses or flight numbers. The insert uses `ON CONFLICT (user_id, dedup_key) DO NOTHING`, so concurrent retries and double taps store one moment. All foreign keys to the user cascade on account erasure, which hard-deletes circles, consents, links, moments, suppressions, subscriptions and deliveries.
 
@@ -149,13 +149,13 @@ Each ticket owns its Flyway migration and tables:
 - The token never travels in a URL that a server sees:
   - The web route is `#/live/<token>`. The fragment never reaches the server or a `Referer` header.
   - The page sends it in the `Tripventory-Live-Link` header to `GET /api/v1/public/live`. No API path or query string carries a token.
-  - It never travels in `Authorization`. The API's resource server treats every bearer token that is not a first-party session (`tvs_at_`) as a Google JWT, so a link token there would fail with 401. `SecurityConfiguration` permits `/api/v1/public/live/**` exactly as it permits `/api/v1/public/snapshots/**`. The owner endpoints `/api/v1/live/here-now` and `/api/v1/live/moments/{id}` stay authenticated.
+  - It never travels in `Authorization`. The API's resource server treats every bearer token that is not a first-party session (`tvs_at_`) as a Google JWT, so a link token there would fail with 401. `SecurityConfiguration` permits `GET /api/v1/public/live` and `POST` and `DELETE /api/v1/public/live/push` without sign-in, method by method like `GET /api/v1/public/snapshots/**`, because the link token is their authorisation. `WebCorsConfiguration` adds `Tripventory-Live-Link` to its allowed headers. The owner endpoints `/api/v1/live/here-now` and `/api/v1/live/moments/{id}` stay authenticated.
   - The structured logs of TV-1007 never record the `Authorization` or `Tripventory-Live-Link` header. A test asserts that a request carrying a token leaves no token or prefix in any log line.
 - `GET /api/v1/public/live` authorises at read time. The token must resolve to a link that is neither revoked nor expired, and the link's circle must not be deleted. It then returns the owner's moments that meet all of these:
   - not deleted
   - their kind's consent is active for that circle
   - `occurred_at` falls inside that consent's granted-to-expiry window
-  It returns the 50 most recent.
+  It returns the 50 most recent, ordered by `(observed_at, id)`, and an opaque `cursor` for the newest one it covers. `?since=<cursor>` returns only the moments after that position, so a cursor still works after its moment is deleted or hidden.
 - Responses send `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer` and a CSP of `default-src 'self'`.
 - An unknown, expired or revoked token returns the same 404 body and timing class, so no oracle exists.
 - The projection is place-level: a localized place name, the canonical place point, the local time and the template key. Geometry depends on the kind: `AT_ATTRACTION` and `ARRIVED_CITY` carry the place point; `LANDED` carries the arrival airport point and, for the trail arc, the departure airport point; `UPCOMING_COUNTRY`, `NEW_COUNTRY` and `COLLECTION_MILESTONE` carry none. It never includes the user's coordinates, addresses, flight numbers or anything about the home location. The place point is the public catalogue coordinate of the attraction, city or airport, never a GPS fix.
@@ -167,8 +167,8 @@ TV-1056 delivers through Web Push (RFC 8030) with VAPID (RFC 8292). **The push m
 
 - **No custom cryptography.** VAPID signing uses a maintained open-source library, recorded under OD-51 with its licence, version, notices and transitive dependencies. The first candidate is `com.interaso:webpush`: MIT, with no external runtime dependencies. If no candidate qualifies, push stays off; nobody hand-writes ES256 or ECE code.
 - **Keys.** The VAPID key pair comes from configuration (`TRIPVENTORY_VAPID_PUBLIC_KEY` and `TRIPVENTORY_VAPID_PRIVATE_KEY`). Push is off when the keys are not set. The runbook (TV-1071) covers key rotation. Push services charge nothing, so this needs no owner cost decision.
-- **Subscribing.** A browser has one push subscription per service worker, so every link a recipient follows in that browser shares one endpoint. "Notify me" on the Live Odyssey page calls `POST /api/v1/public/live/push` (token in the `Tripventory-Live-Link` header, endpoint and keys in the body), which stores one row per link and endpoint. One endpoint follows at most 10 links; an 11th returns 409 and the page says so.
-  - The service worker is a plain JavaScript host file served beside `index.html` (`live-sw.js`, no build step and no npm). In IndexedDB on the app's origin it keeps one record per followed link: `{linkId, token, lastSeenMomentId, label, showDetails}`. `label` is an optional name the recipient types, such as "Mum"; it never leaves the device.
+- **Subscribing.** A browser has one push subscription per service worker, so every link a recipient follows in that browser shares one endpoint. "Notify me" on the Live Odyssey page calls `POST /api/v1/public/live/push` (token in the `Tripventory-Live-Link` header, endpoint and keys in the body), which stores the endpoint once and one row per link and endpoint. One endpoint follows at most 10 links; an 11th returns 409 and the page says so.
+  - The service worker is a plain JavaScript host file served beside `index.html` (`live-sw.js`, no build step and no npm). In IndexedDB on the app's origin it keeps one record per followed link: `{linkId, token, cursor, label, showDetails, genericText}`. `label` is an optional name the recipient types, such as "Mum"; it never leaves the device. Subscribing reads the link once, which seeds `cursor` and `genericText`.
   - "Stop notifications" deletes the record and calls `DELETE /api/v1/public/live/push`.
 - **SSRF guard.** The server accepts a subscription endpoint only when all of these hold:
   - its scheme is `https`, with port 443 or none
@@ -180,15 +180,20 @@ TV-1056 delivers through Web Push (RFC 8030) with VAPID (RFC 8292). **The push m
   - has 5 s connect and read timeouts
   - discards the response body
 - **Abuse limits.** A link holds at most 10 subscriptions and a user at most 50 across links; the oldest is replaced. A repeated endpoint for the same link is an upsert. Subscribing is rate-limited per IP and per link (TV-1006). Revoking or deleting a link, circle or account deletes its subscriptions in the same transaction, and a daily job deletes subscriptions of expired links.
-- **Sending.** The poller sends at most one push per subscription per 30 minutes; later moments in that window ride on the same notification. Before each send it re-checks the read-time authorisation above, so a revoked link never receives anything. Every push carries `TTL: 1800`, `Urgency: normal` and a `Topic` derived from the link ID, so the push service replaces an undelivered older push instead of queueing a stale one. The poller runs every 15 seconds, and a delivery still unsent 2 hours after its moment's `observed_at` is dropped, so nobody is told hours later that someone "is at" a place.
+- **Sending.** The poller groups due deliveries by endpoint, because one push wakes the worker for every link it follows:
+  - An endpoint gets at most one push per 30 minutes, however many links it follows. A delivery that falls due inside that window waits until the window ends and then goes in the next push. No moment is folded into a push that left before it existed.
+  - One push settles every delivery due for that endpoint at that moment.
+  - Before each send the poller re-checks the read-time authorisation above for each delivery's link and drops the deliveries that fail, so a revoked link never receives anything. With none left, nothing is sent.
+  - Every push carries `TTL: 1800`, `Urgency: normal` and a `Topic` derived from the endpoint ID, so the push service replaces an undelivered older push instead of queueing a stale one. The poller runs every 15 seconds, and a delivery still unsent 2 hours after its moment's `observed_at` is dropped, so nobody is told hours later that someone "is at" a place.
 - **Showing.** A push has no payload, so it only wakes the service worker, which then works out what is new:
-  - It reads `GET /api/v1/public/live?since=<lastSeenMomentId>` for each followed link in turn, with a 5-second timeout each.
+  - It reads `GET /api/v1/public/live?since=<cursor>` for each followed link in turn, with a 5-second timeout each.
   - It shows one notification per link that has a new visible moment, with `tag` = `live-<linkId>`. A link's newer notification replaces its older one, and two travellers never overwrite each other.
+  - Only after showing it does the worker store that response's `cursor` and generic text, so a failed fetch or display is retried on the next push.
   - A link that now reads 404 is removed from IndexedDB, and nothing is shown for it.
-  - If no link has anything new, because the moment was undone or the link revoked after the push left, the worker shows one generic notification with `tag` = `live`. Browsers require a visible notification for every push; the page closes it when opened.
+  - Sometimes no link has anything new: an earlier wake already showed the moment, it was undone, or the link was revoked after the push left. Then the worker re-shows its newest open notification with the same tag and `renotify: false`, so nothing sounds or vibrates. With none open, it shows the stored generic text with `tag` = `live` and `silent: true`. Browsers require a visible notification for every push; the page closes it when opened.
   - A click opens that link's `#/live/<token>`, and opening a link closes its notifications. Text is always fetched at display time, so a notification never shows a revoked or deleted moment.
-- **Notification text.** The response's `notification` field carries the text. The server renders it from the TV-1055 templates in the locale of `Accept-Language` (one of the seven, else English), so the worker holds no strings.
-  - *Generic, the default:* "New live moment", followed by the recipient's own label when one is set ("New live moment · Mum"). It names no traveller, place, country or time, so a locked screen reveals nothing.
+- **Notification text.** The response's `notification` field carries the text, and its `generic` field the generic text. The server renders both from the TV-1055 templates in the locale of `Accept-Language` (one of the seven, else English). The worker holds no translated strings: it shows the server's text, appends ` · <label>` when the recipient set one, and falls back to the stored generic text.
+  - *Generic, the default:* "New live moment", which the worker shows as "New live moment · Mum" when the recipient set that label. It names no traveller, place, country or time, so a locked screen reveals nothing.
   - *Detailed, opt-in on both sides:* the traveller grants the circle `NOTIFICATION_DETAIL`, and the recipient turns on "Show details on this device", which adds `detail=true`. Only when both hold does the server render the newest unseen moment, for example "Maria · Country #44 of 193: Portugal" or "Maria · Landed at Lisbon (LIS)". Two or more new moments use the digest ("Maria · 3 new moments"). The ordinal and denominator come from the moment's stored payload, fixed when it was recorded. Otherwise the generic text is returned.
 - **Retries.** Three attempts with backoff of 1, 5 and 30 minutes, then the delivery is dropped. A `404` or `410` from the push service deletes the subscription.
 
@@ -206,6 +211,7 @@ TV-1052 and TV-1056 must include these negative tests:
 - a moment soft-deleted by Undo or by an edit is never sent, and a delivery older than 2 hours is dropped
 - a link token sent in `Authorization: Bearer` is rejected with 401 and never reaches the live handler
 - the 11th link on one endpoint returns 409
+- two travellers followed in one browser who each record a moment inside one 30-minute window get one push and two notifications; a second push with nothing new raises no new alert
 - detailed text appears only when both `NOTIFICATION_DETAIL` and `detail=true` hold; each of the other three combinations returns the generic text
 
 ## Live Odyssey page
@@ -229,8 +235,8 @@ There is no tracking or third-party script. The page's payload beyond the shared
 
 ## Templates
 
-- Text comes from deterministic templates per moment kind in all seven locales (TV-1055). The keys are `live.<kind>` and `live.digest`.
-- Variables are limited to the place name, local time, traveller display name, ordinal and denominator.
+- Text comes from deterministic templates per moment kind in all seven locales (TV-1055). The keys are `live.<kind>`, `live.digest` and `live.generic`.
+- Variables are limited to the place name, local time, traveller display name, ordinal, denominator and, for `live.digest`, the count of new moments.
 - `live.generic` is the privacy-first push text ("New live moment"), and `live.digest` counts new moments for one traveller.
 - Forms are gender-neutral and plural-correct. Ordinals use the locale's number format ("Country #44 of 193" in EN, "Kraj nr 44 z 193" in PL).
 - No paid LLM generates or rewrites notification text.

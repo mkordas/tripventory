@@ -150,8 +150,8 @@ Catalogue text written by research agents (experience keys, airport knowledge ke
   - `Utf8Properties.parseStrict` parses every file
   - placeholders (`{0}`, `{name}`) match the English text exactly
   - the length is between 0.5× and 2.0× the English length for texts over 20 characters, and within the field cap (signature texts 140 characters, names 80)
-  - every term in `docs/i18n/glossary.tsv` is applied: proper names stay as written, and fixed terms use their approved translation
-  - no target text equals its English text when it has more than three words, unless the key is listed in `same-as-source.tsv`
+  - every term in `docs/i18n/glossary.tsv` is applied: proper names stay as written, and fixed terms use their approved translation. The glossary changes only in TV-1079 or in a PR of its own, never in a batch PR, so parallel batches never edit it.
+  - no target text equals its English text when it has more than three words, unless the key is listed in its unit's `same-as-source.tsv`, which sits beside `translation-state.tsv`
   - the characters fit the locale's script, so no Cyrillic or CJK appears in a Latin-script locale by accident
   - every state row's hash matches the current English text
 - **Sampled review.** The independent reviewer, from a different model family than the translator, reads 5 % of the PR's translated keys per locale, with at least 10, and records the sample and any fixes in the status file. A failed sample sends the whole locale of that PR back.
