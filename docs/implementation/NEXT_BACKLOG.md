@@ -3859,9 +3859,10 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - `POST /api/v1/sharing/circles/{id}/links` with `expiresAt` at most 30 days. It returns the token once.
   - `DELETE /api/v1/sharing/links/{id}`
   - `GET /api/v1/public/live` with the token in the `Tripventory-Live-Link` header, permitted by method in `SecurityConfiguration` like `GET /api/v1/public/snapshots/**` and allowed in `WebCorsConfiguration`'s headers, with the read-time authorisation of the contract, the 50 latest moments (or those after `since`) and the per-kind geometry. No path or query string carries a token.
-  - The `notification` and `generic` fields, rendered from the TV-1055 templates as the delivery contract states, and the opaque `cursor` with `since`.
+  - The `notification` and `generic` fields, rendered from the TV-1055 templates as the delivery contract states, and the opaque `cursor` with `since`, ordered by the server-assigned `(visible_at, id)`, never by a device timestamp.
+  - `Tripventory-Live-Link` also joins the allowed headers of `LocalWebConfiguration`, so the local web run reads live links like production.
   Send `no-store`, `noindex`, `Referrer-Policy: no-referrer` and the CSP of the contract. Rate limiting per IP and per link comes from TV-1006.
-- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links; a token sent in `Authorization: Bearer` gets 401 without reaching the handler; country and milestone moments carry no point; detailed text needs both consents; a cursor whose moment was deleted still returns only later moments; a browser preflight with `Tripventory-Live-Link` succeeds.
+- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links; a token sent in `Authorization: Bearer` gets 401 without reaching the handler; country and milestone moments carry no point; detailed text needs both consents; a cursor whose moment was deleted still returns only later moments; a moment observed at 10:00 but uploaded at 10:12 is returned after a cursor that passed a moment observed at 10:05; a moment inside its 45-second Undo delay is not returned; a browser preflight with `Tripventory-Live-Link` succeeds.
 - **Verify:** `scripts/check.sh backend '*LiveLink*'`.
 
 ### TV-1060 - Capture "I'm here now" and live flight states
@@ -3894,7 +3895,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** secure · Why: tables, the recorder steps, dedup, outbox timing and erasure are pinned; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) storage and eligibility. The recorder reads active consent kinds from TV-1051's `circle_consent`.
 - **Spec:**
-  - `V1061__live_moments.sql` adds the three tables of the contract.
+  - `V1061__live_moments.sql` adds the three tables of the contract. `visible_at` = `processed_at` + 45 s, the instant the outbox row falls due; the authorised read orders and pages by `(visible_at, id)`.
   - `LiveMomentRecorder.record(event)` runs inside the caller's transaction. It re-checks the origin rule, applies `LiveMomentPolicy` with the stored dedup keys and active consent kinds, then inserts the moment with `ON CONFLICT (user_id, dedup_key) DO NOTHING` or upserts the suppression count, and adds an outbox row.
   - `LiveMomentRecorder.retract(sourceRef)` soft-deletes the moments with that `source_ref`, without any push. Call it in the same transaction from these three places: `VisitEpisodeService`, on an edit that changes a visit's place or local date and on a delete; `FlightCorrectionService`, on a change of route, date or status to `CANCELLED` or `DIVERTED`; and `ActivityTrashService`, on a soft delete.
   - Outbox rows get `due_at = created_at + 45 s`; `DELETE /api/v1/live/moments/{id}` (owner only) soft-deletes a moment and its undrained outbox row.
@@ -3931,7 +3932,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*LiveCollectible*'`.
 
 ### TV-1063 - Turn confirmed automatic visits into live moments
-**PLANNED** · Low · S · P1 · Depends: TV-821, TV-1061 · Lanes: backend-places/auto-visit-live
+**PLANNED** · Low · S · P1 · Depends: TV-821, TV-1061 · Lanes: backend-places/auto-visit-live, file/visit-episode-service
 - **Run:** secure · Why: three timestamps mapped onto the pinned recorder; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) capture sources; [Commit](../architecture/EXPLORE_ARCHITECTURE.md#commit).
 - **Spec:** When the visit service accepts an AUTO-confidence `GPS_AUTOMATIC` receipt, call the recorder with origin `AUTO_VISIT_CONFIRMED`:
@@ -3949,7 +3950,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Add a pure `LandingDetector` in `shared` with the contract's arming, fence-fix and evidence rules. Its inputs are the segment (status, airports and their points, scheduled times), location fixes, and whether "Departed" was tapped. It returns `Announce(observedAt)`, `Ask(observedAt)` or `None`, at most once per segment.
   - Platform glue reuses the TV-822 Android geofence and the TV-823 iOS region monitoring. At scheduled departure − 4 h it registers the departure fence until departure + 1 h and the arrival fence until arrival + 6 h; an initial inside report counts as a fix. Both are removed when the segment stops being `PLANNED`, is deleted or edited, or the window ends.
-  - `Announce` shows the cancellable 2-minute local notification and then posts `live-state` with `detected = true`. `Ask` shows "Did you land at <airport>?" for 30 minutes after the fence fix, and "Yes, announce" posts an ordinary `LANDED` tap. The device never sends a coordinate.
+  - `Announce` shows the cancellable 2-minute local notification and then posts `live-state` with `detected = true`. `Ask` shows "Did you land at <airport>?" for 30 minutes after the fence fix, and "Yes, announce" posts an ordinary `LANDED` tap with `occurredAt` = the fence-fix time, which completes the segment without writing an actual arrival. The device never sends a coordinate.
   - The server re-checks status, times, distance and the arrival + 90 min limit before granting `HIGH` confidence; otherwise it returns 409. A detected landing writes no flight fact.
   - Add the opt-in "Announce my landings" (off by default) to the live-sharing settings of TV-1054.
 - **Accept:**
@@ -4014,7 +4015,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P1 · Depends: TV-1050 · Lanes: shared-domain/live-moment-text
 - **Run:** code · Why: fixed keys, variables and plural forms in seven locales; no AI.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) templates and kinds.
-- **Spec:** Add keys `live.<kind>`, `live.digest` and `live.generic` (the privacy-first push text) in seven locales, with plural and gender-neutral forms. The variables are the place name, local time, display name, ordinal and denominator; ordinals use the locale's number format. No paid LLM.
+- **Spec:** Add keys `live.<kind>`, `live.digest` and `live.generic` (the privacy-first push text) in seven locales, with plural and gender-neutral forms. The variables are the place name, local time, display name, ordinal and denominator, plus the count of new moments for `live.digest`; ordinals use the locale's number format. No paid LLM.
 - **Accept:** Locale parity test; every kind renders in every locale; "Country #44 of 193: Portugal" in EN and its PL equivalent; a digest of 1, 2 and 5 updates uses the right plural form.
 - **Verify:** `scripts/check.sh shared '*LiveMomentText*'`.
 
@@ -4034,9 +4035,10 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     - re-checks authorisation
     - groups deliveries by endpoint and sends at most one payload-free push per endpoint per 30 minutes; a delivery due inside the window waits for its end, and one push settles every delivery due for that endpoint
     - sends `TTL: 1800`, `Urgency: normal` and `Topic` = a hash of the endpoint ID
+    - advances `last_push_at` only on a 2xx answer
   - **HTTP client.** It re-resolves the host, refuses private and loopback addresses, connects to the validated address, never follows redirects and times out after 5 s. The poller runs every 15 s and drops a delivery 2 h after the moment's `observed_at`.
-  - **Retries.** Three attempts (1, 5 and 30 min). A 404 or 410 deletes the subscription.
-  - **Service worker.** Add `composeApp/src/wasmJsMain/resources/live-sw.js`, plain JavaScript with no build step, and register it from the Live Odyssey page's "Notify me" button. It keeps one IndexedDB record per followed link and, on each push, behaves exactly as the contract's Showing and Notification text rules say: one fetch per link, one notification per link with `tag` = `live-<linkId>`, the cursor stored only after showing, generic text unless both detail consents hold, and a silent re-show or the stored generic text when nothing is new.
+  - **Retries.** Three attempts (1, 5 and 30 min). A 404 or 410 deletes the endpoint and every subscription on it; removing a link's last subscription on an endpoint, by revocation, the daily job or account erasure, deletes the endpoint row too.
+  - **Service worker.** Add `composeApp/src/wasmJsMain/resources/live-sw.js`, plain JavaScript with no build step, and register it from the Live Odyssey page's "Notify me" button. It keeps one IndexedDB record per followed link and, on each push, behaves exactly as the contract's Showing and Notification text rules say: one fetch per link, one notification per link with `tag` = `live-<linkId>`, the cursor stored only after showing, a link that reads 404 closed and never re-shown, one `genericText` per browser, generic text unless both detail consents hold, and a silent re-show or the stored generic text when nothing is new.
   - Push is off unless both VAPID keys are configured.
 - **Accept:**
   - All contract security tests pass.
@@ -4046,7 +4048,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - An Undo inside 30 s sends nothing.
   - Historical edits never enqueue.
   - Two links followed in one browser produce two notifications with distinct tags. A push for one link also surfaces the other link's news.
-  - Two travellers' moments inside one 30-minute window give one push to the shared endpoint; a moment recorded after that push goes in the next one, never lost; a second push with nothing new raises no new alert.
+  - After a push, two travellers' moments inside its 30-minute window give exactly one more push to the shared endpoint when the window ends, and two notifications; nothing is lost; a second push with nothing new raises no new alert.
+  - A 5xx answer leaves `last_push_at` unchanged, so the 1-minute retry is sent; a 410 removes the endpoint and its subscriptions.
   - Generic text names no person, place or time. The four consent combinations each render the expected text in `en` and `pl`.
   - A delivery older than 2 h is dropped.
   - A Playwright test on the registered `live-odyssey-phone` view subscribes with a fake push service and asserts the notification's tag and text.
