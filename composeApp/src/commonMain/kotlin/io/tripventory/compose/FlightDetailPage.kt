@@ -596,6 +596,7 @@ private fun FlightCheckInCopyAction(
 ) {
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val sensitiveClipboard = if (masked) rememberSensitiveBookingClipboard() else null
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf<Boolean?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -623,7 +624,7 @@ private fun FlightCheckInCopyAction(
             // Invoke the Web clipboard in the click's activation before suspending.
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
-                    result = platformCopyTextConfirmed(value)
+                    result = sensitiveClipboard?.invoke(value) ?: platformCopyTextConfirmed(value)
                         ?: runCatching { clipboard.setText(AnnotatedString(value)); true }.getOrDefault(false)
                 } finally {
                     busy = false

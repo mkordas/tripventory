@@ -527,9 +527,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
             page.setViewportSize(1440, 1000)
             page.locator("#flight-header-wide").waitFor()
-            copyNumber.clickCompose()
+            copyNumber.press("Enter")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
             captureEvidence("flight-check-in-copy-wide")
+
+            // A denied booking-code copy must never replace what is already in the clipboard.
+            page.evaluate("""
+                () => {
+                    window.__bookingCopyRejected = 0;
+                    Object.defineProperty(navigator.clipboard, 'writeText', {
+                        configurable: true,
+                        value: () => {
+                            window.__bookingCopyRejected++;
+                            return Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+                        }
+                    });
+                }
+            """.trimIndent())
+            copyBooking.clickCompose()
+            page.waitForFunction("() => window.__bookingCopyRejected === 1")
+            assertEquals("LH1363", page.evaluate("() => navigator.clipboard.readText()"))
         }
     }
 
