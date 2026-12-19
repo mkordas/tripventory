@@ -504,6 +504,49 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `Surprise Me keeps the country facet and avoids repeating without logging a visit`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val filters = page.locator("#explore-filter-toggle")
+        filters.clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
+        filters.clickComposeInMainList()
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+
+        var mutationRequests = 0
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")) mutationRequests++
+        }
+        val surprise = page.locator("#explore-lens-surprise")
+        val preview = page.locator("[id^='explore-marker-preview-']")
+        val french = Pattern.compile("(^| · )(France|FRA)( · |$)")
+        assertThat(surprise).isEnabled()
+        surprise.clickComposeInMainList()
+        assertThat(preview).hasCount(1)
+        assertThat(preview.getByText(french)).isVisible()
+        val firstPreview = checkNotNull(preview.getAttribute("id"))
+
+        surprise.clickComposeInMainList()
+        assertThat(page.locator("[id='$firstPreview']")).isHidden()
+        assertThat(preview).hasCount(1)
+        assertThat(preview.getByText(french)).isVisible()
+        val secondId = checkNotNull(preview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertThat(page.locator("#checkin-sheet")).isHidden()
+        val detail = preview.locator("#explore-preview-open-$secondId")
+        captureEvidence("explore-surprise-country-wide")
+        detail.clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$secondId") }
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        assertTrue(mutationRequests == 0, "Surprise must only select and centre a place, not persist a mutation")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         exerciseDeniedAroundMe(
