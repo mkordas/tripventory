@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:448": {
+      "owner": "dot:fix1013:body:448",
+      "key": "pr:448",
+      "operation": "Repair exact Wrapped screenshot selection",
+      "expectedHead": "e26550555d96bf63c3da27269260def2b0489d0f",
+      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
+      "acquiredAt": "2026-12-19T09:14:23.783Z",
+      "leaseUntil": "2026-12-19T09:34:23.783Z"
+    }
+  }
 }
