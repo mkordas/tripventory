@@ -720,7 +720,8 @@ fun App(
                             },
                             onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
                             onTools = {
-                                focus.clearFocus(force = true)
+                                // Keep focus on the disclosure that stays mounted for keyboard users.
+                                if (showFlightEditor) focus.clearFocus(force = true)
                                 showFlightEditor = false
                                 captureFocus = null
                                 showFlightTools = !showFlightTools

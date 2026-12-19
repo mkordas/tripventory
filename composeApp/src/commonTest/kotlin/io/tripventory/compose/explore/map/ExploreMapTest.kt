@@ -48,12 +48,13 @@ class ExploreMapTest {
         // This touches the 24dp circle just outside the 44dp focus target;
         // it must behave like a touch inside the cluster's semantic button.
         val tap = cam.project(point) + Offset(23f, 0f)
-        val componentPosition = tap + Offset(4f, 0f)
+        val components = listOf(0 to cam.unproject(tap + Offset(4f, 0f)))
+        assertTrue(hitsSerialComponent(tap, components, cam, 14f))
         val hit = hitTestMapNode(tap, listOf(overlap), cam, 24f, 24f)
         assertEquals(overlap, hit)
         val actions = mutableListOf<String>()
         val onAuxiliaryTap = {
-            val componentHit = (tap - componentPosition).getDistance() <= 14f
+            val componentHit = hitsSerialComponent(tap, components, cam, 14f)
             if (componentHit) actions += "component"
             componentHit
         }
@@ -65,8 +66,20 @@ class ExploreMapTest {
         val regular = MapNode.Place("regular", point)
         dispatchSingleMapTap(regular, onAuxiliaryTap) { actions += "regular" }
         dispatchSingleMapTap(null, onAuxiliaryTap) { actions += "unexpected" }
-        dispatchSingleMapTap(regular, { false }) { actions += "regular" }
+        dispatchSingleMapTap(regular, { hitsSerialComponent(tap + Offset(30f, 0f), components, cam, 14f) }) { actions += "regular" }
         assertEquals(listOf("component", "component", "regular"), actions)
+    }
+
+    @Test
+    fun serialComponentHitUsesProjectedCircleAndIncludesBoundary() {
+        val cam = camera(zoom = 16.0)
+        val point = GeoPoint(20.0, 0.0)
+        val center = cam.project(point)
+        val components = listOf(0 to point)
+        assertTrue(hitsSerialComponent(center + Offset(14f, 0f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center + Offset(15f, 0f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center + Offset(10f, 11f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center, emptyList(), cam, 14f))
     }
 
     @Test
