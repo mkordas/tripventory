@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:manual:344:offline-official-score",
-      "key": "pr:344",
-      "operation": "remove retired official scores from offline client projections",
-      "expectedHead": "a818b356deed5ff786b199fbfd4045cf32488a69",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T14:14:39.857Z",
-      "leaseUntil": "2026-12-19T14:25:39.857Z"
-    }
-  }
+  "leases": {}
 }
