@@ -696,6 +696,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("explore-serial-components-wide-dark")
 
+        // Explore intentionally keeps its filters across navigation and viewport changes.
+        // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
+        page.locator("#unesco-kind-cultural").clickComposeInMainList()
+        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).isVisible()
         page.setViewportSize(390, 844)
         val phonePreview = openMatterhornMarkerPreview()
         val zoom = page.locator("#explore-map-zoom-in")
