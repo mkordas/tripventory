@@ -19,6 +19,7 @@ import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.domain.wrapped.WrappedPlace
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Private Studio chrome, deliberately outside WrappedInput, render models and export/share. */
 @Composable
@@ -33,6 +34,9 @@ internal fun WrappedEditorialScorePanel(
     // Wrapped can open before the offline catalogue finishes hydrating. A verified
     // snapshot replacement must update this private, on-screen projection.
     val snapshotRevision by catalogue.snapshotUpdates.collectAsState()
+    LaunchedEffect(catalogue, ids.isNotEmpty()) {
+        if (ids.isNotEmpty()) withTimeoutOrNull(8_000L) { catalogue.ensureAvailable() }
+    }
     LaunchedEffect(state, snapshotRevision) {
         if (ids.isEmpty()) return@LaunchedEffect
         val scores = cancellableRunCatching {

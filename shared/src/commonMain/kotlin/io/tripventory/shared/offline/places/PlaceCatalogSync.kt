@@ -40,11 +40,17 @@ class PlaceCatalogSync(
 ) {
     private val lock = Mutex()
 
-    suspend fun refresh(): PlaceRefreshResult = lock.withLock { refreshLocked() }
+    suspend fun refresh(): PlaceRefreshResult = lock.withLock { refreshLocked(store.load()) }
 
-    private suspend fun refreshLocked(): PlaceRefreshResult {
-        // Only a verified copy may be advertised in If-None-Match so a damaged copy always self-repairs.
+    /** Fetch on demand only when there is no verified, usable local copy. */
+    suspend fun ensureAvailable(): PlaceRefreshResult = lock.withLock {
         val local = store.load()
+        if (local != null && local.places.isNotEmpty()) PlaceRefreshResult.Unchanged(local.version)
+        else refreshLocked(local)
+    }
+
+    private suspend fun refreshLocked(local: PlaceSnapshotDto?): PlaceRefreshResult {
+        // Only a verified copy may be advertised in If-None-Match so a damaged copy always self-repairs.
         val fetched = try {
             source.fetch(local?.version)
         } catch (error: CancellationException) {

@@ -80,9 +80,14 @@ class PlaceOfflineCatalogue(
     suspend fun isAvailable(): Boolean =
         withContext(dispatcher) { index().size > 0 }
 
-    /** Refreshes from the server; an updated copy invalidates the in-memory index so the next query reloads it. */
-    suspend fun refresh(): PlaceRefreshResult = withContext(dispatcher) {
-        sync.refresh().also {
+    /** Refreshes from the server; an updated copy invalidates the existing in-memory index. */
+    suspend fun refresh(): PlaceRefreshResult = applyRefresh { sync.refresh() }
+
+    /** On-demand readers need not wait for the startup background refresh on a cold cache. */
+    suspend fun ensureAvailable(): PlaceRefreshResult = applyRefresh { sync.ensureAvailable() }
+
+    private suspend fun applyRefresh(action: suspend () -> PlaceRefreshResult): PlaceRefreshResult = withContext(dispatcher) {
+        action().also {
             if (it is PlaceRefreshResult.Updated) lock.withLock {
                 index = null
                 _snapshotUpdates.value++
