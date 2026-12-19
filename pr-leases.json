@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:466": {
-      "owner": "dot:user466:native-atlas-smoke",
-      "key": "pr:466",
-      "operation": "test(explore): cover the native Atlas fallback without a CARTO key",
-      "expectedHead": "5462a05682ff6934025387b06963b50619c7a083",
-      "baseHead": "a924b9bee93fffa871f462a09eeff01cb9ce6f80",
-      "acquiredAt": "2026-12-19T21:00:58.253Z",
-      "leaseUntil": "2026-12-19T21:20:58.253Z"
-    }
-  }
+  "leases": {}
 }
