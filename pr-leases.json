@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:440": {
+      "owner": "dot:manual:records_10:440",
+      "key": "pr:440",
+      "operation": "test serial hit routing and preserve parent preview",
+      "expectedHead": "80de265e0976aa45a5601769ba0cd035367505ee",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:18:44.904Z",
+      "leaseUntil": "2026-12-19T10:33:44.904Z"
+    }
+  }
 }
