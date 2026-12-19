@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:visual1334:body:344",
-      "key": "pr:344",
-      "operation": "Request exact score recovery screenshot",
-      "expectedHead": "29948020d2e65938056b673b165810219ae0682b",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:34:13.454Z",
-      "leaseUntil": "2026-12-19T12:54:13.454Z"
-    }
-  }
+  "leases": {}
 }
