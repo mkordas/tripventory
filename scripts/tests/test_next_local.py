@@ -7,6 +7,96 @@ import tempfile
 import unittest
 
 LAUNCHER = Path(__file__).resolve().parents[1] / "next-local.zsh"
+WORKFLOW = LAUNCHER.with_name("next-workflow.sh")
+
+
+class PortableWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="portable next ")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin",
+                        "https://github.com/mkordas/tripventory.git"], check=True)
+        self.scripts = self.root / "scripts"
+        self.scripts.mkdir()
+        self.helper = self.scripts / WORKFLOW.name
+        shutil.copyfile(WORKFLOW, self.helper)
+        self.events = self.root / "events"
+        (self.scripts / "next-packet.py").write_text(
+            "import os, sys\n"
+            "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
+            "assert not any(k in os.environ for k in ('SKIP_GH', 'OPEN_PRS_TEXT', 'BACKLOG_FILE', 'STATUS_DIR'))\n"
+            "print(' '.join(sys.argv[1:]))\n"
+        )
+        (self.scripts / "wait-ci.py").write_text(
+            "import os, sys\n"
+            "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
+            "assert os.environ['GITHUB_REPOSITORY'] == 'mkordas/tripventory'\n"
+            "with open(os.environ['EVENTS'], 'a') as f: f.write('wait ' + ' '.join(sys.argv[1:]) + '\\n')\n"
+            "if os.environ.get('FAILED_IDS'): print('FAILED_IDS ' + os.environ['FAILED_IDS'])\n"
+            "sys.exit(int(os.environ['WAIT_RC']))\n"
+        )
+        (self.scripts / "ci-failures.sh").write_text('printf "diag %s\\n" "$*" >> "$EVENTS"\nexit 1\n')
+
+    def run_workflow(self, *args, wait=0, failed_ids=""):
+        return subprocess.run(
+            ["bash", str(self.helper), *args], cwd=self.root.parent,
+            env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), FAILED_IDS=failed_ids, SKIP_GH="1",
+                     OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake",
+                     GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
+                     TMPDIR=str(self.root / "no-temp-dir")),
+            capture_output=True, text=True, timeout=10,
+        )
+
+    def test_plan_passes_one_mode_and_ignores_test_overrides(self):
+        tier = self.run_workflow("plan", "med")
+        named = self.run_workflow("plan", "--ticket", "TV-27")
+        self.assertEqual((0, "--next med"), (tier.returncode, tier.stdout.strip()), tier.stderr)
+        self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()), named.stderr)
+        self.assertFalse(self.events.exists())
+
+    def test_fork_cannot_supply_branch_claims_but_named_packet_is_available(self):
+        subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin",
+                        "https://github.com/other/tripventory.git"], check=True)
+        auto = self.run_workflow("plan", "med")
+        self.assertEqual(3, auto.returncode)
+        self.assertEqual("", auto.stdout)
+        self.assertIn("canonical Tripventory origin", auto.stderr)
+        named = self.run_workflow("plan", "--ticket", "TV-27")
+        self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()))
+
+    def test_ci_is_exact_read_only_and_preserves_verdict(self):
+        sha = "aB" * 20
+        args = f"300 --expect-head {sha.lower()}"
+        for rc in (0, 1, 2, 3):
+            with self.subTest(rc=rc):
+                self.events.unlink(missing_ok=True)
+                result = self.run_workflow("ci", "300", sha, wait=rc, failed_ids="50312345678 bad 50312345679 300" if rc == 1 else "")
+                self.assertEqual(rc, result.returncode, result.stderr)
+                expected = [f"wait {args} --once --summary-only"]
+                if rc == 1:
+                    expected.extend([
+                        f"diag 50312345678 --expect-head {sha.lower()}",
+                        f"diag 50312345679 --expect-head {sha.lower()}",
+                    ])
+                self.assertEqual(expected, self.events.read_text().splitlines())
+                if rc == 3:
+                    self.assertEqual("STATUS EVIDENCE_UNAVAILABLE", result.stdout.strip())
+
+    def test_ci_failure_without_run_does_not_guess(self):
+        sha = "a" * 40
+        result = self.run_workflow("ci", "300", sha, wait=1)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertEqual([f"wait 300 --expect-head {sha} --once --summary-only"], self.events.read_text().splitlines())
+        self.assertIn("No failed run ID", result.stdout)
+
+    def test_rejects_claim_and_invalid_input_without_invoking_helpers(self):
+        for args in (("claim", "med"), ("plan", "--ticket", "../TV-1"),
+                     ("plan", "med", "extra"), ("ci", "300", "ab"), ("ci", "0", "a" * 40)):
+            with self.subTest(args=args):
+                self.assertEqual(2, self.run_workflow(*args).returncode)
+        self.assertFalse(self.events.exists())
 
 
 @unittest.skipUnless(shutil.which("zsh"), "local launcher requires zsh")
@@ -25,6 +115,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.git("init", "-q")
         self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
         self.write(".agents/skills/next/SKILL.md", "# Fixture\n")
+        self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "with open(os.environ['EVENTS'], 'a') as f: f.write('packet ' + ' '.join(sys.argv[1:]) + '\\n')\n"
@@ -42,6 +133,7 @@ printf '**TODO** · Med · TV-27\n'
                    "import os,sys\n"
                    "with open(os.environ['EVENTS'],'a') as f: f.write('ci ' + ' '.join(sys.argv[1:]) + '\\n')\n"
                    "print('STATUS ' + ('FAIL' if os.environ.get('RED') else 'PENDING'))\n"
+                   "if os.environ.get('RED'): print('FAILED_IDS 50312345678')\n"
                    "sys.exit(1 if os.environ.get('RED') else 2)\n")
         self.write("scripts/ci-failures.py", "# Present in the exported revision.\n")
         self.write("scripts/ci-failures.sh", 'printf "diagnosis %s\\n" "$*" >> "$EVENTS"\n')
@@ -57,6 +149,9 @@ printf '**TODO** · Med · TV-27\n'
         cli = self.home / "mock-codex"
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
+if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
+  printf 'git config %s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" >> "$EVENTS"
+fi
 printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
 """)
         cli.chmod(0o755)
@@ -112,7 +207,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn("Execute only TV-27", self.events()[1])
         self.assertIn("[verification=ci-only]", self.events()[1])
         self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
-        self.assertIn("Request one-time approval", self.events()[1])
+        self.assertIn("Request one-time approval for that exact command first", self.events()[1])
+        self.assertIn("Use an explicit push to the existing draft branch without -u", self.events()[1])
+        self.assertIn("On the first Git metadata permission denial, stop before retrying", self.events()[1])
+        self.assertIn("bounded symbol/line ranges; no broad file dumps", self.events()[1])
+        self.assertIn(f"--add-dir {self.coord}", self.events()[1])
+        self.assertEqual(1, self.events()[1].count("--add-dir"))
+        self.assertIn("--sandbox workspace-write --ask-for-approval on-request", self.events()[1])
         worktree, = self.root.iterdir()
         self.assertIn("Acceptance: bounded fixture", (self.coord / worktree.name / "packet.md").read_text())
         self.assertEqual(1, self.launch("/claim", "med", "TV-28", cwd=worktree).returncode)
@@ -126,6 +227,25 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def test_interactive_git_disables_incidental_maintenance_and_preserves_inherited_config(self):
+        result = self.launch(
+            "/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT="2",
+            GIT_CONFIG_KEY_0="tripventory.fixture", GIT_CONFIG_VALUE_0="keep",
+            GIT_CONFIG_KEY_1="maintenance.auto", GIT_CONFIG_VALUE_1="true",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("git config keep:false:0", self.events())
+
+    def test_interactive_git_normalizes_zero_padded_config_counts(self):
+        for count, inherited, fixture in (
+            ("00", {}, ""),
+            ("01", dict(GIT_CONFIG_KEY_0="tripventory.fixture", GIT_CONFIG_VALUE_0="keep"), "keep"),
+        ):
+            with self.subTest(count=count):
+                result = self.launch("/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"git config {fixture}:false:0", self.events())
 
     def new_claim_worktree(self):
         started = self.launch("/next", "med")
@@ -222,11 +342,23 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(["packet --next med"], self.events())
         self.assertEqual([], list(self.root.iterdir()))
 
+    def test_ci_refuses_old_main_without_using_checkout_or_model(self):
+        (self.repo / "scripts/next-workflow.sh").unlink()
+        self.git("add", "-u")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "old origin/main")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.write("scripts/next-workflow.sh", "exit 57  # unreviewed working tree\n")
+        result = self.launch("/ci", "300", "a" * 40, TRIPVENTORY_CODEX_BIN="/nonexistent")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("origin/main nie zawiera", result.stderr)
+        self.assertFalse(self.log.exists())
+
     def test_ci_is_model_free_and_diagnoses_only_a_failed_snapshot(self):
         sha = "a" * 40
+        self.write("scripts/next-workflow.sh", "exit 57  # unreviewed working tree\n")
         result = self.launch("/ci", "300", sha, TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(2, result.returncode, result.stderr)
         self.assertEqual([f"ci 300 --expect-head {sha} --once --summary-only"], self.events())
         result = self.launch("/ci", "300", sha, RED="1", TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(1, result.returncode, result.stderr)
-        self.assertEqual(f"diagnosis 300 --expect-head {sha}", self.events()[-1])
+        self.assertEqual(f"diagnosis 50312345678 --expect-head {sha}", self.events()[-1])

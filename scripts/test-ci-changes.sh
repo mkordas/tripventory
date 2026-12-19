@@ -59,8 +59,14 @@ run_case "scripts edit"       "true true true true false"     $'scripts/import-g
 run_case "jvm tool scripts"   "true false false false false"  $'scripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
 run_case "ci-only Gradle fallback has covering jobs" "true true false false false" $'scripts/check.sh\nscripts/data-doctor.py\nscripts/validate-coordinate-provenance.py\nscripts/owner-decision-doctor.py'
 run_case "web-only scripts"   "true true false false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
+run_case "check help PR exact scope" "true true false false false" $'scripts/check.sh\nscripts/test-check-help.sh\nscripts/tests/test_check_help.py'
+run_case "demo options PR exact scope" "true true false false false" $'scripts/run-local-demo.sh\nscripts/test-run-local-demo-options.sh\nscripts/tests/test_run_local_demo_options.py'
+run_case "shell fixtures retain Python discovery" "true false false false false" $'scripts/test-check-help.sh\nscripts/test-run-local-demo-options.sh'
+run_case "shell fixture plus Android" "true false true false false" $'scripts/test-check-help.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "shell fixture plus iOS" "true false false true false" $'scripts/test-run-local-demo-options.sh\niosApp/Tripventory/App.swift'
+run_case "unclassified shell test still fail-safe" "true true true true false" $'scripts/test-new-tool.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
-run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
+run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
 run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
 run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"
 run_case "Flyway digest plus backend" "true true false false false" $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql'

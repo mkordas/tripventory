@@ -829,7 +829,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             "Wide layout must reserve a trailing action column")
         assertEquals(1, page.locator("#flight-discovery-interval").count(), "Shared flight interval appears only once")
         captureEvidence("flight-nearby-sights-wide-dark")
-        sight.clickCompose()
+        // The semantic node can be inside the window but clipped by the actual Compose list.
+        sight.clickComposeInMainList()
         page.locator("#discovery-sight-card").waitFor()
         page.locator("#discovery-sight-open-full").waitFor()
         captureEvidence("flight-nearby-sight-dialog-dark", stable = true)

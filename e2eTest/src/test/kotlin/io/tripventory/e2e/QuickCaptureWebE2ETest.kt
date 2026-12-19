@@ -11,6 +11,15 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#quick-capture-$action").clickCompose()
     }
 
+    private fun cancelCheckIn() {
+        val entityUrl = page.url()
+        // The inline form can extend behind the phone navigation while Compose scrolls.
+        page.locator("#checkin-cancel").clickComposeInMainList()
+        assertThat(page.locator("#checkin-sheet")).isHidden()
+        assertThat(page).hasURL(entityUrl)
+        assertThat(page.locator("#entity-name")).isVisible()
+    }
+
     private fun typeQuickCheckIn(query: String) {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#quick-capture-sheet").waitFor(
@@ -116,8 +125,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         assertThat(page.locator("#checkin-sheet")).isVisible()
         assertThat(page.locator("#checkin-confirm")).isVisible()
-        page.locator("#checkin-cancel").clickCompose()
-        assertThat(page.locator("#checkin-sheet")).isHidden()
+        cancelCheckIn()
         assertThat(page.locator("#entity-no-visits")).isVisible()
     }
 
@@ -138,7 +146,6 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).containsText("Paris")
         assertThat(page.locator("#checkin-sheet")).isVisible()
         assertThat(page.locator("#checkin-confirm")).isVisible()
-        page.locator("#checkin-cancel").clickCompose()
-        assertThat(page.locator("#checkin-sheet")).isHidden()
+        cancelCheckIn()
     }
 }

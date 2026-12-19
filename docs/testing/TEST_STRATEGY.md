@@ -135,6 +135,8 @@ Every test resets the local demo user's timeline and uses a fresh browser contex
 - `@Tag("mobile")` starts the context at 390 × 844 CSS px, DPR 1; `@Tag("hidpi")` uses the same viewport at DPR 3. Default desktop remains 1440 × 1000. Use a fresh mobile context for single-viewport scenarios, not a resize of an already-created desktop page.
 - Resize only for explicit responsive assertions or registered multi-viewport evidence; retain checkpoint names and wait for actual Compose canvas/semantics geometry before pointer actions. Reuse shared Compose interaction helpers rather than adding sleeps or force clicks.
 
+- For a clear, dismiss, cancel, or account-change action that invalidates work, test the race, not just the settled screen: hold the old request with an explicit fixture signal, perform the real action while the request is pending, then verify either cancellation or the effect of deliberately releasing a late response. In both paths, assert the visible state after the request settles; no arbitrary sleeps. For batch changes, assert the actual request contains only surviving visible IDs; a successful mocked response alone does not establish that contract.
+
 Tests use locator auto-waiting rather than fixed sleeps. Browser failures capture screenshots and Playwright traces; video is enabled for debugging. The suite also fails on failed API requests, uncaught page errors or browser console errors.
 
 ### 6. Build and platform checks

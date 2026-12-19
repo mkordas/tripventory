@@ -41,6 +41,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
+import io.tripventory.shared.journey.gpxDownloadName
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
@@ -145,7 +146,12 @@ internal fun RoadTripDetailPage(
                                 InfoHint(localizedDistanceMethodology(strings, trip))
                             }
                         }
-                        if (trip.distanceKm == null) Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        val singleMappedStop = !isGps && trip.cityStops.singleOrNull()?.let {
+                            it.latitude != null && it.longitude != null
+                        } == true
+                        if (trip.distanceKm == null && !singleMappedStop) {
+                            Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        }
                         if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -158,11 +164,19 @@ internal fun RoadTripDetailPage(
                 if (stops.isNotEmpty() || track.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_PLACES)}")
-                        Text(
-                            strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (track.isNotEmpty() || stops.size > 1) {
+                            Text(
+                                strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("road-trip-map-note")
+                            )
+                        }
                     }
+                }
+
+                if (!isGps && mode == TravelMode.CAR) {
+                    RoadTripMapHandoff(trip.cityStops, strings)
                 }
 
                 if (trip.cityStops.isNotEmpty()) {
@@ -199,8 +213,9 @@ internal fun RoadTripDetailPage(
                     OutlinedButton(
                         onClick = {
                             scope.launch {
+                                val filename = gpxDownloadName(trip.title.takeIf { trip.customTitle })
                                 notice = runCatching { api.exportGpx(tripId) }
-                                    .map { gpx -> if (saveFile("tripventory-$tripId.gpx", "application/gpx+xml", gpx)) strings.text(UiTextWorld.ROAD_GPX_EXPORTED) else strings.text(UiTextWorld.ROAD_GPX_ERROR) }
+                                    .map { gpx -> if (saveFile(filename, "application/gpx+xml", gpx)) strings.text(UiTextWorld.ROAD_GPX_EXPORTED) else strings.text(UiTextWorld.ROAD_GPX_ERROR) }
                                     .getOrElse { strings.text(UiTextWorld.ROAD_GPX_ERROR) }
                             }
                         },

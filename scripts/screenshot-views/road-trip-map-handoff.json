@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["road-trip-map-handoff-wide", "desktop"],
+    ["road-trip-map-handoff-phone", "mobile"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/roadtripmaphandoff.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/roadtripmaphandoffwebe2etest.kt"
+  ],
+  "rules": [
+    { "priority": 150, "order": 0, "patterns": ["*roadtripmaphandoff*"] }
+  ]
+}

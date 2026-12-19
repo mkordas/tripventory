@@ -22,6 +22,9 @@ EXCLUDED_FILES = frozenset({
     b"scripts/run-web-e2e.sh", b"scripts/run-ios-xcode-tests.sh",
     b"scripts/check-changed.sh", b"scripts/test-check-changed.sh",
     b"scripts/check-pr-body.sh", b"scripts/test-check-pr-body.sh",
+    # Verified shell fixtures and the post-test reporter are not production inputs.
+    b"scripts/test-check-help.sh", b"scripts/test-run-local-demo-options.sh",
+    b"scripts/e2e-run-metrics.py",
     b".github/workflows/pr-title.yml", b".github/workflows/pr-body.yml",
     b".github/workflows/backlog-doctor.yml", b".github/workflows/wasm-build-comparison.yml",
 })
