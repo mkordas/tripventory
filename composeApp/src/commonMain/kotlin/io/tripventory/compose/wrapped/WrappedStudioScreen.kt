@@ -83,6 +83,7 @@ import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedRedaction
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
@@ -93,7 +94,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WrappedStudioScreen(
-    input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null
+    input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null,
+    placeCatalogue: PlaceOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -247,7 +249,13 @@ internal fun WrappedStudioScreen(
             }
         }
 
-        if (studioTab == WrappedStudioTab.CARDS) PeriodAndFormat()
+        if (studioTab == WrappedStudioTab.CARDS) {
+            PeriodAndFormat()
+            val selectedYear = year
+            if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
+                WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+            }
+        }
 
         if (studioTab == WrappedStudioTab.VIDEO) {
             WrappedVideoPanel(

@@ -2,6 +2,8 @@ package io.tripventory.compose.explore
 
 import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreQuery
@@ -40,6 +42,26 @@ class CandidatePreviewMapTest {
         assertEquals(listOf(b), search.filter("krakow", null))
         assertEquals(listOf(c), search.filter("st john", null))
         assertEquals(listOf(b, a, c), search.filter("", null))
+    }
+
+    @Test
+    fun `exact score filter excludes unknown and criterion order differs from total`() {
+        val a = place.copy(id = "a", score = SightScore(990, 500, 500, 500, 500, "fixture", "catalogue:a"))
+        val b = place.copy(id = "b", score = SightScore(950, 950, 950, 950, 950, "fixture", "catalogue:b"))
+        val search = CandidatePreviewSearch(listOf(place, a, b))
+        assertEquals(listOf(b, a, place), search.filter("", null, true))
+        assertEquals(listOf(a, b), search.filter("", null, true, SightScoreDimension.WOW, 950))
+        assertEquals(listOf(b), search.filter("", null, true, minimumHundredths = 900))
+    }
+
+    @Test
+    fun `old offline snapshot removes pilot ratings without losing map geometry`() {
+        val scored = place.copy(score = SightScore(990, 500, 500, 500, 500, "fixture", "catalogue:candidate"))
+        val cached = CandidatePreviewSnapshotDto("cached", listOf(scored))
+        val scrubbed = cached.withoutPilotScores()
+        assertEquals("cached", scrubbed.revision)
+        assertEquals(listOf(place), scrubbed.places)
+        assertEquals(scrubbed, scrubbed.withoutPilotScores())
     }
 
     @Test

@@ -99,7 +99,8 @@ data class ExploreMetadata(
     /** Editorial publication is independent of the canonical physical lifecycle. */
     val cataloguePublished: Boolean = true,
     /** Product continents of the explicit country sides, resolved by the backend catalogue. */
-    val continentCodes: List<String> = emptyList()
+    val continentCodes: List<String> = emptyList(),
+    val publishedScore: PublishedSightScore? = null,
 ) {
     val componentCount get() = componentPoints.size
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)

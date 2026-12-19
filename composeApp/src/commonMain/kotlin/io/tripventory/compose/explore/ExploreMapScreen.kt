@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -62,7 +60,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -77,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
@@ -104,7 +102,6 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -133,6 +130,7 @@ internal fun ExploreMapScreen(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     onCheckIn: (String) -> Unit,
+    searchEditorObscured: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
@@ -141,6 +139,9 @@ internal fun ExploreMapScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val editorial by viewModel.editorial.collectAsState()
+    LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
+    val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
         sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
@@ -153,15 +154,8 @@ internal fun ExploreMapScreen(
         }
     }
 
-    var searchInput by remember(viewModel) { mutableStateOf(uiState.query.filter.queryText.orEmpty()) }
     var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
     val filterToggleFocus = remember { FocusRequester() }
-    LaunchedEffect(uiState.query.filter.queryText) {
-        val modelText = uiState.query.filter.queryText.orEmpty()
-        if (modelText.isEmpty() && searchInput.isNotBlank()) {
-            searchInput = ""
-        }
-    }
 
     LaunchedEffect(placeCatalogue, strings.language.code, active) {
         if (active) {
@@ -261,17 +255,22 @@ internal fun ExploreMapScreen(
     }
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
-    val queryState = rememberTextFieldState(initialText = searchInput)
-    LaunchedEffect(searchInput) {
-        if (queryState.text.toString() != searchInput) {
-            queryState.edit { replace(0, length, searchInput) }
-        }
+    var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
+    // The editor owns text and selection. Replaying a model echo can overwrite newer IME
+    // input and apply an obsolete selection to the replacement text on Web.
+    val queryState = remember(viewModel) {
+        TextFieldState(initialText = viewModel.uiState.value.query.filter.queryText.orEmpty())
     }
-    LaunchedEffect(queryState) {
-        snapshotFlow { queryState.text.toString() }.drop(1).collect { next ->
-            searchInput = next
-            viewModel.setQueryText(next)
-        }
+    LaunchedEffect(queryState, viewModel) {
+        snapshotFlow { queryState.text.toString() }.collect { viewModel.setQueryText(it) }
+    }
+    fun clearSearchEditor() {
+        focusManager.clearFocus(force = true)
+        if (queryState.text.isNotEmpty()) queryState.edit { replace(0, length, "") }
+    }
+    val clearFilters = {
+        clearSearchEditor()
+        viewModel.clearFilters()
     }
 
     val dreamMapLabel = strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)
@@ -312,17 +311,12 @@ internal fun ExploreMapScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    BasicTextField(
+                    ExploreSingleLineSearchField(
                         state = queryState,
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = mapSearchLabel }
-                            .testTag("explore-omni-search"),
+                        label = mapSearchLabel,
+                        testTag = "explore-omni-search",
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 if (compact) {
@@ -338,9 +332,7 @@ internal fun ExploreMapScreen(
                 if (queryState.text.isNotEmpty()) {
                     IconButton(
                         onClick = {
-                            focusManager.clearFocus(force = true)
-                            searchInput = ""
-                            queryState.edit { replace(0, length, "") }
+                            clearSearchEditor()
                             viewModel.setQueryText("")
                         },
                         modifier = Modifier.size(48.dp).testTag("explore-search-clear"),
@@ -375,6 +367,9 @@ internal fun ExploreMapScreen(
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
+            expanded = sortMenuExpanded,
+            onExpandedChange = { sortMenuExpanded = it },
+            hasPublishedScores = hasPublishedScores,
         )
         if (!compact) {
             lensActions(false)
@@ -393,6 +388,8 @@ internal fun ExploreMapScreen(
             uiState.query.filter.setCodes.isNotEmpty(),
             uiState.query.filter.countryIso3.isNotEmpty(),
             uiState.query.filter.continentCodes.isNotEmpty(),
+            uiState.query.filter.minimumScoreHundredths != null,
+            uiState.query.filter.topScoreCount != null,
             !uiState.query.filter.queryText.isNullOrBlank(),
         ).count { it }
         ExploreFilterToggle(
@@ -509,13 +506,20 @@ internal fun ExploreMapScreen(
         if (filterBarVisible || uiState.hasActiveFilters) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val compactFilters = maxWidth < 840.dp
-                val clearFilters = {
-                    focusManager.clearFocus(force = true)
-                    searchInput = ""
-                    viewModel.clearFilters()
-                }
                 if (filterBarVisible) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (editorial.loading && !editorial.loaded) {
+                            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
+                        }
+                        if (editorial.failed) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
+                                TextButton(
+                                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
+                                    modifier = Modifier.testTag("editorial-sights-retry"),
+                                ) { Text(strings.text(UiText.STATE_RETRY)) }
+                            }
+                        }
                         ExploreFilterBar(
                             catalogue = uiState.catalogue,
                             filter = uiState.query.filter,
@@ -533,6 +537,22 @@ internal fun ExploreMapScreen(
                                 }
                             } else null,
                         )
+                        if (uiState.stateKnown) {
+                            TextButton(
+                                onClick = { viewModel.applyScoreShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
+                                modifier = Modifier.testTag("explore-hidden-gems"),
+                            ) { Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS)) }
+                        }
+                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
+                            CanonicalScoreTools(
+                                uiState = uiState, accountNamespace = accountNamespace,
+                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
+                                onMinimum = viewModel::setMinimumScore,
+                                onTop = viewModel::setTopScoreCount,
+                                onShortcut = viewModel::applyScoreShortcut,
+                                onOpen = openEntity,
+                            )
+                        }
                         // On wide screens the toolbar stays open after applying a facet. Keep
                         // selected names visible alongside the counts without repeating Clear.
                         if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
@@ -595,6 +615,7 @@ internal fun ExploreMapScreen(
                                     viewModel = viewModel,
                                     onOpenEntity = openEntity,
                                     onRetryCatalogue = retryLoad,
+                                    onClearFilters = clearFilters,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -659,6 +680,7 @@ internal fun ExploreMapScreen(
                                         viewModel = viewModel,
                                         onOpenEntity = openEntity,
                                         onRetryCatalogue = retryLoad,
+                                        onClearFilters = clearFilters,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
@@ -674,6 +696,7 @@ internal fun ExploreMapScreen(
                     active = active,
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
+                    onClearFilters = clearFilters,
                     filterBarVisible = filterBarVisible,
                     aroundMeSession = aroundMeSession,
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
@@ -690,6 +713,7 @@ private fun ExploreSynchronizedList(
     viewModel: ExploreViewModel,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
+    onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (uiState.dreamMapActive) {
@@ -707,7 +731,7 @@ private fun ExploreSynchronizedList(
             onOpenPlace = onOpenEntity,
             onRetryCatalogue = onRetryCatalogue,
             onDismissOverlap = viewModel::dismissOverlap,
-            onClearFilters = viewModel::clearFilters,
+            onClearFilters = onClearFilters,
             onSearchEverywhere = viewModel::searchEverywhere,
             modifier = modifier,
         )
@@ -722,6 +746,7 @@ private fun PhoneExploreSheetLayout(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
+    onClearFilters: () -> Unit,
     filterBarVisible: Boolean,
     aroundMeSession: AroundMeSession?,
     onAroundMeRadiusChange: (Int) -> Unit,
@@ -904,6 +929,7 @@ private fun PhoneExploreSheetLayout(
                             viewModel = viewModel,
                             onOpenEntity = onOpenEntity,
                             onRetryCatalogue = onRetryCatalogue,
+                            onClearFilters = onClearFilters,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(if (isExpandedList) 500.dp else 320.dp),
@@ -954,9 +980,10 @@ private fun ExploreInteractiveMapPane(
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
 
-    LaunchedEffect(api, active, requestedId, previewAttempt) {
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
+        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
         cancellableRunCatching { api.entityDetail(requestedId) }
             .onSuccess { detail ->
                 if (viewModel.uiState.value.selectedPlaceId == requestedId) {
