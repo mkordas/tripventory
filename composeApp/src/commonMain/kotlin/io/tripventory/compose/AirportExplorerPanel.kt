@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,6 +39,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalDensity
@@ -68,6 +74,16 @@ fun AirportExplorerPanel(
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    val airportSearchFocus = remember(accountNamespace) { FocusRequester() }
+
+    fun setDirectoryQuery(value: String) {
+        query = value
+        selected = null
+        profile = null
+        results = emptyList()
+        resolvedDirectoryQuery = null
+        message = null
+    }
 
     LaunchedEffect(query, selected, api, accountNamespace) {
         val term = query.trim()
@@ -111,8 +127,9 @@ fun AirportExplorerPanel(
         }
         loading = true
         message = null
-        runCatching { api.airportProfile(identifier) }
-            .onSuccess { profile = it }
+        val response = cancellableRunCatching { api.airportProfile(identifier) }
+        if (selected?.lookupIdentifier != identifier) return@LaunchedEffect
+        response.onSuccess { profile = it }
             .onFailure { profile = null; message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED) }
         loading = false
     }
@@ -129,15 +146,21 @@ fun AirportExplorerPanel(
             Text(strings.text(UiTextAviation.AIRPORT_INTELLIGENCE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = query,
-                onValueChange = {
-                    query = it
-                    selected = null
-                    profile = null
-                    results = emptyList()
-                    resolvedDirectoryQuery = null
-                    message = null
-                },
-                modifier = Modifier.fillMaxWidth().testTag("airport-search"),
+                onValueChange = ::setDirectoryQuery,
+                modifier = Modifier.fillMaxWidth().focusRequester(airportSearchFocus).testTag("airport-search"),
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        IconButton(
+                            onClick = {
+                                setDirectoryQuery("")
+                                airportSearchFocus.requestFocus()
+                            },
+                            modifier = Modifier.testTag("airport-search-clear"),
+                        ) {
+                            Icon(Icons.Filled.Close, contentDescription = strings.text("airport.search_clear"))
+                        }
+                    }
+                } else null,
                 label = { Text(strings.text(UiTextAviation.AIRPORT_QUERY)) },
                 placeholder = { Text("KRK · EPKK · Kraków · Heathrow") },
                 singleLine = true
@@ -410,6 +433,9 @@ private fun AirportIdentityCard(
                     }
                     Text(location, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+            if (airport.lifecycleStatus == "ACTIVE" && !airport.timeZoneId.isNullOrBlank()) {
+                AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
             }
             Text(
                 listOfNotNull(airport.timeZoneId, localizedAirportLifecycleStatus(strings, airport.lifecycleStatus)).joinToString(" · "),

@@ -36,6 +36,23 @@ test ! -e ../repo/gradle-called
 
 TRIPVENTORY_VERIFY_MODE='' bash "$script" shared > output
 grep -Fxq ':shared:jvmTest' ../repo/gradle-called
+for task in testClasses compileTestKotlin; do
+  TASK="$task" TRIPVENTORY_VERIFY_MODE='' bash "$script" e2eTest > output
+  grep -Fxq ":e2eTest:$task" ../repo/gradle-called
+  grep -Fxq -- '-Ptripventory.e2eOnly=true' ../repo/gradle-called
+done
+# Compile-only must not change the path for an ordinary browser test or full override.
+TRIPVENTORY_VERIFY_MODE='' bash "$script" e2eTest > output
+grep -Fxq ':e2eTest:test' ../repo/gradle-called
+! grep -Fq -- 'tripventory.e2eOnly' ../repo/gradle-called
+TASK=testClasses CHECK_GRADLE_SCOPE=full TRIPVENTORY_VERIFY_MODE='' bash "$script" e2eTest > output
+grep -Fxq ':e2eTest:testClasses' ../repo/gradle-called
+! grep -Fq -- 'tripventory.e2eOnly' ../repo/gradle-called
+rm ../repo/gradle-called
+status=0
+TASK=testClasses TRIPVENTORY_VERIFY_MODE=ci-only bash "$script" e2eTest > output 2>&1 || status=$?
+test "$status" -eq 2
+test ! -e ../repo/gradle-called
 # The first Gradle run can reuse skipped results written before Docker was available.
 # Exercise automatic retry from the same non-repository cwd without using real Docker.
 mkdir -p "$tmp/bin" "$tmp/retry-tmp"

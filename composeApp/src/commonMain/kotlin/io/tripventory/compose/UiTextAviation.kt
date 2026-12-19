@@ -116,6 +116,7 @@ object UiTextAviation {
     const val AIRPORT_QUERY = "airport.query"
     const val AIRPORT_SEARCH_EMPTY = "airport.search_empty"
     const val AIRPORT_PROFILE = "airport.profile"
+    const val AIRPORT_LOCAL_TIME = "airport.local_time"
     const val AIRPORT_MAP = "airport.map"
     const val AIRPORT_WEBSITE = "airport.website"
     const val AIRPORT_WIKIPEDIA = "airport.wikipedia"

@@ -1769,6 +1769,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P0 · Depends: TV-263 · Lanes: backend-imports/country-history, shared-domain/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** canonical territory disambiguation and Tier C proposal fixtures.
+- **Execution:** Before reading source run `python3 scripts/import-review-packet.py TV-700` once. The opt-in packet gives pinned REVIEW_RISK and READ_RANGE; start with the listed seams; expand to relevant callers, contracts and tests when evidence is missing, following AGENTS.md. If an anchor moved, resolve the named declaration first. Keep independent review after implementation.
 - **Spec:** Accept bounded country list with optional supported visit precision/unknown, lens-aware disambiguation, no city/airport/flight/date fabrication, dedup and explicit confirm per selected proposal. Respect country manual marking opt-in. TV-701 UI.
 - **Accept:** Ambiguous Congo/territories, unknown vs exact precision, duplicate, privacy, edit/dismiss, no writes before confirmation.
 - **Verify:** scripts/check.sh backend '*Proposal*'
@@ -1777,6 +1778,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · Med · M · P1 · Depends: TV-700 · Lanes: compose-ui/imports/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Discovery Inbox/Quick Capture and locales.
+- **Execution:** Before reading source run `python3 scripts/import-review-packet.py TV-701` once. The opt-in packet gives pinned REVIEW_RISK and READ_RANGE; start with the listed seams; expand to relevant callers, contracts and tests when evidence is missing, following AGENTS.md. If an anchor moved, resolve the named declaration first. Keep independent review after implementation.
 - **Spec:** Paste country list, show canonical matches/ambiguities and supported date precision via step picker, opt-in manual country marking, selected batch confirmation and honest reveal.
 - **Accept:** Mixed valid/invalid/duplicate, no invented dates, explicit consent, accessibility and offline/error.
 - **Verify:** scripts/check.sh composeApp '*Import*'
@@ -2392,7 +2394,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 ### TV-827 - Find what is around you, with a compass and a surprise
 **PLANNED** · Med · S · P1 · Depends: TV-810 · Lanes: compose-ui/explore/around-me
 - **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
-- **Touch:** New `composeApp/.../explore/lens/{AroundMeLens,SurpriseMe}.kt`, one-shot location in `PlatformBridge`, 7 locales.
+- **Touch:** New AroundMeLens.kt and SurpriseMe.kt in compose/explore/lens; one-shot location expect in `commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt` (54–65 shows the bridge declaration pattern; this is the top-level compose file, not a platform subpackage), matching actuals, 7 locales.
+- **Lookup:** Bridge actuals (open the relevant host only): `androidMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt` (156–175), `iosMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt` (196–205), `jvmMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt` (37–46), `wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt` (159–168). Read the rememberOpenMapPoint pattern, not a location acquisition API; browser location.hash is navigation.
+- **Lookup:** `DeviceLocationRecorder.kt` (4–25) is the existing continuous recorder contract, not the one-shot adapter. Permission references only: Android androidApp/src/main/kotlin/io/tripventory/android/AndroidGpsLocationRecorder.kt (25–51); iOS composeApp/src/iosMain/kotlin/io/tripventory/compose/IosDeviceLocationRecorder.kt (76–107). Do not start the recording flow or reuse its always/background permission.
+- **Lookup:** `ExploreIndex.kt` (427–465, within) already supplies geodesic distance/bearing and orders hits; extend the antimeridian radius case in `ExploreIndexPropertyTest.kt` (216–241) for radius/polar checks.
 - **Spec:** Around Me: one-shot location (or map centre when denied), radius 10/25/50/100/250 km ring, list by distance with straight-line distance and compass bearing to each place, nearest-uncollected highlighted. Surprise me: seeded pick of one uncollected place in the current filter, avoiding the last ten. All through `ExploreIndex.within`; the position is used once and not stored.
 - **Accept:** Denied or unavailable location falls back to map centre with a clear label; antimeridian and polar distances; no place within the radius offers the next radius; seeded picks reproducible in tests; opening this lens never enables automatic visits.
 - **Verify:** `scripts/check.sh shared '*Explore*'` && `scripts/check.sh composeApp '*Explore*'`

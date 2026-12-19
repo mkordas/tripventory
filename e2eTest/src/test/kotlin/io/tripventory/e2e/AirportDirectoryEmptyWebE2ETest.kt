@@ -20,8 +20,34 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             empty.scrollComposeInMainList()
             captureEvidence("airport-directory-empty-phone")
         }
-        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-search-clear").clickComposeInMainList()
+        assertThat(empty).hasCount(0)
+        assertThat(page.locator("#airport-search-clear")).hasCount(0)
+        page.keyboard().insertText("EPKK")
         assertThat(page.locator("#airport-result-KRK")).isVisible()
         assertThat(empty).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `clearing during the airport profile request leaves no stale error`() = withFailureArtifact {
+        var profileRequested = false
+        // Intentionally keep the selected profile pending until Clear cancels it.
+        page.route("**/api/v1/airports/KRK") { profileRequested = true }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+
+        val loading = page.getByText("Loading airport information…")
+        assertThat(loading).isVisible()
+        page.waitForCondition { profileRequested }
+        page.locator("#airport-search-clear").clickComposeInMainList()
+
+        assertThat(loading).hasCount(0)
+        assertThat(page.getByText("Could not load airport information.")).hasCount(0)
+        assertThat(page.locator("#airport-search-clear")).hasCount(0)
     }
 }
