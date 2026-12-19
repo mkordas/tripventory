@@ -5,44 +5,51 @@ import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ClassPathResource
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.assertFails
 
 class ApprovedSightScoreSeedsTest {
     @Test
-    fun `owner approval does not collapse research scopes into matching UNESCO aliases`() {
-        val entries = ApprovedSightScoreSeeds.entries.associateBy { it.researchId }
+    fun `official subjects retain unique identities and individual rating explanations`() {
+        val entries = ApprovedSightScoreSeeds.entries
+        val byResearchId = entries.associateBy { it.researchId }
         assertEquals(321, entries.size)
-        assertEquals(171, entries.values.count { it.binding != null })
-        listOf("angkor-wat", "menga-dolmen", "ha-long-bay", "colosseum").forEach {
-            assertNull(entries.getValue(it).binding)
-            assertTrue(it in ApprovedSightScoreSeeds.initialEditorialPreviewScores)
-        }
-        assertEquals(147, entries.values.count { it.binding?.sourceCode == UnescoCatalogLoader.SOURCE_CODE })
-        assertTrue(entries.values.all { item ->
+        assertEquals(entries.size, byResearchId.size)
+        assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
+        assertTrue(entries.all { item ->
             listOf("WOW:", "Unique:", "Story:", "Vibe:", "Adventure:").all { it in item.score.rationale }
         })
-        val acropolis = entries.getValue("acropolis").score
-        assertEquals(905, acropolis.atmosphere)
-        assertEquals(995, acropolis.significance)
-        assertEquals(95, acropolis.displayedTenths())
-        assertEquals("1645", entries.getValue("dholavira").binding?.externalId)
-        val unesco = UnescoCatalogLoader()
-        val targets = ApprovedSightScoreSeeds.publicationTargets(unesco.curatedLinks).associateBy { it.entry.researchId }
-        val exactLinks = unesco.curatedLinks.associate { it.slug to it.unescoRef }
-        val dual = entries.keys.intersect(exactLinks.keys).filter { entries.getValue(it).binding != null }
-        assertEquals(29, dual.size)
-        for (id in dual) {
-            val ref = exactLinks.getValue(id)
-            val target = targets.getValue(id)
-            assertEquals(UnescoCatalogLoader.SOURCE_CODE, target.binding.sourceCode, id)
-            assertEquals(ref, target.binding.externalId, id)
-            assertEquals(UnescoCatalogLoader.entityId(ref), target.binding.expectedId, id)
-            assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$id"), target.reconciledId, id)
-        }
-        assertNull(targets.getValue("dholavira").reconciledId)
-        assertEquals("TRIPVENTORY_CURATED_SIGHT", entries.getValue("matterhorn").binding?.sourceCode)
+        val acropolis = byResearchId.getValue("acropolis")
+        assertEquals("unesco:404", acropolis.subjectId)
+        assertEquals(905, acropolis.score.atmosphere)
+        assertEquals(995, acropolis.score.significance)
+        assertEquals(95, acropolis.score.displayedTenths())
+    }
+
+    @Test
+    fun `exact curated UNESCO mapping binds by official ref without absorbing a narrower attraction`() {
+        val rows = ApprovedSightScoreSeeds.parse(listOf(seedHeader,
+            "unesco:404\tacropolis" + scoreFixture,
+            "unesco:1645\t" + scoreFixture,
+            "sight:angkor-wat\t" + scoreFixture,
+            "unesco:668\t" + scoreFixture,
+        ))
+        val entries = rows.associateBy { it.subjectId }
+        val targets = ApprovedSightScoreSeeds.publicationTargets(UnescoCatalogLoader().curatedLinks, rows)
+            .associateBy { it.entry.subjectId }
+        val acropolis = targets.getValue("unesco:404")
+        assertEquals(UnescoCatalogLoader.SOURCE_CODE, acropolis.binding.sourceCode)
+        assertEquals("404", acropolis.binding.externalId)
+        assertEquals(UnescoCatalogLoader.entityId("404"), acropolis.binding.expectedId)
+        assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:acropolis"), acropolis.reconciledId)
+        assertNull(targets.getValue("unesco:1645").reconciledId)
+        assertNull(entries.getValue("sight:angkor-wat").binding)
+        assertTrue("sight:angkor-wat" !in targets)
+        assertEquals(
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:angkor-wat"),
+            targets.getValue("unesco:668").reconciledId,
+        )
     }
 
     @Test
@@ -56,34 +63,82 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
-    fun `every Central European candidate is scored including cross-border properties`() {
-        val scope = setOf("AUT", "CHE", "CZE", "DEU", "HUN", "LIE", "POL", "SVK", "SVN")
+    fun `reviewed geographic scope stays complete when a broad source is replaced by a specific attraction`() {
+        val region = setOf("AUT", "CHE", "CZE", "DEU", "HUN", "LIE", "POL", "SVK", "SVN")
         val central = ClassPathResource("catalogue/candidate-preview.tsv").inputStream
             .bufferedReader(Charsets.UTF_8).use { it.readLines() }.drop(1)
             .map { it.split('\t') }
-            .filter { row -> row[2].split('|').any { it in scope } }
-        val scoredIds = ApprovedSightScoreSeeds.entries.mapTo(hashSetOf()) { it.researchId }
-        val missing = central.map { it[0] }.filterNot { it in scoredIds }
-        assertTrue(central.any { it[2].split('|').size > 1 && "POL" in it[2].split('|') })
-        assertEquals(emptyList(), missing, "Central European candidates without a score")
+            .associate { it[0] to it[2].split('|').toSet() }
+            .filterValues { countries -> countries.any { it in region } }
+        val entries = ApprovedSightScoreSeeds.entries
+        val bySubject = entries.associateBy { it.subjectId }
+        val activeIds = entries.mapTo(hashSetOf()) { it.researchId }
+        val audit = ClassPathResource("catalogue/official-sight-scope-audit.tsv")
+        val replacement = if (audit.exists()) audit.inputStream.bufferedReader(Charsets.UTF_8)
+            .use { parseScopeAudit(it.readLines()) } else emptyMap()
+
+        for ((previousId, subject) in replacement) {
+            assertTrue(previousId !in activeIds, "Old broad subject still rated: $previousId")
+            val target = bySubject.getValue(subject)
+            val point = OfficialSightPoints.bySubjectId[subject]
+            val countries = if (target.binding == null) {
+                checkNotNull(point) { "Independent replacement for $previousId has no explicit visitor pin" }.countries.toSet()
+            } else {
+                central[target.researchId].orEmpty()
+            }
+            central[previousId]?.let { previousCountries ->
+                assertTrue(previousCountries.any { it in countries }, "$subject does not preserve scope of $previousId")
+            }
+        }
+        assertTrue(central.size >= 172, "The original regional coverage must not shrink")
+        assertTrue(central.values.count { "POL" in it } >= 19, "Polish and Polish cross-border inputs must not disappear")
+        assertEquals(emptyList(), central.keys.filter { it !in activeIds && it !in replacement }.sorted(),
+            "Central European inputs without a direct score or reviewed replacement")
+    }
+
+    @Test
+    fun `scope audit rejects ambiguous retired and replacement identities`() {
+        val header = "previous_research_id\tsubject_id"
+        val row = "unesco-246\tsight:old-faithful"
+        assertEquals(mapOf("unesco-246" to "sight:old-faithful"), parseScopeAudit(listOf(header, row)))
+        assertFails { parseScopeAudit(listOf(header, row, "unesco-246\tsight:tunnel-view")) }
+        assertFails { parseScopeAudit(listOf(header, row, "some-other-area\tsight:old-faithful")) }
+        assertFails { parseScopeAudit(listOf(header, "old-area\tcandidate:new-spot")) }
+    }
+
+    private fun parseScopeAudit(lines: List<String>): Map<String, String> {
+        require(lines.firstOrNull() == "previous_research_id\tsubject_id")
+        val entries = lines.drop(1).map { line ->
+            val cells = line.split('\t')
+            require(cells.size == 2 && auditResearchId.matches(cells[0]) && auditSubjectId.matches(cells[1]))
+            cells[0] to cells[1]
+        }
+        require(entries.map { it.first }.distinct().size == entries.size)
+        require(entries.map { it.second }.distinct().size == entries.size)
+        return entries.toMap()
+    }
+
+    private companion object {
+        const val seedHeader = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
+        const val scoreFixture = "\tverified\t900\t900\t900\t900\t900\thttps://example.invalid\tfixture"
+        val auditResearchId = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
+        val auditSubjectId = Regex("(?:unesco:[1-9][0-9]*|(?:curated|sight):[a-z0-9]+(?:-[a-z0-9]+)*)")
     }
 
     @Test
     fun `source keys preserve preview IDs without duplicated aliases`() {
-        val header = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
-        val suffix = "\tverified\t900\t900\t900\t900\t900\thttps://example.invalid\tfixture"
-        val rows = ApprovedSightScoreSeeds.parse(listOf(header,
-            "unesco:404\tacropolis" + suffix,
-            "unesco:1013\t" + suffix,
-            "candidate:ha-long-bay\t" + suffix,
-            "curated:matterhorn\t" + suffix,
+        val rows = ApprovedSightScoreSeeds.parse(listOf(seedHeader,
+            "unesco:404\tacropolis" + scoreFixture,
+            "unesco:1013\t" + scoreFixture,
+            "candidate:ha-long-bay\t" + scoreFixture,
+            "curated:matterhorn\t" + scoreFixture,
         ))
         assertEquals(listOf("acropolis", "unesco-1013", "ha-long-bay", "matterhorn"), rows.map { it.researchId })
         assertEquals("404", rows[0].binding?.externalId)
         assertEquals("1013", rows[1].binding?.externalId)
         assertNull(rows[2].binding)
-        assertFails { ApprovedSightScoreSeeds.parse(listOf(header, "curated:cat-ba-island\tha-long-bay" + suffix)) }
-        assertFails { ApprovedSightScoreSeeds.parse(listOf(header, "unesco:404\tunesco-404" + suffix)) }
-        assertFails { ApprovedSightScoreSeeds.parse(listOf(header, "candidate:bad\t" + suffix.replaceFirst("900", "1001"))) }
+        assertFails { ApprovedSightScoreSeeds.parse(listOf(seedHeader, "curated:cat-ba-island\tha-long-bay" + scoreFixture)) }
+        assertFails { ApprovedSightScoreSeeds.parse(listOf(seedHeader, "unesco:404\tunesco-404" + scoreFixture)) }
+        assertFails { ApprovedSightScoreSeeds.parse(listOf(seedHeader, "candidate:bad\t" + scoreFixture.replaceFirst("900", "1001"))) }
     }
 }

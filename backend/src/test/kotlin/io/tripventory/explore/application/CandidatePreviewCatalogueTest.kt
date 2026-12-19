@@ -4,6 +4,7 @@ import io.tripventory.common.UnauthorizedException
 import io.tripventory.explore.api.CandidatePreviewController
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.shared.api.EditorialSightDto
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.springframework.jdbc.core.JdbcTemplate
@@ -74,7 +75,14 @@ class CandidatePreviewCatalogueTest {
         assertEquals(ApprovedSightScoreSeeds.entries.size, rows.size)
         assertEquals(rows.size, rows.map { it.subjectId }.toSet().size)
         assertEquals((1..rows.size).toList(), rows.map { it.publishedScore.ordinal })
-        assertTrue(rows.all { it.publishedScore.rankedCount == rows.size })
+        assertTrue(rows.all { it.publishedScore.officialRank && it.publishedScore.rankedCount == rows.size })
+        val ordered = rows.sortedWith(compareByDescending<EditorialSightDto> {
+            it.publishedScore.score.totalTenThousandths
+        }.thenBy { it.subjectId })
+        assertEquals(ordered, rows)
+        val rankByExactScore = rows.groupBy { it.publishedScore.score.totalTenThousandths }
+            .mapValues { (_, ties) -> ties.minOf { it.publishedScore.ordinal } }
+        assertTrue(rows.all { it.publishedScore.rank == rankByExactScore[it.publishedScore.score.totalTenThousandths] })
         val named = rows.single { it.subjectId == "sight:technik-museum-sinsheim" }
         assertEquals(940, named.publishedScore.score.wow)
         assertNull(named.canonicalEntityId)
