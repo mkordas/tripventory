@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:deep1602:editorial-review",
-      "key": "pr:344",
-      "operation": "fix(explore): keep score notices local and verify the live rankings feed",
-      "expectedHead": "c3f6aa88ed70961f7626cb4bd1b0dde4e206ba81",
-      "baseHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
-      "acquiredAt": "2026-12-19T15:02:52.023Z",
-      "leaseUntil": "2026-12-19T15:22:52.023Z"
-    }
-  }
+  "leases": {}
 }
