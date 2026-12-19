@@ -44,6 +44,8 @@ jobs:
         run: python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'
       - name: Validate all research TSVs
         run: python3 docs/research/top-1000/validate.py --shortlist
+      - name: Validate rating batches against the rubric, anchors and manifest
+        run: python3 docs/research/top-1000/validate_ratings.py
       - name: Validate collection coverage and review groups
         run: python3 docs/research/top-1000/audit_collections.py > /dev/null
       - name: Validate coordinate resolver and proximity review
