@@ -4,8 +4,8 @@
 # catalogue state of the airport record (ACTIVE, CLOSED or ANY) so a re-used ident (KDEN) never links the wrong airport.
 # valid_to may precede the physical closure date in airport-historic-vault.tsv when a code transfers on the closure day.
 iata	ident	name	lifecycle	valid_from	valid_to	source
-HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-05	wikipedia:Kai_Tak_Airport
-HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	wikipedia:Hong_Kong_International_Airport
+HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-05	https://www.cad.gov.hk/reports/an1998-99/c1_dr.pdf#page=1
+HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	https://www.info.gov.hk/archive/napco/milestone.html
 IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-05	wikipedia:Istanbul_Airport
 IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	wikipedia:Istanbul_Airport
 TXL	EDDT	Berlin Tegel Airport	CLOSED	-	2020-11-08	wikipedia:Berlin_Tegel_Airport
@@ -24,10 +24,10 @@ BKK	VTBS	Suvarnabhumi Airport	ACTIVE	2006-09-28	-	wikipedia:Suvarnabhumi_Airport
 VDA	LLOV	Ovda Airport	ANY	-	2019-03-31	wikipedia:Ovda_Airport
 ETH	IL-0021	Eilat Airport	CLOSED	-	2019-03-18	wikipedia:Eilat_Airport
 REP	KH-0003	Siem Reap International Airport	CLOSED	-	2023-10-15	wikipedia:Siem_Reap_International_Airport
-UIO	SEQU	Old Mariscal Sucre International Airport	CLOSED	-	2013-02-19	wikipedia:Old_Mariscal_Sucre_International_Airport
-UIO	SEQM	Mariscal Sucre International Airport	ACTIVE	2013-02-20	-	wikipedia:Mariscal_Sucre_International_Airport
-SVD	VC-0001	E. T. Joshua Airport	CLOSED	-	2017-02-13	wikipedia:E._T._Joshua_Airport
-SVD	TVSA	Argyle International Airport	ACTIVE	2017-02-14	-	wikipedia:Argyle_International_Airport
+UIO	SEQU	Old Mariscal Sucre International Airport	CLOSED	-	2013-02-19	https://www.quiport.com/we-are-quiport/?lang=en
+UIO	SEQM	Mariscal Sucre International Airport	ACTIVE	2013-02-20	-	https://www.quiport.com/we-are-quiport/?lang=en
+SVD	VC-0001	E. T. Joshua Airport	CLOSED	-	2017-02-13	https://www.gov.vc/images/RequestForExpressionsOfInterest/master_tor_final.pdf#page=2
+SVD	TVSA	Argyle International Airport	ACTIVE	2017-02-14	-	https://security.gov.vc/security/index.php?Itemid=195&catid=19%3Alatest-news&id=302%3Aargyle-officially-opened-on-14th-february-2017&option=com_content&view=article
 MNI	MS-0001	W H Bramble Airport	CLOSED	-	1997-06-25	https://www.gov.ms/wp-content/uploads/2018/11/Review-of-Strategy-for-Sea-and-Air-Access.pdf#page=17
 MNI	TRPG	John A. Osborne Airport	ACTIVE	2005-07-11	-	https://www.gov.ms/wp-content/uploads/2025/01/Aircraft-Suitability-Montserrat-Report.pdf
 ILO	PH-0283	Mandurriao Airport	CLOSED	-	2007-06-13	https://en.wikipedia.org/wiki/Mandurriao_Airport
