@@ -300,9 +300,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {
         enableManualCountryMarking()
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("collections")
+        // Start on the real Collections route; Overview and the Explore map are unrelated setup.
+        page.navigate("$webBaseUrl/#/explore/collections")
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
