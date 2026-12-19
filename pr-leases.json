@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "Test Engineering 2026-12-19 06:15 CET",
+      "key": "new:test-engineering",
+      "operation": "test(flights): focus the airport finder within the main list",
+      "expectedHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
+      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
+      "acquiredAt": "2026-12-19T05:20:56.770Z",
+      "leaseUntil": "2026-12-19T05:40:56.770Z"
+    }
+  }
 }
