@@ -19,6 +19,11 @@ run_case "workflow-lint selector only" "false false false false false" $'scripts
 run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
+run_case "import review packet tool only" "true false false false false" $'scripts/import-review-packet.py'
+run_case "import review packet manifest only" "true false false false false" $'docs/agent/import-review-packets.json'
+run_case "import review packet unit tests only" "true false false false false" $'scripts/tests/test_import_review_packet.py'
+run_case "import review packet plus browser test" "true true false false true" $'docs/agent/import-review-packets.json\nscripts/import-review-packet.py\nscripts/tests/test_import_review_packet.py\ne2eTest/src/test/kotlin/io/tripventory/e2e/UnescoWebE2ETest.kt'
+run_case "import review packet plus native edits" "true false true true false" $'scripts/import-review-packet.py\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
 run_case "nested markdown"    "false false false false false" $'backend/README.md'
 run_case "backend"            "true true false false false"   $'backend/src/main/kotlin/A.kt'
 run_case "backend resource"   "true true false false false"   $'backend/src/main/resources/catalogue/x.tsv'
