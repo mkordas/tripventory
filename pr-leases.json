@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:tv902-duplicate-backlog": {
-      "owner": "dot:recovery2153:tv902",
-      "key": "new:tv902-duplicate-backlog",
-      "operation": "fix(backlog): reconcile duplicate TV-902 after score delivery",
-      "expectedHead": "a924b9bee93fffa871f462a09eeff01cb9ce6f80",
-      "baseHead": "a924b9bee93fffa871f462a09eeff01cb9ce6f80",
-      "acquiredAt": "2026-12-19T20:58:48.284Z",
-      "leaseUntil": "2026-12-19T21:18:48.284Z"
-    }
-  }
+  "leases": {}
 }
