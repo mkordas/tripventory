@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:466": {
+      "owner": "dot-test-engineering-20261219-1715",
+      "key": "pr:466",
+      "operation": "test(explore): reuse synthetic map tile fixtures",
+      "expectedHead": "b203733dc35dd2e2467351b19bafd07263ae0ae9",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T16:15:55.139Z",
+      "leaseUntil": "2026-12-19T16:35:55.139Z"
+    }
+  }
 }
