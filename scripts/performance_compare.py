@@ -50,16 +50,20 @@ NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", 
 # Agent instructions and the standalone Bash ticket dispatcher do not feed a
 # Gradle or benchmark input. Keep all normal PR/Backlog Doctor checks unchanged.
 NON_BENCHMARK_FILES = frozenset({"AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh"})
+# Comparator code and policy fixtures are validated by Python tests and the
+# controlled same-revision calibration. They do not change the app measured
+# by the ordinary paired baseline/candidate comparison.
+COMPARISON_TOOLING = frozenset({"scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"})
 
 
 def select_benchmarks(paths):
-    """Conservative path policy: unknown/build/harness inputs run both suites."""
+    """Conservative product scope: unknown/build/runtime fixture inputs run both suites."""
     selected = set()
     for path in paths:
         # Catalogue narratives/approval notes live beside real art inputs.
         # Exempt Markdown only; SVG, manifests, registries and unknown inputs
         # stay on the conservative path.
-        if path in NON_BENCHMARK_FILES or path.startswith(NON_BENCHMARK_PREFIXES) or (
+        if path in NON_BENCHMARK_FILES or path in COMPARISON_TOOLING or path.startswith(NON_BENCHMARK_PREFIXES) or (
             path.startswith("catalogue-art/") and path.endswith(".md")
         ):
             continue

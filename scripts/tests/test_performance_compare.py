@@ -104,13 +104,21 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
 
+    def test_comparator_tooling_uses_calibration_without_product_comparison(self):
+        paths = ["scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"]
+        for exact in ([paths[0]], [paths[1]], paths):
+            with self.subTest(paths=exact):
+                self.assertEqual(set(), perf.select_benchmarks(exact))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/performance_other.py"]))
+
     def test_explore_dependencies_and_unknowns_run_everything(self):
         for path in (
             "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt",
             "shared/src/commonMain/kotlin/io/tripventory/shared/domain/RarityTier.kt",
             "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreFixtures.kt",
             "shared/build.gradle.kts", "backend/build.gradle.kts", "gradle/libs.versions.toml",
-            "scripts/performance_compare.py", "scripts/tests/test_performance_compare.py",
             ".github/workflows/performance.yml", "unclassified/new-input.tsv",
         ):
             with self.subTest(path=path):
