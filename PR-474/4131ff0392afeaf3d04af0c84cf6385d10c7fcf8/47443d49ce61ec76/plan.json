@@ -1,0 +1,36 @@
+{
+  "pr": 474,
+  "head": "4131ff0392afeaf3d04af0c84cf6385d10c7fcf8",
+  "revision": "4131ff0392afeaf3d04af0c84cf6385d10c7fcf8",
+  "spec": "dark-only-overview-phone, dark-only-overview-wide, flight-list-phone, flight-detail-phone-dark, airport-card-phone, trips-phone, rarest-finds-phone-dark, personal-records-elevation-phone, wrapped-studio-cards-phone, quick-capture-phone, collections-phone, logbook-phone-dark",
+  "views": [
+    "dark-only-overview-phone",
+    "dark-only-overview-wide",
+    "flight-list-phone",
+    "flight-detail-phone-dark",
+    "airport-card-phone",
+    "trips-phone",
+    "rarest-finds-phone-dark",
+    "personal-records-elevation-phone",
+    "wrapped-studio-cards-phone",
+    "quick-capture-phone",
+    "collections-phone",
+    "logbook-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-phone": "mobile",
+    "collections-phone": "mobile",
+    "flight-detail-phone-dark": "mobile",
+    "flight-list-phone": "mobile",
+    "logbook-phone-dark": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "personal-records-elevation-phone": "mobile",
+    "quick-capture-phone": "mobile",
+    "rarest-finds-phone-dark": "mobile",
+    "trips-phone": "mobile",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "47443d49ce61ec76"
+}
