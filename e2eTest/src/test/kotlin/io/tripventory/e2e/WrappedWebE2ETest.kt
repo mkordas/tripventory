@@ -47,6 +47,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertTrue(saved.statusCode() in 200..299, saved.body())
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
 
+        // Wrapped reads cached flights as well as visits. A direct API seed alone
+        // does not populate the browser's flight list or make the 2020 chip available.
+        page.navigate("$webBaseUrl/#/flights")
+        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+
         // Wrapped reads the account's cached visit timeline. Populate it via the real Visits screen.
         page.navigate("$webBaseUrl/#/explore/visits")
         val visitRow = page.locator("[id^='visit-timeline-entry-']")
