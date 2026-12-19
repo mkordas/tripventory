@@ -5,6 +5,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.explore.map.OsmBasemapRuntime
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
@@ -21,6 +22,11 @@ private external fun markStartup(name: String)
 @JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
 private external fun finishStartup()
 
+/** Web-only, runtime-injected CARTO key (TV-888); absent on every deployment that has not enabled it. */
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => (typeof window.TRIPVENTORY_MAP_TILE_KEY === 'string' ? window.TRIPVENTORY_MAP_TILE_KEY : '')")
+private external fun mapTileKey(): String
+
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("() => { window.dispatchEvent(new Event('tripventory-startup-failed')); }")
 private external fun failStartup()
@@ -28,6 +34,7 @@ private external fun failStartup()
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     markStartup("tv:wasm-main")
+    OsmBasemapRuntime.configure(mapTileKey())
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {

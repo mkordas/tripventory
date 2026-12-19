@@ -53,14 +53,15 @@ enum class Basemap { ATLAS, OSM }
 const val ATLAS_MAX_ZOOM_DEFAULT: Double = 4.0
 
 /**
- * Resolves the effective basemap to render: uses [Basemap.ATLAS] whenever requested, when
- * `zoom < ATLAS_MAX_ZOOM_DEFAULT`, or when OSM tiles are unavailable/unapproved.
+ * Resolves the effective basemap to render: uses [Basemap.ATLAS] whenever requested, below the
+ * cross-fade start (`3.5`, centred on [ATLAS_MAX_ZOOM_DEFAULT]), or when OSM tiles are unavailable,
+ * unapproved or disabled. `ATLAS` is always drawn beneath `OSM`, so a failing tile never shows a hole.
  */
 internal fun resolveEffectiveBasemap(
     requested: Basemap,
     zoom: Double,
     osmAvailable: Boolean,
-): Basemap = if (requested == Basemap.OSM && osmAvailable && zoom >= ATLAS_MAX_ZOOM_DEFAULT) {
+): Basemap = if (requested == Basemap.OSM && osmAvailable && zoom >= OSM_FADE_START_ZOOM) {
     Basemap.OSM
 } else {
     Basemap.ATLAS
@@ -87,7 +88,7 @@ private const val MIN_FLING_SPEED_PX_PER_SEC: Float = 140f
  * Works identically on Android, iOS, JVM Desktop, and Web/Wasm from common code:
  * - Drag, fling, pinch, double-tap in, two-finger tap out, mouse wheel, `+`/`−`/arrow keys.
  * - Continuous horizontal world wrap across ±180°.
- * - Offline Web-Mercator [AtlasBasemap] with visited-country tinting (and failover slot for TV-802).
+ * - Offline Web-Mercator [AtlasBasemap] with visited-country tinting (always drawn beneath the optional [Basemap.OSM] tile layer).
  * - Shared [MapNodeLayer] with prominence-ordered focus traversal and content descriptions.
  * - Fires [onSettled] once per gesture end and on integer-zoom change (zero per-frame queries).
  */
@@ -330,18 +331,17 @@ fun ExploreMap(
                 )
             },
     ) {
+        AtlasBasemap(
+            camera = camera,
+            visitedCountryKeys = visitedCountryKeys,
+            territoryOptions = territoryOptions,
+            modifier = Modifier.fillMaxSize(),
+            showCountryLabels = showSinglePlaceLabel,
+            labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
+                .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
+        )
         if (effectiveBasemap == Basemap.OSM && osmBasemapContent != null) {
             osmBasemapContent(camera, Modifier.fillMaxSize())
-        } else {
-            AtlasBasemap(
-                camera = camera,
-                visitedCountryKeys = visitedCountryKeys,
-                territoryOptions = territoryOptions,
-                modifier = Modifier.fillMaxSize(),
-                showCountryLabels = showSinglePlaceLabel,
-                labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
-                    .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
-            )
         }
 
         contextLayer?.invoke(camera, Modifier.fillMaxSize())

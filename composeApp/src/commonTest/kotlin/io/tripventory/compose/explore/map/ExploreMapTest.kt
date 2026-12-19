@@ -349,8 +349,9 @@ class ExploreMapTest {
     @Test
     fun basemapFallsBackToAtlasBelowZoomFourOrWhenOsmUnavailable() {
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.ATLAS, zoom = 10.0, osmAvailable = true))
-        assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 3.9, osmAvailable = true))
+        assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 3.4, osmAvailable = true))
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 10.0, osmAvailable = false))
+        assertEquals(Basemap.OSM, resolveEffectiveBasemap(Basemap.OSM, zoom = 3.5, osmAvailable = true))
         assertEquals(Basemap.OSM, resolveEffectiveBasemap(Basemap.OSM, zoom = 4.0, osmAvailable = true))
     }
 
