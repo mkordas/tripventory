@@ -46,7 +46,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         rare.clickComposeInMainList()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val strip = trophy.locator("#trophy-member-art-world_icons-rare")
-        fun capture(id: String) {
+        fun assertTrophyArtworkVisible() {
             val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
                 strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
                     it.waitFor()
@@ -66,11 +66,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
                     "Loaded artwork must fit inside the actual trophy card")
             }
-            captureEvidence(id, stable = true)
         }
-        capture("trophy-unlocked-art-wide-dark")
+        assertTrophyArtworkVisible()
+        captureEvidence("trophy-unlocked-art-wide-dark", stable = true)
         page.setViewportSize(390, 844)
-        capture("trophy-unlocked-art-phone-dark")
+        assertTrophyArtworkVisible()
+        captureEvidence("trophy-unlocked-art-phone-dark", stable = true)
     }
 
     @Test
