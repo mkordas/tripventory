@@ -1,0 +1,32 @@
+{
+  "pr": 489,
+  "head": "426b26fb8599a85000e06f682c415154643e8c63",
+  "revision": "426b26fb8599a85000e06f682c415154643e8c63",
+  "spec": "auto",
+  "views": [
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiText.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/common/ErrorBanner.kt"
+  ],
+  "viewports": {
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
+  },
+  "key": "903c45d649a9a333"
+}
