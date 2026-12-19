@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "te815",
+      "key": "new:test-engineering",
+      "operation": "test(explore): verify live history validation before waiting for Retry",
+      "expectedHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "acquiredAt": "2026-12-19T07:16:42.133Z",
+      "leaseUntil": "2026-12-19T07:36:42.133Z"
+    }
+  }
 }
