@@ -2,6 +2,8 @@ package io.tripventory.geography.unesco
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -19,12 +21,32 @@ import java.util.UUID
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class UnescoCatalogImporterIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var importer: UnescoCatalogImporter
     @Autowired private lateinit var loader: UnescoCatalogLoader
     @Autowired private lateinit var setSync: UnescoWorldSetSync
     @Autowired private lateinit var sightRepository: io.tripventory.sights.application.SightCatalogRepository
+
+    private data class StartupChecks(
+        val mapping: Result<Unit>,
+        val relatedProperties: Result<Unit>,
+        val membership: Result<Pair<String, UUID>>,
+    )
+
+    private lateinit var startup: StartupChecks
+
+    @BeforeAll
+    fun captureStartupContracts() {
+        // Both ApplicationRunners have completed; no test has changed the catalogue yet.
+        // Keep the result of each probe so failures are attributed to the named test.
+        startup = StartupChecks(
+            mapping = runCatching(::assertStartupMapping),
+            relatedProperties = runCatching(::assertStartupRelatedProperties),
+            membership = runCatching(::readStartupMembership),
+        )
+    }
 
     private fun count(sql: String, vararg args: Any): Int = jdbc.queryForObject(sql, Int::class.java, *args) ?: 0
 
@@ -64,7 +86,10 @@ class UnescoCatalogImporterIntegrationTest {
 
     @Test
     fun `reviewed mapping makes the curated sight the UNESCO entity instead of a duplicate`() {
-        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
+        startup.mapping.getOrThrow()
+    }
+
+    private fun assertStartupMapping() {
         // Colosseum (91) is a curated World Icons sight; the startup run linked it by the reviewed map.
         val colosseum = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum' LIMIT 1", UUID::class.java))
         assertEquals(colosseum, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '91'", UUID::class.java))
@@ -84,7 +109,10 @@ class UnescoCatalogImporterIntegrationTest {
 
     @Test
     fun `Great Wall and Iguazu expose related UNESCO properties without merging identities`() {
-        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
+        startup.relatedProperties.getOrThrow()
+    }
+
+    private fun assertStartupRelatedProperties() {
         val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_ICONS_250",
             io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
         val wall = rows.single { it.rank == 9 }
@@ -182,15 +210,19 @@ class UnescoCatalogImporterIntegrationTest {
         assertEquals(1, count("SELECT MIN(rank)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO'"))
     }
 
-    @Test
-    fun `complete membership is proven by identity and uses canonical art key`() {
-        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
+    private fun readStartupMembership(): Pair<String, UUID> {
         assertTrue(sightRepository.unescoEditionAvailable())
         val ref = loader.sites.first { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } }.unescoRef
         val id = jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, ref)!!
         assertEquals(mapOf(id to loader.kindsByRef.getValue(ref)), sightRepository.resolveUnescoKinds(setOf(id)))
         val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
         assertEquals("unesco-" + ref.padStart(4, '0'), rows.single { it.geoEntityId == id.toString() }.illustrationAssetKey)
+        return ref to id
+    }
+
+    @Test
+    fun `complete membership is proven by identity and uses canonical art key`() {
+        val (ref, id) = startup.membership.getOrThrow()
         try {
             // The row count remains unchanged; a wrong reference must invalidate the edition.
             jdbc.update("UPDATE place_detail SET unesco_ref = '999999' WHERE geo_entity_id = ?", id)
