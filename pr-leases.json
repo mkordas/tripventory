@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344-scope-body:344",
+      "key": "pr:344",
+      "operation": "Replace obsolete scope and preview-only text",
+      "expectedHead": "f562f84d5eeb405adb21a032c8bbf36346803b0f",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:16:16.153Z",
+      "leaseUntil": "2026-12-19T14:36:16.153Z"
+    }
+  }
 }
