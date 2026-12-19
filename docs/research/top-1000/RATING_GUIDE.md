@@ -76,7 +76,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Dholavira | attraction | 7.84 | — | High significance with modest visual impact; remote |
 | Trevi Fountain | attraction | 7.13 | — | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | Low anchor: a marker, not an experience |
-| Singapore Changi | airport | 8.55 | — | Airport benchmark for Visit; Jewel is landside |
+| Singapore Changi | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
 | Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; weather makes Visit unreliable |
 
 Reuse the official exact subject ID when it exists (for example, `sight:sagrada-familia` refers only to the basilica). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
@@ -95,6 +95,8 @@ Airports use the same five keys, read for an airport:
 
 Rate the airside and standard journey of a typical passenger. A landside highlight that transit passengers cannot reach without immigration (Changi Jewel) counts only for the share of passengers who can reach it.
 
+A typical passenger includes the night. Many hubs run their transfer banks late in the evening and overnight. A signature attraction with opening hours (Changi's Rain Vortex runs 10:00–22:00, and its butterflies are active only in daylight) counts for `atmosphere` and `experience` only in proportion to the passengers who can see it working. An attraction that is closed, under renovation or unconfirmed counts as unavailable until an official source says it is open. `wow`, `uniqueness` and `significance` still score the airport at its best, so this rule never moves rarity or the intrinsic view.
+
 Airports rank only against airports (TV-1033), and they feed the Crown Jewels edition criteria ([travel intelligence](../../product/TRAVEL_INTELLIGENCE.md#crown-jewels)).
 
 ## Research rules for batches
@@ -106,3 +108,48 @@ These apply to TV-1030 onward:
 - Unknown stays unknown: never extrapolate, and never fill a collection with provisional scores.
 - Leave intrinsic dimensions unchanged unless an anchor shows clear inflation, and explain any change.
 - The reviewer spot-checks five random rows per batch against the anchors and their sources.
+- A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
+
+## Worldwide rating roadmap
+
+Merging this guide is the only approval. The batch tickets below depend on TV-1000 and become dispatchable on that merge. TV-1030 to TV-1032 also wait for TV-902 (PR #344), because the seed file they re-score lands there.
+
+### Scope
+
+| Subject | Population | Batches | Tickets |
+|---|---|---|---|
+| Existing seeds | The 321 rows of `approved-sight-score-seeds.tsv` (TV-902), keyed `seed:<seed key>` | `reseed-01` to `reseed-03`, 107 each, in seed-file order | TV-1030–TV-1032; TV-1034 publishes them together |
+| Attractions | Every `shortlist.tsv` row at manifest freeze, except the 112 already seeded under their own `candidate:` key: 3,231 places | `attractions-01` to `attractions-34`, 90–98 each, grouped by category and country so that comparable places are rated side by side | TV-1101–TV-1134 |
+| Airport benchmarks | The 100 airports with the most passengers in `airport-passengers.tsv` | 1 | TV-1048 |
+| Airport Crown Jewels candidates | RARE-or-rarer airports with scheduled service and an aviation trait or special approach (pool from TV-1045), screened by TV-1046 | 1 (nominated only) | TV-1047 |
+
+Other airports stay unrated and are shown as "not rated", never as a low score. Rating thousands of small airports that cannot reach the Crown Jewels gates would add cost without changing any decision. A later nomination can add one through a new batch.
+
+### Files
+
+- `ratings/manifest.tsv` (`batch`, `place_key`) freezes which batch owns each place. It was generated once by `generate_rating_manifest.py --seeds <TV-902 seed file>` from PR #344's head. Later shortlist additions go into a new delta batch and never reshuffle frozen batches. If PR #344 changes its seed list before merging, TV-1030 to TV-1032 correct their own `reseed-*` rows.
+- A shortlist place that is one of the seeds under another key (`sight:`, `unesco:` or `curated:`) is marked `SEEDED` in its attraction batch, with its `seed:<seed key>` named in the note.
+- Each batch writes one file, `ratings/<batch>.tsv`, with this exact header:
+  `place_key	subject	rubric	status	wow	uniqueness	significance	atmosphere	experience	total	compared_with	source	note`
+  - `rubric` is `v0.4`.
+  - `status` is one of:
+    - `RATED`: all five values and the half-up total are filled.
+    - `SEEDED`: the place is one of the 321 seeds. The note names its seed key and the scores stay empty, so no place is rated twice.
+    - `UNKNOWN`: the evidence is insufficient. The note gives the reason and the scores stay empty.
+  - `compared_with` names one or more anchors.
+- `python3 docs/research/top-1000/validate_ratings.py` checks every file:
+  - the header and allowed values
+  - ranges 0–1000 and the exact total
+  - `https://` sources
+  - batch ownership from the manifest
+  - unique keys across all files
+  - exact anchor values
+  - one rubric version across all files
+  The Top 1000 research workflow runs it through its unit tests.
+
+### Consistent rankings while recalibration is underway
+
+- **One rubric at a time.** The validator rejects a mix of rubric versions across batch files. A rubric change re-scores every file before any of them merges.
+- **No partial edition.** `validate_ratings.py --rank` refuses to print a ranking for a subject while any manifest row of that subject has no row in its batch file. Collections and editions are generated only from complete coverage (TV-1091).
+- **Atomic product switch.** The re-score sidecars never edit the backend seed file one batch at a time. TV-1034 applies all three in one commit, so the product ranks either all v0.3 rows or all v0.4 rows, never a mix.
+- **Airports and attractions never share a ranking.** TV-1033 keeps separate tables and views.
