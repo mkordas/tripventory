@@ -3,14 +3,55 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
+import com.microsoft.playwright.options.AriaRole
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.util.regex.Pattern
 
 /** Screenshots and interaction checks for recovery states, not just loaded lists. */
 class FlightRecoveryWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `Discovery Inbox shows the loaded ghost miniature for a nearby wonder`() = withFailureArtifact {
+        // Use the canonical bundled Matterhorn asset; verify a loaded drawing, not the fallback category emblem.
+        page.route(Pattern.compile("""/api/v1/flights/discovery-prompts(?:\?.*)?$""")) { route ->
+            route.fulfill(Route.FulfillOptions()
+                .setContentType("application/json")
+                .setBody("""
+                    {"prompts":[{
+                        "key":"NEARBY_WONDER|fixture-matterhorn",
+                        "kind":"NEARBY_WONDER",
+                        "flightId":"00000000-0000-0000-0000-000000000001",
+                        "sightId":"00000000-0000-0000-0000-000000000002",
+                        "sightCategory":"MOUNTAIN",
+                        "args":["Matterhorn","GVA","72","4080"],
+                        "artKey":"sight-matterhorn"
+                    }]}
+                """.trimIndent()))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#open-flight-import").clickComposeInMainList()
+        page.locator("#flight-csv-open-quality-inbox").getByRole(AriaRole.BUTTON).clickComposeInMainList()
+
+        val dialog = page.locator("#flight-quality-inbox-dialog")
+        val prompt = dialog.locator("#discovery-prompt-nearby_wonder")
+        val miniature = prompt.locator("#discovery-prompt-art-ready-ghost")
+        miniature.waitFor()
+        assertTrue(prompt.innerText().contains("Matterhorn"))
+        assertTrue(miniature.evaluate("""
+            element => {
+                const b = element.getBoundingClientRect();
+                return b.width > 0 && b.height > 0 && b.top >= 0 && b.bottom <= window.innerHeight;
+            }
+        """.trimIndent()) as Boolean, "The loaded miniature must be inside the actual captured viewport")
+        captureEvidence("discovery-inbox-miniature-wide-dark", stable = true)
+        dialog.locator("#quality-inbox-close").clickCompose()
+        dialog.waitFor(hidden())
+    }
+
     @Test
     @Tag("mobile")
     @Tag("smoke")

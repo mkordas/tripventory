@@ -49,7 +49,20 @@ data class ResolvedMembership(
     val resolvedSets: Set<String>? = null
 )
 
-data class TierEvidence(val tier: RarityTier, val threshold: Int, val unlocked: Boolean, val evidenceIds: List<String>)
+data class TierEvidenceArt(val id: String, val name: String?, val artKey: String?, val categoryCode: String?)
+
+interface AchievementArtworkResolver {
+    /** Resolves only the supplied canonical IDs; non-place and invalid IDs return no artwork. */
+    fun resolve(entityIds: Set<String>): Map<String, TierEvidenceArt>
+}
+
+data class TierEvidence(
+    val tier: RarityTier,
+    val threshold: Int,
+    val unlocked: Boolean,
+    val evidenceIds: List<String>,
+    val evidenceArt: List<TierEvidenceArt> = emptyList()
+)
 
 data class FamilyView(
     val familyId: String,
@@ -75,6 +88,7 @@ data class AchievementsView(
 class AchievementService(
     private val manifest: AchievementManifest,
     private val membership: AchievementMembershipSource,
+    private val artwork: AchievementArtworkResolver,
     /** Explorer Rank bands (`OD-14`) are proposed, not confirmed: the rank stays hidden until the owner approves them. */
     @org.springframework.beans.factory.annotation.Value("\${tripventory.achievements.explorer-rank-enabled:false}")
     private val explorerRankEnabled: Boolean = false,
@@ -90,6 +104,14 @@ class AchievementService(
         val collected = resolvedMembership.collected.filterKeys { it in resolvedSets }
         val progress = AchievementEvaluator.evaluate(manifest, collected)
         val progressByFamily: Map<String, FamilyProgress> = progress.associateBy { it.familyId }
+        val artworkIds = manifest.families.flatMap { family ->
+            val familyProgress = progressByFamily.getValue(family.id)
+            val members = collected[family.setId].orEmpty().sorted()
+            family.tiers.filter { it.tier in familyProgress.unlocked }.flatMap { tier ->
+                members.take(minOf(tier.threshold, TROPHY_MEMBER_ART_LIMIT))
+            }
+        }.toSet()
+        val artworkById = artwork.resolve(artworkIds)
         val families = manifest.families.map { family ->
             val set = manifest.setsById.getValue(family.setId)
             val p: FamilyProgress = progressByFamily.getValue(family.id)
@@ -108,12 +130,16 @@ class AchievementService(
                 // Unresolved families expose no tiers: a locked tier there would read as a real miss.
                 tiers = if (!isResolved) emptyList() else family.tiers.map { tier ->
                     val unlocked = tier.tier in p.unlocked
+                    val evidenceIds = if (unlocked) members.take(tier.threshold) else emptyList()
                     TierEvidence(
                         tier = tier.tier,
                         threshold = tier.threshold,
                         unlocked = unlocked,
                         // The first `threshold` members are the evidence for this tier; locked tiers list none.
-                        evidenceIds = if (unlocked) members.take(tier.threshold) else emptyList(),
+                        evidenceIds = evidenceIds,
+                        evidenceArt = if (unlocked) {
+                            evidenceIds.take(TROPHY_MEMBER_ART_LIMIT).mapNotNull { artworkById[it] }
+                        } else emptyList(),
                     )
                 },
             )
@@ -124,5 +150,9 @@ class AchievementService(
             explorerRank = if (explorerRankEnabled) ExplorerRank.of(totalTp.total)?.name else null,
             families = families,
         )
+    }
+
+    private companion object {
+        const val TROPHY_MEMBER_ART_LIMIT = 5
     }
 }
