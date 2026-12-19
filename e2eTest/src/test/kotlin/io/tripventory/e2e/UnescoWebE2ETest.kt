@@ -525,6 +525,24 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-around-radius-wide")
     }
 
+    @Test
+    @Tag("smoke")
+    fun `wide Explore shows a nearby place after a one-shot browser location grant`() = withFailureArtifact {
+        org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium")
+        page.setViewportSize(1440, 1000)
+        // Public fixture near the Taj Mahal; do not use the test runner's or owner's location.
+        context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
+        context.grantPermissions(listOf("geolocation"))
+        page.navigate("$webBaseUrl/#/explore")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
+        page.locator("#explore-lens-around").clickComposeInMainList()
+        assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
+        val nearby = page.locator("[id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        assertThat(nearby).isVisible()
+        captureEvidence("explore-around-granted-wide")
+    }
+
     private fun exerciseDeniedAroundMe(beforeToggle: () -> Unit = {}, afterToggle: () -> Unit = {}) {
         org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium",
             "The explicit denied-permission fixture uses Chromium's DevTools protocol")

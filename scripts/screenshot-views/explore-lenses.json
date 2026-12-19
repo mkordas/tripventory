@@ -11,6 +11,10 @@
     [
       "explore-around-radius-wide",
       "desktop"
+    ],
+    [
+      "explore-around-granted-wide",
+      "desktop"
     ]
   ],
   "paths": [
