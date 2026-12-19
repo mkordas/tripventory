@@ -51,6 +51,14 @@
     [
       "explore-country-accent-match-phone",
       "mobile"
+    ],
+    [
+      "explore-basemap-synthetic-wide",
+      "desktop"
+    ],
+    [
+      "explore-basemap-synthetic-phone",
+      "mobile"
     ]
   ],
   "paths": [],

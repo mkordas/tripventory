@@ -87,7 +87,10 @@ import io.tripventory.compose.explore.lens.uncollectedPlaceIds
 import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
+import io.tripventory.compose.explore.map.Basemap
 import io.tripventory.compose.explore.map.ExploreMap
+import io.tripventory.compose.explore.map.OsmBasemap
+import io.tripventory.compose.explore.map.rememberOsmTileController
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.explore.map.hitsSerialComponent
@@ -1008,10 +1011,15 @@ private fun ExploreInteractiveMapPane(
                 }
             }
 
+            val osmTiles = rememberOsmTileController()
             ExploreMap(
                 camera = viewModel.camera,
                 nodes = uiState.nodes,
                 selectedId = uiState.selectedPlaceId,
+                basemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS,
+                osmBasemapContent = osmTiles?.let { tiles ->
+                    { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
+                },
                 visitedCountryKeys = uiState.visitedCountryKeys,
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
