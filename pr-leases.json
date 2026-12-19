@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "Tripventory push forward Retry #417",
-      "key": "pr:417",
-      "operation": "merge main into PR branch",
-      "expectedHead": "9bd235aac67ca6fe6bceba56adde4d8de0f3c692",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T07:42:08.620Z",
-      "leaseUntil": "2026-12-19T08:02:08.620Z"
-    }
-  }
+  "leases": {}
 }
