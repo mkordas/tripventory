@@ -49,13 +49,17 @@ WRAPPED_ONLY_PREFIXES = tuple(
 )
 NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", "docs/", "scripts/screenshot-views/")
 # Agent instructions, the standalone ticket dispatcher and the local
-# interactive launcher do not feed Gradle or either benchmark. Keep their
+# interactive launcher do not feed Gradle or either benchmark. The standalone
+# research workflow also validates its own files without changing product. Keep their
 # normal workflow/Backlog Doctor checks unchanged.
 NON_BENCHMARK_FILES = frozenset({
     "AGENTS.md",
+    ".agents/skills/next/SKILL.md",
+    ".github/workflows/top-1000-research.yml",
     "scripts/backlog-item.sh",
     "scripts/test-backlog-item.sh",
     "scripts/next-local.zsh",
+    "scripts/next-workflow.sh",
     "scripts/tests/test_next_local.py",
 })
 # Comparator code and policy fixtures are validated by Python tests and the
