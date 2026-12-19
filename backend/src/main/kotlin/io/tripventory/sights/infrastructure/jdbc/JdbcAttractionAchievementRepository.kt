@@ -1,5 +1,8 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.shared.api.AchievementElevationExtremaDto
+import io.tripventory.shared.api.AchievementElevationExtremeDto
+import io.tripventory.shared.api.AchievementElevationSiteDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.sights.application.AttractionAchievementDefinition
 import io.tripventory.sights.application.AttractionAchievementRepository
@@ -45,6 +48,52 @@ class JdbcAttractionAchievementRepository(private val jdbc: JdbcTemplate) : Attr
         "SELECT EXISTS(SELECT 1 FROM geo_entity WHERE id = ? AND entity_type = 'TERRITORIAL_UNIT')",
         Boolean::class.java, id
     ) == true
+
+    /** Both directions share one statement snapshot, even during concurrent edits or revocations. */
+    override fun elevationExtrema(userId: UUID, language: String, tieSample: Int): AchievementElevationExtremaDto {
+        require(tieSample > 0)
+        data class Row(val direction: String, val id: UUID, val name: String, val meters: Int, val total: Int)
+        val rows = jdbc.query(
+            """WITH observed AS (
+                   SELECT DISTINCT c.parent_geo_entity_id AS site_id, c.observed_elevation_meters AS meters
+                     FROM effective_attraction_achievement_confirmation c
+                    WHERE c.user_id = ? AND c.observed_elevation_meters IS NOT NULL
+               ), best(direction, meters) AS (
+                   SELECT 'highest', max(meters) FROM observed
+                   UNION ALL
+                   SELECT 'lowest', min(meters) FROM observed
+               ), candidates AS (
+                   SELECT best.direction, o.site_id, o.meters,
+                          COALESCE((SELECT n.name FROM geo_entity_name n
+                                     WHERE n.geo_entity_id = o.site_id AND lower(n.language_tag) IN (?, 'en')
+                                     ORDER BY (lower(n.language_tag) = ?) DESC, n.is_preferred_name DESC, n.name
+                                     LIMIT 1), ge.canonical_name) AS name
+                     FROM observed o
+                     JOIN best ON best.meters = o.meters
+                     JOIN geo_entity ge ON ge.id = o.site_id
+               ), ranked AS (
+                   SELECT *, count(*) OVER (PARTITION BY direction) AS total,
+                          row_number() OVER (PARTITION BY direction ORDER BY name, site_id) AS sample_rank
+                     FROM candidates
+               )
+               SELECT direction, site_id, name, meters, total
+                 FROM ranked WHERE sample_rank <= ?
+                ORDER BY direction, sample_rank""".trimIndent(),
+            { rs, _ ->
+                Row(rs.getString("direction"), rs.getObject("site_id", UUID::class.java),
+                    rs.getString("name"), rs.getInt("meters"), rs.getInt("total"))
+            },
+            userId, language, language, tieSample
+        ).groupBy { it.direction }
+        fun extreme(direction: String): AchievementElevationExtremeDto? {
+            val sites = rows[direction].orEmpty()
+            val first = sites.firstOrNull() ?: return null
+            return AchievementElevationExtremeDto(
+                first.meters, first.total, sites.map { AchievementElevationSiteDto(it.id.toString(), it.name) }
+            )
+        }
+        return AchievementElevationExtremaDto(highest = extreme("highest"), lowest = extreme("lowest"))
+    }
 
     override fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation): Boolean =
         jdbc.query(
