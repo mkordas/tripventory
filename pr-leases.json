@@ -9,6 +9,15 @@
       "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
       "acquiredAt": "2026-12-19T12:15:13.854Z",
       "leaseUntil": "2026-12-19T12:35:13.854Z"
+    },
+    "pr:453": {
+      "owner": "dot:all-pr-10:cluster-touch-453",
+      "key": "pr:453",
+      "operation": "test(explore): verify a drawn cluster with a phone tap",
+      "expectedHead": "b42b982deaaaea9693d525ceffa36a3220169b93",
+      "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
+      "acquiredAt": "2026-12-19T12:15:34.702Z",
+      "leaseUntil": "2026-12-19T12:35:34.702Z"
     }
   }
 }
