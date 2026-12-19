@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:474": {
-      "owner": "dot-quality-1930",
-      "key": "pr:474",
-      "operation": "fix(workflow): validate the pinned dispatch profile before claiming",
-      "expectedHead": "a6fae52fad4bd135bf049cb9781841c92875d52c",
-      "baseHead": "27e0adf23dc6e7ddc98882b9bba314f30e65841a",
-      "acquiredAt": "2026-12-19T18:37:53.567Z",
-      "leaseUntil": "2026-12-19T18:57:53.567Z"
-    }
-  }
+  "leases": {}
 }
