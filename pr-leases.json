@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:438": {
-      "owner": "dot:fix843:body:438",
-      "key": "pr:438",
-      "operation": "Fix red PR description check",
-      "expectedHead": "6d362913ea07111f45722626409657698f3b23f6",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T07:44:00.486Z",
-      "leaseUntil": "2026-12-19T08:04:00.486Z"
-    }
-  }
+  "leases": {}
 }
