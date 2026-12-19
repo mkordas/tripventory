@@ -34,9 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
@@ -44,7 +46,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -53,7 +57,9 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun AirportExplorerPanel(
@@ -443,6 +449,9 @@ private fun AirportIdentityCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }?.let { code ->
+                    key(airport.geoEntityId, code) { AirportIataCopyButton(code) }
+                }
                 profile.mapUrl?.let { url ->
                     OutlinedButton(onClick = { onOpenUrl(url) }) { Text(strings.text(UiTextAviation.AIRPORT_MAP)) }
                 }
@@ -515,3 +524,36 @@ class AirportCollectorSources internal constructor(
     internal val readCache: OfflineReadCache,
     internal val outbox: OfflineOutbox
 )
+
+@Composable
+private fun AirportIataCopyButton(code: String) {
+    val strings = LocalUiStrings.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var copied by remember(code) { mutableStateOf<Boolean?>(null) }
+    var busy by remember(code) { mutableStateOf(false) }
+    OutlinedButton(
+        modifier = Modifier.testTag("airport-copy-iata"),
+        enabled = !busy,
+        onClick = {
+            if (!busy) {
+                busy = true
+                // Start browser clipboard access inside the originating click.
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    try {
+                        copied = platformCopyTextConfirmed(code)
+                            ?: runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
+                    } finally {
+                        busy = false
+                    }
+                }
+            }
+        }
+    ) {
+        Text(strings.text(when (copied) {
+            true -> UiTextAviation.AIRPORT_IATA_COPIED
+            false -> UiTextAviation.AIRPORT_IATA_COPY_FAILED
+            null -> UiTextAviation.AIRPORT_COPY_IATA
+        }))
+    }
+}
