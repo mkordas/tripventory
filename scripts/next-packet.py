@@ -102,7 +102,7 @@ def packet(ticket, root=ROOT, tracked=()):
     # Hints are not scope authority; the original ticket remains intact.
     for hint in list(dict.fromkeys(touch_hints(ticket, tracked)))[:8]:
         print(hint)
-    print("PRECLAIM Confirm scope, acceptance and applicable contracts; for UI, pin an existing reference and views. "
+    print("PRECLAIM Confirm scope, acceptance and key cross-layer contracts; for UI, pin an existing reference and views. "
           "Apply AGENTS adaptive scope; stop for unresolved binding decisions, external prerequisites or missing evidence plans. No automatic alternate ticket.")
     if next_id:
         print(f"CLAIM Use the pinned launcher if supplied; otherwise bash scripts/backlog-item.sh --claim-direct {next_id[1]} once. "
