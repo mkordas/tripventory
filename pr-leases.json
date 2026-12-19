@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:454": {
+      "owner": "dot:manual1014:454",
+      "key": "pr:454",
+      "operation": "test(import): click the consent toggle away from selectable text",
+      "expectedHead": "307b78e37be731fef62f541de4c70eca240703bb",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:18:31.988Z",
+      "leaseUntil": "2026-12-19T10:38:31.988Z"
+    }
+  }
 }
