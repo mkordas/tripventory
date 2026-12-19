@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering945",
-      "key": "new:test-engineering",
-      "operation": "test(records): isolate airport editor from keyboard traversal",
-      "expectedHead": "711803cc8020fc83ae7b63774ba783f505385e86",
-      "baseHead": "711803cc8020fc83ae7b63774ba783f505385e86",
-      "acquiredAt": "2026-12-19T08:47:30.132Z",
-      "leaseUntil": "2026-12-19T09:07:30.132Z"
-    }
-  }
+  "leases": {}
 }
