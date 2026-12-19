@@ -125,7 +125,7 @@ class HistoricalAirportResolverTest {
         val rows = HistoricalIataCodeCatalog.parse(resource("airport-historical-codes.tsv"))
         assertEquals(
             setOf(
-                "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "UIO", "SVD", "MNI",
+                "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "SVD", "MNI",
                 "ILO", "BCD", "TAO", "DUR", "TAG", "YNT", "SXF", "HYD", "CAN", "KMG"
             ),
             rows.map { it.iata }.toSet()
