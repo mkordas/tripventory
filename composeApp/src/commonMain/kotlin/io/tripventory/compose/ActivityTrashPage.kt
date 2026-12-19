@@ -58,6 +58,9 @@ internal fun ActivityTrashPage(
             .onSuccess { items = it; loadFailed = false }
             .onFailure { if (items == null) loadFailed = true }
     }
+    // Entering a new screen must leave keyboard users inside its focus order.
+    // Do this once, not again when the list refreshes or a row disappears.
+    LaunchedEffect(backFocusRequester) { backFocusRequester.requestFocus() }
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {

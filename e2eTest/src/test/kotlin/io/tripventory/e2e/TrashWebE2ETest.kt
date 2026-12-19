@@ -147,7 +147,8 @@ class TrashWebE2ETest : WebE2ESupport() {
             val trash = page.locator("#trash-page")
             val restore = trash.locator("#trash-restore")
             val notice = trash.locator("#trash-notice")
-            // Start from natural keyboard focus, independent of the pointer retry fixture.
+            // The screen owns initial focus after navigation; Tab must enter its action order.
+            assertThat(page.locator("#trash-back-focus-ready")).isVisible()
             tabTo(page.locator("#trash-restore-flight-focus-ready"))
             page.keyboard().press("Enter")
             page.waitForCondition { pendingRestore != null }
