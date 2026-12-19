@@ -1,0 +1,27 @@
+{
+  "pr": 486,
+  "head": "b30051610a3312a03c2021b2e8d85dc20df5bf24",
+  "revision": "b30051610a3312a03c2021b2e8d85dc20df5bf24",
+  "spec": "auto",
+  "views": [
+    "airport-copy-iata-wide",
+    "airport-card-wide",
+    "airport-card-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt"
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-copy-iata-wide": "desktop"
+  },
+  "key": "52e2fa91e75a5239"
+}
