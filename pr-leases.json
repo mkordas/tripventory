@@ -9,15 +9,6 @@
       "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
       "acquiredAt": "2026-12-19T14:21:16.543Z",
       "leaseUntil": "2026-12-19T14:29:16.543Z"
-    },
-    "pr:344": {
-      "owner": "dot:manual:344-scope-exact-review",
-      "key": "pr:344",
-      "operation": "data(explore): resolve final independently confirmed broad ratings",
-      "expectedHead": "cac0d06e08a7634414a33c254e6ae6f2e707986b",
-      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
-      "acquiredAt": "2026-12-19T14:21:34.106Z",
-      "leaseUntil": "2026-12-19T14:41:34.106Z"
     }
   }
 }
