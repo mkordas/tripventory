@@ -1,7 +1,7 @@
 {
   "pr": 369,
-  "head": "050ea8484363174e1ca9b84d606cfdfa1bbbc58c",
-  "revision": "050ea8484363174e1ca9b84d606cfdfa1bbbc58c",
+  "head": "3ad5444a0affca569f4c4ccc9609dcd38cc5eeb0",
+  "revision": "3ad5444a0affca569f4c4ccc9609dcd38cc5eeb0",
   "spec": "atlas-partial-cluster-wide-dark",
   "views": [
     "atlas-partial-cluster-wide-dark"
@@ -10,5 +10,5 @@
   "viewports": {
     "atlas-partial-cluster-wide-dark": "desktop"
   },
-  "key": "18bc6ced278f0d08"
+  "key": "ca0654b8a5e7ac3d"
 }
