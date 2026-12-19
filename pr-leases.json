@@ -9,6 +9,15 @@
       "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
       "acquiredAt": "2026-12-19T14:21:16.543Z",
       "leaseUntil": "2026-12-19T14:29:16.543Z"
+    },
+    "pr:344": {
+      "owner": "dot:manual:344-scope-body:344",
+      "key": "pr:344",
+      "operation": "Update documented scope count after independent audit",
+      "expectedHead": "5765ada24cf2bc944d5b840b6054c16ee12ef04e",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:22:02.282Z",
+      "leaseUntil": "2026-12-19T14:42:02.282Z"
     }
   }
 }
