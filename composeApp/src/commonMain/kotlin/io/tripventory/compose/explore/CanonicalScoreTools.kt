@@ -1,11 +1,9 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -121,166 +118,174 @@ internal fun CanonicalScoreTools(
     }
     if (!expanded) return
 
-    AlertDialog(
-        onDismissRequest = { expanded = false },
-        modifier = Modifier.testTag("canonical-score-dialog"),
-        title = { Text(strings.text(UiTextWorld.SIGHT_SCORE_EXPLORE_MORE)) },
-        confirmButton = {
-            TextButton(onClick = { expanded = false }, modifier = Modifier.testTag("canonical-score-done")) {
-                Text(strings.text(UiTextWorld.SIGHT_SCORE_DONE))
-            }
-        },
-        text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
-        val comparisonQuery = search.text.toString()
-        val comparisonLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-                if (comparisonQuery.isEmpty()) {
-                    Text(comparisonLabel, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                BasicTextField(
-                    state = search,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth()
-                        .semantics { contentDescription = comparisonLabel }
-                        .testTag("canonical-score-compare-search"),
+    // Keep the text editor in Explore's layout and focus tree. A second popup
+    // layout root breaks pointer/focus coordinate conversion on Compose Web.
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("canonical-score-panel"),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    strings.text(UiTextWorld.SIGHT_SCORE_EXPLORE_MORE),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
                 )
+                TextButton(onClick = { expanded = false }, modifier = Modifier.testTag("canonical-score-done")) {
+                    Text(strings.text(UiTextWorld.SIGHT_SCORE_DONE))
+                }
             }
-        }
-        val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
-        if (pair.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                pair.forEach { place ->
-                    FilterChip(
-                        selected = true,
-                        onClick = { comparison = comparison - place.id },
-                        label = { Text(place.name) },
-                        modifier = Modifier.testTag("canonical-score-compare-picked-${place.id}"),
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
+            val comparisonQuery = search.text.toString()
+            val comparisonLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                    if (comparisonQuery.isEmpty()) {
+                        Text(comparisonLabel, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    BasicTextField(
+                        state = search,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth()
+                            .semantics { contentDescription = comparisonLabel }
+                            .testTag("canonical-score-compare-search"),
                     )
                 }
             }
-        }
-        if (comparisonQuery.isNotBlank()) {
-            TextButton(
-                onClick = { search.edit { replace(0, length, "") } },
-                modifier = Modifier.testTag("canonical-score-compare-search-clear"),
-            ) { Text(strings.text(UiTextWorld.UNESCO_CLEAR)) }
-        }
-        if (comparisonQuery.isNotBlank() || pair.isEmpty()) {
-            scored.asSequence()
-                .filter { it.id !in comparison && (it.name.contains(comparisonQuery, ignoreCase = true) ||
-                    it.aliases.any { alias -> alias.contains(comparisonQuery, ignoreCase = true) }) }
-                .take(6).forEach { place ->
-                    FilterChip(
-                        selected = false,
-                        onClick = {
-                            comparison = (comparison + place.id).takeLast(2)
-                            search.edit { replace(0, length, "") }
-                        },
-                        label = { Text(place.name) },
-                        modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"),
-                    )
+            val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
+            if (pair.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    pair.forEach { place ->
+                        FilterChip(
+                            selected = true,
+                            onClick = { comparison = comparison - place.id },
+                            label = { Text(place.name) },
+                            modifier = Modifier.testTag("canonical-score-compare-picked-${place.id}"),
+                        )
+                    }
                 }
-        }
-        if (pair.size == 2) {
-            SightScoreComparison(pair[0].name, requireNotNull(pair[0].publishedScore).score,
-                pair[1].name, requireNotNull(pair[1].publishedScore).score)
-        }
-        if (comparison.isNotEmpty()) TextButton(onClick = { comparison = emptyList() }) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR))
-        }
+            }
+            if (comparisonQuery.isNotBlank()) {
+                TextButton(
+                    onClick = { search.edit { replace(0, length, "") } },
+                    modifier = Modifier.testTag("canonical-score-compare-search-clear"),
+                ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_RESET_SEARCH)) }
+            }
+            if (comparisonQuery.isNotBlank() || pair.isEmpty()) {
+                scored.asSequence()
+                    .filter { it.id !in comparison && (it.name.contains(comparisonQuery, ignoreCase = true) ||
+                        it.aliases.any { alias -> alias.contains(comparisonQuery, ignoreCase = true) }) }
+                    .take(6).forEach { place ->
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                comparison = (comparison + place.id).takeLast(2)
+                                search.edit { replace(0, length, "") }
+                            },
+                            label = { Text(place.name) },
+                            modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"),
+                        )
+                    }
+            }
+            if (pair.size == 2) {
+                SightScoreComparison(pair[0].name, requireNotNull(pair[0].publishedScore).score,
+                    pair[1].name, requireNotNull(pair[1].publishedScore).score)
+            }
+            if (comparison.isNotEmpty()) TextButton(onClick = { comparison = emptyList() }) {
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR))
+            }
 
-        val visited = remember(uiState.catalogue, uiState.stateSnapshot, uiState.stateKnown) {
-            if (!uiState.stateKnown) emptyList() else places.filter {
-                uiState.stateSnapshot.state.inkStateOf(it.id) in setOf(InkState.INKED, InkState.GO_AGAIN)
+            val visited = remember(uiState.catalogue, uiState.stateSnapshot, uiState.stateKnown) {
+                if (!uiState.stateKnown) emptyList() else places.filter {
+                    uiState.stateSnapshot.state.inkStateOf(it.id) in setOf(InkState.INKED, InkState.GO_AGAIN)
+                }
             }
-        }
-        val dna = remember(visited) {
-            TravelScoreProfile.from(visited.mapNotNull { p -> p.publishedScore?.score?.let { p.id to it } }.toMap())
-        }
-        if (uiState.stateKnown && dna.count > 0) {
-            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(strings.text(UiTextWorld.SIGHT_SCORE_DNA), style = MaterialTheme.typography.titleMedium)
-                    Text(strings.text(UiTextWorld.SIGHT_SCORE_COVERAGE,
-                        strings.integer(dna.count.toLong()), strings.integer(visited.size.toLong())),
-                        style = MaterialTheme.typography.bodySmall)
-                    dna.strongest?.let { Text(strings.text(it.labelKey()), style = MaterialTheme.typography.titleLarge) }
-                    SightScoreDimension.entries.forEach { dimension ->
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(strings.text(dimension.labelKey()), Modifier.weight(1f))
-                            Text(strings.decimal(dna.displayedTenths(dimension) / 10.0, 1))
+            val dna = remember(visited) {
+                TravelScoreProfile.from(visited.mapNotNull { p -> p.publishedScore?.score?.let { p.id to it } }.toMap())
+            }
+            if (uiState.stateKnown && dna.count > 0) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(strings.text(UiTextWorld.SIGHT_SCORE_DNA), style = MaterialTheme.typography.titleMedium)
+                        Text(strings.text(UiTextWorld.SIGHT_SCORE_COVERAGE,
+                            strings.integer(dna.count.toLong()), strings.integer(visited.size.toLong())),
+                            style = MaterialTheme.typography.bodySmall)
+                        dna.strongest?.let { Text(strings.text(it.labelKey()), style = MaterialTheme.typography.titleLarge) }
+                        SightScoreDimension.entries.forEach { dimension ->
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(strings.text(dimension.labelKey()), Modifier.weight(1f))
+                                Text(strings.decimal(dna.displayedTenths(dimension) / 10.0, 1))
+                            }
                         }
                     }
                 }
             }
-        }
 
-        val hiddenGems = remember(scored, visited, uiState.stateKnown) {
-            rankedHiddenGems(scored, visited.mapTo(hashSetOf()) { it.id }, uiState.stateKnown)
-        }
-        if (hiddenGems.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().testTag("canonical-score-hidden-gems")) {
-                Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS), style = MaterialTheme.typography.titleMedium)
-                Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS_NOTE), style = MaterialTheme.typography.bodySmall)
-                hiddenGems.forEach { place ->
-                    TextButton(onClick = { expanded = false; onOpen(place.id) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .testTag("canonical-score-hidden-gem-${place.id}")) {
-                        Text(place.name, Modifier.weight(1f))
-                        Text(requireNotNull(place.publishedScore).score.display(strings))
+            val hiddenGems = remember(scored, visited, uiState.stateKnown) {
+                rankedHiddenGems(scored, visited.mapTo(hashSetOf()) { it.id }, uiState.stateKnown)
+            }
+            if (hiddenGems.isNotEmpty()) {
+                Column(Modifier.fillMaxWidth().testTag("canonical-score-hidden-gems")) {
+                    Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS), style = MaterialTheme.typography.titleMedium)
+                    Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS_NOTE), style = MaterialTheme.typography.bodySmall)
+                    hiddenGems.forEach { place ->
+                        TextButton(onClick = { expanded = false; onOpen(place.id) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("canonical-score-hidden-gem-${place.id}")) {
+                            Text(place.name, Modifier.weight(1f))
+                            Text(requireNotNull(place.publishedScore).score.display(strings))
+                        }
                     }
                 }
             }
-        }
 
-        Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL), style = MaterialTheme.typography.titleMedium)
-        Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL_NOTE), style = MaterialTheme.typography.bodySmall)
-        SightScoreDimension.entries.forEach { dimension ->
-            val label = strings.text(dimension.labelKey())
-            val percentage = "${strings.integer(weights[dimension.ordinal].toLong())}%"
-            Column(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(label, Modifier.weight(1f))
-                    Text(percentage)
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL), style = MaterialTheme.typography.titleMedium)
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL_NOTE), style = MaterialTheme.typography.bodySmall)
+            SightScoreDimension.entries.forEach { dimension ->
+                val label = strings.text(dimension.labelKey())
+                val percentage = "${strings.integer(weights[dimension.ordinal].toLong())}%"
+                Column(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(label, Modifier.weight(1f))
+                        Text(percentage)
+                    }
+                    Slider(
+                        value = importance[dimension.ordinal].toFloat(),
+                        onValueChange = { value -> importance = importance.toMutableList().apply { set(dimension.ordinal, value.roundToInt()) } },
+                        valueRange = 0f..100f,
+                        modifier = Modifier.fillMaxWidth().testTag("score-weight-" + dimension.name.lowercase())
+                            .semantics {
+                                contentDescription = label
+                                stateDescription = percentage
+                            },
+                    )
                 }
-                Slider(
-                    value = importance[dimension.ordinal].toFloat(),
-                    onValueChange = { value -> importance = importance.toMutableList().apply { set(dimension.ordinal, value.roundToInt()) } },
-                    valueRange = 0f..100f,
-                    modifier = Modifier.fillMaxWidth().testTag("score-weight-" + dimension.name.lowercase())
-                        .semantics {
-                            contentDescription = label
-                            stateDescription = percentage
-                        },
-                )
             }
-        }
-        TextButton(onClick = { importance = PersonalSightWeights.defaults }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_RESET)) }
-        val personalized = remember(scored, weights, uiState.stateKnown, visited) {
-            val visitedIds = visited.mapTo(hashSetOf()) { it.id }
-            scored.asSequence().filter { !uiState.stateKnown || it.id !in visitedIds }
-                .map { p -> p to requireNotNull(p.publishedScore).score.personalTotalTenThousandths(weights) }
-                .sortedWith(compareByDescending<Pair<io.tripventory.shared.explore.ExplorePlace, Int>> { it.second }.thenBy { it.first.id })
-                .take(3).toList()
-        }
-        personalized.forEach { (place, score) ->
-            TextButton(onClick = { expanded = false; onOpen(place.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(place.name, Modifier.weight(1f))
-                Text(strings.decimal(((score + 500) / 1000) / 10.0, 1))
+            TextButton(onClick = { importance = PersonalSightWeights.defaults }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_RESET)) }
+            val personalized = remember(scored, weights, uiState.stateKnown, visited) {
+                val visitedIds = visited.mapTo(hashSetOf()) { it.id }
+                scored.asSequence().filter { !uiState.stateKnown || it.id !in visitedIds }
+                    .map { p -> p to requireNotNull(p.publishedScore).score.personalTotalTenThousandths(weights) }
+                    .sortedWith(compareByDescending<Pair<io.tripventory.shared.explore.ExplorePlace, Int>> { it.second }.thenBy { it.first.id })
+                    .take(3).toList()
             }
-        }
+            personalized.forEach { (place, score) ->
+                TextButton(onClick = { expanded = false; onOpen(place.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(place.name, Modifier.weight(1f))
+                    Text(strings.decimal(((score + 500) / 1000) / 10.0, 1))
+                }
+            }
 
-        } },
-    )
+        }
+    }
 }
