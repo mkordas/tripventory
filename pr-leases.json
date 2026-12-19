@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "dot:manual:records_10:382",
-      "key": "pr:382",
-      "operation": "test fallback radius after browser pan",
-      "expectedHead": "423d55404f972a20e7eff74fc07c33ab6c57b486",
-      "baseHead": "bd78f4fef2187df40993c4d69eb02d7f61dc6f51",
-      "acquiredAt": "2026-12-19T11:08:19.944Z",
-      "leaseUntil": "2026-12-19T11:23:19.944Z"
-    }
-  }
+  "leases": {}
 }
