@@ -40,6 +40,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
         assertThat(page.locator("#country-history-stage")).isDisabled()
+        if (evidenceRequested("country-history-load-error-phone")) {
+            failure.scrollComposeInMainList()
+            assertThat(page.locator("#country-history-retry")).isVisible()
+            captureEvidence("country-history-load-error-phone")
+        }
         page.locator("#country-history-retry").clickCompose()
         assertThat(page.locator("#country-history-retry")).hasCount(0)
         assertThat(page.locator("#country-history-error")).hasCount(0)
