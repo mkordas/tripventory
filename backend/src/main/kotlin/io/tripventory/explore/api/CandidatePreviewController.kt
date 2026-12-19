@@ -1,6 +1,6 @@
 package io.tripventory.explore.api
 
-import io.tripventory.explore.application.ApprovedSightScoreSeeds
+import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.explore.application.CandidatePreviewCatalogue
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
@@ -17,13 +17,14 @@ import java.util.UUID
 class CandidatePreviewController(
     private val currentUser: CurrentUserProvider,
     private val catalogue: CandidatePreviewCatalogue,
+    private val editorialScores: EditorialCandidateScores,
     @Value("\${tripventory.explore.pilot-owner-user-id:}") ownerUserId: String = "",
 ) {
     private val pilotOwner = ownerUserId.trim().takeIf { it.isNotEmpty() }?.let {
         runCatching { UUID.fromString(it) }.getOrNull()?.takeIf { id -> id.toString().equals(it, ignoreCase = true) }
     }
 
-    /** Access to the local editorial overlay is opt-in and tied to the authenticated internal account. */
+    /** Access to the optional local personal TSV is opt-in and tied to the authenticated internal account. */
     @GetMapping("/api/v1/explore/candidate-preview/pilot-access")
     fun pilotAccess(): ResponseEntity<Boolean> {
         val userId = currentUser.requireUserId()
@@ -34,7 +35,7 @@ class CandidatePreviewController(
     @GetMapping("/api/v1/explore/candidate-preview/approved-scores")
     fun approvedScores(): ResponseEntity<Map<String, SightScore>> {
         currentUser.requireUserId()
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApprovedSightScoreSeeds.ownerScores)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(editorialScores.current())
     }
 
     @GetMapping("/api/v1/explore/candidate-preview")

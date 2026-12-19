@@ -6,7 +6,9 @@
     ["wrapped-studio-video-map-wide", "desktop"],
     ["wrapped-studio-video-flags-wide", "desktop"],
     ["wrapped-studio-cards-phone", "mobile"],
-    ["wrapped-studio-video-phone", "mobile"]
+    ["wrapped-studio-video-phone", "mobile"],
+    ["wrapped-studio-editorial-score-wide", "desktop"],
+    ["wrapped-studio-editorial-score-phone", "mobile"]
   ],
   "paths": [
     "composeApp/src/**/wrapped/WrappedStudioScreen.kt",

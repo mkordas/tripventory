@@ -21,7 +21,7 @@ internal object ApprovedSightScoreSeeds {
         ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readLines()) }
     }
 
-    val ownerScores: Map<String, SightScore> by lazy { entries.associate { it.researchId to it.score } }
+    val initialEditorialPreviewScores: Map<String, SightScore> by lazy { entries.associate { it.researchId to it.score } }
 
     data class Binding(val sourceCode: String, val externalId: String, val expectedId: UUID)
     data class Entry(val researchId: String, val binding: Binding?, val score: SightScore)

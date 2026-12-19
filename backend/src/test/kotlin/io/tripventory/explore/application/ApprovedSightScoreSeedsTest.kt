@@ -17,7 +17,7 @@ class ApprovedSightScoreSeedsTest {
         assertEquals(171, entries.values.count { it.binding != null })
         listOf("angkor-wat", "menga-dolmen", "ha-long-bay", "colosseum").forEach {
             assertNull(entries.getValue(it).binding)
-            assertTrue(it in ApprovedSightScoreSeeds.ownerScores)
+            assertTrue(it in ApprovedSightScoreSeeds.initialEditorialPreviewScores)
         }
         assertEquals(147, entries.values.count { it.binding?.sourceCode == UnescoCatalogLoader.SOURCE_CODE })
         assertTrue(entries.values.all { item ->

@@ -2,15 +2,76 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
+import java.time.Duration
+import java.util.UUID
 import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `Cards shows a private catalogue score for the selected year only`() = withFailureArtifact {
+        exerciseEditorialScore("wrapped-studio-editorial-score-wide")
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone Cards shows the private selected year score above navigation`() = withFailureArtifact {
+        exerciseEditorialScore("wrapped-studio-editorial-score-phone")
+    }
+
+    private fun exerciseEditorialScore(view: String) {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
+        val open = page.locator("[id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
+            .locator("[id^='explore-place-open-']")
+        assertThat(open).hasCount(1)
+        val id = UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+        val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(
+                """{"geoEntityId":"$id","precision":"EXACT_DAY","startsOn":"2025-06-15","endsOn":"2025-06-15"}""",
+            )).build()
+        val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
+        assertTrue(saved.statusCode() in 200..299, saved.body())
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+
+        page.navigate("$webBaseUrl/#/achievements")
+        page.reload() // Read the newly persisted visit instead of reusing Explore's initial timeline state.
+        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        assertThat(page.locator("#wrapped-tab-cards[aria-selected=true]")).isVisible()
+        val summary = page.locator("#wrapped-private-editorial-score")
+        assertThat(summary).hasCount(0)
+
+        fun selectYear(year: Int) {
+            page.locator("#wrapped-period-$year").clickComposeInMainList()
+            assertThat(page.locator("#wrapped-period-$year[aria-selected=true]")).isVisible()
+        }
+
+        selectYear(2025)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
+        summary.scrollComposeIntoView(bottomInset = 112.0)
+        captureEvidence(view)
+        selectYear(2020)
+        assertThat(summary).hasCount(0)
+        selectYear(2025)
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        assertThat(page.locator("#wrapped-tab-video[aria-selected=true]")).isVisible()
+        assertThat(summary).hasCount(0)
+    }
     @Test
     @Tag("smoke")
     fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {

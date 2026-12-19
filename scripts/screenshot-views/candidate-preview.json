@@ -9,7 +9,8 @@
     ["candidate-reviewed-score-card-saved-phone", "mobile"],
     ["candidate-approved-score-phone", "mobile"],
     ["candidate-approved-score-comparison", "desktop"],
-    ["candidate-approved-score-filter", "desktop"]
+    ["candidate-approved-score-filter", "desktop"],
+    ["approved-iguazu-photo-detail", "desktop"]
   ],
   "paths": [
     "composeapp/src/*/kotlin/io/tripventory/compose/explore/candidatepreviewscreen.kt",

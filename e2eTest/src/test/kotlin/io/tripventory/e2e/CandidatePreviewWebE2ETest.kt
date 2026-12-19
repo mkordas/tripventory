@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import java.util.regex.Pattern
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -11,6 +12,23 @@ import org.junit.jupiter.api.Test
 import java.nio.file.Files
 
 class CandidatePreviewWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
+        page.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).isVisible()
+        val photo = page.locator("#approved-place-photo")
+        assertThat(photo).isVisible()
+        photo.scrollComposeIntoView(bottomInset = 112.0)
+        assertThat(page.getByText("Photo: Mariordo (Mario Roberto Durán Ortiz)",
+            Page.GetByTextOptions().setExact(false))).isVisible()
+        assertThat(page.getByText("Photo source",
+            Page.GetByTextOptions().setExact(true))).isVisible()
+        captureEvidence("approved-iguazu-photo-detail")
+    }
     @Test
     @Tag("smoke")
     fun `candidate map loads searches restores and revalidates the research snapshot`() = withFailureArtifact {

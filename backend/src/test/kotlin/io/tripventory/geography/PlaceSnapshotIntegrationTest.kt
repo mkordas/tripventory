@@ -40,6 +40,9 @@ class PlaceSnapshotIntegrationTest {
     @Autowired
     private lateinit var scoreSeeder: io.tripventory.explore.application.ApprovedSightScoreSeedRunner
 
+    @Autowired
+    private lateinit var editorialScores: io.tripventory.explore.application.EditorialCandidateScores
+
     @Test
     fun `approved catalogue seed is exact and preserves operator edits`() {
         val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -49,6 +52,10 @@ class PlaceSnapshotIntegrationTest {
         fun rationale() = jdbc.queryForObject("SELECT rationale FROM sight_score WHERE geo_entity_id = ?",
             String::class.java, matterhorn)
         val original = requireNotNull(rationale())
+        val startingPreview = editorialScores.current()
+        assertEquals(original, startingPreview.getValue("matterhorn").rationale)
+        assertTrue("ha-long-bay" in startingPreview)
+        assertTrue("acropolis" in startingPreview)
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
             Int::class.java, matterhorn))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
@@ -57,6 +64,9 @@ class PlaceSnapshotIntegrationTest {
             jdbc.update("UPDATE sight_score SET rationale = 'operator change' WHERE geo_entity_id = ?", matterhorn)
             scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
             assertEquals("operator change", rationale())
+            val updatedPreview = editorialScores.current()
+            assertEquals("operator change", updatedPreview.getValue("matterhorn").rationale)
+            assertEquals(startingPreview.getValue("ha-long-bay"), updatedPreview.getValue("ha-long-bay"))
         } finally {
             jdbc.update("UPDATE sight_score SET rationale = ? WHERE geo_entity_id = ?", original, matterhorn)
         }
