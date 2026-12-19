@@ -571,9 +571,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(firstRadius).hasAttribute("aria-selected", "true")
         assertThat(secondRadius).hasAttribute("aria-selected", "false")
         assertThat(nearby).hasCount(0)
-        assertThat(page.locator("#explore-around-next-radius")).isVisible()
+        val expandRadius = page.locator("#explore-around-next-radius")
+        assertThat(expandRadius).isVisible()
         assertThat(map).isVisible()
         captureEvidence("explore-around-radius-wide")
+
+        // The empty state must be actionable, not just describe the next radius.
+        expandRadius.clickCompose()
+        assertThat(firstRadius).hasAttribute("aria-selected", "false")
+        assertThat(secondRadius).hasAttribute("aria-selected", "true")
     }
 
     @Test
