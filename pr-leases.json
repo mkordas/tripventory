@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:all-pr-10:score-keyboard-344",
+      "key": "pr:344",
+      "operation": "test(explore): wait for candidate search keyboard bridge",
+      "expectedHead": "29948020d2e65938056b673b165810219ae0682b",
+      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
+      "acquiredAt": "2026-12-19T13:04:52.871Z",
+      "leaseUntil": "2026-12-19T13:24:52.871Z"
+    }
+  }
 }
