@@ -66,13 +66,14 @@ def profiles(text):
     return found
 
 
-def pushes(commits, checks, reviews=()):
+def pushes(commits, checks, reviews=(), *, require_observed=False):
     """(first pass, fix pushes) for the pushed heads after the claim commit, or None without a claim commit.
 
     Only the head of each push gets check runs, so a commit with check runs marks one pushed head,
     merges included. A head is red when a completed run failed; cancelled, skipped and unfinished runs
-    are not failures. A claim with no checked head after it is never a first pass. A fix push is a head pushed after a red head or after a CHANGES_REQUESTED review,
+    are not failures. A fix push is a head pushed after a red head or after a CHANGES_REQUESTED review,
     so draft progress, status commits and merges of main on a green branch never count as fixes.
+    For a merged outcome, require at least one completed, decisive check on a post-claim head.
     `checks(sha)` returns a commit's check runs and `reviews` the PR's reviews.
     """
     claim = next((i for i, c in enumerate(commits)
@@ -82,18 +83,22 @@ def pushes(commits, checks, reviews=()):
     changes = sorted(r["submitted_at"] for r in reviews
                      if r.get("state") == "CHANGES_REQUESTED" and r.get("submitted_at"))
     heads = []
+    observed = False
     for commit in commits[claim + 1:]:
         runs = checks(commit["sha"])
         if runs:
-            red = any(r.get("status") == "completed" and r.get("conclusion") in RED for r in runs)
+            completed = {r.get("conclusion") for r in runs if r.get("status") == "completed"}
+            red = bool(completed & RED)
+            observed = observed or red or "success" in completed
             heads.append((commit["commit"].get("committer", {}).get("date", ""), red))
+    if require_observed and not observed:
+        return None
     fixes, previous = 0, None
     for date, red in heads:
         if previous is not None and (previous[1] or any(previous[0] < at <= date for at in changes)):
             fixes += 1
         previous = (date, red)
-    # Without a checked head after the claim nothing was measured, so it is never a first pass.
-    clean = bool(heads) and not changes and not any(red for _, red in heads)
+    clean = not changes and not any(red for _, red in heads)
     return clean, fixes
 
 
@@ -172,9 +177,10 @@ def collect(repo, since, price_of):
                 continue
             result = pushes(pages(f"repos/{repo}/pulls/{pr['number']}/commits"),
                             lambda sha: gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")["check_runs"],
-                            pages(f"repos/{repo}/pulls/{pr['number']}/reviews"))
+                            pages(f"repos/{repo}/pulls/{pr['number']}/reviews"),
+                            require_observed=pr.get("merged_at") is not None)
             if result is None:
-                skipped += 1  # no claim commit: the attempt cannot be measured
+                skipped += 1  # missing claim or merged history without decisive post-claim CI
                 continue
             rows.append(outcome(pr, claim, result[0], result[1], price_of.get(claim["model"])))
         if len(batch) < 100 or datetime.fromisoformat(batch[-1]["updated_at"].replace("Z", "+00:00")) < since:
@@ -198,7 +204,7 @@ def main(argv=None):
     print("\t".join(columns))
     for item in report:
         print("\t".join("-" if item[c] is None else str(item[c]) for c in columns))
-    print(f"# {len(rows)} claimed PRs since {since.date()} ({skipped} without a claim commit skipped); cost is an estimate at list price "
+    print(f"# {len(rows)} claimed PRs since {since.date()} ({skipped} without measurable claim/check history skipped); cost is an estimate at list price "
           f"(tokens per attempt {BUDGET}); flat-rate plans cost less.", file=sys.stderr)
     return 0
 

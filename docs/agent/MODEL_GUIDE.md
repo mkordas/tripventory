@@ -170,13 +170,13 @@ If its own model is not listed for the ticket, it stops before claiming and repo
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
   claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
   profile, model and effort:
-  - attempts and merges; a PR without its claim commit is skipped, because it cannot be measured
-  - the first-pass rate: merged with at least one checked head after the claim, no red pushed head and no
-    `CHANGES_REQUESTED` review. A head is red when a completed check ends `failure`, `timed_out`,
-    `action_required` or `startup_failure`; cancelled, skipped and unfinished runs do not count. Independent
-    reviews recorded only in a PR body or status file are invisible to it, because agents share the owner's
-    account and cannot request changes on its PRs, so the rate is an upper bound. Read it with the review
-    verdicts in the PRs it lists before moving a recommendation.
+  - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
+    after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
+  - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
+    a completed check ends `failure`, `timed_out`, `action_required` or `startup_failure`; cancelled, skipped
+    and unfinished runs do not count. Independent reviews recorded only in a PR body or status file are
+    invisible to it, because agents share the owner's account and cannot request changes on its PRs, so the
+    rate is an upper bound. Read it with the review verdicts in the PRs it lists before moving a recommendation.
   - median fix pushes, where a fix push is a head pushed after a red head or a requested change. Draft
     progress, status commits and merges of `main` on a green branch are not fixes.
   - median hours to merge
