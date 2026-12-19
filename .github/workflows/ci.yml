@@ -672,6 +672,7 @@ jobs:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
+      TRIPVENTORY_E2E_OVERLAP_READY: ${{ matrix.browser == 'chromium' && matrix.shard != 'all' }}
       TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
       TRIPVENTORY_E2E_WORKERS: ${{ matrix.workers }}
       TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}

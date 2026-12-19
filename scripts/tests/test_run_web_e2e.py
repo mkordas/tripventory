@@ -7,14 +7,17 @@ import tempfile
 import unittest
 
 LAUNCHER = Path(__file__).resolve().parents[1] / "run-web-e2e.sh"
+GATE = LAUNCHER.parent / "lib/wait-for-e2e-readiness.sh"
 
 
 class RunWebE2ETest(unittest.TestCase):
-    def launch(self, status, ci, skip_install=True, prebuilt=True, workers="1"):
+    def launch(self, status, ci, skip_install=True, prebuilt=True, workers="1", overlap=False,
+               failed_probe="", expected_status=None, reject_before_gate=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "scripts/lib").mkdir(parents=True)
             shutil.copyfile(LAUNCHER, root / "scripts/run-web-e2e.sh")
+            shutil.copyfile(GATE, root / "scripts/lib/wait-for-e2e-readiness.sh")
             (root / "scripts/lib/local-postgis.sh").write_text(
                 "local_postgis_init() { :; }\ndocker_usable() { return 0; }\nlocal_postgis_stop() { :; }\n"
             )
@@ -26,12 +29,27 @@ class RunWebE2ETest(unittest.TestCase):
                 path.chmod(0o755)
 
             executable(bin_dir / "docker", "exit 0")
-            executable(bin_dir / "curl", 'test -f "$CALLS.backend"')
-            executable(bin_dir / "java", 'printf "%s\\n" "$*" > "$CALLS.backend"\nexec sleep 60')
-            executable(bin_dir / "jwebserver", "exec sleep 60")
+            executable(bin_dir / "curl",
+                       'case "$*" in *actuator/health) probe=backend;; *localhost*) probe=second;; *) probe=ui;; esac\n'
+                       'if [ "$probe" = "$FAILED_PROBE" ]; then exit 1; fi\n'
+                       'if [ "$DELAY_PROBES" = true ] && [ ! -f "$CALLS.before-gate" ]; then exit 1; fi\n'
+                       'test -f "$CALLS.backend" || exit 1\n'
+                       'echo "$probe" >> "$CALLS.probes"')
+            executable(bin_dir / "java", 'printf "%s\\n" "$*" > "$CALLS.backend"\n'
+                       'if [ "$FAILED_PROBE" = backend ]; then exit 1; fi\nexec sleep 60')
+            executable(bin_dir / "jwebserver",
+                       'if [ "$FAILED_PROBE" = ui ]; then exit 1; fi\nexec sleep 60')
             executable(root / "gradlew",
                        'printf "%s\\n" "$*" >> "$CALLS"\n'
-                       'if [ "$1" = ":e2eTest:test" ]; then printf "%s\\n" "$TRIPVENTORY_E2E_INSTALL_ON_TEST" > "$CALLS.install"; exit "$TEST_STATUS"; fi\n'
+                       'if [ "$1" = ":e2eTest:test" ]; then\n'
+                       'echo "$TRIPVENTORY_E2E_INSTALL_ON_TEST" > "$CALLS.install"\n'
+                       'if [ -n "$TRIPVENTORY_E2E_READINESS_DIR" ]; then\n'
+                       'echo "$TRIPVENTORY_E2E_READINESS_DIR" > "$CALLS.before-gate"\n'
+                       'if [ "$REJECT_BEFORE_GATE" = true ]; then exit "$TEST_STATUS"; fi\n'
+                       'bash scripts/lib/wait-for-e2e-readiness.sh "$TRIPVENTORY_E2E_READINESS_DIR" || exit $?\n'
+                       'fi\n'
+                       'touch "$CALLS.test-entered"\n'
+                       'exit "$TEST_STATUS"; fi\n'
                        'exit 0')
             jar = root / ("backend.jar" if prebuilt else "backend/build/libs/backend-test.jar")
             jar.parent.mkdir(parents=True, exist_ok=True)
@@ -45,6 +63,12 @@ class RunWebE2ETest(unittest.TestCase):
             env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", CI=ci,
                        TRIPVENTORY_VERIFY_MODE="local",
                        DISPLAY="fixture", CALLS=str(calls), TEST_STATUS=str(status),
+                       RUNNER_TEMP=str(root), FAILED_PROBE=failed_probe,
+                       DELAY_PROBES="true" if overlap and ci == "true" and prebuilt and not failed_probe and not reject_before_gate else "false",
+                       REJECT_BEFORE_GATE="true" if reject_before_gate else "false",
+                       TRIPVENTORY_E2E_BROWSER="chromium",
+                       TRIPVENTORY_E2E_OVERLAP_READY="true" if overlap else "false",
+                       TRIPVENTORY_E2E_READINESS_DIR="",
                        TRIPVENTORY_BACKEND_JAR=str(jar) if prebuilt else "",
                        TRIPVENTORY_WEB_DIST_DIR=str(dist) if prebuilt else "",
                        TRIPVENTORY_E2E_SKIP_BROWSER_INSTALL="true" if skip_install else "false",
@@ -56,7 +80,17 @@ class RunWebE2ETest(unittest.TestCase):
                 ["bash", str(root / "scripts/run-web-e2e.sh"), "--tests", "ExampleTest"],
                 env=env, capture_output=True, text=True, timeout=15
             )
-            self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(status if expected_status is None else expected_status,
+                             result.returncode, result.stdout + result.stderr)
+            before_gate = Path(str(calls) + ".before-gate")
+            self.assertEqual(overlap and ci == "true" and prebuilt, before_gate.exists())
+            if before_gate.exists():
+                self.assertFalse(Path(before_gate.read_text().strip()).exists(), "gate directory leaked")
+            self.assertEqual(not failed_probe and not reject_before_gate,
+                             Path(str(calls) + ".test-entered").exists())
+            if not failed_probe and not reject_before_gate:
+                self.assertEqual(["backend", "ui"] + (["second"] if workers == "2" else []),
+                                 Path(str(calls) + ".probes").read_text().splitlines())
             expected = []
             if not prebuilt:
                 tasks = [":backend:bootJar", ":composeApp:wasmJsBrowserDevelopmentExecutableDistribution"]
@@ -72,6 +106,35 @@ class RunWebE2ETest(unittest.TestCase):
             backend_args = Path(str(calls) + ".backend").read_text()
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)
+
+    def test_prebuilt_ci_preparation_can_start_before_all_successful_probes(self):
+        self.launch(0, "true", overlap=True, skip_install=False, workers="2")
+
+    def test_prebuilt_ci_never_enters_test_after_backend_or_ui_failure(self):
+        for probe in ("backend", "ui"):
+            with self.subTest(probe=probe):
+                self.launch(0, "true", overlap=True, failed_probe=probe, expected_status=1)
+
+    def test_preparation_failure_preserves_exit_and_cleans_gate(self):
+        self.launch(17, "true", overlap=True, reject_before_gate=True)
+
+    def test_overlap_flag_does_not_change_local_or_nonprebuilt_flow(self):
+        self.launch(0, "false", overlap=True)
+        self.launch(0, "true", overlap=True, prebuilt=False)
+
+    def test_missing_gate_and_missing_result_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sleep").write_text("#!/bin/sh\nexit 0\n")
+            (root / "sleep").chmod(0o755)
+            for directory in (root, root / "absent"):
+                with self.subTest(directory=directory):
+                    result = subprocess.run(
+                        ["bash", str(GATE), str(directory)], capture_output=True, text=True,
+                        env=dict(os.environ, PATH=f"{root}:{os.environ['PATH']}"), timeout=15,
+                    )
+                    self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                    self.assertIn("readiness", result.stderr)
 
     def test_help_stops_before_toolchain_or_service_startup(self):
         with tempfile.TemporaryDirectory() as tmp:
