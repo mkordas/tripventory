@@ -3075,7 +3075,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Ui*'`; PR captures for the four views.
 
 ### TV-1004 - Run backend tests in parallel forks with isolated PostGIS
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: build/backend-test-forks
+**PLANNED** · Low · M · P1 · Depends: none · Lanes: build/backend-test-forks, file/ci-workflow
 - **Run:** ops · Needs: docker · Why: pinned fork count and isolation; the measured gain is the acceptance.
 - **Contract:** CI audit in [production readiness](../product/PRODUCTION_READINESS.md#ci-and-screenshot-economics): the JVM job is the PR critical path (median 10.0 min; `verifyJvm` 720 s; backend tests 566 s serial).
 - **Spec:** `maxParallelForks = 2` (configurable) for backend tests, one PostGIS container per fork, unique schema or database per fork, no shared mutable state. Keep perf-tagged tests serial in their own task. Do not edit `.github/workflows/ci.yml` while an open PR edits it.
@@ -3104,8 +3104,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Set `logging.structured.format.console: ecs` in a `prod` section of `backend/src/main/resources/application.yml`. `application-local.yml` keeps the readable pattern.
   - `RequestCorrelationFilter` already sets `X-Request-Id` and MDC `requestId`; the ECS output must carry it as a field.
-  - Add `PiiRedactingJsonMembersCustomizer` (Spring Boot `StructuredLoggingJsonMembersCustomizer`) that rewrites the message and exception text: emails, `Bearer` and share tokens, any 20+ character base64url run, latitude/longitude pairs with three or more decimals, and IATA booking references after `PNR`.
-  - Never log request bodies or the `Authorization` header.
+  - Add `PiiRedactingJsonMembersCustomizer` (Spring Boot `StructuredLoggingJsonMembersCustomizer`) that rewrites the message and exception text: emails, `Bearer` and share tokens, 43-character base64url runs that mix upper case, lower case and digits (the shape of a 256-bit token, so UUIDs, class names and stack frames are kept), latitude/longitude pairs with three or more decimals, and IATA booking references after `PNR`.
+  - Never log request bodies, the `Authorization` header or the `Tripventory-Live-Link` header.
 - **Accept:** A test logs a request carrying each PII kind and asserts none appears in the captured JSON; one request ID correlates the access and error lines; the local profile still prints readable lines.
 - **Verify:** `scripts/check.sh backend '*Logging*'`.
 
@@ -3300,7 +3300,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=release scripts/run-web-e2e.sh`.
 
 ### TV-1073 - Shard backend tests across three runners with one gate
-**PLANNED** · Low · M · P1 · Depends: TV-1004 · Lanes: build/backend-test-shards
+**PLANNED** · Low · M · P1 · Depends: TV-1004 · Lanes: build/backend-test-shards, file/ci-workflow
 - **Run:** ops · Needs: docker · Why: pinned bin-packing, weights file and union gate; the measured gain is the acceptance.
 - **Contract:** [CI and screenshot economics](../product/PRODUCTION_READINESS.md#ci-and-screenshot-economics); quality gates unchanged.
 - **Spec:**
@@ -3316,7 +3316,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend`; three CI runs; a measurement table in the status file.
 
 ### TV-1074 - Profile and shorten the production Wasm bundle build
-**PLANNED** · Med · M · P1 · Depends: none · Lanes: build/wasm-bundle
+**PLANNED** · Med · M · P1 · Depends: none · Lanes: build/wasm-bundle, file/ci-workflow
 - **Run:** ops · Why: measurement-first build tuning that must keep the identical production artifact.
 - **Contract:** [CI and screenshot economics](../product/PRODUCTION_READINESS.md#ci-and-screenshot-economics). The bundle is already cached by source hash (`scripts/ci-wasm-cache-key.py`), so this targets cache misses. No toolchain or version change (AGENTS.md).
 - **Spec:**
@@ -3331,7 +3331,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** Three CI runs; artifact hash comparison; a measurement table in the status file.
 
 ### TV-1075 - Rebalance Web E2E smoke shards by measured duration
-**PLANNED** · Low · S · P1 · Depends: none · Lanes: tests/e2e-shards
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: tests/e2e-shards, file/ci-workflow
 - **Run:** mech · Why: a data-driven edit of `e2eTest/ci-shards.tsv` and the matrix; the existing test pins coverage.
 - **Contract:** `scripts/tests/test_e2e_shards.py` (disjoint groups, catch-all shard) and `scripts/e2e-run-metrics.py`.
 - **Spec:**
@@ -3344,7 +3344,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py`; three CI runs.
 
 ### TV-1076 - Measure Gradle cache misses and stop PR caches evicting them
-**PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/cache-hygiene
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/cache-hygiene, file/ci-workflow
 - **Run:** ops · Why: a measurement with a fixed bar, then two standard cache settings.
 - **Contract:** [CI and screenshot economics](../product/PRODUCTION_READINESS.md#ci-and-screenshot-economics). On `main`, a bundle cache miss costs 198–350 s against 20–24 s for a hit. The JVM job also varies between 438 and 689 s with the same test set.
 - **Spec:**
@@ -3361,7 +3361,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p 'test_ci_*.py'`; the measurement table in the status file.
 
 ### TV-1087 - Run the static catalogue generator tests beside the JVM job
-**PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/jvm-job/catalogue-tests
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/jvm-job/catalogue-tests, file/ci-workflow
 - **Run:** ops · Why: moves one existing step into its own parallel job with the same path rule.
 - **Contract:** On `main` the step "Test static catalogue generators and provenance" takes 41–63 s inside the JVM job, which is the critical path.
 - **Spec:** Move that step, unchanged, into a new job `catalogue-generators` with the same `needs` and path selection as the JVM job. Add it to the required-checks list wherever the JVM job is listed. Edit only these two job blocks of `ci.yml`.
@@ -3369,7 +3369,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p 'test_check_changed*.py'`; three CI runs; the measurement table in the status file.
 
 ### TV-1088 - Profile the Android PR job and bring it under 4.5 minutes
-**PLANNED** · Med · M · P2 · Depends: none · Lanes: ci/android-job
+**PLANNED** · Med · M · P2 · Depends: none · Lanes: ci/android-job, file/ci-workflow
 - **Run:** ops · Why: measurement-first build tuning that keeps every instrumentation test.
 - **Contract:** The Android job takes 388 s on PRs: 206 s to build the debug and instrumentation APKs, and 129 s of instrumentation tests. No toolchain or version change (AGENTS.md).
 - **Spec:** Record a `--profile` and the emulator boot time on a cache hit and a miss. Then try, one at a time:
@@ -3461,13 +3461,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1092 - Publish only repository-managed sight scores in one ranking
-**PLANNED** · Low · S · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/publication
+**PLANNED** · Low · S · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/publication, file/sight-score-seeds, shared-domain/sight-score
 - **Run:** code · Why: one view predicate, one delete and one removed read path, each pinned below.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway).
 - **Spec:**
   - `V1092__publish_repository_scores_only.sql` recreates `current_sight_score` with `CREATE OR REPLACE VIEW`: the exact V902/V902_1 definition plus `AND s.repository_managed IS TRUE` on the scored rows. Columns, order and types are unchanged.
   - `ApprovedSightScoreSeedRunner`, in its existing transaction after the upserts, runs `DELETE FROM sight_score WHERE repository_managed IS TRUE AND geo_entity_id <> ALL(?)` with the IDs resolved from the seed file.
   - `JdbcPublishedSightScores` drops the `repository_managed IS NOT TRUE` query and its `officialRank = false` branch. The DTO field stays for wire compatibility and is always `true`. Remove the now-dead non-official branch in `EntityDetailPage.kt` and its test.
+  - Before the upserts, the runner looks for seed-bound entities whose stored row is operator-managed (`repository_managed IS FALSE`), or legacy (`NULL`) with different values. TV-902's upsert never overwrites such a row, and the new view would hide it, so the seed would silently vanish. Startup fails and names those keys. `scripts/data-doctor.py` reports them as ERROR. Resolve one with a reviewed migration that deletes the operator row, or by dropping the seed.
+  - `shared/.../SightScore.kt` accepts the methodology labels `0.3` and `0.4` (`SightScore.SUPPORTED_METHODOLOGIES`) instead of requiring `0.3`, so clients learn the new label before any server emits it (TV-1034). The default stays `0.3`.
   - Delete `scripts/import-reviewed-sight-scores.sql` and its doc references. Ratings enter only through seed-file PRs.
   - `scripts/data-doctor.py` reports the count of stored but unpublished operator or legacy rows as INFO.
 - **Accept (PostGIS Testcontainers):**
@@ -3476,17 +3478,19 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - A seed file with one invalid row rolls back, leaving the previous published set intact.
   - `ranked_count` equals the number of repository rows.
   - A second start is a no-op.
+  - A seed bound to an entity with an operator row, or with a differing legacy row, fails startup naming the key.
+  - `SightScore` decodes a cached snapshot carrying `0.3` and one carrying `0.4`, and rejects any other label.
 - **Verify:** `scripts/check.sh backend '*SightScore*'`; `scripts/check.sh composeApp '*EntityDetail*'`; `python3 scripts/data-doctor.py --json`.
 
 ### TV-1034 - Publish the v0.4 seed re-score in one commit
-**PLANNED** · Low · S · P1 · Depends: TV-1030, TV-1031, TV-1032, TV-1092 · Lanes: data/sight-scores/publish
-- **Run:** mech · Why: a deterministic generator copies validated rows; no rating judgement.
+**PLANNED** · Low · S · P1 · Depends: TV-1030, TV-1031, TV-1032, TV-1092 · Lanes: data/sight-scores/publish, file/sight-score-seeds, file/publish-ratings
+- **Run:** code · Why: a deterministic generator plus a pinned Kotlin label switch and a PostGIS test; no rating judgement.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway).
 - **Spec:**
   - Add `docs/research/top-1000/publish_ratings.py --subject seed --seeds <seed file>`. It refuses unless `validate_ratings.py` is green and all three `reseed-*` files are complete.
   - For each `RATED` row it rewrites the five values, `source` (first cited URL) and `rationale` (the note) of the seed row with the same key. Key, decision, override and row order are unchanged.
   - Each `UNKNOWN` row's seed row is removed and listed in the PR body and the status file. After TV-1092, the runner unpublishes it on the next start, so the place reads "Not rated yet" instead of keeping a v0.3 score.
-  - Set `ApprovedSightScoreSeeds.REVIEW_REFERENCE` to `"TV-1034 rating guide v0.4 re-score"` and `REVIEWED_ON` to the PR's date. Set the published methodology label to `0.4` where it is produced (find it with `grep -rn '"0.3"' shared/src backend/src`).
+  - Set `ApprovedSightScoreSeeds.REVIEW_REFERENCE` to `"TV-1034 rating guide v0.4 re-score"` and `REVIEWED_ON` to the PR's date. Change the default of `SightScore.methodology` to `0.4`. TV-1092 made `0.4` decodable, so cached `0.3` snapshots still load. Start only when the newest released app build includes TV-1092; before the first release that always holds.
   - Update `ApprovedSightScoreSeedsTest`. Unit-test the generator with a three-row fixture: RATED, UNKNOWN and a mixed rubric, which is refused.
   - Everything lands in one commit.
 - **Accept:**
@@ -3496,7 +3500,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; `scripts/check.sh backend '*SightScore*'`.
 
 ### TV-1093 - Load sight-score seeds and sight points from shard files
-**PLANNED** · Low · S · P2 · Depends: TV-902 · Lanes: backend-places/sight-score/shards
+**PLANNED** · Low · S · P2 · Depends: TV-902 · Lanes: backend-places/sight-score/shards, file/sight-score-seeds
 - **Run:** code · Why: a loader change with pinned paths, order and failures.
 - **Contract:** AGENTS.md data budget: each TSV < 512 KB. Worldwide ratings (about 3,500 rows with rationale) exceed one file.
 - **Spec:**
@@ -3509,7 +3513,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*SightScore*'`; `scripts/check.sh backend '*SightPoint*'`.
 
 ### TV-1094 - Publish the worldwide attraction ratings in one commit
-**PLANNED** · Low · M · P2 · Depends: TV-1034, TV-1093, TV-1101, TV-1102, TV-1103, TV-1104, TV-1105, TV-1106, TV-1107, TV-1108, TV-1109, TV-1110, TV-1111, TV-1112, TV-1113, TV-1114, TV-1115, TV-1116, TV-1117, TV-1118, TV-1119, TV-1120, TV-1121, TV-1122, TV-1123, TV-1124, TV-1125, TV-1126, TV-1127, TV-1128, TV-1129, TV-1130, TV-1131, TV-1132, TV-1133, TV-1134 · Lanes: data/sight-scores/worldwide
+**PLANNED** · Low · M · P2 · Depends: TV-1034, TV-1093, TV-1101, TV-1102, TV-1103, TV-1104, TV-1105, TV-1106, TV-1107, TV-1108, TV-1109, TV-1110, TV-1111, TV-1112, TV-1113, TV-1114, TV-1115, TV-1116, TV-1117, TV-1118, TV-1119, TV-1120, TV-1121, TV-1122, TV-1123, TV-1124, TV-1125, TV-1126, TV-1127, TV-1128, TV-1129, TV-1130, TV-1131, TV-1132, TV-1133, TV-1134 · Lanes: data/sight-scores/worldwide, file/publish-ratings
 - **Run:** mech · Why: extends the TV-1034 generator to a second subject; the rows are already validated.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway). Candidates without a canonical identity are visible and ranked but not visit-capable, exactly as TV-902 shows them.
 - **Spec:**
@@ -3527,7 +3531,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; `scripts/check.sh backend '*SightScore*'`; `scripts/check.sh shared '*Explore*'`.
 
 ### TV-1095 - Make published world sights visit-capable canonical attractions
-**PLANNED** · Med · L · P2 · Depends: TV-1094, TV-1079 · Lanes: backend-places/world-sights/identity, data/world-sights/identity
+**PLANNED** · Med · L · P2 · Depends: TV-1094, TV-1079 · Lanes: backend-places/world-sights/identity, data/world-sights/identity, file/sight-score-seeds
 - **Run:** code · Needs: owner · Why: reviewed identity rows through the existing standalone-sight path; merging the PR is the owner's approval of the list.
 - **Contract:**
   - [Catalogue capacity and nested collections (owner-approved direction)](../research/top-1000/README.md#catalogue-capacity-and-nested-collections-owner-approved-direction): one stable entity ID per place, with visits counted once across nested collections.
@@ -3535,28 +3539,42 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - Canonical TP, rarity and city-credit rules are unchanged.
 - **Spec:**
   - Run `canonical_migration_preflight.py` over the `candidate:` rows published by TV-1094. Classify each row as:
-    - `EXISTING`: the seed key moves to the existing `curated:`, `unesco:` or catalogue identity, with its score unchanged.
-    - `NEW`: a stable `sight:<slug>` standalone attraction.
+    - `EXISTING`: the seed row moves to the existing `curated:` or `unesco:` key, with its score unchanged, and the `candidate:` row is removed in the same commit.
+    - `NEW`: a stable standalone attraction. Its seed row is renamed from `candidate:<id>` to `sight:<id>` with the same `<id>`, so its `subjectId`, score and rank do not change.
     - `REVIEW`: ambiguous; it stays a candidate and is listed.
-  - New rows go into `catalogue/standalone-sights-world/*.tsv` (the `standalone-sights.tsv` header, shards under 512 KB), loaded by the existing standalone-sight publication path. Names go into `standalone-sights-i18n/<locale>.properties` through `scripts/i18n/catalogue_i18n.py`; descriptions stay optional.
+  - **Catalogue.** New rows go into `catalogue/standalone-sights-world/*.tsv` (the `standalone-sights.tsv` header, shards under 512 KB). `CuratedSightCatalogLoader.standaloneEntries` reads `standalone-sights.tsv`, then every world shard in file-name order, through the same `parseSet`, keeping its duplicate guards against World Set, UNESCO and existing standalone slugs. Names go into `standalone-sights-i18n/<locale>.properties` through `scripts/i18n/catalogue_i18n.py`. World rows require `<slug>.name` in all seven locales; `<slug>.description` stays required only for the existing rows.
+  - **Canonical binding.** TV-902's `ApprovedSightScoreSeeds.parse` leaves every `sight:` and `candidate:` row unbound, so without this step a promoted place would be ranked but never visit-capable.
+    - `publicationTargets(links, promotedSlugs, source)` gives a `sight:<slug>` entry whose slug is a world standalone entry the binding `Binding("TRIPVENTORY_CURATED_SIGHT", slug, CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:<slug>"))`. That is the external ID and UUID the standalone sync already writes.
+    - `ApprovedSightScoreSeedRunner` and `EditorialCandidateScores` pass `CuratedSightCatalogLoader.standaloneWorldSlugs`.
+    - Every other `sight:` row stays unbound, including TV-902's 161 official visitor points, and so does every `candidate:` row.
+    - Startup fails, naming the slug, when:
+      - a world standalone slug has no `sight:` seed row;
+      - a promoted slug also appears in `official-sight-points.tsv`, `catalogue/sight-points/*.tsv` or a `curated:` seed;
+      - after the catalogue sync, a bound row matches no ACTIVE `standalone_sight` entity. The runner checks this with one query before its upserts, because the upsert itself writes 0 rows silently.
+  - **Geometry and pins.** `EditorialCandidateScores.official` takes a bound promoted row's name and point from its standalone entry, not from the candidate preview. It sets `canonicalIdentity` and `canonicalEntityId`, so the existing rule draws one canonical pin and hides the candidate pin.
   - Credit an attraction's city only when it is `WITHIN_CITY_BOUNDARY`. No synthetic visits, no merge of existing entities, and no change to existing IDs or visits.
-- **Accept:**
-  - Each promoted place supports Visit and Want and counts once.
+- **Accept (PostGIS Testcontainers, plus the shared and Compose tests named):**
+  - A three-row fixture (one `NEW`, one `EXISTING`, one `REVIEW`) passes end to end:
+    - **Publication.** The `NEW` place has a `standalone_sight` entity with the deterministic UUID, a `TRIPVENTORY_CURATED_SIGHT` external ID and one `repository_managed` score row in `current_sight_score`.
+    - **Ranking.** Every row's `subjectId`, score and rank are unchanged by the promotion (snapshot of `official()` before and after, ignoring the entity fields).
+    - **Offline.** After one ETag change, the place snapshot carries the entity with its published score, and the Explore layer draws one pin for it.
+    - **Visit capability.** `EditorialSightDto.canRecordVisit` is `true` with `canonicalEntityId` set. Visit and Want through the existing endpoints count once.
+    - The `REVIEW` row stays a ranked candidate with `canRecordVisit = false`.
+  - Each startup failure above has a negative test. A TV-902 official visitor point stays unbound.
   - Every `NEW` row has a coordinate source and licence in the data-source register (TV-1008).
   - `audit_duplicates.py --publication-only` and `publication_review.py` are green.
-  - Existing visits and IDs are unchanged (snapshot test).
+  - Existing visits and IDs are unchanged (snapshot test). TP, rarity and city credit of existing entities are unchanged.
   - `REVIEW` rows are listed in the status file.
-- **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; `scripts/check.sh backend '*StandaloneSight*'`; `python3 scripts/data-doctor.py --json`.
-
+- **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; `scripts/check.sh backend '*StandaloneSight*'`; `scripts/check.sh backend '*EditorialCandidate*'`; `scripts/check.sh backend '*PlaceSnapshot*'`; `scripts/check.sh shared '*Explore*'`; `python3 scripts/data-doctor.py --json`.
 ### TV-1033 - Rate airports with the same five-dimension score
-**PLANNED** · Low · M · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/subjects, shared-domain/score-subject
+**PLANNED** · Low · M · P1 · Depends: TV-1092 · Lanes: backend-places/sight-score/subjects, shared-domain/score-subject
 - **Run:** code · Why: mirrors the implemented TV-902 schema for a second subject; table, view, seed format and read path are pinned.
-- **Contract:** [Airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033); [rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports). Keys, weights and scale are unchanged. Depends on the implemented TV-902 score schema on `main`; the lane itself is not a completion signal.
+- **Contract:** [Airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033); [rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports). Keys, weights and scale are unchanged. Depends on the implemented TV-902 score schema on `main`, reached through TV-1092; the lane itself is not a completion signal.
 - **Spec:**
   - `V1033__airport_scores.sql` adds `airport_score` and `current_airport_score` exactly as the contract states. The view ranks only `repository_managed IS TRUE` rows.
   - `approved-airport-score-seeds.tsv` holds the Changi anchor (`airport:SIN`, 860/880/750/760/820, total 8.24).
   - `ApprovedAirportScoreSeedRunner` mirrors the TV-1092 attraction runner. In one transaction it upserts the seed rows and deletes repository rows absent from the file.
-  - `JdbcPublishedAirportScores` serves `PublishedSightScore`, with methodology `0.4`, on airport entity cards.
+  - `JdbcPublishedAirportScores` reads `current_airport_score` for a set of airport IDs. Nothing calls it yet: TV-1097 exposes airport scores after TV-1096 publishes them, so no airport shows a ranking of one.
   - The attraction table and view are unchanged.
 - **Accept:**
   - The migration is forward-only.
@@ -3571,7 +3589,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: backend-places/experience, shared-domain/experience
 - **Run:** code · Why: a strict static loader and one read endpoint; file, grammar, failures, endpoint and DTO are pinned.
 - **Contract:** [Travel intelligence — Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
-- **Spec:** Implement the contract exactly. Seed the anchors that have an ACTIVE canonical attraction from `rating-anchors-v04.tsv` evidence, citing only facts stated in their sources.
+- **Spec:** Implement the contract exactly, including the shard layout: the loader reads every `catalogue/experience/*.tsv` and every `experience-i18n/<shard>/` directory. Seed the anchors into `anchors.tsv`. Seed only those that have an ACTIVE canonical attraction from `rating-anchors-v04.tsv` evidence, citing only facts stated in their sources.
 - **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); each loader failure in the contract has a negative test; `204` for a place without data; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*Experience*'`; `scripts/check.sh shared '*Experience*'`.
 
@@ -3581,7 +3599,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Localized catalogue text](../product/TRAVEL_INTELLIGENCE.md#localized-catalogue-text).
 - **Spec:**
   - Add `scripts/i18n/catalogue_i18n.py`, with `--plan <dir>` (pairs to translate as TSV), `--apply <dir> <translations.tsv>` (writes values and state rows) and `--check [<dir>...]` (every check of the contract; no argument checks every registered catalogue).
-  - The registry `scripts/i18n/catalogues.tsv` lists the i18n directories and their field caps.
+  - The registry `scripts/i18n/catalogues.tsv` lists the i18n roots and their field caps. A root marked `sharded` treats each subdirectory as one translation unit with its own `translation-state.tsv`.
   - Add `docs/i18n/glossary.tsv` (`term`, `locale`, `translation`, with `=` meaning unchanged) and `same-as-source.tsv`.
   - Add the step to `scripts/check-changed.sh` for changed i18n files.
   - Tests in `scripts/tests/test_catalogue_i18n.py` cover:
@@ -3592,13 +3610,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     - an untranslated four-word text fails
     - a Cyrillic letter in `pl` fails
     - a stale hash fails
-- **Accept:** The tests pass; `--check` is green on the existing catalogues after one bootstrap run that records their state rows (`method = HUMAN`, no text change); the runtime is under 5 s for 10,000 keys.
+- **Accept:** The tests pass; `--check` is green on the existing catalogues after one bootstrap run that records their state rows (`method = LEGACY`, no text change); the runtime is under 5 s for 10,000 keys.
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py`; `python3 scripts/i18n/catalogue_i18n.py --check`.
 
 ### TV-1036 - Research Experience Intelligence for the Top Sights 1–60
 **PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060
 - **Run:** research · Needs: web · Why: sourced facts; no invention.
-- **Spec:** Fill the contract fields for the first 60 places of the Top Sights collection order, one source per non-empty field, `verified_on` = research date. Leave unknown fields empty. Write localized keys in English, then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`, so only this batch's keys change.
+- **Spec:** Fill the contract fields for the first 60 places of the Top Sights collection order, one source per non-empty field, `verified_on` = research date. Leave unknown fields empty. Write localized keys in English, then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`, so only this batch's keys change. Write only this batch's shard, named after its lane (`catalogue/experience/top-001-060.tsv` and `catalogue/experience-i18n/top-001-060/`); later batches follow the same rule with their own lane name.
 - **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
 - **Verify:** `scripts/check.sh backend '*Experience*'`.
 
@@ -3655,7 +3673,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide
 - **Run:** ui-lite · Why: one collapsed section with pinned rows, hidden states and fixtures.
 - **Contract:** [Travel intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence); start after #344 if it still edits the place sheet.
-- **Spec:** Add `fetchExperienceGuide(placeId)` to the place detail loader (`204` → no section), cached with the place detail for offline reads. Add one collapsed card titled "Plan your visit", directly below the place header. Its rows, in order, each hidden when null:
+- **Spec:** Add `suspend fun experienceGuide(entityId: String): ExperienceGuideDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, HTTP implementation `204` → `null`). `EntityDetailPage` calls it in the same `LaunchedEffect` after `api.entityDetail`. A failed call hides the section, like the rest of the online-only detail; there is no new cache. Add one collapsed card titled "Plan your visit", directly below the place header. Its rows, in order, each hidden when null:
   - best months, as localized month names ("Apr–May, Sep–Oct")
   - best time of day
   - typical visit length ("1–2 h")
@@ -3670,14 +3688,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: backend-airports/knowledge, shared-domain/airport-knowledge
 - **Run:** code · Why: a strict static loader and one read endpoint; file, fact codes, staleness and DTO are pinned.
 - **Contract:** [Travel intelligence — Airport Knowledge Engine](../product/TRAVEL_INTELLIGENCE.md#airport-knowledge-engine).
-- **Spec:** Implement the contract exactly, with an injected clock for the 24-month staleness rule. No OSM-derived value unless the register (TV-1008) records ODbL handling.
+- **Spec:** Implement the contract exactly, including the shard layout (`catalogue/airport-knowledge/*.tsv` and `airport-knowledge-i18n/<shard>/`, with Changi in `anchors.tsv`), with an injected clock for the 24-month staleness rule. No OSM-derived value unless the register (TV-1008) records ODbL handling.
 - **Accept:** A missing row is unknown; a fact verified 24 months and 1 day before the pinned date returns `stale = true`; each loader failure has a negative test; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
 
 ### TV-1041 - Research airport knowledge for the 50 busiest airports
 **PLANNED** · Low · M · P1 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-001-050
 - **Run:** verify · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
-- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts are written in English and localized with `scripts/i18n/catalogue_i18n.py`.
+- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, localized with `scripts/i18n/catalogue_i18n.py`. Write only this batch's shard, named after its lane (`catalogue/airport-knowledge/top-001-050.tsv` and its i18n directory); TV-1042 and TV-1086 do the same with their lane names.
 - **Accept:** Validator green; reviewer spot check of 10 facts.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
 
@@ -3708,7 +3726,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge
 - **Run:** ui-lite · Why: fills a pinned slot from a pinned DTO; no layout decision.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
-- **Spec:** Add `fetchAirportKnowledge(iata)` beside the existing airport detail call, and cache the result with the airport detail for offline reads. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
+- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
 - **Accept:** A fixture with Changi facts renders every group; an airport with no fact hides the slot; a stale fact is absent; there is no "0" for a missing number; seven locales.
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `Screenshots: airport-card-phone`.
 
@@ -3760,7 +3778,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1096 - Publish the airport ratings in one commit
-**PLANNED** · Low · S · P2 · Depends: TV-1033, TV-1034, TV-1047, TV-1048 · Lanes: data/airport-scores/publish
+**PLANNED** · Low · S · P2 · Depends: TV-1033, TV-1034, TV-1047, TV-1048 · Lanes: data/airport-scores/publish, file/publish-ratings
 - **Run:** mech · Why: extends the TV-1034 generator to airports; the rows are already validated.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway); [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
 - **Spec:**
@@ -3779,7 +3797,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** ui · Needs: vision, render · Why: a wire-compatible DTO field, one bounded query and a pinned slot, judged on captures.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 3; [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
 - **Spec:**
-  - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore.
+  - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore. Airport entity cards get the same score through TV-1033's `JdbcPublishedAirportScores`.
   - The airport snapshot service fills it with one query joining `current_airport_score` (no per-row lookup). The snapshot ETag changes with the scores.
   - `AirportCatalogSync` and `AirportSnapshotCodec` keep the score offline.
   - Slot 3 reuses the shared score profile composable with the heading "Airport score" and "No. 3 of 181 rated airports". An unrated airport shows one line, "Not rated yet".
@@ -3824,23 +3842,24 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Add `V1051__sharing_circles.sql` as in the contract, with these endpoints:
   - `GET` and `POST /api/v1/sharing/circles`
   - `DELETE /api/v1/sharing/circles/{id}`: soft delete
-  - `PUT /api/v1/sharing/circles/{id}/consents/{kind}` with `expiresAt` (default 14 days, at most 30)
+  - `PUT /api/v1/sharing/circles/{id}/consents/{kind}` with `expiresAt` (default 14 days, at most 30), for the five kinds of the contract, including `NOTIFICATION_DETAIL`
   - `DELETE .../consents/{kind}`
   - `POST /api/v1/sharing/revoke-all`
-- **Accept:** No moment reaches a circle without active consent; a revoke takes effect on the next read; `UPCOMING` is off unless set; erasure removes everything; cross-account IDs return 404.
+- **Accept:** No moment reaches a circle without active consent; a revoke takes effect on the next read; `UPCOMING` and `NOTIFICATION_DETAIL` are off unless set; erasure removes everything; cross-account IDs return 404.
 - **Verify:** `scripts/check.sh backend '*Circle*'`.
 
 ### TV-1052 - Issue live links and serve the authorised place-level projection
-**PLANNED** · Med · M · P1 · Depends: TV-1051, TV-1061, TV-1006 · Lanes: backend-privacy/live-links
+**PLANNED** · Med · M · P1 · Depends: TV-1061, TV-1006 · Lanes: backend-privacy/live-links
 - **Run:** secure · Why: anonymous public tokens.
 - **Tier:** Med, because the [Live moments](../architecture/LIVE_MOMENTS.md) contract pins the token design, expiry, read-time authorisation and projection.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) links and authorised reads; reuse the hashed share-token codec from `PrivacyService`.
 - **Spec:** Add `V1052__live_links.sql` and these endpoints:
   - `POST /api/v1/sharing/circles/{id}/links` with `expiresAt` at most 30 days. It returns the token once.
   - `DELETE /api/v1/sharing/links/{id}`
-  - `GET /api/v1/live` with the token in `Authorization: Bearer`, the read-time authorisation of the contract and the 50 latest moments. No path or query string carries a token.
+  - `GET /api/v1/public/live` with the token in the `Tripventory-Live-Link` header, permitted in `SecurityConfiguration` like `/api/v1/public/snapshots/**`, with the read-time authorisation of the contract, the 50 latest moments (or those after `since`) and the per-kind geometry. No path or query string carries a token.
+  - The `notification` field with generic or detailed text, as the delivery contract states.
   Send `no-store`, `noindex`, `Referrer-Policy: no-referrer` and the CSP of the contract. Rate limiting per IP and per link comes from TV-1006.
-- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links.
+- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links; a token sent in `Authorization: Bearer` gets 401 without reaching the handler; country and milestone moments carry no point; detailed text needs both consents.
 - **Verify:** `scripts/check.sh backend '*LiveLink*'`.
 
 ### TV-1060 - Capture "I'm here now" and live flight states
@@ -3852,7 +3871,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     - Show the action on the detail of an attraction or a visible city, only when a circle has `PLACES` consent; otherwise show "Set up live sharing".
     - After the tap, a snackbar names the circle and offers Undo for 30 s, which calls `DELETE /api/v1/live/moments/{id}`.
   - **Ordinary visits stay silent.** `POST /api/v1/visits` and the "Mark visited" sheet, including "Today", are unchanged and never call the recorder.
-  - **Flight state.** Add `POST /api/v1/flights/{id}/live-state` with the window, the LANDED write through `FlightCorrectionService` (provenance `USER_LIVE_LANDED`) and DEPARTED with no fact change. Show "I've landed" and "Departed" on the flight detail of an own flight inside the window.
+  - **Flight state.** Add `POST /api/v1/flights/{id}/live-state` with the contract's windows (`DEPARTED` around scheduled departure, `LANDED` around scheduled arrival, and only `PLANNED` or `COMPLETED` segments), the LANDED write through `FlightCorrectionService` (provenance `USER_LIVE_LANDED`) and DEPARTED with no fact change. Show "I've landed" and "Departed" on the flight detail of an own flight inside the window.
   - The server assigns origins; the client never sends one.
 - **Accept:**
   - Marking a place visited with "Today" stores zero moments (regression test).
@@ -3860,21 +3879,23 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - A replay after 15 min is suppressed as `SYNC_REPLAY`.
   - Undo inside 30 s sends nothing and keeps the visit.
   - LANDED completes a PLANNED segment once.
-  - Outside the window returns 409; a foreign flight returns 404.
+  - Outside the window returns 409, and a `CANCELLED`, `DIVERTED` or `UNCONFIRMED` segment returns 409. A foreign flight returns 404.
+  - A 14-hour flight's `LANDED` at arrival + 2 h is accepted.
+  - Register the `place-detail-here-now-phone` and `flight-detail-live-phone` views. The independent reviewer, whose profile has vision, inspects them.
   - A double tap stores one moment.
   - Requests carry no coordinates.
   - Seven locales for the three actions.
 - **Verify:** `scripts/check.sh backend '*Visit*'`, `scripts/check.sh backend '*LiveState*'`, `scripts/check.sh backend '*HereNow*'`, `scripts/check.sh composeApp '*Capture*'`.
 
 ### TV-1061 - Store live moments with dedup, suppression counts and an outbox
-**PLANNED** · Low · M · P1 · Depends: TV-1050 · Lanes: backend-privacy/live-moments
+**PLANNED** · Low · M · P1 · Depends: TV-1051 · Lanes: backend-privacy/live-moments, file/visit-episode-service, file/flight-correction-service, file/activity-trash-service
 - **Run:** secure · Why: tables, the recorder steps, dedup, outbox timing and erasure are pinned; security review stays mandatory.
-- **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) storage and eligibility.
+- **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) storage and eligibility. The recorder reads active consent kinds from TV-1051's `circle_consent`.
 - **Spec:**
   - `V1061__live_moments.sql` adds the three tables of the contract.
   - `LiveMomentRecorder.record(event)` runs inside the caller's transaction. It re-checks the origin rule, applies `LiveMomentPolicy` with the stored dedup keys and active consent kinds, then inserts the moment with `ON CONFLICT (user_id, dedup_key) DO NOTHING` or upserts the suppression count, and adds an outbox row.
-  - Soft-deleting a source fact, or an edit that changes its place, local date or flight, soft-deletes the moments with its `source_ref`, without any push.
-  - Outbox rows get `due_at = created_at + 30 s`; `DELETE /api/v1/live/moments/{id}` (owner only) soft-deletes a moment and its undrained outbox row.
+  - `LiveMomentRecorder.retract(sourceRef)` soft-deletes the moments with that `source_ref`, without any push. Call it in the same transaction from these three places: `VisitEpisodeService`, on an edit that changes a visit's place or local date and on a delete; `FlightCorrectionService`, on a change of route, date or status to `CANCELLED` or `DIVERTED`; and `ActivityTrashService`, on a soft delete.
+  - Outbox rows get `due_at = created_at + 45 s`; `DELETE /api/v1/live/moments/{id}` (owner only) soft-deletes a moment and its undrained outbox row.
   - A daily `@Scheduled` job purges suppressions older than 30 days.
   - Account erasure hard-deletes everything.
 - **Accept:**
@@ -3915,36 +3936,42 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - `occurredAt` = the receipt's capture end
   - `observedAt` = its device creation time
   - `processedAt` = the server time
-  A suggestion produces nothing until the user confirms it, and then follows the check-in window.
+  A suggestion produces nothing until the user confirms it, and then follows the "I'm here now" 30-minute window.
 - **Accept:** A receipt observed more than 2 h after the dwell ended is suppressed; a revoked consent epoch produces no moment; a suggestion alone produces none; no coordinate reaches the moment.
 - **Verify:** `scripts/check.sh backend '*AutoVisit*'`.
 
 ### TV-1066 - Detect landings on the device for opted-in landing moments
-**PLANNED** · Med · M · P2 · Depends: TV-1060, TV-823 · Lanes: shared-domain/landing-detector, compose-ui/flights/announce-landings
+**PLANNED** · Med · M · P2 · Depends: TV-1060, TV-823, TV-1054 · Lanes: shared-domain/landing-detector, compose-ui/flights/announce-landings
 - **Run:** secure · Needs: device · Why: location on the device; the contract pins the fence, the window and the opt-in.
 - **Contract:** [Path to automatic arrival moments](../architecture/LIVE_MOMENTS.md#path-to-automatic-arrival-moments), step 3.
 - **Spec:**
-  - Add a pure `LandingDetector` in `shared` for own PLANNED flights. Its input is the arrival airport point, the scheduled departure and arrival, and location fixes. It returns `Landed(observedAt)` once, on the first fix that meets all of these:
-    - inside 3 km of the arrival airport
-    - after the scheduled departure
-    - within the scheduled arrival − 1 h to + 6 h
-    - ground speed under 50 km/h
-  - Platform glue reuses the TV-822 Android geofence and the TV-823 iOS region monitoring, with one fence per flight, removed after the window.
-  - On `Landed`, the device posts `live-state` with `detected = true`. It sends no coordinate.
-  - Add the opt-in "Announce my landings" (off by default) in the live-sharing settings.
+  - Add a pure `LandingDetector` in `shared` with the contract's arming, fence-fix and evidence rules. Its inputs are the segment (status, airports and their points, scheduled times), location fixes, and whether "Departed" was tapped. It returns `Announce(observedAt)`, `Ask(observedAt)` or `None`, at most once per segment.
+  - Platform glue reuses the TV-822 Android geofence and the TV-823 iOS region monitoring. It keeps one arrival fence per armed flight and a departure-airport fence for the evidence. Both are removed when the segment stops being `PLANNED`, is deleted or edited, or the window ends.
+  - `Announce` shows the cancellable 2-minute local notification and then posts `live-state` with `detected = true`. `Ask` shows "Did you land at <airport>?", and "Yes, announce" posts an ordinary `LANDED` tap. The device never sends a coordinate.
+  - The server re-checks status, times, distance and the arrival + 90 min limit before granting `HIGH` confidence; otherwise it returns 409. A detected landing writes no flight fact.
+  - Add the opt-in "Announce my landings" (off by default) to the live-sharing settings of TV-1054.
 - **Accept:**
-  - Detector table tests cover: a fix before departure, a fix at 52 km/h, a fix 3.1 km away, a fix at + 6 h 1 min, and a second fix after `Landed`.
+  - Detector table tests:
+    - full evidence on a 1,200 km route announces
+    - a cancelled segment, an unconfirmed segment and a deleted segment never arm
+    - a fix at the arrival airport before departure, as when the user lives there, asks instead of announcing
+    - a 400 km route asks
+    - no departure evidence asks
+    - a fence fix at arrival + 91 min asks
+    - a ground arrival by car 6 h late asks
+    - a 52 km/h fix, a 3.1 km fix and a + 6 h 1 min fix give `None`
+    - a second fix after a result gives `None`
+  - Server: `detected = true` on a cancelled segment, on a 400 km route or after arrival + 90 min returns 409 and stores no moment. A later cancellation soft-deletes the moment without a push.
   - Without the opt-in, no fence is registered.
   - A field log from one real flight is attached, or the ticket stays PARTIAL.
-- **Verify:** `scripts/check.sh shared '*LandingDetector*'`; device evidence in the status file.
-
+- **Verify:** `scripts/check.sh shared '*LandingDetector*'`; `scripts/check.sh backend '*LiveState*'`; device evidence in the status file.
 ### TV-1053 - Show the Live Odyssey page for link holders
 **PLANNED** · Med · M · P1 · Depends: TV-1052, TV-1055 · Lanes: compose-ui/live-odyssey
 - **Run:** ui · Needs: vision, render · Why: a public page against the pinned contract layout, judged on captures.
 - **Tier:** Med, not High: the [Live Odyssey page](../architecture/LIVE_MOMENTS.md#live-odyssey-page) contract pins the sections, their order, the states and the budget. It reuses the place art miniature and the Logbook timeline card.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md#live-odyssey-page).
 - **Spec:**
-  - Add the route `#/live/<token>`. The fragment keeps the token out of servers and referrers, and the page sends it only in the `Authorization` header.
+  - Add the route `#/live/<token>`. The fragment keeps the token out of servers and referrers, and the page sends it only in the `Tripventory-Live-Link` header.
   - It is mobile-first, with one column: the latest moment first with place art, then an empty map slot that TV-1065 fills, a compact trail, the last-updated time and the expiry notice.
   - No sign-in. At most 250 KB of initial payload beyond the shared bundle.
   - Register views `live-odyssey-phone`, `live-odyssey-expired-phone` and `live-odyssey-wide`.
@@ -3961,13 +3988,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Live Odyssey page — trail map](../architecture/LIVE_MOMENTS.md#live-odyssey-page).
 - **Spec:**
   - Fill the map slot with the bundled ATLAS layer (`files/map/world_territories.bin`) through the existing offline map renderer. There is no tile source, font or script from another origin.
-  - One pin per moment sits at its canonical place point from the projection. Flights draw a great-circle arc between the two airports.
+  - One pin per moment that carries a point sits at its canonical place point from the projection: attractions, cities and, for `LANDED`, the arrival airport. Flights draw a great-circle arc from the departure airport point. Country and milestone moments carry no point and appear only in the list; with no point in scope the map is hidden and the text summary stays.
   - The viewport fits the pins, with a 1 : 2,000,000 minimum scale and panning clamped to that box.
   - A text summary ("3 places in Portugal") is the accessible equivalent.
 - **Accept:**
   - No request leaves the app origin (E2E network assertion).
   - The projection DTO has no field other than canonical place points (schema test).
-  - A fixture with one city, one attraction and one flight renders three pins and one arc.
+  - A fixture with one city, one attraction and one flight renders three pins and one arc; adding a `NEW_COUNTRY` moment adds no pin; a scope with only country moments hides the map.
   - Reduced motion disables the fit animation.
   - `live-odyssey-phone` and `live-odyssey-wide` captures.
 - **Verify:** `scripts/check.sh composeApp '*LiveMap*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; `Screenshots: live-odyssey-phone, live-odyssey-wide`.
@@ -3983,28 +4010,28 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P1 · Depends: TV-1050 · Lanes: shared-domain/live-moment-text
 - **Run:** code · Why: fixed keys, variables and plural forms in seven locales; no AI.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) templates and kinds.
-- **Spec:** Add keys `live.<kind>` and `live.digest` in seven locales, with plural and gender-neutral forms. The variables are the place name, local time, display name, ordinal and denominator; ordinals use the locale's number format. No paid LLM.
+- **Spec:** Add keys `live.<kind>`, `live.digest` and `live.generic` (the privacy-first push text) in seven locales, with plural and gender-neutral forms. The variables are the place name, local time, display name, ordinal and denominator; ordinals use the locale's number format. No paid LLM.
 - **Accept:** Locale parity test; every kind renders in every locale; "Country #44 of 193: Portugal" in EN and its PL equivalent; a digest of 1, 2 and 5 updates uses the right plural form.
 - **Verify:** `scripts/check.sh shared '*LiveMomentText*'`.
 
 ### TV-1056 - Deliver live moments by Web Push to authorised links
-**PLANNED** · Med · M · P2 · Depends: TV-1052, TV-1055 · Lanes: backend-notifications/delivery
+**PLANNED** · Med · M · P2 · Depends: TV-1053 · Lanes: backend-notifications/delivery, compose-ui/live-odyssey/notify, web-host/service-worker
 - **Run:** secure · Why: outbound requests to user-supplied endpoints, authorisation at send time and a new dependency.
 - **Tier:** Med, because the [delivery contract](../architecture/LIVE_MOMENTS.md#delivery) pins payload-free push, the library rule, the SSRF guard, limits, TTL, coalescing and retries. Web Push has no provider cost, so it needs no owner decision. Email is TV-1064.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md#delivery) delivery and [security tests](../architecture/LIVE_MOMENTS.md#security-tests).
 - **Spec:**
   - **Dependency.** Record the OD-51 evidence for `com.interaso:webpush` (licence, exact version, notices, transitive dependencies, maintenance) in the status file before adding it to the version catalog. If it does not qualify, try one other maintained MIT or Apache-2.0 library. If none qualifies, ship with push off; never hand-write VAPID or ECE cryptography.
   - **Storage.** `V1056__live_push.sql` adds the two tables of the contract.
-  - **Endpoints.** `POST /api/v1/live/push` and `DELETE /api/v1/live/push` take the token in the `Authorization` header and the endpoint in the body.
+  - **Endpoints.** `POST /api/v1/public/live/push` and `DELETE /api/v1/public/live/push` take the token in the `Tripventory-Live-Link` header and the endpoint in the body.
     - The endpoint is validated against the scheme, host allowlist and length.
-    - Limits: 10 per link, 50 per user, upsert on repeat.
+    - Limits: 10 per link, 50 per user, 10 links per endpoint (the 11th returns 409), upsert on repeat.
   - **Poller.** A `@Scheduled` outbox poller:
     - picks rows whose `due_at` has passed
     - re-checks authorisation
     - sends one payload-free push per subscription per 30 minutes, with `TTL: 1800`, `Urgency: normal` and `Topic` = a hash of the link ID
-  - **HTTP client.** It re-resolves the host, refuses private and loopback addresses, never follows redirects and times out after 5 s.
+  - **HTTP client.** It re-resolves the host, refuses private and loopback addresses, connects to the validated address, never follows redirects and times out after 5 s. The poller runs every 15 s and drops a delivery 2 h after the moment's `observed_at`.
   - **Retries.** Three attempts (1, 5 and 30 min). A 404 or 410 deletes the subscription.
-  - **Service worker.** It shows "New live update from <name>" with the link ID as `tag`, and opens `#/live/<token>` on click.
+  - **Service worker.** Add `composeApp/src/wasmJsMain/resources/live-sw.js`, plain JavaScript with no build step, and register it from the Live Odyssey page's "Notify me" button. It keeps one IndexedDB record per followed link and, on each push, behaves exactly as the contract's Showing and Notification text rules say: one fetch per link, one notification per link with `tag` = `live-<linkId>`, generic text unless both detail consents hold, and the generic fallback when nothing is new.
   - Push is off unless both VAPID keys are configured.
 - **Accept:**
   - All contract security tests pass.
@@ -4013,6 +4040,10 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - A WireMock push service asserts an empty body and the VAPID header.
   - An Undo inside 30 s sends nothing.
   - Historical edits never enqueue.
+  - Two links followed in one browser produce two notifications with distinct tags. A push for one link also surfaces the other link's news.
+  - Generic text names no person, place or time. The four consent combinations each render the expected text in `en` and `pl`.
+  - A delivery older than 2 h is dropped.
+  - A Playwright test on the registered `live-odyssey-phone` view subscribes with a fake push service and asserts the notification's tag and text.
 - **Verify:** `scripts/check.sh backend '*Delivery*'`; `scripts/check.sh backend '*LivePush*'`.
 
 ### TV-1057 - Generate live share cards
