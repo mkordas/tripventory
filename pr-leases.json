@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "dot:manual:records_10:382",
-      "key": "pr:382",
-      "operation": "anchor fallback pan using fitted map search",
-      "expectedHead": "1bc20cf9c48023b63c54dded686eb61f888bfc9d",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:25:10.073Z",
-      "leaseUntil": "2026-12-19T11:40:10.073Z"
-    }
-  }
+  "leases": {}
 }
