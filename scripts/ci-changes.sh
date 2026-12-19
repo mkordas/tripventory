@@ -40,7 +40,8 @@ while IFS= read -r f; do
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
-    scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
+    scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
+    scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
     scripts/golden-art-packet.py|scripts/tests/test_golden_art_packet.py) ;; # covered by agent context digest
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
@@ -76,6 +77,8 @@ while IFS= read -r f; do
     # Browser test Kotlin is compiled and executed by the Web jobs, not verifyJvm.
     e2eTest/src/test/kotlin/*.kt) web=true; ui=true ;;
     composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
+    # JVM verification owns backend Kotlin tests; Web packages the production Boot JAR.
+    backend/src/test/kotlin/*.kt) jvm=true ;;
     backend/*) jvm=true; web=true ;;
     catalogue-art/places/production/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
     catalogue-art/*) ;; # verified by changes (generate-art-registry.py --check) + validate-place-art
