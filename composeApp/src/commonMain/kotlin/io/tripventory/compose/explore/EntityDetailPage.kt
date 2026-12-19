@@ -23,11 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import io.tripventory.compose.common.LoadingState
@@ -185,25 +183,6 @@ internal fun EntityDetailPage(
             }
             card == null -> LoadingState()
             else -> {
-                // Art and width can move the hero. Keep private history and its in-flight request with the place.
-                val checkInFromWant by rememberUpdatedState<() -> Unit>({
-                    focus.clearFocus(force = true)
-                    saveFailed = null
-                    sheetOpen = true
-                })
-                val refreshAfterWant by rememberUpdatedState(refreshOfflineQueue)
-                val wantActions = remember(card.id) {
-                    movableContentOf { stateStore: ExploreStateStore, placeName: String, visited: Boolean ->
-                        EntityWantActions(
-                            store = stateStore,
-                            entityId = card.id,
-                            placeName = placeName,
-                            onBeen = { checkInFromWant() },
-                            afterChange = { refreshAfterWant() },
-                            visitedOnCard = visited,
-                        )
-                    }
-                }
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val artStore = LocalPlaceArtStore.current
@@ -309,7 +288,14 @@ internal fun EntityDetailPage(
                                                 if (!sheetOpen) {
                                                     val store = exploreStore
                                                     if (store != null && card.lifecycleStatus == "ACTIVE" && (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())) {
-                                                        wantActions(store, card.name, card.visited)
+                                                        EntityWantActions(
+                                                            store = store,
+                                                            entityId = card.id,
+                                                            placeName = card.name,
+                                                            onBeen = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                                                            afterChange = refreshOfflineQueue,
+                                                            visitedOnCard = card.visited,
+                                                        )
                                                     } else {
                                                         ActionPill(
                                                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
