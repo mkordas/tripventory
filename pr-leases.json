@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:474": {
+      "owner": "dot-deep-1902",
+      "key": "pr:474",
+      "operation": "test(ratings): keep calibration anchors and handbook totals exact",
+      "expectedHead": "e93ae8e5962c85ae82ddf07512946faf3dfac581",
+      "baseHead": "7931857a0c1932399ff4b08012a4c9a541a022cb",
+      "acquiredAt": "2026-12-19T18:05:15.054Z",
+      "leaseUntil": "2026-12-19T18:25:15.054Z"
+    }
+  }
 }
