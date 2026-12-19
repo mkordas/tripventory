@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:387": {
+      "owner": "dot:visual1104:387",
+      "key": "pr:387",
+      "operation": "fix(trash): clarify which restore attempt expired",
+      "expectedHead": "7f503a6f044fc47a5c5f7b46fe5a683dbc1451e3",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:05:19.253Z",
+      "leaseUntil": "2026-12-19T10:25:19.253Z"
+    }
+  }
 }
