@@ -75,6 +75,8 @@ while IFS= read -r f; do
     # Browser test Kotlin is compiled and executed by the Web jobs, not verifyJvm.
     e2eTest/src/test/kotlin/*.kt) web=true; ui=true ;;
     composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
+    # JVM verification owns backend Kotlin tests; Web packages the production Boot JAR.
+    backend/src/test/kotlin/*.kt) jvm=true ;;
     backend/*) jvm=true; web=true ;;
     catalogue-art/places/production/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
     catalogue-art/*) ;; # verified by changes (generate-art-registry.py --check) + validate-place-art
