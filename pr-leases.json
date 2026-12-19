@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:450": {
-      "owner": "dot:recovery1423:body:450",
-      "key": "pr:450",
-      "operation": "Clarify verified reliability purpose",
-      "expectedHead": "80c3bf6633029067747600c28cf45bcf48a369b1",
-      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
-      "acquiredAt": "2026-12-19T13:23:56.132Z",
-      "leaseUntil": "2026-12-19T13:43:56.132Z"
-    }
-  }
+  "leases": {}
 }
