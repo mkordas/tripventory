@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:swiftpm-pinned-resolution": {
-      "owner": "Dot CI Performance 19.12 13:55 CET",
-      "key": "new:swiftpm-pinned-resolution",
-      "operation": "ci(ios): resolve Swift packages from the verified lockfile",
-      "expectedHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "acquiredAt": "2026-12-19T12:57:20.379Z",
-      "leaseUntil": "2026-12-19T13:17:20.379Z"
-    }
-  }
+  "leases": {}
 }
