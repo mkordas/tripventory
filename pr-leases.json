@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:466": {
+      "owner": "dot-recovery-1753-466",
+      "key": "pr:466",
+      "operation": "Merge main into TV-802 and retain both map screenshot families",
+      "expectedHead": "a295c729efc2ce623c06867dfe9bd8ecd1a8aa66",
+      "baseHead": "556a7ba932cdd4c3108a8f1db29651756bd1e486",
+      "acquiredAt": "2026-12-19T16:55:52.285Z",
+      "leaseUntil": "2026-12-19T17:15:52.285Z"
+    }
+  }
 }
