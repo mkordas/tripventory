@@ -130,6 +130,7 @@ internal fun ExploreMapScreen(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     onCheckIn: (String) -> Unit,
+    searchEditorObscured: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
@@ -254,6 +255,8 @@ internal fun ExploreMapScreen(
     }
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
+    val webSearchEditor = LocalExploreWebSearchEditor.current
+    var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
     val queryState = remember(viewModel) {
@@ -309,18 +312,35 @@ internal fun ExploreMapScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    BasicTextField(
-                        state = queryState,
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = mapSearchLabel }
-                            .testTag("explore-omni-search"),
-                    )
+                    when {
+                        webSearchEditor == null -> {
+                                BasicTextField(
+                                    state = queryState,
+                                    lineLimits = TextFieldLineLimits.SingleLine,
+                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .semantics { contentDescription = mapSearchLabel }
+                                        .testTag("explore-omni-search"),
+                                )
+                        }
+                        !active || searchEditorObscured || sortMenuExpanded -> {
+                            // HTML interop paints above the canvas. Remove it under Compose overlays,
+                            // rather than leaving a second interactive editor over a dialog or menu.
+                            if (queryState.text.isNotEmpty()) {
+                                Text(
+                                    queryState.text.toString(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        else -> webSearchEditor(queryState, mapSearchLabel, Modifier.fillMaxWidth().height(28.dp))
+                    }
                 }
                 if (compact) {
                     // Keep the 48 dp lens action without adding a row to the narrow filter toolbar.
@@ -370,6 +390,8 @@ internal fun ExploreMapScreen(
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
+            expanded = sortMenuExpanded,
+            onExpandedChange = { sortMenuExpanded = it },
             hasPublishedScores = hasPublishedScores,
         )
         if (!compact) {

@@ -992,7 +992,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-omni-search").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
-            .containsText("Matterhorn")
+            .hasValue("Matterhorn")
     }
 
     @Test
@@ -1173,9 +1173,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fullListSearch.clickComposeInMainList()
         page.keyboard().press("ControlOrMeta+A")
         page.keyboard().type("Machu Picchu")
-        assertThat(fullListSearch).hasText("Machu Picchu")
+        assertThat(fullListSearch).hasValue("Machu Picchu")
         val exactFullListResult = page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")
         assertThat(exactFullListResult).isVisible()
+
+        // The native editor is removed while a Compose popup may overlap it.
+        page.locator("#explore-sort-toggle").clickCompose()
+        assertThat(fullListSearch).hasCount(0)
+        page.keyboard().press("Escape")
+        assertThat(fullListSearch).hasValue("Machu Picchu")
 
         // Returning via Show map must exit FULL sheet stop so the map is visible and fitted onto Machu Picchu.
         page.locator("#explore-toggle-map").clickCompose()

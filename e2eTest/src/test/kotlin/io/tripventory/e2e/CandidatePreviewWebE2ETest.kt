@@ -141,13 +141,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             // This helper clicks the actual Compose field and waits for the backing input to
             // accept keyboard events; a pointer hit is not yet a ready editor on Wasm.
             page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
-            assertThat(search).hasText("no match xvzz0")
+            assertThat(search).hasValue("no match xvzz0")
             assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
             // Do not call fillCompose again: prove that the same editor retains keyboard focus.
             page.keyboard().press("Control+A")
             page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             page.keyboard().insertText("Technik Museum Sinsheim")
-            assertThat(search).hasText("Technik Museum Sinsheim")
+            assertThat(search).hasValue("Technik Museum Sinsheim")
             val result = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
             result.waitFor()
             assertThat(page.locator("#explore-empty-search-everywhere")).hasCount(0)

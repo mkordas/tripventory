@@ -916,6 +916,7 @@ fun App(
                             },
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
+                            searchEditorObscured = showQuickCapture || showOptionsDialog || showConflictDrawer,
                             placeCatalogue = placeCatalogue
                         ) { controller.refreshPendingMutations() }
                     }

@@ -74,6 +74,7 @@ internal fun ExploreScreen(
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
     placeCatalogue: PlaceOfflineCatalogue? = null,
+    searchEditorObscured: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -184,6 +185,7 @@ internal fun ExploreScreen(
                 accountNamespace = accountNamespace,
                 countryPrefsVersion = countryPrefsVersion,
                 active = true,
+                searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
                 onOpenCandidatePreview = if (pilotAccess) ({

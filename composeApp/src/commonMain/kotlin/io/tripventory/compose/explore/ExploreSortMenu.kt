@@ -7,10 +7,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -25,19 +21,20 @@ import io.tripventory.shared.explore.ExploreSort
 internal fun ExploreSortMenu(
     selected: ExploreSort,
     onSelect: (ExploreSort) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     hasPublishedScores: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
-    var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
         FilterChip(
             selected = selected != ExploreSort.PROMINENCE,
             onClick = {
                 focusManager.clearFocus(force = true)
-                expanded = true
+                onExpandedChange(true)
             },
             label = {
                 Text(
@@ -50,13 +47,13 @@ internal fun ExploreSortMenu(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
+            onDismissRequest = { onExpandedChange(false) },
         ) {
             ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
                 DropdownMenuItem(
                     text = { Text(strings.text(sort.label())) },
                     onClick = {
-                        expanded = false
+                        onExpandedChange(false)
                         focusManager.clearFocus(force = true)
                         onSelect(sort)
                     },
