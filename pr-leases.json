@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "polish2011-344-sort-selection",
+      "key": "pr:344",
+      "operation": "fix(explore): isolate sort menu selection from the app root",
+      "expectedHead": "f878e6300ef2b185c38eb538d8e94957e3112a9c",
+      "baseHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
+      "acquiredAt": "2026-12-19T19:15:56.750Z",
+      "leaseUntil": "2026-12-19T19:35:56.750Z"
+    }
+  }
 }
