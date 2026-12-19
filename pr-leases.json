@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-unesco-startup-fixture": {
+      "owner": "dot-test-1745-unesco",
+      "key": "new:test-unesco-startup-fixture",
+      "operation": "create test startup fixture PR",
+      "expectedHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
+      "baseHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
+      "acquiredAt": "2026-12-19T16:46:34.176Z",
+      "leaseUntil": "2026-12-19T17:06:34.176Z"
+    }
+  }
 }
