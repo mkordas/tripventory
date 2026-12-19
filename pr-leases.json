@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:470": {
+      "owner": "dot-recovery-1723-470",
+      "key": "pr:470",
+      "operation": "Merge main into E2E metrics fixture qualification",
+      "expectedHead": "09b9686b353465dfcbfa70c2d3a834f3385c5f08",
+      "baseHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
+      "acquiredAt": "2026-12-19T16:26:04.909Z",
+      "leaseUntil": "2026-12-19T16:46:04.909Z"
+    }
+  }
 }
