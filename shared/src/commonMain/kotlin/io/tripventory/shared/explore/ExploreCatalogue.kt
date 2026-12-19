@@ -16,6 +16,10 @@ class ExploreCatalogue private constructor(
 ) {
     val index = ExploreIndex(places)
 
+    /** Editorial subjects enrich discovery without changing the validated visit edition or its profiles. */
+    fun withDiscoveryPlaces(places: List<ExplorePlace>): ExploreCatalogue =
+        ExploreCatalogue(version, places, visitProfiles)
+
     /** Profile lookup for the on-device detector; absent means the place cannot be detected. */
     fun visitProfile(placeId: String): VisitProfile? = visitProfiles[placeId]
 
@@ -83,7 +87,8 @@ class ExploreCatalogue private constructor(
                     artKey = meta.artKey,
                     componentCount = meta.componentCount,
                     componentPoints = meta.componentPoints.map { GeoPoint(it.lat, it.lon) },
-                    autoVisit = mode
+                    autoVisit = mode,
+                    publishedScore = meta.publishedScore
                 )
             }
             return ExploreCatalogue(snapshot.version, places, profiles)

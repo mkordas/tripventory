@@ -1,8 +1,10 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,9 +14,85 @@ import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
+import java.time.Duration
 import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `Cards shows a private catalogue score for the selected year only`() = withFailureArtifact {
+        exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-wide") }
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `phone Cards shows the private selected year score above navigation`() = withFailureArtifact {
+        exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-phone") }
+    }
+
+    private fun exerciseEditorialScore(capture: () -> Unit) {
+        // Seed the two persisted visits via the authoritative catalogue snapshot.
+        // Search ranking, localized labels and lazy rows are unrelated to this Wrapped contract.
+        val catalogueRequest = backendRequest("/api/v1/places/snapshot").timeout(Duration.ofSeconds(15)).GET().build()
+        val catalogue = httpClient.send(catalogueRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, catalogue.statusCode())
+        val places = JsonParser.parseString(catalogue.body()).asJsonObject.getAsJsonArray("places")
+
+        fun recordVisit(scoreSource: String, date: String): String {
+            val matches = places.map { it.asJsonObject }.filter { entry ->
+                val explore = entry.get("explore")?.takeIf { it.isJsonObject }?.asJsonObject
+                val published = explore?.get("publishedScore")?.takeIf { it.isJsonObject }?.asJsonObject
+                val score = published?.get("score")?.takeIf { it.isJsonObject }?.asJsonObject
+                score?.get("source")?.asString == scoreSource
+            }
+            assertEquals(1, matches.size, "Expected one published catalogue place for $scoreSource")
+            val place = matches.single()
+            val id = place.get("geoEntityId").asString
+            val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                    """{"geoEntityId":"$id","precision":"EXACT_DAY","startsOn":"$date","endsOn":"$date"}""",
+                )).build()
+            val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
+            assertTrue(saved.statusCode() in 200..299, saved.body())
+            return place.get("name").asString
+        }
+
+        val matterhorn = recordVisit("catalogue:matterhorn", "2025-06-15")
+        val acropolis = recordVisit("https://whc.unesco.org/en/list/404/", "2020-05-01")
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val visitRows = page.locator("[id^='visit-timeline-entry-']")
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText(matterhorn))).hasCount(1)
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText(acropolis))).hasCount(1)
+        page.navigate("$webBaseUrl/#/achievements")
+        openLoadedWrappedCards()
+        val summary = page.locator("#wrapped-private-editorial-score")
+        assertThat(summary).hasCount(0)
+
+        fun selectYear(year: Int) {
+            val yearChip = page.locator("#wrapped-period-$year")
+            assertThat(yearChip).isVisible()
+            yearChip.clickComposeInMainList()
+            assertThat(page.locator("#wrapped-period-$year[aria-selected=true]")).isVisible()
+        }
+
+        selectYear(2025)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
+        summary.scrollComposeIntoView(bottomInset = 112.0)
+        capture()
+        selectYear(2020)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.5/10")
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
+        selectYear(2025)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
+        page.locator("#wrapped-tab-video").clickComposeInMainList()
+        assertThat(page.locator("#wrapped-tab-video[aria-selected=true]")).isVisible()
+        assertThat(summary).hasCount(0)
+    }
     @Test
     @Tag("smoke")
     fun `wrapped studio copies a share link only after explicit privacy opt in`() {

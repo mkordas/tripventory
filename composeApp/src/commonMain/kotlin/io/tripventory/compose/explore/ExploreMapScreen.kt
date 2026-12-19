@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
@@ -138,6 +139,9 @@ internal fun ExploreMapScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val editorial by viewModel.editorial.collectAsState()
+    LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
+    val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
         sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
@@ -372,6 +376,7 @@ internal fun ExploreMapScreen(
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
+            hasPublishedScores = hasPublishedScores,
         )
         if (!compact) {
             lensActions(false)
@@ -390,6 +395,8 @@ internal fun ExploreMapScreen(
             uiState.query.filter.setCodes.isNotEmpty(),
             uiState.query.filter.countryIso3.isNotEmpty(),
             uiState.query.filter.continentCodes.isNotEmpty(),
+            uiState.query.filter.minimumScoreHundredths != null,
+            uiState.query.filter.topScoreCount != null,
             !uiState.query.filter.queryText.isNullOrBlank(),
         ).count { it }
         ExploreFilterToggle(
@@ -513,6 +520,18 @@ internal fun ExploreMapScreen(
                 }
                 if (filterBarVisible) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (editorial.loading && !editorial.loaded) {
+                            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
+                        }
+                        if (editorial.failed) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
+                                TextButton(
+                                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
+                                    modifier = Modifier.testTag("editorial-sights-retry"),
+                                ) { Text(strings.text(UiText.STATE_RETRY)) }
+                            }
+                        }
                         ExploreFilterBar(
                             catalogue = uiState.catalogue,
                             filter = uiState.query.filter,
@@ -530,6 +549,21 @@ internal fun ExploreMapScreen(
                                 }
                             } else null,
                         )
+                        if (uiState.stateKnown) {
+                            TextButton(
+                                onClick = { viewModel.applyScoreShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
+                                modifier = Modifier.testTag("explore-hidden-gems"),
+                            ) { Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS)) }
+                        }
+                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
+                            CanonicalScoreTools(
+                                uiState = uiState, accountNamespace = accountNamespace,
+                                onMinimum = viewModel::setMinimumScore,
+                                onTop = viewModel::setTopScoreCount,
+                                onShortcut = viewModel::applyScoreShortcut,
+                                onOpen = openEntity,
+                            )
+                        }
                         // On wide screens the toolbar stays open after applying a facet. Keep
                         // selected names visible alongside the counts without repeating Clear.
                         if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
@@ -950,9 +984,10 @@ private fun ExploreInteractiveMapPane(
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
 
-    LaunchedEffect(api, active, requestedId, previewAttempt) {
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
+        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
         cancellableRunCatching { api.entityDetail(requestedId) }
             .onSuccess { detail ->
                 if (viewModel.uiState.value.selectedPlaceId == requestedId) {

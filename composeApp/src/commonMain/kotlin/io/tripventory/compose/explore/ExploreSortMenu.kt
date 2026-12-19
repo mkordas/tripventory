@@ -26,6 +26,7 @@ internal fun ExploreSortMenu(
     selected: ExploreSort,
     onSelect: (ExploreSort) -> Unit,
     modifier: Modifier = Modifier,
+    hasPublishedScores: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -51,7 +52,7 @@ internal fun ExploreSortMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            ExploreSort.entries.forEach { sort ->
+            ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
                 DropdownMenuItem(
                     text = { Text(strings.text(sort.label())) },
                     onClick = {
@@ -72,4 +73,7 @@ private fun ExploreSort.label(): String = when (this) {
     ExploreSort.NAME -> UiTextWorld.EXPLORE_SORT_NAME
     ExploreSort.DATE_INKED -> UiTextWorld.EXPLORE_SORT_DATE_INKED
     ExploreSort.DATE_WANTED -> UiTextWorld.EXPLORE_SORT_DATE_WANTED
+    ExploreSort.SCORE -> UiTextWorld.SIGHT_SCORE_TITLE
+    ExploreSort.SCORE_WOW, ExploreSort.SCORE_UNIQUE, ExploreSort.SCORE_SIGNIFICANCE,
+    ExploreSort.SCORE_ATMOSPHERE, ExploreSort.SCORE_EXPERIENCE -> requireNotNull(scoreDimension).labelKey()
 }

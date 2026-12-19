@@ -13,6 +13,7 @@ For each changed UI flow, tie acceptance to a real user action and expected stat
 V0: skip. CI captures automatically. Review current evidence: `scripts/screenshots.sh PR` (targeted: `--view ID`), or CI comment via [API/browser access](docs/architecture/SCREENSHOT_REGISTRY.md#reviewer-quick-path). Views: `scripts/screenshots.sh --registry FILTER`. No vision: pending, no downloads. One attempt + one supported fallback; no polling, base64, artifact hunts or rebuilds for evidence. Inspect relevant images once; fix/reinspect. Missing evidence blocks readiness; report blocker and continue.
 
 ## Invariants
+- Prefer stable external UNESCO IDs for exact properties in catalogue data and integrations. Resolve them to the existing canonical GeoEntity UUID; never create a second entity or substitute a broader property or component.
 - Kotlin/Gradle Kotlin DSL, shared Compose Android/iOS/Wasm, thin hosts. No Java/TS/Maven/npm product workflows or toolchain/version changes without owner approval; pinned KMP versions. Qualified free dependencies OD-38/47/49/51 require rights/privacy/compatibility evidence.
 - No mandatory Trip parent; one flight = one segment; candidates PLANNED. Fixed five GeoEntity types; no ADMIN_REGION or duplicate serial-property entities. One ID/row/pin/entity TP; retain verified kinds, UNESCO and active sets.
 - A–E facts; read-time derived with `because`; staging without authority; explicit overrides; honest unknowns. No AI mutation/dedup/merge, synthetic derived visits or fabricated precision. Confirm passenger; qualified opt-in GPS only.

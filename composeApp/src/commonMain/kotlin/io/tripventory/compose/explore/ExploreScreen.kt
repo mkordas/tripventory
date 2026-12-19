@@ -98,6 +98,10 @@ internal fun ExploreScreen(
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
     var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var pilotAccess by remember(accountNamespace, api) { mutableStateOf(false) }
+    LaunchedEffect(accountNamespace, api) {
+        pilotAccess = io.tripventory.compose.cancellableRunCatching { api.candidatePilotAccess() }.getOrNull() == true
+    }
     LaunchedEffect(quickCapture) {
         if (quickCapture) {
             quickCheckInOpen = true
@@ -182,10 +186,10 @@ internal fun ExploreScreen(
                 active = true,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
-                onOpenCandidatePreview = {
+                onOpenCandidatePreview = if (pilotAccess) ({
                     focusManager.clearFocus(force = true)
                     candidatePreviewOpen = true
-                },
+                }) else null,
                 sharedStore = exploreStore,
                 refreshOfflineQueue = refreshOfflineQueue,
             )

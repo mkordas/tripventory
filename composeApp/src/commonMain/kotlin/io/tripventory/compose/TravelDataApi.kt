@@ -52,6 +52,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.SetMemberPageDto
 import io.tripventory.shared.api.SetProgressDto
 import io.tripventory.shared.api.SetProgressRequestDto
@@ -110,9 +111,12 @@ interface TravelDataApi {
     suspend fun listTopSights(): List<SightCatalogItemDto>
     suspend fun candidatePreview(knownRevision: String? = null): CandidatePreviewSnapshotDto? =
         throw UnsupportedOperationException("Candidate preview not configured")
+    suspend fun candidatePilotAccess(): Boolean = false
+    suspend fun approvedCandidateScores(): Map<String, io.tripventory.shared.api.SightScore> = emptyMap()
     /** The UNESCO World Heritage set with the caller's collected state (TV-294). */
     suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
+    suspend fun editorialSights(): List<EditorialSightDto> = emptyList()
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
@@ -316,6 +320,14 @@ class KtorTravelDataApi(
         }
     }
 
+    override suspend fun candidatePilotAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/explore/candidate-preview/pilot-access") { auth(token) }.body()
+    }
+
+    override suspend fun approvedCandidateScores(): Map<String, io.tripventory.shared.api.SightScore> = call { token ->
+        http.get("$baseUrl/api/v1/explore/candidate-preview/approved-scores") { auth(token) }.body()
+    }
+
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000") { auth(token) }.body()
     }
@@ -340,6 +352,10 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/collections/$collectionId/members") {
             auth(token); parameter("filter", filter); parameter("limit", limit); cursor?.let { parameter("cursor", it) }
         }.body()
+    }
+
+    override suspend fun editorialSights(): List<EditorialSightDto> = call { token ->
+        http.get("$baseUrl/api/v1/explore/editorial-sights") { auth(token) }.body()
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->

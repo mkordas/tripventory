@@ -1,10 +1,12 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
 import io.tripventory.shared.explore.ExploreCatalogue
@@ -38,6 +40,30 @@ internal sealed interface ExploreNodeTapOutcome {
     data class ShowPreview(val id: String) : ExploreNodeTapOutcome
     data class ShowOverlap(val cluster: MapNode.Cluster) : ExploreNodeTapOutcome
     data object ZoomedCluster : ExploreNodeTapOutcome
+}
+
+internal enum class ExploreScoreShortcut(
+    private val status: ExploreStatusFilter,
+    private val minimum: Int?,
+) {
+    UNVISITED(ExploreStatusFilter.NOT_BEEN, 900),
+    BEST_VISITED(ExploreStatusFilter.BEEN, null),
+    HIDDEN_GEMS(ExploreStatusFilter.NOT_BEEN, null);
+
+    val sort: ExploreSort
+        get() = if (this == HIDDEN_GEMS) ExploreSort.RARITY else ExploreSort.SCORE
+
+    fun applyTo(filter: ExploreFilter): ExploreFilter = filter.copy(
+        status = status,
+        minimumScoreHundredths = minimum,
+        minimumScoreDimension = null,
+        topScoreCount = null,
+        rarities = if (this == HIDDEN_GEMS) {
+            io.tripventory.shared.domain.RarityTier.entries.filterTo(mutableSetOf()) {
+                it >= io.tripventory.shared.domain.RarityTier.RARE
+            }
+        } else filter.rarities,
+    )
 }
 
 /** UI state owned by [ExploreViewModel], keeping map nodes, list items, and counters synchronized. */
@@ -84,6 +110,8 @@ internal data class ExploreUiState(
             query.filter.setCodes.isNotEmpty() ||
             query.filter.countryIso3.isNotEmpty() ||
             query.filter.continentCodes.isNotEmpty() ||
+            query.filter.minimumScoreHundredths != null ||
+            query.filter.topScoreCount != null ||
             !query.filter.queryText.isNullOrBlank()
 }
 
@@ -114,6 +142,39 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var preFilterCamera: CameraBookmark? = null
     private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
+    private var canonicalCatalogue: ExploreCatalogue? = null
+    private val editorialMutex = Mutex()
+    private val _editorial = MutableStateFlow(EditorialSightLoad())
+    val editorial = _editorial.asStateFlow()
+
+    suspend fun loadEditorialSights(api: TravelDataApi, forceRefresh: Boolean = false) =
+        loadEditorialSights(forceRefresh) { api.editorialSights() }
+
+    internal suspend fun loadEditorialSights(
+        forceRefresh: Boolean = false,
+        fetch: suspend () -> List<EditorialSightDto>,
+    ) {
+        editorialMutex.withLock {
+            if (!forceRefresh && _editorial.value.loaded) return
+            _editorial.value = _editorial.value.copy(loading = true, failed = false)
+            try {
+                cancellableRunCatching { fetch() }.onSuccess { rows ->
+                    val needsFraming = _uiState.value.displayedIds.isEmpty() &&
+                        !_uiState.value.query.filter.queryText.isNullOrBlank()
+                    _editorial.value = EditorialSightLoad(rows = rows, loaded = true)
+                    canonicalCatalogue?.let { base -> updateState { copy(catalogue = base.withEditorialSights(rows)) } }
+                    if (needsFraming && _uiState.value.catalogue != null) resetCamera()
+                }.onFailure { _editorial.value = _editorial.value.copy(failed = true) }
+            } finally {
+                _editorial.value = _editorial.value.copy(loading = false)
+            }
+        }
+    }
+
+    private fun displayCatalogue(base: ExploreCatalogue): ExploreCatalogue {
+        canonicalCatalogue = base
+        return base.withEditorialSights(_editorial.value.rows)
+    }
     private val canonicalAttractionSetCodes = setOf(
         "WORLD_ICONS_250", "WORLD_UNESCO", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
         "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS",
@@ -145,17 +206,18 @@ internal class ExploreViewModel(val accountNamespace: String) {
             if (!sameEdition) refreshAttempted = false
             if (cached != null) {
                 loadedLocale = locale
+                val display = displayCatalogue(cached)
                 val today = Clock.System.now().toString().substringBefore('T')
                 updateState {
                     copy(
-                        catalogue = cached,
+                        catalogue = display,
                         catalogueLoading = false,
                         catalogueFresh = sameEdition && catalogueFresh,
                         catalogueError = null,
                         catalogueLoadedDate = catalogueLoadedDate ?: today,
                     )
                 }
-                applyInitialFilterFramingIfNeeded(cached)
+                applyInitialFilterFramingIfNeeded(display)
             } else if (previous == null) {
                 updateState { copy(catalogueLoading = true, catalogueOffline = false, catalogueError = null) }
             }
@@ -174,10 +236,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
                             val confirmed = validated.version == outcome.version
                             refreshAttempted = confirmed
                             loadedLocale = locale
+                            val display = displayCatalogue(validated)
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
-                                    catalogue = validated,
+                                    catalogue = display,
                                     catalogueLoading = false,
                                     catalogueFresh = confirmed,
                                     catalogueOffline = false,
@@ -185,12 +248,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                     catalogueLoadedDate = today,
                                 )
                             }
-                            applyInitialFilterFramingIfNeeded(validated)
+                            applyInitialFilterFramingIfNeeded(display)
                         } else {
                             // Never replace a verified offline edition with an unvalidated copy.
                             updateState {
                                 copy(
-                                    catalogue = previous ?: cached,
+                                    catalogue = previous ?: cached?.withEditorialSights(_editorial.value.rows),
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,
@@ -206,12 +269,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
                             ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
                         val confirmed = current != null && current.version == outcome.version
                         if (current != null) {
+                            val display = displayCatalogue(current)
                             refreshAttempted = confirmed
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
-                                    catalogue = current,
+                                    catalogue = display,
                                     catalogueLoading = false,
                                     catalogueFresh = confirmed,
                                     catalogueOffline = false,
@@ -219,12 +283,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                     catalogueLoadedDate = catalogueLoadedDate ?: today,
                                 )
                             }
-                            applyInitialFilterFramingIfNeeded(current)
+                            applyInitialFilterFramingIfNeeded(display)
                         } else {
                             refreshAttempted = false
                             updateState {
                                 copy(
-                                    catalogue = cached ?: previous,
+                                    catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,
@@ -236,7 +300,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     PlaceRefreshResult.QuotaExceeded -> {
                         updateState {
                             copy(
-                                catalogue = cached ?: previous,
+                                catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                 catalogueLoading = false,
                                 catalogueFresh = false,
                                 catalogueOffline = false,
@@ -247,7 +311,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     is PlaceRefreshResult.Failed -> {
                         updateState {
                             copy(
-                                catalogue = cached ?: previous,
+                                catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                 catalogueLoading = false,
                                 catalogueFresh = false,
                                 catalogueOffline = true,
@@ -259,7 +323,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             }.onFailure { err ->
                 updateState {
                     copy(
-                        catalogue = cached ?: previous,
+                        catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                         catalogueLoading = false,
                         catalogueFresh = false,
                         catalogueOffline = true,
@@ -432,9 +496,34 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Changes the stable result order; distance uses the current map centre unless a richer origin is supplied. */
     fun setSort(sort: ExploreSort) {
+        val active = _uiState.value.query.filter
+        if (active.minimumScoreHundredths != null && active.minimumScoreDimension != sort.scoreDimension) {
+            applyFilter({ copy(minimumScoreDimension = sort.scoreDimension) })
+        }
         updateState {
             copy(query = query.copy(sort = sort), overlapCluster = null)
         }
+    }
+
+    fun applyScoreShortcut(shortcut: ExploreScoreShortcut) {
+        if (!_uiState.value.stateKnown) return
+        applyFilter({ shortcut.applyTo(this) }) {
+            copy(query = query.copy(sort = shortcut.sort))
+        }
+    }
+
+    fun setMinimumScore(minimum: Int?) {
+        val dimension = _uiState.value.query.sort.scoreDimension
+        applyFilter({ copy(minimumScoreHundredths = minimum, minimumScoreDimension = dimension.takeIf { minimum != null }) })
+    }
+
+    fun setTopScoreCount(count: Int?) {
+        if (count != null) {
+            val available = _uiState.value.catalogue?.places?.count { it.publishedScore != null } ?: 0
+            if (available < count) return
+            setSort(ExploreSort.SCORE)
+        }
+        applyFilter({ copy(topScoreCount = count) })
     }
 
     /** The built-in attraction sets are known before the map has loaded its catalogue. */

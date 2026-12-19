@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.geography.application.AttractionSnapshotRow
 import io.tripventory.geography.application.CitySnapshotRow
 import io.tripventory.geography.application.PlaceSnapshotRepository
@@ -22,7 +23,8 @@ import java.util.UUID
 @Repository
 class JdbcPlaceSnapshotRepository(
     private val jdbc: JdbcTemplate,
-    private val unesco: UnescoCatalogLoader
+    private val unesco: UnescoCatalogLoader,
+    private val editorialScores: EditorialCandidateScores,
 ) : PlaceSnapshotRepository {
     override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> {
         val raw = jdbc.query(
@@ -176,6 +178,7 @@ class JdbcPlaceSnapshotRepository(
             }
         }
         val parentsByChild = loadParentCountries(lookupIds)
+        val scores = JdbcPublishedSightScores(jdbc, editorialScores).forEntities(raw.map { it.geoEntityId })
         return raw.map { row ->
             val direct = parentsByChild[row.geoEntityId].orEmpty()
             val viaCity = row.withinCityBoundaryParentId?.let { parentsByChild[it].orEmpty() }.orEmpty()
@@ -184,7 +187,8 @@ class JdbcPlaceSnapshotRepository(
                 parentCountries = combined,
                 explore = row.explore.copy(
                     unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
-                    aliasConflict = row.geoEntityId in conflicts
+                    aliasConflict = row.geoEntityId in conflicts,
+                    publishedScore = scores[row.geoEntityId]
                 )
             )
         }
