@@ -1,7 +1,7 @@
 {
   "pr": 453,
-  "head": "cd3a63e90d21b298ba5c41876d883e2236f3cfb5",
-  "revision": "cd3a63e90d21b298ba5c41876d883e2236f3cfb5",
+  "head": "b6620f2ee32c2f4404716005d16c38495f5a5bf9",
+  "revision": "b6620f2ee32c2f4404716005d16c38495f5a5bf9",
   "spec": "auto",
   "views": [
     "flight-questions-wide-dark",
@@ -10,12 +10,12 @@
     "flight-nearby-sight-dialog-dark",
     "flight-nearby-sights-phone-dark",
     "flight-nearby-visit-dialog-phone-dark",
+    "discovery-inbox-miniature-wide-dark",
     "explore-wide",
     "explore-phone",
     "explore-country-filter-phone",
     "explore-country-search-empty-phone",
-    "explore-country-search-empty-wide",
-    "explore-want-phone"
+    "explore-country-search-empty-wide"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -37,13 +37,13 @@
     "explore-country-filter-phone": "mobile",
     "explore-country-search-empty-phone": "mobile",
     "explore-country-search-empty-wide": "desktop",
-    "explore-want-phone": "mobile",
     "flight-nearby-sights-wide-dark": "desktop",
     "flight-nearby-sight-dialog-dark": "desktop",
     "flight-nearby-sights-phone-dark": "mobile",
     "flight-nearby-visit-dialog-phone-dark": "mobile",
+    "discovery-inbox-miniature-wide-dark": "desktop",
     "flight-questions-wide-dark": "desktop",
     "flight-questions-phone-dark": "mobile"
   },
-  "key": "b614d7bf0d7e56f2"
+  "key": "b5f4f4b67f2407fe"
 }
