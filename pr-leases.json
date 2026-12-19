@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-pr-merge-matrix-tool-routing": {
+      "owner": "dot:ci855:C",
+      "key": "new:ci-pr-merge-matrix-tool-routing",
+      "operation": "ci: run the merge matrix diagnostic through its owning check",
+      "expectedHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
+      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
+      "acquiredAt": "2026-12-19T07:58:13.931Z",
+      "leaseUntil": "2026-12-19T08:18:13.931Z"
+    }
+  }
 }
