@@ -14,27 +14,35 @@ has accepted a written waiver. `PENDING` is not a pass. TV-1070 records the evid
 | R2 | Privacy and legal | Owner-approved privacy policy and terms linked in the app and the store listings. Data-source register complete, with required attributions shown in About. UNESCO distribution decision recorded. | TV-1009, TV-1008, TV-1021 |
 | R3 | Data correctness | `scripts/data-doctor.py` has 0 errors. `PASSENGER_LOW_OUTLIERS` is resolved, so no airport is Mythic or Legendary because of an unverified figure of 10 passengers or fewer. Other REVIEW findings are listed in the release notes as known limits. | TV-1011–TV-1014 |
 | R4 | Operations | Infrastructure as code applied (TV-714, TV-275). Alert rules as code, a runbook and a tested restore drill with an RPO and RTO the owner accepted (TV-1071). PII-free structured logs (TV-1007). | TV-714, TV-275, TV-1007, TV-1071 |
-| R5 | Core flows | On the release commit, web smoke and native CI are green, and the release journey (TV-1072) passes for sign-in, add flight, CSV import with confirmation, first stamp, Explore browse and check-in, Wrapped share and account deletion. | TV-356, TV-357, TV-332, TV-370, TV-1072 |
-| R6 | Premium design | An independent design verdict, from a reviewer with vision, for Settings, Explore root, Overview and mobile detail screens. Every defect in the [defect register](DESIGN_AUDIT_2026-12-19.md#defect-register) is fixed in its registered capture. Phone and wide captures exist for every root destination. 200 % text and reduced motion are verified. | TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1026, TV-894 |
+| R5 | Core flows | On the release commit, web smoke and native CI are green, and the release journey (TV-1072) passes for sign-in, add flight, CSV import with confirmation, first stamp, Explore browse and check-in, Wrapped share and account deletion. A pasted booking is confirmed only after its passenger matches the user's first name (TV-354). | TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354 |
+| R6 | Premium design | An independent design verdict, from a reviewer with vision, for Settings, Explore root, Overview and mobile detail screens. Every defect in the [defect register](DESIGN_AUDIT_2026-12-19.md#defect-register) is fixed in its registered capture. Phone and wide captures exist for every root destination. 200 % text and reduced motion are verified. | TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894 |
 | R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. | TV-1024, TV-377 |
 | R8 | Performance | Existing query budgets and Explore budgets (TV-836) met on the release commit. | TV-836 |
 | R9 | Mobile release | Signed Android and iOS builds install on real devices. Store forms are backed by evidence. Auto-visits are either field-qualified (TV-825) or shipped switched off. | TV-1010, TV-825 |
-| R10 | Accessibility and locales | Seven-locale parity checks green. Screen-state coverage (empty, loading, error, offline) complete. | TV-377 |
+| R10 | Accessibility and locales | Seven-locale parity checks green. Screen-state coverage (empty, loading, error, offline) complete. First-session discovery and recovery pass with a keyboard and a screen reader (TV-355). | TV-377, TV-355 |
 | R11 | Explore release | Featured art edition gate (TV-817) and Explore qualification (TV-836) PASS. | TV-817, TV-836 |
 | R12 | Sign-off | Independent release review (TV-1070) with no PENDING item, followed by owner sign-off. | TV-1070 |
 
 ### Not release blockers
 
-These are optional for the first release:
+These are optional for the first release. `scripts/tests/test_release_graph.py` reads this list: a ticket named here must not be in TV-1070's dependency closure, and a ticket in the closure must not be named here.
 
-- Live Moments (TV-1050–TV-1057, TV-1060–TV-1063). Target 1.1 unless the owner promotes it.
-- Experience Intelligence (TV-1035–TV-1038).
-- Airport Knowledge Engine, Airport Passport and Crown Jewels (TV-1040–TV-1048).
-- Re-scoring, airport scores and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091, TV-1101–TV-1134).
-- CI speed-ups and import refactors (TV-1073–TV-1078). They make the release cheaper to reach, but a slow CI does not block it.
+- Live Moments (TV-1050–TV-1057, TV-1060–TV-1063, TV-1065, TV-1066). Target 1.1 unless the owner promotes it.
+- Experience Intelligence and its catalogue translation tool (TV-1035–TV-1038, TV-1079, TV-1080–TV-1085).
+- Airport Knowledge Engine, airport scores and Crown Jewels (TV-1040–TV-1042, TV-1044–TV-1049, TV-1086, TV-1096–TV-1098). The Airport Passport page itself is a release item under R6, because it fixes D13.
+- Re-scoring, the single published ranking and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091–TV-1095, TV-1101–TV-1134).
+- CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.
 - Art shards beyond the featured edition.
 - Motion and video.
 - Every `DEFERRED` ticket.
+
+### Active P0 work outside the release
+
+`P0` marks the first Next Horizon slice, not the release scope. These open P0 tickets are not release blockers, and the release-graph test requires every other open P0 ticket to be in TV-1070's closure:
+
+- TV-410, TV-408: Explorer Rank calibration and the owner's approval of names and thresholds (the TV-407 proposal is implemented). The rank is derived at read time, so a later calibration rewrites no stored data.
+- TV-540, TV-547: desktop 4K video qualification and codec licence clearance (motion and video are optional).
+- TV-820–TV-825, TV-889: automatic visits and their production approval. R9 allows them to ship switched off.
 
 None of these may weaken R1–R12 when they ship.
 

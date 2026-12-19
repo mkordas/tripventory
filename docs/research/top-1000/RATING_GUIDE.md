@@ -149,7 +149,30 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
 
 ### Consistent rankings while recalibration is underway
 
+The product shows **one ranking per subject, from one source and one rubric**. Nothing else is published.
+
 - **One rubric at a time.** The validator rejects a mix of rubric versions across batch files. A rubric change re-scores every file before any of them merges.
+- **One published source: the repository seed files.** From TV-1092 on, `current_sight_score` ranks only rows that the seed runner manages (`repository_managed IS TRUE`). Operator rows and legacy rows without an origin stay stored, untouched, but are never shown or ranked. `scripts/import-reviewed-sight-scores.sql` is removed. A rating reaches the product only through a reviewed seed-file PR that passes `validate_ratings.py`.
+- **No stale leftovers.** The seed runner deletes a repository row whose key left the seed files, in the same transaction as the upserts. Removing a row from a seed file therefore unpublishes it on the next start.
+- **UNKNOWN is never published.** An `UNKNOWN` batch row keeps no old value. TV-1034 removes such a seed row, so the place reads "Not rated yet" rather than showing a v0.3 score next to v0.4 scores.
+- **Atomic product switch, per subject.**
+  - The existing seeds switch to v0.4 together in TV-1034.
+  - The worldwide attractions join that ranking together in TV-1094, after every attraction batch is complete.
+  - Airports publish together in TV-1096.
+  Each switch is one commit, applied by the seed runner in one transaction; if any row fails validation, the runner rolls back and the previous ranking stays whole. The offline place snapshot is replaced as a whole by its ETag, so a device never mixes two versions.
+- **One generator.** `docs/research/top-1000/publish_ratings.py --subject seed|attraction|airport` turns validated batch files into seed rows. TV-1034 adds it with the `seed` subject; TV-1094 and TV-1096 add the other two. It refuses partial coverage, `UNKNOWN` rows and a mixed rubric.
+- **The label follows the data.** Every published score carries the methodology label `0.4`. A test fails if any published row carries another label.
 - **No partial edition.** `validate_ratings.py --rank` refuses to print a ranking for a subject while any manifest row of that subject has no row in its batch file. Collections and editions are generated only from complete coverage (TV-1091).
-- **Atomic product switch.** The re-score sidecars never edit the backend seed file one batch at a time. TV-1034 applies all three in one commit, so the product ranks either all v0.3 rows or all v0.4 rows, never a mix.
+- **No new versioning machinery.** There is no version column, no staging table and no feature flag. The review reference and the date on each row record which pass produced it; Git history records the rest.
 - **Airports and attractions never share a ranking.** TV-1033 keeps separate tables and views.
+
+### From research rows to product features
+
+| Step | Attractions | Airports |
+|---|---|---|
+| Rate | TV-1030–TV-1032 (seeds), TV-1101–TV-1134 (worldwide) | TV-1048 (busiest 100), TV-1045–TV-1047 (Crown Jewels nominees) |
+| Store and read | TV-902 schema; TV-1092 one source; TV-1093 sharded seed files | TV-1033 |
+| Publish in one commit | TV-1034 (seeds), TV-1094 (worldwide) | TV-1096 |
+| Catalogue identity | TV-1095 makes published world sights visit-capable canonical attractions | existing airport entities |
+| API and offline | the existing place snapshot and entity cards (TV-902) | TV-1097 adds the score to the offline airport snapshot |
+| UI | the existing score profile, sort and Top N filters (TV-902); editions TV-1091 | Airport Passport TV-1043 and TV-1097; Crown Jewels TV-1044 and TV-1098 |

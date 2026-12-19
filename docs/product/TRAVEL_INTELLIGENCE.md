@@ -29,7 +29,12 @@ Experience Intelligence is structured visit guidance for an attraction, keyed by
 | `photo_tip` | localized key, optional | One factual tip, e.g. the light direction |
 | `source`, `verified_on` | URL, date | One per non-empty field group |
 
-The twelve calibration anchors in the rating guide carry the first evidence. Research batches follow the Top Sights collection order (TV-1036, TV-1037). The UI is one collapsed "Plan your visit" section on place detail (TV-1038). It is hidden when no verified field exists.
+The twelve calibration anchors in the rating guide carry the first evidence. Research batches follow the Top Sights collection order in batches of 60:
+
+- 1–120: TV-1036, TV-1037
+- 121–480: TV-1080 to TV-1085
+
+Beyond 480, a new batch ticket is added only when the official ranking has more rated places than the covered range. The UI is one collapsed "Plan your visit" section on place detail (TV-1038). It is hidden when no verified field exists.
 
 ### Storage and API contract (TV-1035)
 
@@ -80,15 +85,27 @@ Sources are the airport operator, a civil-aviation authority or a government pag
 
 ## Airport Passport
 
-The airport card becomes a passport page (TV-1043). Its sections:
+The airport card becomes a passport page (TV-1043). It fixes defect D13, so it is a release item. It uses only data that exists at release; later sections plug into fixed slots and stay hidden until their data exists.
 
-- **Stamp header:** code, name, rarity, first and latest visit.
-- **Your visits by kind:** take-off, landing, transit, stay. Kinds with zero count are hidden.
-- **Knowledge facts:** from the engine above.
-- **Compact strip:** weather and local time.
-- **Details disclosure:** time-zone ID and status.
+Sections, top to bottom:
 
-The personal ordinal ("your 12th airport") appears only when every earlier flight has a date.
+| Slot | Content | Ticket | Hidden when |
+|---|---|---|---|
+| 1. Stamp header | IATA code as the stamp, name, the rarity chip (existing `RarityTier` accent), first and latest visit date | TV-1043 | never |
+| 2. Your visits by kind | take-off, landing, transit and stay counts as explorable chips; a chip opens the matching flight list | TV-1043 | the kind's count is 0 |
+| 3. Airport score | the shared score profile, with "No. 3 of 181 rated airports" | TV-1097 | not rated: one line, "Not rated yet" |
+| 4. Crown Jewel | a badge with the member's cited reason | TV-1098 | not a member |
+| 5. Knowledge facts | grouped as in the knowledge table above, with the source date in a disclosure | TV-1049 | no fresh fact |
+| 6. Compact strip | weather and local time on one line | TV-1043 | the data is unavailable |
+| 7. Details disclosure | time-zone ID, lifecycle status and coordinates | TV-1043 | never (collapsed) |
+
+Layout rules:
+
+- **Phone (< 600 dp).** One column. The stamp header is at most 30 % of the first viewport at 390 × 844.
+- **Wide (≥ 840 dp).** Two columns: slots 1, 2 and 6 on the left, slots 3–5 on the right, and the details across the bottom.
+- **Reference.** It reuses the Logbook timeline cards and the Quick Capture action list (design audit "Reusable references"). There is one accent, the rarity colour of the airport. Cards sit on `surfaceContainerLow`.
+- **No ordinal by default.** The personal ordinal ("your 12th airport") appears only when every earlier flight has a date.
+- **Raw identifiers stay out of the main view.** Raw time-zone IDs and "Active" never appear outside the details disclosure.
 
 ## Airport scores (TV-1033)
 
@@ -98,6 +115,8 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 - **Ranking view.** `current_airport_score` ranks only ACTIVE `AIRPORT` entities. Airports never rank against attractions, and the attraction view is unchanged byte for byte.
 - **Seeds.** `catalogue/approved-airport-score-seeds.tsv` uses the attraction seed header with `place_key = airport:<IATA>`. The seed runner adopts rows exactly as TV-902 adopts attraction seeds.
 - **Read path.** `JdbcPublishedAirportScores` is read-only and returns `PublishedSightScore` (the shared DTO, reused) for airport entity cards.
+- **One published source.** As for attractions (TV-1092), `current_airport_score` ranks only `repository_managed IS TRUE` rows, and the seed runner deletes repository rows that left the seed file in the same transaction. Nothing outside the seed file is published.
+- **Publication.** TV-1096 writes the validated airport batches into the seed file in one commit, once every airport batch is complete. TV-1097 adds the score to the offline airport snapshot and the Airport Passport.
 
 ## Crown Jewels
 
@@ -116,3 +135,24 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 - Two members from the same metropolitan area need separate reasons.
 - No TP or rarity change follows from membership. Merging the curation PR is the owner's approval (TV-1044).
 - The candidate pool and its ratings come from the airport rating roadmap in the [rating guide](../research/top-1000/RATING_GUIDE.md#worldwide-rating-roadmap) (TV-1045 to TV-1047).
+- **Product integration (TV-1098).** The frozen edition is bundled as `composeResources/files/catalogue/airport-crown-jewels-1.tsv` (`iata`, `reason_kind`). It becomes `AirportWorldSet.CROWN_JEWELS`, whose members are the listed airports that resolve in the offline airport snapshot. Progress uses the existing `AirportWorldSets.progress`, so it works offline and needs no new endpoint. Reasons are localized keys `airport_crown_jewels.1.<IATA>`. The set appears with the other airport sets and as slot 4 of the Airport Passport.
+
+## Localized catalogue text
+
+Catalogue text written by research agents (experience keys, airport knowledge keys, Crown Jewels reasons and world-sight names) follows one pipeline, so the catalogue grows without ever retranslating what has not changed. `scripts/i18n/catalogue_i18n.py` (TV-1079) implements it.
+
+- **English is the source.** Researchers write only `en.properties`. The other six locales are generated from it.
+- **Translation state.** `translation-state.tsv` sits beside each `<catalogue>-i18n/` directory, with the columns `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT` or `HUMAN`, and `source_sha256` is the hash of the English text that was translated.
+- **Incremental updates.** `--plan` lists only the `(key, locale)` pairs that need work: the key is new, its English hash changed, or its locale row is missing. A changed English string re-translates that key alone. A deleted key is removed from every locale. Untouched keys are never re-translated, so a batch PR changes only its own keys.
+- **Who translates.** The agent of the batch ticket translates its own keys in the same PR, with no paid translation API. A text-only model may translate, but any of the checks below can fail the PR.
+- **Automated checks (`--check`, run by CI through the backend loader tests):**
+  - all seven locales hold the same keys, and every value is non-empty
+  - `Utf8Properties.parseStrict` parses every file
+  - placeholders (`{0}`, `{name}`) match the English text exactly
+  - the length is between 0.5× and 2.0× the English length for texts over 20 characters, and within the field cap (signature texts 140 characters, names 80)
+  - every term in `docs/i18n/glossary.tsv` is applied: proper names stay as written, and fixed terms use their approved translation
+  - no target text equals its English text when it has more than three words, unless the key is listed in `same-as-source.tsv`
+  - the characters fit the locale's script, so no Cyrillic or CJK appears in a Latin-script locale by accident
+  - every state row's hash matches the current English text
+- **Sampled review.** The independent reviewer, from a different model family than the translator, reads 5 % of the PR's translated keys per locale, with at least 10, and records the sample and any fixes in the status file. A failed sample sends the whole locale of that PR back.
+- **Gender-neutral and concise.** The [UX rules](../../AGENTS.md) apply: idiomatic, gender-neutral, with no calques.
