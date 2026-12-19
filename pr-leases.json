@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "Visual Review 2026-12-19 05:04 CET",
+      "key": "pr:344",
+      "operation": "test(wrapped): seed score captures from the real catalogue (TV-902)",
+      "expectedHead": "303d442c8248c6a971637bb2c85a6031a964a156",
+      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
+      "acquiredAt": "2026-12-19T04:07:15.854Z",
+      "leaseUntil": "2026-12-19T04:27:15.854Z"
+    }
+  }
 }
