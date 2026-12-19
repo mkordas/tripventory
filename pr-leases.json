@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering915",
-      "key": "new:test-engineering",
-      "operation": "perf(test): frame airport connections only when requested",
-      "expectedHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T08:18:32.939Z",
-      "leaseUntil": "2026-12-19T08:38:32.939Z"
-    }
-  }
+  "leases": {}
 }
