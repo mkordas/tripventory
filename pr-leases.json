@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:interaction407:344",
-      "key": "pr:344",
-      "operation": "populate Wrapped flight years with actual UI",
-      "expectedHead": "1bedc912c9c86653cc67dd3f2b31eef8f3e87bab",
-      "baseHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
-      "acquiredAt": "2026-12-19T03:07:38.088Z",
-      "leaseUntil": "2026-12-19T03:27:38.088Z"
-    }
-  }
+  "leases": {}
 }
