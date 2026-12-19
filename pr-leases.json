@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:351": {
-      "owner": "dot:retry:351:1797645982928",
-      "key": "pr:351",
-      "operation": "fix visual capture click and cover real Dream Map lifecycle",
-      "expectedHead": "5f3267dec49f71d9b7f5858ec1e910bac10e931a",
-      "baseHead": "984933e34130327007b07141f132c4472825775f",
-      "acquiredAt": "2026-12-19T02:06:25.240Z",
-      "leaseUntil": "2026-12-19T02:26:25.240Z"
-    }
-  }
+  "leases": {}
 }
