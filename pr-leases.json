@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:439": {
-      "owner": "dot:merge850:body:439",
-      "key": "pr:439",
-      "operation": "Fix red PR description check",
-      "expectedHead": "2da69441664081199f655b3b144693f0bc7d161c",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T07:50:49.400Z",
-      "leaseUntil": "2026-12-19T08:10:49.400Z"
-    }
-  }
+  "leases": {}
 }
