@@ -227,6 +227,23 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
         comparison.scrollComposeInMainList()
         captureEvidence("candidate-approved-score-comparison")
+        if (evidenceRequested("official-score-comparison-phone")) {
+            val wide = checkNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            comparison.scrollComposeIntoView(bottomInset = 80.0)
+            assertThat(comparison).containsText("Acropolis")
+            assertThat(comparison).containsText("Technik Museum Sinsheim")
+            for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
+                assertThat(comparison).containsText(criterion)
+            }
+            val bounds = checkNotNull(comparison.boundingBox())
+            check(bounds.x >= 0 && bounds.x + bounds.width <= 391.0 &&
+                bounds.y >= 0 && bounds.y + bounds.height <= 765.0) {
+                "The full phone comparison must fit above bottom navigation, with both places and all five axes"
+            }
+            captureEvidence("official-score-comparison-phone")
+            page.setViewportSize(wide.width, wide.height)
+        }
         panel.locator("#canonical-score-done").clickComposeInMainList()
         panel.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
 

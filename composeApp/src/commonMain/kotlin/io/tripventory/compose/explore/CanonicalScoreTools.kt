@@ -137,7 +137,10 @@ internal fun CanonicalScoreTools(
                     Text(strings.text(UiTextWorld.SIGHT_SCORE_DONE))
                 }
             }
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
+            val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
+            if (pair.size < 2) {
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
+            }
             val comparisonQuery = search.text.toString()
             val comparisonLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
             Surface(
@@ -162,7 +165,6 @@ internal fun CanonicalScoreTools(
                     )
                 }
             }
-            val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
             if (pair.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     pair.forEach { place ->

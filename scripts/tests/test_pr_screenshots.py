@@ -104,6 +104,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
         approved_scenarios = screens.scenario_filters(root, approved_views)
         self.assertEqual(len(approved_scenarios), 3)
         self.assertTrue(all("CandidatePreviewWebE2ETest." in name for name in approved_scenarios))
+        phone_compare = ["official-score-comparison-phone"]
+        self.assertEqual(screens.select(phone_compare[0], []), (phone_compare, []))
+        phone_scenario = screens.scenario_filters(root, phone_compare)
+        self.assertEqual(len(phone_scenario), 1)
+        self.assertIn(next(iter(phone_scenario)), approved_scenarios)
         changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
         auto_names, auto_unknown = screens.select("auto", [changed])
         self.assertEqual(auto_names, names)
