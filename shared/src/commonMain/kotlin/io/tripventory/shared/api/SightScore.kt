@@ -54,6 +54,7 @@ data class SightScore(
 }
 
 /** Only explicitly reviewed, unique canonical identities may feed a personal profile. */
+@ConsistentCopyVisibility
 data class TravelScoreProfile private constructor(val count: Int, private val criterionSums: List<Long>) {
     val averageHundredths: List<Int>
         get() = criterionSums.map { if (count == 0) 0 else ((it + count / 2L) / count).toInt() }
