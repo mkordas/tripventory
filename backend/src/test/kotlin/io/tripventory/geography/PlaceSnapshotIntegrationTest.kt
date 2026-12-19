@@ -371,16 +371,6 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(200, rescored.statusCode())
             assertNotEquals(ratedEtag, rescored.headers().firstValue("ETag").orElseThrow())
 
-            // Mutating place_detail changes the ETag and returns 200
-            jdbc.update("UPDATE place_detail SET annual_visitors = 3000000 WHERE geo_entity_id = ?", unescoId)
-            val updated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
-            assertEquals(200, updated.statusCode())
-            assertNotEquals(etag, updated.headers().firstValue("ETag").orElseThrow())
-            val updatedUnesco = mapper.readTree(updated.body())["places"]
-                .first { it["geoEntityId"].asString() == unescoId.toString() }
-            assertEquals("COMMON", updatedUnesco["rarityTier"].asString())
-        } finally {
-            jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
             val rescoredEtag = rescored.headers().firstValue("ETag").orElseThrow()
             // Simulate a leftover repository score without a current official subject: the old client's ETag no longer matches.
             jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", unescoId)
@@ -391,6 +381,17 @@ class PlaceSnapshotIntegrationTest {
                 .first { it["geoEntityId"].asString() == unescoId.toString() }.path("explore").path("publishedScore")
             assertTrue(noScore.isMissingNode || noScore.isNull)
             assertEquals(994, jdbc.queryForObject("SELECT wow FROM sight_score WHERE geo_entity_id = ?", Int::class.java, unescoId))
+
+            // Mutating place_detail changes the ETag and returns 200
+            jdbc.update("UPDATE place_detail SET annual_visitors = 3000000 WHERE geo_entity_id = ?", unescoId)
+            val updated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
+            assertEquals(200, updated.statusCode())
+            assertNotEquals(etag, updated.headers().firstValue("ETag").orElseThrow())
+            val updatedUnesco = mapper.readTree(updated.body())["places"]
+                .first { it["geoEntityId"].asString() == unescoId.toString() }
+            assertEquals("COMMON", updatedUnesco["rarityTier"].asString())
+        } finally {
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
             jdbc.update("DELETE FROM sight_score WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", lodzId)
