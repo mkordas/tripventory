@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:retry:344:1797645073556",
+      "key": "pr:344",
+      "operation": "document owner decision OD-58 for initial editorial scores",
+      "expectedHead": "dc6d79acedd72bc7582f3e022fbd516d55680400",
+      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
+      "acquiredAt": "2026-12-19T01:51:15.849Z",
+      "leaseUntil": "2026-12-19T02:11:15.849Z"
+    }
+  }
 }
