@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:481": {
+      "owner": "dot-quality-2300-model-outcomes",
+      "key": "pr:481",
+      "operation": "fix(workflow): exclude unobserved merged model outcomes",
+      "expectedHead": "9cb7edc591dc134dabb361efe37e1bc4d00e014e",
+      "baseHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
+      "acquiredAt": "2026-12-19T22:04:05.927Z",
+      "leaseUntil": "2026-12-19T22:24:05.927Z"
+    }
+  }
 }
