@@ -22,6 +22,11 @@ run_case "import review packet manifest only" "true false false false false" $'d
 run_case "import review packet unit tests only" "true false false false false" $'scripts/tests/test_import_review_packet.py'
 run_case "import review packet plus browser test" "true true false false true" $'docs/agent/import-review-packets.json\nscripts/import-review-packet.py\nscripts/tests/test_import_review_packet.py\ne2eTest/src/test/kotlin/io/tripventory/e2e/UnescoWebE2ETest.kt'
 run_case "import review packet plus native edits" "true false true true false" $'scripts/import-review-packet.py\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "merge matrix diagnostic only" "true false false false false" "scripts/pr-merge-matrix.py"
+run_case "merge matrix fixture only" "true false false false false" "scripts/tests/test_pr_merge_matrix.py"
+run_case "merge matrix plus web test" "true true false false true" $'scripts/pr-merge-matrix.py\ne2eTest/src/test/kotlin/io/tripventory/e2e/UnescoWebE2ETest.kt'
+run_case "merge matrix plus iOS change" "true false false true false" $'scripts/pr-merge-matrix.py\nshared/src/iosMain/kotlin/A.kt'
+run_case "unknown merge matrix sibling" "true true true true false" $'scripts/pr-merge-matrix.py\nscripts/pr-merge-matrix-experimental.py'
 run_case "nested markdown"    "false false false false false" $'backend/README.md'
 run_case "backend"            "true true false false false"   $'backend/src/main/kotlin/A.kt'
 run_case "backend resource"   "true true false false false"   $'backend/src/main/resources/catalogue/x.tsv'
