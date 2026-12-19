@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher keeps its pinned model per tier (`med` → GLM-5.3, `high` → GPT-6.2 Sol).
+The Mac launcher keeps its pinned model per tier (`low` and `med` → GLM-5.3, `high` → GPT-6.2 Sol).
 
 ## How a ticket names its run
 
@@ -64,6 +64,15 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   models is rejected, and so is a `TRIPVENTORY_CLAIM_MODEL` outside the list.
 - An invalid or missing profile or model table blocks automatic dispatch (exit 2) and claims (exit 4) until it
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
+- **Claim gate.** `--claim` and `--claim-direct` of a ticket with a `Run:` line need `TRIPVENTORY_CLAIM_MODEL`
+  and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
+  is refused (exit 4, nothing written) when:
+  - a declaration is missing;
+  - the model is not the ticket's override, primary or economical choice;
+  - the effort is unsupported by the model or below the recommended effort;
+  - the model lacks `vision` for a vision ticket.
+
+  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims.
 
 ## Models
 
@@ -99,12 +108,13 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 |---|---|---|---|---|---|---|
 | mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium | GPT-6.2 Sol · medium |
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high | Claude Sonnet 5.5 · medium |
-| code | Med: features inside pinned contracts (backend, shared, Compose logic) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
+| code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high | Claude Fable 5.2 · high |
 | arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high | GPT-6.3 Astra · medium |
 | secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | (none: do not economise) | GPT-6.3 Astra · high |
-| research | Sourced facts and editorial ratings | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
+| research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
+| verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high | Claude Sonnet 5.5 · medium |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high | Claude Opus 5.5 · high |
 | ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | review | Independent review, UI included; use a different family from the implementer | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium | Claude Opus 5.5 · high |
@@ -150,15 +160,32 @@ If its own model is not listed for the ticket, it stops before claiming and repo
 
 - Escalate one step (primary or economical → stronger fallback) after **one** rejected review or failed CI
   root-cause attempt on the same ticket. Do not retry the same cheap model a third time.
-- Promote the economical alternative to primary only with evidence: two consecutive accepted PRs of the same
-  ticket kind on it without review fixes.
+- Promote the economical alternative to primary only on the evidence rule below.
 - A `High` tier does not require the strongest model: the tier reflects open judgement, the profile reflects the
   cheapest reliable executor for that risk.
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual model and effort in the claim metadata. The repository has no reliable success-rate data
-  yet; do not quote invented rates. Revisit these tables after about 30 recorded claims.
+- Record the actual model and effort in the claim metadata. Do not quote invented rates.
+- **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
+  profile, model and effort:
+  - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
+    after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
+  - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
+    a completed check ends `failure`, `timed_out`, `action_required` or `startup_failure`; cancelled, skipped
+    and unfinished runs do not count. Independent reviews recorded only in a PR body or status file are
+    invisible to it, because agents share the owner's account and cannot request changes on its PRs, so the
+    rate is an upper bound. Read it with the review verdicts in the PRs it lists before moving a recommendation.
+  - median fix pushes, where a fix push is a head pushed after a red head or a requested change. Draft
+    progress, status commits and merges of `main` on a green branch are not fixes.
+  - median hours to merge
+  - an estimated cost per merged PR at list price. Abandoned attempts count towards the merges they preceded.
+  The cost uses fixed token budgets per tier, so it ranks models; it is not an invoice. Flat-rate plans cost less.
+- **Change a recommendation only on enough evidence.** A profile's primary moves when both models have at least
+  10 claims of that profile in the last 90 days, and the alternative's first-pass rate is at least 15 points
+  higher or its estimated cost per merged PR at least 25 % lower at an equal or better first-pass rate.
+  Record the report in the PR that changes the table. There is no dashboard, store or scheduled job.
 
 ### Sources (read 2026-12-19; third-party unless stated)
 
