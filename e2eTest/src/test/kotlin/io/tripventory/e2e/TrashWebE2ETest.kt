@@ -75,18 +75,6 @@ class TrashWebE2ETest : WebE2ESupport() {
         consoleErrors.remove("Failed to load resource: the server responded with a status of $status ($reason)")
     }
 
-    private fun tabTo(target: Locator) {
-        if (target.isVisible()) return
-        // A real Tab from a fresh page enters the browser/Compose focus order.
-        // Do not focus the first canvas: it need not be the keyboard surface.
-        repeat(30) {
-            if (target.isVisible()) return
-            page.keyboard().press("Tab")
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        }
-        assertThat(target).isVisible()
-    }
-
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -157,7 +145,8 @@ class TrashWebE2ETest : WebE2ESupport() {
             val notice = trash.locator("#trash-notice")
             // The screen owns initial focus after navigation; Tab must enter its action order.
             assertThat(page.locator("#trash-back-focus-ready")).isVisible()
-            tabTo(page.locator("#trash-restore-flight-focus-ready"))
+            page.keyboard().press("Tab")
+            assertThat(page.locator("#trash-restore-flight-focus-ready")).isVisible()
             page.keyboard().press("Enter")
             page.waitForCondition { pendingRestore != null }
             assertThat(restore.first()).isDisabled()

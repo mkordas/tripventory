@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
@@ -46,6 +47,7 @@ internal fun ActivityTrashPage(
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val backFocusRequester = remember { FocusRequester() }
+    val firstRestoreFocusRequester = remember { FocusRequester() }
     var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -70,7 +72,12 @@ internal fun ActivityTrashPage(
         ) {
             TextButton(
                 onClick = onBack,
-                modifier = Modifier.testTag("trash-back").focusRequester(backFocusRequester).onFocusChanged { backFocused = it.isFocused },
+                modifier = Modifier.testTag("trash-back")
+                    .focusRequester(backFocusRequester)
+                    .focusProperties {
+                        if (!restoring && !items.isNullOrEmpty()) next = firstRestoreFocusRequester
+                    }
+                    .onFocusChanged { backFocused = it.isFocused },
             ) { Text(strings.text(UiTextTrash.BACK)) }
             Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
@@ -88,10 +95,15 @@ internal fun ActivityTrashPage(
             list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
             else -> list.forEach { item ->
                 key(item.activityId) {
-                    TrashRow(item, strings, busy = restoring, restoreFocused = focusedRestoreId == item.activityId, onRestoreFocusChanged = { focused ->
-                        if (focused) focusedRestoreId = item.activityId
-                        else if (focusedRestoreId == item.activityId) focusedRestoreId = null
-                    }) {
+                    TrashRow(
+                        item, strings, busy = restoring,
+                        restoreFocusRequester = firstRestoreFocusRequester.takeIf { list.first().activityId == item.activityId },
+                        restoreFocused = focusedRestoreId == item.activityId,
+                        onRestoreFocusChanged = { focused ->
+                            if (focused) focusedRestoreId = item.activityId
+                            else if (focusedRestoreId == item.activityId) focusedRestoreId = null
+                        },
+                    ) {
                         if (restoring) return@TrashRow
                         // A focused Restore button is about to be disabled. Move its focus first,
                         // while the keyboard still has a target; leave other focus untouched.
@@ -135,6 +147,7 @@ private fun TrashRow(
     item: TrashedActivityDto,
     strings: UiStrings,
     busy: Boolean,
+    restoreFocusRequester: FocusRequester?,
     restoreFocused: Boolean,
     onRestoreFocusChanged: (Boolean) -> Unit,
     onRestore: () -> Unit,
@@ -159,7 +172,9 @@ private fun TrashRow(
             }
             Button(
                 onClick = onRestore, enabled = !busy,
-                modifier = Modifier.testTag("trash-restore").onFocusChanged { onRestoreFocusChanged(it.isFocused) },
+                modifier = Modifier.testTag("trash-restore")
+                    .then(restoreFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    .onFocusChanged { onRestoreFocusChanged(it.isFocused) },
             ) { Text(strings.text(UiTextTrash.RESTORE)) }
         }
     }
