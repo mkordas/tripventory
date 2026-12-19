@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:351": {
+      "owner": "Fix & Verify 2026-12-19 05:13 CET",
+      "key": "pr:351",
+      "operation": "fix(explore): reveal Dream Map from the full phone sheet (TV-826)",
+      "expectedHead": "1a32ca863812e16d66b355218945be1420eee0c4",
+      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
+      "acquiredAt": "2026-12-19T04:20:51.006Z",
+      "leaseUntil": "2026-12-19T04:40:51.006Z"
+    }
+  }
 }
