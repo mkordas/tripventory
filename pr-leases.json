@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:manual1014:350-batch2",
-      "key": "pr:350",
-      "operation": "data(explore): verify twelve more world-sight anchors",
-      "expectedHead": "f65902107a8f238d3610ad3db7541d4d1f71c44a",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:24:38.115Z",
-      "leaseUntil": "2026-12-19T10:44:38.115Z"
-    }
-  }
+  "leases": {}
 }
