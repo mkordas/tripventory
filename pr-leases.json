@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "visual2104-fort-point",
-      "key": "pr:344",
-      "operation": "fix(scores): rate Fort George Citadel separately from its park",
-      "expectedHead": "9904959c727353bb12b771a4676dd99899f6c777",
-      "baseHead": "9aa263d2411d28525f657871d423809028347da6",
-      "acquiredAt": "2026-12-19T20:07:16.462Z",
-      "leaseUntil": "2026-12-19T20:27:16.462Z"
-    }
-  }
+  "leases": {}
 }
