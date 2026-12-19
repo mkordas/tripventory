@@ -32,31 +32,31 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     private fun exerciseEditorialScore(capture: () -> Unit) {
         page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        val open = page.locator("[id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
-            .locator("[id^='explore-place-open-']")
-        assertThat(open).hasCount(1)
-        val id = UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
-        val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(
-                """{"geoEntityId":"$id","precision":"EXACT_DAY","startsOn":"2025-06-15","endsOn":"2025-06-15"}""",
-            )).build()
-        val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
-        assertTrue(saved.statusCode() in 200..299, saved.body())
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
 
-        // Wrapped reads cached flights as well as visits. A direct API seed alone
-        // does not populate the browser's flight list or make the 2020 chip available.
-        page.navigate("$webBaseUrl/#/flights")
-        page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        fun recordVisit(name: String, date: String) {
+            page.fillCompose("Search countries, cities, sights or airports", name)
+            val open = page.locator("[id^='explore-result-']")
+                .filter(Locator.FilterOptions().setHasText(name))
+                .locator("[id^='explore-place-open-']")
+            assertThat(open).hasCount(1)
+            val id = UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+            val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                    """{"geoEntityId":"$id","precision":"EXACT_DAY","startsOn":"$date","endsOn":"$date"}""",
+                )).build()
+            val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
+            assertTrue(saved.statusCode() in 200..299, saved.body())
+        }
 
-        // Wrapped reads the account's cached visit timeline. Populate it via the real Visits screen.
+        // Two real visits with distinct reviewed scores prove the selected year
+        // changes the calculation, without depending on unrelated flight caches.
+        recordVisit("Matterhorn", "2025-06-15")
+        recordVisit("Acropolis, Athens", "2020-05-01")
         page.navigate("$webBaseUrl/#/explore/visits")
-        val visitRow = page.locator("[id^='visit-timeline-entry-']")
-            .filter(Locator.FilterOptions().setHasText("Matterhorn"))
-        assertThat(visitRow).hasCount(1)
+        val visitRows = page.locator("[id^='visit-timeline-entry-']")
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText("Matterhorn"))).hasCount(1)
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText("Acropolis, Athens"))).hasCount(1)
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         assertThat(page.locator("#wrapped-tab-cards[aria-selected=true]")).isVisible()
@@ -74,8 +74,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
         summary.scrollComposeIntoView(bottomInset = 112.0)
         capture()
         selectYear(2020)
-        assertThat(summary).hasCount(0)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.5/10")
+        assertThat(summary).containsText("Rated: 1 of 1 visited")
         selectYear(2025)
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
         page.locator("#wrapped-tab-video").clickComposeInMainList()
         assertThat(page.locator("#wrapped-tab-video[aria-selected=true]")).isVisible()
