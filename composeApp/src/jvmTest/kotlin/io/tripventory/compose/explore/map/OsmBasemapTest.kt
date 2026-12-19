@@ -217,8 +217,30 @@ class OsmBasemapTest {
         repeat(10) { advanceTimeBy(15_000L); runCurrent() }
         assertEquals(5, fetcher.urls.size) // first try + 4 auto retries, no hammering
         fetcher.responder = { TileFetchResult.Ok(png) }
-        c.request(listOf(k)) // the camera moved: attempts for displayed tiles may continue
+        c.request(listOf(k)) // Re-announcing the same visible key must not reopen an exhausted retry window.
         advanceUntilIdle()
+        assertEquals(5, fetcher.urls.size)
         assertFalse(c.disabled)
+        c.request(emptyList())
+        c.request(listOf(k)) // A new visible stay may try again once its previous cooldown has expired.
+        advanceUntilIdle()
+        assertEquals(6, fetcher.urls.size)
+        assertNotNull(c.peek(k))
+    }
+
+    @Test
+    fun aNeighborRetryCannotReopenAnExhaustedTile() = runTest {
+        val fetcher = Recorder { TileFetchResult.Transient }
+        val c = controller(fetcher, clock = { testScheduler.currentTime })
+        val exhausted = TileKey(3, 2, 2)
+        val neighbor = TileKey(3, 2, 3)
+        c.request(listOf(exhausted))
+        advanceUntilIdle()
+        assertEquals(5, fetcher.urls.count { it == provider.url(exhausted) })
+
+        c.request(listOf(exhausted, neighbor)) // only the neighbor is a newly visible tile
+        advanceUntilIdle()
+        assertEquals(5, fetcher.urls.count { it == provider.url(exhausted) })
+        assertEquals(5, fetcher.urls.count { it == provider.url(neighbor) })
     }
 }

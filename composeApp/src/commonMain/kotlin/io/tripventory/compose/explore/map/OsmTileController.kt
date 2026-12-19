@@ -132,12 +132,15 @@ internal class OsmTileController<T : Any>(
         val now = clockMs()
         failedAt.entries.removeAll { (key, at) -> key !in wanted && now - at >= retryAfterMs }
         attempts.keys.retainAll(wanted)
-        for (key in keys) {
-            if (key in inFlight || cache[key] != null) continue
-            val failed = failedAt[key]
-            if (failed != null && now - failed < retryAfterMs) continue
-            inFlight[key] = scope.launch { load(key) }
-        }
+        for (key in wanted) startTileIfEligible(key, now)
+    }
+
+    private fun startTileIfEligible(key: TileKey, now: Long) {
+        if (disabled || key !in wanted || key in inFlight || cache[key] != null) return
+        if ((attempts[key] ?: 0) > maxAutoRetries) return
+        val failed = failedAt[key]
+        if (failed != null && now - failed < retryAfterMs) return
+        inFlight[key] = scope.launch { load(key) }
     }
 
     private suspend fun load(key: TileKey) {
@@ -169,7 +172,7 @@ internal class OsmTileController<T : Any>(
         inFlight[key] = scope.launch {
             delay(retryAfterMs)
             inFlight.remove(key)
-            if (!disabled && key in wanted) request(wanted)
+            startTileIfEligible(key, clockMs())
         }
     }
 
