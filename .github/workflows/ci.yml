@@ -90,7 +90,17 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
           python3 -m unittest discover -s scripts/tests -p 'test_pr_head_age.py'
       - name: Test E2E run metrics
-        run: python3 -m unittest discover -s scripts/tests -p test_e2e_run_metrics.py
+        run: |
+          python3 - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("scripts/tests", pattern="test_e2e_run_metrics.py")
+          if not suite.countTestCases():
+              raise SystemExit("Required E2E run-metrics tests were not discovered")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+              raise SystemExit("Required E2E run-metrics tests did not pass or were all skipped")
+          PY
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
