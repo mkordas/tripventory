@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    [
+      "explore-dream-map-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/DreamMapLens.kt"
+  ]
+}

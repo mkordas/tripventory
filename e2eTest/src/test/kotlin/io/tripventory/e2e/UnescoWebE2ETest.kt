@@ -384,6 +384,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(checkNotNull(dreamMap.boundingBox()).width >= 48.0)
         dreamMap.clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).isVisible()
+        captureEvidence("explore-dream-map-phone")
         dreamMap.clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
     }
