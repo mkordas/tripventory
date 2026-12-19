@@ -198,23 +198,27 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         tools.waitFor()
         tools.locator("#canonical-score-more").clickComposeInMainList()
 
+        val dialog = page.locator("#canonical-score-dialog")
+        dialog.waitFor()
         fun comparisonSearch(value: String) = page.fillCompose("Search places", value,
             testTagOverride = "canonical-score-compare-search")
         comparisonSearch("Acropolis")
-        val acropolis = tools.locator("[id^='canonical-score-compare-choice-']")
+        val acropolis = dialog.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
-        acropolis.clickComposeInMainList()
+        acropolis.clickCompose()
         comparisonSearch("Technik Museum Sinsheim")
-        tools.locator("[id='canonical-score-compare-choice-sight:technik-museum-sinsheim']").clickComposeInMainList()
+        dialog.locator("[id='canonical-score-compare-choice-sight:technik-museum-sinsheim']").clickCompose()
 
-        val comparison = tools.locator("#sight-score-comparison")
+        val comparison = dialog.locator("#sight-score-comparison")
         assertThat(comparison).containsText("Acropolis")
         assertThat(comparison).containsText("Technik Museum Sinsheim")
         for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
             assertThat(comparison).containsText(criterion)
         }
-        comparison.scrollComposeInMainList()
+        comparison.scrollComposeIntoView()
         captureEvidence("candidate-approved-score-comparison")
+        dialog.locator("#canonical-score-done").clickCompose()
+        dialog.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()

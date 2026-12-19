@@ -118,10 +118,34 @@ internal fun CanonicalScoreTools(
 
     AlertDialog(
         onDismissRequest = { expanded = false },
+        modifier = Modifier.testTag("canonical-score-dialog"),
         title = { Text(strings.text(UiTextWorld.SIGHT_SCORE_EXPLORE_MORE)) },
-        confirmButton = { TextButton(onClick = { expanded = false }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_DONE)) } },
+        confirmButton = {
+            TextButton(onClick = { expanded = false }, modifier = Modifier.testTag("canonical-score-done")) {
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_DONE))
+            }
+        },
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("canonical-score-compare-search"),
+            label = { Text(strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)) })
+        scored.asSequence().filter { it.name.contains(search, ignoreCase = true) }.take(6).forEach { place ->
+            FilterChip(selected = place.id in comparison,
+                onClick = { comparison = if (place.id in comparison) comparison - place.id else (comparison + place.id).takeLast(2) },
+                label = { Text(place.name) },
+                modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"))
+        }
+        val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
+        if (pair.size == 2) {
+            SightScoreComparison(pair[0].name, requireNotNull(pair[0].publishedScore).score,
+                pair[1].name, requireNotNull(pair[1].publishedScore).score)
+        }
+        if (comparison.isNotEmpty()) TextButton(onClick = { comparison = emptyList() }) {
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR))
+        }
+
         val visited = remember(uiState.catalogue, uiState.stateSnapshot, uiState.stateKnown) {
             if (!uiState.stateKnown) emptyList() else places.filter {
                 uiState.stateSnapshot.state.inkStateOf(it.id) in setOf(InkState.INKED, InkState.GO_AGAIN)
@@ -203,24 +227,6 @@ internal fun CanonicalScoreTools(
             }
         }
 
-        Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("canonical-score-compare-search"),
-            label = { Text(strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)) })
-        scored.asSequence().filter { it.name.contains(search, ignoreCase = true) }.take(6).forEach { place ->
-            FilterChip(selected = place.id in comparison,
-                onClick = { comparison = if (place.id in comparison) comparison - place.id else (comparison + place.id).takeLast(2) },
-                label = { Text(place.name) },
-                modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"))
-        }
-        val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
-        if (pair.size == 2) {
-            SightScoreComparison(pair[0].name, requireNotNull(pair[0].publishedScore).score,
-                pair[1].name, requireNotNull(pair[1].publishedScore).score)
-        }
-        if (comparison.isNotEmpty()) TextButton(onClick = { comparison = emptyList() }) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR))
-        }
         } },
     )
 }
