@@ -1307,8 +1307,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // controls there; generic canvas framing can land on a recent flight row.
         searchField.clickComposeInMainList()
         assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
-        // Give Compose a frame to install its actual canvas keyboard target.
-        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        // Wait for the browser text target after the real pointer click; a single frame
+        // does not guarantee that Compose has installed its canvas keyboard bridge.
+        page.waitForCondition {
+            page.evaluate(
+                """() => {
+                    let target = document.activeElement;
+                    while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+                    return Boolean(target?.isContentEditable ||
+                        target?.matches('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled])'));
+                }""".trimIndent(),
+            ) == true
+        }
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                 it.url().substringAfter('?').split('&').contains("query=EPKK") },
