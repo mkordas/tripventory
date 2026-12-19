@@ -18,15 +18,6 @@
       "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
       "acquiredAt": "2026-12-19T13:55:30.334Z",
       "leaseUntil": "2026-12-19T14:15:30.334Z"
-    },
-    "pr:450": {
-      "owner": "dot:independent-ready:450",
-      "key": "pr:450",
-      "operation": "verify exact airport browser input and phone frame",
-      "expectedHead": "80c3bf6633029067747600c28cf45bcf48a369b1",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T13:55:38Z",
-      "leaseUntil": "2026-12-19T14:15:38Z"
     }
   }
 }
