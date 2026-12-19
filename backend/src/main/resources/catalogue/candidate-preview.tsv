@@ -26,6 +26,7 @@ addo-elephant-national-park	Addo Elephant National Park	ZAF	PARK	-33.43500000	25
 addu-atoll-british-loyalty-wreck	Addu Atoll British Loyalty Wreck	MDV	NATURAL_SITE	-0.63888360	73.11379000		
 admont-abbey-library	Admont Abbey Library	AUT	LANDMARK	47.57583300	14.46055600		
 adrspach-teplice-rocks	Adršpach-Teplice Rocks	CZE	NATURAL_SITE	50.61138890	16.11500000		
+aerospace-bristol	Aerospace Bristol	GBR	LANDMARK	51.52304000	-2.57875000		
 agadez-historic-centre	Agadez Historic Centre	NER	LANDMARK	16.97361000	7.99139000		
 agar-qim	Ħaġar Qim	MLT	LANDMARK	35.82783000	14.44179000		
 aggtelek-baradla-cave	Aggtelek Baradla Cave	HUN	CAVE	48.47132000	20.49543670		
@@ -58,6 +59,8 @@ al-wahbah-crater	Al Wahbah Crater	SAU	NATURAL_SITE	22.90055600	41.13944400
 al-zubarah-fort	Al Zubarah Fort	QAT	LANDMARK	25.97690000	51.04540000		
 ala-archa-national-park	Ala Archa National Park	KGZ	PARK	42.54751600	74.48455800		
 ala-kul-lake	Ala Kul Lake	KGZ	NATURAL_SITE	42.31750000	78.53556000		
+alaska-native-heritage-center	Alaska Native Heritage Center	USA	LANDMARK	61.23272000	-149.71642000		
+alaska-sealife-center	Alaska SeaLife Center	USA	LANDMARK	60.09978000	-149.44066000		
 alberobello-trulli	Alberobello Trulli	ITA	LANDMARK	40.78428000	17.23794000		
 albi-cathedral	Albi Cathedral	FRA	LANDMARK	43.92848510	2.14256990		
 alcatraz	Alcatraz Island	USA	LANDMARK	37.82670000	-122.42300000	curated:alcatraz	
@@ -146,6 +149,7 @@ arenal-volcano	Arenal Volcano	CRI	VOLCANO	10.46250000	-84.70333000
 arequipa-santa-catalina-monastery	Arequipa Santa Catalina Monastery	PER	LANDMARK	-16.39500000	-71.53667000		
 argyle-waterfall	Argyle Waterfall	TTO	WATERFALL	11.25953000	-60.58602000		
 ari-atoll-whale-shark-waters	Ari Atoll Whale Shark Waters	MDV	NATURAL_SITE	3.53923660	72.93162500		
+arizona-sonora-desert-museum	Arizona-Sonora Desert Museum	USA	LANDMARK	32.24369000	-111.16755000		
 ark-fortress-bukhara	Ark Fortress Bukhara	UZB	LANDMARK	39.77778000	64.41028000		
 arktikum	Arktikum Science Centre and Museum	FIN	LANDMARK	66.50754000	25.72598000		Arktikum
 aros-aarhus-art-museum	ARoS Aarhus Art Museum	DNK	LANDMARK	56.15389000	10.19961000		
@@ -255,6 +259,7 @@ belgrade-fortress	Belgrade Fortress	SRB	LANDMARK	44.82333000	20.45028000
 belogradchik-rocks	Belogradchik Rocks	BGR	NATURAL_SITE	43.62083330	22.68500000		
 belur-chennakeshava-temple	Belur Chennakeshava Temple	IND	LANDMARK	13.16285000	75.86041000		
 belvedere-palace-vienna	Belvedere Palace Vienna	AUT	LANDMARK	48.19417000	16.38028000		
+bempton-cliffs	Bempton Cliffs	GBR	NATURAL_SITE	54.14735000	-0.16863000		RSPB Bempton Cliffs
 ben-nevis	Ben Nevis	GBR	PEAK	56.79690000	-5.00360000	curated:ben-nevis	
 ben-youssef-madrasa	Ben Youssef Madrasa	MAR	LANDMARK	31.63194400	-7.98619400		
 benagil-cave	Benagil Cave	PRT	NATURAL_SITE	37.08720000	-8.42372000		
@@ -317,6 +322,7 @@ bodh-gaya-mahabodhi-temple	Bodh Gaya Mahabodhi Temple	IND	LANDMARK	24.69528000	8
 bodie-ghost-town	Bodie Ghost Town	USA	NATURAL_SITE	38.21222000	-119.01222000		
 bodleian-library	Bodleian Old Library	GBR	LANDMARK	51.75388900	-1.25444400		
 bojnice-castle	Bojnice Castle	SVK	LANDMARK	48.78000000	18.57778000		
+bok-tower-gardens	Bok Tower Gardens	USA	LANDMARK	27.93644000	-81.57595000		
 bolaven-plateau-tad-fane	Bolaven Plateau Tad Fane	LAO	WATERFALL	15.18245000	106.12701000		
 bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	12.02900000	-68.25300000		
 bonampak-murals	Bonampak Murals	MEX	LANDMARK	16.70392700	-91.06464100		
@@ -597,6 +603,7 @@ cueva-del-guacharo	Cueva del Guácharo	VEN	CAVE	10.17156000	-63.55363000
 cueva-ventana	Cueva Ventana	PRI	CAVE	18.37120000	-66.69150000		
 culebra-flamenco-beach	Culebra Flamenco Beach	PRI	NATURAL_SITE	18.33166700	-65.31805600		
 curieuse-island	Curieuse Island	SYC	ISLAND	-4.28333333	55.72361111		
+currumbin-wildlife-sanctuary	Currumbin Wildlife Sanctuary	AUS	LANDMARK	-28.13588900	153.48800000		
 cusco-cathedral	Cusco Cathedral	PER	LANDMARK	-13.51630000	-71.97810000		
 cusuco-national-park	Cusuco National Park	HND	PARK	15.54194444	-88.26361111		
 cuverville-island	Cuverville Island	ATA	NATURAL_SITE	-64.68333333	-62.63333333		
@@ -774,11 +781,13 @@ etretat-cliffs	Étretat Cliffs	FRA	LANDMARK	49.70640000	0.19480000
 europa-park	Europa-Park	DEU	LANDMARK	48.26833000	7.72083000		
 everest	Mount Everest	CHN|NPL	PEAK	27.98810000	86.92500000	curated:everest	
 everglades-anhinga-trail	Anhinga Trail, Everglades	USA	NATURAL_SITE	25.38166700	-80.60972200		
+evergreen-aviation-and-space-museum	Evergreen Aviation and Space Museum	USA	LANDMARK	45.20386000	-123.14294000		North American Aerospace Museum
 everland	Everland	KOR	LANDMARK	37.29389000	127.20278000		
 exuma-cays-land-and-sea-park	Exuma Cays Land and Sea Park	BHS	NATURAL_SITE	24.42000000	-76.69000000		
 exuma-pig-beach	Exuma Pig Beach	BHS	NATURAL_SITE	24.18500000	-76.46000000		
 eyjafjallajokull	Eyjafjallajökull	ISL	VOLCANO	63.63330000	-19.60000000	curated:eyjafjallajokull	
 fagatele-bay-marine-sanctuary	Fagatele Bay Marine Sanctuary	ASM	NATURAL_SITE	-14.36500000	-170.76500000		
+fairchild-tropical-botanic-garden	Fairchild Tropical Botanic Garden	USA	LANDMARK	25.67732000	-80.27172000		
 fairy-meadows	Fairy Meadows	PAK	NATURAL_SITE	35.38685278	74.58416111		
 faisal-mosque	Faisal Mosque	PAK	LANDMARK	33.72972222	73.03722222		
 fajardo-laguna-grande	Fajardo Laguna Grande	PRI	NATURAL_SITE	18.37638900	-65.62388900		
@@ -1287,6 +1296,7 @@ kilimanjaro	Mount Kilimanjaro	TZA	VOLCANO	-3.06740000	37.35560000	unesco:403
 kilmainham-gaol	Kilmainham Gaol	IRL	LANDMARK	53.34166667	-6.30944444		
 kim-il-sung-square	Kim Il Sung Square	PRK	LANDMARK	39.01953000	125.75247000		
 kimbe-bay	Kimbe Bay	PNG	NATURAL_SITE	-5.16666670	150.50000000		
+kimbell-art-museum	Kimbell Art Museum	USA	LANDMARK	32.74859000	-97.36519000		
 kinabatangan-river	Kinabatangan River	MYS	NATURAL_SITE	5.62613900	118.57261100		
 kinderdijk-windmills	Kinderdijk Windmills	NLD	LANDMARK	51.88250000	4.64944000		
 king-s-palace-museum-nyanza	King's Palace Museum Nyanza	RWA	LANDMARK	-2.36022000	29.73936000		
@@ -1503,11 +1513,13 @@ lone-pine-koala-sanctuary	Lone Pine Koala Sanctuary	AUS	LANDMARK	-27.53505000	15
 long-bay-turks-and-caicos	Long Bay Turks and Caicos	TCA	NATURAL_SITE	21.79438000	-71.65518000		
 longji-rice-terraces	Longji Rice Terraces	CHN	NATURAL_SITE	25.75000000	110.13333333		
 longmen-grottoes	Longmen Grottoes	CHN	LANDMARK	34.46667000	112.46667000	unesco:1003	
+longwood-gardens	Longwood Gardens	USA	LANDMARK	39.87127000	-75.67472000		
 los-chorros-de-la-calera	Los Chorros de la Calera	SLV	NATURAL_SITE	13.83739000	-89.72858200		
 los-haitises-national-park	Los Haitises National Park	DOM	PARK	19.00666667	-69.64194444		
 los-nevados-national-park	Los Nevados National Park	COL	PARK	4.80000000	-75.36666700		
 los-quetzales-national-park	Los Quetzales National Park	CRI	PARK	9.58611111	-83.90722222		
 los-roques-archipelago	Los Roques Archipelago	VEN	NATURAL_SITE	11.81727800	-66.94033300		
+lost-gardens-of-heligan	Lost Gardens of Heligan	GBR	LANDMARK	50.28343000	-4.80754000		
 lothal-archaeological-site	Lothal Archaeological Site	IND	LANDMARK	22.52138889	72.24944444		
 lotte-world-tower	Lotte World Tower (Seoul Sky)	KOR	LANDMARK	37.51250000	127.10277800		Seoul Sky
 lotus-temple-delhi	Lotus Temple Delhi	IND	LANDMARK	28.55332800	77.25845600		
@@ -1516,6 +1528,7 @@ louisiana-museum-of-modern-art	Louisiana Museum of Modern Art	DNK	LANDMARK	55.96
 louvre	Louvre Museum	FRA	LANDMARK	48.86060000	2.33760000	curated:louvre	
 louvre-abu-dhabi	Louvre Abu Dhabi	ARE	LANDMARK	24.53300000	54.40001000		
 louvre-lens	Louvre-Lens	FRA	LANDMARK	50.43050000	2.80434000		Musée du Louvre-Lens
+lowell-observatory	Lowell Observatory	USA	LANDMARK	35.20294000	-111.66466000		
 lower-zambezi-national-park	Lower Zambezi National Park	ZMB	PARK	-15.60000000	29.56666667		
 luang-prabang-old-town	Luang Prabang Old Town	LAO	LANDMARK	19.88889000	102.13333000		
 lukomir-village	Lukomir Village	BIH	NATURAL_SITE	43.63333300	18.18333300		
@@ -1777,7 +1790,9 @@ museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	25.29501870	5
 museum-of-memory-and-human-rights	Museum of Memory and Human Rights	CHL	LANDMARK	-33.43974000	-70.67941000		Museo de la Memoria y los Derechos Humanos
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	40.76170000	-73.97750000		
 museum-of-the-future	Museum of the Future	ARE	LANDMARK	25.21912000	55.28210000		
+museum-of-the-north-fairbanks	University of Alaska Museum of the North	USA	LANDMARK	64.85833300	-147.84222200		Museum of the North
 museum-of-tomorrow-rio	Museum of Tomorrow Rio	BRA	LANDMARK	-22.89413000	-43.17940000		
+musical-instrument-museum-phoenix	Musical Instrument Museum Phoenix	USA	LANDMARK	33.66750000	-111.97861100		
 mutnovsky-volcano	Mutnovsky Volcano	RUS	NATURAL_SITE	52.44900000	158.19600000		
 mykines-puffin-cliffs	Mykines Puffin Cliffs	FRO	NATURAL_SITE	62.10255000	-7.64497000		
 myrtos-beach	Myrtos Beach	GRC	NATURAL_SITE	38.34290000	20.53620000		
@@ -1904,6 +1919,7 @@ ongiin-khiid-monastery	Ongiin Khiid Monastery	MNG	LANDMARK	45.33980833	104.00427
 oosterschelde-storm-surge-barrier	Oosterschelde Storm Surge Barrier	NLD	LANDMARK	51.63361111	3.70444444		Oosterscheldekering
 orango-national-park	Orango National Park	GNB	PARK	11.12000000	-16.05000000		
 orava-castle	Orava Castle	SVK	LANDMARK	49.26166667	19.35805556		
+oregon-coast-aquarium	Oregon Coast Aquarium	USA	LANDMARK	44.61724000	-124.04728000		
 oresund-bridge	Øresund Bridge	DNK|SWE	LANDMARK	55.57055556	12.84944444		Öresund Bridge
 orgues-ille-sur-tet	Orgues d’Ille-sur-Têt	FRA	NATURAL_SITE	42.68594000	2.62189000		
 orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	47.30555560	28.97500000		Old Orhei|Orheiul Vechi Archaeological Landscape
@@ -1911,6 +1927,7 @@ orient-bay	Orient Bay	MAF	NATURAL_SITE	18.08700000	-63.01977000
 orinduik-falls	Orinduik Falls	BRA|GUY	WATERFALL	4.72611111	-60.03750000		
 orinoco-delta	Orinoco Delta	VEN	NATURAL_SITE	9.54490000	-62.65573700		
 orkhon-waterfall	Orkhon Waterfall	MNG	WATERFALL	46.78725000	101.96025000		
+orokonui-ecosanctuary	Orokonui Ecosanctuary	NZL	NATURAL_SITE	-45.77675000	170.60366000		
 orvieto-cathedral	Orvieto Cathedral	ITA	LANDMARK	42.71701000	12.11327400		
 osaka-castle	Osaka Castle	JPN	LANDMARK	34.68722222	135.52583333		
 oslo-opera-house	Oslo Opera House	NOR	LANDMARK	59.90694444	10.75361111		
@@ -1947,6 +1964,7 @@ palenque	Palenque	MEX	LANDMARK	17.48333000	-92.05000000
 palermo-palatine-chapel	Palermo Palatine Chapel	ITA	LANDMARK	38.11083000	13.35306000		
 pallas-yllastunturi	Pallas-Yllästunturi	FIN	NATURAL_SITE	68.15888889	24.04027778		
 palm-jumeirah	Palm Jumeirah	ARE	ISLAND	25.11805556	55.13333333		
+palm-springs-aerial-tramway	Palm Springs Aerial Tramway	USA	LANDMARK	33.83704000	-116.61417000		
 palma-cathedral	Palma Cathedral	ESP	LANDMARK	39.56737778	2.64813611		
 palmyra-ruins	Palmyra Ruins	SYR	LANDMARK	34.55417000	38.26667000		
 palo-verde-national-park	Palo Verde National Park	CRI	PARK	10.39722220	-85.32333330		
@@ -2104,6 +2122,7 @@ pyramids-giza	Pyramids of Giza	EGY	LANDMARK	29.97920000	31.13420000	unesco:86
 pyramids-of-meroe	Pyramids of Meroë	SDN	LANDMARK	16.93860000	33.74860000	unesco:1336	
 qal-at-al-bahrain	Qal'at al Bahrain	BHR	LANDMARK	26.23899000	50.51836000		
 qal-at-salah-el-din	Qal'at Salah El-Din	SYR	LANDMARK	35.59556000	36.05694000		
+qantas-founders-museum	Qantas Founders Museum	AUS	LANDMARK	-23.43986000	144.27056000		
 qasr-al-watan	Qasr Al Watan	ARE	LANDMARK	24.46225111	54.30550889		
 qasr-amra	Qasr Amra	JOR	LANDMARK	31.80181000	36.58731000		Qusayr Amra
 qassiarsuk-norse-ruins	Qassiarsuk Norse Ruins	GRL	LANDMARK	61.15222222	-45.51500000		Brattahlíð|Brattahlid
@@ -2297,6 +2316,7 @@ schonbrunn	Schönbrunn Palace	AUT	LANDMARK	48.18450000	16.31220000	unesco:786
 schwabacher-landing	Schwabacher Landing	USA	NATURAL_SITE	43.71154000	-110.67093000		
 scmaglev-railway-park	SCMAGLEV and Railway Park	JPN	LANDMARK	35.04898000	136.85106000		SCMAGLEV and Railway Park Nagoya
 scoresby-sund	Scoresby Sund	GRL	NATURAL_SITE	70.50000000	-25.00000000		
+scottish-seabird-centre	Scottish Seabird Centre	GBR	LANDMARK	56.06132000	-2.71736000		
 sea-lion-island	Sea Lion Island	FLK	NATURAL_SITE	-52.43333333	-59.08333333		
 seceda	Seceda	ITA	NATURAL_SITE	46.60061400	11.72563100		
 sechin	Cerro Sechín	PER	LANDMARK	-9.47633333	-78.25666667		
@@ -2435,6 +2455,7 @@ srirangam-ranganathaswamy-temple	Srirangam Ranganathaswamy Temple	IND	LANDMARK	1
 ss-great-britain-bristol	Brunel’s SS Great Britain	GBR	LANDMARK	51.44915000	-2.60839000		SS Great Britain
 ss-president-coolidge-wreck	SS President Coolidge Wreck	VUT	NATURAL_SITE	-15.52420000	167.23521667		
 st-andrews-bay	St Andrews Bay	SGS	NATURAL_SITE	-54.43333333	-36.18333333		
+st-fagans-national-museum	St Fagans National Museum of History	GBR	LANDMARK	51.48684000	-3.27503000		St Fagans
 st-george-s-cathedral-georgetown	St George's Cathedral Georgetown	GUY	LANDMARK	6.81277778	-58.16361111		
 st-hilarion-castle	St Hilarion Castle	CYP	LANDMARK	35.31213890	33.28108330		
 st-john-s-co-cathedral	St John's Co-Cathedral	MLT	LANDMARK	35.89777778	14.51277778		
@@ -2462,6 +2483,7 @@ storforsen	Storforsen	SWE	NATURAL_SITE	65.85139000	20.41000000
 strasbourg-cathedral	Strasbourg Cathedral	FRA	LANDMARK	48.58166667	7.75083333		
 strbske-pleso	Štrbské Pleso	SVK	NATURAL_SITE	49.12296000	20.05804000		
 stromboli	Stromboli	ITA	VOLCANO	38.78930000	15.21310000	curated:stromboli	
+strong-national-museum-of-play	The Strong National Museum of Play	USA	LANDMARK	43.15253000	-77.60105000		
 studlagil-canyon	Stuðlagil Canyon	ISL	CANYON	65.14400000	-15.30700000		
 suchitoto-santa-lucia-church	Suchitoto Santa Lucía Church	SLV	LANDMARK	13.93649100	-89.02543400		
 suez-canal-port-said	Suez Canal at Port Said	EGY	LANDMARK	31.27398000	32.29228000		Suez Canal
@@ -2688,6 +2710,7 @@ u-bein-bridge	U Bein Bridge	MMR	LANDMARK	21.89138889	96.05611111
 ubirr-rock-art	Ubirr Rock Art	AUS	LANDMARK	-12.40946111	132.95926667		
 udaipur-city-palace	Udaipur City Palace	IND	LANDMARK	24.57600000	73.68300000		
 udawalawe-national-park	Udawalawe National Park	LKA	PARK	6.43833333	80.88833333		
+udvar-hazy-center	Steven F. Udvar-Hazy Center	USA	LANDMARK	38.91067000	-77.44441000		
 udzungwa-mountains-national-park	Udzungwa Mountains National Park	TZA	PARK	-7.80000000	36.68333333		
 uffizi-gallery	Uffizi Gallery	ITA	LANDMARK	43.76830000	11.25530000		
 ugam-chatkal-national-park	Ugam Chatkal National Park	UZB	PARK	41.49519000	70.05867000		
@@ -3194,6 +3217,7 @@ western-wall	Western Wall	ISR	LANDMARK	31.77670000	35.23450000
 westman-islands	Westman Islands	ISL	ISLAND	63.44448000	-20.27351000		
 westminster-abbey	Westminster Abbey	GBR	LANDMARK	51.49944400	-0.12750000		
 weta-workshop-wellington	Wētā Workshop Wellington	NZL	LANDMARK	-41.30635000	174.82425000		Wētā Cave
+whanganui-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	-39.27105000	174.97239000		Whanganui Bridge to Nowhere
 wharariki-beach	Wharariki Beach	NZL	NATURAL_SITE	-40.50600000	172.67000000		
 whistler-peak-to-peak	Whistler Peak to Peak	CAN	NATURAL_SITE	50.06944444	-122.94583333		
 white-bay-jost-van-dyke	White Bay Jost Van Dyke	VGB	NATURAL_SITE	18.44122000	-64.76299000		
@@ -3247,6 +3271,7 @@ zaanse-schans	Zaanse Schans	NLD	LANDMARK	52.47388889	4.81638889
 zabid-historic-mosque	Zabid Historic Mosque	YEM	LANDMARK	14.19593000	43.31258000		
 zadar-sea-organ	Zadar Sea Organ	HRV	LANDMARK	44.11722222	15.22000000		
 zakouma-national-park	Zakouma National Park	TCD	PARK	10.84777778	19.64777778		
+zealandia-ecosanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	-41.29085000	174.75344000		Zealandia Ecosanctuary
 zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	-22.24121000	14.35355000		
 zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	-33.90840000	18.42300000		
 zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	46.49200000	13.73780000		
