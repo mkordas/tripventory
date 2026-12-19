@@ -300,4 +300,20 @@ class ExploreMapTest {
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 10.0, osmAvailable = false))
         assertEquals(Basemap.OSM, resolveEffectiveBasemap(Basemap.OSM, zoom = 4.0, osmAvailable = true))
     }
+
+    @Test
+    fun frameProjectionMatchesSinglePointAcrossDateLineAndRefreshesBetweenFrames() {
+        val cam = camera(lat = -17.7, lon = 179.0, zoom = 5.5, density = 2f)
+        val points = listOf(GeoPoint(-17.7, -179.9), GeoPoint(-17.7, 178.0), GeoPoint(85.0, 0.0))
+        val before = points.map(cam::project)
+        val firstFrame = cam.projector()
+        assertEquals(before, points.map(firstFrame))
+
+        cam.moveTo(GeoPoint(52.0, 21.0), 8.0)
+        cam.updateViewport(IntSize(390, 844), 1f)
+        val after = points.map(cam::project)
+        assertFalse(before == after)
+        assertEquals(after, points.map(cam.projector()))
+        assertEquals(before, points.map(firstFrame))
+    }
 }

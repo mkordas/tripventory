@@ -486,9 +486,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        // Compose testTags render as DOM ids.
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        // A transient suggestion and the settled map result share a tag prefix.
+        // Open the settled result using its explicit detail affordance.
+        val result = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
+        result.waitFor()
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
+        result.locator("#explore-place-open-$expectedSightId").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-set-world_icons_250").clickCompose()
@@ -772,8 +777,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone repeat Want and conflicting change are clear and recoverable`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#explore-toggle-map").clickCompose()
+        val map = page.locator("#explore-sight-map")
+        map.waitFor()
+        // The global Full list toggle is distinct from expanding the local phone sheet.
+        // Measure the real canvas target after the map and its mobile layout are mounted.
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
+        map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         row.clickCompose()

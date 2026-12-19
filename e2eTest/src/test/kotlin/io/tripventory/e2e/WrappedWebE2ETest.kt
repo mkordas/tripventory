@@ -187,6 +187,28 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // state before measuring the canvas target, then require a real mode transition.
         page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        // Cards takes focus on entry. Its bring-into-view scroll can start after the
+        // chips have held still for several frames below the Achievements header.
+        // Wait for the studio title row at the top of the list before measuring Video.
+        // Compose semantics live in a shadow root. Resolve them with Playwright locators,
+        // then sample both bounds atomically in the same frame.
+        val headerNodes = listOf(
+            page.locator("#main-scroll-list").elementHandle(),
+            page.locator("#wrapped-back").elementHandle()
+        )
+        try {
+            page.waitForFunction(
+                """([listNode, backNode]) => {
+                    if (!listNode.isConnected || !backNode.isConnected) return false;
+                    const list = listNode.getBoundingClientRect();
+                    const back = backNode.getBoundingClientRect();
+                    return list.height > 0 && back.height > 0 &&
+                        back.top >= list.top && back.top <= list.top + back.height;
+                }""", headerNodes
+            ).dispose()
+        } finally {
+            headerNodes.forEach { it.dispose() }
+        }
         val videoTab = page.locator("#wrapped-tab-video")
         videoTab.clickComposeInMainList()
         try {
