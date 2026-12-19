@@ -64,8 +64,7 @@ class UnescoCatalogImporterIntegrationTest {
 
     @Test
     fun `reviewed mapping makes the curated sight the UNESCO entity instead of a duplicate`() {
-        importer.importCatalog()
-        setSync.sync()
+        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
         // Colosseum (91) is a curated World Icons sight; the startup run linked it by the reviewed map.
         val colosseum = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum' LIMIT 1", UUID::class.java))
         assertEquals(colosseum, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '91'", UUID::class.java))
@@ -85,8 +84,7 @@ class UnescoCatalogImporterIntegrationTest {
 
     @Test
     fun `Great Wall and Iguazu expose related UNESCO properties without merging identities`() {
-        importer.importCatalog()
-        setSync.sync()
+        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
         val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_ICONS_250",
             io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
         val wall = rows.single { it.rank == 9 }
@@ -104,7 +102,10 @@ class UnescoCatalogImporterIntegrationTest {
             { rs, _ -> rs.getObject(1, UUID::class.java) })
         assertEquals(3, owners.toSet().size)
         assertTrue(owners.none { it.toString() == falls.geoEntityId || it.toString() == wall.geoEntityId })
-        assertEquals(loader.sites.size, setSync.sync())
+        assertEquals(loader.sites.size, count(
+            "SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id " +
+                "WHERE c.collection_code = 'WORLD_UNESCO' AND e.active"
+        ))
         assertTrue(sightRepository.unescoEditionAvailable())
     }
 
@@ -183,8 +184,7 @@ class UnescoCatalogImporterIntegrationTest {
 
     @Test
     fun `complete membership is proven by identity and uses canonical art key`() {
-        importer.importCatalog()
-        setSync.sync()
+        // Observe the ApplicationRunners' real startup state; normalization here would mask regressions.
         assertTrue(sightRepository.unescoEditionAvailable())
         val ref = loader.sites.first { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } }.unescoRef
         val id = jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, ref)!!
