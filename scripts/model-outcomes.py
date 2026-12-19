@@ -71,7 +71,7 @@ def pushes(commits, checks, reviews=()):
 
     Only the head of each push gets check runs, so a commit with check runs marks one pushed head,
     merges included. A head is red when a completed run failed; cancelled, skipped and unfinished runs
-    are not failures. A fix push is a head pushed after a red head or after a CHANGES_REQUESTED review,
+    are not failures. A claim with no checked head after it is never a first pass. A fix push is a head pushed after a red head or after a CHANGES_REQUESTED review,
     so draft progress, status commits and merges of main on a green branch never count as fixes.
     `checks(sha)` returns a commit's check runs and `reviews` the PR's reviews.
     """
@@ -92,7 +92,8 @@ def pushes(commits, checks, reviews=()):
         if previous is not None and (previous[1] or any(previous[0] < at <= date for at in changes)):
             fixes += 1
         previous = (date, red)
-    clean = not changes and not any(red for _, red in heads)
+    # Without a checked head after the claim nothing was measured, so it is never a first pass.
+    clean = bool(heads) and not changes and not any(red for _, red in heads)
     return clean, fixes
 
 

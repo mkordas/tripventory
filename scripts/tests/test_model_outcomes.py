@@ -47,7 +47,7 @@ class ModelOutcomesTest(unittest.TestCase):
         self.assertEqual((False, 1), M["pushes"](commits, look, review))  # c3 answers the review
         approved = [{"state": "APPROVED", "submitted_at": "2026-12-01T03:30:00Z"}]
         self.assertEqual((True, 0), M["pushes"](commits, look, approved))
-        self.assertEqual((True, 0), M["pushes"](commits[:1], look))  # abandoned after the claim
+        self.assertEqual((False, 0), M["pushes"](commits[:1], look))  # no checked head after the claim
         self.assertIsNone(M["pushes"](commits[1:], look))  # no claim commit: not measurable
 
     def test_collect_pages_commits_and_skips_unmeasurable_claims(self):
