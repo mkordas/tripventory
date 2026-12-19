@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:452": {
+      "owner": "dot:manual:records_10:452",
+      "key": "pr:452",
+      "operation": "retain real keyboard focus in Airport Tools",
+      "expectedHead": "fdd394abefa5b12191d840d2b5af1aace3d51cb0",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:15:51.551Z",
+      "leaseUntil": "2026-12-19T10:35:51.551Z"
+    }
+  }
 }
