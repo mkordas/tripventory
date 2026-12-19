@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "trophy-unlocked-art-wide-dark",
+      "desktop"
+    ],
+    [
+      "trophy-unlocked-art-phone-dark",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 160,
+      "order": 0,
+      "patterns": [
+        "*trophycard*",
+        "*achievementartwork*",
+        "*achievementsscreen*"
+      ]
+    }
+  ]
+}

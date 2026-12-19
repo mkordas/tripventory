@@ -44,7 +44,7 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(strings.text(trophy.family.titleKey), fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAchievements.THRESHOLD, tier.threshold), style = MaterialTheme.typography.bodySmall)
-                if (tier.evidenceArt.isNotEmpty()) {
+                if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(top = 8.dp)
@@ -57,6 +57,7 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
                                 state = InkState.INKED,
                                 size = 32.dp,
                                 reducedMotion = true,
+                                readyTestTag = "trophy-evidence-art-${art.id}",
                                 contentDescription = strings.text(
                                     UiTextAchievements.MEMBER_ART,
                                     art.name ?: strings.text(trophy.family.titleKey)

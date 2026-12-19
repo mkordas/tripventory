@@ -17,6 +17,64 @@ import java.util.regex.Pattern
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `unlocked World Icons trophy displays named loaded miniatures after filtering`() = withFailureArtifact {
+        page.route(Pattern.compile("""/api/v1/achievements$""")) { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                .setContentType("application/json")
+                .setBody("""
+                    {"families":[{
+                      "familyId":"world_icons","titleKey":"achievement.family.world_icons.title",
+                      "setId":"world_icons","resolved":true,"collected":2,"total":3,"highest":"RARE",
+                      "tiers":[
+                        {"tier":"RARE","threshold":2,"unlocked":true,"evidenceArt":[
+                          {"id":"fixture-eiffel","name":"Eiffel Tower","artKey":"sight-eiffel-tower","categoryCode":"LANDMARK"},
+                          {"id":"fixture-matterhorn","name":"Matterhorn","artKey":"sight-matterhorn","categoryCode":"MOUNTAIN"}
+                        ]},
+                        {"tier":"EPIC","threshold":3,"unlocked":false,"evidenceArt":[
+                          {"id":"fixture-locked","name":"Eiffel Tower","artKey":"sight-eiffel-tower","categoryCode":"LANDMARK"}
+                        ]}
+                      ]
+                    }]}
+                """.trimIndent()))
+        }
+        page.navigate("$webBaseUrl/#/achievements")
+        val trophy = page.locator("#trophy-world_icons-rare")
+        val locked = page.locator("#trophy-world_icons-epic")
+        locked.waitFor()
+        assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
+        val rare = page.locator("#cabinet-filter-rare")
+        rare.clickComposeInMainList()
+        locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val strip = trophy.locator("#trophy-member-art-world_icons-rare")
+        fun capture(id: String) {
+            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+                strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
+                    it.waitFor()
+                    assertEquals("Collected place: $name", it.getAttribute("aria-label"))
+                }
+            }
+            trophy.getByText("Unlocked", Locator.GetByTextOptions().setExact(true)).waitFor()
+            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            val bounds = checkNotNull(trophy.boundingBox())
+            val viewport = checkNotNull(page.viewportSize())
+            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
+                bounds.y + bounds.height <= viewport.height, "The entire trophy must be on-screen before capture")
+            for (miniature in art) {
+                val image = checkNotNull(miniature.boundingBox())
+                assertTrue(image.width > 0 && image.height > 0 &&
+                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
+                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
+                    "Loaded artwork must fit inside the actual trophy card")
+            }
+            captureEvidence(id, stable = true)
+        }
+        capture("trophy-unlocked-art-wide-dark")
+        page.setViewportSize(390, 844)
+        capture("trophy-unlocked-art-phone-dark")
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("polish")
     @Tag("mobile")
     fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
