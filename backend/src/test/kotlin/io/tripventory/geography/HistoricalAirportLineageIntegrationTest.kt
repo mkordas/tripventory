@@ -66,7 +66,7 @@ class HistoricalAirportLineageIntegrationTest {
         )
         assertEquals(listOf("VHHH", "VHHX"), rows.map { it["source_ident"] })
         assertEquals("1998-07-05", rows.single { it["source_ident"] == "VHHX" }["valid_to"].toString())
-        assertEquals("wikipedia:Kai_Tak_Airport", rows.single { it["source_ident"] == "VHHX" }["source_code"])
+        assertEquals("https://www.cad.gov.hk/reports/an1998-99/c1_dr.pdf#page=1", rows.single { it["source_ident"] == "VHHX" }["source_code"])
         importer.import("ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code\nVHHX,closed,Kai Tak Airport,22.3292,114.1989,HK,Hong Kong,,VHHX")
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM geo_entity_identifier WHERE identifier_type = 'IATA_LINEAGE' AND identifier_value = 'HKG'", Int::class.java))
     }
@@ -85,7 +85,7 @@ class HistoricalAirportLineageIntegrationTest {
     fun `the cutover day resolves the three-letter code to the new airport while the old airport rejects later flights`() {
         assertEquals("VHHH", airportOf(fly("KRK", "HKG", "1998-07-05T10:00", "1998-07-06T06:00").id, "destination_airport_id"))
         val closed = assertThrows<IllegalArgumentException> { fly("KRK", "VHHX", "2001-03-01T10:00", "2001-03-02T06:00") }
-        assertTrue("wikipedia:Kai_Tak_Airport" in closed.message!!)
+        assertTrue("https://www.cad.gov.hk/reports/an1998-99/c1_dr.pdf#page=1" in closed.message!!)
     }
 
     @Test
