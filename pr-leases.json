@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "deep902",
-      "key": "pr:382",
-      "operation": "fix(explore): derive short search hint from content width",
-      "expectedHead": "2eeffaf2b0be13cd96f65519cefd7a5d61f0122a",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T08:04:10.144Z",
-      "leaseUntil": "2026-12-19T08:24:10.144Z"
-    }
-  }
+  "leases": {}
 }
