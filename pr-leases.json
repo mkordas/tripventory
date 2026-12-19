@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:438": {
+      "owner": "Fix & Verify 19.12 13:13 CET #438",
+      "key": "pr:438",
+      "operation": "merge main into PR branch",
+      "expectedHead": "056920488e55542f0d97771c9eb7ce74078eaece",
+      "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
+      "acquiredAt": "2026-12-19T12:14:03.897Z",
+      "leaseUntil": "2026-12-19T12:34:03.897Z"
+    }
+  }
 }
