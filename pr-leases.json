@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot:all-pr-10:trophy-evidence-453",
-      "key": "pr:453",
-      "operation": "test(achievements): capture unlocked trophy miniatures",
-      "expectedHead": "b6620f2ee32c2f4404716005d16c38495f5a5bf9",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:34:36.232Z",
-      "leaseUntil": "2026-12-19T11:54:36.232Z"
-    }
-  }
+  "leases": {}
 }
