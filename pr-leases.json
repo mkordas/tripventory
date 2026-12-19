@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:screenshot-ownership-diagnostic": {
-      "owner": "dot:test1245:screenshot-ownership",
-      "key": "new:screenshot-ownership-diagnostic",
-      "operation": "test(ci): explain missing screenshot scenario ownership",
-      "expectedHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:47:46.657Z",
-      "leaseUntil": "2026-12-19T12:07:46.657Z"
-    }
-  }
+  "leases": {}
 }
