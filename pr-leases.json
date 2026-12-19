@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "dot:interaction437:382",
+      "key": "pr:382",
+      "operation": "test(explore): deny geolocation without intercepting the app document",
+      "expectedHead": "9bdbe7ab356eeebb54721a1b20da789c8df6427c",
+      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
+      "acquiredAt": "2026-12-19T03:38:08.260Z",
+      "leaseUntil": "2026-12-19T03:58:08.260Z"
+    }
+  }
 }
