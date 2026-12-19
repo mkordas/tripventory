@@ -9,6 +9,13 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:05:25.235Z",
       "leaseUntil": "2026-12-19T01:25:25.235Z"
+    },
+    "pr:369": {
+      "owner": "unblock-visual-369-1797642328145",
+      "expectedHead": "42e8e625316f13f201b5afbf0889f4680dec2ece",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:05:33.171Z",
+      "leaseUntil": "2026-12-19T01:10:33.171Z"
     }
   }
 }
