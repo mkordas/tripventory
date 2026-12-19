@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:417": {
+      "owner": "dot:recovery1053:body:417",
+      "key": "pr:417",
+      "operation": "Update verified airport CI evidence on exact head",
+      "expectedHead": "e41bfae4f0ae672fd1491fcda6aa68c1c155850b",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T09:53:36.533Z",
+      "leaseUntil": "2026-12-19T10:13:36.533Z"
+    }
+  }
 }
