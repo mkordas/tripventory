@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344:exact-scope-tests",
+      "key": "pr:344",
+      "operation": "stage exact scope and shared rank tests",
+      "expectedHead": "50ec236cb58ac7ff2665b284df28f832803a76c5",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:05:14.941Z",
+      "leaseUntil": "2026-12-19T14:16:14.941Z"
+    }
+  }
 }
