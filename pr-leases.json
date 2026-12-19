@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "quality930",
-      "key": "pr:382",
-      "operation": "fix(explore): resolve hint width in the toolbar constraints scope",
-      "expectedHead": "eee7a67b8799788881521e2cd96ffd19dad018be",
-      "baseHead": "711803cc8020fc83ae7b63774ba783f505385e86",
-      "acquiredAt": "2026-12-19T08:28:53.162Z",
-      "leaseUntil": "2026-12-19T08:48:53.162Z"
-    }
-  }
+  "leases": {}
 }
