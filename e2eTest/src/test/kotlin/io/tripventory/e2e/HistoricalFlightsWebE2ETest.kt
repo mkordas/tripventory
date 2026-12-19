@@ -17,6 +17,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Lost to Time shelf opens the same historical flight from the keyboard`() = withFailureArtifact {
         val (flight, shelf) = openArchiveShelf()
+        // Keep keyboard setup identical in smoke and evidence runs.
         shelf.scrollComposeIntoView()
         captureEvidence("lost-to-time-wide")
 
@@ -60,8 +61,8 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(200, response.status())
         assertFalse(response.text().contains("\"flightId\""), "The real shelf API must return no historical contacts")
-        val explorer = page.locator("#airport-explorer")
-        explorer.scrollComposeIntoView(bottomInset = 88.0)
+        // Compose the explorer before asserting that the historical shelf is absent.
+        page.locator("#airport-explorer").scrollComposeIntoView(bottomInset = 88.0)
         assertThat(page.locator("#lost-to-time")).hasCount(0)
         captureEvidence("lost-to-time-empty-phone")
     }
@@ -94,8 +95,10 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertEquals(200, response.status())
         assertThat(failure).hasCount(0)
         assertThat(page.locator("#lost-to-time-$flight-ARRIVAL")).isVisible()
-        page.locator("#lost-to-time").scrollComposeIntoView()
-        captureEvidence("lost-to-time-recovered-wide")
+        if (evidenceRequested("lost-to-time-recovered-wide")) {
+            page.locator("#lost-to-time").scrollComposeIntoView()
+            captureEvidence("lost-to-time-recovered-wide")
+        }
         assertEquals(2, requests, "Retry should do exactly one additional shelf request")
         // Consume only the single, scoped fixture response. Leave unrelated browser
         // errors and 5xx responses for the shared diagnostics to catch.
