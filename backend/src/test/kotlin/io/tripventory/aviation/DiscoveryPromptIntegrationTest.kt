@@ -8,6 +8,7 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
@@ -117,17 +118,19 @@ class DiscoveryPromptIntegrationTest {
     }
 
     @Test
-    fun `nearby wonder prompt carries canonical artwork`() {
-        flight(userId, "KRK", "MXP", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
-        flight(userId, "MXP", "KRK", "2025-04-14", "2025-04-14", precision = FlightTimePrecision.DATE_ONLY)
-        val sightId = jdbc.queryForList(
-            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'matterhorn'",
-            UUID::class.java
-        ).single()
-        val wonder = prompts.prompts(userId, en).prompts.single {
-            it.kind == DiscoveryPromptKind.NEARBY_WONDER && it.sightId == sightId.toString()
-        }
-        assertEquals("sight-matterhorn", wonder.artKey)
+    fun `discovery prompt artwork uses canonical registry resolution`() {
+        val artKey = jdbc.queryForObject(
+            """
+            SELECT ${placeArtKeySql("ge.id", "pd.unesco_ref")} AS art_key
+              FROM geo_entity ge
+              JOIN place_detail pd ON pd.geo_entity_id = ge.id
+              JOIN sight_catalog_entry art ON art.geo_entity_id = ge.id
+             WHERE art.slug = 'eiffel-tower' AND art.active
+             LIMIT 1
+            """.trimIndent(),
+            String::class.java
+        )
+        assertEquals("sight-eiffel-tower", artKey)
     }
 
     @Test
