@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-impact": {
+      "owner": "independent-ready391-ci-perf-c-20261219",
+      "key": "new:ci-impact",
+      "operation": "create-draft-e2e-metrics-fixture-scope",
+      "expectedHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:28:31.000Z",
+      "leaseUntil": "2026-12-19T14:48:31.000Z"
+    }
+  }
 }
