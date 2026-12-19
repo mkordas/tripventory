@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:369": {
-      "owner": "recovery923",
-      "key": "pr:369",
-      "operation": "fix(ci): run quiet map Chromium on supported Ubuntu",
-      "expectedHead": "7a17f44d406d9ffc0425ffa7d00b72cc5933638c",
-      "baseHead": "711803cc8020fc83ae7b63774ba783f505385e86",
-      "acquiredAt": "2026-12-19T08:22:29.629Z",
-      "leaseUntil": "2026-12-19T08:42:29.629Z"
-    }
-  }
+  "leases": {}
 }
