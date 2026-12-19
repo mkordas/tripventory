@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-build-latency": {
-      "owner": "dot:manual:records_10:ci-build-latency",
-      "key": "new:ci-build-latency",
-      "operation": "publish batched CommitCapture test fixtures",
-      "expectedHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T13:56:56.103Z",
-      "leaseUntil": "2026-12-19T14:11:56.103Z"
-    }
-  }
+  "leases": {}
 }
