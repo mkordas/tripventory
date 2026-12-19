@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot-interaction-1937",
+      "key": "pr:344",
+      "operation": "fix(explore): restore score slider accessibility import",
+      "expectedHead": "80a351bd6dbb3db1eff2397431f4e42943424702",
+      "baseHead": "27e0adf23dc6e7ddc98882b9bba314f30e65841a",
+      "acquiredAt": "2026-12-19T18:38:58.233Z",
+      "leaseUntil": "2026-12-19T18:58:58.233Z"
+    }
+  }
 }
