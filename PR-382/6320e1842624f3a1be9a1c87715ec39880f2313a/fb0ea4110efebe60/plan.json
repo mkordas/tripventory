@@ -1,0 +1,18 @@
+{
+  "pr": 382,
+  "head": "6320e1842624f3a1be9a1c87715ec39880f2313a",
+  "revision": "6320e1842624f3a1be9a1c87715ec39880f2313a",
+  "spec": "explore-lenses",
+  "views": [
+    "explore-lens-controls-phone",
+    "explore-around-fallback-phone",
+    "explore-around-radius-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-lens-controls-phone": "mobile",
+    "explore-around-fallback-phone": "mobile",
+    "explore-around-radius-wide": "desktop"
+  },
+  "key": "fb0ea4110efebe60"
+}
