@@ -76,7 +76,7 @@ jobs:
           python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --scope-only
           scope="$RUNNER_TEMP/performance-results/scope.json"
           echo "selected=$(jq -r '.selected | length > 0' "$scope")" >> "$GITHUB_OUTPUT"
-          echo "calibrate=$(jq -r 'any(.changed_paths[]; . == "scripts/performance_compare.py" or . == "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt")' "$scope")" >> "$GITHUB_OUTPUT"
+          echo "calibrate=$(jq -r '.calibrate' "$scope")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
         if: steps.reuse.outputs.passed != 'true' && (steps.scope.outputs.selected == 'true' || steps.scope.outputs.calibrate == 'true')
         with:

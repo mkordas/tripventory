@@ -61,7 +61,19 @@ NON_BENCHMARK_FILES = frozenset({
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured
 # by the ordinary paired baseline/candidate comparison.
-COMPARISON_TOOLING = frozenset({"scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"})
+COMPARISON_TOOLING = frozenset({
+    ".github/workflows/performance.yml",
+    "scripts/performance_compare.py",
+    "scripts/tests/test_performance_compare.py",
+    "scripts/tests/test_performance_workflow_reuse.py",
+})
+# A workflow edit must still exercise the real calibration harness. Policy
+# fixture edits are covered by the workflow's Python tests without running Gradle.
+CALIBRATION_INPUTS = frozenset({
+    ".github/workflows/performance.yml",
+    "scripts/performance_compare.py",
+    "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt",
+})
 
 
 def select_benchmarks(paths):
@@ -354,6 +366,7 @@ def write_scope(base, candidate, output):
     (output / "scope.json").write_text(json.dumps({
         "changed_paths": sorted(paths), "selected": sorted(selected),
         "not_measured": sorted(BENCHMARKS.keys() - selected),
+        "calibrate": not CALIBRATION_INPUTS.isdisjoint(paths),
     }, indent=2) + "\n")
     return selected
 

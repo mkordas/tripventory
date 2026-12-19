@@ -142,6 +142,24 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/next-local-extra.zsh"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/tests/test_next_local_extra.py"]))
 
+    def test_performance_workflow_calibrates_without_benchmarking_unchanged_product(self):
+        workflow = ".github/workflows/performance.yml"
+        proof_fixture = "scripts/tests/test_performance_workflow_reuse.py"
+        for changes, expected, calibrate in (
+            ({workflow, proof_fixture}, set(), True),
+            ({proof_fixture}, set(), False),
+            ({workflow, "backend/src/main/Query.kt"}, {"backend"}, True),
+            ({workflow, "shared/src/commonMain/Index.kt"}, set(perf.BENCHMARKS), True),
+            ({".github/workflows/ci.yml"}, set(perf.BENCHMARKS), False),
+            ({"shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreIndexBenchmarkTest.kt"},
+             set(perf.BENCHMARKS), True),
+        ):
+            with self.subTest(changes=changes), tempfile.TemporaryDirectory() as directory:
+                with patch.object(perf, "changed_paths", return_value=changes):
+                    target = Path(directory)
+                    self.assertEqual(expected, perf.write_scope(target, target, target))
+                    self.assertEqual(calibrate, json.loads((target / "scope.json").read_text())["calibrate"])
+
     def test_comparator_tooling_uses_calibration_without_product_comparison(self):
         paths = ["scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"]
         for exact in ([paths[0]], [paths[1]], paths):
@@ -157,7 +175,7 @@ class ScopeTest(unittest.TestCase):
             "shared/src/commonMain/kotlin/io/tripventory/shared/domain/RarityTier.kt",
             "shared/src/commonTest/kotlin/io/tripventory/shared/explore/ExploreFixtures.kt",
             "shared/build.gradle.kts", "backend/build.gradle.kts", "gradle/libs.versions.toml",
-            ".github/workflows/performance.yml", "unclassified/new-input.tsv",
+            ".github/workflows/performance-unknown.yml", "unclassified/new-input.tsv",
         ):
             with self.subTest(path=path):
                 self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([path]))
