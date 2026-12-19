@@ -1,10 +1,10 @@
 {
   "pr": 453,
-  "head": "73a83fe35dd65b3e598f05cd0f9639919ba2f801",
-  "revision": "73a83fe35dd65b3e598f05cd0f9639919ba2f801",
-  "spec": "flight-questions-wide-dark, flight-questions-phone-dark, flight-nearby-sights-wide-dark, flight-nearby-sight-dialog-dark, flight-nearby-sights-phone-dark, flight-nearby-visit-dialog-phone-dark, discovery-inbox-miniature-wide-dark, trophy-unlocked-art-wide-dark, trophy-unlocked-art-phone-dark, signature-explore-matterhorn-map-phone-dark, explore-miniature-cluster-phone-dark, explore-miniature-cluster-drilldown-phone-dark",
+  "head": "c39b0941f42ea954b4c9ed2140b198914723c03e",
+  "revision": "c39b0941f42ea954b4c9ed2140b198914723c03e",
+  "spec": "overview-collected-emblem-wide-dark, flight-questions-phone-dark, flight-nearby-sights-wide-dark, flight-nearby-sight-dialog-dark, flight-nearby-sights-phone-dark, flight-nearby-visit-dialog-phone-dark, discovery-inbox-miniature-wide-dark, trophy-unlocked-art-wide-dark, trophy-unlocked-art-phone-dark, signature-explore-matterhorn-map-phone-dark, explore-miniature-cluster-phone-dark, explore-miniature-cluster-drilldown-phone-dark",
   "views": [
-    "flight-questions-wide-dark",
+    "overview-collected-emblem-wide-dark",
     "flight-questions-phone-dark",
     "flight-nearby-sights-wide-dark",
     "flight-nearby-sight-dialog-dark",
@@ -26,11 +26,11 @@
     "flight-nearby-sights-phone-dark": "mobile",
     "flight-nearby-visit-dialog-phone-dark": "mobile",
     "discovery-inbox-miniature-wide-dark": "desktop",
-    "flight-questions-wide-dark": "desktop",
     "flight-questions-phone-dark": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
     "signature-explore-matterhorn-map-phone-dark": "mobile",
     "trophy-unlocked-art-wide-dark": "desktop",
     "trophy-unlocked-art-phone-dark": "mobile"
   },
-  "key": "aa606ca20ec2a36a"
+  "key": "da1eed61bac3036e"
 }
