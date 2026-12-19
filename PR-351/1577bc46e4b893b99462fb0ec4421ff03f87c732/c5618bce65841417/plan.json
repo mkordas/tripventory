@@ -1,0 +1,18 @@
+{
+  "pr": 351,
+  "head": "1577bc46e4b893b99462fb0ec4421ff03f87c732",
+  "revision": "1577bc46e4b893b99462fb0ec4421ff03f87c732",
+  "spec": "dream-map",
+  "views": [
+    "explore-dream-map-phone",
+    "explore-dream-map-populated-wide",
+    "explore-dream-map-populated-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-dream-map-phone": "mobile",
+    "explore-dream-map-populated-wide": "desktop",
+    "explore-dream-map-populated-phone": "mobile"
+  },
+  "key": "c5618bce65841417"
+}
