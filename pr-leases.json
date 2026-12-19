@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:458": {
-      "owner": "Dot Polish 19.12 13:41 CET",
-      "key": "pr:458",
-      "operation": "test(ci): exercise screenshot owner diagnostics through the Kotlin source parser",
-      "expectedHead": "49461ace1cdbd60cde4af2149b439237355c9723",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:40:55.322Z",
-      "leaseUntil": "2026-12-19T13:00:55.322Z"
-    }
-  }
+  "leases": {}
 }
