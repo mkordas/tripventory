@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:391": {
-      "owner": "dot:recovery353:391",
-      "key": "pr:391",
-      "operation": "remove duplicate mobile import error",
-      "expectedHead": "802781f3221c12dcaa5ee5c478f13d9d78ad7abb",
-      "baseHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
-      "acquiredAt": "2026-12-19T02:54:17.392Z",
-      "leaseUntil": "2026-12-19T03:14:17.392Z"
-    }
-  }
+  "leases": {}
 }
