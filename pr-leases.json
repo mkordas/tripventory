@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "visual934",
+      "key": "pr:369",
+      "operation": "test(explore): verify quiet map attribution on phone screenshots",
+      "expectedHead": "6ad45c1d129fb648e3568c6fdb45d3c149dfbf0f",
+      "baseHead": "711803cc8020fc83ae7b63774ba783f505385e86",
+      "acquiredAt": "2026-12-19T08:36:31.291Z",
+      "leaseUntil": "2026-12-19T08:56:31.291Z"
+    }
+  }
 }
