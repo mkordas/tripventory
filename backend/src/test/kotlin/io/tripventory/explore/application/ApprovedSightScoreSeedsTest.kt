@@ -1,5 +1,7 @@
 package io.tripventory.explore.application
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,12 +19,31 @@ class ApprovedSightScoreSeedsTest {
             assertTrue(it in ApprovedSightScoreSeeds.ownerScores)
         }
         assertEquals("1645", entries.getValue("dholavira").binding?.externalId)
-        listOf("acropolis", "serengeti", "yellowstone", "yosemite", "dubrovnik-old-town", "himeji-castle", "lalibela", "plitvice-lakes").forEach { id ->
-            val binding = requireNotNull(entries.getValue(id).binding)
-            assertEquals("TRIPVENTORY_CURATED_SIGHT", binding.sourceCode, id)
-            assertEquals(id, binding.externalId)
+        val unesco = UnescoCatalogLoader()
+        val targets = ApprovedSightScoreSeeds.publicationTargets(unesco.curatedLinks).associateBy { it.entry.researchId }
+        val exactLinks = unesco.curatedLinks.associate { it.slug to it.unescoRef }
+        val dual = entries.keys.intersect(exactLinks.keys).filter { entries.getValue(it).binding != null }
+        assertEquals(16, dual.size)
+        for (id in dual) {
+            val ref = exactLinks.getValue(id)
+            val target = targets.getValue(id)
+            assertEquals(UnescoCatalogLoader.SOURCE_CODE, target.binding.sourceCode, id)
+            assertEquals(ref, target.binding.externalId, id)
+            assertEquals(UnescoCatalogLoader.entityId(ref), target.binding.expectedId, id)
+            assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$id"), target.reconciledId, id)
         }
+        assertNull(targets.getValue("dholavira").reconciledId)
         assertEquals("TRIPVENTORY_CURATED_SIGHT", entries.getValue("matterhorn").binding?.sourceCode)
+    }
+
+    @Test
+    fun `publishing the same canonical attraction under both formats is rejected`() {
+        val target = ApprovedSightScoreSeeds.entries.single { it.researchId == "acropolis" }
+        val curated = target.copy(binding = ApprovedSightScoreSeeds.Binding(
+            "TRIPVENTORY_CURATED_SIGHT", "acropolis",
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:acropolis"),
+        ))
+        assertFails { ApprovedSightScoreSeeds.publicationTargets(UnescoCatalogLoader().curatedLinks, listOf(target, curated)) }
     }
 
     @Test

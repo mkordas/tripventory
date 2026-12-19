@@ -1,6 +1,7 @@
 package io.tripventory.explore.application
 
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.geography.unesco.UnescoCuratedLink
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -22,6 +23,25 @@ internal object ApprovedSightScoreSeeds {
 
     data class Binding(val sourceCode: String, val externalId: String, val expectedId: UUID)
     data class Entry(val researchId: String, val binding: Binding?, val score: SightScore)
+
+    data class PublicationTarget(val entry: Entry, val binding: Binding, val reconciledId: UUID?)
+
+    /** The external ID is authoritative; only an audited identity link may point it at a different UUID. */
+    fun publicationTargets(links: List<UnescoCuratedLink>, source: List<Entry> = entries): List<PublicationTarget> {
+        val curatedByRef = links.associate { link ->
+            link.unescoRef to CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${link.slug}")
+        }
+        val targets = source.mapNotNull { entry ->
+            val binding = entry.binding ?: return@mapNotNull null
+            val reconciledId = curatedByRef[binding.externalId].takeIf {
+                binding.sourceCode == UnescoCatalogLoader.SOURCE_CODE
+            }
+            PublicationTarget(entry, binding, reconciledId)
+        }
+        val allowedIds = targets.flatMap { listOfNotNull(it.binding.expectedId, it.reconciledId).distinct() }
+        require(allowedIds.distinct().size == allowedIds.size) { "Duplicate canonical approved score target" }
+        return targets
+    }
 
     fun parse(lines: List<String>): List<Entry> {
         require(lines.firstOrNull() == HEADER && lines.size in 2..5001)

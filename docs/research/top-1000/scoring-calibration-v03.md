@@ -29,8 +29,11 @@ Source identifiers refer to the existing audited nominee catalogue; do not infer
 independent factual verification from them. Rationale is currently English and
 labelled as such.
 
-After review, use an explicit reviewed canonical UUID binding, preserve canonical
-identity, and update the single current score for that UUID. Top 10/100/500/1000/5000
+After review, prefer `unesco:<ref>` for an exact UNESCO property. Resolve the
+external reference to the existing canonical UUID, including a reviewed shared
+curated/UNESCO identity. Use a curated key only without exact UNESCO identity.
+Never substitute a wider property, component, name match or neighbouring pin;
+update the single current score for the resolved UUID. Top 10/100/500/1000/5000
 are eligible prefixes of the current ranking; insufficient coverage must not be
 filled with provisional or fabricated scores. No historical score editions.
 No manufactured scores to fill a collection. Exact ties remain ties; order

@@ -1,6 +1,7 @@
 package io.tripventory.explore.application
 
 import io.tripventory.geography.application.PlaceSnapshotService
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.core.annotation.Order
@@ -15,16 +16,16 @@ import java.sql.Date
 class ApprovedSightScoreSeedRunner(
     private val jdbc: JdbcTemplate,
     private val placeSnapshots: PlaceSnapshotService,
+    private val unescoCatalogue: UnescoCatalogLoader,
 ) : ApplicationRunner {
     @Transactional
     override fun run(args: ApplicationArguments) {
-        val batch = ApprovedSightScoreSeeds.entries.mapNotNull { item ->
-            val binding = item.binding ?: return@mapNotNull null
+        val batch = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks).map { (item, binding, reconciledId) ->
             val score = item.score
             arrayOf<Any>(
                 score.wow, score.uniqueness, score.significance, score.atmosphere, score.experience, score.rationale,
                 score.source, Date.valueOf(ApprovedSightScoreSeeds.REVIEWED_ON), ApprovedSightScoreSeeds.REVIEW_REFERENCE,
-                binding.sourceCode, binding.externalId, binding.expectedId,
+                binding.sourceCode, binding.externalId, binding.expectedId, reconciledId ?: binding.expectedId,
             )
         }
         if (batch.isEmpty()) return
@@ -35,7 +36,7 @@ class ApprovedSightScoreSeedRunner(
             SELECT e.id, ?, ?, ?, ?, ?, ?, ?, ?, ?
             FROM geo_entity_external_id x
             JOIN geo_entity e ON e.id = x.geo_entity_id
-            WHERE x.source_code = ? AND x.external_id = ? AND e.id = ?
+            WHERE x.source_code = ? AND x.external_id = ? AND e.id IN (?, ?)
               AND e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
               AND (EXISTS (SELECT 1 FROM sight_catalog_entry sc WHERE sc.geo_entity_id = e.id AND sc.active)
                 OR EXISTS (SELECT 1 FROM place_detail pd WHERE pd.geo_entity_id = e.id AND pd.unesco_ref IS NOT NULL)
