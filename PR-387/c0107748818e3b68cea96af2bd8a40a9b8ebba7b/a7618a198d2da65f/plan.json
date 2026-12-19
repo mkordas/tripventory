@@ -1,7 +1,7 @@
 {
   "pr": 387,
-  "head": "7f503a6f044fc47a5c5f7b46fe5a683dbc1451e3",
-  "revision": "7f503a6f044fc47a5c5f7b46fe5a683dbc1451e3",
+  "head": "c0107748818e3b68cea96af2bd8a40a9b8ebba7b",
+  "revision": "c0107748818e3b68cea96af2bd8a40a9b8ebba7b",
   "spec": "auto",
   "views": [
     "trash-expired-restore-phone",
@@ -18,6 +18,13 @@
     "explore-conflict-phone"
   ],
   "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
     "Automatic selection exceeds image budget; specify affected views."
   ],
   "viewports": {
@@ -34,5 +41,5 @@
     "trash-expired-restore-phone": "mobile",
     "trash-expired-restore-wide": "desktop"
   },
-  "key": "db55ce90f32311c0"
+  "key": "a7618a198d2da65f"
 }
