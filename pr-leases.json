@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:quality1200:score-profile",
+      "key": "pr:344",
+      "operation": "fix(scores): keep travel profile construction factory-only",
+      "expectedHead": "b2009dc19ba1d70ddf9272ec6a7260df05787f8c",
+      "baseHead": "bd78f4fef2187df40993c4d69eb02d7f61dc6f51",
+      "acquiredAt": "2026-12-19T11:00:02.209Z",
+      "leaseUntil": "2026-12-19T11:20:02.209Z"
+    }
+  }
 }
