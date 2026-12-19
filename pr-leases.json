@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:466": {
+      "owner": "dot:recovery2153:466",
+      "key": "pr:466",
+      "operation": "Merge main into qualified CARTO basemap and preserve Wasm Explore integration",
+      "expectedHead": "97192d67ef41cca2f7600b098bcd9e6c02995143",
+      "baseHead": "a924b9bee93fffa871f462a09eeff01cb9ce6f80",
+      "acquiredAt": "2026-12-19T20:55:56.609Z",
+      "leaseUntil": "2026-12-19T21:15:56.609Z"
+    }
+  }
 }
