@@ -21,6 +21,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -43,6 +45,7 @@ internal fun ActivityTrashPage(
 ) {
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val backFocusRequester = remember { FocusRequester() }
     var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -64,7 +67,7 @@ internal fun ActivityTrashPage(
         ) {
             TextButton(
                 onClick = onBack,
-                modifier = Modifier.testTag("trash-back").onFocusChanged { backFocused = it.isFocused },
+                modifier = Modifier.testTag("trash-back").focusRequester(backFocusRequester).onFocusChanged { backFocused = it.isFocused },
             ) { Text(strings.text(UiTextTrash.BACK)) }
             Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
@@ -87,6 +90,9 @@ internal fun ActivityTrashPage(
                         else if (focusedRestoreId == item.activityId) focusedRestoreId = null
                     }) {
                         if (restoring) return@TrashRow
+                        // A focused Restore button is about to be disabled. Move its focus first,
+                        // while the keyboard still has a target; leave other focus untouched.
+                        if (focusedRestoreId == item.activityId) backFocusRequester.requestFocus()
                         restoring = true
                         scope.launch {
                             try {

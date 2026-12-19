@@ -138,7 +138,8 @@ class TrashWebE2ETest : WebE2ESupport() {
             page.waitForCondition { pendingRestore != null }
             assertThat(restore.first()).isDisabled()
             val backFocus = page.locator("#trash-back-focus-ready")
-            tabTo(backFocus)
+            // Busy disables Restore. The keyboard must already have a stable Back target.
+            assertThat(backFocus).isVisible()
             finishRestore(404, "Deleted activity is no longer available")
             assertThat(notice).containsText("can no longer be restored")
             assertThat(trash.getByText("Flight")).hasCount(0)
