@@ -120,4 +120,45 @@ class PersonalRecordsCalculatorTest {
         val e = assertNotNull(compute(trips = listOf(RecordTrip("2", "Flyover", straightLineKm = 2000.0))).longestTrip)
         assertEquals(RecordDistanceBasis.STRAIGHT_LINE_ESTIMATE, e.basis)
     }
+
+    @Test
+    fun catalogueHighestTiesCountDistinctSitesAndOrderByLabelThenId() {
+        val r = compute(places = listOf(
+            RecordSite("p-b", "Beta", elevationMeters = 2500), RecordSite("p-a2", "Alpha", elevationMeters = 2500),
+            RecordSite("p-a1", "Alpha", elevationMeters = 2500), RecordSite("p-low", "Low", elevationMeters = 100)
+        ))
+        val highest = r.placeExtremes.getValue(Extreme.HIGHEST)
+        assertEquals("Alpha", highest.label)
+        assertEquals("p-a1", highest.sourceId)
+        assertEquals(3, highest.tieCount)
+        assertEquals(2500.0, highest.value)
+    }
+
+    @Test
+    fun observedElevationIsSeparateFromCataloguePinAndAbsentWithoutObservation() {
+        val places = listOf(RecordSite("p", "Peak", elevationMeters = 2500))
+        val none = PersonalRecordsCalculator.compute(emptyList(), places, emptyList(), emptyList())
+        assertTrue(none.observedElevations.isEmpty(), "no observation never becomes 0 m")
+        assertEquals(2500.0, none.placeExtremes[Extreme.HIGHEST]?.value)
+
+        val r = PersonalRecordsCalculator.compute(
+            emptyList(), places, emptyList(), emptyList(),
+            observedHighest = ObservedElevation(1900, "Peak", "p", 2), observedLowest = ObservedElevation(-430, "Dead Sea", "d")
+        )
+        assertEquals(1900.0, r.observedElevations[Extreme.HIGHEST]?.value)
+        assertEquals(2, r.observedElevations[Extreme.HIGHEST]?.tieCount)
+        assertEquals(-430.0, r.observedElevations[Extreme.LOWEST]?.value)
+        assertEquals(2500.0, r.placeExtremes[Extreme.HIGHEST]?.value, "catalogue fact stays untouched")
+        assertTrue(!r.isEmpty)
+    }
+
+    @Test
+    fun explicitObservedZeroIsARecord() {
+        val r = PersonalRecordsCalculator.compute(
+            emptyList(), emptyList(), emptyList(), emptyList(),
+            observedHighest = ObservedElevation(0, "Shore", "s"), observedLowest = ObservedElevation(0, "Shore", "s")
+        )
+        assertEquals(0.0, r.observedElevations[Extreme.HIGHEST]?.value)
+        assertEquals(0.0, r.observedElevations[Extreme.LOWEST]?.value)
+    }
 }
