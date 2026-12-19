@@ -9,6 +9,15 @@
       "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
       "acquiredAt": "2026-12-19T13:55:20.326Z",
       "leaseUntil": "2026-12-19T14:15:20.326Z"
+    },
+    "new:ci-impact": {
+      "owner": "dot:ci-performance-c:backend-kotlin",
+      "key": "new:ci-impact",
+      "operation": "perf(ci): keep backend test Kotlin off browser jobs",
+      "expectedHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T13:55:30.334Z",
+      "leaseUntil": "2026-12-19T14:15:30.334Z"
     }
   }
 }
