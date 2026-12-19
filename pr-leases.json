@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot:te445:flight-field-framing",
+      "key": "new:test-engineering",
+      "operation": "create scoped flight field fixture optimization",
+      "expectedHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
+      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
+      "acquiredAt": "2026-12-19T03:47:25.883Z",
+      "leaseUntil": "2026-12-19T04:07:25.883Z"
+    }
+  }
 }
