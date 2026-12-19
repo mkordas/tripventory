@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:349": {
-      "owner": "dot:retry:349:1797642252658",
-      "key": "pr:349",
-      "operation": "merge verified Airport tools test fix",
-      "expectedHead": "114399fa9f334d7369e9830c03f8bf0a17d23ff2",
-      "baseHead": "6e79629743598727f7b9f960af0f713808eb19fe",
-      "acquiredAt": "2026-12-19T01:04:14.968Z",
-      "leaseUntil": "2026-12-19T01:24:14.968Z"
-    },
-    "merge:main": {
-      "owner": "dot:retry:349:1797642252658",
-      "key": "merge:main",
-      "operation": "merge verified Airport tools test fix",
-      "expectedHead": "114399fa9f334d7369e9830c03f8bf0a17d23ff2",
-      "baseHead": "6e79629743598727f7b9f960af0f713808eb19fe",
-      "acquiredAt": "2026-12-19T01:04:14.968Z",
-      "leaseUntil": "2026-12-19T01:24:14.968Z"
-    }
-  }
+  "leases": {}
 }
