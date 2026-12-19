@@ -561,6 +561,7 @@ internal fun ExploreMapScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             ExploreCounterLine(
+                                nearbyScope = aroundMeSession != null,
                                 counts = uiState.viewportResult.counts,
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                 isGlobalScope = true,
@@ -623,6 +624,7 @@ internal fun ExploreMapScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 ExploreCounterLine(
+                                    nearbyScope = aroundMeSession != null,
                                     counts = if (uiState.showUnmapped) uiState.viewportResult.unmappedCounts else uiState.viewportResult.mappedCounts,
                                     unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                     isGlobalScope = uiState.showUnmapped,
@@ -816,6 +818,7 @@ private fun PhoneExploreSheetLayout(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ExploreCounterLine(
+                            nearbyScope = aroundMeSession != null,
                             counts = when {
                                 uiState.isGlobalListScope -> uiState.viewportResult.counts
                                 uiState.showUnmapped -> uiState.viewportResult.unmappedCounts

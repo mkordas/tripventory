@@ -578,6 +578,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
             around.clickComposeInMainList()
             assertThat(around).hasAttribute("aria-selected", "true")
+            assertThat(page.locator("#explore-counter-line")).hasText(Pattern.compile("^Around me$", Pattern.CASE_INSENSITIVE))
             val source = page.locator("#explore-around-source")
             source.waitFor()
             assertThat(source).hasText("Location unavailable — using the map centre")
