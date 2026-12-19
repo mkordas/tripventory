@@ -1417,12 +1417,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val fra = page.locator("#airport-connection-FRA")
         fra.waitFor()
         page.locator("#airport-connection-CDG").waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-wide")
-
-        page.setViewportSize(390, 844)
-        connections.waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-phone")
+        if (evidenceRequested("airport-connections-wide")) {
+            connections.scrollComposeIntoView()
+            captureEvidence("airport-connections-wide")
+        }
+        if (evidenceRequested("airport-connections-phone")) {
+            page.setViewportSize(390, 844)
+            connections.waitFor()
+            connections.scrollComposeIntoView()
+            captureEvidence("airport-connections-phone")
+        }
     }
 }
