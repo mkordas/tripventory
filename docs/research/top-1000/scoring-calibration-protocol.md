@@ -2,6 +2,8 @@
 
 This protocol records the frozen cohort and review controls only. It intentionally contains no new criterion scores, totals, rankings, reviewer worksheets, or owner recommendations. The private evidence packet is kept outside the repository and is not copied to staging, production, CI artifacts, or deployed builds.
 
+This protocol is historical evidence, not a dispatchable task. Its older criteria are not the published TV-902 rubric. Do not rerun the cohort or open a separate PR merely to restate a decision or score already covered by the product implementation.
+
 ## Frozen cohort
 
 The 48 canonical, non-ambiguous identities are:
