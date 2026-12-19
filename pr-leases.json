@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "dot:ci455:parallel-bundle",
-      "key": "new:ci-performance",
-      "operation": "perf(ci): download Web E2E bundle pieces together",
-      "expectedHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "acquiredAt": "2026-12-19T03:57:01.341Z",
-      "leaseUntil": "2026-12-19T04:17:01.341Z"
-    }
-  }
+  "leases": {}
 }
