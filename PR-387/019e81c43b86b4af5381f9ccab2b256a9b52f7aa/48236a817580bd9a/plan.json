@@ -1,7 +1,7 @@
 {
   "pr": 387,
-  "head": "c0107748818e3b68cea96af2bd8a40a9b8ebba7b",
-  "revision": "c0107748818e3b68cea96af2bd8a40a9b8ebba7b",
+  "head": "019e81c43b86b4af5381f9ccab2b256a9b52f7aa",
+  "revision": "019e81c43b86b4af5381f9ccab2b256a9b52f7aa",
   "spec": "auto",
   "views": [
     "trash-expired-restore-phone",
@@ -41,5 +41,5 @@
     "trash-expired-restore-phone": "mobile",
     "trash-expired-restore-wide": "desktop"
   },
-  "key": "a7618a198d2da65f"
+  "key": "48236a817580bd9a"
 }
