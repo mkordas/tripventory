@@ -4,6 +4,7 @@ import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.explore.application.CandidatePreviewCatalogue
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.SightScore
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.CacheControl
@@ -36,6 +37,12 @@ class CandidatePreviewController(
     fun approvedScores(): ResponseEntity<Map<String, SightScore>> {
         currentUser.requireUserId()
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(editorialScores.current())
+    }
+
+    @GetMapping("/api/v1/explore/editorial-sights")
+    fun officialSights(): ResponseEntity<List<EditorialSightDto>> {
+        currentUser.requireUserId()
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(editorialScores.official(catalogue.snapshot))
     }
 
     @GetMapping("/api/v1/explore/candidate-preview")

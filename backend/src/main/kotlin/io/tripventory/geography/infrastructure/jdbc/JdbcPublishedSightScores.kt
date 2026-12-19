@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreStatus
@@ -7,10 +8,17 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.util.UUID
 
 /** Read-only projection. Nothing auto-promotes candidates or derives new visits or memberships. */
-internal class JdbcPublishedSightScores(private val jdbc: JdbcTemplate) {
+internal class JdbcPublishedSightScores(
+    private val jdbc: JdbcTemplate,
+    private val editorial: EditorialCandidateScores,
+) {
     fun forEntities(ids: Collection<UUID>): Map<UUID, PublishedSightScore> {
         if (ids.isEmpty()) return emptyMap()
-        return jdbc.query(
+        val official = editorial.forCanonicalEntities(ids)
+        val remaining = ids.filterNot(official::containsKey)
+        if (remaining.isEmpty()) return official
+        // A separately approved canonical score can predate or sit outside the repository editorial catalogue.
+        return official + jdbc.query(
             """SELECT s.* FROM current_sight_score s
                 WHERE s.geo_entity_id = ANY(?)""".trimIndent(),
             { rs, _ ->
@@ -23,9 +31,10 @@ internal class JdbcPublishedSightScores(private val jdbc: JdbcTemplate) {
                     ),
                     rank = rs.getInt("score_rank"), ordinal = rs.getInt("score_ordinal"),
                     rankedCount = rs.getInt("ranked_count"), reviewedOn = rs.getString("reviewed_on"),
+                    officialRank = false,
                 )
             },
-            ids.toTypedArray(),
+            remaining.toTypedArray(),
         ).toMap()
     }
 }

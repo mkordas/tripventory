@@ -61,6 +61,46 @@ class CandidatePreviewCatalogueTest {
     }
 
     @Test
+    fun `official rating and rank are identical for ordinary accounts without implied visit credit`() {
+        val owner = UUID(0, 1)
+        var account: UUID? = owner
+        val user = object : CurrentUserProvider {
+            override fun requireUserId(): UUID = account ?: throw UnauthorizedException("No session")
+        }
+        val controller = CandidatePreviewController(user, CandidatePreviewCatalogue(), editorialScores, owner.toString())
+        val first = controller.officialSights()
+        val rows = requireNotNull(first.body)
+        assertEquals("no-store", first.headers.cacheControl)
+        assertEquals(ApprovedSightScoreSeeds.entries.size, rows.size)
+        assertEquals(rows.size, rows.map { it.subjectId }.toSet().size)
+        assertEquals((1..rows.size).toList(), rows.map { it.publishedScore.ordinal })
+        assertTrue(rows.all { it.publishedScore.rankedCount == rows.size })
+        val named = rows.single { it.subjectId == "sight:technik-museum-sinsheim" }
+        assertEquals(940, named.publishedScore.score.wow)
+        assertNull(named.canonicalEntityId)
+        assertNull(named.place.canonicalIdentity)
+        assertTrue(!named.canRecordVisit)
+        account = UUID(0, 2)
+        assertEquals(rows, controller.officialSights().body)
+        account = null
+        assertFailsWith<UnauthorizedException> { controller.officialSights() }
+    }
+
+    @Test
+    fun `new official visitor points do not require a research candidate`() {
+        val header = "subject_id\tname\tcountries\tcategory\tlatitude\tlongitude\tcoordinate_source"
+        val row = "sight:old-faithful\tOld Faithful\tUSA\tNATURAL_SITE\t44.460467\t-110.828151\thttps://www.nps.gov/places/old-faithful-geyser.htm"
+        val points = OfficialSightPoints.parse(listOf(header, row))
+        val exact = points.getValue("sight:old-faithful")
+        assertEquals("old-faithful", exact.id)
+        assertEquals(44.460467, exact.latitude)
+        assertNull(exact.canonicalIdentity)
+        assertTrue(CandidatePreviewCatalogue().snapshot.places.none { it.id == exact.id })
+        assertFailsWith<IllegalArgumentException> { OfficialSightPoints.parse(listOf(header, row, row)) }
+        assertFailsWith<IllegalArgumentException> { OfficialSightPoints.parse(listOf(header, row.replace("https:", "http:"))) }
+    }
+
+    @Test
     fun `conditional read verifies session and returns no payload for the same revision`() {
         var authorized = true
         val user = object : CurrentUserProvider {

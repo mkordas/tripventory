@@ -78,16 +78,17 @@ data class TravelScoreProfile private constructor(val count: Int, private val cr
     }
 }
 
-/** Current reviewed score for a canonical place. Research scores cannot enter this contract. */
+/** Current reviewed attraction score. The ordinal is public only when it belongs to the official editorial ranking. */
 @Serializable
 data class PublishedSightScore(
     val score: SightScore,
     /** Competition rank: exact ties share rank. */
     val rank: Int,
-    /** Stable order within ties; canonical ID is the final deterministic key. */
+    /** Stable order within ties; the official subject ID is the final deterministic key. */
     val ordinal: Int,
     val rankedCount: Int,
     val reviewedOn: String,
+    val officialRank: Boolean = true,
 ) {
     init {
         require(reviewedOn.isNotBlank())

@@ -24,7 +24,7 @@ internal object ApprovedSightScoreSeeds {
     val initialEditorialPreviewScores: Map<String, SightScore> by lazy { entries.associate { it.researchId to it.score } }
 
     data class Binding(val sourceCode: String, val externalId: String, val expectedId: UUID)
-    data class Entry(val researchId: String, val binding: Binding?, val score: SightScore)
+    data class Entry(val subjectId: String, val researchId: String, val binding: Binding?, val score: SightScore)
 
     data class PublicationTarget(val entry: Entry, val binding: Binding, val reconciledId: UUID?)
 
@@ -58,7 +58,7 @@ internal object ApprovedSightScoreSeeds {
                 namespace == "unesco" && previewIdPattern.matches(previewOverride) && previewOverride != defaultPreviewId
             )) { "Preview override is only for a different established UNESCO candidate ID" }
             val binding = when (namespace) {
-                "candidate" -> {
+                "candidate", "sight" -> {
                     require(previewIdPattern.matches(key))
                     null
                 }
@@ -78,6 +78,7 @@ internal object ApprovedSightScoreSeeds {
             require(cells[8].length <= 512 && cells[9].length <= 800)
             require(cells[8].startsWith("https://") || cells[8].startsWith("catalogue:"))
             Entry(
+                if (namespace == "candidate") "sight:$key" else cells[0],
                 previewOverride.ifEmpty { defaultPreviewId }, binding,
                 SightScore(
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
@@ -86,6 +87,7 @@ internal object ApprovedSightScoreSeeds {
             )
         }
         require(rows.map { it.researchId }.distinct().size == rows.size)
+        require(rows.map { it.subjectId }.distinct().size == rows.size)
         val boundIds = rows.mapNotNull { it.binding?.expectedId }
         require(boundIds.distinct().size == boundIds.size)
         return rows

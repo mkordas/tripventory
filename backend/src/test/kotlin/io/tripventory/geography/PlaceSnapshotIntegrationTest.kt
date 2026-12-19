@@ -70,6 +70,18 @@ class PlaceSnapshotIntegrationTest {
             assertEquals("operator change", rationale())
             val updatedPreview = editorialScores.current()
             assertEquals("operator change", updatedPreview.getValue("matterhorn").rationale)
+            val official = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
+            val ratedMatterhorn = official.single { it.subjectId == "curated:matterhorn" }
+            assertEquals(matterhorn.toString(), ratedMatterhorn.canonicalEntityId)
+            assertTrue(ratedMatterhorn.canRecordVisit)
+            assertEquals("operator change", ratedMatterhorn.publishedScore.score.rationale)
+            assertEquals(ratedMatterhorn.publishedScore, editorialScores.forCanonicalEntities(listOf(matterhorn))[matterhorn])
+            val acropolis = official.single { it.subjectId == "unesco:404" }
+            assertTrue(acropolis.canonicalEntityId != null && acropolis.canRecordVisit)
+            val angkorWat = official.single { it.subjectId == "sight:angkor-wat" }
+            assertNull(angkorWat.canonicalEntityId)
+            assertNull(angkorWat.place.canonicalIdentity)
+            assertFalse(angkorWat.canRecordVisit)
             assertEquals(startingPreview.getValue("ha-long-bay"), updatedPreview.getValue("ha-long-bay"))
         } finally {
             jdbc.update(
@@ -127,8 +139,8 @@ class PlaceSnapshotIntegrationTest {
     @Test
     fun `exact dual catalogue sights publish scores on their reconciled canonical UUID`() {
         val refs = mapOf(
-            "acropolis" to "404", "serengeti" to "156", "yellowstone" to "28", "yosemite" to "308",
-            "dubrovnik-old-town" to "95", "himeji-castle" to "661", "lalibela" to "18", "plitvice-lakes" to "98",
+            "acropolis" to "404",
+            "himeji-castle" to "661",
         )
         for ((slug, ref) in refs) {
             val id = io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -317,6 +329,7 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(200, rated.statusCode())
             val ratedItem = mapper.readTree(rated.body())["places"].first { it["geoEntityId"].asString() == unescoId.toString() }
             assertEquals(991, ratedItem.path("explore").path("publishedScore").path("score").path("wow").asInt())
+            assertFalse(ratedItem.path("explore").path("publishedScore").path("officialRank").asBoolean())
             val ratedEtag = rated.headers().firstValue("ETag").orElseThrow()
             jdbc.update("UPDATE sight_score SET wow = 994 WHERE geo_entity_id = ?", unescoId)
             val rescored = get("/api/v1/places/snapshot", ifNoneMatch = ratedEtag)

@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.unesco.UnescoCatalogLoader
@@ -26,7 +27,8 @@ class JdbcEntityDetailRepository(
     private val extras: JdbcEntityCardExtras,
     private val memoryHunt: JdbcMemoryHuntRepository,
     private val footprint: UserFootprintService,
-    private val unesco: UnescoCatalogLoader
+    private val unesco: UnescoCatalogLoader,
+    private val editorialScores: EditorialCandidateScores,
 ) {
     fun find(userId: UUID, id: UUID, language: LanguagePreferences): EntityDetailDto? {
         val base = jdbc.query(
@@ -114,7 +116,7 @@ class JdbcEntityDetailRepository(
             unescoKind = base.unescoRef?.let { unesco.kindsByRef[it]?.name },
             artKey = base.artKey,
             shortDescription = shortDescription,
-            publishedScore = if (base.type == "ATTRACTION") JdbcPublishedSightScores(jdbc).forEntities(listOf(id))[id] else null,
+            publishedScore = if (base.type == "ATTRACTION") JdbcPublishedSightScores(jdbc, editorialScores).forEntities(listOf(id))[id] else null,
             // Collected at read time: a direct visit, or a visit to something inside this place (RV-01, nothing stored).
             visited = visited,
             ancestors = ancestors, children = children, sets = sets, visits = visits,
