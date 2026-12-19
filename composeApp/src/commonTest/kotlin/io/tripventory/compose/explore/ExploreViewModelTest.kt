@@ -466,7 +466,7 @@ class ExploreViewModelTest {
         store.save(validSnapshot("v2", basePlaces()))
         vm.loadCatalogue(cat, "en")
 
-        assertEquals(listOf("v1", "v2"), requested)
+        assertEquals(listOf<String?>("v1", "v2"), requested)
         assertEquals("v2", vm.uiState.value.catalogue?.version)
         assertTrue(vm.uiState.value.catalogueFresh)
     }
