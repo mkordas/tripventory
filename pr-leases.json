@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:477": {
+      "owner": "fix2013-477-ab-control",
+      "key": "pr:477",
+      "operation": "test(ci): make the benchmark calibration positive control distinct",
+      "expectedHead": "02716308c9d240ce3eb9ad2b7b36ee16e0bc3b22",
+      "baseHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
+      "acquiredAt": "2026-12-19T19:13:21.202Z",
+      "leaseUntil": "2026-12-19T19:33:21.202Z"
+    }
+  }
 }
