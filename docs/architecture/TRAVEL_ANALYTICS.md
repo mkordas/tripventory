@@ -1,6 +1,6 @@
 # Travel analytics
 
-Contract for TV-1135 to TV-1140 (TV-1000 reset, 2026-12-19). It defines one period-aware projection of the travel the user recorded. Overview, Wrapped, the first-time star and later per-period readers all use it. It reuses the [dates and historical availability](ROADMAP_ARCHITECTURE.md#dates-and-historical-availability) rules, the pinned footprint, landing and set interfaces, and the [honest statistics](../product/PRODUCTION_READINESS.md#honest-statistics) rules. Annual statistics are a release criterion (R7).
+Contract for TV-1135 to TV-1141 (TV-1000 reset, 2026-12-19). It defines one period-aware projection of the travel the user recorded. Overview, Wrapped, the first-time star and later per-period readers all use it. It reuses the [dates and historical availability](ROADMAP_ARCHITECTURE.md#dates-and-historical-availability) rules, the pinned footprint, landing and set interfaces, and the [honest statistics](../product/PRODUCTION_READINESS.md#honest-statistics) rules. Annual statistics are a release criterion (R7).
 
 ## Questions it answers
 
@@ -43,9 +43,9 @@ Every source is one that the readers already treat as authoritative. Soft-delete
 
 | Kind | Evidence | Date | Never |
 |---|---|---|---|
-| Flight | An eligible segment: `COMPLETED` or `DIVERTED`, activity not deleted. DATE_ONLY segments are included. | The recorded local departure date at the origin: the scheduled local date, else the actual departure's local date at the origin, else the DATE_ONLY date. | The device time zone, the arrival date, import or row time. `PLANNED`, `UNCONFIRMED` and `CANCELLED` segments. |
-| Airport | Each endpoint of an eligible segment. For a diversion this is the actual destination (`COALESCE(actual_destination_airport_id, destination_airport_id)`). A transit airport counts. | Origin: the departure date. Destination: the local arrival date. DATE_ONLY: the flight date. | The scheduled destination of a diverted flight. |
-| Country | Several sources, then the same counted-country filter the Countries screen uses (category inclusion, replacements):<br>• counted `STAY` landings, using the reader's landing classification with the user's transit threshold and per-flight overrides<br>• visits<br>• completed non-transit trip stops<br>• attraction confirmations<br>• city and attraction credit propagated by `FootprintPolicy` with explicit transboundary sides<br>• manual country marks, only when the user's setting allows them | Landing: the local arrival date. Visit: its precision span. Stop: its own arrival to departure dates, else its trip's start to end dates, else undated. | A transit landing. A takeoff country. Airport-to-city credit. `started_at` cast to UTC. `lastVisitedOn`. `Because.occurredOn` without its precision. |
+| Flight | An eligible segment: `COMPLETED` or `DIVERTED`, activity not deleted. DATE_ONLY, MONTH and YEAR historical segments are included. | The effective departure's recorded local date at the origin (actual when known, otherwise scheduled); for coarse records, the recorded departure day, month or year. | The device time zone, the arrival date, import or row time. `PLANNED`, `UNCONFIRMED` and `CANCELLED` segments. |
+| Airport | Each endpoint of an eligible segment. For a diversion this is the actual destination (`COALESCE(actual_destination_airport_id, destination_airport_id)`). A transit airport counts. | Origin: the departure date. Destination: the local arrival date. DATE_ONLY: the flight date. MONTH/YEAR: the recorded period, an approximate endpoint date unless separately known. | The scheduled destination of a diverted flight. |
+| Country | Several sources, then the same counted-country filter the Countries screen uses (category inclusion, replacements):<br>• counted `STAY` landings, using the reader's landing classification with the user's transit threshold and per-flight overrides<br>• visits<br>• completed non-transit trip stops<br>• attraction confirmations<br>• city and attraction credit propagated by `FootprintPolicy` with explicit transboundary sides<br>• manual country marks, only when the user's setting allows them | Landing: the local arrival date or the explicitly confirmed coarse stay span. Visit: its precision span. Stop: its own arrival to departure dates, else its trip's start to end dates, else undated. | A transit landing. A takeoff country. Airport-to-city credit. `started_at` cast to UTC. `lastVisitedOn`. `Because.occurredOn` without its precision. |
 | City | Visible cities only: capitals and Top Cities 250 (OD-11). Credited by direct visits, stops, and attractions `WITHIN_CITY_BOUNDARY` through `FootprintPolicy`. | The source's span. | An airport. |
 | UNESCO site | A visited canonical entity that is an active member of the `WORLD_UNESCO` system-set edition. It is the exact property, resolved by its stable UNESCO ID. | The source's span. | A component, or a broader property. |
 | World sight | A visited canonical entity that is an active member of the `TOP_1000_SIGHTS` edition. | The source's span. | Editorial rank used as membership. |
@@ -55,9 +55,11 @@ Date precision maps to a span:
 
 - EXACT_INSTANT, EXACT_DAY and DATE_ONLY: that local day
 - DATE_RANGE: its start to its end
-- MONTH: that month
-- YEAR: that year
+- MONTH: that month (also for historical flights whose day is unknown)
+- YEAR: that year (also for historical flights whose month and day are unknown)
 - UNKNOWN, a by-hand mark without a date, or a stop with no dates on it or on its trip: **undated**
+
+Historical MONTH/YEAR flights are recorded without a fabricated day or clock time (TV-1141). They contribute to flights, airport movements and distance; they contribute country stays only through the existing qualifying evidence or an explicit stay confirmation. Never infer a timed connection or a stay from a coarse date alone.
 
 The landing classification is the one `JdbcCountryFlightLandings` applies today. When TV-371 replaces it with the pinned classifier, every consumer changes at once.
 
@@ -87,9 +89,9 @@ For an entity x with evidence E(x) and a range P = [s, e]:
 
 | Status | Rule |
 |---|---|
-| **New** | Some item of E(x) is inside P, and every item of E(x) has a span that starts on or after s. So its earliest evidence is inside P, and nothing undated or crossing s could be earlier. |
+| **New** | Some dated item of E(x) is inside P, no dated item ends before s, and no independently dated interval crosses s with a possible earlier visit. An undated item alone does not veto the first recorded dated visit; show a quiet caveat if one exists. |
 | **Revisited** | Some item is inside P, and some item ends before s. |
-| **First visit unknown** | Some item is inside P, but the entity is neither new nor revisited: an undated item exists, or an item crosses s. The first visit may be earlier, so the entity is not called new. |
+| **First visit unknown** | Some item is inside P, but an independent dated interval crosses s and no definite earlier visit is known. The first visit may be earlier, so the entity is not called new for that period. Undated evidence alone is not a reason to suppress New. |
 | **Possibly in this period** | No item is inside P, but one crosses it. It is listed as "2 more may fall in this period" and never added to a count. |
 
 - Rules for the counts:
@@ -103,8 +105,8 @@ For an entity x with evidence E(x) and a range P = [s, e]:
   - `lastVisitedOn`
   - import, row or sort timestamps
   - `Because.occurredOn` alone
-  - the absence of a record treated as proof that a source is complete
-- **Actionable unknowns.** In the drill-down, each First visit unknown row names its reason: `UNDATED_SOURCE` or `CROSSES_START`. It also offers "Add a date", which opens the existing editor of that source, so recording a date settles the status.
+  - the absence of a record treated as proof of the user's complete real-world history; New is a practical recorded-history label, not a guarantee of first-ever travel
+- **Actionable uncertainty.** In the drill-down, a First visit unknown row names `CROSSES_START`; a New row with undated evidence may show `UNDATED_SOURCE` as a caveat, not a veto. "Add a date" opens the existing editor where useful. Do not annoy the user with a warning on every ordinary first recorded visit.
 
 ## Repeat visits
 
@@ -112,9 +114,9 @@ For an entity x with evidence E(x) and a range P = [s, e]:
 |---|---|
 | Stays of an entity in P | Count the separate runs of exact-day evidence inside P. Exact-day evidence is a landing, a DATE_ONLY or timed flight endpoint, an EXACT_DAY visit, a country or city visit with a DATE_RANGE, and a stop with its own dates. A stop dated only by its trip, and every MONTH or YEAR item, is coarse. Items that overlap or touch (end and next start one day apart) merge into one stay. A coarse item (MONTH, YEAR) inside P makes the figure a lower bound ("at least 2 stays"). An entity with only coarse items shows "at least 1". |
 | Movements at an airport in P | The takeoffs and landings there inside P, one per segment endpoint. A connection is one landing plus one takeoff. |
-| Flights in P | Eligible segments dated inside P. The figure names how many are DATE_ONLY. |
-| Distance in P | Great-circle distance between the endpoint airports of every flight, DATE_ONLY included. Complete when every airport has coordinates, partial otherwise. |
-| Time in the air in P | Only timed segments contribute. It is partial whenever a DATE_ONLY flight exists, using TV-1024's coverage states ("at least 41 h · 3 flights without times"). |
+| Flights in P | Eligible segments whose recorded departure span is wholly inside P, including MONTH/YEAR. Show a separate precision breakdown and crossing/possibly-in-period count; do not silently drop coarse flights, fabricate a day or add them to every month. Lifetime and matching year/month include them. |
+| Distance in P | Great-circle distance between the endpoint airports of every flight, including coarse-date flights. Complete when every airport has coordinates, partial otherwise. |
+| Time in the air in P | Only timed segments contribute. It is partial whenever an untimed flight exists, using TV-1024's coverage states ("at least 41 h · 3 flights without times"). |
 
 Revisited (a number of entities) and stays (repeat visits of one entity) are different figures, and the drill-down shows stays on each row. This replaces Overview's per-country `visits`, which added sources.
 
@@ -135,9 +137,9 @@ Revisited (a number of entities) and stays (repeat visits of one entity) are dif
 - **Transit.** A transit landing credits its airport, never a country. The threshold and the per-flight overrides are the ones the Countries screen uses.
 - **Country-counting preferences.** A changed setting re-labels every period at once. The cache key carries the preferences version.
 - **Diversions.** The actual destination airport and its country count. The scheduled destination counts nothing.
-- **DATE_ONLY flights.** They count in flights, airports, countries and distance. Time in the air is partial.
+- **DATE_ONLY / MONTH / YEAR flights.** They count in flights, airports and distance when the departure span fits the period (and in Lifetime), with their actual precision shown. Countries follow qualifying stay evidence. A YEAR-only flight counts in that year but is listed separately as date uncertain in narrower periods, not counted in all twelve months. A MONTH-only flight counts in its month and year. Time in the air is partial.
 - **Duplicates.** Flights count as recorded, never merged or subtracted automatically.
-  - A pair of eligible segments with the same origin, actual destination and departure date, and the same flight number when both have one, is a *possible duplicate*.
+  - A pair of eligible segments with the same origin, actual destination and exact departure day, and the same flight number when both have one, is a *possible duplicate*. Equal coarse periods alone are not duplicate evidence.
   - The flights figure then says "includes 1 possible duplicate", with a link to both records.
   - Entity counts are unaffected, because identity is the canonical ID.
 - **Edits, deletions and restores.** Every read is computed from current facts, so the next read reflects them. No total is persisted.
@@ -151,7 +153,7 @@ Revisited (a number of entities) and stays (repeat visits of one entity) are dif
 The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID behaves as not found.
 
 - `GET /api/v1/dashboard/analytics` with one of these period forms:
-  - `from` and `to` as ISO local dates
+  - `year=<y>` for Year, `year=<y>&month=<m>` for Month, or `from` and `to` as ISO local dates for a custom Range; period kind is explicit even when the bounds coincide
   - `through=<year>`
   - no period parameter: Lifetime
 
@@ -160,7 +162,7 @@ The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID beh
   - `recordsStart`
   - `kinds[]`: `{kind, inPeriod, new, revisited, firstUnknown, possible, undatedOnly}` for COUNTRY, AIRPORT, CITY, UNESCO and SIGHT
   - `continents {inPeriod, new}`
-  - `flights {count, dateOnly, distanceKm, distanceCoverage, minutesInAir, minutesCoverage, possibleDuplicates}`
+  - `flights {count, dateOnly, monthOnly, yearOnly, possible, distanceKm, distanceCoverage, minutesInAir, minutesCoverage, possibleDuplicates}`
   - `comparison {from, to, countries, newCountries, flights, newAirports}`, or null
   - `byYear[] {year, countries, newCountries, flights}`, Lifetime only
 
@@ -177,14 +179,14 @@ The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID beh
 
   Rows:
   - an entity row is `{entityId, kind, status, stays, staysAtLeast, firstDay, lastDay, unknownReason, sourceRef}`
-  - a flight row is `{activityId, date, originIata, destinationIata, dateOnly, diverted, possibleDuplicate}`
+  - a flight row is `{activityId, departureSpan, datePrecision, originIata, destinationIata, diverted, possibleDuplicate}`; dates are rendered at their recorded precision
 
   Names are localized only for the rows returned.
 - `GET /api/v1/dashboard/overview-stats` keeps its shape and reads the same summary:
-  - its flight figures include DATE_ONLY flights
+  - its flight figures include DATE_ONLY, MONTH and YEAR flights
   - years come from the flight date defined above
   - a country's `visits` carries its stays
-  - new optional fields `dateOnlyFlights` and `minutesCoverage` have safe defaults
+  - new optional fields `dateOnlyFlights`, `monthOnlyFlights`, `yearOnlyFlights`, `possibleFlights` and `minutesCoverage` have safe defaults
 
 ## Performance
 
@@ -210,9 +212,9 @@ The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID beh
 
 ## Decisions this contract records
 
-- **Flight year.** It is the recorded local departure date at the origin, as the dates contract pins ("flight departure local date for flight counts"). Overview's use of the device zone is a defect, not an alternative.
-- **The first-time star.** It follows the New rule (TV-1139). A trip or flight gets the star for a country only when that country is New in the trip's or flight's own interval, so an undated or earlier-starting source of any kind withholds it, and two sources that start together both get it. This is the owner's direction of 2026-12-19: "never infer first-ever visits from … incomplete historical evidence".
-- **The Overview default period** stays All time, so returning users see the same first screen. Selecting the current year is one tap.
+- **Flight year — owner confirmed.** It is the local departure date at the origin airport (actual when known, scheduled otherwise), or the recorded month/year for coarse historical flights. Never use the device timezone or arrival year.
+- **The first-time star — owner confirmed, pragmatic.** It follows New in the recorded history (TV-1139). Use the country's qualifying local arrival/visit span, not the flight departure day for country credit. For overlapping plausible earliest dated sources, use their joint earliest supported interval, allowing a shared star when they cannot be ordered reliably; never withhold solely because an unrelated undated entry exists or because month/year precision prevents ordering the same visit. A definitely earlier dated visit removes the star. Do not generate stars for wholly undated sources or unconfirmed/transit flights; label it first recorded visit, not proven first-ever real-world travel.
+- **The Overview default period — owner confirmed.** All time, with the current year one tap away. Include historical year-only and month-only flights at their known precision; their lack of an exact day or time is not a reason to hide them.
 
 ## Everyday questions beyond the brief
 
