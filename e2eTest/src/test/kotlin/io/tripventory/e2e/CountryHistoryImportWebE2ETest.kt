@@ -220,8 +220,12 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         fun changeConsent(allowed: Boolean) {
             assertThat(consent).isEnabled()
             val response = page.waitForResponse(
-                { it.url().endsWith("/api/v1/countries/preferences") && it.request().method() != "OPTIONS" },
-                { consent.clickComposeInMainList() },
+                { it.url().endsWith("/api/v1/countries/preferences") && it.request().method() == "PUT" },
+                {
+                    // Click the toggle side of the row, not its selectable label. Use distinct real
+                    // points for off/on so a fast pair does not become a browser double click.
+                    consent.clickComposeInMainList(horizontalFraction = if (allowed) 0.10 else 0.045)
+                },
             )
             assertTrue(response.ok(), "Country marking preference must be accepted")
             assertEquals(allowed, manualMarking)
