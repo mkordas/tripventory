@@ -201,13 +201,23 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val save = page.locator("#country-history-save-p1")
         assertThat(save).isEnabled()
         val consent = page.locator("#country-history-manual-consent")
-        consent.clickComposeInMainList()
-        page.waitForCondition { !manualMarking }
+        fun changeConsent(allowed: Boolean) {
+            assertThat(consent).isEnabled()
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/countries/preferences") && it.request().method() != "OPTIONS" },
+                { consent.clickComposeInMainList() },
+            )
+            assertTrue(response.ok(), "Country marking preference must be accepted")
+            assertEquals(allowed, manualMarking)
+            // The route may have updated before Compose publishes the checkbox state.
+            assertThat(consent).hasAttribute("aria-checked", allowed.toString())
+            assertThat(consent).isEnabled()
+        }
+        changeConsent(false)
         assertThat(save).isDisabled()
         assertThat(page.locator("#country-history-when-p1")).isDisabled()
         assertThat(page.locator("#country-history-dismiss-p1")).isEnabled()
-        consent.clickComposeInMainList()
-        page.waitForCondition { manualMarking }
+        changeConsent(true)
         assertThat(save).isEnabled()
         save.clickComposeInMainList()
         page.waitForCondition { editRoute != null }
