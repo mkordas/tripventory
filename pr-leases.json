@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot:te415:want-fixture",
-      "key": "new:test-engineering",
-      "operation": "create stable phone Full list smoke fixture",
-      "expectedHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
-      "baseHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
-      "acquiredAt": "2026-12-19T03:15:41.210Z",
-      "leaseUntil": "2026-12-19T03:35:41.210Z"
-    }
-  }
+  "leases": {}
 }
