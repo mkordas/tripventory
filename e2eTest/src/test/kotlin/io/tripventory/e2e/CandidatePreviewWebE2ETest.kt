@@ -56,6 +56,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `a regular account sees an approved candidate score without enabling the private pilot`() = withFailureArtifact {
+        openPreview()
+        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
+        assertThat(page.locator("#candidate-preview-score-sort")).isVisible()
+        page.fillCompose("Search candidate places", "Ha Long Bay", testTagOverride = "candidate-preview-search")
+        page.locator("#candidate-preview-item-ha-long-bay").clickComposeInMainList()
+        assertThat(page.locator("#candidate-preview-detail #sight-score-profile")).containsText("Tripventory Score")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `owner can load and clear a private score file in the research preview`() = withFailureArtifact {
         exerciseSyntheticScorePilot(phone = false) { captureEvidence("candidate-preview-synthetic-score-method") }
     }
@@ -119,6 +131,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
                 route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
             }
+            page.route("**/api/v1/explore/candidate-preview/approved-scores") { route ->
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("{}"))
+            }
             openPreview()
             val sort = page.locator("#candidate-preview-score-sort")
             assertThat(sort).hasCount(0)
@@ -174,6 +189,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#candidate-preview-map")).isVisible()
         } finally {
             page.unroute("**/api/v1/explore/candidate-preview/pilot-access")
+            page.unroute("**/api/v1/explore/candidate-preview/approved-scores")
             Files.deleteIfExists(file)
         }
     }

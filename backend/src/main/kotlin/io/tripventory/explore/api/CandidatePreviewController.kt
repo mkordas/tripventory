@@ -30,12 +30,11 @@ class CandidatePreviewController(
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(userId == pilotOwner)
     }
 
-    /** The owner's approved research batch, including rows not yet bound to official canonical IDs. */
-    @GetMapping("/api/v1/explore/candidate-preview/owner-approved-scores")
-    fun ownerApprovedScores(): ResponseEntity<Map<String, SightScore>> {
-        val authorized = currentUser.requireUserId() == pilotOwner
-        val scores = if (authorized) ApprovedSightScoreSeeds.ownerScores else emptyMap()
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(scores)
+    /** Approved catalogue scores are visible to signed-in accounts, including unbound candidates. */
+    @GetMapping("/api/v1/explore/candidate-preview/approved-scores")
+    fun approvedScores(): ResponseEntity<Map<String, SightScore>> {
+        currentUser.requireUserId()
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApprovedSightScoreSeeds.ownerScores)
     }
 
     @GetMapping("/api/v1/explore/candidate-preview")
