@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344-scope-batches-2",
+      "key": "pr:344",
+      "operation": "data(explore): refine 36 more ratings to named visitor places",
+      "expectedHead": "8c5ab5d02b1ed8b43bd04a1b6eb7b1ff50420f5f",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:09:55.550Z",
+      "leaseUntil": "2026-12-19T14:29:55.550Z"
+    }
+  }
 }
