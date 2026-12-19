@@ -9,6 +9,15 @@
       "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
       "acquiredAt": "2026-12-19T14:27:01.000Z",
       "leaseUntil": "2026-12-19T14:38:01.000Z"
+    },
+    "new:ci-build-latency": {
+      "owner": "dot:ci-perf-b:postgis-template",
+      "key": "new:ci-build-latency",
+      "operation": "independent backend PostGIS template fixture optimization",
+      "expectedHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:27:17.240Z",
+      "leaseUntil": "2026-12-19T14:38:17.240Z"
     }
   }
 }
