@@ -55,6 +55,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         var confirmedRequest: String? = null
         var selectedCandidateRequest: String? = null
         var dismissed = false
+        var editRoute: Route? = null
 
         page.route("**/api/v1/countries") { route ->
             route.fulfillJson(
@@ -121,6 +122,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             dismissed = true
             route.fulfillJson(200, "{}")
         }
+        page.route("**/api/v1/proposals/country-history/p1") { route ->
+            if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
+            assertEquals("PUT", route.request().method())
+            editRoute = route
+        }
         page.route("**/api/v1/proposals/country-history/confirm") { route ->
             confirmedRequest = route.request().postData()
             route.fulfillJson(200, """{"visitIds":["v1"]}""")
@@ -176,6 +182,25 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
         assertThat(confirmButton).hasText("Add selection (1)")
         assertEquals(true, dismissed)
+
+        // A selected row must never confirm an older date than the one shown.
+        page.locator("#country-history-when-p1").clickComposeInMainList()
+        page.locator("#country-history-when-p1-year-2020").clickComposeInMainList()
+        page.locator("#country-history-when-p1-done").clickComposeInMainList()
+        assertThat(confirmButton).isDisabled()
+        val save = page.locator("#country-history-save-p1")
+        assertThat(save).isEnabled()
+        save.clickComposeInMainList()
+        page.waitForCondition { editRoute != null }
+        val update = requireNotNull(editRoute)
+        val updateBody = update.request().postData().orEmpty().filterNot(Char::isWhitespace)
+        assertTrue(updateBody.contains(""""startsOn":"2020-01-01""""))
+        assertTrue(updateBody.contains(""""endsOn":"2020-12-31""""))
+        assertThat(confirmButton).isDisabled()
+        assertThat(page.locator("#country-history-when-p1")).isDisabled()
+        update.fulfillJson(200, """{"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2020-01-01","endsOn":"2020-12-31"}""")
+        assertThat(confirmButton).isEnabled()
+        assertThat(page.locator("#country-history-when-p1")).containsText("2020")
         val confirmed = page.locator("#country-history-message")
         page.locator("#country-history-confirm").clickComposeInMainList()
         confirmed.waitFor()

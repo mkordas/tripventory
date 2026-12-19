@@ -416,10 +416,16 @@ fun CountryHistoryImportCard(
                             val pick = editPicks[proposal.id] ?: proposal.pick()
                             StepWhenField(
                                 pick = pick,
-                                onPick = { next -> if (!busy()) editPicks[proposal.id] = next },
+                                onPick = { next ->
+                                    if (!busy()) {
+                                        if (countryWhen(next) == countryWhen(proposal.pick())) editPicks.remove(proposal.id)
+                                        else editPicks[proposal.id] = next
+                                    }
+                                },
                                 label = strings.text(UiTextEntity.CHECKIN_WHEN),
                                 tag = "country-history-when-${proposal.id}",
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = !busy()
                             )
                             OutlinedButton(
                                 onClick = { saveEdit(proposal.id) },
