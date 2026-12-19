@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ios-swiftpm-lock-capture": {
+      "owner": "dot:ci1255:swiftpm-lock",
+      "key": "new:ios-swiftpm-lock-capture",
+      "operation": "ci(ios): retain the actual SwiftPM resolution for locked builds",
+      "expectedHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
+      "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
+      "acquiredAt": "2026-12-19T11:55:23.238Z",
+      "leaseUntil": "2026-12-19T12:15:23.238Z"
+    }
+  }
 }
