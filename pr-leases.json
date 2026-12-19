@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "visual704",
-      "key": "pr:382",
-      "operation": "test(explore): capture the populated device-location map state",
-      "expectedHead": "8920bd206269ce6a35edb36df6f993e0e5316705",
-      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
-      "acquiredAt": "2026-12-19T06:07:22.173Z",
-      "leaseUntil": "2026-12-19T06:27:22.173Z"
-    }
-  }
+  "leases": {}
 }
