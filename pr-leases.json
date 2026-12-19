@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:447": {
-      "owner": "dot/cache-sentinel-447-20261219",
-      "key": "pr:447",
-      "operation": "Run synthetic hosted cache probe on isolated ref",
-      "expectedHead": "57bed41759bcc3c44572d0ccddf167c8558c264d",
-      "baseHead": "8ecf51094b6d81b15ba43373acdc927636dfb0b3",
-      "acquiredAt": "2026-12-19T21:49:00.191Z",
-      "leaseUntil": "2026-12-19T22:09:00.191Z"
-    }
-  }
+  "leases": {}
 }
