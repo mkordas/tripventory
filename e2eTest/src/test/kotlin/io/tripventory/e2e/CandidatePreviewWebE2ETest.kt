@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.ConsoleMessage
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import java.util.regex.Pattern
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
+import java.util.function.Consumer
 
 class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
@@ -79,6 +81,24 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         var initialScores: Route? = null
         var scoreRequests = 0
         var geometryRequests = 0
+        var injectedScoreUrl: String? = null
+        var handledInjectedDiagnostic = false
+        val expectedScoreDiagnostic = Consumer<ConsoleMessage> { message ->
+            val url = injectedScoreUrl
+            if (url != null && !handledInjectedDiagnostic && message.type() == "error" &&
+                (message.location() == url || message.location().startsWith("$url:")) &&
+                message.text() == "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+            ) {
+                // WebE2ESupport registers first and synchronously appends this event.
+                // Remove only this event, never an earlier identical diagnostic for another endpoint.
+                val last = consoleErrors.lastIndex
+                if (last >= 0 && consoleErrors[last] == message.text()) {
+                    consoleErrors.removeAt(last)
+                    handledInjectedDiagnostic = true
+                }
+            }
+        }
+        page.onConsoleMessage(expectedScoreDiagnostic)
         page.onRequest { request ->
             if (request.url().endsWith("/api/v1/explore/candidate-preview")) geometryRequests++
         }
@@ -95,11 +115,15 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(sort).hasCount(0)
             val loadedGeometry = geometryRequests
             val failedRequest = checkNotNull(initialScores)
-            val injectedError = "503 GET ${failedRequest.request().url()}"
+            val failedUrl = failedRequest.request().url()
+            injectedScoreUrl = failedUrl
+            val injectedError = "503 GET $failedUrl"
             failedRequest.fulfill(Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
             page.waitForCondition { injectedError in serverErrorResponses }
             serverErrorResponses.remove(injectedError)
-            consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
+            if (page.context().browser()?.browserType()?.name() == "chromium") {
+                page.waitForCondition { handledInjectedDiagnostic }
+            }
 
             assertThat(page.locator("#candidate-preview-scores-failed")).isVisible()
             assertThat(page.locator("#candidate-preview-map")).isVisible()
@@ -129,6 +153,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             result.clickComposeInMainList()
             assertThat(page.locator("#candidate-preview-detail #sight-score-profile")).containsText("Tripventory Score")
         } finally {
+            page.offConsoleMessage(expectedScoreDiagnostic)
             page.unroute(scorePath)
         }
     }
