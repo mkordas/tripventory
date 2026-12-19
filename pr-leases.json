@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-ios-framework-key-scope": {
-      "owner": "dot:ci825:B",
-      "key": "new:ci-ios-framework-key-scope",
-      "operation": "ci: key simulator framework cache by production inputs",
-      "expectedHead": "041b591082521b19c93f4568ffa59d10fedbad47",
-      "baseHead": "041b591082521b19c93f4568ffa59d10fedbad47",
-      "acquiredAt": "2026-12-19T07:30:22.552Z",
-      "leaseUntil": "2026-12-19T07:50:22.552Z"
-    }
-  }
+  "leases": {}
 }
