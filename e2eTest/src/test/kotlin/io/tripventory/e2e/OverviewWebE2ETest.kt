@@ -744,13 +744,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openCollectedCountryFixtureSight() {
+        page.fillCompose("Search sights and UNESCO places", "Colosseum")
+        // The global prefix also matches transient search suggestions and the new exact
+        // Amphitheatre point. These scenarios need the visit-capable UNESCO catalogue row.
+        assertThat(page.locator("#explore-counter-line")).containsText("0 of 2 here")
+        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
+        val site = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        assertThat(site).hasCount(1)
+        assertThat(site).containsText("UNESCO")
+        val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
+        assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
+        site.locator("#explore-place-open-$id").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+    }
+
     @Test
     @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        openCollectedCountryFixtureSight()
         // Nothing is offered before the destination is collected.
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-mark-visited").clickCompose()
@@ -1549,9 +1563,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        openCollectedCountryFixtureSight()
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
