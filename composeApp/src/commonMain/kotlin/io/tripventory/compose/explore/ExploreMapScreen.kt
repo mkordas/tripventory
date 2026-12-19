@@ -78,6 +78,7 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
