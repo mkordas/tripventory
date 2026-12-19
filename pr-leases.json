@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:finish-36:350",
-      "key": "pr:350",
-      "operation": "complete source-backed +200 candidate shortlist",
-      "expectedHead": "b57422c24d177eaabe763d058b61a2c4287aba5c",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:43:15.727Z",
-      "leaseUntil": "2026-12-19T13:03:15.727Z"
-    }
-  }
+  "leases": {}
 }
