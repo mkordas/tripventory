@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Painter
 import androidx.compose.ui.platform.testTag
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.InkState as ArtInkState
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -369,6 +369,8 @@ fun MapNodeLayer(
                 textMeasurer = textMeasurer,
                 glyphs = glyphs,
                 emblems = emblems,
+                placeGlyphSizePx = placeGlyphSizePx,
+                clusterGlyphSizePx = clusterGlyphSizePx,
             )
             if (showSinglePlaceLabel) {
                 visibleNodes.singleOrNull { it.node is MapNode.Place }?.let { item ->
@@ -433,7 +435,9 @@ private fun DrawScope.drawMapNodes(
     palette: MapNodePalette,
     textMeasurer: TextMeasurer,
     glyphs: Map<MarkerArtRequest, ImageBitmap?>,
-    emblems: Map<CollectibleCategory, Painter>,
+    emblems: Map<CollectibleCategory, VectorPainter>,
+    placeGlyphSizePx: Int,
+    clusterGlyphSizePx: Int,
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
@@ -470,6 +474,8 @@ private fun DrawScope.drawMapNodes(
             clusterTextStyle = clusterTextStyle,
             glyphs = glyphs,
             emblems = emblems,
+            placeGlyphSizePx = placeGlyphSizePx,
+            clusterGlyphSizePx = clusterGlyphSizePx,
         )
     }
     if (selectedItem != null) {
@@ -486,6 +492,8 @@ private fun DrawScope.drawMapNodes(
             clusterTextStyle = clusterTextStyle,
             glyphs = glyphs,
             emblems = emblems,
+            placeGlyphSizePx = placeGlyphSizePx,
+            clusterGlyphSizePx = clusterGlyphSizePx,
         )
     }
 }
@@ -502,7 +510,9 @@ private fun DrawScope.drawSingleNode(
     textMeasurer: TextMeasurer,
     clusterTextStyle: TextStyle,
     glyphs: Map<MarkerArtRequest, ImageBitmap?>,
-    emblems: Map<CollectibleCategory, Painter>,
+    emblems: Map<CollectibleCategory, VectorPainter>,
+    placeGlyphSizePx: Int,
+    clusterGlyphSizePx: Int,
 ) {
     val center = item.position
     when (val node = item.node) {
