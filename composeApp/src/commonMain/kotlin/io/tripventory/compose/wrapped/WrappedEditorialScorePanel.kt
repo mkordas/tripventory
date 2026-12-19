@@ -36,9 +36,9 @@ internal fun WrappedEditorialScorePanel(
     LaunchedEffect(state, snapshotRevision) {
         if (ids.isEmpty()) return@LaunchedEffect
         val scores = cancellableRunCatching {
-            catalogue.all().mapNotNull { row ->
+            catalogue.findByIds(ids).mapNotNull { row ->
                 val metadata = row.explore
-                if (row.geoEntityId !in ids || row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE" ||
+                if (row.entityType != "ATTRACTION" || row.lifecycleStatus != "ACTIVE" ||
                     metadata == null || !metadata.cataloguePublished || metadata.aliasConflict
                 ) null else metadata.publishedScore?.score?.let { row.geoEntityId to it }
             }.toMap()

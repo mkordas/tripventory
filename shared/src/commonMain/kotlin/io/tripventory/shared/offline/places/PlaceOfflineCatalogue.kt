@@ -43,6 +43,14 @@ class PlaceOfflineCatalogue(
     suspend fun findById(geoEntityId: String): PlaceSnapshotEntryDto? =
         withContext(dispatcher) { index().findById(geoEntityId) }
 
+    /** Resolve canonical IDs against a single verified snapshot. */
+    suspend fun findByIds(geoEntityIds: Set<String>): List<PlaceSnapshotEntryDto> =
+        if (geoEntityIds.isEmpty()) emptyList()
+        else withContext(dispatcher) {
+            val snapshotIndex = index()
+            geoEntityIds.mapNotNull(snapshotIndex::findById)
+        }
+
     /** Map-ready edition, independently validated from legacy search rows. */
     suspend fun exploreCatalogue(locale: String, profileVersion: String? = null): ExploreCatalogue? =
         withContext(dispatcher) { store.load()?.let { ExploreCatalogue.from(it, locale, profileVersion = profileVersion) } }
