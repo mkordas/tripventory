@@ -1,8 +1,8 @@
 {
   "pr": 369,
-  "head": "42e8e625316f13f201b5afbf0889f4680dec2ece",
-  "revision": "42e8e625316f13f201b5afbf0889f4680dec2ece",
-  "spec": "explore",
+  "head": "b311824b7217034ed73caf76f13730ea09bcae4f",
+  "revision": "b311824b7217034ed73caf76f13730ea09bcae4f",
+  "spec": "auto",
   "views": [
     "explore-wide",
     "explore-phone",
@@ -15,7 +15,9 @@
     "explore-filter-applied-phone",
     "explore-set-scope-wide"
   ],
-  "unmapped": [],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/map/tripventory-quiet-dark.style.json"
+  ],
   "viewports": {
     "explore-wide": "desktop",
     "explore-phone": "mobile",
@@ -28,5 +30,5 @@
     "explore-filter-applied-phone": "mobile",
     "explore-set-scope-wide": "desktop"
   },
-  "key": "20c608f7c4ef1358"
+  "key": "42d01ddad543bd18"
 }
