@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-pr-head-age-tool-routing": {
+      "owner": "dot:ci825:C",
+      "key": "new:ci-pr-head-age-tool-routing",
+      "operation": "ci: keep PR age reporting off product jobs",
+      "expectedHead": "041b591082521b19c93f4568ffa59d10fedbad47",
+      "baseHead": "041b591082521b19c93f4568ffa59d10fedbad47",
+      "acquiredAt": "2026-12-19T07:29:33.096Z",
+      "leaseUntil": "2026-12-19T07:49:33.096Z"
+    }
+  }
 }
