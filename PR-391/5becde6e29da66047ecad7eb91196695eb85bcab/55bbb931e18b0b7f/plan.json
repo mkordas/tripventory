@@ -1,7 +1,7 @@
 {
   "pr": 391,
-  "head": "802781f3221c12dcaa5ee5c478f13d9d78ad7abb",
-  "revision": "802781f3221c12dcaa5ee5c478f13d9d78ad7abb",
+  "head": "5becde6e29da66047ecad7eb91196695eb85bcab",
+  "revision": "5becde6e29da66047ecad7eb91196695eb85bcab",
   "spec": "country-history",
   "views": [
     "country-history-wide",
@@ -14,5 +14,5 @@
     "country-history-phone": "mobile",
     "country-history-load-error-phone": "mobile"
   },
-  "key": "f0d4301ee072ed45"
+  "key": "55bbb931e18b0b7f"
 }
