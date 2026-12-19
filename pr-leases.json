@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:visual1704:comparison-selection",
-      "key": "pr:344",
-      "operation": "fix(explore): clear comparison search after each visible selection",
-      "expectedHead": "d91bfd7dc07d2c6efb126d52e0f7517271a566e2",
-      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
-      "acquiredAt": "2026-12-19T16:04:09.543Z",
-      "leaseUntil": "2026-12-19T16:24:09.543Z"
-    }
-  }
+  "leases": {}
 }
