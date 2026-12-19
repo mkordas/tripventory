@@ -1,0 +1,16 @@
+{
+  "pr": 466,
+  "head": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
+  "revision": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
+  "spec": "explore-basemap-synthetic-wide, explore-basemap-synthetic-phone",
+  "views": [
+    "explore-basemap-synthetic-wide",
+    "explore-basemap-synthetic-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-basemap-synthetic-wide": "desktop",
+    "explore-basemap-synthetic-phone": "mobile"
+  },
+  "key": "f04452f969c2d942"
+}
