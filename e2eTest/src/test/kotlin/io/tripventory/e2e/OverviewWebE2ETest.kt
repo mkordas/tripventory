@@ -501,7 +501,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
 
         page.navigate("$webBaseUrl/#/explore/map")
-        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val results = page.locator("#explore-place-list [id^='explore-result-']")
+        results.first().waitFor()
+        // The Atlas intentionally preserves the Colosseum query on return from its detail.
+        // Reset view only re-frames current filters; clear search explicitly to let places cluster.
+        val clearSearch = page.locator("#explore-search-clear")
+        if (clearSearch.isVisible) {
+            clearSearch.clickComposeInMainList()
+            clearSearch.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        }
+        page.waitForCondition { results.count() > 1 }
         val filters = page.locator("#explore-filter-toggle")
         filters.clickComposeInMainList()
         page.locator("#explore-facet-country").clickComposeInMainList()
