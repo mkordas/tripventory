@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "recovery2053-344-stable-sight",
-      "key": "pr:344",
-      "operation": "test(explore): open the settled UNESCO result for country scenarios",
-      "expectedHead": "c1fc90cc0492480cd48a8da2ec5f4c5f8b19b7ee",
-      "baseHead": "9aa263d2411d28525f657871d423809028347da6",
-      "acquiredAt": "2026-12-19T19:54:38.523Z",
-      "leaseUntil": "2026-12-19T20:14:38.523Z"
-    }
-  }
+  "leases": {}
 }
