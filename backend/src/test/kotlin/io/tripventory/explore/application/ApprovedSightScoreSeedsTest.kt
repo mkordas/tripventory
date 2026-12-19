@@ -12,18 +12,26 @@ class ApprovedSightScoreSeedsTest {
     @Test
     fun `owner approval does not collapse research scopes into matching UNESCO aliases`() {
         val entries = ApprovedSightScoreSeeds.entries.associateBy { it.researchId }
-        assertEquals(58, entries.size)
-        assertEquals(27, entries.values.count { it.binding != null })
+        assertEquals(158, entries.size)
+        assertEquals(127, entries.values.count { it.binding != null })
         listOf("angkor-wat", "menga-dolmen", "ha-long-bay", "colosseum").forEach {
             assertNull(entries.getValue(it).binding)
             assertTrue(it in ApprovedSightScoreSeeds.ownerScores)
         }
+        assertEquals(117, entries.values.count { it.binding?.sourceCode == UnescoCatalogLoader.SOURCE_CODE })
+        assertTrue(entries.values.all { item ->
+            listOf("WOW:", "Unique:", "Story:", "Vibe:", "Adventure:").all { it in item.score.rationale }
+        })
+        val acropolis = entries.getValue("acropolis").score
+        assertEquals(905, acropolis.atmosphere)
+        assertEquals(995, acropolis.significance)
+        assertEquals(95, acropolis.displayedTenths())
         assertEquals("1645", entries.getValue("dholavira").binding?.externalId)
         val unesco = UnescoCatalogLoader()
         val targets = ApprovedSightScoreSeeds.publicationTargets(unesco.curatedLinks).associateBy { it.entry.researchId }
         val exactLinks = unesco.curatedLinks.associate { it.slug to it.unescoRef }
         val dual = entries.keys.intersect(exactLinks.keys).filter { entries.getValue(it).binding != null }
-        assertEquals(16, dual.size)
+        assertEquals(24, dual.size)
         for (id in dual) {
             val ref = exactLinks.getValue(id)
             val target = targets.getValue(id)

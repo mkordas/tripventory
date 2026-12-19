@@ -25,6 +25,12 @@ server and use isolated storage. Pilot scores cannot establish membership,
 rank, visits or TP; independent review and owner agreement on anchors are
 mandatory before reviewed data can enter the canonical catalogue. Re-score missing candidates in
 batches, with blind comparison across types and continents; never extrapolate.
+Crowd density can modestly affect only Vibe when typical on-site crowding changes
+the immediate atmosphere; do not score popularity, ticket wait, access, or the
+visitor count, and do not deduct a second time from another dimension. For
+Acropolis, the architectural and historical criteria stay fixed; the Vibe
+adjustment reflects the busier approach, with [official timed-entry context](https://www.culture.gov.gr/el/Information/SitePages/view.aspx?nID=4696).
+
 Source identifiers refer to the existing audited nominee catalogue; do not infer
 independent factual verification from them. Rationale is currently English and
 labelled as such.

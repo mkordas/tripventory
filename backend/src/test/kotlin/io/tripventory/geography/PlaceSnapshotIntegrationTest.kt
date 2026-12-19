@@ -81,6 +81,15 @@ class PlaceSnapshotIntegrationTest {
         }
     }
 
+    @Test
+    fun `approved catalogue coverage enables a genuine top 100 ranking`() {
+        val top = jdbc.queryForList(
+            "SELECT score_ordinal FROM current_sight_score WHERE score_ordinal <= 100 ORDER BY score_ordinal",
+            Int::class.java,
+        )
+        assertEquals((1..100).toList(), top)
+    }
+
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
 
