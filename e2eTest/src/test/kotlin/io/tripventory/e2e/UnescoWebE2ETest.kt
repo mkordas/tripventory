@@ -519,6 +519,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(secondRadius).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#explore-around-radius-0")).hasAttribute("aria-selected", "false")
         assertThat(page.locator("#explore-sight-map")).isVisible()
+        captureEvidence("explore-around-radius-wide")
     }
 
     private fun exerciseDeniedAroundMe(beforeToggle: () -> Unit = {}, afterToggle: () -> Unit = {}) {
