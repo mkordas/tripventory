@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:471": {
+      "owner": "dot:fix1543:metadata:471",
+      "key": "pr:471",
+      "operation": "Fix red PR description check",
+      "expectedHead": "dd409511af4e29d76aa449a26fafc4db87684f9a",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:44:07.069Z",
+      "leaseUntil": "2026-12-19T15:04:07.069Z"
+    }
+  }
 }
