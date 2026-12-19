@@ -35,6 +35,9 @@ cat >"$tmp/backlog.md" <<'EOF'
 **PLANNED** · High · M · Depends: TV-101, TV-102
 - **Run:** code · Why: fixture.
 - **Touch:** `composeApp/App.kt`.
+
+### TV-117 - Legacy provenance fixture
+**PLANNED** · Med · XS · Depends: TV-104
 EOF
 
 run_bl() {
@@ -42,53 +45,54 @@ run_bl() {
     bash "$root/scripts/backlog-item.sh" "${@:2}"
 }
 
-# Claim provenance is rendered from the authoritative parser, without GitHub writes.
+# Claim provenance is rendered from the authoritative parser, without GitHub writes. TV-117 has no Run: line,
+# so only label rules apply; profiled tickets add the compatibility gate tested further below.
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
-metadata="$(run_bl "" --claim-metadata TV-100)"
+metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `unknown`
 - model: `unknown`
-- tier: `low`
+- tier: `med`
 - reasoning_effort: `unknown`' ]]
 printf '%s\n' "$metadata" | grep -Eq '^- session_id: `tv-claim-[a-f0-9]{32}`$'
-[[ "$metadata" != "$(run_bl "" --claim-metadata TV-100)" ]]
+[[ "$metadata" != "$(run_bl "" --claim-metadata TV-117)" ]]
 metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=glm-5.3 \
-  TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium run_bl "" --claim-metadata TV-103)"
+  TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `codex`
 - model: `glm-5.3`
 - tier: `med`
 - reasoning_effort: `medium`' ]]
-if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
 if run_bl "" --claim-metadata TV-999; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_AGENT=$'codex\n**Status:** IMPLEMENTED' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_SESSION_ID='private-opaque-session' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_MODEL='https://private.example/path/opaque' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_MODEL='opaque-credential' run_bl "" --claim-metadata TV-103; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_AGENT=$'codex\n**Status:** IMPLEMENTED' run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_SESSION_ID='private-opaque-session' run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_MODEL='https://private.example/path/opaque' run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_MODEL='opaque-credential' run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
 
 # Direct mode only relaxes optional provenance, not arbitration or private session IDs.
-if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_AGENT=not-a-client run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
-if TRIPVENTORY_CLAIM_SESSION_ID=private-session run_bl "" --claim-metadata TV-103 --direct; then exit 1; else [ "$?" = 2 ]; fi
-metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' run_bl "" --claim-metadata TV-103 --direct)"
+if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_AGENT=not-a-client run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
+if TRIPVENTORY_CLAIM_SESSION_ID=private-session run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
+metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' run_bl "" --claim-metadata TV-117 --direct)"
 [[ "$metadata" == *'- model: `claude-sonnet-4-6`'* ]]
 
 # Normalize only known public labels; client markers never identify a model.
 metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' \
-  TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-103)"
+  TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `claude-sonnet-4-6`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
 session=12345678-1234-1234-1234-123456789abc
-metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-103)"
+metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `unknown`'* && "$metadata" != *"$session"* ]]
-metadata="$(CLAUDECODE=1 run_bl "" --claim-metadata TV-103)"
+metadata="$(CLAUDECODE=1 run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `claude-code`'* ]]
-metadata="$(CURSOR_AGENT=1 run_bl "" --claim-metadata TV-103)"
+metadata="$(CURSOR_AGENT=1 run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `cursor`'* ]]
-metadata="$(CODEX_THREAD_ID="$session" CLAUDECODE=1 run_bl "" --claim-metadata TV-103)"
+metadata="$(CODEX_THREAD_ID="$session" CLAUDECODE=1 run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `unknown`'* ]]
-metadata="$(CODEX_THREAD_ID="$session" TRIPVENTORY_CLAIM_AGENT=cursor run_bl "" --claim-metadata TV-103)"
+metadata="$(CODEX_THREAD_ID="$session" TRIPVENTORY_CLAIM_AGENT=cursor run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `cursor`'* ]]
 
 # 1. Initially only TV-100 is ready.
@@ -215,7 +219,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 - **Run:** code · Why: fixture.
 EOF
 run_bl '' --ready med | grep -q '^TV-115 '
-[[ "$(run_bl '' --claim-metadata TV-115)" == *'- tier: `med`'* ]]
+[[ "$(TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high run_bl '' --claim-metadata TV-115)" == *'- tier: `med`'* ]]
 run_bl '' --ready high | grep -q '^TV-116 '
 run_bl '' --doctor | grep -q '^warning TV-115: legacy tier standard; use med'
 unavailable 4 '#10 shell (TV-108)' --claimable TV-105
@@ -333,6 +337,7 @@ GIT
     rc=0
     env -u OPEN_PRS_TEXT -u SKIP_GH -u BACKLOG_FILE -u STATUS_DIR \
       REAL_GIT="$real_git" ADVANCED_SHA="$advanced" SWITCH_BASE="$tmp/switch-base" \
+      TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
       PATH="$tmp/fake-bin:$PATH" bash scripts/backlog-item.sh --claim TV-900 || rc=$?
     [[ "$rc" == 79 && "$(<"$tmp/switch-base")" == "$pinned" ]]
     [[ "$("$real_git" rev-parse origin/main)" == "$advanced" ]]
@@ -478,14 +483,14 @@ dispatch --claimable TV-982
 if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; exit 1; else [[ "$?" == 2 ]]; fi
 # Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
-metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-981)"
+metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
-metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-981)"
+metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \
     'gpt-6.3-astra:gpt-6.3-astra'; do
   for mode in '' --direct; do
-    metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-981 $mode 2>"$tmp/err")"
+    metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-982 $mode 2>"$tmp/err")"
     [[ "$metadata" == *"- model: \`${label##*:}\`"* && "$metadata" == *'- agent: `gemini-cli`'* ]]
     [[ ! -s "$tmp/err" ]]
   done
@@ -556,6 +561,45 @@ for broken in 's/| Model X | `gemini-4-hydrogen` | yes/| Model X | `gemini-4-hyd
   sed "$broken" "$tmp/guide.md" >"$tmp/broken.md"
   if MODEL_GUIDE_FILE="$tmp/broken.md" dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted guide: $broken"; exit 1; fi
   grep -Eq 'profile ui|model guide' "$tmp/err"
+done
+# Claim time: model, effort and capabilities must match the ticket. Missing declarations are refused, never assumed.
+{ cat "$tmp/tickets.md"; printf '\n### TV-984 - Screen\n**PLANNED** · Low · XS · P0 · Depends: none · Lanes: ui/d\n- **Run:** ui · Why: screenshot judgement.\n'; } >"$BACKLOG_FILE"
+gate() {
+  local expected="$1" pattern="$2" rc=0
+  shift 2
+  env "$@" bash "$root/scripts/backlog-item.sh" --claim-metadata "${GATE_TICKET}" ${GATE_MODE:-} >"$tmp/gate" 2>"$tmp/err" || rc=$?
+  [[ "$rc" == "$expected" ]] || { cat "$tmp/err"; echo "gate $GATE_TICKET ${GATE_MODE:-}: expected $expected, got $rc: $*"; exit 1; }
+  [[ -z "$pattern" ]] || grep -Fq "$pattern" "$tmp/err" || { cat "$tmp/err"; echo "missing: $pattern"; exit 1; }
+}
+for GATE_MODE in '' --direct; do
+  GATE_TICKET=TV-981
+  gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_AGENT=codex
+  gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_MODEL=claude-opus-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'not recommended for a fresh claim' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen
+  gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gpt-6-luna TRIPVENTORY_CLAIM_REASONING_EFFORT=low
+  gate 0 '' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Hydrogen' TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 0 '' TRIPVENTORY_CLAIM_MODEL=gpt-6-luna TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  # A per-ticket Model: override replaces the profile primary for fresh claims.
+  gate 4 'not recommended for a fresh claim' TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  # A web ticket needs the capability declared, not merely left unset.
+  GATE_TICKET=TV-980
+  gate 4 'declare TRIPVENTORY_CAPS' TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 4 'needs web that TRIPVENTORY_CAPS does not declare' TRIPVENTORY_CAPS=render \
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 0 '' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 0 '' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'below the recommended high' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  # Vision is inspection by the model. Rendering screenshots never satisfies it, and a text-only model never claims it.
+  GATE_TICKET=TV-984
+  gate 4 'declare TRIPVENTORY_CAPS' TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 4 'needs vision that TRIPVENTORY_CAPS does not declare' TRIPVENTORY_CAPS=render \
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 4 'Model A lacks vision' TRIPVENTORY_CAPS=vision TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 0 '' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  # Legacy tickets without Run: keep explicit claims with unknown provenance.
+  GATE_TICKET=TV-982
+  gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
 # The real guide is complete: every profile model is known, compatible and claimable.
 MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$root/docs/implementation/NEXT_BACKLOG.md" \

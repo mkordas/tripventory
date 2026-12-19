@@ -480,6 +480,37 @@ def agent_slot(it):
 def model_ok(it):
     return agent_models is None or agent_slot(it) is not None
 
+EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
+
+def claim_gate(it, claim_model, claim_effort):
+    """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if not it["run_lines"]:
+        return None
+    if not profile_ok(it):
+        return "invalid or unavailable Run: profile"
+    needs = set(effective_needs(it))
+    # A declaration that is missing is refused, never assumed: unset is not "can do everything".
+    if needs and agent_caps is None:
+        return f"needs {', '.join(sorted(needs))}; declare TRIPVENTORY_CAPS"
+    if not needs <= (agent_caps or set()):
+        return f"needs {', '.join(sorted(needs - (agent_caps or set())))} that TRIPVENTORY_CAPS does not declare"
+    model = (models or {}).get(claim_model) if claim_model != "unknown" else None
+    if model is None or model["id"] != claim_model:
+        return "declare TRIPVENTORY_CLAIM_MODEL as a Claim ID the ticket recommends"
+    for need in sorted(needs & set(MODEL_NEEDS)):
+        if not model.get(need):
+            return f"{model['name']} lacks {need}; generating screenshots is not inspecting them"
+    slots = [(m, e) for role, m, e in model_slots(it) if role != "fallback" and m["id"] == claim_model]
+    if not slots:
+        listed = ", ".join(f"{m['id']} {e}" for role, m, e in model_slots(it) if role != "fallback")
+        return f"{claim_model} is not recommended for a fresh claim (use {listed})"
+    if claim_effort == "unknown" or claim_effort not in model["efforts"]:
+        return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
+    floor = min(EFFORT_RANK.get(e, 0) for _, e in slots)
+    if EFFORT_RANK.get(claim_effort, 0) < floor:
+        return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
+    return None
+
 def profile_ok(it):
     return profiles is not None and bool(it["profile"]) and not it["run_errors"]
 
@@ -858,6 +889,11 @@ elif cmd == "--claim-metadata":
         # The dispatch declaration and the published provenance must describe the same run.
         sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")
         sys.exit(2)
+    problem = claim_gate(by_id[tid], metadata["model"], metadata["reasoning_effort"])
+    if problem:
+        # Same exit as an unavailable ticket: this agent must not claim it, and nothing was written.
+        sys.stderr.write(f"{tid}: {problem}; claim refused.\n")
+        sys.exit(4)
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")

@@ -276,6 +276,15 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn('model_provider="openai"', self.events()[-1])
         self.assertEqual("run-model TV-27 models=gpt-6.2-sol caps=", self.run_events()[-1])
 
+    def test_low_tier_uses_the_flat_rate_text_model_and_strips_vision(self):
+        result = self.launch("/next", "low", TRIPVENTORY_CAPS="render,vision")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("packet --next low", self.events()[0])
+        self.assertIn("--model glm-5.3", self.events()[1])
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"], self.run_events())
+        worktree, = self.root.iterdir()
+        self.assertTrue(worktree.name.startswith("low-"))
+
     def test_ticket_that_does_not_recommend_the_tier_model_never_starts_one(self):
         # The launcher never switches models: another tier's model is refused like an unknown one.
         for extra in (dict(RUN_MODEL_RC="4"), dict(RUN_MODEL="gpt-6.2-sol medium"),

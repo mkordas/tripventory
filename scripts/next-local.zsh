@@ -14,10 +14,10 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume med|high <katalog> | /quit'
+  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
-valid_tier() { [[ "$1" == med || "$1" == high ]]; }
+valid_tier() { [[ "$1" == low || "$1" == med || "$1" == high ]]; }
 # Keep interactive development lightweight by default. Local checks are an explicit opt-in.
 verify_mode="${TRIPVENTORY_VERIFY_MODE:-ci-only}"
 case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi być ci-only albo local.' ;; esac
@@ -28,7 +28,7 @@ export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # the ticket's Run: line only sets the effort for that model (docs/agent/MODEL_GUIDE.md).
 model_for() {
   case "$1" in
-    med) print -r -- glm-5.3 ;;
+    low|med) print -r -- glm-5.3 ;;
     high) print -r -- gpt-6.2-sol ;;
     *) return 2 ;;
   esac
@@ -139,9 +139,9 @@ if [[ "$cmd" == /claim ]]; then
     die 'ticket nie jest przypięty do tego uruchomienia /next.'
   [[ ! -e "$selection/claim-attempted" ]] || die 'ten przebieg już próbował zarezerwować zadanie.'
   metadata="$(bash scripts/backlog-item.sh "$3")"
-  printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Med|High) · ' ||
+  printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Low|Med|High) · ' ||
     die 'ticket nie ma oczekiwanej metryki.'
-  if [[ "$tier" == med ]]; then label='Med'; else label='High'; fi
+  case "$tier" in low) label='Low' ;; med) label='Med' ;; *) label='High' ;; esac
   printf '%s\n' "$metadata" | grep -qE "^\*\*[A-Z_]+\*\* · $label · " ||
     die 'ticket należy do innego poziomu.'
   runtime="$selection/runtime"
@@ -204,7 +204,7 @@ codex_go_med() {
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
 check_model_access() {
-  if [[ "$cmd" == /check || "$tier" == med ]]; then check_go; fi
+  if [[ "$cmd" == /check || "$tier" == (low|med) ]]; then check_go; fi
   if [[ "$cmd" == /check || "$tier" == high ]]; then check_native; fi
 }
 if [[ "$cmd" != /resume ]]; then
@@ -217,7 +217,7 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW/MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
@@ -302,7 +302,7 @@ export GIT_CONFIG_COUNT=$(( git_config_count + 1 ))
 if [[ "$cmd" == /next ]]; then
   print -r -- "$local_model $local_effort" > "$selection/runtime"
 fi
-if [[ "$tier" == med ]]; then
+if [[ "$tier" == (low|med) ]]; then
   codex_go_med "${args[@]}"
 else
   codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"
