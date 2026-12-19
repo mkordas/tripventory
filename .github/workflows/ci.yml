@@ -666,7 +666,7 @@ jobs:
       TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
       TRIPVENTORY_E2E_WORKERS: ${{ matrix.workers }}
       TRIPVENTORY_AIRLINE_VISUAL_AUDIT: ${{ needs.changes.outputs.airline_visual }}
-      TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web
+      TRIPVENTORY_WEB_DIST_DIR: ${{ github.workspace }}/build/ci-web-e2e/web-e2e-wasm-dist
     steps:
       - uses: actions/checkout@v5
         with:
@@ -686,25 +686,19 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
-      - name: Download bundle revision
+      - name: Download the three prebuilt Web E2E artifacts
         uses: actions/download-artifact@v5
         with:
-          name: web-e2e-revision
-          path: ${{ runner.temp }}/web-e2e-revision
+          pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'
+          path: build/ci-web-e2e
+          merge-multiple: false
       - name: Verify the tested bundle revision
         run: |
           actual="$(git rev-parse HEAD)"
-          [[ "$actual" == "$GITHUB_SHA" && "$(cat "$RUNNER_TEMP/web-e2e-revision/web-e2e-revision.txt")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
-      - name: Download prebuilt backend JAR
-        uses: actions/download-artifact@v5
-        with:
-          name: web-e2e-backend-jar
-          path: build/ci-web-e2e/backend
-      - name: Download prebuilt Compose Wasm dist
-        uses: actions/download-artifact@v5
-        with:
-          name: web-e2e-wasm-dist
-          path: build/ci-web-e2e/web
+          revision=build/ci-web-e2e/web-e2e-revision/web-e2e-revision.txt
+          [[ -s "$revision" && "$actual" == "$GITHUB_SHA" && "$(cat "$revision")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
+          compgen -G 'build/ci-web-e2e/web-e2e-backend-jar/backend-*.jar' > /dev/null || { echo "Missing Web E2E backend JAR"; exit 1; }
+          [[ -s "$TRIPVENTORY_WEB_DIST_DIR/preview-web-mode.txt" ]] || { echo "Missing Web E2E Wasm distribution"; exit 1; }
       - name: Prepare PostGIS image and Mesa software WebGL
         run: |
           # Independent setup work overlaps, without starting another test job.
@@ -716,7 +710,7 @@ jobs:
           wait "$pull_pid"
       - name: Run PostGIS-backed web E2E
         run: |
-          export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/backend -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
+          export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/web-e2e-backend-jar -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
           python3 scripts/e2e-run-metrics.py run \
             --output e2eTest/build/e2e-artifacts/run-metrics.json \
             -- bash scripts/run-web-e2e.sh
