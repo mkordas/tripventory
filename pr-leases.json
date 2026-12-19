@@ -27,15 +27,6 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
-    },
-    "pr:344": {
-      "owner": "dot:retry:344:1797643911041",
-      "key": "pr:344",
-      "operation": "update score batch checklist and coverage evidence",
-      "expectedHead": "c29782ad6fd42f5608d4e1c51317db8fe5ee3e2c",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:31:53.846Z",
-      "leaseUntil": "2026-12-19T01:51:53.846Z"
     }
   }
 }
