@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:310": {
+      "owner": "dot:retry:310:1797641723432",
+      "key": "pr:310",
+      "operation": "first Wrapped Studio visual pass: responsive preview and share panel",
+      "expectedHead": "15019fb3c1b3385a7ec513f44a7e527f08ace919",
+      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
+      "acquiredAt": "2026-12-19T00:55:25.717Z",
+      "leaseUntil": "2026-12-19T01:15:25.717Z"
+    }
+  }
 }
