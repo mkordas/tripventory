@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:466": {
-      "owner": "dot:user466:credit-map-layout",
-      "key": "pr:466",
-      "operation": "Integrate repaired main and keep map attribution outside marker hit targets",
-      "expectedHead": "99c2b6518ac04250ec0e441e103f8c5f23cff1e7",
-      "baseHead": "8ecf51094b6d81b15ba43373acdc927636dfb0b3",
-      "acquiredAt": "2026-12-19T21:22:30.908Z",
-      "leaseUntil": "2026-12-19T21:42:30.908Z"
-    }
-  }
+  "leases": {}
 }
