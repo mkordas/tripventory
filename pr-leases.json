@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:429": {
-      "owner": "dot:fix443:429",
-      "key": "pr:429",
-      "operation": "test(explore): verify persisted bulk Undo before reloading",
-      "expectedHead": "e69bb4976a332894ead15e30d3884d84b1e104a0",
-      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
-      "acquiredAt": "2026-12-19T03:45:14.985Z",
-      "leaseUntil": "2026-12-19T04:05:14.985Z"
-    }
-  }
+  "leases": {}
 }
