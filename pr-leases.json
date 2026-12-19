@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:447": {
+      "owner": "dot/cache-framework-447-20261219",
+      "key": "pr:447",
+      "operation": "Run a cold/warm framework qualification on isolated diagnostic ref",
+      "expectedHead": "57bed41759bcc3c44572d0ccddf167c8558c264d",
+      "baseHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
+      "acquiredAt": "2026-12-19T21:52:31.367Z",
+      "leaseUntil": "2026-12-19T22:12:31.367Z"
+    }
+  }
 }
