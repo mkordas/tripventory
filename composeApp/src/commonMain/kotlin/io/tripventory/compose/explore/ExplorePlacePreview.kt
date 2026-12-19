@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -118,7 +119,9 @@ internal fun ExplorePlacePreview(
             .heightIn(max = 320.dp)
             .testTag("explore-marker-preview-${place.id}"),
     ) {
-        val scroll = rememberScrollState()
+        // Keep scroll position across refreshes of one card, but never inherit it
+        // when tapping another marker or cycling a stack of overlapping markers.
+        val scroll = key(place.id) { rememberScrollState() }
         val scrollThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
         Column(Modifier.padding(12.dp)) {
             // Reserve room for the primary action before measuring the scrollable details.
