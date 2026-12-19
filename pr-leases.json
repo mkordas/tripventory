@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:quality1230:wrapped-consent",
-      "key": "pr:344",
-      "operation": "test(wrapped): wait for settled video entry in map consent case",
-      "expectedHead": "e944f25efc4147edefcd20707daeefaedd65f36d",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:26:54.442Z",
-      "leaseUntil": "2026-12-19T11:46:54.442Z"
-    }
-  }
+  "leases": {}
 }
