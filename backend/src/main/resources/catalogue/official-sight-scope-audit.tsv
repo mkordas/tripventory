@@ -4,6 +4,7 @@ abuko-nature-reserve	sight:wassu-stone-circles
 adrspach-teplice-rocks	sight:great-adrspach-waterfall	
 ait-benhaddou	sight:ait-benhaddou-agadir-granary	unesco:444
 aletsch-glacier	sight:eggishorn-viewpoint	
+altos-de-chavon	sight:st-stanislaus-church-altos-de-chavon	
 antelope-canyon	sight:upper-antelope-canyon	
 antigua-guatemala	sight:antigua-santa-catalina-arch	unesco:65
 auschwitz-birkenau	sight:auschwitz-i-memorial-museum	unesco:31
@@ -14,6 +15,7 @@ belvedere-palace-vienna	sight:upper-belvedere
 bialowieza	sight:bialowieza-nature-and-forest-museum	unesco:33
 buda-castle	sight:hungarian-national-gallery	
 bwindi	sight:kasubi-muzibu-azaala-mpanga	unesco:682
+byblos	sight:byblos-crusader-castle	unesco:295
 cappadocia-fairy-chimneys	sight:goreme-dark-church	
 chichen-itza	sight:chichen-itza-kukulcan-temple	unesco:483
 chiloe-churches	sight:achao-santa-maria-de-loreto-church	unesco:971
@@ -23,6 +25,7 @@ djemila	sight:djemila-arch-of-caracalla	unesco:191
 dubrovnik-old-town	sight:dubrovnik-fort-lovrijenac	unesco:95
 dunajec-gorge	sight:okraglica-viewing-platform	
 furka-pass	sight:rhone-glacier-ice-grotto	
+fushimi-inari	sight:fushimi-inari-senbon-torii	curated:fushimi-inari
 gornergrat	sight:gornergrat-summit-viewing-platform	
 grand-canyon	sight:mather-point-overlook	
 great-barrier-reef	sight:hill-inlet-lookout-platform	unesco:154
@@ -33,6 +36,7 @@ hallstatt-village	sight:hallstatt-welterbeblick-skywalk
 hatra	sight:hatra-great-temple	unesco:277
 hegra-alula	sight:hegra-tomb-lihyan-son-of-kuza	unesco:1293
 jasmund-chalk-cliffs	sight:konigsstuhl-skywalk	
+jodrell-bank-observatory	sight:jodrell-bank-lovell-telescope	unesco:1594
 konigssee	sight:st-bartholoma-koenigssee-church	
 lake-bled	sight:ojstrica-bled-viewpoint	
 lake-bohinj	sight:savica-waterfall	
@@ -41,6 +45,7 @@ lamu-old-town	sight:lamu-fort	unesco:1055
 lauterbrunnen-valley	sight:staubbach-falls	
 lunersee	sight:douglasshuette-luenersee	
 m-zab-valley	sight:beni-isguen-boulila-tower	unesco:188
+masada	sight:masada-northern-palace	unesco:1040
 meteora	sight:meteora-great-meteoron	unesco:455
 milford-sound	sight:lady-bowen-falls	curated:milford-sound
 mont-saint-michel	sight:mont-saint-michel-abbey	
@@ -48,8 +53,11 @@ morteratsch-glacier	sight:chunetta-glacier-viewpoint
 museum-island-pergamon-museum	sight:neues-museum-berlin	
 okavango-delta	sight:three-dikgosi-monument	unesco:1432
 old-quebec	sight:quebec-citadelle	unesco:300
+osun-osogbo-sacred-grove	sight:national-museum-lagos	unesco:1118
 petra	sight:petra-al-khazneh	unesco:326
+phantasialand	sight:phantasialand-fly-coaster	
 plitvice-lakes	sight:plitvice-veliki-slap	unesco:98
+prague-castle	sight:st-vitus-cathedral-prague	
 pyramids-giza	sight:great-pyramid-of-khufu	
 quebrada-de-humahuaca	sight:purmamarca-el-porito-viewpoint	unesco:1116
 robben-island	sight:robben-island-maximum-security-prison	unesco:916
@@ -67,6 +75,7 @@ slowinski-national-park-moving-dunes	sight:lacka-dune
 sniezne-kotly	sight:czarcia-ambona-viewpoint	
 sulov-rocks	sight:sulovsky-hrad-castle	
 swiss-national-park	sight:margunet-viewpoint	curated:swiss-national-park
+table-mountain	sight:table-mountain-upper-cableway-terrace	curated:table-mountain
 tatra	sight:kasprowy-wierch-summit	curated:tatra
 teotihuacan	sight:teotihuacan-pyramid-of-the-sun	unesco:414
 tikal	sight:tikal-temple-of-the-great-jaguar	unesco:64
@@ -109,8 +118,10 @@ unesco-2	sight:quito-la-compania-de-jesus	unesco:2
 unesco-204	sight:havana-morro-castle	unesco:204
 unesco-24	sight:nahanni-virginia-falls	unesco:24
 unesco-243	sight:ellora-kailasa-temple	unesco:243
+unesco-268	sight:st-gall-abbey-library	unesco:268
 unesco-333	sight:laguna-69	unesco:333
 unesco-337	sight:sivasagar-rang-ghar	unesco:337
+unesco-364	sight:great-zimbabwe-great-enclosure	unesco:364
 unesco-366	sight:chan-chan-nik-an-palace	unesco:366
 unesco-367	sight:trier-porta-nigra	unesco:367
 unesco-393	sight:delphi-temple-of-apollo	unesco:393
