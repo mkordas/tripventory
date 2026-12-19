@@ -394,9 +394,28 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        exerciseDeniedAroundMe(
+            beforeToggle = { captureEvidence("explore-lens-controls-phone") },
+            afterToggle = { captureEvidence("explore-around-fallback-phone") },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Explore with map open shows and operates Around Me radius after location denial`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        exerciseDeniedAroundMe()
+        val secondRadius = page.locator("#explore-around-radius-1")
+        secondRadius.clickCompose()
+        assertThat(secondRadius).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#explore-around-radius-0")).hasAttribute("aria-selected", "false")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
+    }
+
+    private fun exerciseDeniedAroundMe(beforeToggle: () -> Unit = {}, afterToggle: () -> Unit = {}) {
         org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium",
             "The explicit denied-permission fixture uses Chromium's DevTools protocol")
-        page.setViewportSize(390, 844)
         // Deny only geolocation in this Chromium fixture. Fulfilling the top-level
         // document via a route strips its loopback address-space attribution and
         // blocks the real API requests before any map interaction.
@@ -423,7 +442,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 val box = requireNotNull(control.boundingBox())
                 assertTrue(box.width >= 48.0 && box.height >= 48.0, "Lens targets must be at least 48 px")
             }
-            captureEvidence("explore-lens-controls-phone")
+            beforeToggle()
 
             around.clickComposeInMainList()
             assertThat(around).hasAttribute("aria-selected", "true")
@@ -433,7 +452,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val defaultRadius = page.locator("#explore-around-radius-0")
             assertThat(defaultRadius).hasAttribute("aria-selected", "true")
             source.scrollComposeIntoView(bottomInset = 112.0)
-            captureEvidence("explore-around-fallback-phone")
+            afterToggle()
         } finally {
             devtools.detach()
         }

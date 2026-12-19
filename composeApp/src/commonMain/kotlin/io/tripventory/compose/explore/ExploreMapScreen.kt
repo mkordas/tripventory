@@ -534,30 +534,16 @@ internal fun ExploreMapScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                             } else {
-                                val aroundSession = aroundMeSession
-                                if (aroundSession != null) {
-                                    AroundMeResults(
-                                        session = aroundSession,
-                                        index = uiState.catalogue?.index,
-                                        filter = uiState.query.filter,
-                                        state = uiState.stateSnapshot.state,
-                                        onRadiusChange = { setAroundMeRadius(it) },
-                                        onSelectPlace = viewModel::selectPlaceAndCenter,
-                                        onOpenPlace = openEntity,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                } else {
-                                    ExplorePlaceList(
-                                        uiState = uiState,
-                                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                                        onOpenPlace = openEntity,
-                                        onRetryCatalogue = retryLoad,
-                                        onDismissOverlap = viewModel::dismissOverlap,
-                                        onClearFilters = viewModel::clearFilters,
-                                        onSearchEverywhere = viewModel::searchEverywhere,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
+                                ExplorePlaceList(
+                                    uiState = uiState,
+                                    onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                                    onOpenPlace = openEntity,
+                                    onRetryCatalogue = retryLoad,
+                                    onDismissOverlap = viewModel::dismissOverlap,
+                                    onClearFilters = viewModel::clearFilters,
+                                    onSearchEverywhere = viewModel::searchEverywhere,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
                     }
@@ -595,16 +581,30 @@ internal fun ExploreMapScreen(
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                                     showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
-                                ExplorePlaceList(
-                                    uiState = uiState,
-                                    onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                                    onOpenPlace = openEntity,
-                                    onRetryCatalogue = retryLoad,
-                                    onDismissOverlap = viewModel::dismissOverlap,
-                                    onClearFilters = viewModel::clearFilters,
-                                    onSearchEverywhere = viewModel::searchEverywhere,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                val aroundSession = aroundMeSession
+                                if (aroundSession != null) {
+                                    AroundMeResults(
+                                        session = aroundSession,
+                                        index = uiState.catalogue?.index,
+                                        filter = uiState.query.filter,
+                                        state = uiState.stateSnapshot.state,
+                                        onRadiusChange = { setAroundMeRadius(it) },
+                                        onSelectPlace = viewModel::selectPlaceAndCenter,
+                                        onOpenPlace = openEntity,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
+                                    ExplorePlaceList(
+                                        uiState = uiState,
+                                        onSelectAndCenter = viewModel::selectPlaceAndCenter,
+                                        onOpenPlace = openEntity,
+                                        onRetryCatalogue = retryLoad,
+                                        onDismissOverlap = viewModel::dismissOverlap,
+                                        onClearFilters = viewModel::clearFilters,
+                                        onSearchEverywhere = viewModel::searchEverywhere,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                             }
                         }
                     }
