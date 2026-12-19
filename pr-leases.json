@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:387": {
+      "owner": "Visual Review 2026-12-19 05:34 CET",
+      "key": "pr:387",
+      "operation": "fix(trash): establish keyboard focus when opening the screen",
+      "expectedHead": "7b2e82a5bfa081bdc60eb634c336909bceb2afbd",
+      "baseHead": "b361e2c89f2b1313e59526f716e55cdbf30e8e6d",
+      "acquiredAt": "2026-12-19T04:36:15.735Z",
+      "leaseUntil": "2026-12-19T04:56:15.735Z"
+    }
+  }
 }
