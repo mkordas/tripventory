@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:manual:344-fix-etag-test",
-      "key": "pr:344",
-      "operation": "test(explore): verify retired score inside snapshot test before cleanup",
-      "expectedHead": "5765ada24cf2bc944d5b840b6054c16ee12ef04e",
-      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
-      "acquiredAt": "2026-12-19T14:27:20.963Z",
-      "leaseUntil": "2026-12-19T14:47:20.963Z"
-    }
-  }
+  "leases": {}
 }
