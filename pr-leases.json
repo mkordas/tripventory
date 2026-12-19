@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:350": {
+      "owner": "Deep 2026-12-19 12:32 CET #350",
+      "key": "pr:350",
+      "operation": "merge main into PR branch",
+      "expectedHead": "66391ee6f8a609b14ed594ac5b38e24aab8c11ea",
+      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
+      "acquiredAt": "2026-12-19T11:32:20.021Z",
+      "leaseUntil": "2026-12-19T11:52:20.021Z"
+    }
+  }
 }
