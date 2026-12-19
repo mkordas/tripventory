@@ -378,7 +378,7 @@ private fun PromptCard(
                         size = 40.dp,
                         reducedMotion = true,
                         contentDescription = prompt.args.firstOrNull(),
-                        modifier = Modifier.testTag("discovery-prompt-art")
+                        readyTestTag = "discovery-prompt-art-ready"
                     )
                 } else {
                     IconBadge(icon, container, content)
