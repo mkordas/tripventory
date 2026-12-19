@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -67,6 +68,11 @@ class TrashWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabTo(target: Locator) {
+        if (target.isVisible()) return
+        // A pointer Restore disables the focused button; after the failure the browser can
+        // leave focus on its document. Enter the real Compose canvas before driving Tab.
+        assertTrue(page.evaluate("() => { const canvas = document.querySelector('canvas'); canvas?.focus(); return canvas === document.activeElement; }") == true,
+            "The Compose keyboard surface must own browser focus")
         repeat(30) {
             if (target.isVisible()) return
             page.keyboard().press("Tab")
