@@ -66,6 +66,8 @@ while IFS= read -r f; do
     androidApp/*) jvm=true; android=true ;;
     composeApp/src/iosMain/*) jvm=true; ios=true; ui=true ;;
     iosApp/*) jvm=true; ios=true ;;
+    # Browser test Kotlin is compiled and executed by the Web jobs, not verifyJvm.
+    e2eTest/src/test/kotlin/*.kt) web=true; ui=true ;;
     composeApp/src/wasmJsMain/*|e2eTest/*) jvm=true; web=true; ui=true ;;
     backend/*) jvm=true; web=true ;;
     catalogue-art/places/production/*|catalogue-art/fixtures/*|catalogue-art/manifest.json) jvm=true ;;
