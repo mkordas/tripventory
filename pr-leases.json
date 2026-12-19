@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:retry:344:1797640596979",
-      "key": "pr:344",
-      "operation": "show approved candidate ratings to ordinary signed-in accounts without enabling pilot import",
-      "expectedHead": "20f0b9ecbc7d6d148b134213fab448a3fdd5d107",
-      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
-      "acquiredAt": "2026-12-19T00:36:39.398Z",
-      "leaseUntil": "2026-12-19T00:56:39.398Z"
-    }
-  }
+  "leases": {}
 }
