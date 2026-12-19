@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot-recovery-1853",
-      "key": "pr:344",
-      "operation": "fix(explore): keep search selection stable and align comparison scores",
-      "expectedHead": "e3f3e3dfe52e647a2aa3c35a89118d8e84839b1e",
-      "baseHead": "7931857a0c1932399ff4b08012a4c9a541a022cb",
-      "acquiredAt": "2026-12-19T17:53:59.551Z",
-      "leaseUntil": "2026-12-19T18:13:59.551Z"
-    }
-  }
+  "leases": {}
 }
