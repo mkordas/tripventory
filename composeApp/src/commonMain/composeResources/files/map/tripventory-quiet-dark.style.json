@@ -50,7 +50,6 @@
       "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a> · <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> · <a href=\"https://openfreemap.org/\">OpenFreeMap</a>"
     }
   },
-  "sprite": "https://tiles.openfreemap.org/sprites/osm-liberty",
   "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   "layers": [
     {

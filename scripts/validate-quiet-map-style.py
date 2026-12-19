@@ -22,6 +22,12 @@ class QuietMapStyleTest(unittest.TestCase):
                 self.assertTrue(layer["source-layer"])
         self.assertIn("OpenStreetMap", self.style["sources"]["openmaptiles"]["attribution"])
 
+    def test_text_only_layers_do_not_request_sprites(self):
+        self.assertNotIn("sprite", self.style)
+        for layer in self.layers.values():
+            self.assertNotIn("icon-image", layer.get("layout", {}))
+            self.assertFalse(any(key.endswith("-pattern") for key in layer.get("paint", {})))
+
     def test_road_hierarchy(self):
         classes = set()
         for name in ("road-minor", "road-secondary", "road-major"):
