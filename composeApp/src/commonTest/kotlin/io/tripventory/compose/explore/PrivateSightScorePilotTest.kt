@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
+import io.tripventory.shared.api.SightScoreStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -22,6 +23,18 @@ class PrivateSightScorePilotTest {
         assertNull(displayed.places.last().score)
         assertNull(geometry.places.first().score)
         assertEquals(geometry, PrivateSightScorePilot.apply(displayed, emptyMap()))
+    }
+
+    @Test
+    fun `reviewed overlay displays without persisting any score in geometry`() {
+        val reviewed = PrivateSightScorePilot.parse("$header\n$row").getValue(pin.id)
+            .copy(status = SightScoreStatus.REVIEWED)
+        val geometry = CandidatePreviewSnapshotDto("geometry", listOf(pin))
+
+        val displayed = PrivateSightScorePilot.apply(geometry, mapOf(pin.id to reviewed))
+
+        assertEquals(reviewed, displayed.places.single().score)
+        assertEquals(geometry, displayed.withoutPilotScores())
     }
 
     @Test

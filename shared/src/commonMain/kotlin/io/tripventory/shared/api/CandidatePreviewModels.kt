@@ -13,10 +13,10 @@ data class CandidatePreviewPlaceDto(
     val longitude: Double,
     val canonicalIdentity: String? = null,
     val aliases: List<String> = emptyList(),
+    // Geometry is cached without scores; both reviewed and owner-pilot overlays can be displayed.
     val score: SightScore? = null,
 ) {
     init {
-        require(score == null || score.status == SightScoreStatus.PILOT)
         require(id.isNotBlank() && name.isNotBlank() && categoryCode.isNotBlank())
         require(countries.isNotEmpty() && countries.all { it.isNotBlank() })
         require(latitude.isFinite() && latitude in -90.0..90.0)
@@ -37,7 +37,7 @@ data class CandidatePreviewSnapshotDto(val revision: String, val places: List<Ca
         require(canonical.toSet().size == canonical.size)
     }
 
-    /** The general preview may cache geometry, never draft editorial ratings. */
+    /** The general preview may cache geometry, never overlay scores. */
     fun withoutPilotScores(): CandidatePreviewSnapshotDto =
         if (places.none { it.score != null }) this else copy(
             places = places.map { if (it.score == null) it else it.copy(score = null) },
