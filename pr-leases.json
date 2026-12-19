@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:quality1611:generated-manifest",
-      "key": "pr:344",
-      "operation": "fix(explore): keep official point labels out of the generated research catalogue",
-      "expectedHead": "fcd65a62cea67b8601682d2f3293862335085c41",
-      "baseHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
-      "acquiredAt": "2026-12-19T15:10:41.570Z",
-      "leaseUntil": "2026-12-19T15:30:41.570Z"
-    }
-  }
+  "leases": {}
 }
