@@ -1,0 +1,24 @@
+{
+  "pr": 448,
+  "head": "e26550555d96bf63c3da27269260def2b0489d0f",
+  "revision": "e26550555d96bf63c3da27269260def2b0489d0f",
+  "spec": "wrapped-studio-cards-phone, wrapped-studio-video-wide, explore-country-filter-phone, explore-country-search-empty-phone, explore-country-search-empty-wide, explore-set-scope-wide",
+  "views": [
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-video-wide",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide",
+    "explore-set-scope-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "explore-set-scope-wide": "desktop",
+    "wrapped-studio-video-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "ae4a2a9180b036bd"
+}
