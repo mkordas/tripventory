@@ -777,8 +777,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone repeat Want and conflicting change are clear and recoverable`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#explore-toggle-map").clickCompose()
+        val map = page.locator("#explore-sight-map")
+        map.waitFor()
+        // The global Full list toggle is distinct from expanding the local phone sheet.
+        // Measure the real canvas target after the map and its mobile layout are mounted.
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
+        map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         row.clickCompose()
