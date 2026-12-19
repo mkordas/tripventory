@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:442": {
-      "owner": "Tripventory Deep Review 09:02 #442",
-      "key": "pr:442",
-      "operation": "merge main into PR branch",
-      "expectedHead": "380a7fa6fd3ea16f932caca2b877f60519d744d7",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T08:05:12.905Z",
-      "leaseUntil": "2026-12-19T08:25:12.905Z"
-    }
-  }
+  "leases": {}
 }
