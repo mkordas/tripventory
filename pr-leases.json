@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "dot:all-pr-10:atlas-cluster-369",
+      "key": "pr:369",
+      "operation": "fix(explore): separate dark Atlas cluster progress from its track",
+      "expectedHead": "6da53b5800154af1981c2d3b80ed3c450752cba8",
+      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
+      "acquiredAt": "2026-12-19T13:17:33.800Z",
+      "leaseUntil": "2026-12-19T13:37:33.800Z"
+    }
+  }
 }
