@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:quality1100:417",
-      "key": "pr:417",
-      "operation": "docs(airports): verify four more historic airport cutovers",
-      "expectedHead": "e41bfae4f0ae672fd1491fcda6aa68c1c155850b",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T09:57:42.352Z",
-      "leaseUntil": "2026-12-19T10:17:42.352Z"
-    }
-  }
+  "leases": {}
 }
