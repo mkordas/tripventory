@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:wrapped-consent-direct-entry": {
-      "owner": "Dot Test Engineering 19.12 13:45 CET",
-      "key": "new:wrapped-consent-direct-entry",
-      "operation": "test(wrapped): enter Collections directly in country-consent coverage",
-      "expectedHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:44:52.138Z",
-      "leaseUntil": "2026-12-19T13:04:52.138Z"
-    }
-  }
+  "leases": {}
 }
