@@ -19,9 +19,11 @@ import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.HistoricalExploreProjection
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import kotlinx.datetime.LocalDate
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceRefreshResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,9 +96,14 @@ internal data class ExploreUiState(
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
     val visitedCountryKeys: Set<String> = emptySet(),
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
+    val timeMachineActive: Boolean = false,
+    val timeMachineYear: Int? = null,
+    val historicalProjection: HistoricalExploreProjection? = null,
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
     val dreamMapActive: Boolean get() = dreamMapPreviousStatus != null
+    val effectiveExploreState: ExploreState
+        get() = if (timeMachineActive && historicalProjection != null) historicalProjection.state else stateSnapshot.state
     val stateKnown: Boolean
         get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch &&
             catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
@@ -645,7 +652,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
         pendingFilterFit = false
         if (reframeText || current.viewportResult.mappedIds.isEmpty()) {
-            fitCameraToMatchingPlaces(catalogue.index, nextFilter, current.stateSnapshot.state)
+            fitCameraToMatchingPlaces(catalogue.index, nextFilter, current.effectiveExploreState)
         }
     }
 
@@ -682,7 +689,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             bounds = scopeBounds,
             filter = current.query.filter.copy(unescoKinds = emptySet()),
         )
-        val matches = index.query(baseQuery, current.stateSnapshot.state).ids
+        val matches = index.query(baseQuery, current.effectiveExploreState).ids
         val counts = HashMap<UnescoKind, Int>(3)
         for (id in matches) {
             val kind = index.findById(id)?.unescoKind ?: continue
@@ -782,7 +789,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val index = _uiState.value.catalogue?.index
         val filter = _uiState.value.query.filter
         val fitted = _uiState.value.hasActiveFilters && index != null &&
-            fitCameraToMatchingPlaces(index, filter, _uiState.value.stateSnapshot.state)
+            fitCameraToMatchingPlaces(index, filter, _uiState.value.effectiveExploreState)
         if (!fitted) {
             resetSightOverview(camera)
             syncBoundsFromCamera()
@@ -830,6 +837,37 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
     }
 
+    fun setTimeMachineActive(active: Boolean) {
+        updateState {
+            copy(
+                timeMachineActive = active,
+                timeMachineYear = if (active) timeMachineYear else null,
+                overlapCluster = null,
+            )
+        }
+    }
+
+    fun setTimeMachineYear(year: Int?) {
+        updateState {
+            copy(
+                timeMachineActive = if (year != null) true else timeMachineActive,
+                timeMachineYear = year,
+                overlapCluster = null,
+            )
+        }
+    }
+
+    fun openTimeMachineAt(year: Int?) {
+        updateState {
+            copy(
+                timeMachineActive = true,
+                timeMachineYear = year,
+                mapHidden = false,
+                overlapCluster = null,
+            )
+        }
+    }
+
     fun anchorFor(placeId: String): GeoPoint? {
         val current = _uiState.value
         val index = current.catalogue?.index ?: return null
@@ -854,9 +892,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
         if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
         if (current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
-            fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
+            fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)
         } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
-            fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
+            fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)
         }
         pendingFilterFit = false
     }
@@ -883,12 +921,21 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     private fun recompute(base: ExploreUiState): ExploreUiState {
-        val index = base.catalogue?.index ?: return base
+        val cataloguePlaces = base.catalogue?.places
+        val validYear = if (base.timeMachineYear != null && cataloguePlaces != null) {
+            base.timeMachineYear.takeIf { it in io.tripventory.shared.explore.ExploreStats.eraYears(cataloguePlaces, base.stateSnapshot.state) }
+        } else base.timeMachineYear
+        val historical = if (base.timeMachineActive && validYear != null) {
+            base.stateSnapshot.state.projectAt(LocalDate(validYear, 12, 31))
+        } else null
+        val index = base.catalogue?.index ?: return base.copy(timeMachineYear = validYear, historicalProjection = historical)
         if (base.statusFilterPending) return base.copy(
             viewportResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
             displayedIds = emptyList(), nodes = emptyList(), overlapCluster = null,
+            timeMachineYear = validYear,
+            historicalProjection = historical,
         )
-        val exploreState = base.stateSnapshot.state
+        val exploreState = historical?.state ?: base.stateSnapshot.state
         val scopeBounds = if (base.isGlobalListScope) null else base.query.bounds
         val scopedQuery = base.query.copy(bounds = scopeBounds)
         val viewportResult = index.query(scopedQuery, exploreState)
@@ -909,7 +956,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
         // Panning alone must preserve selection, and must not run a global query.
         val previous = _uiState.value
         val membershipChanged = previous.statusFilterPending || base.query.filter != previous.query.filter ||
-            base.catalogue !== previous.catalogue || exploreState != previous.stateSnapshot.state
+            base.catalogue !== previous.catalogue || exploreState != previous.effectiveExploreState ||
+            historical != previous.historicalProjection
         val selected = base.selectedPlaceId?.takeIf { id ->
             !membershipChanged || id in viewportResult.ids ||
                 id in index.query(scopedQuery.copy(bounds = null), exploreState).ids
@@ -920,6 +968,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
             displayedIds = displayedIds,
             nodes = nodes,
             overlapCluster = validOverlap,
+            timeMachineYear = validYear,
+            historicalProjection = historical,
         )
     }
 }

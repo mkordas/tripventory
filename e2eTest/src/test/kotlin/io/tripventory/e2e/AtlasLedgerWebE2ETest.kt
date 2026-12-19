@@ -1,0 +1,138 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.UUID
+import java.util.regex.Pattern
+
+class AtlasLedgerWebE2ETest : WebE2ESupport() {
+
+    private fun seedLedgerFixtures(): Triple<String, String, String> {
+        val client = httpClient
+        val snapshot = client.send(
+            backendRequest("/api/v1/places/snapshot")
+                .timeout(Duration.ofSeconds(15))
+                .GET()
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, snapshot.statusCode(), "Places snapshot must load for ledger seed")
+        @Suppress("UNCHECKED_CAST")
+        val ids = page.evaluate(
+            """raw => {
+                const body = JSON.parse(raw);
+                const attractions = (body.places || body.entries || []).filter(e =>
+                    e.entityType === 'ATTRACTION' &&
+                    e.lifecycleStatus === 'ACTIVE' &&
+                    e.latitude != null &&
+                    e.longitude != null &&
+                    e.rarityTier != null
+                );
+                return attractions.slice(0, 3).map(e => e.geoEntityId);
+            }""",
+            snapshot.body(),
+        ) as List<String>
+        assertEquals(3, ids.size, "Expected at least 3 active attractions with coordinates and rarity")
+
+        fun seedVisit(entityId: String, day: String) {
+            val res = client.send(
+                backendRequest("/api/v1/visits")
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .POST(
+                        HttpRequest.BodyPublishers.ofString(
+                            """{"geoEntityId":"$entityId","precision":"EXACT_DAY","startsOn":"$day","endsOn":"$day"}"""
+                        )
+                    )
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(201, res.statusCode(), "Visit seed failed for $entityId: ${res.body()}")
+        }
+
+        seedVisit(ids[0], "2021-06-15")
+        seedVisit(ids[1], "2024-09-20")
+
+        val wantRes = client.send(
+            backendRequest("/api/v1/explore/want/${ids[2]}")
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .PUT(
+                    HttpRequest.BodyPublishers.ofString(
+                        """{"operationId":"${UUID.randomUUID()}","expectedIntentRevision":"0","action":"SET","clientOccurredAt":"2025-01-10T12:00:00Z"}"""
+                    )
+                )
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, wantRes.statusCode(), "Want seed failed for ${ids[2]}: ${wantRes.body()}")
+        return Triple(ids[0], ids[1], ids[2])
+    }
+
+    private fun verifyLedgerAndTimeMachineFlow(
+        captureLedger: () -> Unit,
+        captureTimeMachine: () -> Unit,
+    ) {
+        seedLedgerFixtures()
+        page.navigate("$webBaseUrl/#/explore/ledger")
+        assertThat(page.locator("#explore-ledger-screen")).isVisible()
+        assertThat(page.locator("#explore-ledger-header")).isVisible()
+        assertThat(page.locator("#explore-ledger-era-slider")).isVisible()
+        assertThat(page.locator("#explore-ledger-era-label")).hasText("All time")
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("\\b2 /"))
+        assertThat(page.locator("#explore-ledger-kpi-2")).containsText("1")
+        assertThat(page.locator("#explore-ledger-rarest")).isVisible()
+        assertThat(page.locator("#explore-ledger-longest-dream")).isVisible()
+        assertThat(page.locator("#explore-ledger-rarity")).isVisible()
+        assertThat(page.locator("#explore-ledger-continent")).isVisible()
+        assertThat(page.locator("#explore-ledger-category")).isVisible()
+        assertThat(page.locator("#explore-ledger-sets")).isVisible()
+        captureLedger()
+
+        // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
+        page.locator("#explore-ledger-era-slider").clickComposeInMainList(horizontalFraction = 0.05)
+        assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("\\b1 /"))
+
+        // Open on map carries the selected 2021 cutoff straight into Time Machine bar.
+        page.locator("#explore-ledger-open-map").clickComposeInMainList()
+        val bar = page.locator("#explore-time-machine-bar")
+        assertThat(bar).isVisible()
+        assertThat(page.locator("#explore-time-machine-era-slider")).isVisible()
+        assertThat(page.locator("#explore-time-machine-era-label")).containsText("2021")
+        assertThat(page.locator("#explore-time-machine-summary")).containsText("1")
+        captureTimeMachine()
+
+        // Scrub Time Machine slider back to All time and verify count restores to 2.
+        page.locator("#explore-time-machine-era-slider").clickComposeInMainList(horizontalFraction = 0.95)
+        assertThat(page.locator("#explore-time-machine-era-label")).hasText("All time")
+        assertThat(page.locator("#explore-time-machine-summary")).containsText("2")
+
+        page.locator("#explore-time-machine-close").clickComposeInMainList()
+        assertThat(bar).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `atlas ledger renders seeded stats and scrubs time machine on desktop`() = withFailureArtifact {
+        verifyLedgerAndTimeMachineFlow(
+            captureLedger = { captureEvidence("explore-ledger-wide") },
+            captureTimeMachine = { captureEvidence("explore-time-machine-wide") },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `atlas ledger and time machine work cleanly on seeded phone viewport`() = withFailureArtifact {
+        verifyLedgerAndTimeMachineFlow(
+            captureLedger = { captureEvidence("explore-ledger-phone") },
+            captureTimeMachine = { captureEvidence("explore-time-machine-phone") },
+        )
+    }
+}

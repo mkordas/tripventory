@@ -180,6 +180,9 @@ internal fun ExploreMapScreen(
             exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
+    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision) {
+        if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
+    }
 
     LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, active) {
         if (!active) return@LaunchedEffect
@@ -251,7 +254,7 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val knownPlaceState = uiState.stateSnapshot.state.takeIf { uiState.stateKnown }
+    val knownPlaceState = uiState.effectiveExploreState.takeIf { uiState.stateKnown }
     val surpriseCandidates = remember(uiState.catalogue?.index, uiState.query.filter, knownPlaceState) {
         uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, knownPlaceState)
     }
@@ -359,6 +362,14 @@ internal fun ExploreMapScreen(
             selected = aroundMeSession != null,
             compact = compact,
             onToggle = { toggleAroundMeLens() },
+        )
+        ExploreTimeMachineToggle(
+            active = uiState.timeMachineActive,
+            compact = compact,
+            onToggle = {
+                focusManager.clearFocus(force = true)
+                viewModel.setTimeMachineActive(!uiState.timeMachineActive)
+            },
         )
         SurpriseMe(
             candidateIds = surpriseCandidates,
@@ -488,12 +499,21 @@ internal fun ExploreMapScreen(
             }
         }
 
+        if (uiState.timeMachineActive) {
+            ExploreTimeMachineBar(
+                uiState = uiState,
+                onYearChange = viewModel::setTimeMachineYear,
+                onClose = { viewModel.setTimeMachineActive(false) },
+                onRetryHistory = { scope.launch { exploreStore.ensureFullHistory(forceRetry = true) } },
+            )
+        }
+
         if (uiState.unescoBarVisible) {
             val unescoCounts = remember(
                 uiState.catalogue,
                 uiState.query,
                 uiState.isGlobalListScope,
-                uiState.stateSnapshot,
+                uiState.effectiveExploreState,
             ) {
                 viewModel.unescoKindCounts()
             }
@@ -607,7 +627,7 @@ internal fun ExploreMapScreen(
                                     session = aroundSession,
                                     index = uiState.catalogue?.index,
                                     filter = uiState.query.filter,
-                                    state = uiState.stateSnapshot.state,
+                                    state = uiState.effectiveExploreState,
                                     stateKnown = uiState.stateKnown,
                                     onRadiusChange = { setAroundMeRadius(it) },
                                     onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -672,7 +692,7 @@ internal fun ExploreMapScreen(
                                         session = aroundSession,
                                         index = uiState.catalogue?.index,
                                         filter = uiState.query.filter,
-                                        state = uiState.stateSnapshot.state,
+                                        state = uiState.effectiveExploreState,
                                         stateKnown = uiState.stateKnown,
                                         onRadiusChange = { setAroundMeRadius(it) },
                                         onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -919,7 +939,7 @@ private fun PhoneExploreSheetLayout(
                             session = aroundSession,
                             index = uiState.catalogue?.index,
                             filter = uiState.query.filter,
-                            state = uiState.stateSnapshot.state,
+                            state = uiState.effectiveExploreState,
                             stateKnown = uiState.stateKnown,
                             onRadiusChange = onAroundMeRadiusChange,
                             onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -959,7 +979,7 @@ private fun ExploreInteractiveMapPane(
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
-    val state = uiState.stateSnapshot.state
+    val state = uiState.effectiveExploreState
     val metadata: (MapNode) -> MapNodeMetadata? = remember(index, state) {
         { node ->
             val id = when (node) {
