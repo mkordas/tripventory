@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:481": {
-      "owner": "dot:deep2202:481",
-      "key": "pr:481",
-      "operation": "fix(backlog): enforce hard release gates and clarify Low dispatch",
-      "expectedHead": "240c2e6db9050eceab2de10799053d14b532b1db",
-      "baseHead": "a924b9bee93fffa871f462a09eeff01cb9ce6f80",
-      "acquiredAt": "2026-12-19T21:04:13.218Z",
-      "leaseUntil": "2026-12-19T21:24:13.218Z"
-    }
-  }
+  "leases": {}
 }
