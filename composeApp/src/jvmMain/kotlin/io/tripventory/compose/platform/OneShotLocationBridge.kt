@@ -4,5 +4,7 @@ package io.tripventory.compose
 actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.runtime.remember {
     OneShotLocationRequest {
         it(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+        val cancel: () -> Unit = {}
+        cancel
     }
 }

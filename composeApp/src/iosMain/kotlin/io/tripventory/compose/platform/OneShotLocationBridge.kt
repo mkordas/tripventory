@@ -25,6 +25,7 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = remember {
         val delegate = OneShotLocationDelegate(onResult)
         activeOneShotLocationDelegate = delegate
         delegate.start()
+        delegate::cancel
     }
 }
 
@@ -33,6 +34,7 @@ private class OneShotLocationDelegate(
     private val onResult: (OneShotLocationResult) -> Unit,
 ) : NSObject(), CLLocationManagerDelegateProtocol {
     private val manager = CLLocationManager()
+    private var finished = false
 
     init {
         manager.delegate = this
@@ -49,6 +51,7 @@ private class OneShotLocationDelegate(
     }
 
     override fun locationManagerDidChangeAuthorization(manager: CLLocationManager) {
+        if (finished) return
         when (CLLocationManager.authorizationStatus()) {
             kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusAuthorizedAlways -> manager.requestLocation()
             kCLAuthorizationStatusNotDetermined -> Unit
@@ -83,8 +86,16 @@ private class OneShotLocationDelegate(
     }
 
     private fun finish(result: OneShotLocationResult) {
+        if (finished) return
+        cancel()
+        onResult(result)
+    }
+
+    fun cancel() {
+        if (finished) return
+        finished = true
+        manager.delegate = null
         manager.stopUpdatingLocation()
         if (activeOneShotLocationDelegate === this) activeOneShotLocationDelegate = null
-        onResult(result)
     }
 }

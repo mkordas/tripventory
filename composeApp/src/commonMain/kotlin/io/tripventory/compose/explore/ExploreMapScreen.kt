@@ -181,11 +181,16 @@ internal fun ExploreMapScreen(
     var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
     var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
     val oneShotLocation = rememberOneShotLocation()
-    LaunchedEffect(aroundMeSession?.id) {
+    LaunchedEffect(active, aroundMeSession?.id) {
         val session = aroundMeSession ?: return@LaunchedEffect
+        if (!active || session.origin != null) return@LaunchedEffect
         val pending = CompletableDeferred<OneShotLocationResult>()
-        oneShotLocation { pending.complete(it) }
-        val result = withTimeoutOrNull(12_000L) { pending.await() }
+        val cancel = oneShotLocation { pending.complete(it) }
+        val result = try {
+            withTimeoutOrNull(12_000L) { pending.await() }
+        } finally {
+            cancel()
+        }
         if (aroundMeSession?.id != session.id) return@LaunchedEffect
         val sample = result?.sample
         val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }

@@ -42,7 +42,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Tripventory records a short spoken note only when you tap Speak, reads it once to find your trips and never keeps the audio.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Tripventory records your journey only when you tap Record.</string>
+	<string>Tripventory uses your location once for Around Me. Journey recording starts only when you tap Record.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Tripventory keeps recording the journey you explicitly started, including when the screen is locked.</string>
 	<key>UIBackgroundModes</key>
