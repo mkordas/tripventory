@@ -2687,11 +2687,12 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Check cohort uniqueness/completeness and review independence; privately compare rankings and report unresolved disagreements.
 
 ### TV-902 - Ship repository-backed Tripventory Score and discovery
-**IN_PROGRESS** · High · L · P1 · Depends: none · Lanes: explore/sight-scores, backend/sight-scores
+**IMPLEMENTED** · High · L · Depends: none
+- **Delivered:** [PR #344](https://github.com/mkordas/tripventory/pull/344), [merge `a924b9b`](https://github.com/mkordas/tripventory/commit/a924b9bee93fffa871f462a09eeff01cb9ce6f80). On `main`: `sight_score`, `current_sight_score`, `JdbcPublishedSightScores` and 321 rated visitor subjects. Closing a draft alone would not satisfy this dependency.
 - **Contract:** OD-58, [scoring contract](../research/top-1000/scoring-calibration-v03.md), [delivery status](status/TV-902.md) and [PR #344](https://github.com/mkordas/tripventory/pull/344). This is not the TV-899 calibration worksheet or a deployment.
-- **Spec:** Version the reviewed seed in Git, bundle it at build time, and initialize eligible canonical scores at startup without a manual import or overwriting editorial operator edits. Make editorial scores and explanations available by default to signed-in accounts without owner entitlement. Keep optional personal scores outside Git; candidate-only ratings never grant rank, membership or visit credit.
+- **Spec:** Version the reviewed seed in Git, bundle it at build time, and initialize eligible canonical scores at startup without a manual import or overwriting editorial operator edits. Make editorial scores and explanations available by default to signed-in accounts without owner entitlement. Keep optional personal scores outside Git; precise score-only sights are included in the public editorial ranking but do not grant membership or visit credit.
 - **Accept:** A fresh database and an ordinary signed-in account show repository-backed ratings. Canonical controls use exact, published identities; rankings appear only with sufficient verified coverage. Preserve optional personal import isolation, and verify detail/filter/comparison, collections, card export and private Wrapped across relevant states.
-- **Verify:** Hosted PostGIS seed and Top-100 regression, authenticated API and Web tests, and exact product screenshots/interactions. Report verified coverage; do not fill ranking thresholds with candidate-only rows.
+- **Verified:** Hosted PostGIS, regular-account/API and Web tests plus current phone/desktop screenshots; all 321 are named visitor subjects. No coverage claim for a larger ranking.
 
 ## E10 art production shards (TV-837–868, TV-872–879)
 
@@ -3030,12 +3031,6 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 ## R0 - Production readiness, travel intelligence and live moments (TV-1000 reset)
 
 Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release definition and blockers), [design audit](../product/DESIGN_AUDIT_2026-12-19.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [live moments](../architecture/LIVE_MOMENTS.md), [model guide](../agent/MODEL_GUIDE.md). No ticket waits on a manual unblock. A ticket that needs an open PR's files shares that PR's lanes (TV-902 records PR #344's), so the dispatcher holds it until the PR merges or closes. Rating batches depend on TV-1000, which this PR's merge completes: that merge is the calibration approval.
-
-### TV-902 - Publish reviewed Tripventory sight scores (owner PR #344)
-**IN_PROGRESS** · High · L · P1 · Depends: none · Lanes: backend-places/sight-score, data/sight-scores, file/App.kt, file/explore-map-screen, file/explore-screen, file/explore-view-model
-- **Claim:** Owner PR #344 (`tv-902-tripventory-score`). Shared lanes only prevent parallel writes; TV-1001 and TV-1022 may proceed when the conflicting lane is free.
-- **Completion:** PR #344 must be merged and its score seed/schema verified on `main` before recording TV-902 as `IMPLEMENTED`; closing it without merge does not satisfy a dependency.
-- **Provides:** `sight_score`, `current_sight_score`, `approved-sight-score-seeds.tsv` (321 rows) and `JdbcPublishedSightScores`.
 
 ### TV-1001 - Split App.kt below the size budget before new shell work
 **PLANNED** · Med · M · P0 · Depends: none · Lanes: file/App.kt, compose-ui/app-shell/extract

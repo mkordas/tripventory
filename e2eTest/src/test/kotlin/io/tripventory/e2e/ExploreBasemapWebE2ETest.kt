@@ -81,14 +81,21 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         return hits.toDouble() / (image.width.toLong() * image.height)
     }
 
-    private fun assertAttributionClearOfControls() {
+    private fun assertAttributionSeparateFromMapContent() {
         val attribution = page.locator("#explore-map-attribution")
         assertThat(attribution).isVisible()
         assertThat(attribution).containsText("OpenStreetMap contributors")
         assertThat(attribution).containsText("CARTO")
         val box = checkNotNull(attribution.boundingBox())
         val map = checkNotNull(page.locator("#explore-sight-map").boundingBox())
-        assertTrue(box.x >= map.x - 1 && box.y >= map.y - 1, "attribution must sit inside the map")
+        assertTrue(
+            box.x >= map.x - 1 && box.x + box.width <= map.x + map.width + 1,
+            "attribution must stay in the map card",
+        )
+        assertTrue(
+            box.y + box.height <= map.y + 1,
+            "attribution must not cover the projected viewport or any marker hit target",
+        )
         for (id in listOf("explore-map-zoom-in", "explore-map-zoom-out")) {
             val control = page.locator("#$id").boundingBox() ?: continue
             val overlap = box.x < control.x + control.width && control.x < box.x + box.width &&
@@ -118,7 +125,7 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         // Below the fade start the offline atlas is alone: no tile request yet.
         assertEquals(0, requests.size)
         zoomUntil { magentaFraction() > 0.2 }
-        assertAttributionClearOfControls()
+        assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
         captureEvidence("explore-basemap-synthetic-wide")
 
@@ -142,7 +149,7 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         serveSyntheticTiles()
         openExploreWithKey()
         zoomUntil { magentaFraction() > 0.2 }
-        assertAttributionClearOfControls()
+        assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
         captureEvidence("explore-basemap-synthetic-phone")
     }

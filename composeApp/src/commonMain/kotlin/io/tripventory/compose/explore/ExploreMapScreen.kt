@@ -90,7 +90,9 @@ import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.compose.explore.map.Basemap
 import io.tripventory.compose.explore.map.ExploreMap
+import io.tripventory.compose.explore.map.OsmAttribution
 import io.tripventory.compose.explore.map.OsmBasemap
+import io.tripventory.compose.explore.map.resolveEffectiveBasemap
 import io.tripventory.compose.explore.map.rememberOsmTileController
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
@@ -1032,6 +1034,14 @@ private fun ExploreInteractiveMapPane(
         )
     }
 
+    val osmTiles = rememberOsmTileController()
+    val requestedBasemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS
+    val showRasterAttribution = resolveEffectiveBasemap(
+        requested = requestedBasemap,
+        zoom = viewModel.camera.zoom,
+        osmAvailable = osmTiles != null,
+    ) == Basemap.OSM
+
     @Composable
     fun MapViewport(viewportModifier: Modifier) {
         BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
@@ -1043,12 +1053,11 @@ private fun ExploreInteractiveMapPane(
                 }
             }
 
-            val osmTiles = rememberOsmTileController()
             ExploreMap(
                 camera = viewModel.camera,
                 nodes = uiState.nodes,
                 selectedId = uiState.selectedPlaceId,
-                basemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS,
+                basemap = requestedBasemap,
                 osmBasemapContent = osmTiles?.let { tiles ->
                     { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
                 },
@@ -1195,6 +1204,9 @@ private fun ExploreInteractiveMapPane(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxSize()) {
+            // Credits belong to this map card, but not its projected viewport: a marker can
+            // appear beneath any in-map corner after a pan, and must keep its hit target.
+            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
             MapViewport(Modifier.weight(1f).fillMaxWidth())
             if (dockSerialPreview && selectedPlace != null) {
                 PlacePreview(

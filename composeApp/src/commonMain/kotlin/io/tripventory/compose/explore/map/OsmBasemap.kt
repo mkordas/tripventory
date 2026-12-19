@@ -155,7 +155,7 @@ private fun DrawScope.drawTile(controller: OsmTileController<ImageBitmap>, tile:
     }
 }
 
-/** Top-start is the one corner no Explore control or place preview uses. Both credits stay linked and legible on the map itself (TV-888 attribution row, condition 3). */
+/** Linked credits in the Explore map card, outside the marker viewport (TV-888, condition 3). */
 @Composable
 internal fun OsmAttribution(modifier: Modifier) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline)
