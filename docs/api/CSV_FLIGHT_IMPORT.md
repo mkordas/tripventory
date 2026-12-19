@@ -2,6 +2,13 @@
 
 User-scoped staged CSV import workflow for flights (`TV-025`, `TV-039`). Every imported flight is staged for review first and committed as `UNCONFIRMED` (never silently marked `COMPLETED`).
 
+Spreadsheet exports may use commas or semicolons. The first nonblank record must match a supported layout. A recognized comma header takes precedence. Use the same separator throughout the file and quote values containing that separator or line breaks. For example, paste these two lines into the CSV import to preview one date-only flight.
+
+```csv
+Date;From;To;Flight_Number
+2019-05-09;FRA;KRK;LH1363
+```
+
 ## Endpoints
 
 All endpoints require an authenticated user and are scoped to `currentUser.requireUserId()`.
