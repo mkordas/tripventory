@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:manual:344-scope-body:344",
-      "key": "pr:344",
-      "operation": "Update verified scope quantities and unchanged quality gates",
-      "expectedHead": "cac0d06e08a7634414a33c254e6ae6f2e707986b",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T14:19:03.003Z",
-      "leaseUntil": "2026-12-19T14:39:03.003Z"
-    }
-  }
+  "leases": {}
 }
