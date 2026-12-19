@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:438": {
+      "owner": "quality911",
+      "key": "pr:438",
+      "operation": "test(e2e): include bounded Compose shadow semantics in failure logs",
+      "expectedHead": "6d362913ea07111f45722626409657698f3b23f6",
+      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
+      "acquiredAt": "2026-12-19T08:12:52.462Z",
+      "leaseUntil": "2026-12-19T08:32:52.462Z"
+    }
+  }
 }
