@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-test-impact": {
+      "owner": "ci-perf925-c",
+      "key": "new:ci-test-impact",
+      "operation": "perf(ci): keep release planner changes on their own check",
+      "expectedHead": "711803cc8020fc83ae7b63774ba783f505385e86",
+      "baseHead": "711803cc8020fc83ae7b63774ba783f505385e86",
+      "acquiredAt": "2026-12-19T08:26:39.340Z",
+      "leaseUntil": "2026-12-19T08:46:39.340Z"
+    }
+  }
 }
