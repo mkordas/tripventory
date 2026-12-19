@@ -14,6 +14,7 @@ abuko-nature-reserve	Abuko Nature Reserve	GMB	PARK	https://en.wikipedia.org/wiki
 abuna-yemata-guh	Abuna Yemata Guh	ETH	LANDMARK	https://www.nature.com/articles/s40494-016-0101-6							church
 abydos-temple-of-seti-i	Abydos Temple of Seti I	EGY	LANDMARK	https://egymonuments.gov.eg/news/completion-of-the-restoration-of-a-chapel-dedicated-to-the-god-amun-ra-in-the-temple-of-seti-i-at-abydos							ancient-egypt|ancient-temple
 acacus-mountains	Acacus Mountains	LBY	NATURAL_SITE	https://www.wikidata.org/wiki/Q308807							mountain-landform
+academy-museum-of-motion-pictures	Academy Museum of Motion Pictures	USA	LANDMARK	https://www.academymuseum.org/about/the-building							
 acadia-cadillac-mountain	Cadillac Mountain	USA	PEAK	https://www.nps.gov/places/cadillac-mountain.htm							mountain-peak
 acatenango-volcano	Acatenango Volcano	GTM	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 achill-keem-bay	Achill Keem Bay	IRL	NATURAL_SITE	https://www.discoverireland.ie/mayo/keem-bay							beach
@@ -864,6 +865,7 @@ ghadames-old-town	Ghadames Old Town	LBY	LANDMARK	https://whc.unesco.org/en/list/
 ghent-gravensteen-castle	Ghent Gravensteen Castle	BEL	LANDMARK	https://www.wikidata.org/wiki/Q1543972							castle
 gheralta-mountains	Gheralta Mountains	ETH	NATURAL_SITE	https://mapress.com/zt/article/download/zootaxa.5247.1.1/50027#page=196							mountain-landform
 ghibli-museum	Ghibli Museum	JPN	LANDMARK	https://www.ghibli-museum.jp/en/							museum
+ghibli-park	Ghibli Park	JPN	LANDMARK	https://ghibli-park.jp/en/about/							
 giant-s-causeway	Giant's Causeway	GBR	NATURAL_SITE	https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway/giants-causeway-blue-trail							rock-formation
 giethoorn-canals	Giethoorn Canals	NLD	LANDMARK	https://commons.wikimedia.org/wiki/Category:Binnenpad_52,_Giethoorn							canal
 gir-national-park	Gir National Park	IND	PARK	https://en.wikipedia.org/?curid=1302663							national-park|terrestrial-wildlife
@@ -1135,6 +1137,7 @@ jebel-akhdar	Jebel Akhdar	OMN	NATURAL_SITE	https://en.wikipedia.org/?curid=57682
 jebel-barkal	Jebel Barkal	SDN	NATURAL_SITE	https://whc.unesco.org/en/list/1073/maps/							archaeology
 jebel-shams	Jebel Shams	OMN	NATURAL_SITE	https://en.wikipedia.org/?curid=9392770							mountain-landform
 jeita-grotto	Jeita Grotto	LBN	CAVE	https://en.wikipedia.org/?curid=3108478							cave
+jeju-haenyeo-museum	Jeju Haenyeo Museum	KOR	LANDMARK	https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=103315							
 jeju-hallasan	Hallasan, Baengnokdam Crater	KOR	VOLCANO	https://www.visitjeju.net/en/detail/view?contentsid=CNTS_000000000019970							volcanic-crater
 jellyfish-lake	Jellyfish Lake	PLW	NATURAL_SITE	https://en.wikipedia.org/?curid=3586706							lake|marine-wildlife|underwater-site
 jemaa-el-fnaa	Jemaa el-Fnaa	MAR	LANDMARK	catalogue:jemaa-el-fnaa							city-square|market
@@ -1218,11 +1221,13 @@ kato-paphos-archaeological-park	Kato Paphos Archaeological Park	CYP	LANDMARK	htt
 katskhi-pillar	Katskhi Pillar	GEO	LANDMARK	https://georgia.travel/katskhi-pillar							monastery
 kavieng-reefs	Kavieng Reefs	PNG	NATURAL_SITE	https://www.openstreetmap.org/node/2970964837							coral-reef
 kaw-marshes	Kaw Marshes	GUF	NATURAL_SITE	https://fr.wikipedia.org/?curid=907738							wetland
+kawachi-wisteria-garden	Kawachi Wisteria Garden	JPN	LANDMARK	https://www.japan.travel/en/spot/785/	Kawachi Fujien						
 kawah-putih	Kawah Putih	IDN	NATURAL_SITE	https://en.wikipedia.org/?curid=32293560							volcanic-crater
 kawasan-falls	Kawasan Falls	PHL	WATERFALL	https://en.wikipedia.org/?curid=71532384							waterfall
 kazanlak-thracian-tomb	Kazanlak Thracian Tomb	BGR	LANDMARK	https://whc.unesco.org/en/list/44/	Thracian Tomb of Kazanlak						archaeological-tomb
 kazinga-channel	Kazinga Channel	UGA	NATURAL_SITE	https://ugandawildlife.org/national-parks/queen-elizabeth-national-park/							safari-site
 kebnekaise	Kebnekaise	SWE	NATURAL_SITE	https://en.wikipedia.org/?curid=367552							mountain-peak
+keep-river-national-park	Keep River National Park	AUS	NATURAL_SITE	https://nt.gov.au/parks/find-a-park/keep-river-national-park							
 kek-lok-si-temple	Kek Lok Si Temple	MYS	LANDMARK	https://mypenang.gov.my/view_directory.php?id=c2pkMG9tMEw2UUwzUk1hVTNWV3ZXZz09							buddhist-temple
 kelimutu-crater-lakes	Kelimutu Crater Lakes	IDN	NATURAL_SITE	https://volcano.si.edu/volcano.cfm?vn=264140							crater|lake
 kemeri-great-bog	Ķemeri Great Bog	LVA	NATURAL_SITE	https://lv.wikipedia.org/?curid=335873							wetland
@@ -1638,6 +1643,7 @@ moliniere-underwater-sculpture-park	Molinière Underwater Sculpture Park	GRD	LAN
 molokini-crater	Molokini Crater	USA	NATURAL_SITE	https://www.wikidata.org/wiki/Q1225759							crater
 mombacho-cloud-forest	Mombacho Cloud Forest	NIC	NATURAL_SITE	https://www.openstreetmap.org/node/1838329505							forest
 momotombo-volcano	Momotombo Volcano	NIC	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
+mona-hobart	Museum of Old and New Art	AUS	LANDMARK	https://mona.net.au/visit	MONA Hobart						
 mona-island	Mona Island	PRI	NATURAL_SITE	https://en.wikipedia.org/?curid=298552							island-landscape
 monkey-mia-dolphins	Monkey Mia Dolphins	AUS	NATURAL_SITE	https://en.wikipedia.org/?curid=2756348							dolphin-watching
 mono-lake-tufa	Mono Lake Tufa	USA	NATURAL_SITE	https://www.parks.ca.gov/?page_id=514							lake
@@ -1703,6 +1709,7 @@ mount-rushmore	Mount Rushmore	USA	LANDMARK	catalogue:mount-rushmore							monume
 mount-scenery-saba	Mount Scenery Saba	BES	NATURAL_SITE	https://www.sabatourism.com/mount-scenery/	Saba Mount Scenery						mountain-peak|volcanic-landform
 mount-sinai	Mount Sinai	EGY	PEAK	catalogue:mount-sinai							mountain-peak
 mount-st-helens	Mount St. Helens	USA	VOLCANO	catalogue:mount-st-helens							volcanic-landform
+mount-sunday	Mount Sunday	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/hakatere-conservation-park/things-to-do/tracks/mount-sunday-track	Edoras filming location						
 mount-taranaki	Taranaki Maunga	NZL	VOLCANO	https://www.linz.govt.nz/our-work/new-zealand-geographic-board/place-name-stories/place-names-cooks-voyages	Mount Taranaki|Mount Egmont						mountain-peak|volcanic-landform
 mount-thor	Mount Thor	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/nu/auyuittuq/info/plan/ebauche-plan-draft-plan-2026							cliff|mountain-peak
 mount-toubkal	Mount Toubkal	MAR	NATURAL_SITE	https://en.wikipedia.org/?curid=1114107							mountain-peak
@@ -1759,6 +1766,7 @@ narikala-fortress	Narikala Fortress	GEO	LANDMARK	https://en.wikipedia.org/?curid
 naryn-eki-naryn-canyon	Naryn Eki Naryn Canyon	KGZ	NATURAL_SITE	https://www.cbt-naryn.com/narynik.html							canyon
 nasir-al-mulk-mosque	Nasir al-Mulk Mosque	IRN	LANDMARK	https://en.wikipedia.org/?curid=4845624							mosque
 national-air-and-space-museum	National Air and Space Museum	USA	LANDMARK	https://www.si.edu/museums/air-and-space-museum							space-museum
+national-baseball-hall-of-fame	National Baseball Hall of Fame and Museum	USA	LANDMARK	https://baseballhall.org/visit/driving-directions							
 national-gallery-singapore	National Gallery Singapore	SGP	LANDMARK	https://en.wikipedia.org/?curid=13029974							art-museum
 national-museum-african-american-history-culture	National Museum of African American History and Culture	USA	LANDMARK	https://nmaahc.si.edu/about/about-museum							history-museum
 national-museum-of-anthropology-mexico-city	National Museum of Anthropology Mexico City	MEX	LANDMARK	https://inah.gob.mx/museos/museo-nacional-de-antropologia							history-museum
@@ -1844,6 +1852,7 @@ olpererhutte-bridge	Olpererhütte Bridge	AUT	LANDMARK	https://www.summitlynx.com
 oludeniz-blue-lagoon	Ölüdeniz Blue Lagoon	TUR	NATURAL_SITE	https://www.ktb.gov.tr/EN-36128/where-to-visit.html							lagoon
 olumo-rock	Olumo Rock	NGA	NATURAL_SITE	https://www.wikidata.org/wiki/Q18357041							rock-formation
 omaha-beach-memorial	Omaha Beach Memorial	FRA	LANDMARK	https://www.openstreetmap.org/node/2285877744							memorial
+oman-across-ages-museum	Oman Across Ages Museum	OMN	LANDMARK	https://www.oaam.om/en/plan-your-visit.php							
 ometepe-island	Ometepe Island	NIC	ISLAND	https://www.visitanicaragua.com/en/islands/Ometepe-Island/							island-landscape
 omo-valley	Omo Valley	ETH	NATURAL_SITE	https://www.visitethiopia.et/space/lower-omo-valley							cultural-landscape
 ongiin-khiid-monastery	Ongiin Khiid Monastery	MNG	LANDMARK	https://en.wikipedia.org/?curid=48227072							buddhist-temple|monastery
@@ -1851,6 +1860,7 @@ oosterschelde-storm-surge-barrier	Oosterschelde Storm Surge Barrier	NLD	LANDMARK
 orango-national-park	Orango National Park	GNB	PARK	https://en.wikipedia.org/?curid=28035335							national-park
 orava-castle	Orava Castle	SVK	LANDMARK	https://en.wikipedia.org/?curid=1202325							castle
 oresund-bridge	Øresund Bridge	DNK|SWE	LANDMARK	https://www.visitdenmark.com/denmark/plan-your-trip/the-oresund-bridge-gdk711853	Öresund Bridge						bridge|engineering
+orgues-ille-sur-tet	Orgues d’Ille-sur-Têt	FRA	NATURAL_SITE	https://www.les-orgues-ille.fr/							
 orheiul-vechi	Orheiul Vechi	MDA	LANDMARK	https://whc.unesco.org/en/tentativelists/6220/	Old Orhei|Orheiul Vechi Archaeological Landscape						archaeology
 orient-bay	Orient Bay	MAF	NATURAL_SITE	https://mapcarta.com/36105654							beach
 orinduik-falls	Orinduik Falls	BRA|GUY	WATERFALL	https://tourismguyana.gy/the-kaieteur-and-orinduik-experience/							waterfall
@@ -2206,6 +2216,7 @@ sanahin-monastery	Sanahin Monastery	ARM	LANDMARK	https://whc.unesco.org/en/list/
 sanchi-stupa	Sanchi Stupa	IND	LANDMARK	https://whc.unesco.org/en/list/524/							buddhist-temple
 sanctuary-of-truth-pattaya	Sanctuary of Truth Pattaya	THA	LANDMARK	https://en.wikipedia.org/?curid=15229884							temple
 sandwich-harbour	Sandwich Harbour	NAM	NATURAL_SITE	https://en.wikipedia.org/?curid=7463011							coastal-landscape
+sandwood-bay	Sandwood Bay	GBR	NATURAL_SITE	https://www.johnmuirtrust.org/whats-new/news/2065-visitor-pressure-at-sandwood							
 sandy-spit	Sandy Spit	VGB	NATURAL_SITE	https://en.wikipedia.org/?curid=13144625							island-landscape
 sanganeb-marine-national-park	Sanganeb Atoll	SDN	NATURAL_SITE	https://whc.unesco.org/en/list/262/	Sanganeb Marine National Park						atoll|coral-reef
 sani-pass	Sani Pass	LSO|ZAF	NATURAL_SITE	https://en.wikipedia.org/wiki/Sani_Pass							mountain-pass
@@ -2577,6 +2588,7 @@ tottori-sand-dunes	Tottori Sand Dunes	JPN	NATURAL_SITE	https://www.japan.travel/
 tovkhon-monastery	Tövkhön Monastery	MNG	LANDMARK	https://whc.unesco.org/en/list/1081/							buddhist-temple|monastery
 tower-bridge	Tower Bridge	GBR	LANDMARK	https://www.towerbridge.org.uk/							bridge
 tower-of-london	Tower of London	GBR	LANDMARK	catalogue:tower-of-london							fortress
+toyota-commemorative-museum-nagoya	Toyota Commemorative Museum of Industry and Technology	JPN	LANDMARK	https://www.tcmit.org/english/visit/access							
 tozeur-oasis	Tozeur Oasis	TUN	NATURAL_SITE	https://www.openstreetmap.org/node/12734115802							oasis
 trafalgar-falls	Trafalgar Falls	DMA	WATERFALL	https://www.geonames.org/3575577/trafalgar-falls.html							waterfall
 train-to-the-clouds-viaducto-la-polvorilla	La Polvorilla Viaduct (Tren a las Nubes)	ARG	LANDMARK	https://www.argentina.gob.ar/jefatura/turismo/viaja-por-argentina/viajar-las-nubes-en-tren							bridge|engineering
