@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "Deep Review 2026-12-19 05:32 CET",
+      "key": "pr:344",
+      "operation": "fix(wrapped): refresh score when the catalogue loads (TV-902)",
+      "expectedHead": "79b1eb0442b2d699c42c47b477e95161a0389bb6",
+      "baseHead": "b361e2c89f2b1313e59526f716e55cdbf30e8e6d",
+      "acquiredAt": "2026-12-19T04:33:00.315Z",
+      "leaseUntil": "2026-12-19T04:53:00.315Z"
+    }
+  }
 }
