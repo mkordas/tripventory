@@ -168,12 +168,14 @@ If its own model is not listed for the ticket, it stops before claiming and repo
   saving available.
 - Record the actual model and effort in the claim metadata. Do not quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
-  claim metadata in closed PR bodies, the PR commits and their check runs. It reports, per profile, model and
-  effort:
-  - attempts and merges
-  - the first-pass rate: merged, the first pushed head after the claim green, and no later fix push (merges
-    of `main` do not count)
-  - median fix pushes and hours to merge
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
+  profile, model and effort:
+  - attempts and merges; a PR without its claim commit is skipped, because it cannot be measured
+  - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
+    a completed check failed or timed out; cancelled, skipped and unfinished runs do not count.
+  - median fix pushes, where a fix push is a head pushed after a red head or a requested change. Draft
+    progress, status commits and merges of `main` on a green branch are not fixes.
+  - median hours to merge
   - an estimated cost per merged PR at list price. Abandoned attempts count towards the merges they preceded.
   The cost uses fixed token budgets per tier, so it ranks models; it is not an invoice. Flat-rate plans cost less.
 - **Change a recommendation only on enough evidence.** A profile's primary moves when both models have at least
