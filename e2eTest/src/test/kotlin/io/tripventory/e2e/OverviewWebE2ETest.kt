@@ -703,6 +703,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
         assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        // The desktop-only facet controls are not part of this phone viewport fixture.
+        page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
+        assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
         page.setViewportSize(390, 844)
         val phonePreview = openMatterhornMarkerPreview()
         val zoom = page.locator("#explore-map-zoom-in")
@@ -1164,8 +1167,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-toggle-map").clickCompose()
         page.locator("#explore-full-list-mode").waitFor()
 
-        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+        // Full list shares the Compose text state across modes. Use actual editor input
+        // and require the precise visible row, rather than a hidden copy in the old sheet.
+        val fullListSearch = page.locator("#explore-omni-search")
+        fullListSearch.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().type("Machu Picchu")
+        assertThat(fullListSearch).hasText("Machu Picchu")
+        val exactFullListResult = page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")
+        assertThat(exactFullListResult).isVisible()
 
         // Returning via Show map must exit FULL sheet stop so the map is visible and fitted onto Machu Picchu.
         page.locator("#explore-toggle-map").clickCompose()
