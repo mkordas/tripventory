@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot:manual:records_10:453",
-      "key": "pr:453",
-      "operation": "prove real global map category emblem tap",
-      "expectedHead": "73a83fe35dd65b3e598f05cd0f9639919ba2f801",
-      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "acquiredAt": "2026-12-19T13:06:24.938Z",
-      "leaseUntil": "2026-12-19T13:21:24.938Z"
-    }
-  }
+  "leases": {}
 }
