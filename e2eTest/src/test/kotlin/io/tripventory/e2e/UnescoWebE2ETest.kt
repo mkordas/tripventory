@@ -398,16 +398,23 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(390, 844)
         // Keep the real browser geolocation implementation. The document policy denies access
         // without granting device permission or substituting a mocked position.
-        val documentUrl = Pattern.compile("^" + Pattern.quote(webBaseUrl.trimEnd('/')) + "/(?:index[.]html)?$")
-        page.route(documentUrl) { route ->
-            val response = route.fetch()
-            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(
-                response.headers() + ("permissions-policy" to "geolocation=()")
-            ))
+        val documentRoute = "**/*"
+        page.route(documentRoute) { route ->
+            if (!route.request().isNavigationRequest || route.request().resourceType() != "document") {
+                route.resume()
+            } else {
+                val response = route.fetch()
+                val headers = response.headers().filterKeys { !it.equals("permissions-policy", ignoreCase = true) }
+                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(
+                    headers + ("permissions-policy" to "geolocation=()")
+                ))
+            }
         }
         try {
             val response = requireNotNull(page.navigate("$webBaseUrl/#/explore"))
-            assertTrue(response.headers()["permissions-policy"] == "geolocation=()")
+            assertTrue(response.headerValue("permissions-policy") == "geolocation=()", "Navigation must carry the denial policy")
+            assertTrue(page.evaluate("() => (document.permissionsPolicy ?? document.featurePolicy)?.allowsFeature('geolocation')") == false,
+                "The browser must enforce the policy before Around Me is exercised")
             page.locator("#explore-sight-map").waitFor()
             page.locator("#explore-place-list").waitFor()
             val around = page.locator("#explore-lens-around")
@@ -427,7 +434,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             source.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("explore-around-fallback-phone")
         } finally {
-            page.unroute(documentUrl)
+            page.unroute(documentRoute)
         }
     }
 }
