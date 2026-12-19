@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:recovery1623:integrate",
+      "key": "pr:344",
+      "operation": "Integrate main into #344 feature head, preserve both owner decisions and fix missing Kotlin import",
+      "expectedHead": "a0d82a48d84af2844af44c43561d677d005c979d",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T15:25:27.882Z",
+      "leaseUntil": "2026-12-19T15:45:27.882Z"
+    }
+  }
 }
