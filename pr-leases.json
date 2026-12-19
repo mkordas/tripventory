@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:main-ci-recovery": {
-      "owner": "dot:recovery1023:main",
-      "key": "new:main-ci-recovery",
-      "operation": "Retry only cancelled exact main Web bundle job 155725775639",
-      "expectedHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
-      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
-      "acquiredAt": "2026-12-19T09:23:14.345Z",
-      "leaseUntil": "2026-12-19T09:43:14.345Z"
-    }
-  }
+  "leases": {}
 }
