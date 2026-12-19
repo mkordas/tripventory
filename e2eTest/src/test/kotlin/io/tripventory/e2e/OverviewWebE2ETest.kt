@@ -712,7 +712,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone bulk Want undo keeps place action state and detail consistent`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#explore-toggle-map").clickCompose()
+        // The header can mount and then move as the catalogue inserts the map controls.
+        // Establish a real result before targeting the final mobile layout.
+        page.locator("[id^='explore-result-']").first().waitFor()
+        val fullList = page.locator("#explore-toggle-map")
+        fullList.clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
