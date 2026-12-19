@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:387": {
-      "owner": "Recovery 2026-12-19 05:53 CET",
-      "key": "pr:387",
-      "operation": "test(trash): enter the keyboard scenario through Settings",
-      "expectedHead": "a2e5f672efc85cab3a3cd2a441fe2273aac18f52",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T04:53:13.085Z",
-      "leaseUntil": "2026-12-19T05:13:13.085Z"
-    }
-  }
+  "leases": {}
 }
