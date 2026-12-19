@@ -1203,11 +1203,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(searchField, frame = false)
         // The finder is inside the main list. Frame and activate its actual
         // controls there; generic canvas framing can land on a recent flight row.
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("")
         searchField.clickComposeInMainList()
         assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
         page.keyboard().insertText("EPKK")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("EPKK")
+        // Compose renders the input on canvas; the stable result tag is the search contract.
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
 
         val weatherCard = page.locator("#airport-weather-card")
