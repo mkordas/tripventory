@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:443": {
-      "owner": "dot:merge820:body:443",
-      "key": "pr:443",
-      "operation": "Fix red PR description check",
-      "expectedHead": "c41b5301fb90cf53ff966e9cefa94e6e36380df2",
-      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
-      "acquiredAt": "2026-12-19T07:23:12.809Z",
-      "leaseUntil": "2026-12-19T07:43:12.809Z"
-    }
-  }
+  "leases": {}
 }
