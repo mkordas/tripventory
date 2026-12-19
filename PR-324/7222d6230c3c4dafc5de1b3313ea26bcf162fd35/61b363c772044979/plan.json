@@ -1,7 +1,7 @@
 {
   "pr": 324,
-  "head": "09eca56645e6d8aafa88f6fbb90a5f3dc88d6b8c",
-  "revision": "09eca56645e6d8aafa88f6fbb90a5f3dc88d6b8c",
+  "head": "7222d6230c3c4dafc5de1b3313ea26bcf162fd35",
+  "revision": "7222d6230c3c4dafc5de1b3313ea26bcf162fd35",
   "spec": "personal-records",
   "views": [
     "personal-records-elevation-wide",
@@ -12,5 +12,5 @@
     "personal-records-elevation-wide": "desktop",
     "personal-records-elevation-phone": "mobile"
   },
-  "key": "6d28674af12ca477"
+  "key": "61b363c772044979"
 }
