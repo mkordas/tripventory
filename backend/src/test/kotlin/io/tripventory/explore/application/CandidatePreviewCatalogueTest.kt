@@ -2,8 +2,11 @@ package io.tripventory.explore.application
 
 import io.tripventory.common.UnauthorizedException
 import io.tripventory.explore.api.CandidatePreviewController
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.identity.CurrentUserProvider
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.mock
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.web.context.request.ServletWebRequest
@@ -14,6 +17,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CandidatePreviewCatalogueTest {
+    // HTTP contract tests isolate persistence; PlaceSnapshotIntegrationTest exercises the real catalogue database.
+    private val editorialScores = EditorialCandidateScores(mock(JdbcTemplate::class.java), UnescoCatalogLoader())
+
     @Test
     fun `snapshot includes all mapped candidates with unique research and known canonical identities`() {
         val snapshot = CandidatePreviewCatalogue().snapshot
@@ -35,14 +41,14 @@ class CandidatePreviewCatalogueTest {
             override fun requireUserId(): UUID = account ?: throw UnauthorizedException("No session")
         }
         val catalogue = CandidatePreviewCatalogue()
-        assertEquals(false, CandidatePreviewController(user, catalogue).pilotAccess().body)
-        assertEquals(false, CandidatePreviewController(user, catalogue, "0-0-0-0-1").pilotAccess().body)
-        val enabled = CandidatePreviewController(user, catalogue, owner.toString())
+        assertEquals(false, CandidatePreviewController(user, catalogue, editorialScores).pilotAccess().body)
+        assertEquals(false, CandidatePreviewController(user, catalogue, editorialScores, "0-0-0-0-1").pilotAccess().body)
+        val enabled = CandidatePreviewController(user, catalogue, editorialScores, owner.toString())
         assertEquals(true, enabled.pilotAccess().body)
         assertEquals("no-store", enabled.pilotAccess().headers.cacheControl)
         val ownerBatch = enabled.approvedScores()
         assertEquals("no-store", ownerBatch.headers.cacheControl)
-        assertEquals(54, ownerBatch.body?.size)
+        assertEquals(ApprovedSightScoreSeeds.entries.size, ownerBatch.body?.size)
         assertEquals(966, ownerBatch.body?.get("ha-long-bay")?.wow)
         account = UUID(0, 2)
         assertEquals(false, enabled.pilotAccess().body)
@@ -63,7 +69,7 @@ class CandidatePreviewCatalogueTest {
                 return UUID(0, 1)
             }
         }
-        val controller = CandidatePreviewController(user, CandidatePreviewCatalogue())
+        val controller = CandidatePreviewController(user, CandidatePreviewCatalogue(), editorialScores)
         fun request(etag: String? = null): ServletWebRequest {
             val servlet = MockHttpServletRequest("GET", "/api/v1/explore/candidate-preview")
             etag?.let { servlet.addHeader("If-None-Match", it) }

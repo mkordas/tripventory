@@ -96,12 +96,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
                  "candidate-preview-synthetic-score-method", "candidate-preview-synthetic-score-method-phone",
                  "candidate-reviewed-score-card-saved", "candidate-reviewed-score-card-saved-phone",
                  "candidate-approved-score-phone", "candidate-approved-score-comparison",
-                 "candidate-approved-score-filter"]
+                 "candidate-approved-score-filter", "approved-iguazu-photo-detail"]
         self.assertEqual(screens.select("candidate-preview", []), (names, []))
-        self.assertEqual(screens.select(", ".join(names[-3:]), []), (names[-3:], []))
+        approved_views = names[-4:]
+        self.assertEqual(screens.select(", ".join(approved_views), []), (approved_views, []))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
-        approved_scenarios = screens.scenario_filters(root, names[-3:])
-        self.assertEqual(len(approved_scenarios), 2)
+        approved_scenarios = screens.scenario_filters(root, approved_views)
+        self.assertEqual(len(approved_scenarios), 3)
         self.assertTrue(all("CandidatePreviewWebE2ETest." in name for name in approved_scenarios))
         changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
         auto_names, auto_unknown = screens.select("auto", [changed])

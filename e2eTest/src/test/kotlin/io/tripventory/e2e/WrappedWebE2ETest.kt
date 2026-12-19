@@ -20,17 +20,17 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `Cards shows a private catalogue score for the selected year only`() = withFailureArtifact {
-        exerciseEditorialScore("wrapped-studio-editorial-score-wide")
+        exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-wide") }
     }
 
     @Test
     @Tag("mobile")
     @Tag("smoke")
     fun `phone Cards shows the private selected year score above navigation`() = withFailureArtifact {
-        exerciseEditorialScore("wrapped-studio-editorial-score-phone")
+        exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-phone") }
     }
 
-    private fun exerciseEditorialScore(view: String) {
+    private fun exerciseEditorialScore(capture: () -> Unit) {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val open = page.locator("[id^='explore-result-']")
@@ -63,7 +63,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
         summary.scrollComposeIntoView(bottomInset = 112.0)
-        captureEvidence(view)
+        capture()
         selectYear(2020)
         assertThat(summary).hasCount(0)
         selectYear(2025)
