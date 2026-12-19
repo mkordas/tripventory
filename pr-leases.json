@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "dot:records-10-atlas-visual",
+      "key": "pr:369",
+      "operation": "fix exact hosted Atlas selected cluster accessibility matcher",
+      "expectedHead": "31a6ef6f4632f8449bdca77a381dd289e2a72d5d",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:04:52.274Z",
+      "leaseUntil": "2026-12-19T14:12:52.274Z"
+    }
+  }
 }
