@@ -5,11 +5,14 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.util.regex.Pattern
 
@@ -67,6 +70,105 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
+        val sight = openPersonalElevationRecords(bottomInset = 24.0)
+        captureEvidence("personal-records-elevation-wide")
+        tabAndEnter("record-observed-highest")
+        assertRecordSource(sight)
+        tabAndEnter("entity-back")
+        assertReturnedToFlights()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
+        val sight = openPersonalElevationRecords(bottomInset = 88.0)
+        captureEvidence("personal-records-elevation-phone")
+        page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0)
+        assertRecordSource(sight)
+        page.locator("#entity-back").tapCompose(bottomInset = 88.0)
+        assertReturnedToFlights()
+    }
+
+    private fun tabAndEnter(tag: String) {
+        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        val focused = page.locator("#$tag-focused")
+        repeat(48) {
+            page.keyboard().press("Tab")
+            try {
+                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+            } catch (_: TimeoutError) {
+                return@repeat
+            }
+            page.keyboard().press("Enter")
+            return
+        }
+        error("Tab did not reach $tag on ${page.url()}")
+    }
+
+    private fun assertRecordSource(sight: String) {
+        assertThat(page).hasURL("$webBaseUrl/#/explore/$sight?from=flight-records")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(page.locator("#entity-back")).containsText("Flights")
+    }
+
+    private fun assertReturnedToFlights() {
+        assertThat(page).hasURL("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        revealBelow(page.locator("#personal-records"))
+        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+    }
+
+    private fun openPersonalElevationRecords(bottomInset: Double): String {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        // Seed measurements before the browser reads any Explore revision.
+        // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val matches = page.evaluate(
+            "raw => JSON.parse(raw).filter(row => row.name === 'Matterhorn').map(row => row.geoEntityId)",
+            catalogue.body(),
+        ) as List<*>
+        val sight = matches.single() as String
+        val heights = mapOf("summit" to 0, "riffelsee-reflection" to -430)
+        heights.forEach { (slug, metres) ->
+            // Seed deliberately synthetic measurements through the real, authenticated confirmation API.
+            val response = httpClient.send(
+                backendRequest("/api/v1/sights/$sight/achievements/$slug/confirmation")
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString("""{"observedElevationMeters":$metres}"""))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(204, response.statusCode(), "Seeding elevation $slug failed: ${response.body()}")
+        }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val records = page.locator("#personal-records")
+        val highest = records.locator("#record-observed-highest")
+        val lowest = records.locator("#record-observed-lowest")
+        revealBelow(records)
+        assertThat(highest).containsText("Highest you recorded")
+        assertThat(highest).containsText("0 m · recorded by you")
+        assertThat(lowest).containsText("Lowest you recorded")
+        assertThat(lowest).containsText("-430 m · recorded by you")
+        lowest.scrollComposeIntoView(bottomInset = bottomInset)
+        val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
+            "Both personal elevation tiles must be visible above navigation: $frames")
+        return sight
     }
 
     @Test
@@ -1201,8 +1303,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
         revealBelow(searchField, frame = false)
-        page.fillCompose("Search airports", "EPKK", testTagOverride = "airport-search")
-        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+        // The finder is inside the main list. Frame and activate its actual
+        // controls there; generic canvas framing can land on a recent flight row.
+        searchField.clickComposeInMainList()
+        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
+        // Give Compose a frame to install its actual canvas keyboard target.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            { page.keyboard().insertText("EPKK") },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
+        val result = page.locator("#airport-result-KRK")
+        revealBelow(result, frame = false)
+        result.clickComposeInMainList()
 
         val weatherCard = page.locator("#airport-weather-card")
         revealBelow(weatherCard)
