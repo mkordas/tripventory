@@ -15,6 +15,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -276,7 +277,6 @@ internal fun WrappedStudioScreen(
             if (slide.rings.isNotEmpty()) {
                 WorldmarkControls(slide, coverDomains) { coverDomains = it; message = null }
             }
-            WrappedPreview(model, format, fonts, Modifier.widthIn(max = 420.dp).fillMaxWidth().testTag("wrapped-preview"))
             fun save(share: Boolean) {
                 val bytes = encodePng(renderWrappedBitmap(model, format, measurer, fonts))
                 val name = "tripventory-wrapped-${slide.kind.name.lowercase().replace('_', '-')}-$period-${current + 1}-${format.widthPx}x${format.heightPx}.png"
@@ -359,85 +359,135 @@ internal fun WrappedStudioScreen(
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
-                OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
-            }
-            if (webBaseUrl != null && !rangeMode) {
-                val shareGroup = remember { BringIntoViewRequester() }
-                LaunchedEffect(shareMessage) {
-                    if (shareMessage != null) {
-                        withFrameNanos { }
-                        shareGroup.bringIntoView()
+            @Composable
+            fun CardActions(modifier: Modifier = Modifier) {
+                Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
+                        OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                        OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                     }
-                }
-                Surface(
-                    modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
-                        .bringIntoViewRequester(shareGroup)
-                        .testTag("wrapped-share-group")
-                        .semantics { isTraversalGroup = true },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("wrapped-share-disclosure"),
-                        )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (preparedShareLink != null) {
-                                OutlinedButton(
-                                    onClick = { copyPreparedLink() },
-                                    enabled = !linkBusy,
-                                    modifier = Modifier.testTag("wrapped-copy-link")
-                                ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                    if (webBaseUrl != null && !rangeMode) {
+                        val shareGroup = remember { BringIntoViewRequester() }
+                        LaunchedEffect(shareMessage) {
+                            if (shareMessage != null) {
+                                withFrameNanos { }
+                                shareGroup.bringIntoView()
                             }
-                            OutlinedButton(
-                                onClick = { prepareLink(allowCreate = preparedShareLink == null) },
-                                enabled = !linkBusy,
-                                modifier = Modifier.testTag(
-                                    if (preparedShareLink == null) "wrapped-prepare-link" else "wrapped-check-link"
-                                )
-                            ) {
-                                val label = when {
-                                    linkBusy -> UiTextPrivacy.CREATING_LINK
-                                    preparedShareLink != null -> UiTextPrivacy.CHECK_WRAPPED_LINK
-                                    else -> UiTextPrivacy.CREATE_WRAPPED_LINK
+                        }
+                        Surface(
+                            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+                                .bringIntoViewRequester(shareGroup)
+                                .testTag("wrapped-share-group")
+                                .semantics { isTraversalGroup = true },
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Icon(StatIcons.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        strings.text(UiTextPrivacy.WRAPPED_LINK_TITLE),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.testTag("wrapped-share-title"),
+                                    )
                                 }
-                                Text(strings.text(label))
+                                Text(
+                                    strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("wrapped-share-disclosure"),
+                                )
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (preparedShareLink != null) {
+                                        Button(
+                                            onClick = { copyPreparedLink() },
+                                            enabled = !linkBusy,
+                                            modifier = Modifier.testTag("wrapped-copy-link")
+                                        ) { Text(strings.text(UiTextPrivacy.COPY_LINK)) }
+                                    }
+                                    if (preparedShareLink == null) {
+                                        Button(
+                                            onClick = { prepareLink(allowCreate = true) },
+                                            enabled = !linkBusy,
+                                            modifier = Modifier.testTag("wrapped-prepare-link"),
+                                        ) {
+                                            Text(strings.text(if (linkBusy) UiTextPrivacy.CREATING_LINK else UiTextPrivacy.CREATE_WRAPPED_LINK))
+                                        }
+                                    } else {
+                                        TextButton(
+                                            onClick = { prepareLink(allowCreate = false) },
+                                            enabled = !linkBusy,
+                                            modifier = Modifier.testTag("wrapped-check-link"),
+                                        ) { Text(strings.text(UiTextPrivacy.CHECK_WRAPPED_LINK)) }
+                                    }
+                                }
+                                shareMessage?.let { feedback ->
+                                    val confirmed = preparedShareLink != null && !showManualShareLink
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = if (confirmed) MaterialTheme.colorScheme.primaryContainer
+                                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = if (confirmed) MaterialTheme.colorScheme.onPrimaryContainer
+                                            else MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            feedback,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                                .testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
+                                        )
+                                    }
+                                }
+                                preparedShareLink?.takeIf { showManualShareLink }?.let { link ->
+                                    OutlinedTextField(
+                                        value = link, onValueChange = {}, readOnly = true, singleLine = true,
+                                        label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
+                                        modifier = Modifier.fillMaxWidth().testTag("wrapped-share-link-fallback"),
+                                    )
+                                }
                             }
                         }
-                        shareMessage?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.testTag("wrapped-share-message").semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
-                        preparedShareLink?.takeIf { showManualShareLink }?.let { link ->
-                            OutlinedTextField(
-                                value = link, onValueChange = {}, readOnly = true, singleLine = true,
-                                label = { Text(strings.text(UiTextPrivacy.COPY_LINK)) },
-                                modifier = Modifier.fillMaxWidth().testTag("wrapped-share-link-fallback"),
-                            )
-                        }
+                    }
+                    if (slide.rings.isNotEmpty()) {
+                        OutlinedButton(onClick = {
+                            val name = "tripventory-worldmark-1080.png"
+                            val bytes = encodePng(renderWorldmarkBitmap(slide.rings))
+                            val ok = bytes != null && saveFile(name, "image/png", bytes, false)
+                            message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
+                        }, modifier = Modifier.testTag("wrapped-save-emblem")) { Text(strings.text(UiTextWrapped.WORLDMARK_SAVE_EMBLEM)) }
+                    }
+                    message?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("wrapped-message").semantics { liveRegion = LiveRegionMode.Polite })
                     }
                 }
             }
-            if (slide.rings.isNotEmpty()) {
-                OutlinedButton(onClick = {
-                    val name = "tripventory-worldmark-1080.png"
-                    val bytes = encodePng(renderWorldmarkBitmap(slide.rings))
-                    val ok = bytes != null && saveFile(name, "image/png", bytes, false)
-                    message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
-                }, modifier = Modifier.testTag("wrapped-save-emblem")) { Text(strings.text(UiTextWrapped.WORLDMARK_SAVE_EMBLEM)) }
-            }
-            message?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.testTag("wrapped-message").semantics { liveRegion = LiveRegionMode.Polite })
+
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 760.dp && webBaseUrl != null && !rangeMode) {
+                    Row(
+                        Modifier.widthIn(max = 820.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        WrappedPreview(model, format, fonts, Modifier.widthIn(max = 320.dp).fillMaxWidth()
+                            .testTag("wrapped-preview"))
+                        CardActions(Modifier.weight(1f))
+                    }
+                } else {
+                    val previewWidth = if (maxWidth < 480.dp) 264.dp else 360.dp
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        WrappedPreview(model, format, fonts, Modifier.align(Alignment.CenterHorizontally)
+                            .widthIn(max = previewWidth).fillMaxWidth().testTag("wrapped-preview"))
+                        CardActions(Modifier.fillMaxWidth())
+                    }
+                }
             }
         }
     }

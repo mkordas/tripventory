@@ -31,6 +31,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-prepare-link").clickCompose()
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
+        page.waitForCondition {
+            val card = page.locator("#wrapped-preview").boundingBox()
+            val panel = page.locator("#wrapped-share-group").boundingBox()
+            card != null && panel != null && panel.x >= card.x + card.width + 12.0
+        }
         page.locator("#wrapped-share-message").scrollComposeIntoView()
         captureEvidence("wrapped-studio-share-only-me-wide")
 
@@ -270,10 +275,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
             val group = page.locator("#wrapped-share-group").boundingBox()
             val copy = page.locator("#wrapped-copy-link").boundingBox()
             val feedback = page.locator("#wrapped-share-message").boundingBox()
-            list != null && group != null && copy != null && feedback != null &&
+            val title = page.locator("#wrapped-share-title").boundingBox()
+            val nav = page.locator("#navigation-achievements").boundingBox()
+            list != null && group != null && copy != null && feedback != null && title != null && nav != null &&
+                title.y >= group.y && title.y + title.height <= copy.y &&
                 group.y >= list.y - 1.0 && group.y + group.height <= list.y + list.height + 1.0 &&
                 copy.y >= group.y && feedback.y >= copy.y &&
-                feedback.y + feedback.height <= list.y + list.height - 14.0
+                feedback.y + feedback.height <= minOf(list.y + list.height, nav.y) - 12.0
         }
         // A bearer link is shown only in the manual fallback, never in the published success checkpoints.
         assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
