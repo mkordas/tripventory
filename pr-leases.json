@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:453": {
+      "owner": "dot:all-pr-10:discovery-inbox-453",
+      "key": "pr:453",
+      "operation": "test(explore): capture actual Discovery Inbox miniature",
+      "expectedHead": "cd3a63e90d21b298ba5c41876d883e2236f3cfb5",
+      "baseHead": "bd78f4fef2187df40993c4d69eb02d7f61dc6f51",
+      "acquiredAt": "2026-12-19T11:08:00.278Z",
+      "leaseUntil": "2026-12-19T11:28:00.278Z"
+    }
+  }
 }
