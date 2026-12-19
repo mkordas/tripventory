@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "dot:dopieszczanie411:382",
+      "key": "pr:382",
+      "operation": "test(explore): wait for loaded catalogue before exercising Around me",
+      "expectedHead": "e40f896adaaa26f1731a9947c3ad4d079cef2d94",
+      "baseHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
+      "acquiredAt": "2026-12-19T03:11:18.799Z",
+      "leaseUntil": "2026-12-19T03:31:18.799Z"
+    }
+  }
 }
