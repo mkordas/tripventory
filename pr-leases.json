@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:retry:344:1797645236833",
+      "key": "pr:344",
+      "operation": "publish test and application fixes for OD-58 and TV-902",
+      "expectedHead": "d781c2056b7f5221932ef287269f576462b3cd64",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T01:53:59.375Z",
+      "leaseUntil": "2026-12-19T02:13:59.375Z"
+    }
+  }
 }
