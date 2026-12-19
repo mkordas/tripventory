@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:retry:344:1797646397266",
+      "key": "pr:344",
+      "operation": "fix current score CI blockers in Kotlin fixtures, screenshot routing and digest",
+      "expectedHead": "14ad8342d29fe8b170c3f96aad24edc5449cd3a5",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T02:13:19.657Z",
+      "leaseUntil": "2026-12-19T02:33:19.657Z"
+    }
+  }
 }
