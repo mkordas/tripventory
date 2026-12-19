@@ -1,7 +1,7 @@
 {
   "pr": 344,
-  "head": "20f0b9ecbc7d6d148b134213fab448a3fdd5d107",
-  "revision": "20f0b9ecbc7d6d148b134213fab448a3fdd5d107",
+  "head": "df7362ede8b2c986970165c402e9d2ec6723e218",
+  "revision": "df7362ede8b2c986970165c402e9d2ec6723e218",
   "spec": "candidate-reviewed-score-card-saved, candidate-reviewed-score-card-saved-phone",
   "views": [
     "candidate-reviewed-score-card-saved",
@@ -12,5 +12,5 @@
     "candidate-reviewed-score-card-saved": "desktop",
     "candidate-reviewed-score-card-saved-phone": "mobile"
   },
-  "key": "3fd3d5d28e041d26"
+  "key": "9b5a6154b80e59c0"
 }
