@@ -1322,7 +1322,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                 it.url().substringAfter('?').split('&').contains("query=EPKK") },
-            { page.keyboard().insertText("EPKK") },
+            {
+                page.keyboard().insertText("EPKK")
+                // The canvas keyboard bridge is shared. Check that the actual airport field received this text.
+                page.waitForCondition { searchField.textContent()?.trim() == "EPKK" }
+            },
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
         val result = page.locator("#airport-result-KRK")
@@ -1425,8 +1429,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         connections.waitFor()
         val fra = page.locator("#airport-connection-FRA")
+        val cdg = page.locator("#airport-connection-CDG")
         fra.waitFor()
-        page.locator("#airport-connection-CDG").waitFor()
+        cdg.waitFor()
         if (evidenceRequested("airport-connections-wide")) {
             connections.scrollComposeIntoView()
             captureEvidence("airport-connections-wide")
@@ -1434,7 +1439,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         if (evidenceRequested("airport-connections-phone")) {
             page.setViewportSize(390, 844)
             connections.waitFor()
-            connections.scrollComposeIntoView()
+            connections.scrollComposeIntoView(bottomInset = 112.0)
+            val mainList = page.locator("#main-scroll-list")
+            val navigation = page.locator("#navigation-flights")
+            page.waitForCondition {
+                val frame = mainList.boundingBox() ?: return@waitForCondition false
+                val nav = navigation.boundingBox() ?: return@waitForCondition false
+                val first = fra.boundingBox() ?: return@waitForCondition false
+                val second = cdg.boundingBox() ?: return@waitForCondition false
+                val bottom = minOf(frame.y + frame.height, nav.y)
+                listOf(first, second).all { row ->
+                    row.height > 0 && row.y >= frame.y - 1 && row.y + row.height <= bottom + 1
+                }
+            }
             captureEvidence("airport-connections-phone")
         }
     }
