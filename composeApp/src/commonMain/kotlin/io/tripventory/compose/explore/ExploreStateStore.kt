@@ -61,6 +61,8 @@ data class ExploreStoreSnapshot(
     val lastError: String? = null,
     val pendingHistoryDeletes: Set<String> = emptySet(),
     val acknowledgedClosedHistory: List<WantEpisodeDto> = emptyList(),
+    /** Cached state can drive controls, but history requests require a live revision. */
+    val historyRevision: String? = null,
 ) {
     val isStale: Boolean get() = freshness != ExploreFreshness.FRESH
 }
@@ -89,6 +91,7 @@ class ExploreStateStore(
     private var cachedServerState: ExploreStateDto? = null
     private var expectedEdition: String? = null
     private var offlineStale: Boolean = true
+    private var revalidatedRevision: String? = null
     private var quotaExceeded: Boolean = false
     private var lastError: String? = null
 
@@ -135,6 +138,7 @@ class ExploreStateStore(
                     quotaExceeded = saveResult is LocalWriteResult.QuotaExceeded || saveResult is LocalWriteResult.Failed
                 }
             }
+            revalidatedRevision = cachedServerState?.revision
             if (observedAcks.isNotEmpty()) {
                 val current = cachedServerState
                 if (current != null) {
@@ -387,6 +391,9 @@ class ExploreStateStore(
                     .getOrNull()?.takeIf { it.action == WantAction.DELETE_HISTORY }?.episodeId
             }.toSet() + acknowledgements.mapNotNull { it.deletedEpisodeId },
             acknowledgedClosedHistory = acknowledgements.mapNotNull { it.result.closedIntent },
+            historyRevision = overlay.serverRevision?.takeIf {
+                !offlineStale && !overlay.editionMismatch && it == revalidatedRevision
+            },
         )
         _snapshot.value = next
         return next

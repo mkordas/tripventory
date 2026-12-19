@@ -69,6 +69,26 @@ class AchievementValidationTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy)
 
+    def test_locale_report_lists_missing_blank_and_obsolete_keys_together(self):
+        copy = copy_for("matterhorn.summit")
+        del copy["en"]["matterhorn.summit.title"]
+        copy["pl"]["matterhorn.summit.criterion"] = " "
+        copy["pt"]["matterhorn.old.title"] = "Old"
+        with self.assertRaises(ValueError) as failure:
+            validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy)
+        message = str(failure.exception)
+        self.assertIn("en missing/blank (1): matterhorn.summit.title", message)
+        self.assertIn("pl missing/blank (1): matterhorn.summit.criterion", message)
+        self.assertIn("pt unexpected (1): matterhorn.old.title", message)
+
+    def test_locale_report_caps_each_list_but_counts_all_errors(self):
+        with self.assertRaises(ValueError) as failure:
+            validator.validate_locales({f"key-{i:02}" for i in range(12)}, {}, "Example")
+        message = str(failure.exception)
+        self.assertIn("en missing/blank (12): key-00, key-01", message)
+        self.assertIn("(+4 more)", message)
+        self.assertNotIn("key-11", message)
+
     def test_orphan_copy_rejected(self):
         copy = copy_for("matterhorn.summit", "matterhorn.other")
         with self.assertRaises(ValueError):

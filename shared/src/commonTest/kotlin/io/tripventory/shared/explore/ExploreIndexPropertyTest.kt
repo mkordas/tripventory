@@ -102,6 +102,66 @@ class ExploreIndexPropertyTest : FunSpec({
         }
     }
 
+    test("global prominence shares the existing ID list when only one subset matches") {
+        val mapped = place(id = "mapped", name = "Mapped", lat = 0.0, lon = 0.0, prominence = 2)
+        val unmapped = place(id = "unmapped", name = "Unmapped", lat = null, lon = null, prominence = 1)
+        val state = ExploreState(footprintBeenIds = emptySet())
+        val query = ExploreQuery(bounds = null, sort = ExploreSort.PROMINENCE)
+
+        val mappedOnly = ExploreIndex(listOf(mapped)).query(query, state)
+        assertTrue(mappedOnly.ids === mappedOnly.mappedIds)
+        assertEquals(listOf("mapped"), mappedOnly.ids)
+
+        val unmappedOnly = ExploreIndex(listOf(unmapped)).query(query, state)
+        assertTrue(unmappedOnly.ids === unmappedOnly.unmappedIds)
+        assertEquals(listOf("unmapped"), unmappedOnly.ids)
+
+        val mixed = ExploreIndex(listOf(mapped, unmapped)).query(query, state)
+        assertEquals(listOf("unmapped", "mapped"), mixed.ids)
+        assertEquals(listOf("mapped"), mixed.mappedIds)
+        assertEquals(listOf("unmapped"), mixed.unmappedIds)
+    }
+
+    test("global prominence reuses filtered subsets of a mixed catalogue, including empty results") {
+        val index = ExploreIndex(
+            listOf(
+                place(id = "z", name = "Mapped Z", lat = 0.0, lon = 0.0, prominence = 1),
+                place(id = "b", name = "Unlocated B", lat = null, lon = null, prominence = 1),
+                place(id = "a", name = "Mapped A", lat = 1.0, lon = 1.0, prominence = 1),
+                place(id = "c", name = "Unlocated C", lat = null, lon = null, prominence = 1),
+            ),
+        )
+        val state = ExploreState(footprintBeenIds = setOf("a", "c"))
+        val query = ExploreQuery(bounds = null, sort = ExploreSort.PROMINENCE)
+
+        val mapped = index.query(query.copy(filter = ExploreFilter(queryText = "mapped")), state)
+        assertTrue(mapped.ids === mapped.mappedIds)
+        assertEquals(listOf("a", "z"), mapped.ids)
+        assertTrue(mapped.unmappedIds.isEmpty())
+        assertEquals(Counts(total = 2, been = 1, want = 0), mapped.counts)
+        assertEquals(mapped.mappedCounts, mapped.counts)
+
+        val unmapped = index.query(query.copy(filter = ExploreFilter(onlyUnmapped = true)), state)
+        assertTrue(unmapped.ids === unmapped.unmappedIds)
+        assertEquals(listOf("b", "c"), unmapped.ids)
+        assertTrue(unmapped.mappedIds.isEmpty())
+        assertEquals(Counts(total = 2, been = 1, want = 0), unmapped.counts)
+        assertEquals(unmapped.unmappedCounts, unmapped.counts)
+
+        val empty = index.query(query.copy(filter = ExploreFilter(queryText = "no-match")), state)
+        assertTrue(empty.ids === empty.mappedIds || empty.ids === empty.unmappedIds)
+        assertTrue(empty.ids.isEmpty())
+        assertTrue(empty.mappedIds.isEmpty())
+        assertTrue(empty.unmappedIds.isEmpty())
+        assertEquals(Counts(total = 0, been = 0, want = 0), empty.counts)
+
+        val mixed = index.query(query, state)
+        assertEquals(listOf("a", "b", "c", "z"), mixed.ids)
+        assertEquals(listOf("a", "z"), mixed.mappedIds)
+        assertEquals(listOf("b", "c"), mixed.unmappedIds)
+        assertEquals(Counts(total = 4, been = 2, want = 0), mixed.counts)
+    }
+
     test("unmapped places are never pinned at (0, 0) and are included in global totals only") {
         val unmapped = place(id = "unmapped-1", name = "Atlantis", lat = null, lon = null, prominence = 1)
         val mapped = place(id = "mapped-1", name = "Null Island Buoy", lat = 0.0, lon = 0.0, prominence = 2)

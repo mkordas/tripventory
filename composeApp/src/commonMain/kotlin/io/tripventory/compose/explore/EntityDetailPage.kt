@@ -434,6 +434,17 @@ internal fun EntityDetailPage(
     }
 }
 
+internal fun shouldOfferHistoryRetry(snapshot: ExploreStoreSnapshot, requestFailed: Boolean): Boolean =
+    requestFailed || (snapshot.historyRevision == null &&
+        snapshot.freshness == ExploreFreshness.STALE_OFFLINE && snapshot.lastError != null)
+
+internal fun canRetryHistory(
+    refreshing: Boolean,
+    loading: Boolean,
+    handoffRevision: String? = null,
+    eligibleRevision: String? = null,
+): Boolean = !refreshing && !loading && (handoffRevision == null || handoffRevision != eligibleRevision)
+
 @Composable
 private fun EntityWantActions(
     store: ExploreStateStore,
@@ -452,12 +463,26 @@ private fun EntityWantActions(
     var history by remember(store, entityId, snap.serverRevision) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
     var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
     var historyRetry by remember(store, entityId) { mutableStateOf(0) }
-    LaunchedEffect(store, entityId, snap.serverRevision, historyRetry) {
-        val revision = snap.serverRevision ?: return@LaunchedEffect
-        historyFailed = false
-        cancellableRunCatching { store.closedHistory(entityId, revision) }
-            .onSuccess { history = it }
-            .onFailure { historyFailed = true }
+    var refreshingHistory by remember(store, entityId) { mutableStateOf(false) }
+    var historyHandoffRevision by remember(store, entityId) { mutableStateOf<String?>(null) }
+    var historyRequest by remember(store, entityId) { mutableStateOf<Any?>(null) }
+    LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
+        val eligible = store.snapshot.value.historyRevision
+        if (historyHandoffRevision != eligible) historyHandoffRevision = null
+        val revision = snap.historyRevision ?: return@LaunchedEffect
+        // A manual refresh launches exactly one effect via historyRetry after it finishes.
+        if (eligible != revision || refreshingHistory) return@LaunchedEffect
+        val request = Any()
+        historyRequest = request
+        historyHandoffRevision = null
+        try {
+            cancellableRunCatching { store.closedHistory(entityId, revision) }
+                .onSuccess { history = it; historyFailed = false }
+                .onFailure { historyFailed = true }
+        } finally {
+            // A cancelled older effect cannot release a newer request's gate.
+            if (historyRequest === request) historyRequest = null
+        }
     }
     if (snap.serverRevision == null || snap.editionMismatch) {
         ActionPill(
@@ -488,7 +513,29 @@ private fun EntityWantActions(
             onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
         )
         if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
-        if (historyFailed) TextButton(onClick = { scope.launch { store.refresh(); historyRetry++ } }) { Text(strings.text(UiText.STATE_RETRY)) }
+        if (shouldOfferHistoryRetry(snap, historyFailed)) {
+            TextButton(
+                enabled = canRetryHistory(refreshingHistory, historyRequest != null, historyHandoffRevision, snap.historyRevision),
+                onClick = {
+                    val eligible = store.snapshot.value.historyRevision
+                    if (canRetryHistory(refreshingHistory, historyRequest != null, historyHandoffRevision, eligible)) {
+                        refreshingHistory = true
+                        scope.launch {
+                            try {
+                                val refreshed = store.refresh().historyRevision
+                                historyHandoffRevision = refreshed
+                                if (refreshed != null) historyRetry++
+                            } finally {
+                                // Only this coroutine owns the refresh lock. The handoff can
+                                // block Retry only while the same revision is still eligible.
+                                refreshingHistory = false
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.testTag("entity-history-retry"),
+            ) { Text(strings.text(UiText.STATE_RETRY)) }
+        }
         ExploreActionError(session)
     }
 }
