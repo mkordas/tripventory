@@ -13,7 +13,7 @@ class ApprovedSightScoreSeedsTest {
     @Test
     fun `owner approval does not collapse research scopes into matching UNESCO aliases`() {
         val entries = ApprovedSightScoreSeeds.entries.associateBy { it.researchId }
-        assertEquals(316, entries.size)
+        assertEquals(321, entries.size)
         assertEquals(171, entries.values.count { it.binding != null })
         listOf("angkor-wat", "menga-dolmen", "ha-long-bay", "colosseum").forEach {
             assertNull(entries.getValue(it).binding)
