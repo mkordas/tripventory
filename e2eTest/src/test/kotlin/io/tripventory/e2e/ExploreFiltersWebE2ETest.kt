@@ -17,6 +17,9 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()
+        page.fillCompose("Find an option", "Cote", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("#explore-filter-country-CIV")).containsText("Côte d’Ivoire")
+        captureEvidence("explore-country-accent-match-phone")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         assertThat(page.locator("#explore-filter-country-FRA")).containsText("France")
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
@@ -78,7 +81,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("[id^='explore-filter-country-']").first()).isVisible()
         assertThat(page.locator("#explore-facet-picker-country")).isVisible()
         // Do not refocus via fillCompose: the clear action must return keyboard input itself.
-        page.keyboard().type("France")
+        // Send one real input event so the Compose canvas bridge cannot reorder a synthetic zero-delay key burst.
+        page.keyboard().insertText("France")
         assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
         page.locator("#explore-facet-done").clickComposeInMainList()

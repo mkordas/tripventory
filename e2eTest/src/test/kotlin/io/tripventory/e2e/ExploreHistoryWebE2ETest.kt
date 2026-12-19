@@ -105,15 +105,22 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
             page.locator("#explore-actions-$id").waitFor()
             assertEquals(0, historyCount, "Loaded cached controls must not issue a request with the cached revision")
             assertEquals(0, page.locator("#entity-history-retry").count(), "Waiting for live validation is not a failure")
-            stateReleased = true
-            validating.resume()
-
-            val retry = page.locator("#entity-history-retry")
-            retry.waitFor()
+            // Observe the actual conditional response before looking for a failure in the history UI.
+            val validated = page.waitForResponse(
+                { it.url() == validating.request().url() && it.request().method() == "GET" },
+                {
+                    stateReleased = true
+                    validating.resume()
+                },
+            )
+            assertTrue(validated.ok() || validated.status() == 304,
+                "Live Explore state validation returned HTTP ${validated.status()}")
+            page.waitForCondition { injectedError?.let { it in serverErrorResponses } == true }
             assertEquals(1, historyCount, "Exactly one history request follows live validation")
             assertEquals(0, prematureHistory, "No history request may start before live validation")
+            val retry = page.locator("#entity-history-retry")
+            retry.waitFor()
             val error = checkNotNull(injectedError)
-            page.waitForCondition { error in serverErrorResponses }
             assertTrue(serverErrorResponses.remove(error))
             consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
             assertThat(retry).isEnabled()
