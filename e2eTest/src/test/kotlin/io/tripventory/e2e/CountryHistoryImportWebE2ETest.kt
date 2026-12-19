@@ -174,7 +174,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
         assertThat(page.locator("#country-history-result-1")).containsText("2. Congo")
-        page.locator("#country-history-candidate-c3").clickComposeInMainList()
+        // Both proposal IDs can already be visible from the earlier staging attempt.
+        // Wait for this candidate's proposal refresh, not just for its outgoing request.
+        val refreshed = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            { page.locator("#country-history-candidate-c3").clickComposeInMainList() },
+        )
+        assertTrue(refreshed.ok(), "Choosing the ambiguous country must refresh the proposals")
         page.waitForCondition { selectedCandidateRequest != null }
         val selection = selectedCandidateRequest.orEmpty().filterNot(Char::isWhitespace)
         assertTrue(selection.contains(""""startsOn":"2019-01-01"""") && selection.contains(""""endsOn":"2019-12-31""""),
@@ -184,9 +190,19 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.options.AriaRole.CHECKBOX,
             com.microsoft.playwright.Page.GetByRoleOptions().setName("Poland").setExact(true)
         )).hasCount(1)
-        page.locator("#country-history-select-p1").clickComposeInMainList()
-        page.locator("#country-history-select-p2").clickComposeInMainList()
+        assertThat(page.locator("#country-history-result-1")).containsText("Matched: Republic of the Congo")
+        val firstChoice = page.locator("#country-history-select-p1")
+        val secondChoice = page.locator("#country-history-select-p2")
         val confirmButton = page.locator("#country-history-confirm")
+        assertThat(firstChoice).isEnabled()
+        assertThat(firstChoice).hasAttribute("aria-checked", "false")
+        firstChoice.clickComposeInMainList()
+        assertThat(firstChoice).hasAttribute("aria-checked", "true")
+        assertThat(confirmButton).hasText("Add selection (1)")
+        assertThat(secondChoice).isEnabled()
+        assertThat(secondChoice).hasAttribute("aria-checked", "false")
+        secondChoice.clickComposeInMainList()
+        assertThat(secondChoice).hasAttribute("aria-checked", "true")
         assertThat(confirmButton).hasText("Add selection (2)")
         page.locator("#country-history-dismiss-p2").clickComposeInMainList()
         assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
