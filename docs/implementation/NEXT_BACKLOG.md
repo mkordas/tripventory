@@ -3289,7 +3289,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1033, TV-1041 · Lanes: data/crown-jewels
 - **Run:** research · Needs: web, owner · Why: editorial list; merging the PR is the owner's approval.
 - **Contract:** [Travel intelligence — Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels). Working name "Crown Jewels"; never "Holy Grails".
-- **Spec:** A fixed, versioned edition of 25–40 airports chosen by the published criteria with one cited reason each; membership frozen per edition; no rarity or TP change.
+- **Spec:** A fixed, versioned edition of 25–40 airports chosen by the published criteria with one cited reason each; membership frozen per edition; no rarity or TP change. The display label names airports explicitly, because "Crown Jewels" is already a Tower of London sub-achievement title.
 - **Accept:** Criteria applied consistently; each member has a source; edition ID immutable.
 - **Verify:** Catalogue validator; owner merge.
 

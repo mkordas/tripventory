@@ -62,7 +62,7 @@ The personal ordinal ("your 12th airport") appears only when every earlier fligh
 
 ## Crown Jewels
 
-"Crown Jewels" is the working name of a fixed, curated airport edition. It is never called "Holy Grails".
+"Crown Jewels" is the working name of a fixed, curated airport edition. It is never called "Holy Grails". "Crown Jewels" is already the title of a Tower of London sub-achievement (`tower-of-london.crown-jewels`), so the user-facing label must name airports explicitly (for example "Airport Crown Jewels") in every locale. It is not a rarity tier and does not reuse rarity names.
 
 - It is an edition, not a ranking. The membership list is versioned and frozen per edition, so collecting progress never shifts under the user.
 - Each member needs a cited reason in at least one of these:
