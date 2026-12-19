@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot-visual-1834-344-body",
-      "key": "pr:344",
-      "operation": "PR body screenshot selection",
-      "expectedHead": "e3f3e3dfe52e647a2aa3c35a89118d8e84839b1e",
-      "baseHead": "446a8437edd6aa3d3c3997dfecb74967f9dc7ee8",
-      "acquiredAt": "2026-12-19T17:37:31.283Z",
-      "leaseUntil": "2026-12-19T17:57:31.283Z"
-    }
-  }
+  "leases": {}
 }
