@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -152,7 +154,14 @@ internal fun EntityDetailPage(
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.testTag("entity-back")) { Text(backLabel ?: strings.text(UiTextEntity.BACK)) }
+        var backFocused by remember { mutableStateOf(false) }
+        Box(Modifier.testTag("entity-back")) {
+            // Keep the stable container ID separate from the actual focused button.
+            val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
+            TextButton(onClick = onBack, modifier = back.onFocusChanged { backFocused = it.isFocused }) {
+                Text(backLabel ?: strings.text(UiTextEntity.BACK))
+            }
+        }
         val card = entity
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
