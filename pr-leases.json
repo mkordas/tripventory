@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "dot:manual:records_10:382",
-      "key": "pr:382",
-      "operation": "prove Surprise Me with active facet and no visits",
-      "expectedHead": "55b76115ad06e8a64a2717f55655b87bce023c8c",
-      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "acquiredAt": "2026-12-19T13:07:45.233Z",
-      "leaseUntil": "2026-12-19T13:22:45.233Z"
-    }
-  }
+  "leases": {}
 }
