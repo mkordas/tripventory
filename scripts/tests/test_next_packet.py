@@ -79,6 +79,7 @@ class PacketTest(unittest.TestCase):
         self.assertIn("--claim-direct TV-98765 once", run.stdout)
         self.assertIn("Apply AGENTS adaptive scope", run.stdout)
         self.assertIn("external prerequisites", run.stdout)
+        self.assertIn("key cross-layer contracts", run.stdout)
 
         post = [line for line in run.stdout.splitlines() if line.startswith("POSTCLAIM ")]
         self.assertEqual(len(post), 1)
