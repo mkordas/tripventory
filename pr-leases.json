@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:436": {
-      "owner": "Quality Specializations 2026-12-19 06:00 CET",
-      "key": "pr:436",
-      "operation": "test(ci): preserve literal classifier fixtures",
-      "expectedHead": "85c8c90a34a1554e4cf75657dcd534e8851d95b9",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T05:02:35.277Z",
-      "leaseUntil": "2026-12-19T05:22:35.277Z"
-    }
-  }
+  "leases": {}
 }
