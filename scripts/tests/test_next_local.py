@@ -26,7 +26,8 @@ class PortableWorkflowTest(unittest.TestCase):
         (self.scripts / "next-packet.py").write_text(
             "import os, sys\n"
             "assert os.environ['GH_HOST'] == 'github.com' and os.environ['GH_REPO'] == 'github.com/mkordas/tripventory'\n"
-            "assert not any(k in os.environ for k in ('SKIP_GH', 'OPEN_PRS_TEXT', 'BACKLOG_FILE', 'STATUS_DIR'))\n"
+            "assert not any(k in os.environ for k in ('SKIP_GH', 'OPEN_PRS_TEXT', 'BACKLOG_FILE', 'STATUS_DIR', 'MODEL_GUIDE_FILE'))\n"
+            "assert os.environ['TRIPVENTORY_MODELS'] == 'glm-5.3'\n"
             "print(' '.join(sys.argv[1:]))\n"
         )
         (self.scripts / "wait-ci.py").write_text(
@@ -43,7 +44,8 @@ class PortableWorkflowTest(unittest.TestCase):
         return subprocess.run(
             ["bash", str(self.helper), *args], cwd=self.root.parent,
             env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), FAILED_IDS=failed_ids, SKIP_GH="1",
-                     OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake",
+                     OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake", MODEL_GUIDE_FILE="fake",
+                     TRIPVENTORY_MODELS="glm-5.3",
                      GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
                      TMPDIR=str(self.root / "no-temp-dir")),
             capture_output=True, text=True, timeout=10,
@@ -124,6 +126,12 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
+if [[ $1 == --run-model ]]; then
+  printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
+  [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
+  printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS medium}"
+  exit
+fi
 if [[ $1 == --claim ]]; then
   printf 'claim %s\n' "$2" >> "$EVENTS"
   if [[ ${RECORD_CAPS:-} == 1 ]]; then
@@ -166,6 +174,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
                         TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
+        for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS"):
+            self.env.pop(inherited, None)
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
@@ -204,12 +214,18 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
     def events(self):
         return self.log.read_text().splitlines()
 
+    def run_events(self):
+        run_log = self.log.with_name(self.log.name + ".run")
+        return run_log.read_text().splitlines() if run_log.exists() else []
+
     def test_selects_once_before_model_and_pins_exactly_one_claim_attempt(self):
         result = self.launch("/next", "med")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual("packet --next med", self.events()[0])
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps="], self.run_events())
         self.assertEqual(2, len(self.events()))
         self.assertIn("--model glm-5.3", self.events()[1])
+        self.assertIn('model_reasoning_effort="medium"', self.events()[1])
         self.assertIn("Execute only TV-27", self.events()[1])
         self.assertIn("[verification=ci-only]", self.events()[1])
         self.assertIn("preflight.sh --summary-only --ci-only", self.events()[1])
@@ -235,6 +251,48 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def test_ticket_run_line_sets_the_effort_for_the_pinned_tier_model(self):
+        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("--model glm-5.3", self.events()[1])
+        self.assertIn('model_reasoning_effort="high"', self.events()[1])
+        worktree, = self.root.iterdir()
+        self.assertEqual("glm-5.3 high", (self.coord / worktree.name / "runtime").read_text().strip())
+        # A changed recommendation between selection and claim stops before the one claim attempt.
+        changed = self.launch("/claim", "med", "TV-27", cwd=worktree, RUN_MODEL="glm-5.3 medium")
+        self.assertEqual(1, changed.returncode, changed.stderr)
+        self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
+        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
+        self.assertEqual(4, self.launch("/claim", "med", "TV-27", cwd=worktree, RUN_MODEL="glm-5.3 high").returncode)
+        self.assertIn("provenance codex:glm-5.3:med:high:unset", self.events())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("--model glm-5.3", self.events()[-1])
+        self.assertIn('model_reasoning_effort="high"', self.events()[-1])
+        high = self.launch("/next", "high")
+        self.assertEqual(0, high.returncode, high.stderr)
+        self.assertIn("--model gpt-6.2-sol", self.events()[-1])
+        self.assertIn('model_provider="openai"', self.events()[-1])
+        self.assertEqual("run-model TV-27 models=gpt-6.2-sol caps=", self.run_events()[-1])
+
+    def test_ticket_that_does_not_recommend_the_tier_model_never_starts_one(self):
+        # The launcher never switches models: another tier's model is refused like an unknown one.
+        for extra in (dict(RUN_MODEL_RC="4"), dict(RUN_MODEL="gpt-6.2-sol medium"),
+                      dict(RUN_MODEL="claude-opus-5-5 high"), dict(RUN_MODEL="glm-5.3 max")):
+            with self.subTest(**extra):
+                self.log.unlink(missing_ok=True)
+                result = self.launch("/next", "med", **extra)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn("nie poleca modelu tego launchera", result.stderr)
+                self.assertEqual(["packet --next med"], self.events())
+                self.assertEqual([], list(self.root.iterdir()))
+
+    def test_operator_capabilities_reach_the_run_model_check(self):
+        self.assertEqual(0, self.launch("/next", "high", TRIPVENTORY_CAPS="render,vision").returncode)
+        self.assertEqual(0, self.launch("/next", "med", TRIPVENTORY_CAPS="render,vision").returncode)
+        self.assertEqual(["run-model TV-27 models=gpt-6.2-sol caps=render,vision",
+                          "run-model TV-27 models=glm-5.3 caps=render"], self.run_events())
 
     def test_model_capability_gate_applies_before_local_selection_and_claim(self):
         declared = "web, ViSiOn ,render,vision"

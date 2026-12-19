@@ -20,9 +20,13 @@
 # Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
+#   scripts/backlog-item.sh --run-model TV-xxx    "<claim id> <effort>": first Run: slot TRIPVENTORY_MODELS can launch.
+#   scripts/backlog-item.sh --check-env      reject a malformed TRIPVENTORY_CAPS or TRIPVENTORY_MODELS (exit 2).
 # "- **Run:** <profile> · Needs: cap, ... · Why: ..." names the execution profile from docs/agent/MODEL_GUIDE.md;
 # automatic --next/--wave skip PLANNED tickets without one. TRIPVENTORY_CAPS=web,vision,... hides tickets whose
-# Needs the current agent cannot satisfy (unset = no filtering). Several active-sprint markers form one union.
+# needs (ticket Needs plus profile requirements) the agent cannot satisfy (unset = no filtering; none = no
+# extra capabilities). TRIPVENTORY_MODELS=<claim id>,... keeps only tickets that recommend one of them as
+# override, primary or economical choice. Malformed declarations exit 2. Several sprint markers form one union.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
 set -eu
@@ -34,6 +38,8 @@ export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
+  # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
+  OPEN_PRS_TEXT='' bash "$0" --check-env
   cd "$root"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Claim requires a clean tracked worktree and index." >&2
@@ -247,39 +253,130 @@ if cur:
     items.append(cur)
 
 NEEDS = ("web", "vision", "render", "docker", "device", "owner")
+# Needs the model itself must satisfy; a client cannot add them to a text-only model.
+MODEL_NEEDS = ("vision",)
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
+# Public claim labels. Every Claim ID in the model guide must appear here (the doctor checks it).
+CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi"}
+CLAIM_MODELS = {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
+                "gpt-6-luna", "gpt-5.6", "grok-4.7", "gemini-4-hydrogen", "gemini-4-neon",
+                "gemini-4-carbon", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5",
+                "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"}
+CLAIM_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
+CLAIM_ALIASES = {
+    "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli"},
+    "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
+              "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
+              "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
+              "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2",
+              "gemini-hydrogen": "gemini-4-hydrogen", "gemini-neon": "gemini-4-neon",
+              "gemini-carbon": "gemini-4-carbon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
+              "gemini-4.0-neon": "gemini-4-neon", "gemini-4.0-carbon": "gemini-4-carbon"},
+    "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
+}
 
-def load_profiles(path):
-    # Profiles live in one table so price or model changes never require ticket edits.
-    profiles = {}
+def claim_label(key, raw):
+    # None means the value is not a well-formed label; it is never echoed.
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
+        return None
+    value = re.sub(r"[ _]+", "-", raw.strip().lower())
+    return CLAIM_ALIASES[key].get(value, value)
+
+def table_rows(guide, name, width):
+    blocks = re.findall(rf"<!-- {name}:start -->\n(.*?)<!-- {name}:end -->", guide, re.S)
+    if len(blocks) != 1:
+        return None
+    rows = []
+    for row in blocks[0].splitlines():
+        if not row.strip():
+            continue
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if cells[0] in ("Profile", "Model") or all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+            continue
+        rows.append(cells if len(cells) == width and all(cells) else None)
+    return rows
+
+def load_guide(path):
+    # Models and profiles live in two tables, so price or model changes never require ticket edits.
     try:
         with open(path, encoding="utf-8") as fh:
             guide = fh.read()
     except (OSError, UnicodeError):
-        return None
-    matches = re.findall(r"<!-- profiles:start -->\n(.*?)<!-- profiles:end -->", guide, re.S)
-    if len(matches) != 1:
-        return None
-    for row in matches[0].splitlines():
-        if not row.strip():
+        return None, None, []
+    model_rows, profile_rows = table_rows(guide, "models", 6), table_rows(guide, "profiles", 7)
+    if profile_rows is None:
+        return None, None, ["model guide needs exactly one well-formed profiles table"]
+    errors, models = [], {}
+    if model_rows is None:
+        errors.append("model guide needs exactly one well-formed models table")
+        model_rows = []
+    for cells in model_rows:
+        if cells is None:
+            errors.append("model guide: models row needs 6 non-empty cells")
             continue
-        cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        if len(cells) != 6:
-            return None
-        if cells[0] == "Profile" or all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+        name, claim_id, vision, efforts = cells[0], cells[1].strip("`"), cells[2].lower(), cells[3]
+        model = {"name": name, "id": claim_id, "vision": vision.startswith("yes"),
+                 "efforts": {e.strip().lower() for e in efforts.split(",") if e.strip()}}
+        if not vision.startswith(("yes", "no")):
+            errors.append(f"model guide: {name} vision must start with yes or no")
+        if not model["efforts"] or not model["efforts"] <= set(EFFORTS):
+            errors.append(f"model guide: {name} has unknown efforts {efforts}")
+        if claim_id not in CLAIM_MODELS:
+            errors.append(f"model guide: claim ID {claim_id} is missing from the claim allowlist")
+        if name.lower() in models or claim_id in models:
+            errors.append(f"model guide: duplicate model {name}")
+        models[name.lower()] = models[claim_id] = model
+    profiles = {}
+    for cells in profile_rows:
+        if cells is None:
+            errors.append("model guide: profiles row needs 7 non-empty cells")
             continue
         name = cells[0].lower()
-        if (not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in profiles
-                or any(not cell for cell in cells) or cells[3].lower() not in EFFORTS):
-            return None
-        profiles[name] = {"primary": f"{cells[2]} · {cells[3]}", "economical": cells[4],
-                          "fallback": cells[5]}
-    return profiles or None
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in profiles:
+            errors.append(f"model guide: invalid or duplicate profile {cells[0]}")
+            continue
+        requires = set() if cells[2] in ("—", "-", "none") else {r.strip().lower() for r in cells[2].split(",")}
+        if not requires <= set(NEEDS):
+            errors.append(f"profile {name}: unknown requirement {cells[2]}")
+        slots = []
+        for role, text in (("primary", f"{cells[3]} · {cells[4]}"), ("economical", cells[5]), ("fallback", cells[6])):
+            if text.startswith("("):
+                continue  # Deliberately no slot, for example no economising on security work.
+            model_name, _, effort = text.rpartition(" · ")
+            model = models.get(model_name.lower())
+            if model is None:
+                errors.append(f"profile {name}: unknown {role} model {model_name or text}")
+                continue
+            if effort.lower() not in model["efforts"]:
+                errors.append(f"profile {name}: {model['name']} does not support effort {effort}")
+            for need in sorted(requires & set(MODEL_NEEDS)):
+                if not model.get(need):
+                    errors.append(f"profile {name}: {role} {model['name']} lacks {need}")
+            slots.append((role, model, effort.lower()))
+        profiles[name] = {"requires": requires, "slots": slots, "primary": f"{cells[3]} · {cells[4]}",
+                          "economical": cells[5], "fallback": cells[6]}
+    if errors or not profiles:
+        # Fail closed: an invalid guide blocks automatic dispatch and claims until it is fixed.
+        return None, None, errors or ["model guide has no profiles"]
+    return profiles, models, errors
 
-profiles = load_profiles(os.environ.get("MODEL_GUIDE_FILE", ""))
+profiles, models, guide_errors = load_guide(os.environ.get("MODEL_GUIDE_FILE", ""))
+
+def model_slots(it):
+    # Escalation order. A per-ticket Model: override replaces the profile's primary for that ticket only.
+    p = (profiles or {}).get(it["profile"])
+    slots = list(p["slots"]) if p else []
+    if it.get("override"):
+        slots = [("override", it["override"][0], it["override"][1])] + [s for s in slots if s[0] != "primary"]
+    return slots
+
+def effective_needs(it):
+    p = (profiles or {}).get(it["profile"])
+    return sorted(set(it["needs"]) | (p["requires"] if p else set()))
 
 def parse_run(it):
     it["profile"], it["needs"], it["model"], it["why"], it["run_errors"] = "", [], "", "", []
+    it["override"] = None
     if not it["run_lines"]:
         return
     if len(it["run_lines"]) > 1:
@@ -310,24 +407,78 @@ def parse_run(it):
                 it["run_errors"].append("unknown need " + ",".join(unknown))
             it["needs"] = [n for n in names if n in NEEDS]
         elif key == "model":
-            if len(value.split()) < 2 or value.split()[-1].lower() not in EFFORTS:
-                it["run_errors"].append("Model: needs '<name> <effort>'")
+            name, _, effort = value.rpartition(" ")
             it["model"] = value
+            if not name or effort.lower() not in EFFORTS:
+                it["run_errors"].append("Model: needs '<name> <effort>'")
+            elif models is not None:
+                model = models.get(name.lower())
+                if model is None:
+                    it["run_errors"].append(f"Model: {name} is not in the model guide")
+                elif effort.lower() not in model["efforts"]:
+                    it["run_errors"].append(f"Model: {model['name']} does not support effort {effort}")
+                else:
+                    it["override"] = (model, effort.lower())
         elif key == "why":
             it["why"] = value
         else:
             it["run_errors"].append(f"unknown Run: clause {key or part}")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
+    # Every recommended model must be able to do the work: a text-only model never gets vision work.
+    for need in sorted(set(effective_needs(it)) & set(MODEL_NEEDS)):
+        for role, model, _ in model_slots(it):
+            if not model.get(need):
+                it["run_errors"].append(f"needs {need}, but {role} {model['name']} lacks it")
 
 for it in items:
     parse_run(it)
 
-caps_env = os.environ.get("TRIPVENTORY_CAPS")
-agent_caps = None if caps_env is None else {c.strip().lower() for c in caps_env.split(",") if c.strip()}
+def parse_caps(raw):
+    # Unset means no filtering. A declaration that is present must be exact; never guess what it meant.
+    if raw is None:
+        return None
+    if raw.strip().lower() in ("", "none"):
+        return set()
+    names = [c.strip().lower() for c in raw.split(",")]
+    bad = [n or "(empty)" for n in names if n not in NEEDS]
+    if bad or len(set(names)) != len(names):
+        problem = f"unknown {', '.join(bad)}" if bad else "duplicate entries"
+        sys.stderr.write(f"Invalid TRIPVENTORY_CAPS ({problem}); use none or a comma list of {', '.join(NEEDS)}.\n")
+        sys.exit(2)
+    return set(names)
+
+agent_caps = parse_caps(os.environ.get("TRIPVENTORY_CAPS"))
+def parse_models(raw):
+    # The models this agent can launch, as Claim IDs. Unset means no filtering.
+    if raw is None:
+        return None
+    labels = [claim_label("model", m.strip()) if m.strip() else None for m in raw.split(",")]
+    found = [(models or {}).get(label) if label else None for label in labels]
+    if not labels or any(m is None or m["id"] != label for m, label in zip(found, labels)) or len(set(labels)) != len(labels):
+        sys.stderr.write("Invalid TRIPVENTORY_MODELS; use a comma list of distinct Claim IDs from docs/agent/MODEL_GUIDE.md.\n")
+        sys.exit(2)
+    for need in sorted((agent_caps or set()) & set(MODEL_NEEDS)):
+        if not any(m.get(need) for m in found):
+            sys.stderr.write(f"Invalid TRIPVENTORY_CAPS: no model in TRIPVENTORY_MODELS can provide {need}.\n")
+            sys.exit(2)
+    return {m["id"]: m for m in found}
+
+agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
 
 def caps_ok(it):
-    return agent_caps is None or set(it["needs"]) <= agent_caps
+    return agent_caps is None or set(effective_needs(it)) <= agent_caps
+
+def agent_slot(it):
+    # The first recommendation the agent can launch: override, then primary, then economical.
+    # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
+    for role, model, effort in model_slots(it):
+        if agent_models and role != "fallback" and model["id"] in agent_models:
+            return role, model, effort
+    return None
+
+def model_ok(it):
+    return agent_models is None or agent_slot(it) is not None
 
 def profile_ok(it):
     return profiles is not None and bool(it["profile"]) and not it["run_errors"]
@@ -342,7 +493,8 @@ def run_summary(it):
         return "run:none"
     if not profile_ok(it):
         return "run:invalid"
-    return f"run:{it['profile']}" + (f"({'+'.join(it['needs'])})" if it["needs"] else "")
+    needs = effective_needs(it)
+    return f"run:{it['profile']}" + (f"({'+'.join(needs)})" if needs else "")
 
 def run_expansion(it):
     if not it["profile"]:
@@ -352,8 +504,12 @@ def run_expansion(it):
     text = f"*(Run: {it['profile']} → {primary}"
     if p:
         text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
-    text += f"; needs: {', '.join(it['needs']) or 'none'})*"
-    return text
+    text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
+    if agent_models:
+        slot = agent_slot(it)
+        text += f"; this agent runs: {slot[1]['name']} · {slot[2]} ({slot[0]})" if slot else \
+            "; this agent: none of its models is recommended"
+    return text + ")*"
 
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
@@ -521,7 +677,7 @@ def dispatchable_items(tier=""):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)
-            and profile_ok(it) and caps_ok(it)]
+            and profile_ok(it) and caps_ok(it) and model_ok(it)]
 
 def wave_items(tier=""):
     candidates = dispatchable_items(tier)
@@ -556,6 +712,7 @@ def doctor():
             errors.append(f'{it["id"]}: {problem}')
     if profiles is None and any(it["run_lines"] for it in items):
         errors.append("Run: profiles need the table in docs/agent/MODEL_GUIDE.md (MODEL_GUIDE_FILE)")
+    errors.extend(guide_errors)
     visiting, visited = set(), set()
     def visit(tid):
         if tid in visiting:
@@ -603,9 +760,16 @@ def doctor():
     missing_run = [it["id"] for it in planned if not it["profile"]]
     if missing_run:
         print("warning PLANNED without Run: (automatic dispatch skips): " + ",".join(missing_run))
+    by_profile = {}
+    for it in planned:
+        by_profile[it["profile"] or "none"] = by_profile.get(it["profile"] or "none", 0) + 1
+    print("planned by run profile: " + " ".join(f"{k}={v}" for k, v in sorted(by_profile.items())))
     if agent_caps is not None:
         hidden = [it["id"] for it in planned if not caps_ok(it)]
         print(f"capabilities {','.join(sorted(agent_caps)) or 'none'} hide: {','.join(hidden) or 'none'}")
+    if agent_models is not None:
+        hidden = [it["id"] for it in planned if it["profile"] and not model_ok(it)]
+        print(f"models {','.join(agent_models)} are not recommended for: {','.join(hidden) or 'none'}")
     for it in items:
         if it.get("legacy_tier"):
             print(f"warning {it['id']}: legacy tier {it['legacy_tier']}; use {it['tier']}")
@@ -660,14 +824,7 @@ elif cmd == "--claim-metadata":
     if os.environ.get("TRIPVENTORY_CLAIM_SESSION_ID"):
         sys.stderr.write("External claim session IDs are not publishable.\n")
         sys.exit(2)
-    public = {
-        "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
-        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
-                  "gpt-6-luna", "gpt-5.6", "grok-4.7", "claude-opus-5-5", "claude-sonnet-5-5",
-                  "claude-haiku-5-5", "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6",
-                  "claude-haiku-4-5"},
-        "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
-    }
+    public = {"agent": CLAIM_AGENTS, "model": CLAIM_MODELS, "reasoning_effort": CLAIM_EFFORTS}
     # Recognize only unambiguous client-specific markers. Never publish their values,
     # and never guess a model or effort from the client or task tier.
     clients = []
@@ -679,14 +836,6 @@ elif cmd == "--claim-metadata":
     if os.environ.get("CURSOR_AGENT") == "1":
         clients.append("cursor")
     detected = clients[0] if len(clients) == 1 else "unknown"
-    aliases = {
-        "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor"},
-        "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
-                  "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
-                  "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
-                  "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2"},
-        "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
-    }
     metadata = {}
     for key in ("agent", "model", "tier", "reasoning_effort"):
         if key == "tier":
@@ -694,11 +843,7 @@ elif cmd == "--claim-metadata":
             continue
         default = detected if key == "agent" else "unknown"
         raw = os.environ.get("TRIPVENTORY_CLAIM_" + key.upper()) or default
-        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
-            value = re.sub(r"[ _]+", "-", raw.strip().lower())
-            value = aliases[key].get(value, value)
-        else:
-            value = None
+        value = claim_label(key, raw)
         if value != "unknown" and value not in public[key]:
             # Optional direct-client provenance never controls model routing or ticket arbitration.
             # Unsupported values must not be echoed or written anywhere public.
@@ -709,6 +854,10 @@ elif cmd == "--claim-metadata":
                 sys.stderr.write(f"Unsupported public claim label: {key}.\n")
                 sys.exit(2)
         metadata[key] = value
+    if agent_models and metadata["model"] != "unknown" and metadata["model"] not in agent_models:
+        # The dispatch declaration and the published provenance must describe the same run.
+        sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")
+        sys.exit(2)
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
@@ -723,9 +872,25 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} has an invalid or unavailable Run: profile; claim refused.\n")
         sys.exit(4)
     if not caps_ok(by_id[tid]):
-        missing = sorted(set(by_id[tid]["needs"]) - agent_caps)
+        missing = sorted(set(effective_needs(by_id[tid])) - agent_caps)
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
+    if not model_ok(by_id[tid]):
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS for a fresh claim; see its Run: line.\n")
+        sys.exit(4)
+elif cmd == "--run-model":
+    # The model and effort a launcher must use: the first Run: slot it can launch.
+    tid = args[1] if len(args) == 2 else ""
+    if tid not in by_id or agent_models is None:
+        sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
+        sys.exit(2)
+    slot = agent_slot(by_id[tid])
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS.\n")
+        sys.exit(4)
+    print(f"{slot[1]['id']} {slot[2]}")
+elif cmd == "--check-env":
+    pass  # Module-level parsing already rejected a malformed TRIPVENTORY_CAPS or TRIPVENTORY_MODELS.
 elif cmd == "--next":
     require_profile_guide()
     tier = args[1] if len(args) > 1 else "med"
@@ -756,6 +921,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --check-env]\n")
     sys.exit(2)
 PY

@@ -29,7 +29,8 @@ case "${1:-}" in
       *) usage ;;
     esac
     # Agent-facing planning always uses real checkout and open-PR data, not test overrides.
-    unset OPEN_PRS_TEXT SKIP_GH BACKLOG_FILE STATUS_DIR
+    # TRIPVENTORY_MODELS and TRIPVENTORY_CAPS are the agent's own declaration and pass through.
+    unset OPEN_PRS_TEXT SKIP_GH BACKLOG_FILE STATUS_DIR MODEL_GUIDE_FILE
     exec python3 -I "$here/next-packet.py" "$@"
     ;;
   ci)
