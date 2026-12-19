@@ -95,7 +95,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
         names = ["candidate-preview-wide", "candidate-preview-phone", "candidate-preview-detail-phone",
                  "candidate-preview-synthetic-score-method", "candidate-preview-synthetic-score-method-phone",
                  "candidate-reviewed-score-card-saved", "candidate-reviewed-score-card-saved-phone",
-                 "candidate-approved-score-phone", "candidate-approved-score-comparison",
+                 "candidate-approved-score-phone", "candidate-approved-scores-retry-wide", "candidate-approved-score-comparison",
                  "candidate-approved-score-filter", "approved-iguazu-photo-detail"]
         self.assertEqual(screens.select("candidate-preview", []), (names, []))
         approved_views = names[-4:]
