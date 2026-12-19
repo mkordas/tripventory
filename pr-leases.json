@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:454": {
-      "owner": "dot:polish1011:body:454",
-      "key": "pr:454",
-      "operation": "Record verified exact regression result and evidence",
-      "expectedHead": "307b78e37be731fef62f541de4c70eca240703bb",
-      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
-      "acquiredAt": "2026-12-19T09:12:58.306Z",
-      "leaseUntil": "2026-12-19T09:32:58.306Z"
-    }
-  }
+  "leases": {}
 }
