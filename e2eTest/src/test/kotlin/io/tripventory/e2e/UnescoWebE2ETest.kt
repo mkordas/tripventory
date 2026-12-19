@@ -42,8 +42,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         nextUnesco.clickComposeInMainList()
         assertThat(unescoRows).hasCount(30)
         assertThat(unescoRows.first()).not().hasAttribute("id", firstUnesco)
-        nextUnesco.scrollComposeInMainList()
-        captureEvidence("collections-pagination-phone")
+        if (evidenceRequested("collections-pagination-phone")) {
+            nextUnesco.scrollComposeInMainList()
+            captureEvidence("collections-pagination-phone")
+        }
         page.locator("#world-set-previous-unesco-heritage").clickComposeInMainList()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
         toggle.clickComposeInMainList()
@@ -84,8 +86,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(heritageDetails).containsText("does not automatically count")
         assertTrue(kotlin.math.abs(requireNotNull(fallsRow.boundingBox()).height - rowHeight) <= 1.0,
             "The disclosure must not stretch the adjacent desktop card")
-        heritageDetails.scrollComposeIntoView()
-        captureEvidence("collections-related-unesco-wide")
+        if (evidenceRequested("collections-related-unesco-wide")) {
+            heritageDetails.scrollComposeIntoView()
+            captureEvidence("collections-related-unesco-wide")
+        }
         heritageDetails.locator("[id^=related-unesco-done-]").clickCompose()
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
@@ -105,8 +109,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
-        heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
-        captureEvidence("collections-related-unesco-phone")
+        if (evidenceRequested("collections-related-unesco-phone")) {
+            heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
+            captureEvidence("collections-related-unesco-phone")
+        }
         heritageDetails.locator("[id^=related-unesco-done-]").clickCompose(bottomInset = 112.0)
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
@@ -345,8 +351,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
-        mixed.clickCompose()
-        page.locator("#unesco-browse-explore").clickCompose()
+        mixed.clickComposeInMainList()
+        page.locator("#unesco-filter-mixed[aria-selected=true]").waitFor()
+        page.locator("#unesco-browse-explore").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()

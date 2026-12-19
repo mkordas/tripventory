@@ -1769,6 +1769,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · High · M · P0 · Depends: TV-263 · Lanes: backend-imports/country-history, shared-domain/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** canonical territory disambiguation and Tier C proposal fixtures.
+- **Execution:** Before reading source run `python3 scripts/import-review-packet.py TV-700` once. The opt-in packet gives pinned REVIEW_RISK and READ_RANGE; start with the listed seams; expand to relevant callers, contracts and tests when evidence is missing, following AGENTS.md. If an anchor moved, resolve the named declaration first. Keep independent review after implementation.
 - **Spec:** Accept bounded country list with optional supported visit precision/unknown, lens-aware disambiguation, no city/airport/flight/date fabrication, dedup and explicit confirm per selected proposal. Respect country manual marking opt-in. TV-701 UI.
 - **Accept:** Ambiguous Congo/territories, unknown vs exact precision, duplicate, privacy, edit/dismiss, no writes before confirmation.
 - **Verify:** scripts/check.sh backend '*Proposal*'
@@ -1777,6 +1778,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **PLANNED** · Med · M · P1 · Depends: TV-700 · Lanes: compose-ui/imports/country-history
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Discovery Inbox/Quick Capture and locales.
+- **Execution:** Before reading source run `python3 scripts/import-review-packet.py TV-701` once. The opt-in packet gives pinned REVIEW_RISK and READ_RANGE; start with the listed seams; expand to relevant callers, contracts and tests when evidence is missing, following AGENTS.md. If an anchor moved, resolve the named declaration first. Keep independent review after implementation.
 - **Spec:** Paste country list, show canonical matches/ambiguities and supported date precision via step picker, opt-in manual country marking, selected batch confirmation and honest reveal.
 - **Accept:** Mixed valid/invalid/duplicate, no invented dates, explicit consent, accessibility and offline/error.
 - **Verify:** scripts/check.sh composeApp '*Import*'

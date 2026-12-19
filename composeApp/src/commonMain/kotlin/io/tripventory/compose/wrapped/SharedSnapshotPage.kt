@@ -50,6 +50,20 @@ internal sealed interface SharedSnapshotState {
     data class Ready(val model: WrappedRenderModel) : SharedSnapshotState
 }
 
+private val WEB_ORIGIN = Regex("""^(https?)://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+])(?::([0-9]{1,5}))?/?$""")
+
+internal fun sharedSnapshotOrigin(webBaseUrl: String?): String? {
+    val value = webBaseUrl?.trim() ?: return null
+    val match = WEB_ORIGIN.matchEntire(value) ?: return null
+    val (_, scheme, host, port) = match.groupValues
+    if (port.isNotEmpty() && port.toInt() !in 1..65535) return null
+    if (scheme == "http" && host !in setOf("localhost", "127.0.0.1", "[::1]")) return null
+    return value.trimEnd('/')
+}
+
+internal fun sharedSnapshotLink(webBaseUrl: String?, shareToken: String): String? =
+    sharedSnapshotOrigin(webBaseUrl)?.let { "$it/#/s/$shareToken" }
+
 /**
  * TV-376: a shared link opened as the read-only collector card the owner exported. Needs no sign-in, loads no account data and
  * sends no analytics: the only request is the public snapshot, with no credentials.

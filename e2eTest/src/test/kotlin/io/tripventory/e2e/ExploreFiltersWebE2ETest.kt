@@ -44,6 +44,49 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone country search can recover an empty result without clearing filters`() = withFailureArtifact {
+        openEmptyCountrySearch()
+        captureEvidence("explore-country-search-empty-phone")
+        clearEmptyCountrySearch()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop country search can recover an empty result without clearing filters`() = withFailureArtifact {
+        openEmptyCountrySearch()
+        captureEvidence("explore-country-search-empty-wide")
+        clearEmptyCountrySearch()
+    }
+
+    private fun openEmptyCountrySearch() {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("[id^='explore-result-']").first().waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        page.fillCompose("Find an option", "no-matching-country-000", testTagOverride = "explore-facet-search")
+        assertThat(page.locator("[id^='explore-filter-country-']")).hasCount(0)
+        assertThat(page.locator("#explore-facet-search-reset")).isVisible()
+    }
+
+    private fun clearEmptyCountrySearch() {
+        val reset = page.locator("#explore-facet-search-reset")
+        reset.clickComposeInMainList()
+        assertThat(reset).hasCount(0)
+        assertThat(page.locator("[id^='explore-filter-country-']").first()).isVisible()
+        assertThat(page.locator("#explore-facet-picker-country")).isVisible()
+        // Do not refocus via fillCompose: the clear action must return keyboard input itself.
+        page.keyboard().type("France")
+        assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
+        assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
