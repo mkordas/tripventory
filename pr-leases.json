@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:research-workflow-fanout": {
+      "owner": "dot:ci2125:research-fanout",
+      "key": "new:research-workflow-fanout",
+      "operation": "create research CI fanout fix",
+      "expectedHead": "dfbda1697216f66c199243b9047679f177b01760",
+      "baseHead": "dfbda1697216f66c199243b9047679f177b01760",
+      "acquiredAt": "2026-12-19T20:27:34.258Z",
+      "leaseUntil": "2026-12-19T20:47:34.258Z"
+    }
+  }
 }
