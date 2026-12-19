@@ -1,8 +1,6 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,9 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -65,6 +61,7 @@ internal fun rankedHiddenGems(
 internal fun CanonicalScoreTools(
     uiState: ExploreUiState,
     accountNamespace: String,
+    webEditorVisible: Boolean,
     onMinimum: (Int?) -> Unit,
     onTop: (Int?) -> Unit,
     onShortcut: (ExploreScoreShortcut) -> Unit,
@@ -154,14 +151,12 @@ internal fun CanonicalScoreTools(
                         Text(comparisonLabel, style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    BasicTextField(
+                    ExploreSingleLineSearchField(
                         state = search,
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth()
-                            .semantics { contentDescription = comparisonLabel }
-                            .testTag("canonical-score-compare-search"),
+                        label = comparisonLabel,
+                        testTag = "canonical-score-compare-search",
+                        webEditorVisible = webEditorVisible,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

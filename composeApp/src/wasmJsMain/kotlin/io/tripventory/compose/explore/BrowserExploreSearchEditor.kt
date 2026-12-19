@@ -19,7 +19,7 @@ import org.w3c.dom.HTMLInputElement
 internal object BrowserExploreSearchEditor : ExploreWebSearchEditor {
     @OptIn(ExperimentalComposeUiApi::class)
     @Composable
-    override fun invoke(state: TextFieldState, label: String, modifier: Modifier) {
+    override fun invoke(state: TextFieldState, label: String, testTag: String, modifier: Modifier) {
         val currentState = rememberUpdatedState(state)
         val color = MaterialTheme.colorScheme.onSurface.cssHex()
         val cursor = MaterialTheme.colorScheme.primary.cssHex()
@@ -27,7 +27,7 @@ internal object BrowserExploreSearchEditor : ExploreWebSearchEditor {
         HtmlElementView(
             factory = {
                 (document.createElement("input") as HTMLInputElement).apply {
-                    id = "explore-omni-search"
+                    id = testTag
                     type = "text"
                     autocomplete = "off"
                     setAttribute("enterkeyhint", "search")

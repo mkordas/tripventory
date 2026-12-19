@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -59,7 +57,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -255,7 +252,6 @@ internal fun ExploreMapScreen(
     }
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
-    val webSearchEditor = LocalExploreWebSearchEditor.current
     var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
@@ -312,35 +308,13 @@ internal fun ExploreMapScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    when {
-                        webSearchEditor == null -> {
-                                BasicTextField(
-                                    state = queryState,
-                                    lineLimits = TextFieldLineLimits.SingleLine,
-                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    ),
-                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .semantics { contentDescription = mapSearchLabel }
-                                        .testTag("explore-omni-search"),
-                                )
-                        }
-                        !active || searchEditorObscured || sortMenuExpanded -> {
-                            // HTML interop paints above the canvas. Remove it under Compose overlays,
-                            // rather than leaving a second interactive editor over a dialog or menu.
-                            if (queryState.text.isNotEmpty()) {
-                                Text(
-                                    queryState.text.toString(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        else -> webSearchEditor(queryState, mapSearchLabel, Modifier.fillMaxWidth().height(28.dp))
-                    }
+                    ExploreSingleLineSearchField(
+                        state = queryState,
+                        label = mapSearchLabel,
+                        testTag = "explore-omni-search",
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (compact) {
                     // Keep the 48 dp lens action without adding a row to the narrow filter toolbar.
@@ -569,6 +543,7 @@ internal fun ExploreMapScreen(
                         if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
+                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
                                 onMinimum = viewModel::setMinimumScore,
                                 onTop = viewModel::setTopScoreCount,
                                 onShortcut = viewModel::applyScoreShortcut,

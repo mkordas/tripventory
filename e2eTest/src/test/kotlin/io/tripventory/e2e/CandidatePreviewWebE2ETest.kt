@@ -201,12 +201,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val panel = page.locator("#canonical-score-panel")
         panel.waitFor()
         fun comparisonSearch(value: String) {
-            val search = panel.locator("#canonical-score-compare-search")
-            search.clickComposeInMainList()
-            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            assertThat(search).hasText("")
+            // HTML interop renders in the Web layer, not under the Compose semantics panel.
+            val search = page.locator("input#canonical-score-compare-search")
+            assertThat(panel).isVisible()
+            assertThat(search).hasValue("")
+            search.click()
             page.keyboard().type(value)
-            assertThat(search).hasText(value)
+            assertThat(search).hasValue(value)
         }
         comparisonSearch("Acropolis")
         val acropolis = panel.locator("[id^='canonical-score-compare-choice-']")

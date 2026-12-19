@@ -1007,6 +1007,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fullList.clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        // The native editor accepts the keyboard input before the projected Compose list moves.
+        assertThat(page.locator("#explore-counter-line")).containsText("of 2 everywhere")
+        assertThat(page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")).isVisible()
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
@@ -1020,7 +1023,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         if (before) captureWanted()
 
         val select = page.locator("#explore-bulk-select")
-        select.clickCompose(bottomInset = 90.0)
+        select.clickComposeInMainList()
         // The header toggle replaces the action row and inserts the selection toolbar.
         // Wait for that new layout before targeting the now-shorter checkbox row.
         val count = page.locator("#explore-bulk-count")
@@ -1041,7 +1044,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val undo = page.locator("#explore-bulk-undo")
         undo.waitFor()
         page.waitForCondition { undo.isEnabled() && select.isEnabled() }
-        select.clickCompose(bottomInset = 90.0)
+        select.clickComposeInMainList()
         count.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         want.waitFor()
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
