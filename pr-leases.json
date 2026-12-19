@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot:all-pr-10:trophy-registry-453",
-      "key": "pr:453",
-      "operation": "test(achievements): register literal trophy checkpoints",
-      "expectedHead": "5cf21d1e27b3cf0348cecc5630ffd8155481342f",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:43:32.412Z",
-      "leaseUntil": "2026-12-19T12:03:32.412Z"
-    }
-  }
+  "leases": {}
 }
