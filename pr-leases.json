@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:324": {
+      "owner": "Polish 2026-12-19 07:41 CET #324",
+      "key": "pr:324",
+      "operation": "merge main into PR branch",
+      "expectedHead": "d30a47e366591a1c822c1a1aa5fa896cb8593177",
+      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "acquiredAt": "2026-12-19T06:44:40.742Z",
+      "leaseUntil": "2026-12-19T07:04:40.742Z"
+    }
+  }
 }
