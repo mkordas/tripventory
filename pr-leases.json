@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:424": {
+      "owner": "dot:retry:424:1797645467692",
+      "key": "pr:424",
+      "operation": "freeze TV-899 and add research dispatch rule",
+      "expectedHead": "0caa6b832e0d3f2d48d757177821a3d39b5cd2a8",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T01:57:49.929Z",
+      "leaseUntil": "2026-12-19T02:17:49.929Z"
+    }
+  }
 }
