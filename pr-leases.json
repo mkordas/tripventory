@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:cross-pr-integration": {
+      "owner": "recover753",
+      "key": "new:cross-pr-integration",
+      "operation": "test(explore): verify filter reset with one focused input event",
+      "expectedHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "acquiredAt": "2026-12-19T06:55:12.275Z",
+      "leaseUntil": "2026-12-19T07:15:12.275Z"
+    }
+  }
 }
