@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:369": {
-      "owner": "dot:manual:map-style:369",
-      "key": "pr:369",
-      "operation": "Verify all seven vector locales and palette-triggered CI",
-      "expectedHead": "b311824b7217034ed73caf76f13730ea09bcae4f",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:17:14.110Z",
-      "leaseUntil": "2026-12-19T10:37:14.110Z"
-    }
-  }
+  "leases": {}
 }
