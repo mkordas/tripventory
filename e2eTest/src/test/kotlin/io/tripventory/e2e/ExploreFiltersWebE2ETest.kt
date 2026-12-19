@@ -25,6 +25,9 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
         captureEvidence("explore-country-filter-phone")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
+        // Clear filters joins the compact flow row after the selection. Wait for that layout
+        // before targeting Done so the real pointer click cannot land at its old position.
+        assertThat(page.locator("#explore-filter-bar #explore-filter-clear")).isVisible()
         page.locator("#explore-facet-done").clickComposeInMainList()
         assertThat(picker).isHidden()
         assertThat(page.locator("#explore-filter-bar")).isHidden()

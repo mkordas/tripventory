@@ -16,6 +16,25 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlaceOfflineCatalogueTest {
+    @Test
+    fun `on-demand copy loads once and invalidates a previously empty index`() = runTest {
+        val store = PlaceLocalStore(FakeStorage())
+        var calls = 0
+        val sync = PlaceCatalogSync({
+            calls++
+            PlaceSnapshotFetch.Updated(sampleSnapshot())
+        }, store)
+        val catalogue = PlaceOfflineCatalogue(store, sync, Dispatchers.Unconfined)
+        assertFalse(catalogue.isAvailable())
+
+        assertTrue(catalogue.ensureAvailable() is PlaceRefreshResult.Updated)
+        assertEquals("Paris", catalogue.findById("city-paris-fr")?.name)
+        assertEquals(1, catalogue.snapshotUpdates.value)
+        assertTrue(catalogue.ensureAvailable() is PlaceRefreshResult.Unchanged)
+        assertEquals(1, calls, "A checked local copy must not send another network request")
+        assertEquals(1, catalogue.snapshotUpdates.value)
+    }
+
     private class FakeStorage : OfflineCacheStorage {
         val data = LinkedHashMap<String, String>()
         var capacityChars: Int? = null

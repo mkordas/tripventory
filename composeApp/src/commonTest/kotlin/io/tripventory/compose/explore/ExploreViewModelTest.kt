@@ -1,10 +1,15 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.shared.api.CandidatePreviewPlaceDto
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.shared.api.SnapshotPoint
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.EvidencePrecision
@@ -921,6 +926,77 @@ class ExploreViewModelTest {
         val recovered = vm.uiState.value
         assertFalse(recovered.hasActiveFilters)
         assertTrue(recovered.displayedIds.isNotEmpty())
+    }
+
+    @Test
+    fun `score shortcuts reset score scope and order fresh matching places by exact overall score`() = runTest {
+        val values = listOf(
+            "seen-winner" to 990, "seen-runner-up" to 980,
+            "z-unvisited-winner" to 902, "a-unvisited-runner-up" to 901,
+            "unvisited-threshold" to 900, "unvisited-below-threshold" to 899,
+        ) + (1..4).map { "unvisited-low-$it" to 800 - it }
+        val scored = values.mapIndexed { index, (id, _) ->
+            attraction(id, "Synthetic ${values.size - index}", 48.8, 2.3, prominence = values.size - index)
+        }
+        val editorial = values.mapIndexed { index, (id, value) ->
+            val ordinal = index + 1
+            val subject = "curated:$id"
+            val score = SightScore(value, value, value, value, value, "Synthetic test data",
+                "https://example.invalid/synthetic-score", SightScoreStatus.REVIEWED)
+            EditorialSightDto(
+                subjectId = subject,
+                place = CandidatePreviewPlaceDto(subject, scored[index].name, listOf("TST"), "LANDMARK", 48.8, 2.3,
+                    canonicalIdentity = subject),
+                canonicalEntityId = id,
+                publishedScore = PublishedSightScore(score, ordinal, ordinal, values.size, "2026-01-01"),
+                canRecordVisit = true,
+            )
+        }
+        // The real Explore loader rejects editions without an official UNESCO roster.
+        val places = scored + attraction(
+            "unrated", "Unrated fixture", 48.8, 2.3, prominence = 0,
+            unescoRef = "600", unescoKind = UnescoKind.CULTURAL,
+        )
+        val (catalogue, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val owner = "score-shortcut-fixture"
+        val vm = ExploreViewModel(owner)
+        vm.loadCatalogue(catalogue, "en")
+        assertTrue(vm.uiState.value.catalogueFresh, "Score fixture must load as a complete Explore edition")
+        assertTrue(assertNotNull(vm.uiState.value.catalogue).places.none { it.publishedScore != null })
+        vm.loadEditorialSights { editorial }
+        assertEquals(10, assertNotNull(vm.uiState.value.catalogue).places.count { it.publishedScore != null })
+        vm.setMapHidden(true)
+        vm.updateExploreSnapshot(ExploreStoreSnapshot(
+            accountNamespace = owner,
+            state = ExploreState(footprintBeenIds = setOf("seen-winner", "seen-runner-up")),
+            serverRevision = "fresh-score-fixture",
+            catalogueEdition = "v1",
+            freshness = ExploreFreshness.FRESH,
+        ))
+
+        vm.setTopScoreCount(10)
+        vm.setSort(ExploreSort.SCORE_WOW)
+        vm.setMinimumScore(980)
+        assertEquals(10, vm.uiState.value.query.filter.topScoreCount)
+        assertEquals(980, vm.uiState.value.query.filter.minimumScoreHundredths)
+
+        vm.applyScoreShortcut(ExploreScoreShortcut.UNVISITED)
+        val unvisited = vm.uiState.value
+        assertEquals(ExploreSort.SCORE, unvisited.query.sort)
+        assertEquals(ExploreStatusFilter.NOT_BEEN, unvisited.query.filter.status)
+        assertEquals(900, unvisited.query.filter.minimumScoreHundredths)
+        assertNull(unvisited.query.filter.minimumScoreDimension)
+        assertNull(unvisited.query.filter.topScoreCount)
+        assertEquals(
+            listOf("z-unvisited-winner", "a-unvisited-runner-up", "unvisited-threshold"),
+            unvisited.displayedIds,
+        )
+
+        vm.applyScoreShortcut(ExploreScoreShortcut.BEST_VISITED)
+        val visited = vm.uiState.value
+        assertEquals(ExploreStatusFilter.BEEN, visited.query.filter.status)
+        assertNull(visited.query.filter.minimumScoreHundredths)
+        assertEquals(listOf("seen-winner", "seen-runner-up"), visited.displayedIds)
     }
 
     @Test

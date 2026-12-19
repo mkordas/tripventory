@@ -148,6 +148,7 @@ class OfflineReadCache(
         const val KEY_WRAPPED_AIRCRAFT_TIERS = "wrapped.aircraft-tiers"
         const val KEY_EXPLORE_STATE = "explore_state"
         const val KEY_CANDIDATE_PREVIEW = "candidate_preview"
+        const val KEY_PRIVATE_SIGHT_SCORE_PILOT = "private_sight_score_pilot"
         const val KEY_RAREST_FINDS = "overview.rarest-finds"
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
@@ -160,7 +161,7 @@ class OfflineReadCache(
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
-            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW
+            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT
         )
     }
 }

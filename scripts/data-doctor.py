@@ -4,6 +4,7 @@ import argparse
 import collections
 import csv
 import datetime
+import hashlib
 import json
 import math
 import re
@@ -146,6 +147,77 @@ def coordinate_evidence_errors(places, records):
     return errors
 
 
+def approved_photo_errors(folder):
+    """Check shipped, bounded JPEG bytes and required human review/attribution metadata."""
+    rows = tsv(folder / "approved.tsv")
+    errors = []
+    ids, expected_files = set(), set()
+    allowed_licenses = {
+        "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/",
+        **{f"CC {kind} {version}": f"https://creativecommons.org/licenses/{kind.lower()}/{version}/"
+           for kind in ("BY", "BY-SA") for version in ("2.0", "3.0", "4.0")},
+    }
+    if len(rows) > 64:
+        errors.append("Bundled approved-photo catalog is limited to 64 thumbnails")
+    for row in rows:
+        identity, digest = row["entity_id"], row["sha256"]
+        if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", identity) or identity in ids:
+            errors.append(f"{identity}: invalid/duplicate canonical UUID")
+        ids.add(identity)
+        if not re.fullmatch(r"[a-f0-9]{64}", digest):
+            errors.append(f"{identity}: invalid SHA-256")
+            continue
+        if not all(v.strip() and len(v) <= 2048 for v in row.values()) or allowed_licenses.get(row["license"]) != row["license_url"]:
+            errors.append(f"{identity}: missing attribution, review or permitted licence")
+        if not re.fullmatch(r"https://commons\.wikimedia\.org/wiki/File:[^\s]+", row["source_url"]):
+            errors.append(f"{identity}: invalid Commons file source")
+        name = f"{digest}.jpg"
+        expected_files.add(name)
+        file = folder / name
+        if not file.is_file():
+            errors.append(f"{identity}: missing approved thumbnail")
+            continue
+        data = file.read_bytes()
+        if len(data) > 160 * 1024 or hashlib.sha256(data).hexdigest() != digest:
+            errors.append(f"{identity}: oversized or wrong hash")
+        # Validate JPEG frame dimensions without decoding a potentially oversized image.
+        size = jpeg_dimensions(data)
+        if size is None or any(not 1 <= v <= 768 for v in size):
+            errors.append(f"{identity}: not a supported bounded JPEG")
+    if set(p.name for p in folder.iterdir() if p.name != "approved.tsv") != expected_files:
+        errors.append("Photo folder contains unregistered or missing assets")
+    if sum((folder / f).stat().st_size for f in expected_files if (folder / f).is_file()) > 8 * 1024 * 1024:
+        errors.append("Bundled approved-photo byte budget exceeds 8 MiB")
+    return errors
+
+
+def jpeg_dimensions(data):
+    if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
+        return None
+    pos = 2
+    while pos + 4 < len(data):
+        if data[pos] != 255:
+            return None
+        while pos < len(data) and data[pos] == 255:
+            pos += 1
+        if pos + 2 >= len(data):
+            return None
+        marker = data[pos]
+        pos += 1
+        length = int.from_bytes(data[pos:pos+2], "big")
+        if length < 2 or pos + length > len(data):
+            return None
+        if marker in (0xC0, 0xC2):
+            if length < 8:
+                return None
+            return (int.from_bytes(data[pos+3:pos+5], "big"), int.from_bytes(data[pos+5:pos+7], "big"))
+        if marker == 0xDA:
+            return None
+        pos += length
+    return None
+
+
 def audit(root, as_of):
     cat = root / CAT
     findings = []
@@ -169,6 +241,9 @@ def audit(root, as_of):
             record(code, not missing, f"{lang}: {len(missing)} missing/blank keys: {sorted(missing)[:10]}")
             if not allow_extra:
                 record(code, not extra, f"{lang}: {len(extra)} unexpected keys: {sorted(extra)[:10]}")
+
+    for error in approved_photo_errors(root / CLIENT / "place-photos"):
+        record("APPROVED_PLACE_PHOTO", False, error)
 
     iso = document(cat / "iso-territories.json")["territories"]
     iso2 = unique(iso, lambda r: r["isoAlpha2"], "ISO_ALPHA2")

@@ -308,7 +308,16 @@ internal fun ExploreCollectionsHub(
     }
 
     val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
-    val worldSetEntries = remember(countryProgress, activeCountries, projectedSights, projectedUnescoSights, airportSets, strings) {
+    var collectionScores by remember(accountNamespace, placeCatalogue) {
+        mutableStateOf<Map<String, io.tripventory.shared.api.SightScore>>(emptyMap())
+    }
+    val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+    LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
+        if (active) cancellableRunCatching {
+            collectionSightScores(placeCatalogue?.all().orEmpty())
+        }.onSuccess { collectionScores = it }
+    }
+    val worldSetEntries = remember(countryProgress, activeCountries, projectedSights, projectedUnescoSights, airportSets, strings, collectionScores) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {
             countryProgress?.let { progress ->
                 add(
@@ -349,6 +358,7 @@ internal fun ExploreCollectionsHub(
                                 relatedUnescoKind = unescoKind(sight.relatedUnescoKind),
                                 relatedUnescoRefs = sight.relatedUnescoRefs,
                                 relatedUnescoLabels = sight.relatedUnescoLabels,
+                                score = collectionScores[sight.geoEntityId],
                             )
                         },
                     ) to null
@@ -362,6 +372,7 @@ internal fun ExploreCollectionsHub(
                         subtitle = strings.text(UiTextWorld.EXPLORE_SET_UNESCO_SUBTITLE),
                         countries = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COUNTRIES, it) },
                         components = { strings.text(UiTextWorld.EXPLORE_SET_UNESCO_COMPONENTS, it) },
+                        scores = collectionScores,
                     ) to null
                 )
             }
@@ -582,6 +593,7 @@ internal fun ExploreCollectionsHub(
             onOpenEntity = onOpenEntity,
             showHeading = false,
             countriesByName = countriesByName,
+            sightScores = collectionScores,
             canBrowseSystemSet = canBrowseSystemSet,
             onBrowseSystemSet = onBrowseSystemSet,
             representedSystemCodes = buildSet {

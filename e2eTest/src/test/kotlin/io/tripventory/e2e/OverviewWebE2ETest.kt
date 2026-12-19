@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -743,13 +744,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openCollectedCountryFixtureSight() {
+        page.fillCompose("Search sights and UNESCO places", "Colosseum")
+        // The global prefix also matches transient search suggestions and the new exact
+        // Amphitheatre point. These scenarios need the visit-capable UNESCO catalogue row.
+        assertThat(page.locator("#explore-counter-line")).containsText("0 of 2 here")
+        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
+        val site = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        assertThat(site).hasCount(1)
+        assertThat(site).containsText("UNESCO")
+        val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
+        assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
+        site.locator("#explore-place-open-$id").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+    }
+
     @Test
     @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        openCollectedCountryFixtureSight()
         // Nothing is offered before the destination is collected.
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-mark-visited").clickCompose()
@@ -848,6 +863,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("explore-serial-components-wide-dark")
 
+        // Explore intentionally keeps its filters across navigation and viewport changes.
+        // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
+        // Clicking an already selected kind simply sets that same kind again.
+        val clearUnesco = page.locator("#unesco-kind-clear")
+        clearUnesco.clickComposeInMainList()
+        assertThat(clearUnesco).hasCount(0)
+        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        // The desktop-only facet controls are not part of this phone viewport fixture.
+        page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
+        assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
         page.setViewportSize(390, 844)
         val phonePreview = openMatterhornMarkerPreview()
         val zoom = page.locator("#explore-map-zoom-in")
@@ -1004,6 +1029,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
+        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        assertThat(exactBasilica).containsText("Sagrada Família Basilica")
+        // The scored basilica and the seven-part World Heritage property can share a cluster.
+        // Narrow by UNESCO before clicking the original serial-property marker on the map.
+        page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
+        page.locator("#unesco-kind-cultural").clickComposeInMainList()
+        assertThat(exactBasilica).hasCount(0)
         val item = page.locator("#explore-map-art-sight-sagrada-familia, #explore-map-art-unesco-0320, " +
             "#explore-map-art-unesco-320, [id^='explore-map-node-'][aria-label^='Sagrada']").first()
         item.clickCompose()
@@ -1173,7 +1205,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-omni-search").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-omni-search"))
-            .containsText("Matterhorn")
+            .hasValue("Matterhorn")
     }
 
     @Test
@@ -1188,6 +1220,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fullList.clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
+        // The native editor accepts the keyboard input before the projected Compose list moves.
+        assertThat(page.locator("#explore-counter-line")).containsText("of 2 everywhere")
+        assertThat(page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")).isVisible()
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
@@ -1201,7 +1236,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         if (before) captureWanted()
 
         val select = page.locator("#explore-bulk-select")
-        select.clickCompose(bottomInset = 90.0)
+        select.clickComposeInMainList()
         // The header toggle replaces the action row and inserts the selection toolbar.
         // Wait for that new layout before targeting the now-shorter checkbox row.
         val count = page.locator("#explore-bulk-count")
@@ -1222,7 +1257,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val undo = page.locator("#explore-bulk-undo")
         undo.waitFor()
         page.waitForCondition { undo.isEnabled() && select.isEnabled() }
-        select.clickCompose(bottomInset = 90.0)
+        select.clickComposeInMainList()
         count.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         want.waitFor()
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
@@ -1333,9 +1368,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
+        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
-            .containsText("0 of 1 here")
+            .containsText("0 of 2 here")
 
         page.locator("#explore-sheet-expand").clickComposeAndDismiss()
         page.locator("#explore-sight-map").waitFor(
@@ -1344,16 +1383,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-toggle-map").clickCompose()
         page.locator("#explore-full-list-mode").waitFor()
 
-        page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+        // Full list shares the Compose text state across modes. Use actual editor input
+        // and require the precise visible row, rather than a hidden copy in the old sheet.
+        val fullListSearch = page.locator("#explore-omni-search")
+        fullListSearch.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().type("Machu Picchu")
+        assertThat(fullListSearch).hasValue("Machu Picchu")
+        val exactFullListResult = page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")
+        assertThat(exactFullListResult).isVisible()
 
-        // Returning via Show map must exit FULL sheet stop so the map is visible and fitted onto Machu Picchu.
+        // The native editor is removed while a Compose popup may overlap it.
+        page.locator("#explore-sort-toggle").clickCompose()
+        assertThat(fullListSearch).hasCount(0)
+        page.keyboard().press("Escape")
+        assertThat(fullListSearch).hasValue("Machu Picchu")
+
+        // A dismissed menu must not intercept this real click and switch the sort mode.
+        // Returning via Show map also exits FULL and frames the filtered result.
         page.locator("#explore-toggle-map").clickCompose()
+        assertThat(page.locator("#explore-sort-toggle")).containsText("Prominence")
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-sheet-expand").waitFor()
-        page.locator("[id^=explore-result-]").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
+        val citadel = page.locator("[id='explore-result-sight:machu-picchu']")
+        assertThat(citadel).containsText("Machu Picchu Citadel")
+        val sanctuary = page.locator("[id^='explore-result-']:not([id='explore-result-sight:machu-picchu'])")
+            .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
+        assertThat(sanctuary).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
-            .containsText("0 of 1 here")
+            .containsText("0 of 2 here")
     }
 
     @Test
@@ -1505,9 +1563,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        openCollectedCountryFixtureSight()
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()

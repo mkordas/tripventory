@@ -26,7 +26,11 @@ class CandidatePreviewCatalogue {
                 aliases = columns[7].split('|').filter { it.isNotBlank() },
             )
         }.toList()
-        val revision = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
+        // A new namespace invalidates the previously score-bearing response revision.
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update("candidate-preview-geometry-only-v1".encodeToByteArray())
+        digest.update(0.toByte())
+        val revision = HexFormat.of().formatHex(digest.digest(bytes))
         return CandidatePreviewSnapshotDto(revision, places)
     }
 }

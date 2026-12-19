@@ -1,0 +1,139 @@
+package io.tripventory.shared.api
+
+import kotlinx.serialization.Serializable
+
+/** Editorial methodology v0.3. Hundredths per criterion; weighted numerator is in ten-thousandths. */
+enum class SightScoreDimension(val weight: Int) {
+    WOW(30), UNIQUENESS(25), SIGNIFICANCE(20), ATMOSPHERE(15), EXPERIENCE(10)
+}
+
+@Serializable
+enum class SightScoreStatus { PILOT, REVIEWED }
+
+@Serializable
+data class SightScore(
+    val wow: Int,
+    val uniqueness: Int,
+    val significance: Int,
+    val atmosphere: Int,
+    val experience: Int,
+    val rationale: String,
+    val source: String,
+    val status: SightScoreStatus = SightScoreStatus.PILOT,
+    val methodology: String = "0.3",
+) {
+    init {
+        require(methodology == "0.3")
+        require(SightScoreDimension.entries.all { criterion(it) in 0..1000 })
+        require(rationale.isNotBlank() && source.isNotBlank())
+    }
+
+    fun criterion(dimension: SightScoreDimension): Int = when (dimension) {
+        SightScoreDimension.WOW -> wow
+        SightScoreDimension.UNIQUENESS -> uniqueness
+        SightScoreDimension.SIGNIFICANCE -> significance
+        SightScoreDimension.ATMOSPHERE -> atmosphere
+        SightScoreDimension.EXPERIENCE -> experience
+    }
+
+    val totalTenThousandths: Int
+        get() = SightScoreDimension.entries.sumOf { criterion(it) * it.weight }
+
+    /** Exact comparison value, even when two scores display the same hundredth. */
+    fun orderedValue(dimension: SightScoreDimension?): Int =
+        dimension?.let { criterion(it) * 100 } ?: totalTenThousandths
+
+    /** Half-up to one decimal for UI only. Never sort or filter on this value. */
+    fun displayedTenths(dimension: SightScoreDimension? = null): Int =
+        (orderedValue(dimension) + 500) / 1000
+
+    fun personalTotalTenThousandths(weights: List<Int>): Int {
+        require(weights.size == SightScoreDimension.entries.size && weights.all { it in 0..100 } && weights.sum() == 100)
+        return SightScoreDimension.entries.zip(weights).sumOf { (dimension, weight) -> criterion(dimension) * weight }
+    }
+}
+
+/** Only explicitly reviewed, unique canonical identities may feed a personal profile. */
+@ConsistentCopyVisibility
+data class TravelScoreProfile private constructor(val count: Int, private val criterionSums: List<Long>) {
+    val averageHundredths: List<Int>
+        get() = criterionSums.map { if (count == 0) 0 else ((it + count / 2L) / count).toInt() }
+
+    val strongest: SightScoreDimension?
+        get() {
+            if (count == 0) return null
+            val top = criterionSums.maxOrNull() ?: return null
+            return SightScoreDimension.entries.singleOrNull { criterionSums[it.ordinal] == top }
+        }
+
+    fun displayedTenths(dimension: SightScoreDimension): Int =
+        if (count == 0) 0 else ((criterionSums[dimension.ordinal] + count * 5L) / (count * 10L)).toInt()
+
+    companion object {
+        fun from(scores: Map<String, SightScore>): TravelScoreProfile {
+            val reviewed = scores.values.filter { it.status == SightScoreStatus.REVIEWED }
+            val totals = SightScoreDimension.entries.map { dimension -> reviewed.sumOf { it.criterion(dimension).toLong() } }
+            return TravelScoreProfile(reviewed.size, totals)
+        }
+    }
+}
+
+/** Current reviewed attraction score. The ordinal is public only when it belongs to the official editorial ranking. */
+@Serializable
+data class PublishedSightScore(
+    val score: SightScore,
+    /** Competition rank: exact ties share rank. */
+    val rank: Int,
+    /** Stable order within ties; the official subject ID is the final deterministic key. */
+    val ordinal: Int,
+    val rankedCount: Int,
+    val reviewedOn: String,
+    val officialRank: Boolean = true,
+) {
+    init {
+        require(reviewedOn.isNotBlank())
+        require(score.status == SightScoreStatus.REVIEWED)
+        require(rankedCount > 0 && rank in 1..ordinal && ordinal <= rankedCount)
+    }
+}
+
+/** Top-N rankings never invent missing places. Exact boundary ties are explicit. */
+data class RankedSight(val id: String, val score: SightScore, val rank: Int, val ordinal: Int)
+
+object SightRanking {
+    val supportedSizes: List<Int> = listOf(10, 100, 500, 1000, 5000)
+
+    fun reviewed(scores: Map<String, SightScore>): List<RankedSight> {
+        val sorted = scores.entries.filter { it.value.status == SightScoreStatus.REVIEWED }
+            .sortedWith(compareByDescending<Map.Entry<String, SightScore>> { it.value.totalTenThousandths }.thenBy { it.key })
+        var rank = 0
+        var previous: Int? = null
+        return sorted.mapIndexed { index, (id, score) ->
+            if (previous != score.totalTenThousandths) rank = index + 1
+            previous = score.totalTenThousandths
+            RankedSight(id, score, rank, index + 1)
+        }
+    }
+
+    /** Null when the requested ranking prefix is incomplete; ties at boundary remain shared ranks. */
+    fun prefix(ranking: List<RankedSight>, count: Int): List<RankedSight>? {
+        require(count in supportedSizes)
+        return ranking.take(count).takeIf { it.size == count }
+    }
+}
+
+/** Relative user importance, normalized to integer percentages by largest remainder, ties by dimension order. */
+object PersonalSightWeights {
+    val defaults: List<Int> get() = SightScoreDimension.entries.map { it.weight }
+
+    fun normalize(importance: List<Int>): List<Int> {
+        require(importance.size == SightScoreDimension.entries.size && importance.all { it in 0..100 })
+        val sum = importance.sum()
+        if (sum == 0) return defaults
+        val base = importance.map { 100 * it / sum }.toMutableList()
+        val remaining = 100 - base.sum()
+        val order = importance.indices.sortedWith(compareByDescending<Int> { (100 * importance[it]) % sum }.thenBy { it })
+        order.take(remaining).forEach { base[it]++ }
+        return base
+    }
+}
