@@ -13,6 +13,19 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
+        fun awaitWantWrite(placeId: String, action: String, click: () -> Unit) {
+            val response = page.waitForResponse(
+                { response ->
+                    val request = response.request()
+                    val body = request.postData().orEmpty()
+                    request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                        body.contains("WANT_MUTATE") && body.contains(placeId) && body.contains(action)
+                },
+                { click() },
+            )
+            assertTrue(response.ok(), "Dream Map must save $action before leaving the place")
+        }
+
         fun saveWant(name: String): String {
             page.navigate("$webBaseUrl/#/explore/collections")
             val toggle = page.locator("#world-set-toggle-unesco-sights")
@@ -29,7 +42,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             )
             assertThat(want).hasCount(1)
             val id = checkNotNull(want.getAttribute("id")).removePrefix("explore-want-")
-            want.clickComposeInMainList()
+            awaitWantWrite(id, "SET") { want.clickComposeInMainList() }
             assertThat(page.locator("#explore-want-$id")).hasAccessibleName(Pattern.compile("Clear Want.*"))
             return id
         }
@@ -50,7 +63,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 previouslyWanted.getAttribute("aria-label")?.startsWith("Go again") == true)
         }
         if (link.isVisible) {
-            link.clickComposeInMainList()
+            awaitWantWrite(fulfilled, "LINK") { link.clickComposeInMainList() }
             assertThat(unlink).isVisible()
         }
 
