@@ -27,6 +27,15 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
+    },
+    "pr:344": {
+      "owner": "dot:retry:344:1797643315000",
+      "key": "pr:344",
+      "operation": "publish stable UNESCO score identities and repository rule",
+      "expectedHead": "7a5bed1f26c4defb78db8d95e5769d94c7836e74",
+      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
+      "acquiredAt": "2026-12-19T01:21:57.284Z",
+      "leaseUntil": "2026-12-19T01:41:57.284Z"
     }
   }
 }
