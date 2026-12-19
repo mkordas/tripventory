@@ -82,6 +82,10 @@ run_case "screenshot plus core workflow" "true true true true true" $'scripts/pr
 run_case "screenshot plus unknown script" "true true true true true" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
 run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
 run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
+run_case "Top 1000 research workflow only" "false false false false false" ".github/workflows/top-1000-research.yml"
+run_case "Top 1000 research workflow and rating validator" "false false false false false" $'.github/workflows/top-1000-research.yml\ndocs/research/top-1000/validate_ratings.py\nscripts/next-workflow.sh\n.agents/skills/next/SKILL.md'
+run_case "Top 1000 research workflow plus published data" "true true false false false" $'.github/workflows/top-1000-research.yml\nbackend/src/main/resources/catalogue/candidate-preview.tsv'
+run_case "Top 1000 research workflow plus native iOS" "true false false true false" $'.github/workflows/top-1000-research.yml\niosApp/App.swift'
 run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
 run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "performance comparator only" "false false false false false" $'scripts/performance_compare.py'

@@ -142,6 +142,26 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/next-local-extra.zsh"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/tests/test_next_local_extra.py"]))
 
+    def test_research_and_agent_dispatch_do_not_benchmark_unchanged_product(self):
+        workflow = ".github/workflows/top-1000-research.yml"
+        paths = {
+            workflow, "docs/research/top-1000/validate_ratings.py",
+            ".agents/skills/next/SKILL.md", "scripts/next-workflow.sh",
+        }
+        for exact in ([workflow], paths):
+            self.assertEqual(set(), perf.select_benchmarks(exact))
+            with tempfile.TemporaryDirectory() as directory:
+                with patch.object(perf, "changed_paths", return_value=exact):
+                    target = Path(directory)
+                    perf.write_scope(target, target, target)
+                    self.assertFalse(json.loads((target / "scope.json").read_text())["calibrate"])
+        self.assertEqual({"backend"}, perf.select_benchmarks(
+            paths | {"backend/src/main/resources/catalogue/candidate-preview.tsv"},
+        ))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(
+            paths | {".github/workflows/new-unclassified.yml"},
+        ))
+
     def test_performance_workflow_calibrates_without_benchmarking_unchanged_product(self):
         workflow = ".github/workflows/performance.yml"
         proof_fixture = "scripts/tests/test_performance_workflow_reuse.py"
