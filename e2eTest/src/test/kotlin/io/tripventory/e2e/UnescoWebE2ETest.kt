@@ -419,6 +419,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.locator("#explore-place-list").waitFor()
             val around = page.locator("#explore-lens-around")
             val surprise = page.locator("#explore-lens-surprise")
+            // Mounting the map or list does not mean the catalogue data has loaded.
+            // Surprise becomes usable only when the current catalogue has candidates.
+            page.waitForCondition { surprise.isEnabled && around.isEnabled }
             around.scrollComposeIntoView(bottomInset = 112.0)
             for (control in listOf(around, surprise)) {
                 val box = requireNotNull(control.boundingBox())
@@ -426,11 +429,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
             }
             captureEvidence("explore-lens-controls-phone")
 
-            around.clickCompose(bottomInset = 112.0)
+            around.clickComposeInMainList()
+            assertThat(around).hasAttribute("aria-checked", "true")
             val source = page.locator("#explore-around-source")
+            source.waitFor()
             assertThat(source).hasText("Location unavailable — using the map centre")
             val defaultRadius = page.locator("#explore-around-radius-0")
-            assertThat(defaultRadius).hasAttribute("aria-selected", "true")
+            assertThat(defaultRadius).hasAttribute("aria-checked", "true")
             source.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("explore-around-fallback-phone")
         } finally {
