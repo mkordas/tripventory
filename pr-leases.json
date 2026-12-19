@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:470": {
+      "owner": "dot:test1545:metrics",
+      "key": "pr:470",
+      "operation": "test(ci): fail if the required metrics suite does not execute",
+      "expectedHead": "df92889e335a06a44855ab86af52bfc1475fbd0b",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:47:00.080Z",
+      "leaseUntil": "2026-12-19T15:07:00.080Z"
+    }
+  }
 }
