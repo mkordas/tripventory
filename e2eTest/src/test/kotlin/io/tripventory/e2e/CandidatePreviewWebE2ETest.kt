@@ -241,6 +241,11 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
                 bounds.y >= 0 && bounds.y + bounds.height <= 765.0) {
                 "The full phone comparison must fit above bottom navigation, with both places and all five axes"
             }
+            val leftTotal = checkNotNull(comparison.locator("#sight-score-total-left").boundingBox())
+            val rightTotal = checkNotNull(comparison.locator("#sight-score-total-right").boundingBox())
+            check(kotlin.math.abs(leftTotal.y - rightTotal.y) <= 1.0) {
+                "Comparison totals must align even when only one place name wraps"
+            }
             captureEvidence("official-score-comparison-phone")
             page.setViewportSize(wide.width, wide.height)
         }

@@ -4,7 +4,9 @@ import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -107,9 +109,18 @@ internal fun SightScoreComparison(leftName: String, left: SightScore, rightName:
     val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth().testTag("sight-score-comparison"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) { Text(leftName, fontWeight = FontWeight.SemiBold); SightScoreBadge(left) }
-            Column(Modifier.weight(1f)) { Text(rightName, fontWeight = FontWeight.SemiBold); SightScoreBadge(right) }
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                Text(leftName, fontWeight = FontWeight.SemiBold)
+                Box(Modifier.testTag("sight-score-total-left")) { SightScoreBadge(left) }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                Text(rightName, fontWeight = FontWeight.SemiBold)
+                Box(Modifier.testTag("sight-score-total-right")) { SightScoreBadge(right) }
+            }
         }
         SightScoreDimension.entries.forEach { dimension ->
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

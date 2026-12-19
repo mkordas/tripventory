@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -102,7 +102,6 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -154,15 +153,8 @@ internal fun ExploreMapScreen(
         }
     }
 
-    var searchInput by remember(viewModel) { mutableStateOf(uiState.query.filter.queryText.orEmpty()) }
     var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
     val filterToggleFocus = remember { FocusRequester() }
-    LaunchedEffect(uiState.query.filter.queryText) {
-        val modelText = uiState.query.filter.queryText.orEmpty()
-        if (modelText.isEmpty() && searchInput.isNotBlank()) {
-            searchInput = ""
-        }
-    }
 
     LaunchedEffect(placeCatalogue, strings.language.code, active) {
         if (active) {
@@ -262,17 +254,21 @@ internal fun ExploreMapScreen(
     }
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
-    val queryState = rememberTextFieldState(initialText = searchInput)
-    LaunchedEffect(searchInput) {
-        if (queryState.text.toString() != searchInput) {
-            queryState.edit { replace(0, length, searchInput) }
-        }
+    // The editor owns text and selection. Replaying a model echo can overwrite newer IME
+    // input and apply an obsolete selection to the replacement text on Web.
+    val queryState = remember(viewModel) {
+        TextFieldState(initialText = viewModel.uiState.value.query.filter.queryText.orEmpty())
     }
-    LaunchedEffect(queryState) {
-        snapshotFlow { queryState.text.toString() }.drop(1).collect { next ->
-            searchInput = next
-            viewModel.setQueryText(next)
-        }
+    LaunchedEffect(queryState, viewModel) {
+        snapshotFlow { queryState.text.toString() }.collect { viewModel.setQueryText(it) }
+    }
+    fun clearSearchEditor() {
+        focusManager.clearFocus(force = true)
+        if (queryState.text.isNotEmpty()) queryState.edit { replace(0, length, "") }
+    }
+    val clearFilters = {
+        clearSearchEditor()
+        viewModel.clearFilters()
     }
 
     val dreamMapLabel = strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)
@@ -339,9 +335,7 @@ internal fun ExploreMapScreen(
                 if (queryState.text.isNotEmpty()) {
                     IconButton(
                         onClick = {
-                            focusManager.clearFocus(force = true)
-                            searchInput = ""
-                            queryState.edit { replace(0, length, "") }
+                            clearSearchEditor()
                             viewModel.setQueryText("")
                         },
                         modifier = Modifier.size(48.dp).testTag("explore-search-clear"),
@@ -513,11 +507,6 @@ internal fun ExploreMapScreen(
         if (filterBarVisible || uiState.hasActiveFilters) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val compactFilters = maxWidth < 840.dp
-                val clearFilters = {
-                    focusManager.clearFocus(force = true)
-                    searchInput = ""
-                    viewModel.clearFilters()
-                }
                 if (filterBarVisible) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (editorial.loading && !editorial.loaded) {
@@ -626,6 +615,7 @@ internal fun ExploreMapScreen(
                                     viewModel = viewModel,
                                     onOpenEntity = openEntity,
                                     onRetryCatalogue = retryLoad,
+                                    onClearFilters = clearFilters,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -690,6 +680,7 @@ internal fun ExploreMapScreen(
                                         viewModel = viewModel,
                                         onOpenEntity = openEntity,
                                         onRetryCatalogue = retryLoad,
+                                        onClearFilters = clearFilters,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
@@ -705,6 +696,7 @@ internal fun ExploreMapScreen(
                     active = active,
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
+                    onClearFilters = clearFilters,
                     filterBarVisible = filterBarVisible,
                     aroundMeSession = aroundMeSession,
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
@@ -721,6 +713,7 @@ private fun ExploreSynchronizedList(
     viewModel: ExploreViewModel,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
+    onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (uiState.dreamMapActive) {
@@ -738,7 +731,7 @@ private fun ExploreSynchronizedList(
             onOpenPlace = onOpenEntity,
             onRetryCatalogue = onRetryCatalogue,
             onDismissOverlap = viewModel::dismissOverlap,
-            onClearFilters = viewModel::clearFilters,
+            onClearFilters = onClearFilters,
             onSearchEverywhere = viewModel::searchEverywhere,
             modifier = modifier,
         )
@@ -753,6 +746,7 @@ private fun PhoneExploreSheetLayout(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
+    onClearFilters: () -> Unit,
     filterBarVisible: Boolean,
     aroundMeSession: AroundMeSession?,
     onAroundMeRadiusChange: (Int) -> Unit,
@@ -935,6 +929,7 @@ private fun PhoneExploreSheetLayout(
                             viewModel = viewModel,
                             onOpenEntity = onOpenEntity,
                             onRetryCatalogue = onRetryCatalogue,
+                            onClearFilters = onClearFilters,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(if (isExpandedList) 500.dp else 320.dp),
