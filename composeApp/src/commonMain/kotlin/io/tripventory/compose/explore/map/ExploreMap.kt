@@ -371,3 +371,10 @@ internal inline fun dispatchSingleMapTap(
         onTap(hit)
     }
 }
+
+internal fun hitsSerialComponent(
+    tap: Offset,
+    components: List<Pair<Int, GeoPoint>>,
+    camera: MapCameraState,
+    radiusPx: Float,
+): Boolean = components.any { (_, point) -> (camera.project(point) - tap).getDistance() <= radiusPx }

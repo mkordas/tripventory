@@ -1,0 +1,43 @@
+name: Gradle dependency snapshot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.gradle'
+      - '**/*.gradle.kts'
+      - '**/gradle.properties'
+      - '**/gradle.lockfile'
+      - '**/dependency-locks/**'
+      - '**/*.versions.toml'
+      - 'gradle/**'
+      - 'buildSrc/**'
+      - 'build-logic/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - '.github/workflows/gradle-dependency-snapshot.yml'
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: gradle-dependency-snapshot
+  cancel-in-progress: false
+jobs:
+  submit:
+    # Dispatch may specify a ref: only code on the trusted default branch may submit.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/dependency-submission@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-read-only: true
