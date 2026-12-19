@@ -30,20 +30,33 @@ object AirportWorldSets {
     const val POLAR_LATITUDE = 66.5
     private val extremeTraits = setOf(AviationTrait.SPECIAL_APPROACH.name, AviationTrait.SHORT_RUNWAY.name)
 
-    fun members(set: AirportWorldSet, airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> {
-        val open = airports.filter { !it.isVaulted && it.lifecycleStatus == "ACTIVE" }
-        return when (set) {
-            AirportWorldSet.MEGA_HUBS -> open.filter { (it.annualPassengers ?: 0) > 0 }
-                .sortedWith(compareByDescending<AirportSnapshotEntryDto> { it.annualPassengers }.thenBy { it.iataCode }).take(MEGA_HUB_COUNT)
-            AirportWorldSet.EXTREME_APPROACHES_STOL -> open.filter { a -> a.aviationTraits.any { it in extremeTraits } }.sortedBy { it.iataCode }
-            AirportWorldSet.POLAR_RUNWAYS -> open.filter { (it.latitude?.let(::abs) ?: 0.0) >= POLAR_LATITUDE }.sortedBy { it.iataCode }
-            AirportWorldSet.VAULTED_LEGENDS -> airports.filter { it.isVaulted }.sortedBy { it.iataCode }
-        }
-    }
+    fun members(set: AirportWorldSet, airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> =
+        members(set, airports) { activeAirports(airports) }
 
-    fun progress(airports: List<AirportSnapshotEntryDto>, visitedIds: Set<String>): List<AirportSetProgress> =
-        AirportWorldSet.entries.map { set ->
-            val all = members(set, airports)
+    private fun activeAirports(airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> =
+        airports.filter { !it.isVaulted && it.lifecycleStatus == "ACTIVE" }
+
+    private fun vaultedMembers(airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> =
+        airports.filter { it.isVaulted }.sortedBy { it.iataCode }
+
+    private fun members(
+        set: AirportWorldSet,
+        airports: List<AirportSnapshotEntryDto>,
+        active: () -> List<AirportSnapshotEntryDto>
+    ): List<AirportSnapshotEntryDto> =
+        when (set) {
+            AirportWorldSet.MEGA_HUBS -> active().filter { (it.annualPassengers ?: 0) > 0 }
+                .sortedWith(compareByDescending<AirportSnapshotEntryDto> { it.annualPassengers }.thenBy { it.iataCode }).take(MEGA_HUB_COUNT)
+            AirportWorldSet.EXTREME_APPROACHES_STOL -> active().filter { a -> a.aviationTraits.any { it in extremeTraits } }.sortedBy { it.iataCode }
+            AirportWorldSet.POLAR_RUNWAYS -> active().filter { (it.latitude?.let(::abs) ?: 0.0) >= POLAR_LATITUDE }.sortedBy { it.iataCode }
+            AirportWorldSet.VAULTED_LEGENDS -> vaultedMembers(airports)
+        }
+
+    fun progress(airports: List<AirportSnapshotEntryDto>, visitedIds: Set<String>): List<AirportSetProgress> {
+        val active = activeAirports(airports)
+        return AirportWorldSet.entries.map { set ->
+            val all = members(set, airports) { active }
             AirportSetProgress(set, all, all.filter { it.geoEntityId in visitedIds })
         }
+    }
 }

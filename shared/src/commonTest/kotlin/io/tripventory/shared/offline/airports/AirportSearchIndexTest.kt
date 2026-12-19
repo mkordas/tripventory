@@ -112,6 +112,20 @@ class AirportSearchIndexTest {
     }
 
     @Test
+    fun `bounded ranking preserves full-sort prefixes for broad queries and ties`() {
+        val crowded = bigSnapshot("search-ranking-fixture", 540).airports.reversed()
+        val twin = airport("ZZZ", name = "Airport twin", country = "Country 0")
+        val ranked = AirportSearchIndex(crowded + listOf(twin, twin.copy(name = "Airport twin two")))
+        for (query in listOf("airport", "city 1", "country 0", "zzz", "airport twin")) {
+            val full = ranked.search(query, limit = 1000)
+            for (limit in listOf(1, 6, 8, 32, 33)) {
+                assertEquals(full.take(limit), ranked.search(query, limit), "$query limit=$limit")
+            }
+        }
+        assertEquals(listOf("Airport twin", "Airport twin two"), ranked.search("airport twin", 2).map { it.name })
+    }
+
+    @Test
     fun `an empty index finds nothing`() {
         assertTrue(AirportSearchIndex(emptyList()).search("krk").isEmpty())
     }
