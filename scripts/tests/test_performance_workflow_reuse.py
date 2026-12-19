@@ -1,6 +1,8 @@
 """Exercise the hosted performance Ready reuse predicate against GitHub-shaped evidence."""
+import itertools
 import json
 import os
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,3 +60,32 @@ class PerformanceWorkflowReuseTest(unittest.TestCase):
         ):
             with self.subTest(step=step, run_state=run_state, head=head, pr=pr):
                 self.assertEqual("", self.run_reuse([step], conclusion=run_state, head=head, pr=pr))
+
+class CalibrationProofProducerTest(unittest.TestCase):
+    def test_only_successful_calibration_without_product_comparison_can_publish_proof(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        steps = source.split("\n      - ")
+        calibration = next(step for step in steps if "\n        id: calibration\n" in step)
+        producer = next(step for step in steps if step.startswith("name: Complete benchmark calibration only "))
+        self.assertIn("steps.scope.outputs.calibrate == 'true'", calibration)
+        self.assertNotIn("continue-on-error:", calibration)
+        self.assertLess(steps.index(calibration), steps.index(producer))
+
+        # Parse the workflow's small conjunction instead of reproducing its policy in a stub.
+        condition = producer.split("\n        if: >-\n", 1)[1].split("\n        run:", 1)[0]
+        clauses = [shlex.split(part.strip()) for part in condition.split("&&")]
+        self.assertTrue(all(len(clause) == 3 and clause[1] in {"==", "!="} for clause in clauses))
+        keys = (
+            "steps.reuse.outputs.passed",
+            "steps.calibration.outcome",
+            "steps.scope.outputs.selected",
+        )
+        self.assertEqual(set(keys), {clause[0] for clause in clauses})
+
+        for reused, outcome, selected in itertools.product(
+            ("", "true"), ("success", "failure", "skipped"), ("", "false", "true")
+        ):
+            with self.subTest(reused=reused, outcome=outcome, selected=selected):
+                values = dict(zip(keys, (reused, outcome, selected)))
+                eligible = all((values[field] == target) == (op == "==") for field, op, target in clauses)
+                self.assertEqual(not reused and outcome == "success" and selected == "false", eligible)
