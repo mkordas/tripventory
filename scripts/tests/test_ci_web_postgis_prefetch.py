@@ -36,7 +36,8 @@ esac''',
         return subprocess.run(
             ["bash", SCRIPT, action],
             env={**os.environ, "PATH": f"{self.directory}:{os.environ['PATH']}",
-                 "CALLS": str(self.calls), "ACTIVE_STATE": active, "LOAD_STATE": loaded,\n                 "UNIT_RESULT": unit_result, "EXEC_STATUS": exec_status},
+                 "CALLS": str(self.calls), "ACTIVE_STATE": active, "LOAD_STATE": loaded,
+                 "UNIT_RESULT": unit_result, "EXEC_STATUS": exec_status},
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=5,
             cwd=self.directory,
         )
