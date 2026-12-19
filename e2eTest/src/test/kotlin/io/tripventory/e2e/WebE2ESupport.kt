@@ -589,6 +589,25 @@ abstract class WebE2ESupport {
                 println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
+            // Compose draws text on canvas; body.innerText() can be empty in browser failures.
+            // Capture only semantic identifiers and flags, never field values or page contents.
+            bestEffortCapture {
+                val semantics = page.evaluate(
+                    """
+                    () => {
+                        const safe = value => /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value || "") ? value : null;
+                        const describe = node => node ? {
+                            tag: safe(node.localName), id: safe(node.id), role: safe(node.getAttribute("role"))
+                        } : null;
+                        const selected = Array.from(document.querySelectorAll(
+                            '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]'
+                        )).slice(0, 12).map(describe);
+                        return JSON.stringify({ focus: describe(document.activeElement), selected });
+                    }
+                    """.trimIndent()
+                )
+                println("FAILURE-DIAG semantics: $semantics")
+            }
             throw failure
         }
     }
