@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot-visual-1834-344",
-      "key": "pr:344",
-      "operation": "test(explore): qualify score comparison on phone without repeated heading",
-      "expectedHead": "624e1666427e964d380c7d194663f038cf803146",
-      "baseHead": "446a8437edd6aa3d3c3997dfecb74967f9dc7ee8",
-      "acquiredAt": "2026-12-19T17:37:01.779Z",
-      "leaseUntil": "2026-12-19T17:57:01.779Z"
-    }
-  }
+  "leases": {}
 }
