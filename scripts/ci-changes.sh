@@ -28,6 +28,7 @@ while IFS= read -r f; do
     scripts/ci-wasm-cache-key.py) web=true ;;
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
+    scripts/tests/test_e2e_run_metrics.py) ;; # the required changes job always runs this exact suite
     scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     scripts/release-plan.sh) ;; # release-check owns the planner and runs its real fixture
     scripts/ci-workflow-lint-needed.sh) ;; # required changes job exercises the actual selector
