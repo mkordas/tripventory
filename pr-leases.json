@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-critical-path": {
+      "owner": "dot:ci-a:web-readiness-overlap",
+      "key": "new:ci-critical-path",
+      "operation": "publish exact staged draft, tested shell gates",
+      "expectedHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
+      "acquiredAt": "2026-12-19T14:27:01.000Z",
+      "leaseUntil": "2026-12-19T14:38:01.000Z"
+    }
+  }
 }
