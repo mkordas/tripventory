@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "visual834",
+      "key": "pr:382",
+      "operation": "fix(explore): keep search hint readable beside mobile lenses",
+      "expectedHead": "13b62efba83bfe0bed08ca9eae7847001a172f10",
+      "baseHead": "fd49e5307d9c9de2c8f70f0590232b5ba3904296",
+      "acquiredAt": "2026-12-19T07:39:21.093Z",
+      "leaseUntil": "2026-12-19T07:59:21.093Z"
+    }
+  }
 }
