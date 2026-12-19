@@ -199,6 +199,7 @@ bahia-palace	Bahia Palace	MAR	LANDMARK	https://en.wikipedia.org/wiki/Bahia_Palac
 bahrain-tree-of-life	Bahrain Tree of Life	BHR	NATURAL_SITE	https://www.bahrain.com/en/tree-of-life	Tree of Life Bahrain						notable-tree
 baidicheng-white-emperor-city	White Emperor City, Qutang Gorge	CHN	LANDMARK	https://english.cq.gov.cn/aboutchongqing/travel/5ALevelTouristAttraction/202606/t20260611_15745310.html							ancient-settlement
 baikonur-cosmodrome	Baikonur Cosmodrome	KAZ	LANDMARK	https://kazakhstan.travel/en/attractions/275	Baykonur Cosmodrome						spaceport
+bait-al-zubair	Bait Al Zubair	OMN	LANDMARK	https://www.baitalzubair.com/Booking/plan-your-visit							
 bako-national-park	Bako National Park	MYS	PARK	https://www.wikidata.org/wiki/Q370159							national-park|primate-watching
 balabac-islands	Balabac Islands	PHL	ISLAND	https://www.ppa.com.ph/sites/default/files/issuances_docs/PPA_AO_No009_2026_09242026.pdf#page=11							archipelago
 baldan-bereeven-monastery	Baldan Bereeven Monastery	MNG	LANDMARK	https://www.wikidata.org/wiki/Q15196259							buddhist-temple|monastery
@@ -496,6 +497,7 @@ chichen-itza	Chichén Itzá	MEX	LANDMARK	catalogue:chichen-itza							ancient-se
 chichicastenango-santo-tomas-church	Chichicastenango Santo Tomás Church	GTM	LANDMARK	https://www.openstreetmap.org/way/216964578							church
 chief-roi-mata-s-domain	Chief Roi Mata's Domain	VUT	NATURAL_SITE	https://whc.unesco.org/en/list/1280/							cultural-site
 chilbo-mountains	Chilbo Mountains	PRK	NATURAL_SITE	https://whc.unesco.org/en/tentativelists/6960/							mountain-landform
+chillida-leku	Chillida Leku	ESP	LANDMARK	https://www.museochillidaleku.com/en/visit-us/practical-information/							
 chiloe-churches	Churches of Chiloé	CHL	LANDMARK	https://whc.unesco.org/en/list/971	Chiloe Churches						church
 chimborazo	Chimborazo	ECU	VOLCANO	https://oceanservice.noaa.gov/facts/highestpoint.html							mountain-peak
 chimelong-ocean-kingdom	Chimelong Ocean Kingdom	CHN	LANDMARK	https://www.chimelong.com/zh/oceankingdom/news/2700.html							
@@ -1280,6 +1282,7 @@ kinkaku-ji	Kinkaku-ji, Golden Pavilion	JPN	LANDMARK	catalogue:kinkaku-ji							b
 kiritimati-lagoon	Kiritimati Lagoon	KIR	NATURAL_SITE	https://mapcarta.com/27389596							lagoon
 kirkjufell	Kirkjufell	ISL	NATURAL_SITE	https://en.wikipedia.org/?curid=43242464							mountain-peak
 kirstenbosch-botanical-garden	Kirstenbosch Botanical Garden	ZAF	NATURAL_SITE	https://www.sanbi.org/gardens/kirstenbosch/							botanical-garden
+kistefos-museum	Kistefos Museum	NOR	LANDMARK	https://www.kistefosmuseum.no/kunst/the-twist-gallery	The Twist at Kistefos						
 kiyomizu-dera	Kiyomizu-dera	JPN	LANDMARK	https://whc.unesco.org/en/list/688/							buddhist-temple
 kizhi-pogost	Kizhi Pogost	RUS	LANDMARK	https://whc.unesco.org/en/list/544							sacred-architecture
 kjeragbolten	Kjeragbolten	NOR	NATURAL_SITE	https://en.wikipedia.org/?curid=5823836							rock-formation
@@ -1355,6 +1358,7 @@ l-anse-aux-meadows-viking-site	L'Anse aux Meadows Viking Site	CAN	LANDMARK	https
 la-boca-caminito	La Boca Caminito	ARG	LANDMARK	https://en.wikipedia.org/?curid=3601731							iconic-street
 la-fortuna-waterfall	La Fortuna Waterfall	CRI	WATERFALL	https://en.wikipedia.org/?curid=12749642							waterfall
 la-parguera-bioluminescent-bay	La Parguera Bioluminescent Bay	PRI	NATURAL_SITE	https://mapcarta.com/21475690							bioluminescence-site
+la-piscine-roubaix	La Piscine Museum Roubaix	FRA	LANDMARK	https://www.roubaix-lapiscine.com/infos-pratiques/	Musée d’Art et d’Industrie André Diligent						
 la-soufriere-guadeloupe	La Soufrière Guadeloupe	GLP	VOLCANO	https://en.wikipedia.org/?curid=1066601							mountain-peak|volcanic-landform
 la-soufriere-volcano	La Soufriere Volcano	VCT	VOLCANO	https://volcano.si.edu/volcano.cfm?vn=360150	La Soufrière Saint Vincent						volcanic-landform
 la-venta-olmec-park	La Venta Park Museum	MEX	LANDMARK	https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=127							museum
@@ -1496,6 +1500,7 @@ lough-tay	Lough Tay	IRL	NATURAL_SITE	https://en.wikipedia.org/?curid=12222760			
 louisiana-museum-of-modern-art	Louisiana Museum of Modern Art	DNK	LANDMARK	https://louisiana.dk/en/plan-your-visit/getting-here-and-parking/	Louisiana Museum of Modern Art Humlebæk						art-museum|garden
 louvre	Louvre Museum	FRA	LANDMARK	catalogue:louvre							art-museum
 louvre-abu-dhabi	Louvre Abu Dhabi	ARE	LANDMARK	https://en.wikipedia.org/?curid=13651538							museum
+louvre-lens	Louvre-Lens	FRA	LANDMARK	https://www.louvrelens.fr/en/preparer-sa-visite/	Musée du Louvre-Lens						
 lower-zambezi-national-park	Lower Zambezi National Park	ZMB	PARK	https://en.wikipedia.org/?curid=3112480							national-park|safari-site
 luang-prabang-old-town	Luang Prabang Old Town	LAO	LANDMARK	https://whc.unesco.org/en/list/479/							historic-quarter
 lukomir-village	Lukomir Village	BIH	NATURAL_SITE	https://en.wikipedia.org/?curid=36898143							historic-quarter
@@ -1585,6 +1590,7 @@ masmak-fortress	Masmak Fortress	SAU	LANDMARK	https://en.wikipedia.org/?curid=481
 masoala-national-park	Masoala National Park	MDG	PARK	https://en.wikipedia.org/?curid=5138469							national-park|wildlife-site
 maspalomas-dunes	Maspalomas Dunes	ESP	NATURAL_SITE	https://www.grancanaria.com/turismo/en/nature/natural-spots/listado/espacio-natural/?cHash=006b26759c248401351da14c1190b146&id_recurso_natural=11&idioma=1							dune
 massawa-old-town	Massawa Old Town	ERI	LANDMARK	https://www.wondermondo.com/massawa-old-city/							historic-quarter
+matenadaran	Matenadaran	ARM	LANDMARK	https://matenadaran.am/en/matenadaran/about-us/	Mesrop Mashtots Institute of Ancient Manuscripts						
 matera-sassi	Matera Sassi	ITA	LANDMARK	https://whc.unesco.org/en/list/670/							historic-quarter
 materuni-falls	Materuni Falls	TZA	WATERFALL	https://en.wikipedia.org/?curid=62986322							waterfall
 matka-canyon	Matka Canyon	MKD	CANYON	https://en.wikipedia.org/?curid=25213487							canyon
@@ -1670,6 +1676,7 @@ monteverde-cloud-forest	Monteverde Cloud Forest	CRI	NATURAL_SITE	https://en.wiki
 montezuma-waterfall	Montezuma Waterfall	CRI	WATERFALL	https://www.openstreetmap.org/node/566810058							waterfall
 montmorency-falls	Montmorency Falls	CAN	WATERFALL	https://www.sepaq.com/en/destinations/parc-chute-montmorency/plan							waterfall
 montserrat-monastery	Montserrat Monastery	ESP	LANDMARK	https://en.wikipedia.org/?curid=13649277							monastery
+monument-rocks-kansas	Monument Rocks	USA	NATURAL_SITE	https://www.visitoakleyks.com/monument-rocks	Chalk Pyramids						
 monument-valley	Monument Valley	USA	NATURAL_SITE	https://navajonationparks.org/tribal-parks/monument-valley/							rock-formation
 moorea-belvedere	Moorea Belvedere	PYF	NATURAL_SITE	https://www.openstreetmap.org/node/270563677							natural-viewpoint
 moraine-lake	Moraine Lake	CAN	NATURAL_SITE	https://parks.canada.ca/pn-np/ab/banff/visit/les10-top10/louise							lake
@@ -1787,6 +1794,7 @@ national-museum-of-qatar	National Museum of Qatar	QAT	LANDMARK	https://whc.unesc
 national-palace-museum-taipei	National Palace Museum Taipei	TWN	LANDMARK	https://www.npm.gov.tw/?lang=2							art-museum
 national-pantheon-caracas	National Pantheon Caracas	VEN	LANDMARK	https://en.wikipedia.org/?curid=5237709							sacred-architecture
 national-park-of-american-samoa-tutuila	National Park of American Samoa Tutuila	ASM	NATURAL_SITE	https://www.openstreetmap.org/way/435343734							national-park
+national-taichung-theater	National Taichung Theater	TWN	LANDMARK	https://www.npac-ntt.org/en/visit/tour/introduction							
 national-wwii-museum	National WWII Museum	USA	LANDMARK	https://www.nationalww2museum.org/							history-museum
 natural-history-museum-london	Natural History Museum London	GBR	LANDMARK	https://www.nhm.ac.uk/							natural-history-museum
 natural-pool-conchi	Natural Pool Conchi	ABW	NATURAL_SITE	https://www.aruba.com/us/explore/natural-pool	Conchi|Cura di Tortuga						water-feature
@@ -1830,6 +1838,7 @@ notre-dame-paris	Notre-Dame de Paris	FRA	LANDMARK	catalogue:notre-dame-paris				
 nouabale-ndoki-national-park	Nouabale Ndoki National Park	COG	PARK	https://en.wikipedia.org/?curid=24775735							national-park|wildlife-site
 nouragues-nature-reserve	Nouragues Nature Reserve	GUF	NATURAL_SITE	https://en.wikipedia.org/?curid=38759919							protected-area
 nourlangie-rock-art	Burrungkuy (Nourlangie) Rock Art	AUS	LANDMARK	https://parksaustralia.gov.au/news/kakadu-site-opening-update/	Nourlangie Rock|Burrunggui						rock-art
+nubian-museum	Nubian Museum	EGY	LANDMARK	https://egymonuments.gov.eg/en/museums/nubia-museum/	Nubia Museum						
 nubra-valley-hunder-dunes	Hunder Sand Dunes	IND	NATURAL_SITE	https://ladakh.gov.in/tourism/							dune
 nugget-point	Nugget Point	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/catlins-coastal-area/things-to-do/nugget-point-tokata-walks/							headland
 nuku-hiva	Nuku Hiva	PYF	NATURAL_SITE	https://en.wikipedia.org/?curid=33719735							island-landscape
@@ -2264,6 +2273,7 @@ scarisoara-ice-cave	Scărișoara Ice Cave	ROU	CAVE	https://en.wikipedia.org/?cur
 schafberg	Schafberg	AUT	PEAK	https://en.wikipedia.org/wiki/Schafberg_(Salzkammergut)	Schafberg (Salzkammergut)						mountain-peak
 schonbrunn	Schönbrunn Palace	AUT	LANDMARK	catalogue:schonbrunn							palace
 schwabacher-landing	Schwabacher Landing	USA	NATURAL_SITE	https://www.nps.gov/places/000/schwabacher-landing.htm							natural-viewpoint
+scmaglev-railway-park	SCMAGLEV and Railway Park	JPN	LANDMARK	https://museum.jr-central.co.jp/en/access/	SCMAGLEV and Railway Park Nagoya						
 scoresby-sund	Scoresby Sund	GRL	NATURAL_SITE	https://en.wikipedia.org/?curid=1583284							fjord
 sea-lion-island	Sea Lion Island	FLK	NATURAL_SITE	https://en.wikipedia.org/?curid=741523							island-landscape|pinniped-watching
 seceda	Seceda	ITA	NATURAL_SITE	https://www.seceda.it/en/winter							mountain-ridge
@@ -2456,6 +2466,7 @@ svartifoss	Svartifoss	ISL	WATERFALL	https://www.visiticeland.com/article/hiking-
 svartisen-glacier	Svartisen Glacier	NOR	NATURAL_SITE	https://arcticcampers.no/guide/map/svartisen-glacier/							glacier
 sveti-stefan	Sveti Stefan	MNE	LANDMARK	https://en.wikipedia.org/?curid=601438							historic-quarter
 svetitskhoveli-cathedral	Svetitskhoveli Cathedral	GEO	LANDMARK	https://whc.unesco.org/en/list/708/maps/							cathedral
+swakopmund-museum	Swakopmund Museum	NAM	LANDMARK	https://sciswk.com/swakopmund_museum							
 swayambhunath	Swayambhunath	NPL	LANDMARK	https://whc.unesco.org/en/list/121							buddhist-temple
 swiss-national-park	Swiss National Park	CHE	PARK	catalogue:swiss-national-park							national-park
 sydney-harbour-bridge	Sydney Harbour Bridge	AUS	LANDMARK	catalogue:sydney-harbour-bridge							bridge|engineering
