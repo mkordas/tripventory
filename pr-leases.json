@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:447": {
-      "owner": "ci-perf955-warm",
-      "key": "pr:447",
-      "operation": "one controlled warm iOS job for exact paired benchmark",
-      "expectedHead": "57bed41759bcc3c44572d0ccddf167c8558c264d",
-      "baseHead": "a32b4eae7938d61d266d34293728acc8d42a8a4d",
-      "acquiredAt": "2026-12-19T08:56:17.550Z",
-      "leaseUntil": "2026-12-19T09:16:17.550Z"
-    }
-  }
+  "leases": {}
 }
