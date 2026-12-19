@@ -31,7 +31,7 @@ TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want action
 
 ## R0 production-readiness sprint (TV-1000, 2026-12-19)
 
-<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894 -->
+<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1135, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894 -->
 
 This marker extends the Explore sprint above (markers form one union). Goal: a production release meeting [PRODUCTION_READINESS.md](../product/PRODUCTION_READINESS.md); the R0 tickets are at the end of this file. Waves follow from `Depends:` and lanes, not from this list's order:
 
@@ -2592,10 +2592,11 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Album*'`
 
 ### TV-887 - Show the Atlas ledger and scrub the atlas through time
-**PLANNED** · High · M · P1 · Depends: TV-810 · Lanes: compose-ui/explore/ledger, shared-domain/explore-stats
+**PLANNED** · High · M · P1 · Depends: TV-810, TV-1135 · Lanes: compose-ui/explore/ledger, shared-domain/explore-stats
 - **Run:** design · Needs: vision, render · Why: new ledger and time-scrubbing interaction.
 - **Contract:** [After the trip, Atlas ledger and Time machine](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
 - **Touch:** New `shared/.../explore/ExploreStats.kt`, `composeApp/.../explore/{AtlasLedger,ExploreTimeMachine}.kt`; reuse `OverviewEraScrubber.kt`.
+- **Periods:** Year cutoffs, period counts and the new, revisited and unknown split come from `TravelAnalytics` (TV-1135) with Explore's evidence mapped to `AnalyticsEvidence`; `ExploreStats.kt` adds only intent episodes and ledger rows, never a second period classifier.
 - **Spec:** Use actual evidence intervals and intent episodes per Historical projection; year cutoff counts definitely occurred visits, separate unknown/straddling dates; current corrected record/current catalogue, no fabricated historical app state. Reuse era scrubber, exact set/category counts, dream fulfilment and longest open intent.
 - **Accept:** Historical import, partial month/year, unknown, repeat visits, delete/correct/restore, same-day Want, fulfilled/re-want episodes, history removal, final cutoff reconciliation and period export parity.
 - **Verify:** `scripts/check.sh shared '*ExploreStats*'` && `scripts/check.sh composeApp '*Explore*'`
@@ -3030,7 +3031,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ## R0 - Production readiness, travel intelligence and live moments (TV-1000 reset)
 
-Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release definition and blockers), [design audit](../product/DESIGN_AUDIT_2026-12-19.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [live moments](../architecture/LIVE_MOMENTS.md), [model guide](../agent/MODEL_GUIDE.md). No ticket waits on a manual unblock. A ticket that needs an open PR's files shares that PR's lanes (TV-902 records PR #344's), so the dispatcher holds it until the PR merges or closes. Rating batches depend on TV-1000, which this PR's merge completes: that merge is the calibration approval.
+Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release definition and blockers), [design audit](../product/DESIGN_AUDIT_2026-12-19.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [live moments](../architecture/LIVE_MOMENTS.md), [travel analytics](../architecture/TRAVEL_ANALYTICS.md), [model guide](../agent/MODEL_GUIDE.md). No ticket waits on a manual unblock. A ticket that needs an open PR's files shares that PR's lanes (TV-902 records PR #344's), so the dispatcher holds it until the PR merges or closes. Rating batches depend on TV-1000, which this PR's merge completes: that merge is the calibration approval.
 
 ### TV-1001 - Split App.kt below the size budget before new shell work
 **PLANNED** · Med · M · P0 · Depends: none · Lanes: file/App.kt, compose-ui/app-shell/extract
@@ -3254,17 +3255,51 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`.
 
 ### TV-1023 - Rebuild Overview hierarchy and an honest first-run state
-**PLANNED** · Med · M · P1 · Depends: TV-1001, TV-1002 · Lanes: compose-ui/overview/hierarchy
-- **Run:** ui · Why: hierarchy pinned by the defect register and judged on captures.
-- **Tier:** Med, because the defect register (D8–D12) pins the headline rule, the single tonal surface, the Edit placement, the empty state and the wide map share.
-- **Contract:** [Design audit — Overview](../product/DESIGN_AUDIT_2026-12-19.md#overview), defects D8–D12; TV-332/TV-370 own the First Stamp moment; TV-1024 owns partial-number rules.
+**PLANNED** · Med · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
+- **Run:** ui · Why: hierarchy pinned by the defect register, period rules pinned by the travel analytics contract, judged on captures.
+- **Tier:** Med, because the defect register (D8–D12) pins the headline rule, the single tonal surface, the Edit placement, the empty state and the wide map share, and the [travel analytics](../architecture/TRAVEL_ANALYTICS.md) contract pins every period figure.
+- **Contract:** [Design audit — Overview](../product/DESIGN_AUDIT_2026-12-19.md#overview), defects D8–D12; [travel analytics](../architecture/TRAVEL_ANALYTICS.md) periods, comparison and presentation; TV-332/TV-370 own the First Stamp moment; TV-1024 owns partial-number rules; TV-1137 owns the drill-down.
 - **Spec:**
   - **D8:** Returning users see a state headline: counted countries and continents, from the existing footprint read. "Collect the world." appears only in the empty state.
   - **D9:** The five stat tiles share one `surfaceContainerLow` surface. Accent colour goes on icons only.
   - **D10:** The "Sections" chooser moves behind an Edit action in the header.
   - **D11:** An empty account shows one invitation with the capture action, and no tiles.
   - **D12:** At 1440 px the map takes ≥ 60 % of the content width.
-- **Accept:** `dark-only-overview-phone`, `dark-only-overview-wide` and `overview-empty-phone` captures; no zero shown for an unknown value; 200 % text; independent HIGH design verdict.
+  - **D13, the period selector.** The top of the travel card has one row: the current year, the previous year, "All time" and "More".
+    - "More" opens a compact sheet with:
+      - every year that has dated evidence, newest first, each with its count of countries
+      - "Month", a tap-only month stepper
+      - "Custom range", using `StepDateRangeField` (OD-15)
+    - A chosen month or range takes the place of "More", shown with its label and a clear action.
+    - The Era scrubber stays inside All time.
+    - The default stays All time. The selection is screen-scoped and survives recomposition.
+    - Test tags:
+      - The existing tags `overview-stats-year-all` and `overview-stats-year-<y>` stay on the equivalent controls.
+      - New tags: `overview-period-more`, `overview-period-sheet`, `overview-period-month` and `overview-period-range`.
+  - **D14, period figures.** Everything comes from `GET /api/v1/dashboard/analytics` (TV-1136). Compose computes no figure.
+    - The card title names the period.
+    - The headline is countries in the period, with "N new" under it.
+    - The tiles:
+      - flights, DATE_ONLY included, with TV-1024 coverage
+      - new airports
+      - cities
+      - UNESCO sites
+      - world sights
+
+      Each tile shows its count in the period and "N new".
+    - Below them sits a quiet comparison line, for example "vs 2023: +5 countries · +3 flights", or "No earlier records".
+    - All time adds a By year strip: one compact bar per year, with new countries highlighted. A bar selects its year.
+    - First visit unknown and "may fall in this period" are captions, never part of a count.
+    - The records below (longest flight, top airport, top route, top airline, rarest find) follow the period as today.
+    - Tiles open the TV-1137 drill-down once it ships. Until then they are not tappable.
+- **Accept:**
+  - Captures: `dark-only-overview-phone`, `dark-only-overview-wide`, `overview-empty-phone`, `overview-period-sheet-phone`, `overview-year-phone` (a past year with its comparison) and `overview-range-phone`.
+  - No zero is shown for an unknown value.
+  - Selecting a period updates every figure and the map together.
+  - Every tile's accessibility label names its period.
+  - A browser context with another `timezoneId` shows the same figures.
+  - 200 % text is verified.
+  - An independent HIGH design verdict.
 - **Verify:** `scripts/check.sh composeApp '*Overview*'`; web smoke.
 
 ### TV-1024 - Show statistics honestly when data is partial
@@ -3273,7 +3308,250 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Production readiness — honest statistics](../product/PRODUCTION_READINESS.md#honest-statistics).
 - **Spec:** Distance, time in the air and percentages carry a coverage state (complete, partial with count of missing inputs, unknown). Partial values show "at least" wording and the missing count; unknown shows "Unknown", never 0. Shared pure functions with tests; tiles only read them.
 - **Accept:** Fixtures with missing times or airports never render 0 for unknown; seven locales.
+- **Consumers:** The coverage states also read the missing-input counts that TV-1135 reports for distance and time in the air. Keep them in a shared type with no UI dependency.
 - **Verify:** `scripts/check.sh shared '*Stats*'`; `scripts/check.sh composeApp '*Overview*'`.
+
+### TV-1135 - Classify travel in any period with one shared function
+**PLANNED** · Low · M · P1 · Depends: none · Lanes: shared-domain/travel-analytics
+- **Run:** code · Why: the contract pins every type, rule and fixture; pure Kotlin with table-driven tests.
+- **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md) facts, periods, status, repeat visits and comparison. Reuse `WrappedSpan` and `WrappedRange` (TV-375). Distance and time in the air carry the number of flights that lack coordinates or times; TV-1024's coverage states read those counts, so this ticket does not wait for it.
+- **Spec:** Add `shared/src/commonMain/kotlin/io/tripventory/shared/domain/analytics/`:
+  - `AnalyticsPeriod.kt` holds the five periods.
+    - Each has `range(): WrappedRange?`: null for Lifetime; Jan 1 of the first evidence year to Dec 31 of `y` for `Through(y)`.
+    - Each has a stable cache `key`: `all`, `y2024`, `m2024-02`, `r2023-12-20..2024-01-10`, `t2019`.
+  - `AnalyticsFacts.kt` holds these types:
+    - `AnalyticsKind { COUNTRY, AIRPORT, CITY, UNESCO, SIGHT }`
+    - `AnalyticsEvidence(entityId, kind, span: WrappedSpan?, exactDays: Boolean, source: AnalyticsSource(kind, id))`
+    - `AnalyticsFlight(segmentId, date, originAirportId, destinationAirportId, distanceKm: Int?, airMinutes: Int?, flightNumber: String?, dateOnly: Boolean)`
+    - `continentsOf: Map<String, Set<String>>`
+  - `TravelAnalytics.kt` holds two functions:
+    - `summarize(facts, period, compare, today): AnalyticsSummary`
+    - `items(facts, period, kind, status): List<AnalyticsItem>`, sorted by (first day in the period, entity ID)
+  - Implement exactly the contract's rules:
+    - the four evidence cases and the four statuses
+    - the start of the records
+    - stays, which merge on touch and take lower bounds from coarse items; airport movements
+    - possible duplicates
+    - the comparison periods, including the year to date for the current year through `today`
+    - By year, continents, and the `unknownReason` of every First visit unknown item
+  - Constraints: no I/O, no platform code, each file < 48 KB.
+- **Accept:** Table-driven `commonTest` fixtures, one per rule:
+  - A country whose only evidence is a landing on 2024-03-04 is New in 2024, in March 2024 and in Range(2024-03-01..2024-03-31). It is not in period in 2023.
+  - Adding a 2023 visit makes it Revisited in 2024.
+  - An undated stop of the same country makes it First visit unknown, with `UNDATED_SOURCE`, in every year.
+  - A visit spanning 2024-02-20..2024-03-10 makes it First visit unknown in March 2024, with `CROSSES_START`.
+  - A trip stop dated only by its trip, 2023-12-28..2024-01-03:
+    - Possibly in both years.
+    - Inside Range(2023-12-20..2024-01-10).
+    - A landing of that trip on 2023-12-28 makes the country inside 2023.
+  - A YEAR-precision 2024 visit is inside 2024 and crossing in each month of 2024.
+  - A flight dated 2023-12-31 counts in 2023 flights, and its arrival airport, dated 2024-01-01, counts in 2024.
+  - A DATE_ONLY flight counts in flights, airports and distance, and makes time in the air partial.
+  - Stays:
+    - A landing day, four visit days and a stop on consecutive days make 1 stay.
+    - Trips in March and July make 2.
+    - A MONTH visit alone gives "at least 1".
+    - A duplicated landing on one day is 1 stay.
+  - Two segments with the same origin, actual destination, date and flight number are one possible duplicate. Both still count.
+  - Records start: with no dated item before 2023, 2023 shows its new counts with `recordsStart`.
+  - Comparisons:
+    - 2024 compares with 2023.
+    - With `today` = 2024-06-30, 2024 compares Jan 1–Jun 30 with the same dates of 2023.
+    - February 2024 against February 2023, before the records start, says "No earlier records".
+    - Range and Lifetime have none.
+  - `Through(2019)` leaves out undated items and reports them separately.
+  - A property test over generated fixtures: count in period = New + Revisited + First visit unknown, and Possibly is never in the count.
+- **Verify:** `scripts/check.sh shared '*TravelAnalytics*'`.
+
+### TV-1136 - Serve period analytics from the authoritative travel facts
+**PLANNED** · Med · M · P1 · Depends: TV-1135 · Lanes: backend-dashboard/analytics, file/overview-stats-service, file/user-footprint-repository, file/flight-api-models, file/flight-api-client
+- **Run:** code · Why: one read over existing readers with pinned SQL rules; Testcontainers proves the cross-reader rule.
+- **Tier:** Med, because it joins the landing, footprint, country and set readers under one snapshot and changes the facts behind Overview's existing figures.
+- **Contract:**
+  - [Travel analytics](../architecture/TRAVEL_ANALYTICS.md) facts, API and performance.
+  - [Cross-reader consistency](../architecture/ROADMAP_ARCHITECTURE.md#cross-reader-consistency-binding).
+- **Spec:**
+  - **Facts.** `TravelAnalyticsFactsLoader.load(userId)` runs in one read-only `REPEATABLE READ` transaction and builds `AnalyticsFacts` (TV-1135):
+    - **Flights and airport contacts** come from `JdbcCountryFlightLandings`, whose SQL already reads DATE_ONLY rows. Add the eligible-segment list with the contract's flight date, actual endpoints, distance from airport coordinates, minutes when timed and the flight number. `timedFlights` stays for its callers.
+    - **Countries from flights** are the landings whose `counted` decision is true. Takeoff and transit countries never enter.
+    - **Other country, city and place evidence** comes from the `UserFootprintService` facts:
+      - Add nullable `endsOn` and `precision` to `DirectVisitFact`.
+      - Add the stop's own interval to `TripStopFact`, falling back to its trip's `starts_on` and `ends_on` as a coarse span. Defaults keep existing callers unchanged.
+      - Spans never use `started_at AT TIME ZONE 'UTC'`. The existing `on_date` stays for its callers.
+      - Propagated city and country credit is taken from `FootprintPolicy.evaluate`'s `Because` paths, with each path mapped to its source's span by source ID.
+    - **Country filter.** Countries go through `CountryCatalogService`'s category inclusion, replacements and manual-mark setting.
+    - **UNESCO and sights** are the active `collection_member` rows of `WORLD_UNESCO` and `TOP_1000_SIGHTS`, intersected with the visited IDs in one grouped SQL.
+    - **Continents** come from the catalogue's country codes.
+  - **Reads.**
+    - `GET /api/v1/dashboard/analytics` and `GET /api/v1/dashboard/analytics/items`, exactly as the contract's API section states, in a new `TravelAnalyticsController.kt` under `/api/v1/dashboard`.
+    - DTOs in a new `shared/src/commonMain/kotlin/io/tripventory/shared/api/TravelAnalyticsModels.kt`, plus `travelAnalytics` and `travelAnalyticsItems` in the existing API client.
+    - The ETag is a hash of the body, and `If-None-Match` returns 304.
+  - **Overview.** `OverviewStatsService` reads its year and lifetime figures from the same facts: flights, distance, airports, airlines and months.
+    - DATE_ONLY flights count.
+    - Years use the flight date; both `studioFlightCalendar` modes now return the origin-local date.
+    - A country's `visits` becomes its stays.
+    - Add `dateOnlyFlights` and `minutesCoverage` to `OverviewStatsDto`, with safe defaults.
+  - **Performance.** Add the contract's three reads to `QueryBudgetPerformanceTest`. Record EXPLAIN, p50 and p95 in the status file.
+- **Accept:**
+  - **Testcontainers fixtures:**
+    - A COMPLETED DATE_ONLY flight counts in 2023 flights, airports and countries.
+    - A DIVERTED flight counts its actual destination, never the scheduled one.
+    - A transit landing credits its airport and no country.
+    - A soft-deleted flight disappears, and restoring it brings it back.
+    - A manual country mark counts only with the setting on.
+    - A category exclusion removes a country from every period.
+  - **Cross-reader:**
+    - Lifetime countries equal `CountryCatalogService`'s visited count.
+    - Lifetime UNESCO sites and sights equal `CollectionProgressReader`'s collected counts.
+    - Overview's 2023 flights equal `/analytics` 2023 flights.
+  - Requests with `timeZone` = `Pacific/Kiritimati` and `Pacific/Pago_Pago` return identical figures for a New Year flight.
+  - Owner isolation:
+    - Another user's IDs return not found.
+    - No response carries another account's data.
+  - The items read pages in a stable keyset order across ties, and rejects a cursor after a preferences change.
+  - Each of the three reads has p95 < 50 ms, with a SQL count independent of the number of years and the period length.
+- **Verify:** `scripts/check.sh backend '*Analytics*'`; `scripts/check.sh backend '*OverviewStats*'`; `scripts/check.sh backend '*QueryBudget*'`.
+
+### TV-1137 - Open the places and flights behind each Overview figure
+**PLANNED** · Med · M · P1 · Depends: TV-1023 · Lanes: compose-ui/overview/drilldown, file/overview-travel-card
+- **Run:** ui · Needs: render, vision · Why: one new sheet built from existing entity chips and rows, judged on registered captures.
+- **Tier:** Med, because the sheet's layout and states need design judgement inside the pinned contract.
+- **Contract:**
+  - [Travel analytics](../architecture/TRAVEL_ANALYTICS.md) status, repeat visits, items read and presentation.
+  - [Product Principles §3 and §5](../architecture/PRODUCT_PRINCIPLES.md).
+- **Spec:**
+  - **Opening.** Tapping a period tile, the headline countries figure or a By year bar opens one drill-down.
+    - It is a bottom sheet on phones and a side panel at 1,200 px and wider.
+    - Its title names the kind and the period, such as "Countries · 2024".
+  - **Segments.** A segmented control shows New, Revisited and First visit unknown, each with its count. An empty segment is hidden.
+    - A quiet "2 more may fall in this period" row opens the Possibly list.
+  - **Rows.**
+    - Countries, cities, UNESCO sites and sights reuse the explorable entity chip or card; airports reuse the airport chip.
+    - Each row shows its stays ("3 stays", "at least 1") and its first and last day in the period. Tapping opens the entity detail.
+    - Flight rows reuse the existing flight row and open the flight detail. A DATE_ONLY flight says so, and a possible duplicate links to both records.
+  - **Unknowns.** A First visit unknown row names its reason, such as "No date on a trip" or "Trip from 28 Dec 2023 to 3 Jan 2024".
+    - It offers "Add a date", which opens that source's existing editor. The sheet refreshes after a save.
+  - **Behaviour.**
+    - Pages come from `GET /api/v1/dashboard/analytics/items`, 30 at a time, loaded on scroll.
+    - Scroll position and segment survive recomposition, and closing returns focus to the tile.
+    - Offline, the sheet shows cached pages with "As of …" and disables "Add a date".
+  - **Views.** Register `overview-drilldown-countries-phone`, `overview-drilldown-countries-wide` and `overview-drilldown-flights-phone`.
+- **Accept:**
+  - The three captures exist.
+  - Each tile opens its list, with counts that equal the tile and segments that add up to the figure.
+  - On the registered view, a Compose Wasm Playwright test taps "Add a date" on an undated stop, saves, and sees the row move to New or Revisited.
+  - 200 % text, reduced motion and seven locales are verified.
+  - An independent MED design verdict, with interaction evidence.
+- **Verify:** `scripts/check.sh composeApp '*Overview*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`.
+
+### TV-1138 - Build the Wrapped year from the period analytics
+**PLANNED** · Low · M · P1 · Depends: TV-1136 · Lanes: shared-domain/wrapped, file/wrapped-deck, file/wrapped-input-loader
+- **Run:** code · Needs: render · Why: maps a pinned summary onto existing slide line templates; deck tests assert lines and captures confirm layout.
+- **Contract:**
+  - [Travel analytics](../architecture/TRAVEL_ANALYTICS.md) comparison and presentation.
+  - [API, presentation and cost](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost), the Wrapped pipeline and allowlisted aggregates.
+- **Spec:**
+  - **Input.** For a year deck, `WrappedInputLoader` makes one read: `GET /api/v1/dashboard/analytics?from=<y>-01-01&to=<y>-12-31&compare=true`.
+    - It maps the result to `WrappedAnnualInput` in `WrappedMoreInput.kt`, a private allowlisted aggregate of counts and canonical IDs only. Names stay subject to the existing redaction.
+    - Fields: period, countries, newCountries, revisitedCountries, firstUnknownCountries, flights, dateOnlyFlights, distance with coverage, newAirports, newCities, newUnesco, newSights, newContinents, comparison and recordsStart.
+  - **Year deck.** New slide code goes in a new `WrappedAnnualSlides.kt`, so `WrappedDeckBuilder.kt` stays < 48 KB.
+    - **Passport.** Replace `wrapped.line.airport_countries` with `wrapped.line.countries_visited` ("9 countries · 4 new"). Airport countries stay only on the Airport Collector slide.
+    - **New this year.** A new `YEAR_DISCOVERIES` slide lists new countries, airports, cities, UNESCO sites, sights and continents.
+      - Only lines with a nonzero value appear, and each is captioned "new in your records".
+      - A year that starts the records is captioned "Your records start in <month year>".
+    - **Year vs last.** `YEAR_VS_LAST` is built from the summary's comparison, not from `WrappedExtraSlides.yearVsLast(input.flights, year)`.
+      - It no longer sets `timedFlightSubset`.
+      - It is left out when there is no comparison.
+    - **Flights.** Flight and distance lines read the summary, DATE_ONLY flights included. Time in the air says "at least" when partial.
+  - **Unchanged.** Lifetime and journey decks do not change.
+  - **Share card.** The annual summary is the existing PNG export of the Passport and New this year slides, with the period label.
+    - "Figures & Rarity only" hides names.
+    - No new export path.
+  - **Copy.** Add `wrapped.line.countries_visited` and `wrapped.slide.year_discoveries.*` in seven locales.
+- **Accept:**
+  - For a fixture account and year, the Passport and New this year lines equal the Overview analytics.
+  - A year with only DATE_ONLY flights has flights > 0 and shows the comparison.
+  - A year with no earlier records leaves out Year vs last and names the records start.
+  - Lifetime and journey decks are byte-identical before and after.
+  - Redaction hides names.
+  - The `wrapped-year-phone` capture is updated and a new `wrapped-year-discoveries-phone` view is registered.
+  - The seven locales are in parity.
+- **Verify:** `scripts/check.sh shared '*Wrapped*'`; `scripts/check.sh composeApp '*Wrapped*'`.
+
+### TV-1139 - Mark a first visit only when the earlier history is known
+**PLANNED** · Low · S · P1 · Depends: TV-1136 · Lanes: backend-countries/first-time, file/country-catalog-repository
+- **Run:** code · Why: one SQL ranking replaced by the contract's New rule over the facts TV-1136 loads; fixtures pin it.
+- **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md) status of an entity, and the first-time star decision.
+- **Spec:**
+  - **Rule.** `CountryCatalogService.firstTimeCountriesByTrip` and `firstTimeCountriesByFlight` give a trip or flight the star for a country only when that country is New in the trip's or flight's own interval.
+    - The test is `TravelAnalytics` (TV-1135), run over the facts that `TravelAnalyticsFactsLoader` (TV-1136) loads.
+    - This replaces `findFirstTimeWinners`' ordering by `visit.ends_on` and departure-first stop dates.
+  - **Withheld.** An undated source of any kind withholds the star, and so does an earlier-starting one.
+  - **Joint.** Two sources that start together both get it.
+  - **No guessing.** When the star is withheld, no star is shown.
+- **Accept:**
+  - An undated 2015 visit of Portugal removes the star from a 2024 Lisbon trip.
+  - A MONTH-precision March 2019 visit and a landing on 2019-03-04 give the flight no star.
+  - A trip from 2019-03-01 to 2019-03-10 that holds that landing gets the star.
+  - A landing and a trip that start on the same day both get it.
+  - Deleting the undated visit restores the star on the next read.
+  - Each fixture runs against the same account in Testcontainers.
+- **Verify:** `scripts/check.sh backend '*FirstTime*'`; `scripts/check.sh backend '*CountryCatalog*'`.
+
+### TV-1140 - Qualify annual statistics end to end
+**PLANNED** · Low · M · P0 · Depends: TV-1137, TV-1138, TV-1139 · Lanes: tests/e2e/annual-stats
+- **Run:** code · Needs: render · Why: one Playwright suite over existing helpers and a pinned fixture with pinned expected figures.
+- **Contract:**
+  - [Travel analytics](../architecture/TRAVEL_ANALYTICS.md).
+  - [Production readiness](../product/PRODUCTION_READINESS.md) R7.
+- **Spec:**
+  - **Suite.** Add `e2eTest/src/test/kotlin/io/tripventory/e2e/AnnualStatisticsWebE2ETest.kt`, tagged `@Tag("release")`, on a fresh `@Tag("mobile")` context.
+    - It seeds one account through the API the app uses, with the existing helpers in `WebE2ESupport.kt`. A missing helper, for a DIVERTED segment or an undated trip, is added there.
+    - The fixture uses only past years, so the real date never changes the result.
+  - **Fixture:**
+    - **2023:**
+      - WAW→LIS on 2023-03-10 and LIS→WAW on 2023-03-15, both timed.
+      - WAW→PRG departing 2023-12-31 23:10 and arriving 2024-01-01 00:20 local.
+      - A completed trip dated 2023-12-31..2024-01-03, with a Prague stop that has no dates of its own.
+    - **2024:**
+      - A DATE_ONLY flight MAD→WAW on 2024-02-14.
+      - WAW→FRA 07:00–08:40, then FRA→JFK 10:30 on 2024-05-02. FRA is a transit under the default 360-minute threshold.
+      - JFK→LIS on 2024-05-10, 08:00–20:00 local, recorded twice.
+      - WAW→VIE on 2024-06-01, DIVERTED to BTS.
+      - A MONTH-precision visit of Italy in July 2024.
+      - An EXACT_DAY check-in on 2024-07-12 at a place in Italy that is a member of both `WORLD_UNESCO` and `TOP_1000_SIGHTS`, picked by stable ID from the E2E catalogue.
+      - A completed undated trip with a Paris stop, plus an EXACT_DAY visit of Paris on 2024-09-14.
+      - WAW→ATH on 2024-08-01, then soft-deleted.
+  - **Expected figures.**
+
+    | Period | Countries (new · revisited · first visit unknown · possibly) | Flights (DATE_ONLY · possible duplicates) | Airports (new) |
+    |---|---|---|---|
+    | 2023 | 2 (PT, PL · 0 · 0 · CZ) | 3 (0 · 0) | 2 (2) |
+    | 2024 | 7 (US, SK, IT · PL, PT · CZ, FR · 0) | 6 (1 · 1) | 7 (PRG, MAD, FRA, JFK, BTS) |
+    | February 2024 | 1 (0 · PL · 0 · 0), "No earlier records" | 1 (1 · 0) | 2 (1) |
+    | 2023-12-20..2024-01-10 | 1 (CZ · 0 · 0 · 0) | 1 (0 · 0) | 2 (1) |
+    | All time | 7 | 9 (1 · 1) | 7 |
+
+    - None of these count: Spain (takeoff only), Germany (transit), Austria (the scheduled destination), Greece (deleted).
+    - In 2024, Czechia is First visit unknown because its trip stop may fall on Dec 31, and France because of the undated stop.
+    - 2024 has one new UNESCO site, one new sight and one new continent (North America).
+    - Prague as a city is only possibly in 2024, because an airport never credits a city. Paris is First visit unknown. Any other city follows the check-in place's `WITHIN_CITY_BOUNDARY` link, which the test reads from the catalogue fixture.
+    - 2024 compares with 2023 as countries 7 vs 2, new 3 vs 2, flights 6 vs 3 and new airports 5 vs 2.
+  - **Steps:**
+    1. Select each period and assert the figures.
+    2. Open the 2024 Countries drill-down and assert the three lists.
+    3. "Add a date" on the undated Paris stop, set to 2024-09-14, moves France to New.
+    4. Restore the deleted flight: Greece and ATH join 2024 as new. Delete it again: they leave.
+    5. Set the transit threshold to 60 minutes: Germany joins 2024 as new. Then restore 360.
+    6. Open the Wrapped 2024 deck. Its Passport and New this year lines equal Overview.
+    7. Go offline through a route abort. The figures stay the same and are captioned "As of".
+    8. Repeat the 2024 assertions in browser contexts with `timezoneId` `Pacific/Kiritimati` and `Pacific/Pago_Pago`. The figures are identical.
+  - **Runs.** The suite runs in the nightly full run and in TV-1070.
+- **Accept:**
+  - The suite passes three consecutive times on a fresh context.
+  - No console error and no fixed sleeps.
+  - Each assertion uses test tags and localized text, with one `pl` pass.
+- **Verify:** `TRIPVENTORY_E2E_INCLUDE_TAGS=release scripts/run-web-e2e.sh`.
 
 ### TV-1071 - Write the runbook, alert rules as code and a restore drill
 **PLANNED** · Low · M · P0 · Depends: TV-714 · Lanes: ops/runbook, ops/monitoring-iac
@@ -4075,7 +4353,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Deferred:** Needs an owner decision on provider and cost. Web Push (TV-1056) covers delivery until then.
 
 ### TV-1070 - Qualify the production release candidate
-**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-1092, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
+**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1026, TV-894, TV-1024, TV-1140, TV-377, TV-1092, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
 - **Run:** review · Needs: device, render, vision, owner · Why: an independent release judgement against written criteria.
 - **Contract:** [Production readiness](../product/PRODUCTION_READINESS.md) release criteria R1–R12.
 - **Release map:** every criterion has implementation tickets. Depends lists only the edges that are not already implied through another dependency.
@@ -4085,7 +4363,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - R4 Operations: TV-714, TV-275, TV-1007, TV-1071
   - R5 Core flows: TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354
   - R6 Premium design: TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894
-  - R7 Honest numbers: TV-1024, TV-377, TV-1092
+  - R7 Honest numbers: TV-1024, TV-377, TV-1092, TV-1135, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140
   - R8 Performance: TV-836
   - R9 Mobile release: TV-1010
   - R10 Accessibility and locales: TV-377, TV-355
