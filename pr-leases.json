@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot-recovery-1723-453",
-      "key": "pr:453",
-      "operation": "Merge main into TV-818 and retain both map interaction tests",
-      "expectedHead": "1aac63f460a030ad928616b061456d9ee04522bf",
-      "baseHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
-      "acquiredAt": "2026-12-19T16:25:07.791Z",
-      "leaseUntil": "2026-12-19T16:45:07.791Z"
-    }
-  }
+  "leases": {}
 }
