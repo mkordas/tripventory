@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:445": {
-      "owner": "Tripventory Ready 08:47 #445",
-      "key": "pr:445",
-      "operation": "merge main into PR branch",
-      "expectedHead": "311b4615bf0d1f6548fc2985c3d856a71da42a9b",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T07:48:50.415Z",
-      "leaseUntil": "2026-12-19T08:08:50.415Z"
-    }
-  }
+  "leases": {}
 }
