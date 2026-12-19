@@ -36,6 +36,24 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:07:15.049Z",
       "leaseUntil": "2026-12-19T01:12:15.049Z"
+    },
+    "pr:421": {
+      "owner": "dot:retry:421:1797642441532",
+      "key": "pr:421",
+      "operation": "merge after independent exact-head review and CI",
+      "expectedHead": "8e72703ed06bb4d3d9450dcd42fff72b7a6c5af1",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:07:23.876Z",
+      "leaseUntil": "2026-12-19T01:27:23.876Z"
+    },
+    "merge:main": {
+      "owner": "dot:retry:421:1797642441532",
+      "key": "merge:main",
+      "operation": "merge after independent exact-head review and CI",
+      "expectedHead": "8e72703ed06bb4d3d9450dcd42fff72b7a6c5af1",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:07:23.876Z",
+      "leaseUntil": "2026-12-19T01:27:23.876Z"
     }
   }
 }
