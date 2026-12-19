@@ -131,6 +131,17 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
 
+    def test_local_launcher_and_its_fixture_do_not_launch_product_benchmarks(self):
+        launcher = "scripts/next-local.zsh"
+        fixture = "scripts/tests/test_next_local.py"
+        for paths in ([launcher], [fixture], [launcher, fixture, "docs/agent/MODEL_GUIDE.md"]):
+            with self.subTest(paths=paths):
+                self.assertEqual(set(), perf.select_benchmarks(paths))
+                self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/next-local-extra.zsh"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/tests/test_next_local_extra.py"]))
+
     def test_comparator_tooling_uses_calibration_without_product_comparison(self):
         paths = ["scripts/performance_compare.py", "scripts/tests/test_performance_compare.py"]
         for exact in ([paths[0]], [paths[1]], paths):

@@ -48,9 +48,16 @@ WRAPPED_ONLY_PREFIXES = tuple(
     for source in ("commonMain", "commonTest") for domain in ("wrapped", "motion")
 )
 NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", "docs/", "scripts/screenshot-views/")
-# Agent instructions and the standalone Bash ticket dispatcher do not feed a
-# Gradle or benchmark input. Keep all normal PR/Backlog Doctor checks unchanged.
-NON_BENCHMARK_FILES = frozenset({"AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh"})
+# Agent instructions, the standalone ticket dispatcher and the local
+# interactive launcher do not feed Gradle or either benchmark. Keep their
+# normal workflow/Backlog Doctor checks unchanged.
+NON_BENCHMARK_FILES = frozenset({
+    "AGENTS.md",
+    "scripts/backlog-item.sh",
+    "scripts/test-backlog-item.sh",
+    "scripts/next-local.zsh",
+    "scripts/tests/test_next_local.py",
+})
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured
 # by the ordinary paired baseline/candidate comparison.
