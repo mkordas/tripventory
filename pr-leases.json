@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot-visual-1734-344",
-      "key": "pr:344",
-      "operation": "test(explore): clear serial-property filter before phone marker evidence",
-      "expectedHead": "6d4d6cb6fd99ec7bd89743cd7a4c2a594dd9678f",
-      "baseHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
-      "acquiredAt": "2026-12-19T16:34:42.282Z",
-      "leaseUntil": "2026-12-19T16:54:42.282Z"
-    }
-  }
+  "leases": {}
 }
