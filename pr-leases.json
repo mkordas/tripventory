@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:433": {
-      "owner": "Fix & Verify 2026-12-19 05:13 CET",
-      "key": "pr:433",
-      "operation": "test(flights): keep screenshot checkpoints discoverable",
-      "expectedHead": "c2c5eb5a21fdc893b74afa1e0093a523e1d0a122",
-      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "acquiredAt": "2026-12-19T04:20:28.984Z",
-      "leaseUntil": "2026-12-19T04:40:28.984Z"
-    }
-  }
+  "leases": {}
 }
