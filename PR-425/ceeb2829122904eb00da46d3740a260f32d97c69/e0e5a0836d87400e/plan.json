@@ -1,0 +1,18 @@
+{
+  "pr": 425,
+  "head": "ceeb2829122904eb00da46d3740a260f32d97c69",
+  "revision": "ceeb2829122904eb00da46d3740a260f32d97c69",
+  "spec": "collections-pagination-phone, collections-related-unesco-wide, collections-related-unesco-phone",
+  "views": [
+    "collections-pagination-phone",
+    "collections-related-unesco-wide",
+    "collections-related-unesco-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-related-unesco-wide": "desktop",
+    "collections-related-unesco-phone": "mobile",
+    "collections-pagination-phone": "mobile"
+  },
+  "key": "e0e5a0836d87400e"
+}
