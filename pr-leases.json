@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:calibrate-workflow-without-product": {
+      "owner": "ci2055-benchmark-workflow-scope",
+      "key": "new:calibrate-workflow-without-product",
+      "operation": "perf(ci): calibrate benchmark workflow edits without rerunning unchanged product",
+      "expectedHead": "9aa263d2411d28525f657871d423809028347da6",
+      "baseHead": "9aa263d2411d28525f657871d423809028347da6",
+      "acquiredAt": "2026-12-19T19:56:35.279Z",
+      "leaseUntil": "2026-12-19T20:16:35.279Z"
+    }
+  }
 }
