@@ -379,11 +379,9 @@ fun CountryHistoryImportCard(
             Text(strings.text(UiTextCountryHistory.PENDING_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             if (loading) {
                 Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall)
-            } else if (pendingLoadFailed) {
-                Text(strings.text(UiTextCountryHistory.PENDING_FAILED), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            } else if (pending.isEmpty()) {
+            } else if (!pendingLoadFailed && pending.isEmpty()) {
                 Text(strings.text(UiTextCountryHistory.EMPTY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
+            } else if (!pendingLoadFailed) {
                 pending.forEach { proposal ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,

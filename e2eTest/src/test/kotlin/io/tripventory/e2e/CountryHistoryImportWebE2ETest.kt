@@ -39,6 +39,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val failure = page.locator("#country-history-error")
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
+        assertThat(page.getByText("Could not load waiting country suggestions. Check your connection and try again.",
+            com.microsoft.playwright.Page.GetByTextOptions().setExact(true))).hasCount(1)
         assertThat(page.locator("#country-history-stage")).isDisabled()
         if (evidenceRequested("country-history-load-error-phone")) {
             failure.scrollComposeInMainList()
