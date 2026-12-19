@@ -1,7 +1,7 @@
 {
   "pr": 344,
-  "head": "4afff5472a5cf268c97a8bba15301812ddde11d4",
-  "revision": "4afff5472a5cf268c97a8bba15301812ddde11d4",
+  "head": "a2bc7285024a406e071e909cfbe9b32cbeb68e41",
+  "revision": "a2bc7285024a406e071e909cfbe9b32cbeb68e41",
   "spec": "candidate-reviewed-score-card-saved, candidate-reviewed-score-card-saved-phone, candidate-approved-score-phone, candidate-approved-score-comparison, candidate-approved-score-filter, approved-iguazu-photo-detail, wrapped-studio-editorial-score-wide, wrapped-studio-editorial-score-phone",
   "views": [
     "candidate-reviewed-score-card-saved",
@@ -24,5 +24,5 @@
     "wrapped-studio-editorial-score-wide": "desktop",
     "wrapped-studio-editorial-score-phone": "mobile"
   },
-  "key": "aa9509d643e83870"
+  "key": "bbc8efcc614f7bdc"
 }
