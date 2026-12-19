@@ -132,12 +132,12 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertThat(restore.first()).isEnabled()
             clearExpectedError(429, "Too Many Requests")
 
-            val flightRow = trash.locator("#trash-row").filter(Locator.FilterOptions().setHasText("Flight"))
-            tabTo(flightRow.locator("#trash-restore-focus-ready"))
+            // The Compose semantics mirror can place the focus indicator outside the text row.
+            tabTo(page.locator("#trash-restore-flight-focus-ready"))
             page.keyboard().press("Enter")
             page.waitForCondition { pendingRestore != null }
             assertThat(restore.first()).isDisabled()
-            val backFocus = trash.locator("#trash-back-focus-ready")
+            val backFocus = page.locator("#trash-back-focus-ready")
             tabTo(backFocus)
             finishRestore(404, "Deleted activity is no longer available")
             assertThat(notice).containsText("can no longer be restored")

@@ -135,7 +135,7 @@ private fun TrashRow(
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
         Row(
             Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-                .then(if (restoreFocused) Modifier.testTag("trash-restore-focus-ready") else Modifier),
+                .then(if (restoreFocused) Modifier.testTag("trash-restore-${item.activityType.lowercase()}-focus-ready") else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
