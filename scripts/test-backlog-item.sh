@@ -13,22 +13,27 @@ cat >"$tmp/backlog.md" <<'EOF'
 
 ### TV-100 - Base shared ticket
 **PLANNED** · Low · XS · Depends: none
+- **Run:** code · Why: fixture.
 - **Touch:** New `shared/src/commonMain/Base.kt`.
 
 ### TV-101 - Dependent footprint ticket
 **PLANNED** · High · S · Depends: TV-100
+- **Run:** code · Why: fixture.
 - **Touch:** `backend/footprint/UserFootprintService.kt`.
 
 ### TV-102 - Parallel airport ticket
 **PLANNED** · High · S · Depends: TV-100
+- **Run:** code · Why: fixture.
 - **Touch:** `backend/geography/AirportService.kt`.
 
 ### TV-103 - Parallel UI leaf ticket
 **PLANNED** · Med · S · Depends: TV-100
+- **Run:** code · Why: fixture.
 - **Touch:** New `composeApp/rarity/RarityFilterBar.kt`.
 
 ### TV-104 - Blocked downstream ticket
 **PLANNED** · High · M · Depends: TV-101, TV-102
+- **Run:** code · Why: fixture.
 - **Touch:** `composeApp/App.kt`.
 EOF
 
@@ -143,18 +148,23 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-105 - Import view
 **PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui/imports, backend-imports
+- **Run:** code · Why: fixture.
 
 ### TV-106 - Logbook view
 **PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui/logbook
+- **Run:** code · Why: fixture.
 
 ### TV-107 - Batch read
 **PLANNED** · Med · S · Depends: TV-100 · Lanes: backend-imports
+- **Run:** code · Why: fixture.
 
 ### TV-108 - Shell wiring
 **PLANNED** · Med · S · Depends: TV-100 · Lanes: compose-ui
+- **Run:** code · Why: fixture.
 
 ### TV-109 - Owner approval
 **BLOCKED** · Med · S · Depends: TV-100 · Lanes: backend-imports
+- **Run:** code · Why: fixture.
 EOF
 unavailable() {
   local expected="$1"
@@ -184,6 +194,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-114 - Small footprint view
 **PLANNED** · Low · XS · Depends: TV-100 · Lanes: backend-footprint/detail
+- **Run:** code · Why: fixture.
 EOF
 run_bl '' --next low | grep -q '^### TV-114 '
 run_bl '' --wave low | grep -q '^TV-114 '
@@ -197,9 +208,11 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-115 - Legacy medium
 **PLANNED** · Standard · S · Depends: TV-100 · Lanes: test/legacy-med
+- **Run:** code · Why: fixture.
 
 ### TV-116 - Legacy high
 **PLANNED** · Advanced · S · Depends: TV-100 · Lanes: test/legacy-high
+- **Run:** code · Why: fixture.
 EOF
 run_bl '' --ready med | grep -q '^TV-115 '
 [[ "$(run_bl '' --claim-metadata TV-115)" == *'- tier: `med`'* ]]
@@ -232,6 +245,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-110 - Independent contract
 **PLANNED** · High · S · P0 · Depends: TV-100 · IntegratesWith: TV-104 · ReleaseRequires: TV-109 · Lanes: shared-domain/contract
+- **Run:** code · Why: fixture.
 EOF
 run_bl '' --claimable TV-110
 unavailable 4 '' --release-ready TV-110
@@ -245,6 +259,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-113 - Multi-surface legacy ticket
 **PLANNED** · Med · S · Depends: TV-100
+- **Run:** code · Why: fixture.
 - **Touch:** composeApp/Example.kt, backend/imports/ImportService.kt.
 EOF
 unavailable 4 '#10 shell (TV-108)' --claimable TV-113
@@ -255,9 +270,11 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-111 - Cycle
 **PLANNED** · Med · S · Depends: TV-112
+- **Run:** code · Why: fixture.
 
 ### TV-112 - Cycle
 **PLANNED** · Med · S · Depends: TV-111, TV-999
+- **Run:** code · Why: fixture.
 EOF
 unavailable 2 '' --doctor
 
@@ -266,9 +283,23 @@ unavailable 2 '' --doctor
 (
     real_git="$(command -v git)"
     claim_repo="$tmp/claim-repo"
-    mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$tmp/fake-bin"
+    mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$claim_repo/docs/agent" "$tmp/fake-bin"
     cp "$root/scripts/backlog-item.sh" "$claim_repo/scripts/"
-    printf '### TV-900 - Claim base fixture\n**PLANNED** · Med · S\n' >"$claim_repo/docs/implementation/NEXT_BACKLOG.md"
+    cat >"$claim_repo/docs/implementation/NEXT_BACKLOG.md" <<'BACKLOG'
+### TV-900 - Claim base fixture
+**PLANNED** · Med · S
+- **Run:** code · Why: claim must use its pinned guide.
+BACKLOG
+    cat >"$claim_repo/docs/agent/MODEL_GUIDE.md" <<'GUIDE'
+<!-- models:start -->
+| Model A | `glm-5.3` | no | medium, high | 1 / 1 | text-only |
+| Model B | `gpt-6-luna` | yes | medium, high | 1 / 1 | fixture |
+| Model C | `gpt-6.2-sol` | yes | medium, high | 1 / 1 | fixture |
+<!-- models:end -->
+<!-- profiles:start -->
+| code | Features | — | Model A | high | Model B · medium | Model C · high |
+<!-- profiles:end -->
+GUIDE
     : >"$claim_repo/docs/implementation/status/.keep"
     "$real_git" init -q --bare "$tmp/claim-origin"
     "$real_git" init -q -b main "$claim_repo"
@@ -278,9 +309,10 @@ unavailable 2 '' --doctor
     "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm base
     pinned="$("$real_git" rev-parse HEAD)"
     "$real_git" push -q origin main
-    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit --allow-empty -qm advance
+    printf '%s\n' 'This checkout deliberately lacks a valid profile table.' >docs/agent/MODEL_GUIDE.md
+    "$real_git" add docs/agent/MODEL_GUIDE.md
+    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm advance
     advanced="$("$real_git" rev-parse HEAD)"
-    "$real_git" reset -q --hard "$pinned"
     cat >"$tmp/fake-bin/git" <<'GIT'
 #!/usr/bin/env bash
 case "$1" in
@@ -317,9 +349,11 @@ mkdir "$tmp/status"
 cat >"$tmp/tickets.md" <<'EOT'
 ### TV-990 - Unrelated high-priority feature
 **PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/unrelated
+- **Run:** code · Why: fixture.
 
 ### TV-991 - Sprint focus feature
 **PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/focus
+- **Run:** code · Why: fixture.
 EOT
 export SKIP_GH=1 OPEN_PRS_TEXT='' STATUS_DIR="$tmp/status" BACKLOG_FILE="$tmp/backlog.md"
 dispatch() { bash "$root/scripts/backlog-item.sh" "$@"; }
@@ -342,6 +376,191 @@ for invalid in '<!-- active-sprint-next: TV-999 -->' '<!-- active-sprint-next: T
     grep -Fq 'Invalid active sprint ticket list' "$tmp/blocked"
 done
 printf 'Sprint dispatch tests passed\n'
+)
+# Execution profiles, capabilities and sprint union.
+(
+set -eu
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/status"
+cat >"$tmp/guide.md" <<'EOG'
+<!-- models:start -->
+| Model | Claim ID | Vision | Efforts | Price in/out | Notes |
+|---|---|---|---|---|---|
+| Model A | `glm-5.3` | no | medium, high | 1 / 1 | text-only |
+| Model B | `gpt-6-luna` | yes | medium, high | 1 / 1 | fixture |
+| Model C | `gpt-6.2-sol` | yes | low, medium, high | 1 / 1 | fixture |
+| Model D | `claude-sonnet-5-5` | yes | medium, high | 1 / 1 | fixture |
+| Model X | `gemini-4-hydrogen` | yes | medium | 1 / 1 | fixture |
+<!-- models:end -->
+<!-- profiles:start -->
+| Profile | Use for | Requires | Primary | Effort | Economical alternative | Stronger fallback |
+|---|---|---|---|---|---|---|
+| code | Features | — | Model A | high | Model B · medium | Model C · medium |
+| research | Sourced facts | web | Model D | medium | Model A · high | Model C · high |
+| ui | Screens | vision | Model D | medium | Model X · medium | Model C · high |
+<!-- profiles:end -->
+EOG
+cat >"$tmp/tickets.md" <<'EOT'
+### TV-980 - Research ticket
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: research/a
+- **Run:** research · Needs: web · Why: needs cited sources.
+
+### TV-981 - Code ticket
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: code/b
+- **Run:** code · Model: Model X medium · Why: pinned contract.
+
+### TV-982 - Unprofiled ticket
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: code/c
+EOT
+export SKIP_GH=1 OPEN_PRS_TEXT='' STATUS_DIR="$tmp/status" BACKLOG_FILE="$tmp/backlog.md" MODEL_GUIDE_FILE="$tmp/guide.md"
+dispatch() { bash "$root/scripts/backlog-item.sh" "$@"; }
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+[[ "$(dispatch TV-980)" == *'*(Run: research → Model D · medium; economical: Model A · high; stronger fallback: Model C · high; needs: web)*'* ]]
+[[ "$(dispatch TV-981)" == *'*(Run: code → Model X medium; economical: Model B · medium;'* ]]
+[[ "$(dispatch TV-982)" == *'Run: none declared'* ]]
+# Unprofiled tickets stay visible in the inventory but are never auto-dispatched.
+[[ "$(dispatch --ready med)" == *'TV-982 - Unprofiled ticket [med · S · lane:code/c · run:none]'* ]]
+[[ "$(dispatch --next med | head -n1)" == '### TV-980 - Research ticket' ]]
+[[ "$(dispatch --wave med)" != *TV-982* ]]
+dispatch --doctor | grep -Fq 'warning PLANNED without Run: (automatic dispatch skips): TV-982'
+# Capabilities hide work the agent cannot finish, for selection and claims alike.
+[[ "$(TRIPVENTORY_CAPS=vision dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
+[[ "$(TRIPVENTORY_CAPS=web,vision dispatch --next med | head -n1)" == '### TV-980 - Research ticket' ]]
+[[ "$(TRIPVENTORY_CAPS= dispatch --wave med)" == 'TV-981 [med · S · lane:code/b · run:code] - Code ticket' ]]
+if TRIPVENTORY_CAPS=vision dispatch --claimable TV-980 2>"$tmp/err"; then echo 'claim ignored needs'; exit 1; else [[ "$?" == 4 ]]; fi
+grep -Fq 'TV-980 needs web' "$tmp/err"
+TRIPVENTORY_CAPS=web dispatch --claimable TV-980
+TRIPVENTORY_CAPS=vision dispatch --doctor | grep -Fq 'capabilities vision hide: TV-980'
+# Malformed execution lines fail the doctor.
+for bad in '- **Run:** wizard · Why: x.' '- **Run:** code · Needs: telepathy · Why: x.' '- **Run:** code · Needs: web' \
+    '- **Run:** code · Model: Model X · Why: x.' '- **Run:** code · Cost: low · Why: x.'; do
+  { cat "$tmp/tickets.md"; printf '\n### TV-983 - Bad\n**PLANNED** · Low · XS · Depends: none\n%s\n' "$bad"; } >"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted: $bad"; exit 1; else [[ "$?" == 2 ]]; fi
+  grep -q '^TV-983: ' "$tmp/err"
+done
+expect_rejected() {
+  local expected="$1" rc=0
+  shift
+  dispatch "$@" >"$tmp/err" 2>&1 || rc=$?
+  [[ "$rc" == "$expected" ]] || { cat "$tmp/err"; echo "unexpected status $rc: $*"; exit 1; }
+}
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+sed '/<!-- profiles:end -->/i\
+| code | Duplicate code | — | Model A | high | Model B · medium | Model C · medium |' "$tmp/guide.md" >"$tmp/duplicate.md"
+sed 's/| Model A | high |/| Model A | invalid-effort |/' "$tmp/guide.md" >"$tmp/bad-effort.md"
+# A second table, a blank cell or a short row is never read as a valid guide.
+{ cat "$tmp/guide.md"; sed -n '/<!-- profiles:start -->/,/<!-- profiles:end -->/p' "$tmp/guide.md"; } >"$tmp/two-tables.md"
+sed 's/| code | Features | — |/| code | | — |/' "$tmp/guide.md" >"$tmp/blank-cell.md"
+sed 's/| Model B | `gpt-6-luna` | yes | medium, high | 1 \/ 1 | fixture |/| Model B | `gpt-6-luna` | yes | medium, high | 1 \/ 1 |/' \
+  "$tmp/guide.md" >"$tmp/short-row.md"
+for guide in "$tmp/missing.md" "$tmp/duplicate.md" "$tmp/bad-effort.md" "$tmp/two-tables.md" "$tmp/blank-cell.md" \
+    "$tmp/short-row.md"; do
+  cmp -s "$guide" "$tmp/guide.md" && { echo "fixture unchanged: $guide"; exit 1; }
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --doctor
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --next med
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --wave med
+  MODEL_GUIDE_FILE="$guide" expect_rejected 4 --claimable TV-980
+  [[ "$(MODEL_GUIDE_FILE="$guide" dispatch --ready med)" == *'run:invalid'* ]]
+done
+sed 's/Needs: web · Why:/Needs: web · Needs: none · Why:/' "$tmp/tickets.md" >"$BACKLOG_FILE"
+expect_rejected 2 --doctor
+TRIPVENTORY_CAPS= expect_rejected 4 --claimable TV-980
+[[ "$(TRIPVENTORY_CAPS= dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
+[[ "$(TRIPVENTORY_CAPS= dispatch --wave med)" != *TV-980* ]]
+# Ledger/status stays separate: no Run profile is required for an explicit legacy claim.
+dispatch --claimable TV-982
+# Several sprint markers form one union; a ticket may appear in only one of them.
+{ echo '<!-- active-sprint-next: TV-981 -->'; echo '<!-- active-sprint-next: TV-982 -->'; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
+[[ "$(dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
+{ echo '<!-- active-sprint-next: TV-981 -->'; echo '<!-- active-sprint-next: TV-981 -->'; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
+if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; exit 1; else [[ "$?" == 2 ]]; fi
+# Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-981)"
+[[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
+metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-981)"
+[[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
+for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \
+    'gpt-6.3-astra:gpt-6.3-astra'; do
+  for mode in '' --direct; do
+    metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-981 $mode 2>"$tmp/err")"
+    [[ "$metadata" == *"- model: \`${label##*:}\`"* && "$metadata" == *'- agent: `gemini-cli`'* ]]
+    [[ ! -s "$tmp/err" ]]
+  done
+done
+# Malformed capability declarations stop every command, and a claim before any Git work.
+mkdir "$tmp/bin"
+printf '#!/bin/sh\necho "git $*" >> "%s/git-calls"\nexit 99\n' "$tmp" >"$tmp/bin/git"
+chmod +x "$tmp/bin/git"
+for caps in visoin 'web,,render' 'web,web' 'web vision'; do
+  for command in --next --check-env '--claimable TV-981' '--claim-direct TV-981' '--claim TV-981'; do
+    if TRIPVENTORY_CAPS="$caps" PATH="$tmp/bin:$PATH" dispatch $command >/dev/null 2>"$tmp/err"; then
+      echo "accepted caps $caps for $command"; exit 1
+    else
+      [[ "$?" == 2 ]]
+    fi
+    grep -Fq 'Invalid TRIPVENTORY_CAPS' "$tmp/err"
+  done
+done
+[[ ! -e "$tmp/git-calls" ]]
+TRIPVENTORY_CAPS=' Web , Render ' dispatch --check-env
+TRIPVENTORY_CAPS=none dispatch --check-env
+# Model declarations: unknown, duplicate or empty IDs fail; vision needs a model that has it.
+for models in 'gpt-9' 'glm-5.3,glm-5.3' '' 'glm-5.3,'; do
+  if TRIPVENTORY_MODELS="$models" PATH="$tmp/bin:$PATH" dispatch --claim-direct TV-981 >/dev/null 2>"$tmp/err"; then
+    echo "accepted models $models"; exit 1
+  else
+    [[ "$?" == 2 ]]
+  fi
+  grep -Fq 'Invalid TRIPVENTORY_MODELS' "$tmp/err"
+done
+if TRIPVENTORY_CAPS=vision TRIPVENTORY_MODELS=glm-5.3 dispatch --check-env 2>"$tmp/err"; then echo 'text-only vision accepted'; exit 1; fi
+grep -Fq 'no model in TRIPVENTORY_MODELS can provide vision' "$tmp/err"
+TRIPVENTORY_CAPS=vision TRIPVENTORY_MODELS='glm-5.3,Model X' dispatch --check-env 2>/dev/null && { echo 'display name accepted as claim ID'; exit 1; }
+TRIPVENTORY_CAPS=vision TRIPVENTORY_MODELS='glm-5.3,gemini-4-hydrogen' dispatch --check-env
+# A model set keeps only tickets that recommend one of its models, and names the slot to launch.
+[[ "$(TRIPVENTORY_MODELS=gpt-6-luna dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
+[[ "$(TRIPVENTORY_MODELS=glm-5.3 dispatch --next med | head -n1)" == '### TV-980 - Research ticket' ]]
+[[ "$(TRIPVENTORY_MODELS=glm-5.3 dispatch TV-980)" == *'this agent runs: Model A · high (economical)'* ]]
+[[ "$(TRIPVENTORY_MODELS=glm-5.3,claude-sonnet-5-5 dispatch --run-model TV-980)" == 'claude-sonnet-5-5 medium' ]]
+[[ "$(TRIPVENTORY_MODELS=gemini-4-hydrogen dispatch --run-model TV-981)" == 'gemini-4-hydrogen medium' ]]
+# The stronger fallback is never a fresh assignment.
+if TRIPVENTORY_MODELS=gpt-6.2-sol dispatch --next med >/dev/null 2>&1; then echo 'fallback-only model selected'; exit 1; fi
+if TRIPVENTORY_MODELS=gpt-6.2-sol dispatch --run-model TV-981 >/dev/null 2>&1; then echo 'fallback-only run'; exit 1; else [[ "$?" == 4 ]]; fi
+if TRIPVENTORY_MODELS=gpt-6.2-sol dispatch --claimable TV-981 2>"$tmp/err"; then echo 'fallback-only claim'; exit 1; else [[ "$?" == 4 ]]; fi
+grep -Fq 'TV-981 recommends none of TRIPVENTORY_MODELS' "$tmp/err"
+if TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CLAIM_MODEL=gpt-6-luna dispatch --claim-metadata TV-981 --direct 2>"$tmp/err"; then
+  echo 'claim model outside the declared set'; exit 1
+fi
+grep -Fq 'TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS' "$tmp/err"
+TRIPVENTORY_MODELS=glm-5.3 dispatch --doctor | grep -Fq 'models glm-5.3 are not recommended for: TV-981'
+# Profile requirements become ticket needs: a vision profile is hidden from an agent without vision.
+{ cat "$tmp/tickets.md"; printf '\n### TV-984 - Screen\n**PLANNED** · Low · XS · P0 · Depends: none · Lanes: ui/d\n- **Run:** ui · Why: screenshot judgement.\n'; } >"$BACKLOG_FILE"
+[[ "$(dispatch --ready low)" == *'TV-984 - Screen [low · XS · lane:ui/d · run:ui(vision)]'* ]]
+if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'vision profile without vision'; exit 1; fi
+[[ "$(TRIPVENTORY_CAPS=render,vision dispatch --next low | head -n1)" == '### TV-984 - Screen' ]]
+# A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
+for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
+    '- **Run:** code · Model: Model Q high · Why: x.' '- **Run:** code · Model: Model X high · Why: x.'; do
+  { cat "$tmp/tickets.md"; printf '\n### TV-983 - Bad\n**PLANNED** · Low · XS · Depends: none\n%s\n' "$bad"; } >"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted: $bad"; exit 1; else [[ "$?" == 2 ]]; fi
+  grep -q '^TV-983: ' "$tmp/err"
+  [[ "$(dispatch --next low 2>/dev/null | head -n1)" != '### TV-983 - Bad' ]]
+done
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+for broken in 's/| Model X | `gemini-4-hydrogen` | yes/| Model X | `gemini-4-hydrogen` | no/' \
+    's/`gpt-6-luna`/`gpt-9-luna`/' 's/| Model D | medium | Model X · medium/| Model D | medium | Model X · high/' \
+    's/| ui | Screens | vision | Model D/| ui | Screens | vision | Model A/' 's/| 1 \/ 1 | text-only |/| text-only |/'; do
+  sed "$broken" "$tmp/guide.md" >"$tmp/broken.md"
+  if MODEL_GUIDE_FILE="$tmp/broken.md" dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted guide: $broken"; exit 1; fi
+  grep -Eq 'profile ui|model guide' "$tmp/err"
+done
+# The real guide is complete: every profile model is known, compatible and claimable.
+MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$root/docs/implementation/NEXT_BACKLOG.md" \
+  STATUS_DIR="$root/docs/implementation/status" dispatch --doctor >/dev/null
+printf 'Execution profile tests passed\n'
 )
 bash "$root/scripts/test-claim-integration.sh"
 echo "OK backlog-item self-test passed"

@@ -21,15 +21,33 @@ valid_tier() { [[ "$1" == med || "$1" == high ]]; }
 # Keep interactive development lightweight by default. Local checks are an explicit opt-in.
 verify_mode="${TRIPVENTORY_VERIFY_MODE:-ci-only}"
 case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi być ci-only albo local.' ;; esac
+# Do not infer extra capabilities from a model name or an installed executable.
+export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
-# Shared by the actual Codex invocation and the frozen claim provenance.
-local_effort=medium
+# Shared by the actual Codex invocation and the frozen claim provenance. The model stays pinned per tier;
+# the ticket's Run: line only sets the effort for that model (docs/agent/MODEL_GUIDE.md).
 model_for() {
   case "$1" in
     med) print -r -- glm-5.3 ;;
     high) print -r -- gpt-6.2-sol ;;
     *) return 2 ;;
   esac
+}
+# Pre-profile worktrees have no recorded run; resume them with the effort their tier used then.
+legacy_run_for() {
+  local model
+  model="$(model_for "$1")" || return 2
+  print -r -- "$model medium"
+}
+# Prints "<model> <effort>" for a ticket from the checked-out dispatcher. Fails closed unless the ticket
+# recommends this tier's model (override, primary or economical) at an effort the launcher supports.
+run_for() {
+  local pinned out model effort
+  pinned="$(model_for "$1")" || return 1
+  out="$(TRIPVENTORY_MODELS="$pinned" bash scripts/backlog-item.sh --run-model "$2")" || return 1
+  read -r model effort <<< "$out"
+  [[ "$model" == "$pinned" && "$effort" == (low|medium|high|xhigh) ]] || return 1
+  print -r -- "$model $effort"
 }
 if (( ! $# )); then
   usage
@@ -52,6 +70,19 @@ case "$cmd:$#" in
     ;;
   *) usage; exit 2 ;;
 esac
+# A machine can download a render without the selected model being able to inspect it.
+# Enforce the model ceiling before both packet selection and an explicit /claim.
+if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
+  typeset -a usable_caps=()
+  for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
+    compact_capability="${capability//[[:space:]]/}"
+    [[ "${compact_capability:l}" == vision ]] && continue
+    usable_caps+=("$capability")
+  done
+  export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
+fi
+# Selection and claim see only tickets that recommend this tier's pinned model.
+if valid_tier "$tier"; then export TRIPVENTORY_MODELS="$(model_for "$tier")"; fi
 repo="${repo:A}"
 base="${base:A}"
 root="${root:A}"
@@ -116,8 +147,8 @@ if [[ "$cmd" == /claim ]]; then
   runtime="$selection/runtime"
   [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
     die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
-  expected_model="$(model_for "$tier")"
-  [[ "$(<"$runtime")" == "$expected_model $local_effort" ]] ||
+  expected_run="$(run_for "$tier" "$3")" || die 'linia Run: zadania nie wskazuje modelu tego launchera.'
+  [[ "$(<"$runtime")" == "$expected_run" ]] ||
     die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
   # A sandbox denial before the claim starts must not consume the one attempt.
   git_dir="$(git rev-parse --absolute-git-dir)" || die 'nie udało się ustalić katalogu metadanych Git.'
@@ -140,7 +171,7 @@ if [[ "$cmd" == /claim ]]; then
   (
     unset TRIPVENTORY_CLAIM_SESSION_ID
     export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
-    export TRIPVENTORY_CLAIM_MODEL="$expected_model" TRIPVENTORY_CLAIM_REASONING_EFFORT="$local_effort"
+    export TRIPVENTORY_CLAIM_MODEL="${expected_run%% *}" TRIPVENTORY_CLAIM_REASONING_EFFORT="${expected_run##* }"
     bash scripts/backlog-item.sh --claim "$3"
   ) || rc=$?
   zsystem flock -u "$claim_fd"
@@ -186,7 +217,7 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
@@ -211,6 +242,12 @@ if [[ "$cmd" != /resume ]]; then
     die 'brak rozstrzygniętego zadania; model nie został uruchomiony.'
   fi
   ticket="${match[1]}"
+  if ! run="$(cd "$worktree" && run_for "$tier" "$ticket")"; then
+    git -C "$repo" worktree remove -- "$worktree" || true
+    rm -f -- "$selection/packet.md"
+    rmdir -- "$selection"
+    die 'zadanie nie poleca modelu tego launchera; model nie został uruchomiony.'
+  fi
   print -r -- "$ticket" > "$selection/ticket"
 else
   worktree="${3:A}"
@@ -234,7 +271,14 @@ cd "$worktree"
 printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
 printf 'Weryfikacja: %s\n' "$verify_mode"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
-local_model="$(model_for "$tier")"
+if [[ "$cmd" == /resume ]]; then
+  recorded="$coord/${worktree:t}/runtime"
+  if [[ -f "$recorded" && -O "$recorded" && ! -L "$recorded" ]]; then run="$(<"$recorded")"; else run="$(legacy_run_for "$tier")"; fi
+fi
+local_model="${run%% *}"
+local_effort="${run##* }"
+[[ "$local_model" == "$(model_for "$tier")" ]] || die 'zapisany model nie należy do tego launchera.'
+[[ "$local_effort" == (low|medium|high|xhigh) ]] || die 'zapisany wysiłek modelu jest nieprawidłowy.'
 args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")
 if [[ "$cmd" == /resume ]]; then
   args+=(resume --last)
