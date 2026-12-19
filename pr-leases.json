@@ -9,15 +9,6 @@
       "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
       "acquiredAt": "2026-12-19T14:16:16.153Z",
       "leaseUntil": "2026-12-19T14:36:16.153Z"
-    },
-    "new:test-engineering": {
-      "owner": "dot:test-engineering:e2e-memory-probe",
-      "key": "new:test-engineering",
-      "operation": "mutation-proven test-only E2E metrics fixture",
-      "expectedHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T14:16:16.000Z",
-      "leaseUntil": "2026-12-19T14:27:16.000Z"
     }
   }
 }
