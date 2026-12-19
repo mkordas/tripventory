@@ -541,6 +541,48 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `collected world map category emblem responds outside the old nine dp hit area`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore")
+        page.fillCompose("Search countries, cities, sights or airports", "Stonehenge")
+        val row = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        row.locator("#explore-place-open-$id").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        val visit = page.locator("#entity-mark-visited")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
+        visit.clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+        page.locator("#navigation-overview").clickCompose()
+
+        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
+        landmarks.and(page.locator("[aria-selected=true]")).waitFor()
+        val canvas = page.locator("#country-map-canvas")
+        val popup = page.locator("#collected-landmark-popup")
+        canvas.scrollComposeInMainList()
+        val map = checkNotNull(canvas.boundingBox())
+        val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        // Stonehenge is BRIEFED without bundled art. Its built-in catalogue anchor
+        // (51.1789, -1.8262) projects to (0.49577, 0.20000) on the Robinson world view.
+        // Click 14 dp east: outside the old 9 dp fallback target but inside 18 dp.
+        val x = map.x + map.width * 0.49577 + 14.0
+        val y = map.y + map.height * 0.20000
+        assertTrue(x in viewport.x..(viewport.x + viewport.width) && y in viewport.y..(viewport.y + viewport.height),
+            "Stonehenge must be inside the actual map scroll viewport")
+        val overviewUrl = page.url()
+        page.mouse().click(x, y)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Stonehenge")
+        assertEquals(overviewUrl, page.url(), "Collected landmarks name the place without leaving Overview")
+        captureEvidence("overview-collected-emblem-wide-dark")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
