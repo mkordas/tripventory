@@ -632,6 +632,8 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar
+          # Boot JAR entries are already compressed; do not deflate the archive again.
+          compression-level: 0
           overwrite: true
           path: |
             backend/build/libs/backend-*.jar
