@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:local-launcher-benchmark-scope": {
-      "owner": "deep2002-launcher-benchmark",
-      "key": "new:local-launcher-benchmark-scope",
-      "operation": "perf(ci): skip runtime benchmarks for the local launcher",
-      "expectedHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
-      "baseHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
-      "acquiredAt": "2026-12-19T19:04:06.204Z",
-      "leaseUntil": "2026-12-19T19:24:06.204Z"
-    }
-  }
+  "leases": {}
 }
