@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:317": {
+      "owner": "Dopieszczanie 2026-12-19 05:11 CET",
+      "key": "pr:317",
+      "operation": "fix(explore): recheck preview when status becomes known (TV-897)",
+      "expectedHead": "53e75e632c20881cccec084fed0b789206403380",
+      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
+      "acquiredAt": "2026-12-19T04:11:14.313Z",
+      "leaseUntil": "2026-12-19T04:31:14.313Z"
+    }
+  }
 }
