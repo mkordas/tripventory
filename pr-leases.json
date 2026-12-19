@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:460": {
-      "owner": "dot:manual:records_10:460",
-      "key": "pr:460",
-      "operation": "resolve dependency snapshot selector against current main",
-      "expectedHead": "55f5eb545053e72f7466e0acd36170cdd5f32b78",
-      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "acquiredAt": "2026-12-19T12:53:56.439Z",
-      "leaseUntil": "2026-12-19T13:08:56.439Z"
-    }
-  }
+  "leases": {}
 }
