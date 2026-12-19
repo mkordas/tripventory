@@ -519,14 +519,61 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Explore with map open shows and operates Around Me radius after location denial`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
+        val tajLabel = "Taj Mahal"
         exerciseDeniedAroundMe(beforeToggle = {
             assertThat(page.locator("#explore-search-placeholder")).hasText("Search sights and UNESCO places")
+            page.fillCompose("Search countries, cities, sights or airports", tajLabel)
+            val row = page.locator("[id^='explore-result-']")
+                .filter(Locator.FilterOptions().setHasText(tajLabel)).first()
+            row.clickComposeInMainList()
+            val preview = page.locator("[id^='explore-marker-preview-']")
+                .filter(Locator.FilterOptions().setHasText(tajLabel))
+            assertThat(preview).isVisible()
+            preview.locator("[id^='explore-preview-close-']").clickCompose()
+            assertThat(preview).isHidden()
         })
+
+        val map = page.locator("#explore-sight-map")
+        val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
+            .filter(Locator.FilterOptions().setHasText(tajLabel))
+        val firstRadius = page.locator("#explore-around-radius-0")
         val secondRadius = page.locator("#explore-around-radius-1")
+        assertThat(nearby).isVisible()
         secondRadius.clickCompose()
         assertThat(secondRadius).hasAttribute("aria-selected", "true")
-        assertThat(page.locator("#explore-around-radius-0")).hasAttribute("aria-selected", "false")
-        assertThat(page.locator("#explore-sight-map")).isVisible()
+        assertThat(firstRadius).hasAttribute("aria-selected", "false")
+        assertThat(nearby).isVisible()
+
+        // At the 25 km chip's zoom, drag west by nearly half the map width.
+        // Confirm the real marker moves; merely clicking a radius around the old origin would keep Taj Mahal.
+        map.scrollComposeIntoView()
+        val marker = page.locator(
+            "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252",
+        ).first()
+        marker.waitFor()
+        val frame = checkNotNull(map.boundingBox())
+        val markerStart = checkNotNull(marker.boundingBox()).x
+        val y = frame.y + frame.height * 0.38
+        page.mouse().move(frame.x + frame.width * 0.69, y)
+        page.mouse().down()
+        try {
+            page.mouse().move(
+                frame.x + frame.width * 0.24, y, com.microsoft.playwright.Mouse.MoveOptions().setSteps(12),
+            )
+            page.waitForCondition {
+                marker.boundingBox()?.let { markerStart - it.x >= frame.width * 0.25 } == true
+            }
+        } finally {
+            page.mouse().up()
+        }
+        // A pan alone keeps the active radius's original origin; choosing a new one must adopt the new centre.
+        assertThat(nearby).isVisible()
+        firstRadius.clickCompose()
+        assertThat(firstRadius).hasAttribute("aria-selected", "true")
+        assertThat(secondRadius).hasAttribute("aria-selected", "false")
+        assertThat(nearby).hasCount(0)
+        assertThat(page.locator("#explore-around-next-radius")).isVisible()
+        assertThat(map).isVisible()
         captureEvidence("explore-around-radius-wide")
     }
 
