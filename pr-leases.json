@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:candidate-18:350",
-      "key": "pr:350",
-      "operation": "audit and expand candidate shortlist",
-      "expectedHead": "dad4b2265ac2ff57e7c14125ef6c4a1c96672046",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:35:03.116Z",
-      "leaseUntil": "2026-12-19T11:55:03.117Z"
-    }
-  }
+  "leases": {}
 }
