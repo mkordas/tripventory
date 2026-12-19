@@ -237,6 +237,7 @@ internal data class MapNodePalette(
     val clusterBeenArc: Color,
     val clusterWantDot: Color,
     val clusterText: Color,
+    val clusterCasing: Color = Color.Unspecified,
 )
 
 internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkTheme) {
@@ -248,7 +249,8 @@ internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkThe
         selectedFill = Color(0xFFFBBF24),
         selectedHalo = Color(0x55FBBF24),
         clusterFill = Color(0xFF1E293B),
-        clusterTrack = Color(0xFF475569),
+        clusterTrack = Color(0xFF8293AA),
+        clusterCasing = Color(0xFF1E293B),
         clusterBeenArc = Color(0xFF34D399),
         clusterWantDot = Color(0xFFF59E0B),
         clusterText = Color(0xFFF8FAFC),
@@ -504,12 +506,29 @@ private fun DrawScope.drawSingleNode(
             if (item.isSelected) {
                 drawCircle(color = palette.selectedHalo, radius = radius + 6.dp.toPx(), center = center)
             }
+            val casing = palette.clusterCasing
+            if (casing != Color.Unspecified) {
+                // Both ring inks need a stable dark edge over the bright visited Atlas fill.
+                drawCircle(casing, radius + clusterStroke.width / 2f + 1.dp.toPx(), center)
+            }
             drawCircle(color = palette.clusterFill, radius = radius, center = center)
             drawCircle(color = palette.clusterTrack, radius = radius, center = center, style = clusterStroke)
             if (node.total > 0 && node.been > 0) {
                 val sweep = (node.been.toFloat() / node.total.toFloat()).coerceIn(0f, 1f) * 360f
                 val arcTopLeft = Offset(center.x - radius, center.y - radius)
                 val arcSize = Size(radius * 2f, radius * 2f)
+                // A dark endpoint/keyline separates a partial green sweep from the grey track.
+                if (casing != Color.Unspecified && node.been < node.total) {
+                    drawArc(
+                        color = casing,
+                        startAngle = -90f,
+                        sweepAngle = sweep,
+                        useCenter = false,
+                        topLeft = arcTopLeft,
+                        size = arcSize,
+                        style = Stroke(width = clusterStroke.width + 2.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
                 drawArc(
                     color = palette.clusterBeenArc,
                     startAngle = -90f,

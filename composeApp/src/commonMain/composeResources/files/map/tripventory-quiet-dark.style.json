@@ -1,0 +1,1525 @@
+{
+  "version": 8,
+  "name": "tripventory-quiet-dark",
+  "metadata": {
+    "tripventory:theme": "dark",
+    "tripventory:attribution": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap contributors",
+    "tripventory:default-language": "en",
+    "tripventory:language-layers": {
+      "en": [
+        "place-country-en",
+        "place-city-major-en",
+        "place-town-en"
+      ],
+      "pl": [
+        "place-country-pl",
+        "place-city-major-pl",
+        "place-town-pl"
+      ],
+      "de": [
+        "place-country-de",
+        "place-city-major-de",
+        "place-town-de"
+      ],
+      "es": [
+        "place-country-es",
+        "place-city-major-es",
+        "place-town-es"
+      ],
+      "fr": [
+        "place-country-fr",
+        "place-city-major-fr",
+        "place-town-fr"
+      ],
+      "it": [
+        "place-country-it",
+        "place-city-major-it",
+        "place-town-it"
+      ],
+      "pt": [
+        "place-country-pt",
+        "place-city-major-pt",
+        "place-town-pt"
+      ]
+    }
+  },
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://tiles.openfreemap.org/planet",
+      "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a> · <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> · <a href=\"https://openfreemap.org/\">OpenFreeMap</a>"
+    }
+  },
+  "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#0D1220"
+      }
+    },
+    {
+      "id": "landcover-forest",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "wood"
+      ],
+      "paint": {
+        "fill-color": "#131E26",
+        "fill-opacity": 0.92
+      }
+    },
+    {
+      "id": "landcover-park",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": [
+        "==",
+        [
+          "get",
+          "subclass"
+        ],
+        "park"
+      ],
+      "paint": {
+        "fill-color": "#131E26",
+        "fill-opacity": 0.88
+      }
+    },
+    {
+      "id": "urban",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "residential"
+      ],
+      "paint": {
+        "fill-color": "#161E2E",
+        "fill-opacity": 0.72
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#1A2740"
+      }
+    },
+    {
+      "id": "waterway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "paint": {
+        "line-color": "#1A2740",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.5,
+          16,
+          2
+        ]
+      }
+    },
+    {
+      "id": "boundary-country",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": [
+        "==",
+        [
+          "get",
+          "admin_level"
+        ],
+        2
+      ],
+      "paint": {
+        "line-color": "#343D52",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          0.5,
+          12,
+          1
+        ]
+      }
+    },
+    {
+      "id": "road-minor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "path",
+            "minor"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#1B2336",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.4,
+          16,
+          1.5
+        ]
+      },
+      "minzoom": 12
+    },
+    {
+      "id": "road-secondary",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "secondary",
+            "tertiary"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#20293B",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          0.35,
+          16,
+          2
+        ]
+      },
+      "minzoom": 9
+    },
+    {
+      "id": "road-major",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "in",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "literal",
+          [
+            "motorway",
+            "trunk",
+            "primary"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#252D40",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.4,
+          16,
+          2.5
+        ]
+      }
+    },
+    {
+      "id": "place-country-en",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-en",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-en",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-pl",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pl"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-pl",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pl"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-pl",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pl"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-de",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:de"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-de",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:de"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-de",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:de"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-es",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:es"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-es",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:es"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-es",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:es"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-fr",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-fr",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-fr",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-it",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:it"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-it",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:it"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-it",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:it"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country-pt",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "minzoom": 2,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pt"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          10,
+          8,
+          13
+        ],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city-major-pt",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          5
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pt"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          10,
+          12,
+          13
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-town-pt",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "minzoom": 9,
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:pt"
+          ],
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          10,
+          14,
+          12
+        ],
+        "text-max-width": 8,
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": "#8E97AE",
+        "text-halo-color": "#0D1220",
+        "text-halo-width": 1.2
+      }
+    }
+  ]
+}
