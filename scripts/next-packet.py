@@ -103,7 +103,7 @@ def packet(ticket, root=ROOT, tracked=()):
     for hint in list(dict.fromkeys(touch_hints(ticket, tracked)))[:8]:
         print(hint)
     print("PRECLAIM Confirm scope, acceptance and applicable contracts; for UI, pin an existing reference and views. "
-          "If a decision, prerequisite or evidence plan is missing, stop before claim. No automatic alternate ticket.")
+          "Apply AGENTS adaptive scope; stop for unresolved binding decisions, external prerequisites or missing evidence plans. No automatic alternate ticket.")
     if next_id:
         print(f"CLAIM Use the pinned launcher if supplied; otherwise bash scripts/backlog-item.sh --claim-direct {next_id[1]} once. "
               "Do not infer model metadata or retry an uncertain claim.")
