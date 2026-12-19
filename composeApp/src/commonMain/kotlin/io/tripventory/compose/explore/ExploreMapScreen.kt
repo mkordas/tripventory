@@ -75,6 +75,7 @@ import io.tripventory.compose.explore.lens.SurpriseMe
 import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
 import io.tripventory.compose.explore.lens.aroundMeZoom
 import io.tripventory.compose.explore.lens.uncollectedPlaceIds
+import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
@@ -85,8 +86,10 @@ import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Primary map-first Explore experience (`TV-808`):
@@ -180,20 +183,21 @@ internal fun ExploreMapScreen(
     val oneShotLocation = rememberOneShotLocation()
     LaunchedEffect(aroundMeSession?.id) {
         val session = aroundMeSession ?: return@LaunchedEffect
-        oneShotLocation { result ->
-            if (aroundMeSession?.id != session.id) return@oneShotLocation
-            val sample = result.sample
-            val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }
-            val currentRadiusIndex = aroundMeSession?.radiusIndex ?: session.radiusIndex
-            aroundMeSession = session.copy(
-                origin = origin ?: viewModel.camera.center,
-                locationResolved = origin != null,
-                radiusIndex = currentRadiusIndex,
-            )
-            if (origin != null) {
-                viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
-                viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
-            }
+        val pending = CompletableDeferred<OneShotLocationResult>()
+        oneShotLocation { pending.complete(it) }
+        val result = withTimeoutOrNull(12_000L) { pending.await() }
+        if (aroundMeSession?.id != session.id) return@LaunchedEffect
+        val sample = result?.sample
+        val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }
+        val currentRadiusIndex = aroundMeSession?.radiusIndex ?: session.radiusIndex
+        aroundMeSession = session.copy(
+            origin = origin ?: viewModel.camera.center,
+            locationResolved = origin != null,
+            radiusIndex = currentRadiusIndex,
+        )
+        if (origin != null) {
+            viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
+            viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
     }
 
