@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:asia-africa-25:350",
-      "key": "pr:350",
-      "operation": "audit and expand Africa and Asia candidate shortlist",
-      "expectedHead": "856cd057aa9044c76fdf2939e07d38bb90725618",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:40:16.053Z",
-      "leaseUntil": "2026-12-19T13:00:16.053Z"
-    }
-  }
+  "leases": {}
 }
