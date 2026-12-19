@@ -141,3 +141,29 @@ data class AirportConnectionFlightsPageDto(
     val totalCount: Long = 0,
     val hasNext: Boolean = false
 )
+
+/**
+ * TV-347: one private "Lost to Time" contact. A flown endpoint (stored airport id, resolved by date at import) whose airport is
+ * CLOSED with a vault row, and whose recorded local day is strictly before [closedOn]. Carries no tier, points or aircraft claim.
+ */
+@Serializable
+data class LostToTimeContactDto(
+    val flightId: String,
+    val flightNumber: String? = null,
+    val airportId: String,
+    val airportName: String,
+    /** The code the airport held on [localDate]; null when no dated code is known. */
+    val iataCode: String? = null,
+    /** DEPARTURE (takeoff there, dated by departure day) or ARRIVAL (actual landing there, dated by landing day). */
+    val contact: String,
+    val localDate: String,
+    val closedOn: String,
+    val closureSource: String
+)
+
+@Serializable
+data class LostToTimeShelfDto(
+    val items: List<LostToTimeContactDto> = emptyList(),
+    /** Contacts beyond the bounded [items] list. */
+    val remaining: Int = 0
+)

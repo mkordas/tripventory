@@ -170,10 +170,11 @@ internal object WorldMapData {
         val loadedRings = rings
         val hits = linkedSetOf<String>()
         for (ring in loadedRings) {
-            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, expandedGroups)) continue
+            // Reject distant rings before evaluating the country-definition switches.
             if (longitude < ring.minLon || longitude > ring.maxLon || latitude < ring.minLat || latitude > ring.maxLat) {
                 continue
             }
+            if (!isVisibleKey(ring.countryKey, includeUkConstituents, includeIsoExpanded, includeDisputedOverlays, expandedGroups)) continue
             if (contains(ring.coordinates, longitude, latitude)) {
                 hits.add(ring.countryKey)
             }

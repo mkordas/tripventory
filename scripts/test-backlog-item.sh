@@ -307,5 +307,41 @@ GIT
     [[ -z "$("$real_git" status --porcelain)" ]]
 )
 
+# Sprint policy: auto-select only in scope; direct claims retain existing rules.
+(
+set -eu
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/status"
+cat >"$tmp/tickets.md" <<'EOT'
+### TV-990 - Unrelated high-priority feature
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/unrelated
+
+### TV-991 - Sprint focus feature
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/focus
+EOT
+export SKIP_GH=1 OPEN_PRS_TEXT='' STATUS_DIR="$tmp/status" BACKLOG_FILE="$tmp/backlog.md"
+dispatch() { bash "$root/scripts/backlog-item.sh" "$@"; }
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+[[ "$(dispatch --next med)" == *TV-990* ]]
+{ echo '<!-- active-sprint-next: TV-991 -->'; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
+[[ "$(dispatch --next med)" == *TV-991* ]]
+wave="$(dispatch --wave med)"
+[[ "$wave" == "TV-991 "* && "$wave" != *$'\n'* ]]
+[[ "$(dispatch --ready med)" == *TV-990* ]]
+dispatch --claimable TV-990
+if OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med >"$tmp/blocked" 2>&1; then
+    echo 'Must not fall back outside the sprint'; exit 1
+fi
+grep -Fq 'No ready unclaimed tickets for med in the active sprint' "$tmp/blocked"
+[[ -z "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --wave med)" ]]
+for invalid in '<!-- active-sprint-next: TV-999 -->' '<!-- active-sprint-next: TV-991, TV-991 -->' '<!-- active-sprint-next: -->'; do
+    { echo "$invalid"; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
+    if dispatch --doctor >"$tmp/blocked" 2>&1; then echo 'Invalid sprint list accepted'; exit 1; else [[ "$?" == 2 ]]; fi
+    grep -Fq 'Invalid active sprint ticket list' "$tmp/blocked"
+done
+printf 'Sprint dispatch tests passed\n'
+)
 bash "$root/scripts/test-claim-integration.sh"
 echo "OK backlog-item self-test passed"

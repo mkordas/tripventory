@@ -15,6 +15,7 @@ import io.tripventory.shared.api.AirportConnectionFlightsPageDto
 import io.tripventory.shared.api.AirportConnectionsDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportProfileDto
+import io.tripventory.shared.api.LostToTimeShelfDto
 import kotlinx.serialization.json.Json
 
 interface AirportDirectoryApi {
@@ -25,6 +26,8 @@ interface AirportDirectoryApi {
         throw UnsupportedOperationException("Airport connections are not supported by this AirportDirectoryApi")
     suspend fun airportConnectionFlights(airportId: String, otherAirportId: String, page: Int = 0, size: Int = 20): AirportConnectionFlightsPageDto =
         throw UnsupportedOperationException("Airport connections are not supported by this AirportDirectoryApi")
+    /** TV-347: the user's private pre-closure contacts with vaulted airports. */
+    suspend fun lostToTime(): LostToTimeShelfDto = LostToTimeShelfDto()
 }
 
 class KtorAirportDirectoryApi(
@@ -56,6 +59,10 @@ class KtorAirportDirectoryApi(
             parameter("page", page)
             parameter("size", size)
         }.body()
+    }
+
+    override suspend fun lostToTime(): LostToTimeShelfDto = call { token ->
+        http.get("$baseUrl/api/v1/airports/lost-to-time") { auth(token) }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {

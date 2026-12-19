@@ -412,6 +412,7 @@ def main():
             raise ValueError("not a GitHub owner/repository")
         return wait(repo, opts)
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
+        show(3, [], [])
         print(f"CI status unavailable: {exc}", file=sys.stderr)
         return 3
 

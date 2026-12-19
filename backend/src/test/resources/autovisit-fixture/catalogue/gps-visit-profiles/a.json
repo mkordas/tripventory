@@ -1,0 +1,114 @@
+{
+ "profiles": [
+  {
+   "exclusions": [
+    {
+     "circle": {
+      "lat": 48.857,
+      "lon": 2.295,
+      "radiusM": 20
+     },
+     "id": "road",
+     "kind": "ROAD"
+    }
+   ],
+   "exclusionsReviewed": true,
+   "geoEntityId": "a0000000-0000-4000-8000-000000000001",
+   "mode": "AUTO",
+   "pointRole": "VISIT_ZONE",
+   "reviewedOn": "2026-12-01",
+   "reviewer": "fixture-reviewer",
+   "sources": [
+    {
+     "attribution": "Synthetic test fixture",
+     "licence": "CC0-1.0",
+     "url": "https://example.org/synthetic-plan"
+    }
+   ],
+   "version": 1,
+   "visitZones": [
+    {
+     "id": "grounds",
+     "rings": [
+      [
+       [
+        2.29,
+        48.857
+       ],
+       [
+        2.3,
+        48.857
+       ],
+       [
+        2.3,
+        48.861
+       ],
+       [
+        2.29,
+        48.861
+       ],
+       [
+        2.29,
+        48.857
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "geoEntityId": "a0000000-0000-4000-8000-000000000002",
+   "mode": "OFF",
+   "offReason": "UNSAFE",
+   "pointRole": "VISIT_ZONE",
+   "version": 1
+  },
+  {
+   "exclusionsReviewed": true,
+   "geoEntityId": "a0000000-0000-4000-8000-000000000003",
+   "mode": "AUTO",
+   "pointRole": "VISIT_ZONE",
+   "reviewedOn": "2026-12-01",
+   "reviewer": "fixture-reviewer",
+   "sources": [
+    {
+     "attribution": "Synthetic test fixture",
+     "licence": "CC0-1.0",
+     "url": "https://example.org/synthetic-plan"
+    }
+   ],
+   "version": 1,
+   "visitZones": [
+    {
+     "id": "bridge",
+     "rings": [
+      [
+       [
+        2.29,
+        48.857
+       ],
+       [
+        2.3,
+        48.857
+       ],
+       [
+        2.3,
+        48.861
+       ],
+       [
+        2.29,
+        48.861
+       ],
+       [
+        2.29,
+        48.857
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "schemaVersion": 1,
+ "shard": "a"
+}

@@ -1,0 +1,9 @@
+{
+  "checkpoints": [
+    ["explore-history-retry-ready-wide", "desktop"],
+    ["explore-history-retry-loading-wide", "desktop"]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/ExploreHistoryWebE2ETest.kt"
+  ]
+}

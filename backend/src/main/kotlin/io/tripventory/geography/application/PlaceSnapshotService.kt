@@ -1,6 +1,8 @@
 package io.tripventory.geography.application
 
 import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.autovisit.VisitPlaceFacts
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -99,7 +101,8 @@ class PlaceSnapshotService(
     @Value("\${tripventory.places.snapshot-max-cities:8000}")
     private val maxCities: Int = DEFAULT_MAX_CITIES,
     private val unesco: UnescoCatalogLoader = UnescoCatalogLoader(),
-    private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader()
+    private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader(),
+    private val visitProfiles: VisitProfileCatalogLoader = VisitProfileCatalogLoader()
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
@@ -134,7 +137,8 @@ class PlaceSnapshotService(
             unesco.kindsByRef.mapValues { it.value.name }.toSortedMap(),
             curatedSights.catalogs.associate { catalog ->
                 catalog.collectionCode to catalog.entries.map { it.geoEntityId.toString() }.sorted()
-            }.toSortedMap()
+            }.toSortedMap(),
+            visitProfiles.bundle.version
         )
         return PlaceSnapshot(versionOf(places, edition), places, edition).also { cached = Cached(it, now) }
     }
@@ -175,10 +179,35 @@ class PlaceSnapshotService(
             parentCountryIds = countries.map { it.geoEntityId }.sorted(),
             worldSetCodes = sets,
             searchRank = null,
-            explore = row.explore.copy(
-                countryIso3s = countryIso3s,
-                continentCodes = countryIso3s.mapNotNull { continents.assignmentOf(it)?.productContinent?.name }.distinct().sorted(),
-                unescoRef = row.unescoRef
+            explore = withAutoVisit(row, countries, countryIso3s)
+        )
+    }
+
+    /** Resolves the reviewed automatic-visit mode; only a non-`OFF` place ships its profile geometry (TV-819). */
+    private fun withAutoVisit(row: AttractionSnapshotRow, countries: List<SnapshotCountryParent>, countryIso3s: List<String>): ExploreMetadata {
+        val bundle = visitProfiles.bundle
+        val resolved = bundle.resolve(
+            VisitPlaceFacts(
+                geoEntityId = row.geoEntityId.toString(),
+                lifecycleStatus = row.lifecycleStatus,
+                categoryCode = row.categoryCode,
+                unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
+                countryCount = countries.size,
+                componentCount = row.explore.componentPoints.size
+            )
+        )
+        return row.explore.copy(
+            countryIso3s = countryIso3s,
+            continentCodes = countryIso3s.mapNotNull { continents.assignmentOf(it)?.productContinent?.name }.distinct().sorted(),
+            unescoRef = row.unescoRef,
+            profileVersion = bundle.version,
+            autoVisit = resolved.mode.name,
+            // The detector has no class table. Export the stricter thresholds without
+            // changing the reviewed profile's identity, version or geometry.
+            visitProfile = resolved.profile?.takeIf { resolved.mode != AutoVisitMode.OFF }?.copy(
+                dwellSeconds = resolved.dwellSeconds,
+                maxAccuracyM = resolved.maxAccuracyM,
+                maxSpeedMps = resolved.maxSpeedMps
             )
         )
     }

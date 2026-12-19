@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    ["lost-to-time-wide", "desktop"],
+    ["lost-to-time-phone", "mobile"],
+    ["lost-to-time-flight-wide", "desktop"],
+    ["lost-to-time-flight-phone", "mobile"],
+    ["lost-to-time-empty-phone", "mobile"],
+    ["lost-to-time-error-phone", "mobile"],
+    ["lost-to-time-error-wide", "desktop"],
+    ["lost-to-time-focus-wide", "desktop"],
+    ["lost-to-time-recovered-wide", "desktop"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/losttotimeshelf.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/historicalflightswebe2etest.kt"
+  ]
+}

@@ -130,3 +130,35 @@ class LocalReferenceDataSeeder(
         val cityId: String, val countryId: String, val lat: Double, val lon: Double, val timeZoneId: String
     )
 }
+
+/** Seed the fictional browser fixture after AirportFacetSeeder (order 30) reconciles the real manifest. */
+@Component
+@Profile("local")
+@Order(40)
+class LocalHistoricAirportFixtureSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) {
+        val germanyId = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'DE'",
+            UUID::class.java
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Sample Harbour Airport', 'CLOSED') ON CONFLICT (id) DO NOTHING",
+            FIXTURE_ID
+        )
+        // A previous startup already inserted this row; reconciliation removed its
+        // unsourced-for-production fields. Restore only the reserved synthetic airport.
+        jdbc.update(
+            """INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id, latitude, longitude,
+                   timezone_id, operational_to, vaulted_historic_tier, vaulted_source)
+               VALUES (?, 'X0Z', ?, 53.55, 10.00, 'Europe/Berlin', DATE '1998-07-06', 'MYTHIC', 'LOCAL_FIXTURE')
+               ON CONFLICT (geo_entity_id) DO UPDATE SET operational_to = EXCLUDED.operational_to,
+                   vaulted_historic_tier = EXCLUDED.vaulted_historic_tier, vaulted_source = EXCLUDED.vaulted_source
+               WHERE airport_detail.current_iata_code = 'X0Z'""".trimIndent(),
+            FIXTURE_ID, germanyId
+        )
+    }
+
+    private companion object {
+        val FIXTURE_ID = UUID.fromString("30000000-0000-4000-8000-000000000004")
+    }
+}

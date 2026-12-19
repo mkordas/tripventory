@@ -588,8 +588,15 @@ jobs:
             fi
           fi
           printf 'cacheable=%s\n' "$cacheable" >> "$GITHUB_OUTPUT"
-      - name: Save production Wasm distribution from main
-        if: steps.web-build.outputs.cacheable == 'true' && steps.wasm-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      # A PR cache lives under its own merge ref, so it is available only to runs of this PR, never to main.
+      - name: Save exact production Wasm cache
+        if: >-
+          steps.web-build.outputs.cacheable == 'true' &&
+          steps.wasm-cache.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/main' ||
+            (github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.full_name == github.repository &&
+              github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)))
         uses: actions/cache/save@v5
         with:
           path: |
