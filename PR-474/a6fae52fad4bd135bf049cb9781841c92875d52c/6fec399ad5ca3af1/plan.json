@@ -1,7 +1,7 @@
 {
   "pr": 474,
-  "head": "4131ff0392afeaf3d04af0c84cf6385d10c7fcf8",
-  "revision": "4131ff0392afeaf3d04af0c84cf6385d10c7fcf8",
+  "head": "a6fae52fad4bd135bf049cb9781841c92875d52c",
+  "revision": "a6fae52fad4bd135bf049cb9781841c92875d52c",
   "spec": "dark-only-overview-phone, dark-only-overview-wide, flight-list-phone, flight-detail-phone-dark, airport-card-phone, trips-phone, rarest-finds-phone-dark, personal-records-elevation-phone, wrapped-studio-cards-phone, quick-capture-phone, collections-phone, logbook-phone-dark",
   "views": [
     "dark-only-overview-phone",
@@ -32,5 +32,5 @@
     "trips-phone": "mobile",
     "wrapped-studio-cards-phone": "mobile"
   },
-  "key": "47443d49ce61ec76"
+  "key": "6fec399ad5ca3af1"
 }
