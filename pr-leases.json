@@ -27,15 +27,6 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
-    },
-    "pr:381": {
-      "owner": "dot:381-lost-to-time:1797643959644",
-      "key": "pr:381",
-      "operation": "Sync main Lost to Time keyboard regression fix",
-      "expectedHead": "1c9db1dd153853ac9b1e2bb68fc75eb66d7352f4",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:32:39.644Z",
-      "leaseUntil": "2026-12-19T01:40:39.644Z"
     }
   }
 }
