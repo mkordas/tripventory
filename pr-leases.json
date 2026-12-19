@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:424": {
-      "owner": "dot:retry:424:1797646372988",
-      "key": "pr:424",
-      "operation": "restore mandatory first PR body heading without changing code",
-      "expectedHead": "2fae1f95af0ebd8541de94bb17e8d43b290a902d",
-      "baseHead": "984933e34130327007b07141f132c4472825775f",
-      "acquiredAt": "2026-12-19T02:12:55.470Z",
-      "leaseUntil": "2026-12-19T02:32:55.470Z"
-    }
-  }
+  "leases": {}
 }
