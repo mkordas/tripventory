@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "interaction2037-344-exit-popup",
+      "key": "pr:344",
+      "operation": "fix(explore): remove the dismissed Web sort menu before the next input",
+      "expectedHead": "3f72ef382b03513bf3eb314307005a984d7cc730",
+      "baseHead": "25ea64522615b8d9a3d98e1c82a42143d4659053",
+      "acquiredAt": "2026-12-19T19:39:25.995Z",
+      "leaseUntil": "2026-12-19T19:59:25.995Z"
+    }
+  }
 }
