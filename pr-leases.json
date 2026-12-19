@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "deep802",
-      "key": "pr:344",
-      "operation": "fix(wrapped): distinguish an empty card deck from available ratings",
-      "expectedHead": "4afff5472a5cf268c97a8bba15301812ddde11d4",
-      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
-      "acquiredAt": "2026-12-19T07:02:44.304Z",
-      "leaseUntil": "2026-12-19T07:22:44.304Z"
-    }
-  }
+  "leases": {}
 }
