@@ -991,21 +991,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-sight-map")
         prepareSignatureEvidence(map)
         val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
-        readyClusters.first().waitFor()
-        val source = readyClusters.evaluateAll("""
-            nodes => nodes.flatMap(n => {
-                const b = n.getBoundingClientRect();
-                const map = document.getElementById("explore-sight-map");
-                if (!map) return [];
-                const m = map.getBoundingClientRect();
-                const x = b.x + b.width / 2, y = b.y + b.height / 2;
-                // Keep the tap away from map edges, control overlay, and bottom chrome.
-                return x > m.left + 18 && x < m.right - 46 && y > m.top + 16 &&
-                    y < m.bottom - 16 && y > 0 && y < window.innerHeight - 100 ? [n.id] : [];
-            })
-        """.trimIndent())
-        val clusterId = (source as List<*>).firstOrNull()?.toString()
-            ?: error("No fully visible drawn cluster at the phone Explore overview")
+        fun targetCluster(): Locator? {
+            val viewport = requireNotNull(page.viewportSize())
+            val m = map.boundingBox() ?: return null
+            return readyClusters.all().firstOrNull { candidate ->
+                val b = candidate.boundingBox() ?: return@firstOrNull false
+                val x = b.x + b.width / 2
+                val y = b.y + b.height / 2
+                // Playwright resolves Compose's shadow-root semantics and returns viewport CSS coordinates.
+                // Leave clearance for the map controls and bottom navigation before sending a real touch.
+                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 16 &&
+                    y < m.y + m.height - 16 && y > 0 && y < viewport.height - 100
+            }
+        }
+        page.waitForCondition { targetCluster() != null }
+        val clusterId = checkNotNull(checkNotNull(targetCluster()).getAttribute("id"))
         val cluster = page.locator("[id='$clusterId']")
         val key = clusterId.removePrefix("explore-map-cluster-art-")
         val previousZoom = key.substringBefore('/').toInt()
