@@ -448,6 +448,8 @@ internal fun ExploreMapScreen(
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Keep search usable when the preview action is present beside the translated map controls.
             val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            // A wrapped toolbar may still have enough room for the full hint.
+            val shortSearchHint = maxWidth < 520.dp * fontScale
             if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -468,9 +470,7 @@ internal fun ExploreMapScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // A wide content column can still wrap the toolbar when the preview action is present.
-                        // Shorten the hint only for genuinely narrow or enlarged-text content, not every wrapped toolbar.
-                        searchField(Modifier.weight(1f), true, maxWidth < 520.dp * fontScale)
+                        searchField(Modifier.weight(1f), true, shortSearchHint)
                         lensActions(true)
                     }
                     FlowRow(
