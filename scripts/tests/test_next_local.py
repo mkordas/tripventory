@@ -289,9 +289,13 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn('model_provider="openai"', self.events()[-1])
 
     def test_low_uses_same_approval_free_path(self):
-        result = self.launch("/next", "low", FIXTURE_TIER="Low")
+        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
+        self.assertEqual("packet --next low", self.events()[0])
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"] * 2, self.run_events())
+        worktree, = self.root.iterdir()
+        self.assertTrue(worktree.name.startswith("low-"))
         self.assertIn("--profile go --model glm-5.3", self.events()[-1])
         self.assertIn("--ask-for-approval never", self.events()[-1])
 
