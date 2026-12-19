@@ -499,6 +499,42 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `check-in copy sends only the selected value and keeps the booking code private`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+            openSeededFlight("SCHEDULED")
+            page.setViewportSize(390, 844)
+            val copyNumber = page.locator("#flight-detail-copy-number")
+            copyNumber.waitFor()
+            assertEquals(0, page.locator("#flight-detail-copy-booking").count(), "No booking code must not offer a copy action")
+            copyNumber.clickCompose()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+
+            page.locator("#flight-detail-booking-edit").clickCompose()
+            page.fillCompose("Booking code", "Q7X5Z9")
+            page.locator("#flight-detail-booking-save").clickCompose()
+            val copyBooking = page.locator("#flight-detail-copy-booking")
+            copyBooking.waitFor()
+            assertEquals(0, page.getByText("Q7X5Z9", Page.GetByTextOptions().setExact(true)).count())
+            assertEquals(0, page.locator("[aria-label*='Q7X5Z9']").count())
+            copyBooking.scrollComposeInMainList()
+            copyBooking.clickCompose()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "Q7X5Z9" }
+            assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+            captureEvidence("flight-check-in-copy-phone")
+
+            page.setViewportSize(1440, 1000)
+            page.locator("#flight-header-wide").waitFor()
+            copyNumber.clickCompose()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+            captureEvidence("flight-check-in-copy-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `flight detail adapts across widths and keeps booking and corrected duration coherent`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
@@ -535,7 +571,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Booking code", "ABC123")
         page.locator("#flight-detail-booking-save").clickCompose()
         page.locator("#flight-detail-booking").waitFor()
-        page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(0, page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).count(), "Saved booking code is not rendered outside the explicit editor")
+        page.locator("#flight-detail-copy-booking").waitFor()
 
         val edit = page.locator("#flight-actual-toggle")
         revealBelow(edit)
