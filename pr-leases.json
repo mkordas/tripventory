@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:merge1650:comparison-input",
-      "key": "pr:344",
-      "operation": "fix(explore): use the map keyboard bridge for editorial comparison search",
-      "expectedHead": "6a52ae23e9ce1dfbfd5069c52e0d97282709a1cd",
-      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
-      "acquiredAt": "2026-12-19T15:50:15.695Z",
-      "leaseUntil": "2026-12-19T16:10:15.695Z"
-    }
-  }
+  "leases": {}
 }
