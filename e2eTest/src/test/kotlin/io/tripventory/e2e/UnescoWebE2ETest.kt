@@ -537,7 +537,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-sight-map")).isVisible()
         page.locator("#explore-lens-around").clickComposeInMainList()
         assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
-        val nearby = page.locator("[id^='explore-result-']")
+        val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
             .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(nearby).isVisible()
         captureEvidence("explore-around-granted-wide")
