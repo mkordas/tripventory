@@ -109,7 +109,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.keyboard().press("Enter")
             return
         }
-        error("Tab did not reach $tag on ${page.url()}")
+        // Report the flight editor separately from truly unreachable Records focus.
+        val editorOpen = page.locator("#origin-airport-field").count() > 0
+        val recordsMounted = page.locator("#personal-records").count() > 0
+        val targetMounted = page.locator("#$tag").count() > 0
+        error("Tab did not reach $tag on ${page.url()}; flightEditorOpen=$editorOpen, " +
+            "recordsMounted=$recordsMounted, targetMounted=$targetMounted")
     }
 
     private fun assertRecordSource(sight: String) {
@@ -154,7 +159,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/flights")
         page.locator("[id^='flight-item-']").first().waitFor()
+        val editor = page.locator("#origin-airport-field")
+        assertThat(editor).hasCount(0)
         page.locator("#flight-airport-tools").clickComposeInMainList()
+        assertThat(editor).hasCount(0)
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
