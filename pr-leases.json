@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:436": {
-      "owner": "Recovery 2026-12-19 07:23 CET #436",
-      "key": "pr:436",
-      "operation": "merge main into PR branch",
-      "expectedHead": "91382739df0ae807f87f841e362faacaefdf6da9",
-      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
-      "acquiredAt": "2026-12-19T06:25:29.869Z",
-      "leaseUntil": "2026-12-19T06:45:29.869Z"
-    }
-  }
+  "leases": {}
 }
