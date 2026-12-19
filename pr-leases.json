@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:recovery453:344",
+      "key": "pr:344",
+      "operation": "integrate main into PR branch and resolve three Wrapped conflicts",
+      "expectedHead": "0b5457bf99d1788beaa9be8643484fa9c3184f56",
+      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
+      "acquiredAt": "2026-12-19T03:54:24.831Z",
+      "leaseUntil": "2026-12-19T04:14:24.831Z"
+    }
+  }
 }
