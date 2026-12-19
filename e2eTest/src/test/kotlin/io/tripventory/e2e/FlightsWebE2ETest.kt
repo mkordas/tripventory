@@ -75,7 +75,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
-        val sight = openPersonalElevationRecords(bottomInset = 24.0)
+        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         captureEvidence("personal-records-elevation-wide")
         tabAndEnter("record-observed-highest")
         assertRecordSource(sight)
@@ -109,7 +109,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.keyboard().press("Enter")
             return
         }
-        error("Tab did not reach $tag on ${page.url()}")
+        // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
+        val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
+        val offlineOriginMounted = page.locator("#manual-origin").count() > 0
+        val recordsMounted = page.locator("#personal-records").count() > 0
+        val targetMounted = page.locator("#$tag").count() > 0
+        error("Tab did not reach $tag on ${page.url()}; flightEditorOpen=$flightEditorOpen, " +
+            "offlineOriginMounted=$offlineOriginMounted, recordsMounted=$recordsMounted, targetMounted=$targetMounted")
     }
 
     private fun assertRecordSource(sight: String) {
@@ -125,7 +131,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
     }
 
-    private fun openPersonalElevationRecords(bottomInset: Double): String {
+    private fun openPersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false): String {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         // Seed measurements before the browser reads any Explore revision.
         // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
@@ -154,7 +160,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/flights")
         page.locator("[id^='flight-item-']").first().waitFor()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val editor = page.locator("#close-flight-editor, #origin-airport-field")
+        assertThat(editor).hasCount(0)
+        if (keyboardTools) {
+            tabAndEnter("flight-airport-tools")
+            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
+        } else {
+            page.locator("#flight-airport-tools").clickComposeInMainList()
+        }
+        assertThat(editor).hasCount(0)
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
