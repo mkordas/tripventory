@@ -928,8 +928,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
             stableFrames >= 3
         }
         val point = checkNotNull(previous)
-        page.mouse().click(point.x, point.y)
+        // Pins preserve the parent preview. Its separate action opens the parent detail.
+        val expectedParent = checkNotNull(preview.getAttribute("id"))
+        val parentId = expectedParent.removePrefix("explore-marker-preview-")
+        assertTrue(point.id.startsWith("explore-component-$parentId-"))
+        if (phone) {
+            page.touchscreen().tap(point.x, point.y)
+        } else {
+            page.mouse().click(point.x, point.y)
+        }
         preview.waitFor()
+        assertEquals(expectedParent, preview.getAttribute("id"))
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
     }

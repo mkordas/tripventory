@@ -79,6 +79,7 @@ import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.explore.ExplorePlace
@@ -875,9 +876,8 @@ private fun ExploreInteractiveMapPane(
                     }
                 },
                 onAuxiliaryTap = { tap ->
-                    val hit = selectedPlace != null && componentPoints.any { (_, point) ->
-                        (viewModel.camera.project(point) - tap).getDistance() <= componentHitRadiusPx
-                    }
+                    val hit = selectedPlace != null &&
+                        hitsSerialComponent(tap, componentPoints, viewModel.camera, componentHitRadiusPx)
                     if (hit) viewModel.selectPlace(selectedPlace?.id)
                     hit
                 },
