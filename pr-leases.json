@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:456": {
-      "owner": "dot:polish1241:dependency-actions",
-      "key": "pr:456",
-      "operation": "ci: pin dependency submission actions to reviewed releases",
-      "expectedHead": "53dc0f0ae6b194b58a5284e5f69d42f7ad2a6c1e",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:42:46.165Z",
-      "leaseUntil": "2026-12-19T12:02:46.165Z"
-    }
-  }
+  "leases": {}
 }
