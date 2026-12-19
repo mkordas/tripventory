@@ -35,7 +35,7 @@ enum class ExploreSheetStop { PEEK, HALF, FULL }
 
 /** Result of tapping a [MapNode] on the Explore map. */
 internal sealed interface ExploreNodeTapOutcome {
-    data class OpenEntity(val id: String) : ExploreNodeTapOutcome
+    data class ShowPreview(val id: String) : ExploreNodeTapOutcome
     data class ShowOverlap(val cluster: MapNode.Cluster) : ExploreNodeTapOutcome
     data object ZoomedCluster : ExploreNodeTapOutcome
 }
@@ -602,8 +602,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return UnescoKind.entries.associateWith { counts[it] ?: 0 }
     }
 
-    /** Records [placeId] as selected without changing camera bounds, preserving selection on return. */
-    fun selectPlace(placeId: String) {
+    /** Selects or clears a place without moving the camera. */
+    fun selectPlace(placeId: String?) {
         _uiState.value = _uiState.value.copy(selectedPlaceId = placeId, overlapCluster = null)
     }
 
@@ -636,13 +636,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun onMapNodeTapped(node: MapNode): ExploreNodeTapOutcome = when (node) {
         is MapNode.Place -> {
             _uiState.value = _uiState.value.copy(selectedPlaceId = node.id, overlapCluster = null)
-            ExploreNodeTapOutcome.OpenEntity(node.id)
+            ExploreNodeTapOutcome.ShowPreview(node.id)
         }
         is MapNode.Cluster -> {
             if (node.isOverlap || camera.integerZoom >= MapCameraState.MAX_ZOOM.toInt()) {
+                val nextPlaceId = nextOverlapSelection(node, _uiState.value.selectedPlaceId)
                 _uiState.value = _uiState.value.copy(
                     overlapCluster = node,
-                    selectedPlaceId = node.topPlaceId,
+                    selectedPlaceId = nextPlaceId,
                     sheetStop = if (_uiState.value.sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else _uiState.value.sheetStop,
                 )
                 ExploreNodeTapOutcome.ShowOverlap(node)
@@ -815,13 +816,30 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val validOverlap = base.overlapCluster?.let { existing ->
             nodes.filterIsInstance<MapNode.Cluster>().firstOrNull { it.key == existing.key }
         }
+        // A refresh or a Been/Want action can change membership without changing the controls.
+        // Panning alone must preserve selection, and must not run a global query.
+        val previous = _uiState.value
+        val membershipChanged = previous.statusFilterPending || base.query.filter != previous.query.filter ||
+            base.catalogue !== previous.catalogue || exploreState != previous.stateSnapshot.state
+        val selected = base.selectedPlaceId?.takeIf { id ->
+            !membershipChanged || id in viewportResult.ids ||
+                id in index.query(scopedQuery.copy(bounds = null), exploreState).ids
+        }
         return base.copy(
+            selectedPlaceId = selected,
             viewportResult = viewportResult,
             displayedIds = displayedIds,
             nodes = nodes,
             overlapCluster = validOverlap,
         )
     }
+}
+
+internal fun nextOverlapSelection(cluster: MapNode.Cluster, currentPlaceId: String?): String {
+    val members = cluster.memberIds
+    if (members.isEmpty()) return cluster.topPlaceId
+    val current = members.indexOfFirst { it == currentPlaceId }
+    return if (current < 0) members.first() else members[(current + 1) % members.size]
 }
 
 /**

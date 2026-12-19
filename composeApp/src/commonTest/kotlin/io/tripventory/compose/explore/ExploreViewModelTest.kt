@@ -127,6 +127,17 @@ class ExploreViewModelTest {
     )
 
     @Test
+    fun `place tap opens marker preview without opening entity page`() = runTest {
+        val place = MapNode.Place("p-preview", GeoPoint(48.8584, 2.2945))
+        val vm = ExploreViewModel("acct-preview")
+
+        val outcome = vm.onMapNodeTapped(place)
+
+        assertTrue(outcome is ExploreNodeTapOutcome.ShowPreview)
+        assertEquals("p-preview", vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
     fun `list counts and map counting nodes agree across zooms and ink states`() = runTest {
         val places = basePlaces()
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
@@ -282,6 +293,11 @@ class ExploreViewModelTest {
         assertEquals(cluster, vm.uiState.value.overlapCluster)
         assertEquals("p-col-a", vm.uiState.value.selectedPlaceId)
 
+        vm.onMapNodeTapped(cluster)
+        assertEquals("p-col-b", vm.uiState.value.selectedPlaceId)
+        vm.onMapNodeTapped(cluster)
+        assertEquals("p-col-a", vm.uiState.value.selectedPlaceId)
+
         vm.dismissOverlap()
         assertNull(vm.uiState.value.overlapCluster)
     }
@@ -375,6 +391,71 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `selection survives a matching query and closes when a new filter excludes it`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-preview-filter")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.selectPlace("p-fjord")
+        vm.setQueryText("Fjord")
+        assertEquals("p-fjord", vm.uiState.value.selectedPlaceId)
+
+        vm.applyUnescoBrowse(UnescoKind.MIXED)
+        assertEquals(listOf("p-kotor-mixed"), vm.uiState.value.viewportResult.ids)
+        assertNull(vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
+    fun `preview observes status membership when unchanged history becomes authoritative`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        for ((status, expected) in listOf(
+            ExploreStatusFilter.BEEN to null,
+            ExploreStatusFilter.NOT_BEEN to "p-fjord",
+        )) {
+            val vm = ExploreViewModel("acct-preview-status")
+            vm.camera.updateViewport(IntSize(900, 560), 1f)
+            vm.onViewportMeasured(900f)
+            vm.loadCatalogue(cat, "en")
+            vm.selectPlace("p-fjord")
+            vm.setStatus(status)
+            val pending = vm.uiState.value
+            assertTrue(pending.statusFilterPending)
+            assertEquals("p-fjord", pending.selectedPlaceId)
+
+            vm.updateExploreSnapshot(pending.stateSnapshot.copy(
+                serverRevision = "first-authoritative",
+                catalogueEdition = "v1",
+                freshness = ExploreFreshness.FRESH,
+            ))
+
+            val resolved = vm.uiState.value
+            assertFalse(resolved.statusFilterPending)
+            assertEquals(pending.stateSnapshot.state, resolved.stateSnapshot.state)
+            assertEquals(expected, resolved.selectedPlaceId)
+        }
+    }
+
+    @Test
+    fun `catalogue refresh closes a removed preview without changing the active filter`() = runTest {
+        val places = basePlaces()
+        val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", places)) }
+        val vm = ExploreViewModel("acct-preview-refresh")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.selectPlace("p-fjord")
+
+        setFetch { PlaceSnapshotFetch.Updated(validSnapshot("v2", places.filterNot { it.geoEntityId == "p-fjord" })) }
+        vm.loadCatalogue(cat, "en", forceRefresh = true)
+
+        assertEquals("Fjord", vm.uiState.value.query.filter.queryText)
+        assertTrue("p-fjord" !in vm.uiState.value.viewportResult.ids)
+        assertNull(vm.uiState.value.selectedPlaceId)
+    }
+
+    @Test
     fun `selection and camera persist across detail navigation and viewport resyncs while accounts stay isolated`() = runTest {
         ExploreViewModelStore.clear()
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
@@ -409,6 +490,11 @@ class ExploreViewModelTest {
         assertNotEquals(vmA, vmB)
         assertNull(vmB.uiState.value.selectedPlaceId)
         assertNull(vmB.uiState.value.query.filter.queryText)
+
+        vmA.selectPlace(null)
+        assertNull(vmA.uiState.value.selectedPlaceId)
+        assertEquals(zoomedCenter, vmA.camera.center)
+        assertEquals(zoomedLevel, vmA.camera.zoom)
         ExploreViewModelStore.clear()
     }
 
