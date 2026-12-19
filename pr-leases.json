@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:453": {
+      "owner": "dot:manual:records_10:453",
+      "key": "pr:453",
+      "operation": "fit cluster count against real map and control bounds",
+      "expectedHead": "c39b0941f42ea954b4c9ed2140b198914723c03e",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T13:54:11.275Z",
+      "leaseUntil": "2026-12-19T14:09:11.275Z"
+    }
+  }
 }
