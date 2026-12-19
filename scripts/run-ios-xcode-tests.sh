@@ -105,7 +105,7 @@ if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" && -f "$FRAMEWORK
 fi
 
 # Build ComposeApp.framework before booting the simulator so Gradle gets full runner RAM/CPU,
-# then stop Gradle daemons before booting the simulator in parallel with xcodebuild.
+# then stop Gradle daemons before building the Xcode test bundle and running the simulator.
 GRADLE_ELAPSED=0
 if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   GRADLE_START=$SECONDS
@@ -146,12 +146,12 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   fi
 fi
 
-# When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
-# xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild
-# finish compiling SPM packages with all 3 vCPUs before booting the simulator.
+# Keep Xcode and CoreSimulator off the same critical path on resource-constrained CI hosts.
+# Even with a DerivedData hit, hosted builds have repeatedly stalled before package resolution
+# when CoreSimulator boots concurrently. Keep the warm-build overlap for local runs only.
 SIM_BOOT_PID=""
 BOOT_START=0
-if [[ "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
+if [[ "${CI:-}" != "true" && "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
   BOOT_START=$SECONDS
   printf 'Starting iOS Simulator %s boot in background...\n' "$SIMULATOR_DESC"
   xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 &
