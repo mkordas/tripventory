@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "CI Performance A 2026-12-19 05:55 CET",
-      "key": "new:ci-performance",
-      "operation": "perf(ci): store the precompressed Web E2E backend JAR",
-      "expectedHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T04:57:12.776Z",
-      "leaseUntil": "2026-12-19T05:17:12.776Z"
-    }
-  }
+  "leases": {}
 }
