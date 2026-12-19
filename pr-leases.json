@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot:records-10-badge-collision",
-      "key": "pr:453",
-      "operation": "separate crowded cluster count badges from marker painter order",
-      "expectedHead": "08277889826354f4e02d401223b37eda2436f1bb",
-      "baseHead": "637f879566a888c93bddc5ddaadc3962d1d2cdc1",
-      "acquiredAt": "2026-12-19T14:27:46.815Z",
-      "leaseUntil": "2026-12-19T14:35:46.815Z"
-    }
-  }
+  "leases": {}
 }
