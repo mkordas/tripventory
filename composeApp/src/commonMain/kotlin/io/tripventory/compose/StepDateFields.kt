@@ -61,10 +61,13 @@ private fun rangePick(from: String, to: String): WhenPick {
 }
 
 @Composable
-private fun StepDateHeader(label: String, summary: String?, tag: String, open: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+private fun StepDateHeader(
+    label: String, summary: String?, tag: String, open: Boolean, modifier: Modifier,
+    enabled: Boolean = true, onToggle: () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        onClick = onToggle, shape = RoundedCornerShape(12.dp), color = scheme.surface.copy(alpha = 0f),
+        onClick = onToggle, enabled = enabled, shape = RoundedCornerShape(12.dp), color = scheme.surface.copy(alpha = 0f),
         border = BorderStroke(if (open) 1.5.dp else 1.dp, if (open) scheme.primary else scheme.outline),
         modifier = modifier.fillMaxWidth().testTag(tag)
     ) {
@@ -166,16 +169,25 @@ internal fun StepDateRangeField(
 @Composable
 internal fun StepWhenField(
     pick: WhenPick, onPick: (WhenPick) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
-    showEnd: Boolean = true, allowFuture: Boolean = false
+    showEnd: Boolean = true, allowFuture: Boolean = false, enabled: Boolean = true
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val today = rememberToday()
     var open by remember { mutableStateOf(false) }
     val summary = pickSummary(pick, strings.text(UiTextEntity.CHECKIN_TODAY), strings.text(UiTextEntity.CHECKIN_UNDATED), strings::shortMonthName)
+    LaunchedEffect(enabled) {
+        if (!enabled && open) {
+            focus.clearFocus(force = true)
+            open = false
+        }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StepDateHeader(label, summary, tag, open, Modifier) { focus.clearFocus(force = true); open = !open }
-        if (open) {
+        StepDateHeader(label, summary, tag, open && enabled, Modifier, enabled = enabled) {
+            focus.clearFocus(force = true)
+            open = !open
+        }
+        if (open && enabled) {
             WhenPicker(pick, onPick, latestSelectable(today, allowFuture), tag, showToday = !allowFuture, showEnd = showEnd)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { focus.clearFocus(force = true); open = false }, modifier = Modifier.testTag("$tag-done")) { Text(strings.text(UiText.COMMON_OK)) }

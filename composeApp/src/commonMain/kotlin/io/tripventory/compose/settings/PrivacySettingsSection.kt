@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import io.tripventory.compose.wrapped.sharedSnapshotLink
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -215,7 +216,7 @@ fun PrivacySettingsSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         // TV-376: on the web the link opens the read-only card page; elsewhere only the API path exists.
-                        val webLink = platformWebBaseUrl()?.let { "$it/#/s/${created.shareToken}" }
+                        val webLink = sharedSnapshotLink(platformWebBaseUrl(), created.shareToken)
                         Text(
                             text = webLink ?: created.sharePath,
                             style = MaterialTheme.typography.bodySmall,

@@ -20,21 +20,24 @@ def main(directory):
         print(f"FAILED migration directory missing: {directory}", file=sys.stderr)
         return 1
     versions = defaultdict(list)
+    invalid = []
     for path in sorted(directory.glob("V*__*.sql")):
         if not path.is_file():
             continue
         version = path.name[1:].split("__", 1)[0]
         if not re.fullmatch(r"[0-9]+(?:[._][0-9]+)*", version):
-            print(f"FAILED invalid numeric Flyway version: {path.name}", file=sys.stderr)
-            return 1
+            invalid.append(path.name)
+            continue
         versions[canonical_version(version)].append(path.name)
+    for name in invalid:
+        print(f"FAILED invalid numeric Flyway version: {name}", file=sys.stderr)
     if not versions:
         print(f"FAILED no versioned SQL migrations in {directory}", file=sys.stderr)
         return 1
     duplicates = {version: names for version, names in versions.items() if len(names) > 1}
     for version, names in sorted(duplicates.items()):
         print(f"FAILED duplicate Flyway migration version {version}: {', '.join(names)}", file=sys.stderr)
-    return int(bool(duplicates))
+    return int(bool(invalid or duplicates))
 
 
 if __name__ == "__main__":

@@ -19,14 +19,22 @@ all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
+    docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    # Continuous performance comparison runs the dedicated Python suite for these exact paths.
+    scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
+    scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py) ;; # changes job runs screenshot test modules
+    # These pure shell fixtures run via Python discovery in verify-jvm. The
+    # scripts under test keep their own JVM/Web rules below.
+    scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py|scripts/owner-decision-doctor.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
+    scripts/golden-art-packet.py|scripts/tests/test_golden_art_packet.py) ;; # covered by agent context digest
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;

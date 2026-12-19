@@ -1,5 +1,6 @@
 package io.tripventory.privacy
 
+import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.privacy.application.PrivacyService
 import io.tripventory.privacy.application.RedactedSummarySource
@@ -34,6 +35,8 @@ class PrivacyServiceUnitTest {
     }
 
     private class InMemoryPrivacyRepository : PrivacyRepository {
+        override fun lockSnapshotConsent(userId: UUID) = Unit
+
         val scopes = linkedMapOf<Pair<UUID, PrivacyScopeDto>, PrivacyScopeRecord>()
         val snapshots = linkedMapOf<UUID, RedactedSnapshotRecord>()
 
@@ -86,7 +89,8 @@ class PrivacyServiceUnitTest {
             userId: UUID,
             year: Int?,
             timeZoneId: String?,
-            acceptLanguage: String?
+            acceptLanguage: String?,
+            fromWrappedStudio: Boolean,
         ) = WrappedSnapshotSummaryDto(
             year = year,
             visitedCountries = 42,
@@ -114,6 +118,29 @@ class PrivacyServiceUnitTest {
                 )
             )
         )
+    }
+
+    @Test
+    fun `studio does not recreate consent after another client revokes it`() {
+        val user = UUID.randomUUID()
+        val repo = InMemoryPrivacyRepository()
+        val service = PrivacyService(repo, fakeSummaries)
+        val scope = PrivacyScopeDto.WRAPPED_SUMMARY
+        val request = CreateRedactedSnapshotRequestDto(scope, year = 2025)
+        assertThrows(ConflictException::class.java) {
+            service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
+        }
+        assertTrue(repo.snapshots.isEmpty())
+        service.updateScope(user, scope, PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT)
+        val first = service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
+        assertNotNull(service.resolvePublicSnapshot(first.shareToken))
+        service.updateScope(user, scope, PrivacyVisibilityDto.ONLY_ME)
+        assertThrows(ConflictException::class.java) {
+            service.createRedactedSnapshot(user, request, fromWrappedStudio = true)
+        }
+        assertEquals(PrivacyVisibilityDto.ONLY_ME, service.effectiveVisibility(user, scope))
+        assertEquals(1, repo.snapshots.size)
+        assertNull(service.resolvePublicSnapshot(first.shareToken))
     }
 
     @Test

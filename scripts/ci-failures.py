@@ -44,6 +44,24 @@ PLAYWRIGHT_ID_WAIT = re.compile(
 )
 
 
+PLAYWRIGHT_TEST_CLASS = re.compile(r"io\.tripventory\.e2e\.([A-Za-z][A-Za-z0-9]{0,60}WebE2ETest)")
+PLAYWRIGHT_STACK_FRAME = re.compile(
+    r"(?m)^[ \t]+at (?:app//)?(?P<owner>io\.tripventory\.e2e\.[A-Za-z][A-Za-z0-9]{0,70})"
+    r"\.[A-Za-z0-9_$]+\((?P<file>[A-Za-z][A-Za-z0-9]{0,70}\.kt):(?P<line>[1-9][0-9]{0,4})\)$"
+)
+
+
+def playwright_source_site(classname, stack):
+    owner = PLAYWRIGHT_TEST_CLASS.fullmatch(classname)
+    if owner is None:
+        return None
+    filename = owner[1] + ".kt"
+    for frame in PLAYWRIGHT_STACK_FRAME.finditer(stack[:8192]):
+        if frame["owner"] == classname and frame["file"] == filename:
+            return f"{filename}:{frame['line']}"
+    return None
+
+
 def gh(repo, path, *, paginate=False, output=None):
     cmd = ["gh", "api", *(["--paginate", "--slurp"] if paginate else ()), f"repos/{repo}/{path}"]
     with_errors = {"cwd": ROOT, "stderr": subprocess.DEVNULL, "timeout": 30}
@@ -101,6 +119,10 @@ def assertions_from_reports(reports):
                     call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
                     if call:
                         first += f"; waiting for {call['id']} to be {call['state']}"
+                    if not call:
+                        site = playwright_source_site(test.get("classname", ""), element.text or "")
+                        if site:
+                            first += f"; at {site}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:
@@ -221,8 +243,10 @@ def inspect(repo, ident, expected):
             return 2, ["PENDING: no Tripventory CI run for the current PR head/base."]
     else:
         run = gh(repo, f"actions/runs/{ident}")
-        if run["id"] != ident:
+        if run["id"] != ident or not SHA.fullmatch(run.get("head_sha") or ""):
             raise ValueError("invalid run metadata")
+        if expected and run["head_sha"] != expected:
+            return 2, ["Workflow run HEAD differs from the requested SHA; no CI diagnosis."]
 
     jobs = jobs_for_attempt(repo, run)
     if by_pr:
@@ -240,7 +264,8 @@ def inspect(repo, ident, expected):
         current_run = pr_run(repo, current, ready)
     else:
         current_run = gh(repo, f"actions/runs/{ident}")
-    if not current_run or (current_run["id"], current_run["run_attempt"]) != (run["id"], run["run_attempt"]):
+    if not current_run or any(current_run.get(key) != run.get(key)
+                              for key in ("id", "run_attempt", "head_sha")):
         return 2, ["Workflow run or attempt changed; previous diagnosis discarded."]
     return 0, lines
 
@@ -248,7 +273,7 @@ def inspect(repo, ident, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
-    parser.add_argument("--expect-head", help="exact pushed SHA required in PR mode")
+    parser.add_argument("--expect-head", help="verify the exact pushed SHA in PR or explicit run mode")
     parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")
     args = parser.parse_args()
     ident = args.pr_or_run
@@ -271,9 +296,8 @@ def main():
             lines = assertions_from_reports(chain((first,), reports))
             code = 0
         else:
-            if not ident or ident < 1 or (args.expect_head and
-                                         (ident >= 1_000_000_000 or not SHA.fullmatch(args.expect_head))):
-                parser.error("provide a positive PR/run ID; --expect-head requires PR mode and a full SHA")
+            if not ident or ident < 1 or (args.expect_head is not None and not SHA.fullmatch(args.expect_head)):
+                parser.error("provide a positive PR/run ID; --expect-head requires a full SHA")
             code, lines = inspect(repo_name(), ident, args.expect_head)
         for i, line in enumerate(lines):
             if i >= LIMIT:

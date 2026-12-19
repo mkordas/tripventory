@@ -46,7 +46,9 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "shared/src/androidMain/Android.kt", "shared/src/iosMain/Ios.kt",
                      "scripts/tests/test_run_web_e2e.py", "scripts/run-web-e2e.sh",
                      "scripts/run-ios-xcode-tests.sh", "scripts/check-changed.sh",
-                     "scripts/test-check-changed.sh", ".github/workflows/pr-title.yml",
+                     "scripts/test-check-changed.sh", "scripts/test-check-help.sh",
+                     "scripts/test-run-local-demo-options.sh", "scripts/e2e-run-metrics.py",
+                     ".github/workflows/pr-title.yml",
                      ".github/workflows/pr-body.yml", ".github/workflows/backlog-doctor.yml",
                      ".github/workflows/wasm-build-comparison.yml"):
             self.write(path, "changed")
@@ -61,7 +63,8 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "composeApp/src/wasmJsMain/resources/index.html", "shared/src/wasmJsMain/Wasm.kt",
                      "composeApp/src/newMain/Future.kt", "androidApp/build.gradle.kts",
                      ".github/workflows/ci.yml", ".github/workflows/new.yml",
-                     "scripts/new-build-helper.sh", "scripts/ci-wasm-cache-key.py"):
+                     "scripts/new-build-helper.sh", "scripts/ci-wasm-cache-key.py",
+                     "scripts/check.sh", "scripts/run-local-demo.sh", "e2eTest/ci-shards.tsv"):
             before = self.key()
             self.write(path, "changed")
             self.commit()

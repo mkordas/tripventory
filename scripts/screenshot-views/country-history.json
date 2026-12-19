@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    [
+      "country-history-wide",
+      "desktop"
+    ],
+    [
+      "country-history-phone",
+      "mobile"
+    ],
+    [
+      "country-history-load-error-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/countryhistoryimportcard.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/countryhistoryimportwebe2etest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*countryhistory*"
+      ]
+    }
+  ]
+}

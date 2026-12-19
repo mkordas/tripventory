@@ -142,6 +142,9 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   for Compose/E2E. Screenshot manifests, planner, publisher, requester, bundle reuse and
   the dedicated screenshot workflow → web smoke + unconditional screenshot contract tests;
   screenshot contract test-only changes → unconditional contract tests. Mixed changes union flags.
+  The named check-help and demo-option shell fixtures run through the JVM job’s Python
+  discovery; changes to their production scripts still select JVM + web. Unknown scripts
+  retain the full-matrix fallback.
   Central CI job-step changes can select only their proven independent job group (JVM, Android,
   iOS or web, including screenshot publication); the exact merge-base and HEAD workflow are compared.
   Global settings, routing/digest/art jobs, job metadata or layout changes, YAML references, unknown

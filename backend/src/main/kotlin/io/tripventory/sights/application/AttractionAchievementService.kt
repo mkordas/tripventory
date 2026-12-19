@@ -5,6 +5,7 @@ import io.tripventory.common.UserTimelineLock
 import io.tripventory.sights.domain.AchievementObservation
 import io.tripventory.sights.domain.AttractionAchievement
 import io.tripventory.sights.domain.AttractionAchievementKey
+import io.tripventory.shared.api.AchievementElevationExtremaDto
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -14,6 +15,9 @@ import java.util.UUID
 interface AttractionAchievementRepository {
     fun list(userId: UUID, parentId: UUID, language: String): List<AttractionAchievement>
     fun isTerritorialUnit(id: UUID): Boolean
+
+    /** Highest and lowest observed elevation over the user's active confirmations, with at most [tieSample] tied sites each. */
+    fun elevationExtrema(userId: UUID, language: String, tieSample: Int): AchievementElevationExtremaDto
     fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation): Boolean
     fun revoke(userId: UUID, key: AttractionAchievementKey)
 
@@ -28,6 +32,10 @@ class AttractionAchievementService(
 ) {
     @Transactional(readOnly = true)
     fun list(userId: UUID, parentId: UUID, language: String) = repository.list(userId, parentId, language)
+
+    /** One bounded read for the Record Book; never fans out per parent and never reads an archive export. */
+    @Transactional(readOnly = true)
+    fun elevationExtrema(userId: UUID, language: String) = repository.elevationExtrema(userId, language, ELEVATION_TIE_SAMPLE)
 
     @Transactional
     fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation) {
@@ -45,5 +53,9 @@ class AttractionAchievementService(
     fun revoke(userId: UUID, key: AttractionAchievementKey) {
         timelineLock.lockIfExists(userId)
         repository.revoke(userId, key)
+    }
+
+    private companion object {
+        const val ELEVATION_TIE_SAMPLE = 5
     }
 }
