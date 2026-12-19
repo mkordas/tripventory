@@ -48,6 +48,7 @@ internal data class ExploreUiState(
     val catalogueOffline: Boolean = false,
     val catalogueError: Throwable? = null,
     val catalogueLoadedDate: String? = null,
+    val dreamMapPreviousStatus: ExploreStatusFilter? = null,
     val query: ExploreQuery = ExploreQuery(),
     val zoom: Int = 1,
     val viewportResult: ExploreResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
@@ -69,6 +70,7 @@ internal data class ExploreUiState(
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
 ) {
     val isGlobalListScope: Boolean get() = mapHidden
+    val dreamMapActive: Boolean get() = dreamMapPreviousStatus != null
     val stateKnown: Boolean
         get() = stateSnapshot.serverRevision != null && !stateSnapshot.editionMismatch &&
             catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
@@ -380,7 +382,27 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Selects one status facet without changing any other criteria. */
     fun setStatus(status: ExploreStatusFilter) {
-        applyFilter({ copy(status = status) })
+        applyFilter({ copy(status = status) }) { copy(dreamMapPreviousStatus = null) }
+    }
+
+    /** Opens a distinct lens on the Want projection and restores the previous status on exit. */
+    fun toggleDreamMapLens() {
+        val current = _uiState.value
+        current.dreamMapPreviousStatus?.let { previous ->
+            setStatus(previous)
+            return
+        }
+        applyFilter(
+            reframeText = true,
+            filterTransform = { copy(status = ExploreStatusFilter.WANT) },
+        ) {
+            copy(
+                dreamMapPreviousStatus = current.query.filter.status,
+                mapHidden = false,
+                showUnmapped = false,
+                sheetStop = ExploreSheetStop.HALF,
+            )
+        }
     }
 
     /** Toggles one physical category facet; multiple categories form a union. */
@@ -502,6 +524,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             }
             next.copy(
                 query = next.query.copy(filter = nextFilter),
+                dreamMapPreviousStatus = next.dreamMapPreviousStatus.takeIf { nextFilter.status == ExploreStatusFilter.WANT },
                 systemSetScope = scope,
                 systemSetMemberFilter = when {
                     scope == null -> SetMemberFilter.ALL
@@ -740,7 +763,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val current = _uiState.value
         if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
-        if (!filter.queryText.isNullOrBlank()) {
+        if (current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
         } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
