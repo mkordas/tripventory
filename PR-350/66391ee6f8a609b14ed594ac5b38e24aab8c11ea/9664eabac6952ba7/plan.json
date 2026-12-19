@@ -1,7 +1,7 @@
 {
   "pr": 350,
-  "head": "5553247f73592e034b027a8523cffe263bd0d43a",
-  "revision": "5553247f73592e034b027a8523cffe263bd0d43a",
+  "head": "66391ee6f8a609b14ed594ac5b38e24aab8c11ea",
+  "revision": "66391ee6f8a609b14ed594ac5b38e24aab8c11ea",
   "spec": "auto",
   "views": [
     "road-trip-map-handoff-wide",
@@ -12,5 +12,5 @@
     "road-trip-map-handoff-wide": "desktop",
     "road-trip-map-handoff-phone": "mobile"
   },
-  "key": "5d277022cc1ff0c4"
+  "key": "9664eabac6952ba7"
 }
