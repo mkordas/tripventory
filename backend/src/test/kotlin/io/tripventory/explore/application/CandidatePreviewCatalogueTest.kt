@@ -42,7 +42,7 @@ class CandidatePreviewCatalogueTest {
         assertEquals("no-store", enabled.pilotAccess().headers.cacheControl)
         val ownerBatch = enabled.approvedScores()
         assertEquals("no-store", ownerBatch.headers.cacheControl)
-        assertEquals(50, ownerBatch.body?.size)
+        assertEquals(54, ownerBatch.body?.size)
         assertEquals(966, ownerBatch.body?.get("ha-long-bay")?.wow)
         account = UUID(0, 2)
         assertEquals(false, enabled.pilotAccess().body)

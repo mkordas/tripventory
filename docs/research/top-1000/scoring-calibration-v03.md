@@ -20,8 +20,7 @@ values; round half-up to one visible decimal for the locale only. Filters compar
 number of visitors, entrance fees, accessibility, rarity or travel points.
 
 Keep real pilot rows in private owner evidence outside the public repository,
-general candidate-preview API, and general offline cache. Repository tests use
-only synthetic scores. Owner-only access, if added, must be enforced on the
+general candidate-preview API, and general offline cache. Only approved editorial rows may enter the approved catalogue overlay; signed-in readers see that overlay without owner pilot access. Owner-only access, if added, must be enforced on the
 server and use isolated storage. Pilot scores cannot establish membership,
 rank, visits or TP; independent review and owner agreement on anchors are
 mandatory before reviewed data can enter the canonical catalogue. Re-score missing candidates in
@@ -39,6 +38,8 @@ exact ties by canonical UUID rather than jitter. The official rank is shared;
 ordinal is a deterministic display position.
 
 ## Current scores: operational publication
+
+Owner-authorized calibrated additions use the same five dimensions and named experiences. Athens Acropolis prioritizes historical significance over visit breadth (compare Petra); Yellowstone prioritizes geothermal scarcity (compare the reef's natural uniqueness); Serengeti separates ecological significance from unpredictable encounters; Yosemite benchmarks scenic impact against Torres del Paine without scoring peak waterfall flow. The source supports the facts, not the editorial numbers.
 
 The owner explicitly rejected score editions. The one current row in
 `sight_score` is keyed by the existing canonical attraction UUID. The
