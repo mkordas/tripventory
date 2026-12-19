@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:349": {
-      "owner": "dot:retry:349:1797640540502",
-      "key": "pr:349",
-      "operation": "integrate merged QuickCapture repair #372 and verify full Flights shard",
-      "expectedHead": "7de6c96688d27c474d9b39d281e94af22c96e20d",
-      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
-      "acquiredAt": "2026-12-19T00:35:42.827Z",
-      "leaseUntil": "2026-12-19T00:55:42.827Z"
-    }
-  }
+  "leases": {}
 }
