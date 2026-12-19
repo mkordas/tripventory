@@ -6,6 +6,7 @@ on:
       - 'scripts/validate-quiet-map-style.py'
       - 'scripts/render-quiet-map.mjs'
       - 'composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/MapNodeLayer.kt'
+      - 'composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/AtlasBasemap.kt'
       - '.github/workflows/quiet-map-style.yml'
   workflow_dispatch:
 permissions:

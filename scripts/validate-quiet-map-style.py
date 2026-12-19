@@ -53,6 +53,37 @@ class QuietMapStyleTest(unittest.TestCase):
             low, high = sorted((ring, luminance(background)))
             self.assertGreaterEqual((high + 0.05) / (low + 0.05), 3.5, background)
 
+    def test_current_atlas_cluster_boundaries(self):
+        # The app still uses Atlas; evaluate its actual visited and unvisited paints separately
+        # from the proposed vector basemap's artwork samples.
+        import re
+        map_dir = ROOT / "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map"
+        node_source = (map_dir / "MapNodeLayer.kt").read_text(encoding="utf-8")
+        atlas_source = (map_dir / "AtlasBasemap.kt").read_text(encoding="utf-8")
+
+        def color(source, key):
+            return re.search(r"\b" + key + r" = Color\(0xFF([0-9A-Fa-f]{6})\)", source).group(1)
+
+        def luminance(value):
+            rgb = [int(value[i:i+2], 16) / 255 for i in (0, 2, 4)]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+            return sum(v * w for v, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        def contrast(a, b):
+            low, high = sorted((luminance(a), luminance(b)))
+            return (high + 0.05) / (low + 0.05)
+
+        casing = color(node_source, "clusterCasing")
+        track = color(node_source, "clusterTrack")
+        progress = color(node_source, "clusterBeenArc")
+        # These are adjacent opaque inks in the partial arc's dark keyline.
+        self.assertGreaterEqual(contrast(casing, track), 3.0)
+        self.assertGreaterEqual(contrast(casing, progress), 3.0)
+        for key in ("oceanTop", "oceanBottom", "unvisitedLand", "visitedLand", "border", "visitedBorder"):
+            background = color(atlas_source, key)
+            # One edge represents the same perimeter when the other blends into a fill.
+            self.assertGreaterEqual(max(contrast(background, casing), contrast(background, track)), 3.0, key)
+
     def test_language_contract(self):
         groups = self.style["metadata"]["tripventory:language-layers"]
         self.assertEqual(set(groups), {"en", "pl", "de", "es", "fr", "it", "pt"})
