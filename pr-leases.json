@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "deep702",
+      "key": "pr:344",
+      "operation": "test(wrapped): wait for loaded Cards before selecting a score year",
+      "expectedHead": "3c5a601a3194e818a208a2b85a5995921a5618fd",
+      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
+      "acquiredAt": "2026-12-19T06:03:29.514Z",
+      "leaseUntil": "2026-12-19T06:23:29.514Z"
+    }
+  }
 }
