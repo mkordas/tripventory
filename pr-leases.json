@@ -9,6 +9,15 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:05:25.235Z",
       "leaseUntil": "2026-12-19T01:25:25.235Z"
+    },
+    "pr:350": {
+      "owner": "dot:retry:350:1797642345575",
+      "key": "pr:350",
+      "operation": "bring in merged Airport tools regression fix",
+      "expectedHead": "1be5fde5a8bab52281ab2142f93b35ae347bab11",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:05:47.749Z",
+      "leaseUntil": "2026-12-19T01:25:47.749Z"
     }
   }
 }
