@@ -202,10 +202,18 @@ for path in \
   backend/src/test/kotlin/io/tripventory/performance/QueryBudgetPerformanceTest.kt \
   e2eTest/src/test/kotlin/Spec.kt \
   scripts/check.sh scripts/data-doctor.py scripts/validate-coordinate-provenance.py \
-  scripts/owner-decision-doctor.py settings.gradle.kts
+  settings.gradle.kts
 do
   run_case "ci-only isolated route: $path" "" "$path" --ci-only --digest-already-passed
 done
+
+run_case "normal preflight uses the exact owner decision checker" \
+  "python3 scripts/owner-decision-doctor.py --self-test" \
+  'scripts/owner-decision-doctor.py' --digest-already-passed
+
+run_case "CI-only preflight still uses the cheap owner decision checker" \
+  "python3 scripts/owner-decision-doctor.py --self-test" \
+  'scripts/owner-decision-doctor.py' --ci-only --digest-already-passed
 
 run_case "ci-only preserves web launcher contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py" \
