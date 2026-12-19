@@ -51,7 +51,10 @@ try {
   browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ viewport: { width: 1120, height: 760 } });
   for (const [city, center] of Object.entries(cities)) {
-    for (const zoom of [4, 8, 12, 16]) {
+    const views = [4, 8, 12, 16].map(zoom => ({ zoom, phone: false }));
+    if (city === "warsaw" || city === "barcelona") views.push({ zoom: 12, phone: true });
+    for (const { zoom, phone } of views) {
+      await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1120, height: 760 });
       await page.goto(url);
       const features = await page.evaluate(({ style, city, center, zoom }) =>
         new Promise((resolve, reject) => {
@@ -70,7 +73,15 @@ try {
         }), { style, city, center, zoom });
       await page.locator('.maplibregl-ctrl-attrib a[href*="openstreetmap.org"]').first().waitFor({ state: "visible" });
       await page.locator('.maplibregl-ctrl-attrib a[href*="openfreemap.org"]').first().waitFor({ state: "visible" });
-      await page.screenshot({ path: join(output, city + "-z" + zoom + ".png") });
+      // Attribution must be fully on the screen, including with a narrow viewport.
+      const attribution = await page.locator(".maplibregl-ctrl-attrib-inner").boundingBox();
+      const bounds = page.viewportSize();
+      if (!attribution || attribution.x < -1 || attribution.y < -1 ||
+          attribution.x + attribution.width > bounds.width + 1 ||
+          attribution.y + attribution.height > bounds.height + 1) {
+        throw new Error("Clipped attribution: " + city + " z" + zoom + (phone ? " phone" : ""));
+      }
+      await page.screenshot({ path: join(output, city + "-z" + zoom + (phone ? "-phone" : "") + ".png") });
       console.log(city + " z" + zoom + " rendered " + features + " vector features");
     }
   }
