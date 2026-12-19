@@ -34,7 +34,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             return id
         }
 
-        val pending = saveWant("Matterhorn")
+        saveWant("Matterhorn")
         val fulfilled = saveWant("Taj Mahal")
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-sheet").waitFor()
@@ -57,11 +57,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-dream-map-toggle").clickComposeInMainList()
         val dreams = page.locator("#explore-dream-map-list")
-        val wanted = dreams.locator("#explore-dream-map-place-$pending")
-        val visited = dreams.locator("#explore-dream-map-fulfilled-$fulfilled")
-        assertThat(wanted).containsText("Matterhorn")
-        assertThat(visited).containsText("Taj Mahal")
-        assertThat(dreams.locator("#explore-dream-map-place-$fulfilled")).hasCount(0)
+        // Compose merges each name and state into its clickable row. Use the actual accessible surface.
+        fun row(name: Regex) = dreams.getByRole(
+            com.microsoft.playwright.options.AriaRole.BUTTON,
+            Locator.GetByRoleOptions().setName(Pattern.compile(name.pattern)),
+        )
+        assertThat(dreams.getByText("Dreams fulfilled")).isVisible()
+        val wanted = row(Regex("^Matterhorn .* Want(?: |$)"))
+        val visited = row(Regex("^Taj Mahal .* Inked(?: |$)"))
+        assertThat(wanted).isVisible()
+        assertThat(visited).isVisible()
+        assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
         visited.scrollComposeIntoView()
         captureEvidence("explore-dream-map-populated-wide")
 
