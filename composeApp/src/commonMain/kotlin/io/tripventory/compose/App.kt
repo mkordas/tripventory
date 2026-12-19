@@ -256,6 +256,9 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
+    val entityDetailApi = remember(activeTravelDataApi, readCache) {
+        activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
+    }
     val offlineTransport = remember(tokenProvider, offlineOutbox) {
         KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
@@ -750,7 +753,13 @@ fun App(
                     }
                     if (showFlightTools) {
                         item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                        item { AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, pendingMutations, activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi) }
+                        item {
+                            AirportInsights(
+                                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
+                                activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi,
+                                onOpenRecordSource = ::navigate
+                            )
+                        }
                         item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }, onOpenFlight = { navigate(AppRoute.FlightDetail(it)) }) }
                     }
                     flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
@@ -818,25 +827,33 @@ fun App(
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
                         io.tripventory.compose.explore.EntityDetailPage(
-                            api = activeTravelDataApi, entityId = card.entityId,
+                            api = entityDetailApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
-                            backLabel = if (card.overviewRoot != null) strings.text(UiText.NAV_OVERVIEW) else logbookMemory.backLabel(card, strings),
+                            backLabel = when {
+                                card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
+                                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
+                                else -> logbookMemory.backLabel(card, strings)
+                            },
                             onBack = {
                                 val parent = setBrowseMemory.backFrom(card.entityId)
                                 val root = card.overviewRoot
-                                navigate(parent?.let { AppRoute.EntityCard(it, root) }
+                                navigate(parent?.let { card.copy(entityId = it) }
                                     ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
-                                    ?: if (root != null) AppRoute.Overview else logbookMemory.backFrom(card, AppRoute.Explore()))
+                                    ?: when {
+                                        root != null -> AppRoute.Overview
+                                        card.fromFlightRecords -> AppRoute.Flights
+                                        else -> logbookMemory.backFrom(card, AppRoute.Explore())
+                                    })
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {
                                     setBrowseMemory.openMember(card.entityId, id)
-                                    navigate(AppRoute.EntityCard(id, card.overviewRoot))
+                                    navigate(card.copy(entityId = id))
                                 }
                             },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }

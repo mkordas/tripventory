@@ -8,6 +8,12 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.AchievementElevationExtremaDto
+import io.tripventory.shared.api.AchievementElevationExtremeDto
+import io.tripventory.shared.api.AchievementElevationSiteDto
+import io.tripventory.shared.api.AchievementObservationDto
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -303,6 +309,54 @@ class KtorTravelDataApiTest {
                 ),
                 calls
             )
+        } finally { client.close() }
+    }
+
+    @Test
+    fun `records reopen without a stale elevation when a successful change is followed by an unavailable read`() = runBlocking {
+        var failWrites = false
+        val client = testClient(MockEngine { request ->
+            if (request.method.value == "GET" || failWrites) respond("", HttpStatusCode.ServiceUnavailable)
+            else respond("", HttpStatusCode.NoContent)
+        })
+        try {
+            val storage = object : OfflineCacheStorage {
+                private val rows = mutableMapOf<String, String>()
+                override fun getStringOrNull(key: String) = rows[key]
+                override fun putString(key: String, value: String) { rows[key] = value }
+                override fun remove(key: String) { rows.remove(key) }
+            }
+            val key = OfflineReadCache.KEY_OBSERVED_ELEVATIONS
+            val serializer = AchievementElevationExtremaDto.serializer()
+            val old = AchievementElevationExtremaDto(
+                highest = AchievementElevationExtremeDto(2800, 1, listOf(AchievementElevationSiteDto("p1", "Peak")))
+            )
+            val active = OfflineReadCache(storage, namespace = "active")
+            val other = OfflineReadCache(storage, namespace = "other")
+            val reads = KtorTravelDataApi(client, "https://api.tripventory.test")
+            val writes = reads.invalidateObservedElevationsAfterAchievementWrites(active)
+            fun reopenedRecords() = buildPersonalRecords(
+                airports = emptyList(), visitedAirportIds = emptySet(), flights = emptyList(), aircraftTypes = emptyList(),
+                countryProgress = null, sights = emptyList(), timeline = emptyList(), trips = emptyList(),
+                observedElevations = OfflineReadCache(storage, namespace = "active").load(key, serializer),
+            )
+
+            other.save(key, serializer, old)
+            active.save(key, serializer, old)
+            failWrites = true
+            assertFailsWith<ApiCallException> { writes.revokeAttractionAchievement("p1", "summit") }
+            assertTrue(reopenedRecords().observedElevations.isNotEmpty(), "failed write must preserve the valid copy")
+            failWrites = false
+
+            writes.revokeAttractionAchievement("p1", "summit")
+            assertFailsWith<ApiCallException> { reads.attractionElevationExtrema() }
+            assertTrue(reopenedRecords().observedElevations.isEmpty(), "an undone feat must not appear on an offline remount")
+
+            active.save(key, serializer, old)
+            writes.confirmAttractionAchievement("p1", "summit", AchievementObservationDto(observedElevationMeters = 0))
+            assertFailsWith<ApiCallException> { reads.attractionElevationExtrema() }
+            assertTrue(reopenedRecords().observedElevations.isEmpty(), "an edited feat must not reappear with old metres")
+            assertEquals(old, other.load(key, serializer), "the other account keeps its own cached answer")
         } finally { client.close() }
     }
 

@@ -21,6 +21,8 @@ class AttractionAchievementServiceTest {
         override fun isTerritorialUnit(id: UUID) = true
         override fun confirm(userId: UUID, key: AttractionAchievementKey, observation: AchievementObservation) =
             error("must not be reached for invalid input")
+        override fun elevationExtrema(userId: UUID, language: String, tieSample: Int) =
+            io.tripventory.shared.api.AchievementElevationExtremaDto()
         override fun revoke(userId: UUID, key: AttractionAchievementKey) = Unit
         override fun syncCatalog(definitions: List<AttractionAchievementDefinition>) = Unit
     }
