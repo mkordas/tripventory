@@ -2,15 +2,300 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `wrapped studio copies a share link only after explicit privacy opt in`() {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("ONLY_ME")
+        page.navigate("$webBaseUrl/#/achievements")
+        openLoadedWrappedCards()
+
+        var snapshotRequests = 0
+        page.onRequest { request ->
+            if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
+        }
+        page.locator("#wrapped-prepare-link").clickComposeInMainList()
+        page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
+        page.waitForCondition {
+            val card = page.locator("#wrapped-preview").boundingBox()
+            val panel = page.locator("#wrapped-share-group").boundingBox()
+            card != null && panel != null && panel.x >= card.x + card.width + 12.0
+        }
+        page.locator("#wrapped-share-message").scrollComposeIntoView()
+        captureEvidence("wrapped-studio-share-only-me-wide")
+
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
+
+        try {
+            page.evaluate(
+                """() => {
+                    window.__wrappedCopiedLink = '';
+                    window.__wrappedClipboardAllowed = false;
+                    Object.defineProperty(navigator, 'clipboard', {
+                        configurable: true,
+                        value: {
+                            writeText: text => {
+                                if (!window.__wrappedClipboardAllowed) return Promise.reject(new Error('test denied'));
+                                window.__wrappedCopiedLink = text;
+                                return Promise.resolve();
+                            }
+                        }
+                    });
+                }"""
+            )
+            val created = page.waitForResponse(
+                { response -> response.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && response.request().method() == "POST" },
+                { page.locator("#wrapped-prepare-link").clickCompose() }
+            )
+            assertTrue(created.ok(), "Creating a consented Wrapped snapshot must succeed")
+            val tokenMatch = Pattern.compile("\"shareToken\"\\s*:\\s*\"([^\"]+)\"").matcher(created.text())
+            assertTrue(tokenMatch.find(), "Snapshot response must contain a share token")
+            val token = tokenMatch.group(1)
+            val snapshotMatch = Pattern.compile(""""id"\s*:\s*"([0-9a-fA-F-]{36})"""").matcher(created.text())
+            assertTrue(snapshotMatch.find(), "Snapshot response must contain the snapshot ID")
+            val snapshotId = snapshotMatch.group(1)
+
+            page.locator("#wrapped-copy-link").clickCompose()
+            page.locator("#wrapped-share-link-fallback").waitFor()
+            page.getByText("Could not copy the link.", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals("", page.evaluate("() => window.__wrappedCopiedLink"))
+            page.evaluate("() => { window.__wrappedClipboardAllowed = true; }")
+            page.locator("#wrapped-copy-link").clickCompose()
+            page.getByText("Link copied", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals(1, snapshotRequests, "Retry after clipboard denial must reuse the active snapshot")
+            val copiedLink = page.evaluate("() => window.__wrappedCopiedLink") as? String
+            assertTrue(copiedLink == "$webBaseUrl/#/s/$token", "The studio must copy the public TV-376 page link")
+
+            val sharedPage = page.context().newPage()
+            try {
+                sharedPage.navigate(requireNotNull(copiedLink))
+                sharedPage.locator("#shared-snapshot-card").waitFor()
+            } finally {
+                sharedPage.close()
+            }
+
+            val checkLink = page.locator("#wrapped-check-link")
+            // The old Copy button can still be visible before Compose handles Check.
+            val active = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().endsWith("/api/v1/privacy")
+            }) { checkLink.clickCompose() }
+            assertTrue(active.ok(), "Checking the current snapshot must read privacy settings")
+            page.locator("#wrapped-share-message").filter(
+                com.microsoft.playwright.Locator.FilterOptions().setHasText("Share link ready, with private details hidden")
+            ).waitFor()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(1, snapshotRequests, "Checking an active link must reuse it")
+
+            val revoke = backendRequest("/api/v1/privacy/snapshots/$snapshotId")
+                .timeout(java.time.Duration.ofSeconds(10))
+                .DELETE()
+                .build()
+            assertEquals(204, httpClient.send(revoke, HttpResponse.BodyHandlers.discarding()).statusCode())
+            checkLink.clickCompose()
+            page.getByText("This link is no longer active.", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals(1, snapshotRequests, "Checking a revoked link must not create another snapshot")
+            assertEquals(0, page.locator("#wrapped-copy-link").count(), "Revoked link must not remain copyable")
+            assertEquals(0, page.locator("#wrapped-share-link-fallback").count(), "Revoked link must not remain visible")
+            page.locator("#wrapped-prepare-link").clickCompose()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(2, snapshotRequests, "A new link requires a separate explicit creation action")
+
+            setWrappedPrivacy("ONLY_ME")
+            checkLink.clickCompose()
+            page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
+            assertEquals(0, page.locator("#wrapped-copy-link").count(), "Revoked link must no longer be copyable")
+            assertEquals(0, page.locator("#wrapped-share-link-fallback").count(), "Revoked link must not remain visible")
+        } finally {
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `mobile wrapped uses a fresh clipboard gesture and recovers when the browser denies it`() {
+        assumeTrue(context.browser()?.browserType()?.name() == "chromium", "Use the Chromium screenshot environment")
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
+        try {
+            page.navigate("$webBaseUrl/#/achievements")
+            page.locator("#wrapped-open").clickCompose()
+            page.locator("#wrapped-share-disclosure").waitFor()
+            page.getByText("Anyone with the link can view it.", Page.GetByTextOptions().setExact(false)).waitFor()
+            // Observe the actual native write without either granting permission or reading back the bearer token.
+            page.evaluate(
+                """() => {
+                    const clipboard = navigator.clipboard;
+                    const write = clipboard.writeText.bind(clipboard);
+                    window.__wrappedClipboardAttempted = false;
+                    window.__wrappedClipboardVerified = false;
+                    window.__wrappedClipboardSettled = false;
+                    window.__wrappedClipboardGestureValid = false;
+                    window.__wrappedClipboardNativeError = '';
+                    window.__wrappedClipboardDiagnostic = 'clipboard write was not invoked';
+                    clipboard.writeText = async text => {
+                        window.__wrappedClipboardAttempted = true;
+                        const activated = navigator.userActivation.isActive;
+                        const focused = document.hasFocus();
+                        const secure = window.isSecureContext;
+                        window.__wrappedClipboardGestureValid =
+                            activated && focused && secure && text.startsWith(location.origin + '/#/s/tvs_snap_');
+                        window.__wrappedClipboardDiagnostic =
+                            'gesture=' + activated + ', focus=' + focused + ', secure=' + secure;
+                        try {
+                            await write(text);
+                            window.__wrappedClipboardVerified =
+                                activated && text.startsWith(location.origin + '/#/s/tvs_snap_');
+                        } catch (error) {
+                            const name = ['NotAllowedError', 'SecurityError', 'AbortError'].includes(error?.name)
+                                ? error.name : 'other';
+                            window.__wrappedClipboardNativeError = name;
+                            window.__wrappedClipboardDiagnostic += ', native error=' + name;
+                            throw error;
+                        } finally {
+                            window.__wrappedClipboardSettled = true;
+                        }
+                    };
+                }"""
+            )
+            page.locator("#wrapped-prepare-link").clickComposeInMainList()
+            page.getByText("Share link ready, with private details hidden", Page.GetByTextOptions().setExact(true)).waitFor()
+            assertEquals(false, page.evaluate("() => window.__wrappedClipboardAttempted"), "Preparing must not attempt a clipboard write")
+            verifyMobileShareFeedback()
+            captureEvidence("wrapped-studio-share-prepared-phone")
+
+            // The browser may have switched focus while preparing the snapshot or capturing evidence.
+            page.bringToFront()
+            page.locator("#wrapped-copy-link").clickComposeInMainList()
+            try {
+                page.waitForCondition { page.evaluate("() => window.__wrappedClipboardSettled") == true }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                val diagnostic = page.evaluate("() => window.__wrappedClipboardDiagnostic")
+                throw AssertionError("Native clipboard write did not settle: $diagnostic", failure)
+            }
+            val diagnostic = page.evaluate("() => window.__wrappedClipboardDiagnostic")
+            assertEquals(true, page.evaluate("() => window.__wrappedClipboardGestureValid"), "The native attempt must receive the link in a fresh gesture: $diagnostic")
+            val copied = page.getByText("Link copied", Page.GetByTextOptions().setExact(true))
+            val fallback = page.locator("#wrapped-share-link-fallback")
+            if (page.evaluate("() => window.__wrappedClipboardVerified") != true) {
+                // A browser may reject a valid native gesture. Verify the true denial path,
+                // then exercise the mobile confirmation with a controlled successful retry.
+                // Never grant clipboard permissions or capture the bearer URI in a screenshot.
+                assertEquals("NotAllowedError", page.evaluate("() => window.__wrappedClipboardNativeError"), "Unexpected native failure: $diagnostic")
+                page.getByText("Could not copy the link.", Page.GetByTextOptions().setExact(true)).waitFor()
+                fallback.waitFor()
+                assertEquals(0, copied.count(), "Browser denial must not be reported as a successful copy")
+                page.evaluate(
+                    """() => {
+                        window.__wrappedClipboardControlledRetry = false;
+                        navigator.clipboard.writeText = async text => {
+                            window.__wrappedClipboardControlledRetry = navigator.userActivation.isActive &&
+                                text.startsWith(location.origin + '/#/s/tvs_snap_');
+                        };
+                    }"""
+                )
+                page.locator("#wrapped-copy-link").clickComposeInMainList()
+                copied.waitFor()
+                assertEquals(true, page.evaluate("() => window.__wrappedClipboardControlledRetry"),
+                    "A fresh retry must send the prepared link; no stale request is accepted")
+            } else {
+                copied.waitFor()
+            }
+            fallback.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            verifyMobileShareFeedback()
+            captureEvidence("wrapped-studio-share-copy-confirmation-phone")
+        } finally {
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `returning to a Wrapped period does not revive its stale prepare request`() {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        setWrappedPrivacy("SHARE_LINK_SNAPSHOT")
+        val privacyPath = "**/api/v1/privacy"
+        try {
+            page.navigate("$webBaseUrl/#/achievements")
+            openLoadedWrappedCards()
+            val year = page.locator("#wrapped-period-2020")
+            val lifetime = page.locator("#wrapped-period-lifetime")
+            year.clickComposeInMainList()
+            page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
+
+            var pendingPrivacy: Route? = null
+            page.route(privacyPath) { pendingPrivacy = it }
+            var snapshotRequests = 0
+            page.onRequest { request ->
+                if (request.method() == "POST" && request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio")) {
+                    snapshotRequests++
+                }
+            }
+            val prepare = page.locator("#wrapped-prepare-link")
+            prepare.clickComposeInMainList()
+            page.waitForCondition { pendingPrivacy != null }
+
+            lifetime.clickComposeInMainList()
+            page.locator("#wrapped-period-lifetime[aria-selected=true]").waitFor()
+            year.clickComposeInMainList()
+            page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
+            checkNotNull(pendingPrivacy).resume()
+            page.unroute(privacyPath)
+
+            page.waitForCondition { prepare.count() == 1 && prepare.isEnabled }
+            assertEquals(0, snapshotRequests, "An abandoned selection must not create a public link")
+            prepare.clickComposeInMainList()
+            page.locator("#wrapped-copy-link").waitFor()
+            assertEquals(1, snapshotRequests, "A fresh explicit click must still prepare a link")
+        } finally {
+            page.unroute(privacyPath)
+            setWrappedPrivacy("ONLY_ME")
+        }
+    }
+
+    private fun verifyMobileShareFeedback() {
+        // Check the production scroll behavior before capture; don't scroll with test helpers to mask a clipped state.
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox()
+            val group = page.locator("#wrapped-share-group").boundingBox()
+            val copy = page.locator("#wrapped-copy-link").boundingBox()
+            val feedback = page.locator("#wrapped-share-message").boundingBox()
+            val title = page.locator("#wrapped-share-title").boundingBox()
+            val nav = page.locator("#navigation-achievements").boundingBox()
+            list != null && group != null && copy != null && feedback != null && title != null && nav != null &&
+                title.y >= group.y && title.y + title.height <= copy.y &&
+                group.y >= list.y - 1.0 && group.y + group.height <= list.y + list.height + 1.0 &&
+                copy.y >= group.y && feedback.y >= copy.y &&
+                feedback.y + feedback.height <= minOf(list.y + list.height, nav.y) - 12.0
+        }
+        // A bearer link is shown only in the manual fallback, never in the published success checkpoints.
+        assertEquals(0, page.locator("#wrapped-share-link-fallback").count())
+    }
+
+    private fun setWrappedPrivacy(visibility: String) {
+        val request = backendRequest("/api/v1/privacy/scopes/WRAPPED_SUMMARY")
+            .timeout(java.time.Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString("""{"visibility":"$visibility"}"""))
+            .build()
+        val response = httpClient.send(request, HttpResponse.BodyHandlers.discarding())
+        assertEquals(200, response.statusCode(), "Privacy fixture must change Wrapped visibility")
+    }
+
     @Test
     @Tag("smoke")
     fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {
@@ -175,6 +460,34 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
     }
 
+    private fun openLoadedWrappedCards() {
+        page.locator("#wrapped-open").clickCompose()
+        page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
+        val preview = page.locator("#wrapped-preview")
+        preview.waitFor()
+        page.locator("#global-quick-capture").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
+        // Studio takes Compose focus on entry, which can still move the parent's virtual list
+        // after the tagged controls mount. Wait for the loaded canvas layout before clicking.
+        val controls = page.locator("#wrapped-controls")
+        var stable = ""
+        var since = 0L
+        page.waitForCondition {
+            val boxes = listOf(controls.boundingBox(), preview.boundingBox())
+            val current = if (boxes.any { it == null }) "" else boxes.joinToString { bounds ->
+                val box = requireNotNull(bounds)
+                listOf(box.x, box.y, box.width, box.height).joinToString(",") { it.toInt().toString() }
+            }
+            val now = System.nanoTime()
+            if (current != stable) {
+                stable = current
+                since = now
+            }
+            stable.isNotEmpty() && now - since >= 180_000_000L
+        }
+    }
+
     private fun enterVideoFromCards() {
         // The selector can mount before the loaded Cards layout. Establish the starting
         // state before measuring the canvas target, then require a real mode transition.
@@ -219,7 +532,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickCompose()
-        page.getByText("Nothing leaves this device.", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("Your travel cards are private by default.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.locator("#global-quick-capture").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("No flight numbers", Page.GetByTextOptions().setExact(true)).waitFor()

@@ -2,3 +2,6 @@
 GOOGLE_IOS_CLIENT_ID = YOUR_IOS_OAUTH_CLIENT_ID.apps.googleusercontent.com
 GOOGLE_WEB_CLIENT_ID = YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com
 GOOGLE_IOS_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR_IOS_OAUTH_CLIENT_ID
+// Optional: keep blank until you know the web origin serving your own Tripventory backend.
+// For HTTPS, write https:/$()/your-host so xcconfig does not parse // as a comment.
+TRIPVENTORY_WEB_BASE_URL =

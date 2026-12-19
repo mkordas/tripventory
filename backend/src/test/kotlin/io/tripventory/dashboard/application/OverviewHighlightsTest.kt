@@ -1,6 +1,7 @@
 package io.tripventory.dashboard.application
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
@@ -10,8 +11,13 @@ import kotlin.test.assertNull
 
 class OverviewHighlightsTest {
     private val utc = ZoneOffset.UTC
-    private fun flight(departure: String, from: String, to: String, km: Double, carrier: String? = "LO") =
-        FlownFlight(Instant.parse(departure), Instant.parse(departure).plusSeconds(3600), UUID.randomUUID(), UUID.randomUUID(), from, to, km, carrier)
+    private fun flight(
+        departure: String, from: String, to: String, km: Double, carrier: String? = "LO",
+        scheduledDay: LocalDate = Instant.parse(departure).atZone(utc).toLocalDate(),
+    ) = FlownFlight(
+        Instant.parse(departure), Instant.parse(departure).plusSeconds(3600),
+        UUID.randomUUID(), UUID.randomUUID(), from, to, km, carrier, scheduledDay,
+    )
 
     private val flights = listOf(
         flight("2024-01-10T08:00:00Z", "WAW", "LHR", 1450.0),
@@ -21,6 +27,17 @@ class OverviewHighlightsTest {
     )
 
     private fun summarize(flights: List<FlownFlight>, zone: ZoneId = utc) = OverviewHighlights.summarize(flights.asSequence(), zone)
+
+    @Test
+    fun studioUsesScheduledDayEvenWhenAnActualDelayMovesDepartureToNextYear() {
+        val delayed = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0, scheduledDay = LocalDate.of(2024, 12, 31))
+        val legacy = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 })
+        val studio = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 }, useScheduledLocalDate = true)
+        assertEquals(0, legacy.flights)
+        assertEquals(1, studio.flights)
+        assertEquals(1, studio.monthly[11].flights)
+        assertEquals(60L, studio.minutesInAir)
+    }
 
     @Test
     fun monthlyAlwaysHasTwelveMonthsAndSumsTheSameMonthOfEveryYear() {
