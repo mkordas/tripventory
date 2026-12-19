@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:438": {
+      "owner": "dot:manual:438:minimize-semantics",
+      "key": "pr:438",
+      "operation": "test(e2e): redact private diagnostic identifiers",
+      "expectedHead": "c9c316b03a932a98168b2a33e951b23a84a1f1f8",
+      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
+      "acquiredAt": "2026-12-19T13:45:14.659Z",
+      "leaseUntil": "2026-12-19T14:05:14.659Z"
+    }
+  }
 }
