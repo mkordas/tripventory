@@ -29,6 +29,7 @@ internal fun ExploreSortMenu(
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
+    val usesBrowserEditor = LocalExploreWebSearchEditor.current != null
 
     Box(modifier = modifier) {
         FilterChip(
@@ -46,22 +47,28 @@ internal fun ExploreSortMenu(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-sort-toggle"),
         )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) },
-        ) {
-            // The popup has its own layout root. Do not register its short labels in the
-            // app-wide SelectionContainer or a fast click during dismissal can cross roots.
-            DisableSelection {
-                ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
-                    DropdownMenuItem(
-                        text = { Text(strings.text(sort.label())) },
-                        onClick = {
-                            onExpandedChange(false)
-                            focusManager.clearFocus(force = true)
-                            onSelect(sort)
-                        },
-                    )
+        // On Web the HTML editor is restored synchronously on dismissal. Do not
+        // leave a closing popup above that live toolbar: it can consume the next
+        // pointer action (for example, Show map) and select an unrelated sort.
+        // Keep the native menu's normal enter/exit animation on other platforms.
+        if (!usesBrowserEditor || expanded) {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { onExpandedChange(false) },
+            ) {
+                // The popup has its own layout root. Do not register its short labels in the
+                // app-wide SelectionContainer or a fast click during dismissal can cross roots.
+                DisableSelection {
+                    ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
+                        DropdownMenuItem(
+                            text = { Text(strings.text(sort.label())) },
+                            onClick = {
+                                onExpandedChange(false)
+                                focusManager.clearFocus(force = true)
+                                onSelect(sort)
+                            },
+                        )
+                    }
                 }
             }
         }

@@ -1385,8 +1385,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Escape")
         assertThat(fullListSearch).hasValue("Machu Picchu")
 
-        // Returning via Show map must exit FULL sheet stop so the map is visible and fitted onto Machu Picchu.
+        // A dismissed menu must not intercept this real click and switch the sort mode.
+        // Returning via Show map also exits FULL and frames the filtered result.
         page.locator("#explore-toggle-map").clickCompose()
+        assertThat(page.locator("#explore-sort-toggle")).containsText("Prominence")
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-sheet-expand").waitFor()
         val citadel = page.locator("[id='explore-result-sight:machu-picchu']")
