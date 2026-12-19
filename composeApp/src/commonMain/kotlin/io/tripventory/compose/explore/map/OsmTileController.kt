@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -17,7 +18,11 @@ internal const val OSM_TILE_MAX_AGE_MS: Long = 30L * 24 * 60 * 60 * 1000
 /** Pixel-byte budget: Skia decodes off-heap, so the LRU must count decoded bytes (TV-800 §3.1). */
 internal const val OSM_TILE_CACHE_BUDGET_BYTES: Long = 48L * 1024 * 1024
 
-/** Byte-bounded, age-capped LRU. Entries in [pinned] (currently displayed) are evicted last. */
+/**
+ * Hard byte-bounded, age-capped LRU. Entries in [pinned] (currently displayed) are evicted last, but the
+ * budget is never exceeded: only the entry just inserted is spared (a single tile larger than the budget
+ * is dropped).
+ */
 internal class OsmTileLru<T>(
     private val budgetBytes: Long,
     private val maxAgeMs: Long,
@@ -46,10 +51,10 @@ internal class OsmTileLru<T>(
         val bytes = sizeOf(value)
         entries[key] = Entry(value, bytes, clockMs())
         totalBytes += bytes
-        evict(pinned)
+        evict(pinned, key)
     }
 
-    private fun evict(pinned: Set<TileKey>) {
+    private fun evict(pinned: Set<TileKey>, justInserted: TileKey) {
         val now = clockMs()
         val iterator = entries.entries.iterator()
         while (iterator.hasNext()) {
@@ -59,13 +64,18 @@ internal class OsmTileLru<T>(
                 iterator.remove()
             }
         }
-        if (totalBytes <= budgetBytes) return
-        val victims = entries.entries.iterator()
-        while (totalBytes > budgetBytes && victims.hasNext()) {
-            val e = victims.next()
-            if (e.key in pinned) continue
-            totalBytes -= e.value.bytes
-            victims.remove()
+        for (passPinned in listOf(false, true)) {
+            if (totalBytes <= budgetBytes) return
+            val victims = entries.entries.iterator()
+            while (totalBytes > budgetBytes && victims.hasNext()) {
+                val e = victims.next()
+                if (e.key == justInserted || (e.key in pinned) != passPinned) continue
+                totalBytes -= e.value.bytes
+                victims.remove()
+            }
+        }
+        if (totalBytes > budgetBytes) {
+            entries.remove(justInserted)?.let { totalBytes -= it.bytes }
         }
     }
 
@@ -90,11 +100,14 @@ internal class OsmTileController<T : Any>(
     budgetBytes: Long = OSM_TILE_CACHE_BUDGET_BYTES,
     maxAgeMs: Long = OSM_TILE_MAX_AGE_MS,
     private val retryAfterMs: Long = 15_000L,
-    maxConcurrent: Int = 6,
+    maxConcurrent: Int = 4,
+    private val maxAutoRetries: Int = 4,
+    private val onDenied: () -> Unit = {},
 ) {
     private val cache = OsmTileLru(budgetBytes, maxAgeMs, clockMs, sizeOf)
     private val inFlight = HashMap<TileKey, Job>()
     private val failedAt = HashMap<TileKey, Long>()
+    private val attempts = HashMap<TileKey, Int>()
     private val permits = Semaphore(maxConcurrent)
     private var wanted: Set<TileKey> = emptySet()
 
@@ -117,6 +130,8 @@ internal class OsmTileController<T : Any>(
             if (key in wanted) false else { job.cancel(); true }
         }
         val now = clockMs()
+        failedAt.entries.removeAll { (key, at) -> key !in wanted && now - at >= retryAfterMs }
+        attempts.keys.retainAll(wanted)
         for (key in keys) {
             if (key in inFlight || cache[key] != null) continue
             val failed = failedAt[key]
@@ -135,6 +150,7 @@ internal class OsmTileController<T : Any>(
                     failedAt[key] = clockMs()
                 } else if (!disabled) {
                     failedAt.remove(key)
+                    attempts.remove(key)
                     cache.put(key, image, wanted)
                     version++
                 }
@@ -142,10 +158,24 @@ internal class OsmTileController<T : Any>(
             is TileFetchResult.Denied -> disable()
             TileFetchResult.Transient -> failedAt[key] = clockMs()
         }
+        if (!disabled && key in failedAt && key in wanted) scheduleRetry(key)
+    }
+
+    /** A still camera must recover on its own once the backoff passes (bounded; a pan/zoom resets it). */
+    private fun scheduleRetry(key: TileKey) {
+        val count = (attempts[key] ?: 0) + 1
+        attempts[key] = count
+        if (count > maxAutoRetries) return
+        inFlight[key] = scope.launch {
+            delay(retryAfterMs)
+            inFlight.remove(key)
+            if (!disabled && key in wanted) request(wanted)
+        }
     }
 
     private fun disable() {
         disabled = true
+        onDenied()
         close()
     }
 
@@ -155,6 +185,7 @@ internal class OsmTileController<T : Any>(
         inFlight.clear()
         cache.clear()
         failedAt.clear()
+        attempts.clear()
         version++
     }
 }

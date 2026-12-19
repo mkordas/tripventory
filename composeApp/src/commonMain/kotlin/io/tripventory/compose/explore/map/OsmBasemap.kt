@@ -54,28 +54,39 @@ private val QuietSlateTint = ColorFilter.colorMatrix(
 
 private const val MAX_FALLBACK_LEVELS = 4
 
-/** Creates the tile controller for the configured provider, or null when only `ATLAS` is allowed. */
+/**
+ * Creates the tile controller for the configured provider, or null when only `ATLAS` is allowed
+ * (no key, or the provider already denied this process: [OsmBasemapRuntime.providerDenied]).
+ */
 @Composable
 internal fun rememberOsmTileController(
-    client: () -> HttpClient = { HttpClient() },
+    newClient: () -> HttpClient = { HttpClient() },
 ): OsmTileController<ImageBitmap>? {
     val key = OsmBasemapRuntime.tileKey
+    val denied = OsmBasemapRuntime.providerDenied
     val density = LocalDensity.current.density
     val scope = rememberCoroutineScope()
-    val controller = remember(key, density) {
-        OsmTileProvider.forDensity(key, density)?.let { provider ->
-            OsmTileController<ImageBitmap>(
-                provider = provider,
-                fetcher = KtorOsmTileFetcher(client()),
-                decode = { bytes -> runCatching { bytes.decodeToImageBitmap() }.getOrNull() },
-                sizeOf = { it.width.toLong() * it.height * 4L },
-                scope = scope,
-                clockMs = { Clock.System.now().toEpochMilliseconds() },
-            )
+    val created = remember(key, density, denied) {
+        if (denied) return@remember null
+        val provider = OsmTileProvider.forDensity(key, density) ?: return@remember null
+        val client = newClient()
+        OsmTileController<ImageBitmap>(
+            provider = provider,
+            fetcher = KtorOsmTileFetcher(client, provider.tilePx),
+            decode = { bytes -> runCatching { bytes.decodeToImageBitmap() }.getOrNull() },
+            sizeOf = { it.width.toLong() * it.height * 4L },
+            scope = scope,
+            clockMs = { Clock.System.now().toEpochMilliseconds() },
+            onDenied = { OsmBasemapRuntime.providerDenied = true },
+        ) to client
+    }
+    DisposableEffect(created) {
+        onDispose {
+            created?.first?.close()
+            created?.second?.close()
         }
     }
-    DisposableEffect(controller) { onDispose { controller?.close() } }
-    return controller
+    return created?.first
 }
 
 /**
@@ -94,6 +105,8 @@ internal fun OsmBasemap(
             .distinctUntilChanged()
             .collect { controller.request(it) }
     }
+    // Leaving OSM mode (zoom below the fade start) or composition cancels loads: no off-screen fetching.
+    DisposableEffect(controller) { onDispose { controller.request(emptyList()) } }
     if (controller.disabled) return
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
@@ -104,7 +117,7 @@ internal fun OsmBasemap(
                 for (tile in visibleTiles(camera)) drawTile(controller, tile, alpha)
             }
         }
-        if (camera.zoom >= OSM_FADE_START_ZOOM) OsmAttribution(Modifier.align(Alignment.BottomStart))
+        if (camera.zoom >= OSM_FADE_START_ZOOM) OsmAttribution(Modifier.align(Alignment.TopStart))
     }
 }
 
@@ -148,7 +161,7 @@ private fun DrawScope.drawTile(controller: OsmTileController<ImageBitmap>, tile:
     }
 }
 
-/** Both credits stay linked and legible on the map itself (TV-888 attribution row, condition 3). */
+/** Top-start is the one corner no Explore control or place preview uses. Both credits stay linked and legible on the map itself (TV-888 attribution row, condition 3). */
 @Composable
 private fun OsmAttribution(modifier: Modifier) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline)

@@ -40,6 +40,7 @@ internal fun placeVisibleTiles(
     zoom: Double,
     maxTiles: Int = MAX_VISIBLE_TILES,
 ): List<PlacedTile> {
+    if (zoom < OSM_FADE_START_ZOOM) return emptyList()
     if (viewportWidthPx <= 0.0 || viewportHeightPx <= 0.0 || worldSizePx <= 0.0) return emptyList()
     val z = osmTileLevel(zoom)
     val n = 1 shl z
@@ -77,6 +78,7 @@ internal fun placeVisibleTiles(
     return result
 }
 
-internal const val MAX_VISIBLE_TILES: Int = 64
+/** 36 decoded `@2x` tiles (1 MiB each) stay inside the 48 MiB budget, so displayed tiles never need over-budget pinning. */
+internal const val MAX_VISIBLE_TILES: Int = 36
 
 internal fun tilesAcross(zoomLevel: Int): Double = 2.0.pow(zoomLevel)

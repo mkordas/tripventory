@@ -1,9 +1,16 @@
 package io.tripventory.compose.explore.map
 
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsBytes
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readRemaining
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.io.readByteArray
 
 /**
  * Qualified CARTO Basemaps raster source (TV-888, OD-38). Tripventory is the controller and CARTO the
@@ -15,6 +22,9 @@ internal data class OsmTileProvider(
     val style: String = DARK_STYLE,
     val retina: Boolean = true,
 ) {
+    /** Tile edge in pixels the provider serves for this configuration. */
+    val tilePx: Int get() = if (retina) 512 else 256
+
     fun url(tile: TileKey): String {
         val subdomain = SUBDOMAINS[(tile.x + tile.y).mod(SUBDOMAINS.length)]
         val scale = if (retina) "@2x" else ""
@@ -41,8 +51,18 @@ object OsmBasemapRuntime {
     var tileKey: String? = null
         private set
 
+    /**
+     * Set once the provider answered 401/403/429 or a limit/watermark response. Lives as long as the
+     * process, so recreating a controller (recomposition, density change, re-entering Explore) cannot
+     * hammer a revoked or exhausted key; only a different key clears it.
+     */
+    var providerDenied: Boolean by mutableStateOf(false)
+        internal set
+
     fun configure(key: String?) {
-        tileKey = key?.trim()?.takeIf { it.isNotEmpty() }
+        val next = key?.trim()?.takeIf { it.isNotEmpty() }
+        if (next != tileKey) providerDenied = false
+        tileKey = next
     }
 }
 
@@ -61,16 +81,50 @@ internal fun interface OsmTileFetcher {
 }
 
 internal const val MAX_TILE_BYTES: Int = 2 * 1024 * 1024
+private const val MAX_TILE_PX: Int = 1024
 
-internal class KtorOsmTileFetcher(private val client: HttpClient) : OsmTileFetcher {
+/** Width/height from a PNG header, or null when it is not a PNG (checked before any decode). */
+internal fun pngDimensions(bytes: ByteArray): Pair<Int, Int>? {
+    if (bytes.size < 24) return null
+    val signature = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+    for (i in signature.indices) if (bytes[i] != signature[i]) return null
+    fun int(at: Int) = ((bytes[at].toInt() and 0xFF) shl 24) or ((bytes[at + 1].toInt() and 0xFF) shl 16) or
+        ((bytes[at + 2].toInt() and 0xFF) shl 8) or (bytes[at + 3].toInt() and 0xFF)
+    val w = int(16)
+    val h = int(20)
+    return if (w in 1..MAX_TILE_PX && h in 1..MAX_TILE_PX) w to h else null
+}
+
+/**
+ * Reads at most [MAX_TILE_BYTES] (streamed, so an oversized body is never held in memory). A 200 that
+ * is not a PNG tile of the provider's exact size (an HTML/JSON limit page, a different-sized
+ * watermark or placeholder) is treated as a denial: fail closed to `ATLAS`. CARTO documents no
+ * stable machine-readable watermark signal, so this is the conservative proxy for TV-888 cond. 1.
+ */
+internal class KtorOsmTileFetcher(
+    private val client: HttpClient,
+    private val expectedTilePx: Int = 512,
+) : OsmTileFetcher {
     override suspend fun fetch(url: String): TileFetchResult = try {
-        val response = client.get(url)
-        val status = response.status.value
-        when {
-            status == 401 || status == 403 || status == 429 -> TileFetchResult.Denied(status)
-            !response.status.isSuccess() -> TileFetchResult.Transient
-            else -> response.bodyAsBytes().let {
-                if (it.isEmpty() || it.size > MAX_TILE_BYTES) TileFetchResult.Transient else TileFetchResult.Ok(it)
+        client.prepareGet(url).execute { response ->
+            val status = response.status.value
+            val declared = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+            when {
+                status == 401 || status == 403 || status == 429 -> TileFetchResult.Denied(status)
+                !response.status.isSuccess() -> TileFetchResult.Transient
+                declared != null && declared > MAX_TILE_BYTES -> TileFetchResult.Transient
+                else -> {
+                    val type = response.headers[HttpHeaders.ContentType]?.let { ContentType.parse(it) }
+                    val bytes = response.bodyAsChannel().readRemaining(MAX_TILE_BYTES + 1L).readByteArray()
+                    val size = pngDimensions(bytes)
+                    when {
+                        bytes.isEmpty() || bytes.size > MAX_TILE_BYTES -> TileFetchResult.Transient
+                        type != null && !type.match(ContentType.Image.PNG) -> TileFetchResult.Denied(status)
+                        size == null || size.first != expectedTilePx || size.second != expectedTilePx ->
+                            TileFetchResult.Denied(status)
+                        else -> TileFetchResult.Ok(bytes)
+                    }
+                }
             }
         }
     } catch (cancel: kotlinx.coroutines.CancellationException) {
