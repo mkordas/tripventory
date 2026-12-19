@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-recovery": {
-      "owner": "recovery953",
-      "key": "new:ci-recovery",
-      "operation": "test(import): await the actual candidate proposal refresh",
-      "expectedHead": "a32b4eae7938d61d266d34293728acc8d42a8a4d",
-      "baseHead": "a32b4eae7938d61d266d34293728acc8d42a8a4d",
-      "acquiredAt": "2026-12-19T08:54:21.156Z",
-      "leaseUntil": "2026-12-19T09:14:21.156Z"
-    }
-  }
+  "leases": {}
 }
