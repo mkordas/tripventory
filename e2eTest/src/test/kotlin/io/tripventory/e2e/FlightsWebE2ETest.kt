@@ -1205,9 +1205,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // controls there; generic canvas framing can land on a recent flight row.
         searchField.clickComposeInMainList()
         assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
-        page.keyboard().insertText("EPKK")
-        // Compose renders the input on canvas; the stable result tag is the search contract.
-        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+        // Give Compose a frame to install its actual canvas keyboard target.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            { page.keyboard().insertText("EPKK") },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
+        val result = page.locator("#airport-result-KRK")
+        revealBelow(result, frame = false)
+        result.clickComposeInMainList()
 
         val weatherCard = page.locator("#airport-weather-card")
         revealBelow(weatherCard)
