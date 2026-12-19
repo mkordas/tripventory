@@ -20,12 +20,16 @@
 # Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
+# "- **Run:** <profile> · Needs: cap, ... · Why: ..." names the execution profile from docs/agent/MODEL_GUIDE.md;
+# automatic --next/--wave skip PLANNED tickets without one. TRIPVENTORY_CAPS=web,vision,... hides tickets whose
+# Needs the current agent cannot satisfy (unset = no filtering). Several active-sprint markers form one union.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
+export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   tid="${2:-}"
@@ -195,6 +199,7 @@ for line in lines:
             "release": [],
             "priority": 1,
             "touch": "",
+            "run_lines": [],
             "lanes": [],
             "lines": [line],
         }
@@ -230,9 +235,93 @@ for line in lines:
                     cur["release"] = re.findall(r"TV-\d+", p)
         elif line.lstrip().startswith("- **Touch:**"):
             cur["touch"] = line
+        elif line.lstrip().startswith("- **Run:**"):
+            cur["run_lines"].append(line.lstrip()[len("- **Run:**"):].strip())
 
 if cur:
     items.append(cur)
+
+NEEDS = ("web", "vision", "render", "docker", "device", "owner")
+EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
+
+def load_profiles(path):
+    # Profiles live in one table so price or model changes never require ticket edits.
+    profiles = {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            guide = fh.read()
+    except OSError:
+        return None
+    m = re.search(r"<!-- profiles:start -->\n(.*?)<!-- profiles:end -->", guide, re.S)
+    if not m:
+        return None
+    for row in m[1].splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) != 6 or cells[0] in ("Profile", "") or set(cells[0]) <= set("-: "):
+            continue
+        profiles[cells[0].lower()] = {"primary": f"{cells[2]} · {cells[3]}", "economical": cells[4],
+                                      "fallback": cells[5]}
+    return profiles
+
+profiles = load_profiles(os.environ.get("MODEL_GUIDE_FILE", ""))
+
+def parse_run(it):
+    it["profile"], it["needs"], it["model"], it["why"], it["run_errors"] = "", [], "", "", []
+    if not it["run_lines"]:
+        return
+    if len(it["run_lines"]) > 1:
+        it["run_errors"].append("more than one Run: line")
+    parts = [p.strip() for p in it["run_lines"][0].split("·")]
+    it["profile"] = parts[0].lower()
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", it["profile"]):
+        it["run_errors"].append("Run: must start with a profile name")
+    elif profiles is not None and it["profile"] not in profiles:
+        it["run_errors"].append(f"unknown run profile {it['profile']}")
+    for part in parts[1:]:
+        key, _, value = part.partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if key == "needs":
+            names = [n.strip().lower() for n in value.split(",") if n.strip()]
+            names = [] if names == ["none"] else names
+            unknown = [n for n in names if n not in NEEDS]
+            if unknown:
+                it["run_errors"].append("unknown need " + ",".join(unknown))
+            it["needs"] = [n for n in names if n in NEEDS]
+        elif key == "model":
+            if len(value.split()) < 2 or value.split()[-1].lower() not in EFFORTS:
+                it["run_errors"].append("Model: needs '<name> <effort>'")
+            it["model"] = value
+        elif key == "why":
+            it["why"] = value
+        else:
+            it["run_errors"].append(f"unknown Run: clause {key or part}")
+    if not it["why"]:
+        it["run_errors"].append("Run: needs a Why: clause")
+
+for it in items:
+    parse_run(it)
+
+caps_env = os.environ.get("TRIPVENTORY_CAPS")
+agent_caps = None if caps_env is None else {c.strip().lower() for c in caps_env.split(",") if c.strip()}
+
+def caps_ok(it):
+    return agent_caps is None or set(it["needs"]) <= agent_caps
+
+def run_summary(it):
+    if not it["profile"]:
+        return "run:none"
+    return f"run:{it['profile']}" + (f"({'+'.join(it['needs'])})" if it["needs"] else "")
+
+def run_expansion(it):
+    if not it["profile"]:
+        return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
+    p = (profiles or {}).get(it["profile"])
+    primary = it["model"] or (p["primary"] if p else "see docs/agent/MODEL_GUIDE.md")
+    text = f"*(Run: {it['profile']} → {primary}"
+    if p:
+        text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
+    text += f"; needs: {', '.join(it['needs']) or 'none'})*"
+    return text
 
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
@@ -256,13 +345,18 @@ for it in items:
 by_id = {it["id"]: it for it in items}
 focus_lines = [line for line in lines if line.lstrip().startswith("<!-- active-sprint-next:")]
 sprint_focus = set()
-if focus_lines:
-    match = re.fullmatch(r"<!-- active-sprint-next: (TV-\d+(?:, TV-\d+)*) -->", focus_lines[0])
-    focus_ids = match[1].split(", ") if match else []
-    sprint_focus = set(focus_ids)
-    if len(focus_lines) != 1 or not sprint_focus or len(focus_ids) != len(sprint_focus) or not sprint_focus <= by_id.keys():
-        sys.stderr.write("Invalid active sprint ticket list. Fix NEXT_BACKLOG.md before dispatch.\n")
-        sys.exit(2)
+# Several markers form one union so independent planning changes do not collide on one line.
+focus_ids = []
+for focus_line in focus_lines:
+    match = re.fullmatch(r"<!-- active-sprint-next: (TV-\d+(?:, TV-\d+)*) -->", focus_line.strip())
+    if not match:
+        focus_ids = []
+        break
+    focus_ids.extend(match[1].split(", "))
+sprint_focus = set(focus_ids)
+if focus_lines and (not sprint_focus or len(focus_ids) != len(sprint_focus) or not sprint_focus <= by_id.keys()):
+    sys.stderr.write("Invalid active sprint ticket list. Fix NEXT_BACKLOG.md before dispatch.\n")
+    sys.exit(2)
 
 def is_implemented(tid):
     it = by_id.get(tid)
@@ -392,8 +486,10 @@ def priority_key(it):
     return (it["priority"], -len(descendants(it["id"])), items.index(it))
 
 def dispatchable_items(tier=""):
+    # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
-            if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)]
+            if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)
+            and it["profile"] and not it["run_errors"] and caps_ok(it)]
 
 def wave_items(tier=""):
     candidates = dispatchable_items(tier)
@@ -424,6 +520,10 @@ def doctor():
         for d in it["depends"] + it["integrates"] + it["release"]:
             if d not in by_id and not is_implemented(d):
                 errors.append(f'{it["id"]}: missing reference {d}')
+        for problem in it["run_errors"]:
+            errors.append(f'{it["id"]}: {problem}')
+    if profiles is None and any(it["run_lines"] for it in items):
+        errors.append("Run: profiles need the table in docs/agent/MODEL_GUIDE.md (MODEL_GUIDE_FILE)")
     visiting, visited = set(), set()
     def visit(tid):
         if tid in visiting:
@@ -468,6 +568,12 @@ def doctor():
         print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:
         print(f"blocker {it['id']}: {len(descendants(it['id']))} downstream")
+    missing_run = [it["id"] for it in planned if not it["profile"]]
+    if missing_run:
+        print("warning PLANNED without Run: (automatic dispatch skips): " + ",".join(missing_run))
+    if agent_caps is not None:
+        hidden = [it["id"] for it in planned if not caps_ok(it)]
+        print(f"capabilities {','.join(sorted(agent_caps)) or 'none'} hide: {','.join(hidden) or 'none'}")
     for it in items:
         if it.get("legacy_tier"):
             print(f"warning {it['id']}: legacy tier {it['legacy_tier']}; use {it['tier']}")
@@ -491,6 +597,7 @@ def print_item(it):
         print(ln)
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
+    print(run_expansion(it))
 
 if cmd in ("", "--list"):
     for it in items:
@@ -503,7 +610,7 @@ elif cmd == "--ready":
     tier = args[1] if len(args) > 1 else ""
     for it in ready_items(tier):
         busy = " (lane-busy)" if not lanes_available(it["lanes"], busy_lanes) else ""
-        print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}{busy}]")
+        print(f"{it['id']} - {it['title']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']} · {run_summary(it)}{busy}]")
 elif cmd == "--claim-metadata":
     direct = len(args) == 3 and args[2] == "--direct"
     tid = args[1] if len(args) == 2 or direct else ""
@@ -523,8 +630,10 @@ elif cmd == "--claim-metadata":
         sys.exit(2)
     public = {
         "agent": {"codex", "claude-code", "opencode", "antigravity", "cursor", "pi"},
-        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.3-astra", "gpt-6", "gpt-5.6",
-                  "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"},
+        "model": {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
+                  "gpt-6-luna", "gpt-5.6", "grok-4.7", "claude-opus-5-5", "claude-sonnet-5-5",
+                  "claude-haiku-5-5", "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6",
+                  "claude-haiku-4-5"},
         "reasoning_effort": {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"},
     }
     # Recognize only unambiguous client-specific markers. Never publish their values,
@@ -541,7 +650,9 @@ elif cmd == "--claim-metadata":
     aliases = {
         "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor"},
         "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
-                  "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5"},
+                  "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
+                  "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
+                  "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2"},
         "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
     }
     metadata = {}
@@ -576,6 +687,10 @@ elif cmd == "--claimable":
     if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
         sys.stderr.write(f"{tid} is unavailable (status, dependency, claim or busy write lane).\n")
         sys.exit(4)
+    if not caps_ok(by_id[tid]):
+        missing = sorted(set(by_id[tid]["needs"]) - agent_caps)
+        sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
+        sys.exit(4)
 elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
@@ -586,7 +701,7 @@ elif cmd == "--next":
     print_item(min(rdy, key=priority_key))
 elif cmd == "--wave":
     for it in wave_items(args[1] if len(args) > 1 else ""):
-        print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']}] - {it['title']}")
+        print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']} · {run_summary(it)}] - {it['title']}")
 elif cmd == "--release-ready":
     tid = args[1] if len(args) > 1 else ""
     if tid not in by_id:
