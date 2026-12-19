@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "polish641",
-      "key": "pr:344",
-      "operation": "perf(wrapped): look up only visited catalogue places for ratings",
-      "expectedHead": "85b26415965db5c3fbc8ef293ec7860925dc5eb4",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T05:41:34.248Z",
-      "leaseUntil": "2026-12-19T06:01:34.248Z"
-    }
-  }
+  "leases": {}
 }
