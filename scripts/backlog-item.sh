@@ -14,8 +14,10 @@
 #                                              ticket as taken (open PR + remote branch). Exit 4 means unavailable: status,
 #                                              dependency, existing claim/branch, or busy write lane.
 #   scripts/backlog-item.sh --claim-direct TV-xxx [branch]
-#                                              Same claim, for clients without a pinned launcher. Unsupported
-#                                              optional model/effort provenance is withheld as unknown.
+#                                              Same claim, for clients without a pinned launcher. A ticket
+#                                              with a Run: line refuses (exit 4) a missing or unrecommended
+#                                              model, effort or capability; legacy tickets record unsupported
+#                                              provenance as unknown.
 #   scripts/backlog-item.sh --claim-metadata TV-xxx [--direct]   render provenance without claiming.
 # Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.

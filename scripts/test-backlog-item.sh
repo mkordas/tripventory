@@ -344,6 +344,58 @@ GIT
     [[ -z "$("$real_git" status --porcelain)" ]]
 )
 
+# A refused direct claim writes nothing: no branch, commit, push, status file or draft PR.
+(
+    real_git="$(command -v git)"
+    refuse_repo="$tmp/refuse-repo"
+    mkdir -p "$refuse_repo/scripts" "$refuse_repo/docs/implementation/status" "$refuse_repo/docs/agent" "$tmp/refuse-bin"
+    cp "$root/scripts/backlog-item.sh" "$refuse_repo/scripts/"
+    printf '%s\n' '### TV-900 - Refused claim fixture' '**PLANNED** · Med · S' \
+      '- **Run:** code · Why: only the recommended models may claim.' >"$refuse_repo/docs/implementation/NEXT_BACKLOG.md"
+    cat >"$refuse_repo/docs/agent/MODEL_GUIDE.md" <<'GUIDE'
+<!-- models:start -->
+| Model A | `glm-5.3` | no | medium, high | 1 / 1 | text-only |
+| Model B | `gpt-6-luna` | yes | medium, high | 1 / 1 | fixture |
+| Model C | `gpt-6.2-sol` | yes | medium, high | 1 / 1 | fixture |
+<!-- models:end -->
+<!-- profiles:start -->
+| code | Features | — | Model A | high | Model B · medium | Model C · high |
+<!-- profiles:end -->
+GUIDE
+    : >"$refuse_repo/docs/implementation/status/.keep"
+    "$real_git" init -q --bare "$tmp/refuse-origin"
+    "$real_git" init -q -b main "$refuse_repo"
+    cd "$refuse_repo"
+    "$real_git" remote add origin "$tmp/refuse-origin"
+    "$real_git" add .
+    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm base
+    "$real_git" push -q origin main
+    head_before="$("$real_git" rev-parse HEAD)"
+    cat >"$tmp/refuse-bin/git" <<'GIT'
+#!/usr/bin/env bash
+case "$1" in
+switch|checkout|commit|push|branch|worktree|update-ref|tag|reset|merge) printf 'git %s\n' "$*" >>"$WRITES" ;;
+esac
+exec "$REAL_GIT" "$@"
+GIT
+    printf '#!/usr/bin/env bash\nprintf "gh %%s\\n" "$*" >>"$GH_CALLS"\nexit 0\n' >"$tmp/refuse-bin/gh"
+    chmod +x "$tmp/refuse-bin/"*
+    : >"$tmp/refuse-writes"; : >"$tmp/refuse-gh"
+    rc=0
+    env -u OPEN_PRS_TEXT -u SKIP_GH -u BACKLOG_FILE -u STATUS_DIR \
+      REAL_GIT="$real_git" WRITES="$tmp/refuse-writes" GH_CALLS="$tmp/refuse-gh" \
+      TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
+      PATH="$tmp/refuse-bin:$PATH" bash scripts/backlog-item.sh --claim-direct TV-900 >/dev/null 2>"$tmp/refuse-err" || rc=$?
+    [[ "$rc" == 4 ]] || { cat "$tmp/refuse-err"; echo "refused direct claim: expected 4, got $rc"; exit 1; }
+    grep -Fq 'not recommended for a fresh claim' "$tmp/refuse-err"
+    [[ ! -s "$tmp/refuse-writes" ]] || { cat "$tmp/refuse-writes"; echo "refused claim ran a write command"; exit 1; }
+    ! grep -Eq -- '-X (POST|PATCH|PUT)|--method|pr create' "$tmp/refuse-gh"
+    [[ "$("$real_git" rev-parse HEAD)" == "$head_before" ]]
+    [[ -z "$("$real_git" status --porcelain)" ]]
+    [[ "$("$real_git" ls-remote --heads origin | wc -l)" == 1 ]]
+    [[ ! -e docs/implementation/status/TV-900.md ]]
+)
+
 # Sprint policy: auto-select only in scope; direct claims retain existing rules.
 (
 set -eu

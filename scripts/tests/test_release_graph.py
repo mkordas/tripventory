@@ -130,11 +130,18 @@ class ReleaseGraphTest(unittest.TestCase):
         return self.tickets.get(tid, {}).get("status") == "IMPLEMENTED" or tid in self.closure
 
     def test_every_criterion_ticket_is_released(self):
-        # A criterion may name an alternative that is declared optional (R9: TV-825 or auto-visits off).
-        declared = self.optional | self.outside_p0
+        criteria = criteria_tickets(self.readiness)
+        # A changed table layout must fail here, not silently yield no criteria.
+        self.assertEqual(sorted(criteria, key=lambda c: int(c[1:])), [f"R{i}" for i in range(1, 12)])
+        # The only exemptions are alternatives the criterion itself states. Listing a criterion ticket as
+        # optional or outside the release never exempts it on its own.
+        alternatives = {"R9": ({"TV-825"}, "or shipped switched off")}
+        for criterion, (_, wording) in alternatives.items():
+            row = re.search(rf"(?m)^\| {criterion} \|.*$", self.readiness).group(0)
+            self.assertIn(wording, row, f"{criterion} no longer states its alternative")
         missing = {
-            criterion: [t for t in ids if not self.released(t) and t not in declared]
-            for criterion, ids in criteria_tickets(self.readiness).items()
+            criterion: [t for t in ids if not self.released(t) and t not in alternatives.get(criterion, (set(),))[0]]
+            for criterion, ids in criteria.items()
         }
         self.assertEqual({k: v for k, v in missing.items() if v}, {}, "add these to TV-1070 Depends")
 
