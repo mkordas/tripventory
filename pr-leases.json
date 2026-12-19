@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:452": {
-      "owner": "dot:interact1137:body:452",
-      "key": "pr:452",
-      "operation": "Request exact Records visual evidence",
-      "expectedHead": "874cb4ecea0dc51d641ce6ccfccf70bc32fdbc2c",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:36:46.682Z",
-      "leaseUntil": "2026-12-19T10:56:46.682Z"
-    }
-  }
+  "leases": {}
 }
