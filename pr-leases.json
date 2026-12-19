@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "ci655c",
-      "key": "new:ci-performance",
-      "operation": "perf(ci): route browser Kotlin tests only to Web verification",
-      "expectedHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
-      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
-      "acquiredAt": "2026-12-19T05:56:15.692Z",
-      "leaseUntil": "2026-12-19T06:16:15.692Z"
-    }
-  }
+  "leases": {}
 }
