@@ -9,6 +9,70 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
 class UnescoWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
+        fun saveWant(name: String): String {
+            page.navigate("$webBaseUrl/#/explore/collections")
+            val toggle = page.locator("#world-set-toggle-unesco-sights")
+            val member = page.locator("[id^='world-set-member-unesco-sights-']")
+                .filter(Locator.FilterOptions().setHasText(name))
+            toggle.scrollComposeInMainList()
+            if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
+            assertThat(member).hasCount(1)
+            assertThat(member).hasAttribute("id", Pattern.compile(".*-published"))
+            member.clickComposeInMainList()
+            assertThat(page.locator("#entity-name")).hasText(name)
+            val want = page.locator("#entity-page [id^='explore-want-']").filter(
+                Locator.FilterOptions().setHasText(Pattern.compile("^Want$")),
+            )
+            assertThat(want).hasCount(1)
+            val id = checkNotNull(want.getAttribute("id")).removePrefix("explore-want-")
+            want.clickComposeInMainList()
+            assertThat(page.locator("#explore-want-$id")).hasAccessibleName(Pattern.compile("Clear Want.*"))
+            return id
+        }
+
+        val pending = saveWant("Matterhorn")
+        val fulfilled = saveWant("Taj Mahal")
+        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        // The default visit has no date. Explicitly reconcile it with the saved dream in the real UI.
+        val link = page.locator("#entity-page [id^='explore-want-link-']")
+        val unlink = page.locator("#explore-want-unlink-$fulfilled")
+        val previouslyWanted = page.locator("#explore-want-$fulfilled")
+        page.waitForCondition {
+            link.isVisible || (previouslyWanted.isVisible &&
+                previouslyWanted.getAttribute("aria-label")?.startsWith("Go again") == true)
+        }
+        if (link.isVisible) {
+            link.clickComposeInMainList()
+            assertThat(unlink).isVisible()
+        }
+
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-dream-map-toggle").clickComposeInMainList()
+        val dreams = page.locator("#explore-dream-map-list")
+        val wanted = dreams.locator("#explore-dream-map-place-$pending")
+        val visited = dreams.locator("#explore-dream-map-fulfilled-$fulfilled")
+        assertThat(wanted).containsText("Matterhorn")
+        assertThat(visited).containsText("Taj Mahal")
+        assertThat(dreams.locator("#explore-dream-map-place-$fulfilled")).hasCount(0)
+        visited.scrollComposeIntoView()
+        captureEvidence("explore-dream-map-populated-wide")
+
+        page.setViewportSize(390, 844)
+        assertThat(wanted).isVisible()
+        visited.scrollComposeIntoView(bottomInset = 112.0)
+        val box = checkNotNull(visited.boundingBox())
+        val bottom = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(box.y >= 0.0 && box.y + box.height <= bottom.y, "Fulfilled dream must fit above mobile navigation")
+        captureEvidence("explore-dream-map-populated-phone")
+    }
     @Test
     @Tag("smoke")
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
@@ -336,8 +400,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
-        mixed.clickCompose()
-        page.locator("#unesco-browse-explore").clickCompose()
+        mixed.clickComposeInMainList()
+        page.locator("#unesco-browse-explore").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()

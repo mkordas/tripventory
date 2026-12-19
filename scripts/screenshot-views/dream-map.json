@@ -3,6 +3,14 @@
     [
       "explore-dream-map-phone",
       "mobile"
+    ],
+    [
+      "explore-dream-map-populated-wide",
+      "desktop"
+    ],
+    [
+      "explore-dream-map-populated-phone",
+      "mobile"
     ]
   ],
   "paths": [
