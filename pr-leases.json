@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:382": {
-      "owner": "dot:manual:records_10:382",
-      "key": "pr:382",
-      "operation": "fix true radius geodesic projection",
-      "expectedHead": "aaf5dfb17fba62a440a8b722ed1464725cc1eb7c",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:36:54.558Z",
-      "leaseUntil": "2026-12-19T12:51:54.558Z"
-    }
-  }
+  "leases": {}
 }
