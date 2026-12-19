@@ -23,7 +23,7 @@ class TrashWebE2ETest : WebE2ESupport() {
         route.fulfill(Route.FulfillOptions().setStatus(status).setContentType(contentType).setBody(json))
     }
 
-    private fun withTrashFixture(block: () -> Unit) {
+    private fun withTrashFixture(viaSettings: Boolean = false, block: () -> Unit) {
         val now = Instant.now()
         val deleted = now.minus(29, ChronoUnit.DAYS)
         val purge = now.plus(1, ChronoUnit.HOURS)
@@ -44,7 +44,15 @@ class TrashWebE2ETest : WebE2ESupport() {
             }
         }
         try {
-            page.navigate("$webBaseUrl/#/trash")
+            if (viaSettings) {
+                // In the real entry path a pointer interaction activates the Compose keyboard surface.
+                page.navigate("$webBaseUrl/#/overview")
+                page.locator("#navigation-options").clickCompose()
+                page.locator("#open-trash").clickCompose()
+                page.waitForCondition { page.url().endsWith("#/trash") }
+            } else {
+                page.navigate("$webBaseUrl/#/trash")
+            }
             assertThat(page.locator("#trash-page").locator("#trash-restore")).hasCount(2)
             block()
         } finally {
@@ -143,7 +151,7 @@ class TrashWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `keyboard restore expiry keeps focus on Back`() = withFailureArtifact {
-        withTrashFixture {
+        withTrashFixture(viaSettings = true) {
             val trash = page.locator("#trash-page")
             val restore = trash.locator("#trash-restore")
             val notice = trash.locator("#trash-notice")
