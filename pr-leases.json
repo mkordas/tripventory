@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:441": {
-      "owner": "Tripventory manual Fix #441 #441",
-      "key": "pr:441",
-      "operation": "merge main into PR branch",
-      "expectedHead": "58340efeb2eedf1fd238553d45f5d1d0f2a08eae",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T08:12:22.274Z",
-      "leaseUntil": "2026-12-19T08:32:22.274Z"
-    }
-  }
+  "leases": {}
 }
