@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:417": {
+      "owner": "dot:quality1030:417",
+      "key": "pr:417",
+      "operation": "docs(airports): cite official airport transition records",
+      "expectedHead": "476df1b1f1f962bc80bd67208cdb94f1111647db",
+      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
+      "acquiredAt": "2026-12-19T09:27:09.175Z",
+      "leaseUntil": "2026-12-19T09:47:09.175Z"
+    }
+  }
 }
