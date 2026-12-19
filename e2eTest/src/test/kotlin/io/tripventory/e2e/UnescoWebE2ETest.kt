@@ -540,6 +540,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
             .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(nearby).isVisible()
+        assertThat(nearby).containsText("Closest unvisited place")
+        assertTrue("°" !in nearby.textContent().orEmpty(), "Sub-50 m results must not suggest a precise compass bearing")
         captureEvidence("explore-around-granted-wide")
     }
 

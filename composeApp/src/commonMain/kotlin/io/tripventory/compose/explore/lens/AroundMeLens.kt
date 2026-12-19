@@ -226,12 +226,17 @@ private fun AroundMePlaceRow(
     if (place == null) return
     val strings = LocalUiStrings.current
     val kilometers = hit.distanceMeters / 1_000.0
-    val distance = strings.text(
-        UiTextWorld.EXPLORE_LENS_AROUND_DISTANCE,
-        strings.decimal(kilometers, if (kilometers < 10.0) 1 else 0),
-        compassPoint(hit.initialBearingDegrees),
-        strings.decimal(hit.initialBearingDegrees, 0),
-    )
+    val distance = if (hit.distanceMeters < 50.0) {
+        // At this precision a short, GPS-sensitive bearing looks more certain than it is.
+        strings.integer(hit.distanceMeters.roundToInt().toLong()) + "\u00A0m"
+    } else {
+        strings.text(
+            UiTextWorld.EXPLORE_LENS_AROUND_DISTANCE,
+            strings.decimal(kilometers, if (kilometers < 10.0) 1 else 0),
+            compassPoint(hit.initialBearingDegrees),
+            strings.decimal(hit.initialBearingDegrees, 0),
+        )
+    }
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
