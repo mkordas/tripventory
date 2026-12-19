@@ -49,7 +49,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
         saveWant("Matterhorn")
         val fulfilled = saveWant("Taj Mahal")
-        page.locator("#entity-mark-visited").clickCompose()
+        val markVisited = page.locator("#entity-mark-visited")
+        // Want updates the visible label before its shared mutation session is idle.
+        assertThat(markVisited).isEnabled()
+        markVisited.clickCompose()
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
