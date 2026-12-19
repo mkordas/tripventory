@@ -255,6 +255,20 @@ run_bl '' --claimable TV-110
 unavailable 4 '' --release-ready TV-110
 printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-109.md"
 run_bl '' --release-ready TV-110
+# An implemented direct prerequisite does not waive its own release gate.
+cat >>"$tmp/backlog.md" <<'EOT'
+### TV-131 - Nested release proof
+**PLANNED** · Low · XS · Depends: none
+
+### TV-132 - Completed direct prerequisite
+**IMPLEMENTED** · Low · XS · Depends: none · ReleaseRequires: TV-131
+
+### TV-133 - Release whose direct gate is a hard dependency
+**PLANNED** · Low · XS · Depends: TV-132
+EOT
+unavailable 4 '' --release-ready TV-133
+printf '**Status:** IMPLEMENTED\n' >"$tmp/status/TV-131.md"
+run_bl '' --release-ready TV-133
 [[ "$(run_bl '' --next advanced | head -n1)" == '### TV-110 - Independent contract' ]]
 run_bl '' --wave advanced | grep -q '^TV-110 '
 run_bl 'branch tv-108-renderer-spike' --doctor | grep -q 'stale branch reservations ignored=TV-108'

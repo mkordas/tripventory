@@ -945,7 +945,23 @@ elif cmd == "--release-ready":
     if tid not in by_id:
         sys.stderr.write(f"Unknown ticket {tid}\n")
         sys.exit(2)
-    gates = [d for d in by_id[tid]["release"] if not is_implemented(d)]
+    # Publication must honor the same hard dependency closure as the release graph.
+    # Integration-only links are not prerequisites. Follow release edges even when
+    # their parent is already IMPLEMENTED: a completion marker is not a waiver.
+    visited = {tid}
+    pending = list(by_id[tid]["depends"] + by_id[tid]["release"])
+    gates = []
+    while pending:
+        dep = pending.pop()
+        if dep in visited:
+            continue
+        visited.add(dep)
+        if not is_implemented(dep):
+            gates.append(dep)
+        entry = by_id.get(dep)
+        if entry:
+            pending.extend(entry["depends"] + entry["release"])
+    gates.sort()
     if gates:
         sys.stderr.write(f"{tid} release blocked by: {', '.join(gates)}\n")
         sys.exit(4)

@@ -3364,8 +3364,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/jvm-job/catalogue-tests
 - **Run:** ops · Why: moves one existing step into its own parallel job with the same path rule.
 - **Contract:** On `main` the step "Test static catalogue generators and provenance" takes 41–63 s inside the JVM job, which is the critical path.
-- **Spec:** Move that step, unchanged, into a new job `catalogue-generators` with the same `needs` and path selection as the JVM job. Add it to the required-checks list wherever the JVM job is listed. Edit only these two job blocks of `ci.yml`.
-- **Accept:** The JVM job median drops by ≥ 30 s over three runs; the new job runs whenever the JVM job ran before; a deliberately broken generator still fails the PR.
+- **Spec:** Move only that step into a parallel `catalogue-generators` job, with a checkout and `needs: changes`; use the JVM job’s selector and retain `${{ needs.changes.outputs.web }}` for conditional Web-bundle coverage. Add its outcome to an existing required aggregate, fail closed for selected runs, and do not edit repository branch protection. If no such aggregate can retain this evidence, stop and request owner approval for a separate required-check change.
+- **Accept:** Compare matched median critical path and JVM duration across three runs. A broken generator must fail the existing required gate; exercise both a Web-selected run and a JVM-only run before claiming any savings.
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p 'test_check_changed*.py'`; three CI runs; the measurement table in the status file.
 
 ### TV-1088 - Profile the Android PR job and bring it under 4.5 minutes
@@ -3867,7 +3867,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*Visit*'`, `scripts/check.sh backend '*LiveState*'`, `scripts/check.sh backend '*HereNow*'`, `scripts/check.sh composeApp '*Capture*'`.
 
 ### TV-1061 - Store live moments with dedup, suppression counts and an outbox
-**PLANNED** · Low · M · P1 · Depends: TV-1050 · Lanes: backend-privacy/live-moments
+**PLANNED** · Low · M · P1 · Depends: TV-1050, TV-1051 · Lanes: backend-privacy/live-moments
 - **Run:** secure · Why: tables, the recorder steps, dedup, outbox timing and erasure are pinned; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) storage and eligibility.
 - **Spec:**
@@ -4019,7 +4019,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P2 · Depends: TV-1053 · Lanes: compose-ui/live-share-cards
 - **Run:** ui-lite · Why: the existing Wrapped card renderer with a fixed template per moment kind.
 - **Spec:** Add `LiveMomentShareCard(moment)` that calls the existing Wrapped card renderer with the place art miniature, the `live.<kind>` template text and the local date. It never shows coordinates or the map. Export uses the existing PNG path at 1080 × 1350.
-- **Accept:** Phone capture; image under 500 KB.
+- **Accept:** Register and capture `live-moment-share-card-phone` using an actual moment fixture with no coordinates or map in the rendered card; verify the saved 1080 × 1350 PNG is under 500 KB.
 - **Verify:** `scripts/check.sh composeApp '*ShareCard*'`.
 
 ### TV-1058 - Follow an active flight live for the traveller and their circle
