@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,6 +48,7 @@ internal fun ActivityTrashPage(
     var notice by remember { mutableStateOf<String?>(null) }
     var restoring by remember { mutableStateOf(false) }
     var focusedRestoreId by remember { mutableStateOf<String?>(null) }
+    var backFocused by remember { mutableStateOf(false) }
 
     suspend fun load() {
         cancellableRunCatching { api.listTrash() }
@@ -56,8 +58,14 @@ internal fun ActivityTrashPage(
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("trash-back")) { Text(strings.text(UiTextTrash.BACK)) }
+        Row(
+            modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("trash-back").onFocusChanged { backFocused = it.isFocused },
+            ) { Text(strings.text(UiTextTrash.BACK)) }
             Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
         notice?.let {
@@ -73,35 +81,38 @@ internal fun ActivityTrashPage(
             list == null -> Text(strings.text(UiTextTrash.LOADING))
             list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
             else -> list.forEach { item ->
-                TrashRow(item, strings, busy = restoring, onRestoreFocusChanged = { focused ->
-                    if (focused) focusedRestoreId = item.activityId
-                    else if (focusedRestoreId == item.activityId) focusedRestoreId = null
-                }) {
-                    if (restoring) return@TrashRow
-                    restoring = true
-                    scope.launch {
-                        try {
-                            cancellableRunCatching { api.restoreActivity(item.activityId) }
-                                .onSuccess {
-                                    items = items?.filterNot { it.activityId == item.activityId }
-                                    notice = strings.text(UiTextTrash.RESTORED)
-                                    onRestored()
-                                    load()
-                                }
-                                .onFailure { error ->
-                                    notice = when {
-                                        ActivityTrashLogic.isExpired(error) -> {
-                                            // The server already confirmed this row is gone. Do not leave an
-                                            // impossible action visible while waiting for another network read.
-                                            if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
-                                            items = items?.filterNot { it.activityId == item.activityId }
-                                            strings.text(UiTextTrash.RESTORE_EXPIRED)
-                                        }
-                                        else -> ActivityTrashLogic.conflictMessage(error) ?: strings.text(UiTextTrash.RESTORE_FAILED)
+                key(item.activityId) {
+                    TrashRow(item, strings, busy = restoring, restoreFocused = focusedRestoreId == item.activityId, onRestoreFocusChanged = { focused ->
+                        if (focused) focusedRestoreId = item.activityId
+                        else if (focusedRestoreId == item.activityId) focusedRestoreId = null
+                    }) {
+                        if (restoring) return@TrashRow
+                        restoring = true
+                        scope.launch {
+                            try {
+                                cancellableRunCatching { api.restoreActivity(item.activityId) }
+                                    .onSuccess {
+                                        if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
+                                        items = items?.filterNot { it.activityId == item.activityId }
+                                        notice = strings.text(UiTextTrash.RESTORED)
+                                        onRestored()
+                                        load()
                                     }
-                                }
-                        } finally {
-                            restoring = false
+                                    .onFailure { error ->
+                                        notice = when {
+                                            ActivityTrashLogic.isExpired(error) -> {
+                                                // The server already confirmed this row is gone. Do not leave an
+                                                // impossible action visible while waiting for another network read.
+                                                if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
+                                                items = items?.filterNot { it.activityId == item.activityId }
+                                                strings.text(UiTextTrash.RESTORE_EXPIRED)
+                                            }
+                                            else -> ActivityTrashLogic.conflictMessage(error) ?: strings.text(UiTextTrash.RESTORE_FAILED)
+                                        }
+                                    }
+                            } finally {
+                                restoring = false
+                            }
                         }
                     }
                 }
@@ -115,13 +126,18 @@ private fun TrashRow(
     item: TrashedActivityDto,
     strings: UiStrings,
     busy: Boolean,
+    restoreFocused: Boolean,
     onRestoreFocusChanged: (Boolean) -> Unit,
     onRestore: () -> Unit,
 ) {
     val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
     val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                .then(if (restoreFocused) Modifier.testTag("trash-restore-focus-ready") else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(strings.text(ActivityTrashLogic.typeKey(item.activityType)), fontWeight = FontWeight.SemiBold)
                 day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
