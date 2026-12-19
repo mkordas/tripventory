@@ -35,4 +35,14 @@ data class AchievementTierDto(
     val threshold: Int,
     val unlocked: Boolean = false,
     val evidenceIds: List<String> = emptyList(),
+    /** Artwork for the first evidence members, bounded for the Trophy Card strip. */
+    val evidenceArt: List<AchievementEvidenceArtDto> = emptyList()
+)
+
+@Serializable
+data class AchievementEvidenceArtDto(
+    val id: String,
+    val name: String? = null,
+    val artKey: String? = null,
+    val categoryCode: String? = null
 )

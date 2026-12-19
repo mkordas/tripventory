@@ -196,6 +196,7 @@ internal fun ExplorePlaceMap(
                 MapNodeMetadata(
                     name = place.name, prominence = place.prominence,
                     inkState = state.inkStateOf(id), artKey = place.artKey,
+                    categoryCode = place.categoryCode,
                 )
             }
         }

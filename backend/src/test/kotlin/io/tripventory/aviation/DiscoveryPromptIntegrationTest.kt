@@ -8,6 +8,7 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.shared.domain.intelligence.DiscoveryPromptKind
@@ -111,8 +112,25 @@ class DiscoveryPromptIntegrationTest {
         flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
         flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
         // The 2-day stay near CDG may also surface catalogue wonders; this test is about the overland gap only.
-        val gaps = prompts.prompts(userId, en).prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
+        val open = prompts.prompts(userId, en)
+        val gaps = open.prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
         assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
+    }
+
+    @Test
+    fun `discovery prompt artwork uses canonical registry resolution`() {
+        val artKey = jdbc.queryForObject(
+            """
+            SELECT ${placeArtKeySql("ge.id", "pd.unesco_ref")} AS art_key
+              FROM geo_entity ge
+              JOIN place_detail pd ON pd.geo_entity_id = ge.id
+              JOIN sight_catalog_entry art ON art.geo_entity_id = ge.id
+             WHERE art.slug = 'eiffel-tower' AND art.active
+             LIMIT 1
+            """.trimIndent(),
+            String::class.java
+        )
+        assertEquals("sight-eiffel-tower", artKey)
     }
 
     @Test
