@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:453": {
+      "owner": "dot:all-pr-10:cluster-shadow-453",
+      "key": "pr:453",
+      "operation": "test(explore): resolve touch target through Compose shadow roots",
+      "expectedHead": "fc9acde4582966926b12fcc06de4bdea3df5aed5",
+      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
+      "acquiredAt": "2026-12-19T12:36:06.764Z",
+      "leaseUntil": "2026-12-19T12:56:06.764Z"
+    }
+  }
 }
