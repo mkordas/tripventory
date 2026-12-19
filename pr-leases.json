@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:436": {
-      "owner": "dot:manual:records_10:436",
-      "key": "pr:436",
-      "operation": "integrate main and resolve CI selector routing conflict",
-      "expectedHead": "12d59c9dcb5729778e074d5a2b6df7c0357bf26d",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:25:48.183Z",
-      "leaseUntil": "2026-12-19T12:40:48.183Z"
-    }
-  }
+  "leases": {}
 }
