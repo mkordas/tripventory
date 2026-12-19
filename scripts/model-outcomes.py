@@ -2,7 +2,7 @@
 """Report first-pass success and estimated cost per merged PR for each recommended model.
 
 Read-only. It uses only data that claims already publish: the "## Claim metadata" block in each
-PR body (model, tier, reasoning effort), the PR's commits and their CI check runs, and the price
+PR body (model, tier, reasoning effort), the PR's commits, their CI check runs and its reviews, and the price
 table in docs/agent/MODEL_GUIDE.md. Costs are estimates from fixed per-tier token budgets.
 
   scripts/model-outcomes.py [--days 90] [--repo owner/name] [--json]
@@ -22,8 +22,9 @@ BACKLOG = ROOT / "docs" / "implementation" / "NEXT_BACKLOG.md"
 FIELDS = ("agent", "model", "tier", "reasoning_effort", "session_id")
 CLAIM_SUBJECT = re.compile(r"chore\(workflow\): claim (TV-[0-9]+) \(\1\)")
 TICKET = re.compile(r"\((TV-[0-9]+)\)\s*$")
-OK = {"success", "neutral", "skipped"}
-# Estimate only: input and output tokens per attempt, by tier. Each extra push adds half an attempt.
+# Conclusions that mean a head failed; cancelled and skipped runs say nothing about the change.
+RED = {"failure", "timed_out", "action_required", "startup_failure"}
+# Estimate only: input and output tokens per attempt, by tier. Each fix push adds half an attempt.
 BUDGET = {"low": (800_000, 30_000), "med": (1_500_000, 60_000), "high": (3_000_000, 120_000)}
 
 
@@ -65,27 +66,34 @@ def profiles(text):
     return found
 
 
-def pushes(commits, checks):
-    """(first pushed head green, number of later fix pushes) after the claim commit.
+def pushes(commits, checks, reviews=()):
+    """(first pass, fix pushes) for the pushed heads after the claim commit, or None without a claim commit.
 
-    Only the head of each push gets check runs, so a commit with check runs marks one push.
-    Merges of main are not fixes and are skipped. `checks(sha)` returns that commit's check runs.
+    Only the head of each push gets check runs, so a commit with check runs marks one pushed head,
+    merges included. A head is red when a completed run failed; cancelled, skipped and unfinished runs
+    are not failures. A fix push is a head pushed after a red head or after a CHANGES_REQUESTED review,
+    so draft progress, status commits and merges of main on a green branch never count as fixes.
+    `checks(sha)` returns a commit's check runs and `reviews` the PR's reviews.
     """
-    after_claim = False
+    claim = next((i for i, c in enumerate(commits)
+                  if CLAIM_SUBJECT.fullmatch(c["commit"]["message"].split("\n", 1)[0])), None)
+    if claim is None:
+        return None
+    changes = sorted(r["submitted_at"] for r in reviews
+                     if r.get("state") == "CHANGES_REQUESTED" and r.get("submitted_at"))
     heads = []
-    for commit in commits:
-        subject = commit["commit"]["message"].split("\n", 1)[0]
-        if CLAIM_SUBJECT.fullmatch(subject):
-            after_claim = True
-            continue
-        if not after_claim or len(commit.get("parents", [])) > 1:
-            continue
+    for commit in commits[claim + 1:]:
         runs = checks(commit["sha"])
         if runs:
-            heads.append(all(r.get("status") == "completed" and r.get("conclusion") in OK for r in runs))
-    if not heads:
-        return None, 0
-    return heads[0], len(heads) - 1
+            red = any(r.get("status") == "completed" and r.get("conclusion") in RED for r in runs)
+            heads.append((commit["commit"].get("committer", {}).get("date", ""), red))
+    fixes, previous = 0, None
+    for date, red in heads:
+        if previous is not None and (previous[1] or any(previous[0] < at <= date for at in changes)):
+            fixes += 1
+        previous = (date, red)
+    clean = not changes and not any(red for _, red in heads)
+    return clean, fixes
 
 
 def estimate(price, tier, extra_pushes):
@@ -95,7 +103,7 @@ def estimate(price, tier, extra_pushes):
     return (price[0] * tokens_in + price[1] * tokens_out) / 1e6 * (1 + 0.5 * extra_pushes)
 
 
-def outcome(pr, claim, first_green, extra, price):
+def outcome(pr, claim, clean, extra, price):
     created = datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00"))
     merged_at = pr.get("merged_at")
     merged = merged_at is not None
@@ -105,7 +113,7 @@ def outcome(pr, claim, first_green, extra, price):
     return {
         "pr": pr["number"], "ticket": (TICKET.search(pr["title"]) or [None, None])[1],
         "model": claim["model"], "effort": claim["reasoning_effort"], "tier": claim["tier"],
-        "merged": merged, "first_pass": bool(merged and first_green and extra == 0),
+        "merged": merged, "first_pass": bool(merged and clean),
         "extra_pushes": extra, "hours_to_merge": hours, "cost": estimate(price, claim["tier"], extra),
     }
 
@@ -142,21 +150,35 @@ def default_repo():
     return match[1]
 
 
+def pages(path):
+    """Every item of a list endpoint, page by page (GitHub caps a PR's commits at 250)."""
+    items = []
+    for page in range(1, 51):
+        batch = gh(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
+        items.extend(batch)
+        if len(batch) < 100:
+            break
+    return items
+
+
 def collect(repo, since, price_of):
-    rows = []
+    rows, skipped = [], 0
     for page in range(1, 51):
         batch = gh(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
         for pr in batch:
             claim = parse_claim(pr.get("body"))
             if claim is None or datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00")) < since:
                 continue
-            commits = gh(f"repos/{repo}/pulls/{pr['number']}/commits?per_page=100")
-            first_green, extra = pushes(
-                commits, lambda sha: gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")["check_runs"])
-            rows.append(outcome(pr, claim, first_green, extra, price_of.get(claim["model"])))
+            result = pushes(pages(f"repos/{repo}/pulls/{pr['number']}/commits"),
+                            lambda sha: gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")["check_runs"],
+                            pages(f"repos/{repo}/pulls/{pr['number']}/reviews"))
+            if result is None:
+                skipped += 1  # no claim commit: the attempt cannot be measured
+                continue
+            rows.append(outcome(pr, claim, result[0], result[1], price_of.get(claim["model"])))
         if len(batch) < 100 or datetime.fromisoformat(batch[-1]["updated_at"].replace("Z", "+00:00")) < since:
             break
-    return rows
+    return rows, skipped
 
 
 def main(argv=None):
@@ -166,7 +188,7 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     since = datetime.now(timezone.utc) - timedelta(days=args.days)
-    rows = collect(args.repo or default_repo(), since, prices(GUIDE.read_text(encoding="utf-8")))
+    rows, skipped = collect(args.repo or default_repo(), since, prices(GUIDE.read_text(encoding="utf-8")))
     report = aggregate(rows, profiles(BACKLOG.read_text(encoding="utf-8")))
     if args.json:
         print(json.dumps(report, indent=2))
@@ -175,7 +197,7 @@ def main(argv=None):
     print("\t".join(columns))
     for item in report:
         print("\t".join("-" if item[c] is None else str(item[c]) for c in columns))
-    print(f"# {len(rows)} claimed PRs since {since.date()}; cost is an estimate at list price "
+    print(f"# {len(rows)} claimed PRs since {since.date()} ({skipped} without a claim commit skipped); cost is an estimate at list price "
           f"(tokens per attempt {BUDGET}); flat-rate plans cost less.", file=sys.stderr)
     return 0
 
