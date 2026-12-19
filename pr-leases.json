@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:387": {
-      "owner": "Interaction Review 2026-12-19 06:07 CET",
-      "key": "pr:387",
-      "operation": "fix(trash): lead Tab from Back to the available Restore action",
-      "expectedHead": "455d91fe2f74658309f617ea1a0cf301cb328a11",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T05:08:06.608Z",
-      "leaseUntil": "2026-12-19T05:28:06.608Z"
-    }
-  }
+  "leases": {}
 }
