@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "visual904",
+      "key": "pr:369",
+      "operation": "test(map): render quiet vector style and attribution in hosted CI",
+      "expectedHead": "c6e33b5799f2f0fbb821fd6aada5e879d49d79d6",
+      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
+      "acquiredAt": "2026-12-19T08:08:27.961Z",
+      "leaseUntil": "2026-12-19T08:28:27.961Z"
+    }
+  }
 }
