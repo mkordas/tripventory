@@ -15,6 +15,10 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
+run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
 run_case "import review packet tool only" "true false false false false" $'scripts/import-review-packet.py'
@@ -22,8 +26,18 @@ run_case "import review packet manifest only" "true false false false false" $'d
 run_case "import review packet unit tests only" "true false false false false" $'scripts/tests/test_import_review_packet.py'
 run_case "import review packet plus browser test" "true true false false true" $'docs/agent/import-review-packets.json\nscripts/import-review-packet.py\nscripts/tests/test_import_review_packet.py\ne2eTest/src/test/kotlin/io/tripventory/e2e/UnescoWebE2ETest.kt'
 run_case "import review packet plus native edits" "true false true true false" $'scripts/import-review-packet.py\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "merge matrix diagnostic only" "true false false false false" "scripts/pr-merge-matrix.py"
+run_case "merge matrix fixture only" "true false false false false" "scripts/tests/test_pr_merge_matrix.py"
+run_case "merge matrix plus web test" "true true false false true" $'scripts/pr-merge-matrix.py\ne2eTest/src/test/kotlin/io/tripventory/e2e/UnescoWebE2ETest.kt'
+run_case "merge matrix plus iOS change" "true false false true false" $'scripts/pr-merge-matrix.py\nshared/src/iosMain/kotlin/A.kt'
+run_case "unknown merge matrix sibling" "true true true true false" $'scripts/pr-merge-matrix.py\nscripts/pr-merge-matrix-experimental.py'
 run_case "nested markdown"    "false false false false false" $'backend/README.md'
 run_case "backend"            "true true false false false"   $'backend/src/main/kotlin/A.kt'
+run_case "backend Kotlin test only" "true false false false false" $'backend/src/test/kotlin/io/tripventory/timeline/OnThisDayIntegrationTest.kt'
+run_case "backend Kotlin test plus production" "true true false false false" $'backend/src/test/kotlin/io/tripventory/timeline/OnThisDayIntegrationTest.kt\nbackend/src/main/kotlin/A.kt'
+run_case "backend Kotlin test plus browser test" "true true false false true" $'backend/src/test/kotlin/A.kt\ne2eTest/src/test/kotlin/B.kt'
+run_case "backend similar test source path" "true true false false false" $'backend/src/testFixtures/kotlin/SharedFixture.kt'
+run_case "backend non-Kotlin test fixture" "true true false false false" $'backend/src/test/resources/fixture.json'
 run_case "backend resource"   "true true false false false"   $'backend/src/main/resources/catalogue/x.tsv'
 run_case "shared"             "true true true false false"    $'shared/src/commonMain/kotlin/A.kt'
 run_case "shared tests only"  "true false false false false"  $'shared/src/commonTest/kotlin/ATest.kt\nshared/src/jvmTest/kotlin/BTest.kt'
@@ -35,7 +49,10 @@ run_case "androidApp"         "true false true false false"   $'androidApp/src/m
 run_case "iosMain"            "true false false true true"    $'composeApp/src/iosMain/kotlin/A.kt'
 run_case "iosApp"             "true false false true false"   $'iosApp/Tripventory/App.swift'
 run_case "wasmJsMain"         "true true false false true"    $'composeApp/src/wasmJsMain/kotlin/A.kt'
-run_case "e2eTest"            "true true false false true"    $'e2eTest/src/test/kotlin/A.kt'
+run_case "E2E Kotlin test only" "false true false false true" $'e2eTest/src/test/kotlin/io/tripventory/e2e/ExampleWebE2ETest.kt'
+run_case "E2E Kotlin plus backend" "true true false false true" $'e2eTest/src/test/kotlin/A.kt\nbackend/src/main/kotlin/B.kt'
+run_case "E2E Kotlin plus Android" "true true true false true" $'e2eTest/src/test/kotlin/A.kt\nandroidApp/src/main/AndroidManifest.xml'
+run_case "E2E non-Kotlin fixture" "true true false false true" $'e2eTest/src/test/resources/fixture.json'
 run_case "module gradle.kts"  "true true true true false"     $'backend/build.gradle.kts'
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
@@ -64,6 +81,14 @@ run_case "performance comparator plus shared" "true true true false false" $'scr
 run_case "performance comparator plus native" "true false true true false" $'scripts/tests/test_performance_compare.py\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
 run_case "sibling performance script fails safe" "true true true true false" $'scripts/performance_compare.py\nscripts/performance_compare_experimental.py'
 run_case "other Python test" "true false false false false" $'scripts/tests/test_data_doctor.py'
+run_case "release planner only" "false false false false false" "scripts/release-plan.sh"
+run_case "release planner plus backend" "true true false false false" $'scripts/release-plan.sh\nbackend/src/main/kotlin/A.kt'
+run_case "unclassified release sibling fails safe" "true true true true false" $'scripts/release-plan.sh\nscripts/release-plan-experimental.sh'
+run_case "dependency snapshot workflow only" "false false false false false" ".github/workflows/gradle-dependency-snapshot.yml"
+run_case "dependency snapshot mixed with native" "true false true true false" $'.github/workflows/gradle-dependency-snapshot.yml\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "neighboring dependency workflow fails safe" "true true true true false" ".github/workflows/gradle-dependency-update.yml"
+run_case "workflow-lint selector only" "false false false false false" $'scripts/ci-workflow-lint-needed.sh'
+run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
 run_case "head age fixtures only" "false false false false false" "scripts/tests/test_pr_head_age.py"
 run_case "head age with iOS" "true false false true false" $'scripts/pr-head-age.py\nshared/src/iosMain/kotlin/A.kt'

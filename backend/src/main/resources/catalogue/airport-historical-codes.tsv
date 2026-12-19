@@ -1,23 +1,48 @@
 # Dated IATA code lineage for reused or retired codes (TV-223). Each row says which airport held `iata` and when.
-# valid_from / valid_to are inclusive ISO dates; `-` means open-ended. On a cutover day two rows can both match: the flight is then ambiguous
-# and the user must name the airport by ICAO code. ident is the ICAO / OurAirports ident (`-` matches by name only). lifecycle is the expected
+# valid_from / valid_to are inclusive ISO dates; `-` means open-ended. IATA holding windows must never overlap.
+# On a transfer day the new holder owns the code. ident is the internal ICAO / OurAirports ident (`-` matches by name only). lifecycle is the expected
 # catalogue state of the airport record (ACTIVE, CLOSED or ANY) so a re-used ident (KDEN) never links the wrong airport.
-# valid_to of a closed airport equals the confirmed closure date in airport-historic-vault.tsv; source cites the dates.
+# valid_to may precede the physical closure date in airport-historic-vault.tsv when a code transfers on the closure day.
 iata	ident	name	lifecycle	valid_from	valid_to	source
-HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-06	wikipedia:Kai_Tak_Airport
-HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	wikipedia:Hong_Kong_International_Airport
-IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-06	wikipedia:Istanbul_Airport
-IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	wikipedia:Istanbul_Airport
+HKG	VHHX	Kai Tak Airport	CLOSED	-	1998-07-05	https://www.cad.gov.hk/reports/an1998-99/c1_dr.pdf#page=1
+HKG	VHHH	Hong Kong International Airport	ACTIVE	1998-07-06	-	https://www.info.gov.hk/archive/napco/milestone.html
+IST	LTBA	Istanbul Atatürk Airport	ANY	-	2019-04-05	https://investor.turkishairlines.com/documents/2019_annual_report.pdf#page=46
+IST	LTFM	Istanbul Airport	ACTIVE	2019-04-06	-	https://investor.turkishairlines.com/documents/2019_annual_report.pdf#page=46
 TXL	EDDT	Berlin Tegel Airport	CLOSED	-	2020-11-08	wikipedia:Berlin_Tegel_Airport
 THF	EDDI	Berlin Tempelhof Airport	CLOSED	-	2008-10-30	wikipedia:Berlin_Tempelhof_Airport
+SXF	DE-0440	Berlin-Schönefeld Airport	CLOSED	-	2020-10-24	https://corporate.berlin-airport.de/en/company-media/history/berlin-brandenburg-airport.html
 DEN	KDEN	Stapleton International Airport	CLOSED	-	1995-02-27	wikipedia:Stapleton_International_Airport
 DEN	KDEN	Denver International Airport	ACTIVE	1995-02-28	-	wikipedia:Denver_International_Airport
 OSL	ENFB	Oslo Fornebu Airport	CLOSED	-	1998-10-07	wikipedia:Oslo_Airport,_Fornebu
 OSL	ENGM	Oslo Airport, Gardermoen	ACTIVE	1998-10-08	-	wikipedia:Oslo_Airport,_Gardermoen
 MUC	-	Munich-Riem Airport	CLOSED	-	1992-05-16	wikipedia:Munich-Riem_Airport
 MUC	EDDM	Munich Airport	ACTIVE	1992-05-17	-	wikipedia:Munich_Airport
-ATH	LGAT	Hellinikon International Airport	CLOSED	-	2001-03-28	wikipedia:Ellinikon_International_Airport
-ATH	LGAV	Athens Eleftherios Venizelos International Airport	ACTIVE	2001-03-28	-	wikipedia:Athens_International_Airport
+ATH	LGAT	Hellinikon International Airport	CLOSED	-	2001-03-27	https://media.aia.gr/ebooks/annual-report/ar2010/files/basic-html/page12.html
+ATH	LGAV	Athens Eleftherios Venizelos International Airport	ACTIVE	2001-03-28	-	https://www.aia.gr/en/corporate/news-announcements/2001/eleftherios-venizelos-airport-copes-with-easter-traffic-successfully
 BKK	VTBD	Don Mueang International Airport	ANY	-	2006-09-27	wikipedia:Don_Mueang_International_Airport
 BKK	VTBS	Suvarnabhumi Airport	ACTIVE	2006-09-28	-	wikipedia:Suvarnabhumi_Airport
-VDA	LLOV	Ovda Airport	ANY	-	2019-03-31	wikipedia:Ovda_Airport
+VDA	LLOV	Ovda Airport	ANY	-	2019-03-31	https://www.iaa.gov.il/en/airports/ramon/about/
+ETH	IL-0021	Eilat Airport	CLOSED	-	2019-03-18	https://www.iaa.gov.il/en/airports/ramon/about/
+REP	KH-0003	Siem Reap International Airport	CLOSED	-	2023-10-15	https://cambodia-airlines.com/travel_information/news
+SVD	VC-0001	E. T. Joshua Airport	CLOSED	-	2017-02-13	https://www.gov.vc/images/RequestForExpressionsOfInterest/master_tor_final.pdf#page=2
+SVD	TVSA	Argyle International Airport	ACTIVE	2017-02-14	-	https://security.gov.vc/security/index.php?Itemid=195&catid=19%3Alatest-news&id=302%3Aargyle-officially-opened-on-14th-february-2017&option=com_content&view=article
+MNI	MS-0001	W H Bramble Airport	CLOSED	-	1997-06-25	https://www.gov.ms/wp-content/uploads/2018/11/Review-of-Strategy-for-Sea-and-Air-Access.pdf#page=17
+MNI	TRPG	John A. Osborne Airport	ACTIVE	2005-07-11	-	https://www.gov.ms/wp-content/uploads/2025/01/Aircraft-Suitability-Montserrat-Report.pdf
+ILO	PH-0283	Mandurriao Airport	CLOSED	-	2007-06-13	https://en.wikipedia.org/wiki/Mandurriao_Airport
+ILO	RPVI	Iloilo International Airport	ACTIVE	2007-06-14	-	https://en.wikipedia.org/wiki/Mandurriao_Airport
+BCD	PH-0682	Bacolod City Domestic Airport	CLOSED	-	2008-01-17	https://bacolodcity.gov.ph/wp-content/uploads/2024/04/A.-Bacolod-City-DRRM-Plan-2023-2025-Preliminary-Pages-Chapter-I-Chapter-II.pdf#page=51
+BCD	RPVB	Bacolod-Silay Airport	ACTIVE	2008-01-18	-	https://bacolodcity.gov.ph/wp-content/uploads/2024/04/A.-Bacolod-City-DRRM-Plan-2023-2025-Preliminary-Pages-Chapter-I-Chapter-II.pdf#page=51
+TAO	CN-0164	Qingdao Liuting International Airport	CLOSED	-	2021-08-11	https://www.iqingdao.info/html/2021/businessnews_0719/414.html
+TAO	ZSQD	Qingdao Jiaodong International Airport	ACTIVE	2021-08-12	-	https://www.iqingdao.info/html/2021/businessnews_0719/414.html
+DUR	ZA-0327	Durban International Airport	CLOSED	-	2010-04-30	https://www.sanews.gov.za/south-africa/smooth-take-durbans-new-airport
+DUR	FALE	King Shaka International Airport	ACTIVE	2010-05-01	-	https://www.sanews.gov.za/south-africa/smooth-take-durbans-new-airport
+TAG	PH-0683	Tagbilaran Airport	CLOSED	-	2018-11-27	https://www.abs-cbn.com/business/11/27/18/airlines-moving-operations-to-new-bohol-airport-in-panglao-as-old-airport-closes
+TAG	RPSP	Bohol-Panglao International Airport	ACTIVE	2018-11-28	-	https://www.sunstar.com.ph/amp/story/pampanga/local-news/philippine-airlines-transfers-to-new-panglao-airport
+YNT	CN-0443	Yantai Laishan Airport	ANY	-	2015-05-27	https://www.ytairport.com.cn/index/Article/info.html?cate=24&id=2199
+YNT	ZSYT	Yantai Penglai International Airport	ACTIVE	2015-05-28	-	https://www.ytairport.com.cn/index/Article/info.html?cate=24&id=2199
+HYD	VOHY	Begumpet Airport	ANY	-	2008-03-22	https://ourairports.com/airports/VOHY/
+HYD	VOHS	Rajiv Gandhi International Airport	ACTIVE	2008-03-23	-	https://ourairports.com/airports/VOHY/
+CAN	CN-0001	Old Guangzhou Baiyun International Airport	CLOSED	-	2004-08-04	https://en.wikipedia.org/wiki/Guangzhou_Baiyun_International_Airport_(1933%E2%80%932004)
+CAN	ZGGG	Guangzhou Baiyun International Airport	ACTIVE	2004-08-05	-	https://en.wikipedia.org/wiki/Guangzhou_Baiyun_International_Airport_(1933%E2%80%932004)
+KMG	CN-0032	Kunming Wujiaba International Airport	CLOSED	-	2012-06-27	https://en.wikipedia.org/wiki/Kunming_Wujiaba_International_Airport
+KMG	ZPPP	Kunming Changshui International Airport	ACTIVE	2012-06-28	-	https://en.wikipedia.org/wiki/Kunming_Wujiaba_International_Airport

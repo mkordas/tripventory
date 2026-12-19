@@ -6,21 +6,30 @@ import io.tripventory.geography.application.HistoricalIataCodeCatalog
 
 /**
  * Keeps the commercial and scheduled-service airports of an OurAirports `airports.csv` and drops everything else
- * (heliports, seaplane bases, balloonports, unlisted closed airports and unscheduled small fields). Header row is kept.
+ * (heliports, seaplane bases, balloonports, unlisted closed airports and unscheduled small fields). Reviewed former civil fields are retained for dated
+ * flights only. Header row and upstream classifications are kept.
  *
  * The full dump has about 86,000 rows; the local demo only needs the airports a traveller can actually fly through.
  */
 object OurAirportsCommercialFilter {
     private val commercialTypes = setOf("large_airport", "medium_airport")
 
+    private fun read(path: String) = requireNotNull(javaClass.classLoader.getResourceAsStream("catalogue/$path"))
+        .bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    private val lineage by lazy { HistoricalIataCodeCatalog.parse(read("airport-historical-codes.tsv")) }
     private val historicAirports by lazy {
-        fun read(path: String) = requireNotNull(javaClass.classLoader.getResourceAsStream("catalogue/$path"))
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val vault = AirportVaultCatalog.parse(read("airport-historic-vault.tsv")).map { it.ident to it.name }
-        val lineage = HistoricalIataCodeCatalog.parse(read("airport-historical-codes.tsv"))
-            .filter { it.lifecycle == "CLOSED" }.map { it.ident to it.name }
-        vault + lineage
+        vault + lineage.filter { it.lifecycle == "CLOSED" }.map { it.ident to it.name }
     }
+
+    private val formerCivilIdents by lazy {
+        lineage.filter { it.lifecycle == "ANY" && it.validTo != null }.mapNotNull { it.ident }.toSet()
+    }
+
+    /** Do not infer this exception from a name, GPS alias, or an active lineage holder. */
+    internal fun isFormerCivilReference(ident: String, type: String, scheduledService: String): Boolean =
+        type.equals("small_airport", true) && scheduledService.equals("no", true) && ident.uppercase() in formerCivilIdents
 
     fun commercialAirportsCsv(csv: String): String {
         val records = Rfc4180Parser.parse(csv)
@@ -43,7 +52,12 @@ object OurAirportsCommercialFilter {
                     ident.equals(row.values.getOrNull(gpsIndex)?.trim(), true))) ||
                     name.equals(row.values.getOrNull(nameIndex)?.trim(), true)
             }
-            val keep = historic || (type != "closed" && (type in commercialTypes || (scheduled && type == "small_airport")))
+            val formerCivil = isFormerCivilReference(
+                row.values.getOrNull(identIndex)?.trim().orEmpty(),
+                type,
+                row.values.getOrNull(scheduledIndex)?.trim().orEmpty()
+            )
+            val keep = historic || formerCivil || type in commercialTypes || (scheduled && type == "small_airport")
             if (keep) out.append(row.values.toCsvLine())
         }
         require(out.count { it == '\n' } > 1) { "No commercial or scheduled-service airports found in the airport CSV (is the file complete?)" }

@@ -123,10 +123,19 @@ class HistoricalAirportResolverTest {
     fun `shipped lineage manifest parses and its closed rows match the vault closure dates`() {
         fun resource(name: String) = javaClass.getResourceAsStream("/catalogue/$name")!!.readBytes().toString(StandardCharsets.UTF_8)
         val rows = HistoricalIataCodeCatalog.parse(resource("airport-historical-codes.tsv"))
-        assertEquals(setOf("HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA"), rows.map { it.iata }.toSet())
+        assertEquals(
+            setOf(
+                "HKG", "IST", "TXL", "THF", "DEN", "OSL", "MUC", "ATH", "BKK", "VDA", "ETH", "REP", "SVD", "MNI",
+                "ILO", "BCD", "TAO", "DUR", "TAG", "YNT", "SXF", "HYD", "CAN", "KMG"
+            ),
+            rows.map { it.iata }.toSet()
+        )
         val vault = AirportVaultCatalog.parse(resource("airport-historic-vault.tsv")).associateBy { it.ident }
+        val bramble = rows.single { it.iata == "MNI" && it.ident == "MS-0001" }
+        assertEquals(bramble.validTo, vault.getValue("MS-0001").closedOn)
+        assertEquals("CLOSED", bramble.lifecycle)
         rows.filter { it.lifecycle == "CLOSED" && it.ident in vault }.forEach {
-            assertEquals(vault.getValue(it.ident!!).closedOn, it.validTo, "closure date of ${it.name}")
+            assertTrue(it.validTo != null && !it.validTo.isAfter(vault.getValue(it.ident!!).closedOn), "closure date of ${it.name}")
         }
         // At most one open-ended holder per code: the airport that carries it today (TXL and THF were retired).
         rows.groupBy { it.iata }.forEach { (iata, codeRows) -> assertTrue(codeRows.count { it.validTo == null } <= 1, iata) }
@@ -149,6 +158,15 @@ class HistoricalAirportResolverTest {
     }
 
     @Test
+    fun `manifest rejects overlapping IATA windows`() {
+        val header = "iata\tident\tname\tlifecycle\tvalid_from\tvalid_to\tsource\n"
+        val old = "SVD\tTVSV\tOld\tCLOSED\t-\t2017-02-14\ts\n"
+        val next = "SVD\tTVSA\tNew\tACTIVE\t2017-02-14\t-\ts\n"
+        assertThrows<IllegalArgumentException> { HistoricalIataCodeCatalog.parse(header + old + next) }
+        assertEquals(2, HistoricalIataCodeCatalog.parse(header + old.replace("2017-02-14", "2017-02-13") + next).size)
+    }
+
+    @Test
     fun `manifest parsing rejects malformed rows`() {
         val header = "iata\tident\tname\tlifecycle\tvalid_from\tvalid_to\tsource\n"
         listOf(
@@ -159,4 +177,44 @@ class HistoricalAirportResolverTest {
         ).forEach { row -> assertThrows<IllegalArgumentException>(row) { HistoricalIataCodeCatalog.parse(header + row + "\n") } }
         assertEquals(1, HistoricalIataCodeCatalog.parse(header + "hkg\t-\tMunich-Riem\tCLOSED\t-\t1992-05-16\ts\n").size)
     }
+
+    @Test
+    fun `Caribbean historical code windows preserve gaps and cutover ambiguity`() {
+        val rows = HistoricalIataCodeCatalog.parse(
+            javaClass.getResourceAsStream("/catalogue/airport-historical-codes.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
+        )
+        fun holders(code: String, date: String) = rows.filter { it.iata == code && it.covers(LocalDate.parse(date)) }.map { it.ident }.toSet()
+        assertEquals(setOf("MS-0001"), holders("MNI", "1996-01-01"))
+        assertTrue(holders("MNI", "2000-01-01").isEmpty())
+        assertEquals(setOf("TRPG"), holders("MNI", "2006-01-01"))
+        assertEquals(setOf("VC-0001"), holders("SVD", "2017-02-13"))
+        assertEquals(setOf("TVSA"), holders("SVD", "2017-02-14"))
+        assertEquals(setOf("TVSA"), holders("SVD", "2017-02-15"))
+    }
+    @Test
+    fun `lineage rejects overlapping inclusive dates but accepts a clean cutover`() {
+        val header = "iata\tident\tname\tlifecycle\tvalid_from\tvalid_to\tsource\n"
+        val previous = "SVD\tTVSV\tE. T. Joshua Airport\tCLOSED\t-\t2017-02-13\ts\n"
+        val next = "SVD\tTVSA\tArgyle International Airport\tACTIVE\t2017-02-14\t-\ts\n"
+        assertEquals(2, HistoricalIataCodeCatalog.parse(header + next + previous).size)
+        val error = assertThrows<IllegalArgumentException> {
+            HistoricalIataCodeCatalog.parse(header + previous.replace("2017-02-13", "2017-02-14") + next)
+        }
+        assertTrue("overlapping IATA holdings for SVD" in error.message.orEmpty())
+    }
+
+    @Test
+    fun `Asian airport transfers select one physical holder at the date boundary`() {
+        val rows = HistoricalIataCodeCatalog.parse(
+            javaClass.getResourceAsStream("/catalogue/airport-historical-codes.tsv")!!.bufferedReader().use { it.readText() }
+        )
+        fun holder(code: String, date: String) = rows.single { it.iata == code && it.covers(LocalDate.parse(date)) }.ident
+        assertEquals("VOHY", holder("HYD", "2008-03-22"))
+        assertEquals("VOHS", holder("HYD", "2008-03-23"))
+        assertEquals("CN-0001", holder("CAN", "2004-08-04"))
+        assertEquals("ZGGG", holder("CAN", "2004-08-05"))
+        assertEquals("CN-0032", holder("KMG", "2012-06-27"))
+        assertEquals("ZPPP", holder("KMG", "2012-06-28"))
+    }
+
 }

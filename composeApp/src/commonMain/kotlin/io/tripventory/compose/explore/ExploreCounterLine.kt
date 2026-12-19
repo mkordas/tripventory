@@ -39,9 +39,11 @@ internal fun ExploreCounterLine(
     modifier: Modifier = Modifier,
     showBulkSelect: Boolean = false,
     compactBulkSelect: Boolean = false,
+    nearbyScope: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
+        nearbyScope -> strings.text(UiTextWorld.EXPLORE_LENS_AROUND)
         statusFilterPending -> strings.text(UiText.STATE_UNKNOWN)
         !stateKnown && isGlobalScope ->
             strings.text(UiTextWorld.EXPLORE_COUNTER_PLACES_EVERYWHERE, strings.integer(counts.total.toLong()))
@@ -91,9 +93,12 @@ internal fun ExploreCounterLine(
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
         LocalExploreActions.current?.let { session ->
-            if (session.selecting || stateKnown && showBulkSelect) ExploreBulkSelectButton(session, compactBulkSelect)
+            // Keep the exit available for an existing selection, but do not start a global selection from nearby results.
+            if (session.selecting || !nearbyScope && stateKnown && showBulkSelect) {
+                ExploreBulkSelectButton(session, compactBulkSelect)
+            }
         }
-        if (unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
+        if (!nearbyScope && unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
             FilterChip(
                 selected = showingUnmapped,
                 onClick = onToggleUnmapped,

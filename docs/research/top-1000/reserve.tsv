@@ -1688,7 +1688,7 @@ huatulco-bays	Huatulco Bays	MEX	NATURAL_SITE	nomination:editorial							bay
 huayhuash-circuit	Huayhuash Circuit	PER	NATURAL_SITE	https://www.openstreetmap.org/node/5078669222							mountain-landform
 huayna-potosi	Huayna Potosí	BOL	NATURAL_SITE	nomination:editorial							mountain-peak
 huerquehue-national-park	Huerquehue National Park	CHL	NATURAL_SITE	nomination:editorial							national-park
-huis-ten-bosch	Huis Ten Bosch	JPN	LANDMARK	nomination:editorial							recreation-site
+huis-ten-bosch	Huis Ten Bosch	JPN	LANDMARK	https://www.huistenbosch.co.jp/map/assets/pdf/2025-10-15-01_en.pdf#page=1							recreation-site
 huizhou-chengkan-village	Huizhou Chengkan Village	CHN	LANDMARK	nomination:editorial							historic-village
 hula-valley-bird-reserve	Hula Valley Bird Reserve	ISR	NATURAL_SITE	nomination:editorial							birdwatching|protected-area
 hulhumale-beach	Hulhumale Beach	MDV	NATURAL_SITE	nomination:editorial							beach
@@ -2855,7 +2855,7 @@ museum-fur-naturkunde-berlin	Museum für Naturkunde Berlin	DEU	LANDMARK	nominati
 museum-island-pergamon-museum	Museum Island, Berlin	DEU	LANDMARK	https://whc.unesco.org/en/list/896/	Museumsinsel						museum
 museum-of-anthropology-ubc	Museum of Anthropology UBC	CAN	LANDMARK	nomination:editorial							museum
 museum-of-flight	Museum of Flight	USA	LANDMARK	nomination:editorial							museum
-museum-of-memory-and-human-rights-santiago	Museum of Memory and Human Rights Santiago	CHL	LANDMARK	nomination:editorial							museum
+museum-of-memory-and-human-rights-santiago	Museum of Memory and Human Rights	CHL	LANDMARK	https://mmdh.cl/visitanos	Museo de la Memoria y los Derechos Humanos|Museum of Memory and Human Rights Santiago						museum
 museum-of-the-future-dubai	Museum of the Future Dubai	ARE	LANDMARK	nomination:editorial							museum
 museum-of-tomorrow-rio	Museum of Tomorrow Rio	BRA	LANDMARK	https://museudoamanha.org.br/pt/visite/como-chegar							science-museum
 muthanga-wildlife-sanctuary	Muthanga Wildlife Sanctuary	IND	NATURAL_SITE	nomination:editorial							protected-area
@@ -4225,7 +4225,7 @@ timna-park-solomon-s-pillars	Timna Park Solomon's Pillars	ISR	LANDMARK	nominatio
 tinchuley-tea-hills	Tinchuley Tea Hills	IND	NATURAL_SITE	nomination:editorial							mountain-landform
 tindu-rocky-river	Tindu Rocky River	BGD	NATURAL_SITE	nomination:editorial							river
 tingo-maria-cueva-de-las-lechuzas	Tingo María Cueva de las Lechuzas	PER	NATURAL_SITE	nomination:editorial							cave
-tintagel-castle	Tintagel Castle	GBR	LANDMARK	nomination:editorial							castle
+tintagel-castle	Tintagel Castle	GBR	LANDMARK	https://www.english-heritage.org.uk/visit/places/tintagel-castle/plan-your-visit/directions/							castle
 tipeshwar-wildlife-sanctuary	Tipeshwar Wildlife Sanctuary	IND	NATURAL_SITE	nomination:editorial							protected-area
 tipon-archaeological-park	Tipón Archaeological Park	PER	LANDMARK	nomination:editorial							ancient-settlement|inca-civilization
 tipu-sultan-summer-palace	Tipu Sultan Summer Palace	IND	LANDMARK	nomination:editorial							palace
@@ -4466,7 +4466,7 @@ unesco-998	Central Amazon Conservation Complex	BRA	NATURAL_SITE	https://whc.unes
 unesco-999	Pantanal Conservation Area	BRA	NATURAL_SITE	https://whc.unesco.org/en/list/999/							protected-area
 universal-orlando-wizarding-world	Universal Orlando Wizarding World	USA	LANDMARK	nomination:editorial							recreation-site
 universal-studios-hollywood	Universal Studios Hollywood	USA	LANDMARK	nomination:editorial							recreation-site
-universal-studios-japan	Universal Studios Japan	JPN	LANDMARK	nomination:editorial							recreation-site
+universal-studios-japan	Universal Studios Japan	JPN	LANDMARK	https://www.usj.co.jp/web/en/us/areas							recreation-site
 unkai-terrace-tomamu	Unkai Terrace, Tomamu	JPN	NATURAL_SITE	https://www.japan.travel/en/spot/1873/	Unkai Terrace						atmospheric-phenomenon|natural-viewpoint
 unzen-jigoku	Unzen Jigoku	JPN	NATURAL_SITE	nomination:editorial							geothermal-feature
 uplistsikhe-cave-city	Uplistsikhe Cave City	GEO	LANDMARK	nomination:editorial							ancient-settlement
