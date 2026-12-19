@@ -5,11 +5,14 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.util.regex.Pattern
 
@@ -18,18 +21,20 @@ import java.util.regex.Pattern
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
-    private fun revealBelow(locator: Locator) {
+    private fun revealBelow(locator: Locator, frame: Boolean = true) {
+        // Field entry performs its own Compose framing before the real pointer tap.
+        // Allow those callers to mount a lazy row without settling it twice.
         val viewport = requireNotNull(page.viewportSize()) { "The E2E browser context must have a fixed viewport" }
         page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
         repeat(24) {
             if (locator.isVisible) {
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             }
             page.mouse().wheel(0.0, viewport.height * 0.4)
             try {
                 locator.waitFor(Locator.WaitForOptions().setTimeout(750.0))
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             } catch (_: TimeoutError) {
                 // The next wheel step composes more of the real list.
@@ -65,6 +70,119 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
+        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        captureEvidence("personal-records-elevation-wide")
+        tabAndEnter("record-observed-highest")
+        assertRecordSource(sight)
+        tabAndEnter("entity-back")
+        assertReturnedToFlights()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
+        val sight = openPersonalElevationRecords(bottomInset = 88.0)
+        captureEvidence("personal-records-elevation-phone")
+        page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0)
+        assertRecordSource(sight)
+        page.locator("#entity-back").tapCompose(bottomInset = 88.0)
+        assertReturnedToFlights()
+    }
+
+    private fun tabAndEnter(tag: String) {
+        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        val focused = page.locator("#$tag-focused")
+        repeat(48) {
+            page.keyboard().press("Tab")
+            try {
+                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+            } catch (_: TimeoutError) {
+                return@repeat
+            }
+            page.keyboard().press("Enter")
+            return
+        }
+        // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
+        val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
+        val offlineOriginMounted = page.locator("#manual-origin").count() > 0
+        val recordsMounted = page.locator("#personal-records").count() > 0
+        val targetMounted = page.locator("#$tag").count() > 0
+        error("Tab did not reach $tag on ${page.url()}; flightEditorOpen=$flightEditorOpen, " +
+            "offlineOriginMounted=$offlineOriginMounted, recordsMounted=$recordsMounted, targetMounted=$targetMounted")
+    }
+
+    private fun assertRecordSource(sight: String) {
+        assertThat(page).hasURL("$webBaseUrl/#/explore/$sight?from=flight-records")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(page.locator("#entity-back")).containsText("Flights")
+    }
+
+    private fun assertReturnedToFlights() {
+        assertThat(page).hasURL("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        revealBelow(page.locator("#personal-records"))
+        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+    }
+
+    private fun openPersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false): String {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        // Seed measurements before the browser reads any Explore revision.
+        // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val matches = page.evaluate(
+            "raw => JSON.parse(raw).filter(row => row.name === 'Matterhorn').map(row => row.geoEntityId)",
+            catalogue.body(),
+        ) as List<*>
+        val sight = matches.single() as String
+        val heights = mapOf("summit" to 0, "riffelsee-reflection" to -430)
+        heights.forEach { (slug, metres) ->
+            // Seed deliberately synthetic measurements through the real, authenticated confirmation API.
+            val response = httpClient.send(
+                backendRequest("/api/v1/sights/$sight/achievements/$slug/confirmation")
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString("""{"observedElevationMeters":$metres}"""))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(204, response.statusCode(), "Seeding elevation $slug failed: ${response.body()}")
+        }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        val editor = page.locator("#close-flight-editor, #origin-airport-field")
+        assertThat(editor).hasCount(0)
+        if (keyboardTools) {
+            tabAndEnter("flight-airport-tools")
+            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
+        } else {
+            page.locator("#flight-airport-tools").clickComposeInMainList()
+        }
+        assertThat(editor).hasCount(0)
+        val records = page.locator("#personal-records")
+        val highest = records.locator("#record-observed-highest")
+        val lowest = records.locator("#record-observed-lowest")
+        revealBelow(records)
+        assertThat(highest).containsText("Highest you recorded")
+        assertThat(highest).containsText("0 m · recorded by you")
+        assertThat(lowest).containsText("Lowest you recorded")
+        assertThat(lowest).containsText("-430 m · recorded by you")
+        lowest.scrollComposeIntoView(bottomInset = bottomInset)
+        val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
+            "Both personal elevation tiles must be visible above navigation: $frames")
+        return sight
     }
 
     @Test
@@ -423,17 +541,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(edit)
         page.getByText("Enter actual flight details", Page.GetByTextOptions().setExact(true)).waitFor()
         edit.clickCompose()
-        revealBelow(page.locator("#flight-actual-departure-local"))
+        revealBelow(page.locator("#flight-actual-departure-local"), frame = false)
         page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
-        revealBelow(page.locator("#flight-actual-departure-offset"))
+        revealBelow(page.locator("#flight-actual-departure-offset"), frame = false)
         page.fillCompose("Actual departure UTC offset", "+02:00")
         val arrival = page.locator("#flight-actual-arrival-local")
-        revealBelow(arrival)
+        revealBelow(arrival, frame = false)
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
-        revealBelow(page.locator("#flight-actual-arrival-offset"))
+        revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
         val actualDestination = page.locator("#flight-actual-destination")
-        revealBelow(actualDestination)
+        revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)
@@ -829,7 +947,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             "Wide layout must reserve a trailing action column")
         assertEquals(1, page.locator("#flight-discovery-interval").count(), "Shared flight interval appears only once")
         captureEvidence("flight-nearby-sights-wide-dark")
-        sight.clickCompose()
+        // The semantic node can be inside the window but clipped by the actual Compose list.
+        sight.clickComposeInMainList()
         page.locator("#discovery-sight-card").waitFor()
         page.locator("#discovery-sight-open-full").waitFor()
         captureEvidence("flight-nearby-sight-dialog-dark", stable = true)
@@ -1187,21 +1306,46 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
         page.locator("#flight-history-header").waitFor()
-        // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
+        // The loaded history moves Airport tools above the flight search. Wait for
+        // the actual saved flight count and a row before clicking, not just for the shell.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#flight-history-total")
+        ).hasText("4")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
-        page.mouse().move(720.0, 500.0)
-        repeat(30) {
-            if (searchField.count() == 0) {
-                page.mouse().wheel(0.0, 500.0)
-                bestEffortCapture {
-                    page.waitForCondition({ searchField.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
-                }
-            }
+        revealBelow(searchField, frame = false)
+        // The finder is inside the main list. Frame and activate its actual
+        // controls there; generic canvas framing can land on a recent flight row.
+        searchField.clickComposeInMainList()
+        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
+        // Wait for the browser text target after the real pointer click; a single frame
+        // does not guarantee that Compose has installed its canvas keyboard bridge.
+        page.waitForCondition {
+            page.evaluate(
+                """() => {
+                    let target = document.activeElement;
+                    while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+                    return Boolean(target?.isContentEditable ||
+                        target?.matches('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled])'));
+                }""".trimIndent(),
+            ) == true
         }
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            {
+                page.keyboard().insertText("EPKK")
+                // The canvas keyboard bridge is shared. Check that the actual airport field received this text.
+                page.waitForCondition { searchField.textContent()?.trim() == "EPKK" }
+            },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
+        val result = page.locator("#airport-result-KRK")
+        revealBelow(result, frame = false)
+        result.clickComposeInMainList()
 
         val weatherCard = page.locator("#airport-weather-card")
         revealBelow(weatherCard)
@@ -1299,14 +1443,30 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         connections.waitFor()
         val fra = page.locator("#airport-connection-FRA")
+        val cdg = page.locator("#airport-connection-CDG")
         fra.waitFor()
-        page.locator("#airport-connection-CDG").waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-wide")
-
-        page.setViewportSize(390, 844)
-        connections.waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-phone")
+        cdg.waitFor()
+        if (evidenceRequested("airport-connections-wide")) {
+            connections.scrollComposeIntoView()
+            captureEvidence("airport-connections-wide")
+        }
+        if (evidenceRequested("airport-connections-phone")) {
+            page.setViewportSize(390, 844)
+            connections.waitFor()
+            connections.scrollComposeIntoView(bottomInset = 112.0)
+            val mainList = page.locator("#main-scroll-list")
+            val navigation = page.locator("#navigation-flights")
+            page.waitForCondition {
+                val frame = mainList.boundingBox() ?: return@waitForCondition false
+                val nav = navigation.boundingBox() ?: return@waitForCondition false
+                val first = fra.boundingBox() ?: return@waitForCondition false
+                val second = cdg.boundingBox() ?: return@waitForCondition false
+                val bottom = minOf(frame.y + frame.height, nav.y)
+                listOf(first, second).all { row ->
+                    row.height > 0 && row.y >= frame.y - 1 && row.y + row.height <= bottom + 1
+                }
+            }
+            captureEvidence("airport-connections-phone")
+        }
     }
 }

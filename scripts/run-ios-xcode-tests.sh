@@ -19,6 +19,16 @@ XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { version = $2 } END { pri
   exit 1
 }
 
+XCODE_PROJECT_ARGS=(-project iosApp/Tripventory.xcodeproj -scheme Tripventory)
+if [[ "${CI:-}" == "true" ]]; then
+  PACKAGE_RESOLVED="$ROOT_DIR/iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  [[ -s "$PACKAGE_RESOLVED" ]] || {
+    echo "Missing iOS Package.resolved. Resolve packages in Xcode and commit the updated lockfile." >&2
+    exit 1
+  }
+  XCODE_PROJECT_ARGS+=(-disableAutomaticPackageResolution)
+fi
+
 SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
 SIMULATOR_DESC=""
 if [[ -z "$SIMULATOR_ID" ]]; then
@@ -151,8 +161,7 @@ fi
 BUILD_START=$SECONDS
 printf 'Building Tripventory and XCUITest bundle with Xcode %s...\n' "$XCODE_VERSION"
 xcodebuild \
-  -project iosApp/Tripventory.xcodeproj \
-  -scheme Tripventory \
+  "${XCODE_PROJECT_ARGS[@]}" \
   -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
   -derivedDataPath "$DERIVED_DATA" \
   -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \
@@ -201,8 +210,7 @@ if [[ -n "$XCTESTRUN_FILE" && -f "$XCTESTRUN_FILE" ]]; then
     test-without-building
 else
   xcodebuild \
-    -project iosApp/Tripventory.xcodeproj \
-    -scheme Tripventory \
+    "${XCODE_PROJECT_ARGS[@]}" \
     -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
     -derivedDataPath "$DERIVED_DATA" \
     -clonedSourcePackagesDirPath "$SOURCE_PACKAGES_DIR" \

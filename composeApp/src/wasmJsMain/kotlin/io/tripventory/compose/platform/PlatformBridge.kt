@@ -1,6 +1,10 @@
 package io.tripventory.compose
 
 import androidx.compose.ui.graphics.asSkiaBitmap
+import kotlin.js.JsBoolean
+import kotlin.js.Promise
+import kotlin.js.toBoolean
+import kotlinx.coroutines.await
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("() => (typeof location !== 'undefined' ? location.hash : '')")
@@ -110,9 +114,24 @@ actual fun platformRouteHash(): String = browserHash()
 actual fun platformWebBaseUrl(): String? =
     browserPreviewOrigin().ifEmpty { browserOrigin() }.takeIf { it.startsWith("http") }
 
+actual fun initializePlatformWebBaseUrl(url: String?) = Unit
+
 actual fun platformSetRouteHash(hash: String) = setBrowserHash(hash)
 
 actual fun platformCopyText(text: String): Boolean = browserCopy(text)
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) { return false; }
+}""")
+private external fun browserCopyConfirmed(text: String): Promise<JsBoolean>
+
+@OptIn(ExperimentalWasmJsInterop::class)
+actual suspend fun platformCopyTextConfirmed(text: String): Boolean? =
+    browserCopyConfirmed(text).await().toBoolean()
 
 @androidx.compose.runtime.Composable
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileName, mimeType, content ->

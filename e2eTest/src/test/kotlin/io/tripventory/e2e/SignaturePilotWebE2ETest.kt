@@ -49,6 +49,7 @@ class SignaturePilotWebE2ETest : WebE2ESupport() {
         page.locator("#explore-sight-map").scrollComposeIntoView()
         captureEvidence("signature-pilot-map-dark")
         marker.clickCompose()
+        page.locator("[id^='explore-preview-open-']").clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Brugge")).waitFor()
         page.locator("#entity-place-art-ready-ghost").waitFor()

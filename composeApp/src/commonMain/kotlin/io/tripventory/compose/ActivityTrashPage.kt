@@ -14,13 +14,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.TrashedActivityDto
@@ -36,24 +45,46 @@ internal fun ActivityTrashPage(
     onRestored: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    val backFocusRequester = remember { FocusRequester() }
+    val firstRestoreFocusRequester = remember { FocusRequester() }
     var items by remember { mutableStateOf<List<TrashedActivityDto>?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
-    var restoring by remember { mutableStateOf(setOf<String>()) }
+    var restoring by remember { mutableStateOf(false) }
+    var focusedRestoreId by remember { mutableStateOf<String?>(null) }
+    var backFocused by remember { mutableStateOf(false) }
 
     suspend fun load() {
-        runCatching { api.listTrash() }
+        cancellableRunCatching { api.listTrash() }
             .onSuccess { items = it; loadFailed = false }
             .onFailure { if (items == null) loadFailed = true }
     }
+    // Entering a new screen must leave keyboard users inside its focus order.
+    // Do this once, not again when the list refreshes or a row disappears.
+    LaunchedEffect(backFocusRequester) { backFocusRequester.requestFocus() }
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("trash-back")) { Text(strings.text(UiTextTrash.BACK)) }
+        Row(
+            modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("trash-back")
+                    .focusRequester(backFocusRequester)
+                    .focusProperties {
+                        if (!restoring && !items.isNullOrEmpty()) next = firstRestoreFocusRequester
+                    }
+                    .onFocusChanged { backFocused = it.isFocused },
+            ) { Text(strings.text(UiTextTrash.BACK)) }
             Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
-        notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("trash-notice")) }
+        notice?.let {
+            Text(it, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("trash-notice").semantics { liveRegion = LiveRegionMode.Polite })
+        }
         val list = items
         when {
             loadFailed -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -63,22 +94,47 @@ internal fun ActivityTrashPage(
             list == null -> Text(strings.text(UiTextTrash.LOADING))
             list.isEmpty() -> Text(strings.text(UiTextTrash.EMPTY), modifier = Modifier.testTag("trash-empty"))
             else -> list.forEach { item ->
-                TrashRow(item, strings, busy = restoring.isNotEmpty()) {
-                    scope.launch {
-                        restoring = restoring + item.activityId
-                        runCatching { api.restoreActivity(item.activityId) }
-                            .onSuccess {
-                                items = items?.filterNot { it.activityId == item.activityId }
-                                notice = strings.text(UiTextTrash.RESTORED)
-                                onRestored()
-                                load()
+                key(item.activityId) {
+                    TrashRow(
+                        item, strings, busy = restoring,
+                        restoreFocusRequester = firstRestoreFocusRequester.takeIf { list.first().activityId == item.activityId },
+                        restoreFocused = focusedRestoreId == item.activityId,
+                        onRestoreFocusChanged = { focused ->
+                            if (focused) focusedRestoreId = item.activityId
+                            else if (focusedRestoreId == item.activityId) focusedRestoreId = null
+                        },
+                    ) {
+                        if (restoring) return@TrashRow
+                        // A focused Restore button is about to be disabled. Move its focus first,
+                        // while the keyboard still has a target; leave other focus untouched.
+                        if (focusedRestoreId == item.activityId) backFocusRequester.requestFocus()
+                        restoring = true
+                        scope.launch {
+                            try {
+                                cancellableRunCatching { api.restoreActivity(item.activityId) }
+                                    .onSuccess {
+                                        if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
+                                        items = items?.filterNot { it.activityId == item.activityId }
+                                        notice = strings.text(UiTextTrash.RESTORED)
+                                        onRestored()
+                                        load()
+                                    }
+                                    .onFailure { error ->
+                                        notice = when {
+                                            ActivityTrashLogic.isExpired(error) -> {
+                                                // The server already confirmed this row is gone. Do not leave an
+                                                // impossible action visible while waiting for another network read.
+                                                if (focusedRestoreId == item.activityId) focus.clearFocus(force = true)
+                                                items = items?.filterNot { it.activityId == item.activityId }
+                                                strings.text(UiTextTrash.RESTORE_EXPIRED)
+                                            }
+                                            else -> ActivityTrashLogic.conflictMessage(error) ?: strings.text(UiTextTrash.RESTORE_FAILED)
+                                        }
+                                    }
+                            } finally {
+                                restoring = false
                             }
-                            .onFailure { error ->
-                                notice = ActivityTrashLogic.conflictMessage(error)
-                                    ?: if (ActivityTrashLogic.isExpired(error)) strings.text(UiTextTrash.RESTORE_EXPIRED).also { scope.launch { load() } }
-                                    else strings.text(UiTextTrash.RESTORE_FAILED)
-                            }
-                        restoring = restoring - item.activityId
+                        }
                     }
                 }
             }
@@ -87,11 +143,23 @@ internal fun ActivityTrashPage(
 }
 
 @Composable
-private fun TrashRow(item: TrashedActivityDto, strings: UiStrings, busy: Boolean, onRestore: () -> Unit) {
+private fun TrashRow(
+    item: TrashedActivityDto,
+    strings: UiStrings,
+    busy: Boolean,
+    restoreFocusRequester: FocusRequester?,
+    restoreFocused: Boolean,
+    onRestoreFocusChanged: (Boolean) -> Unit,
+    onRestore: () -> Unit,
+) {
     val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
     val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                .then(if (restoreFocused) Modifier.testTag("trash-restore-${item.activityType.lowercase()}-focus-ready") else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(strings.text(ActivityTrashLogic.typeKey(item.activityType)), fontWeight = FontWeight.SemiBold)
                 day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
@@ -102,7 +170,12 @@ private fun TrashRow(item: TrashedActivityDto, strings: UiStrings, busy: Boolean
                     )
                 }
             }
-            Button(onClick = onRestore, enabled = !busy, modifier = Modifier.testTag("trash-restore")) { Text(strings.text(UiTextTrash.RESTORE)) }
+            Button(
+                onClick = onRestore, enabled = !busy,
+                modifier = Modifier.testTag("trash-restore")
+                    .then(restoreFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    .onFocusChanged { onRestoreFocusChanged(it.isFocused) },
+            ) { Text(strings.text(UiTextTrash.RESTORE)) }
         }
     }
 }

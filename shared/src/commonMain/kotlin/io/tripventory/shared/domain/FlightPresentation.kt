@@ -1,5 +1,8 @@
 package io.tripventory.shared.domain
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlin.math.abs
 import kotlin.time.Instant
 
@@ -86,7 +89,7 @@ object FlightShareText {
     }
 }
 
-/** RFC 5545 calendar file for one flight, in UTC so every calendar app places it at the right instant. */
+/** RFC 5545 calendar files retain the precision of the recorded flight. */
 object FlightCalendarFile {
     fun build(facts: FlightShareFacts): String? {
         val start = icsInstant(facts.departureInstantUtc) ?: return null
@@ -113,6 +116,42 @@ object FlightCalendarFile {
         }
         return lines.joinToString("\r\n", postfix = "\r\n") { fold(it) }
     }
+
+    /** A single all-day marker on the recorded local departure date, not a reconstruction of flight times. */
+    fun buildDateOnly(facts: FlightShareFacts, generatedAt: Instant): String? {
+        val departure = parseDate(facts.departureLocal) ?: return null
+        val end = departure.plus(1, DateTimeUnit.DAY)
+        if (end.year !in 0..9999) return null
+        val arrival = parseDate(facts.arrivalLocal)
+        val stamp = icsInstant(generatedAt.toString()) ?: return null
+        val route = "${facts.originIata} → ${facts.destinationIata}"
+        val title = listOf(facts.flightNumber, route).filter { it.isNotBlank() }.joinToString(" ")
+        return listOf(
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Tripventory//Flight//EN",
+            "CALSCALE:GREGORIAN",
+            "BEGIN:VEVENT",
+            "UID:flight-${facts.flightId}@tripventory",
+            "DTSTAMP:$stamp",
+            "DTSTART;VALUE=DATE:${departure.toString().replace("-", "")}",
+            "DTEND;VALUE=DATE:${end.toString().replace("-", "")}",
+            "TRANSP:TRANSPARENT",
+            "CLASS:PRIVATE",
+            "SUMMARY:" + escape(title),
+            "DESCRIPTION:" + escape(buildString {
+                append("Historical flight; times not recorded.")
+                arrival?.let { append("\nRecorded local arrival date: $it.") }
+            }),
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ).joinToString("\r\n", postfix = "\r\n") { fold(it) }
+    }
+
+    private val datePattern = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+    private fun parseDate(value: String): LocalDate? =
+        value.takeIf(datePattern::matches)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
     private fun icsInstant(iso: String): String? =
         runCatching { Instant.parse(iso).toString() }.getOrNull()

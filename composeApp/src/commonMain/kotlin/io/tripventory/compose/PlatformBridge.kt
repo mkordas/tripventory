@@ -63,3 +63,9 @@ expect fun rememberOpenMapPoint(): (latitude: Double, longitude: Double, label: 
  * build-config web base URL exists), in which case only the PNG share is offered (TV-376).
  */
 expect fun platformWebBaseUrl(): String?
+
+/** Supplies a native host's build-config web origin; empty and null values keep PNG sharing only. */
+expect fun initializePlatformWebBaseUrl(url: String?)
+
+/** Browser-confirmed clipboard write; null means use the native Compose clipboard. */
+expect suspend fun platformCopyTextConfirmed(text: String): Boolean?

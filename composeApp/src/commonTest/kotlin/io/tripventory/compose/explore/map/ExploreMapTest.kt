@@ -30,6 +30,59 @@ class ExploreMapTest {
     }
 
     @Test
+    fun serialComponentDoesNotInterceptTheTouchSlopOfAnOverlapCluster() {
+        val cam = camera(zoom = 16.0)
+        val point = GeoPoint(20.0, 0.0)
+        val overlap = MapNode.Cluster(
+            key = "overlap",
+            lat = point.lat,
+            lon = point.lon,
+            total = 2,
+            been = 0,
+            want = 0,
+            topPlaceId = "serial",
+            bounds = GeoBounds(20.0, 0.0, 20.0, 0.0),
+            memberIds = listOf("serial", "other"),
+            isOverlap = true,
+        )
+        // This touches the 24dp circle just outside the 44dp focus target;
+        // it must behave like a touch inside the cluster's semantic button.
+        val tap = cam.project(point) + Offset(23f, 0f)
+        val components = listOf(0 to cam.unproject(tap + Offset(4f, 0f)))
+        assertTrue(hitsSerialComponent(tap, components, cam, 14f))
+        val hit = hitTestMapNode(tap, listOf(overlap), cam, 24f, 24f)
+        assertEquals(overlap, hit)
+        val actions = mutableListOf<String>()
+        val onAuxiliaryTap = {
+            val componentHit = hitsSerialComponent(tap, components, cam, 14f)
+            if (componentHit) actions += "component"
+            componentHit
+        }
+
+        repeat(2) { dispatchSingleMapTap(hit, onAuxiliaryTap) { actions += "overlap" } }
+        assertEquals(listOf("overlap", "overlap"), actions)
+
+        actions.clear()
+        val regular = MapNode.Place("regular", point)
+        dispatchSingleMapTap(regular, onAuxiliaryTap) { actions += "regular" }
+        dispatchSingleMapTap(null, onAuxiliaryTap) { actions += "unexpected" }
+        dispatchSingleMapTap(regular, { hitsSerialComponent(tap + Offset(30f, 0f), components, cam, 14f) }) { actions += "regular" }
+        assertEquals(listOf("component", "component", "regular"), actions)
+    }
+
+    @Test
+    fun serialComponentHitUsesProjectedCircleAndIncludesBoundary() {
+        val cam = camera(zoom = 16.0)
+        val point = GeoPoint(20.0, 0.0)
+        val center = cam.project(point)
+        val components = listOf(0 to point)
+        assertTrue(hitsSerialComponent(center + Offset(14f, 0f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center + Offset(15f, 0f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center + Offset(10f, 11f), components, cam, 14f))
+        assertFalse(hitsSerialComponent(center, emptyList(), cam, 14f))
+    }
+
+    @Test
     fun projectAndUnprojectRoundTripAcrossLatitudesAndZooms() {
         val cam = camera(lat = 48.8566, lon = 2.3522, zoom = 6.0)
         val samples = listOf(
@@ -299,5 +352,21 @@ class ExploreMapTest {
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 3.9, osmAvailable = true))
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 10.0, osmAvailable = false))
         assertEquals(Basemap.OSM, resolveEffectiveBasemap(Basemap.OSM, zoom = 4.0, osmAvailable = true))
+    }
+
+    @Test
+    fun frameProjectionMatchesSinglePointAcrossDateLineAndRefreshesBetweenFrames() {
+        val cam = camera(lat = -17.7, lon = 179.0, zoom = 5.5, density = 2f)
+        val points = listOf(GeoPoint(-17.7, -179.9), GeoPoint(-17.7, 178.0), GeoPoint(85.0, 0.0))
+        val before = points.map(cam::project)
+        val firstFrame = cam.projector()
+        assertEquals(before, points.map(firstFrame))
+
+        cam.moveTo(GeoPoint(52.0, 21.0), 8.0)
+        cam.updateViewport(IntSize(390, 844), 1f)
+        val after = points.map(cam::project)
+        assertFalse(before == after)
+        assertEquals(after, points.map(cam.projector()))
+        assertEquals(before, points.map(firstFrame))
     }
 }

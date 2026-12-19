@@ -102,11 +102,18 @@ def packet(ticket, root=ROOT, tracked=()):
     # Hints are not scope authority; the original ticket remains intact.
     for hint in list(dict.fromkeys(touch_hints(ticket, tracked)))[:8]:
         print(hint)
-    print("PRECLAIM Confirm scope, acceptance and applicable contracts; for UI, pin an existing reference and views. "
-          "If a decision, prerequisite or evidence plan is missing, stop before claim. No automatic alternate ticket.")
+    print("PRECLAIM Confirm scope, acceptance and key cross-layer contracts; for UI, pin an existing reference and views. "
+          "Apply AGENTS adaptive scope; stop for unresolved binding decisions, external prerequisites or missing evidence plans. No automatic alternate ticket.")
     if next_id:
         print(f"CLAIM Use the pinned launcher if supplied; otherwise bash scripts/backlog-item.sh --claim-direct {next_id[1]} once. "
               "Do not infer model metadata or retry an uncertain claim.")
+        print("POSTCLAIM Trust the wrapper-confirmed draft and branch. If local confirmation is missing, check once "
+              "with `git log -1 --format='%H %D'`; stop on mismatch or uncertainty. Do not query statusCheckRollup "
+              "or rescan ticket/PR metadata here; read exact-head CI only after a push.")
+        print("PRECOMMIT After staging only touched files, run `git diff --cached --check` before committing "
+              "(includes new files). Review changed hunks and affected callers, not a bulk diff. Keep required preflight.")
+        print("PRBODY Preserve exact Claim metadata in one local body draft; validate it with the existing body check "
+              "before updating GitHub. Verify the update without rereading unchanged body text or repeating checks.")
 
 
 def main():
