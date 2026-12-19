@@ -1,0 +1,14 @@
+{
+  "pr": 369,
+  "head": "050ea8484363174e1ca9b84d606cfdfa1bbbc58c",
+  "revision": "050ea8484363174e1ca9b84d606cfdfa1bbbc58c",
+  "spec": "atlas-partial-cluster-wide-dark",
+  "views": [
+    "atlas-partial-cluster-wide-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "atlas-partial-cluster-wide-dark": "desktop"
+  },
+  "key": "18bc6ced278f0d08"
+}
