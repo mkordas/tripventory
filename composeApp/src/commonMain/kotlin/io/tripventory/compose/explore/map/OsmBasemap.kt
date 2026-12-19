@@ -2,8 +2,6 @@ package io.tripventory.compose.explore.map
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
@@ -108,16 +105,13 @@ internal fun OsmBasemap(
     // Leaving OSM mode (zoom below the fade start) or composition cancels loads: no off-screen fetching.
     DisposableEffect(controller) { onDispose { controller.request(emptyList()) } }
     if (controller.disabled) return
-    Box(modifier) {
-        Canvas(Modifier.fillMaxSize()) {
-            controller.version // redraw when tiles arrive
-            val alpha = osmCrossFadeAlpha(camera.zoom)
-            if (alpha <= 0f) return@Canvas
-            clipRect {
-                for (tile in visibleTiles(camera)) drawTile(controller, tile, alpha)
-            }
+    Canvas(modifier) {
+        controller.version // redraw when tiles arrive
+        val alpha = osmCrossFadeAlpha(camera.zoom)
+        if (alpha <= 0f) return@Canvas
+        clipRect {
+            for (tile in visibleTiles(camera)) drawTile(controller, tile, alpha)
         }
-        if (camera.zoom >= OSM_FADE_START_ZOOM) OsmAttribution(Modifier.align(Alignment.TopStart))
     }
 }
 
@@ -163,7 +157,7 @@ private fun DrawScope.drawTile(controller: OsmTileController<ImageBitmap>, tile:
 
 /** Top-start is the one corner no Explore control or place preview uses. Both credits stay linked and legible on the map itself (TV-888 attribution row, condition 3). */
 @Composable
-private fun OsmAttribution(modifier: Modifier) {
+internal fun OsmAttribution(modifier: Modifier) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline)
     val text = remember(link) {
         buildAnnotatedString {
