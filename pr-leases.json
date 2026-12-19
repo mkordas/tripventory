@@ -27,15 +27,6 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
-    },
-    "pr:317": {
-      "owner": "dot:retry:317:1797643366272",
-      "key": "pr:317",
-      "operation": "fix common ExplorePlace compile error across Wasm/JVM/Android",
-      "expectedHead": "3f15c34c46a5e0ec7c4d9a94d991866947ddcd93",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:22:50.100Z",
-      "leaseUntil": "2026-12-19T01:42:50.100Z"
     }
   }
 }
