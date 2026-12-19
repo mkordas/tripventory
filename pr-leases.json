@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot-fix-1813-344",
+      "key": "pr:344",
+      "operation": "test(explore): verify phone map bounds and real full-list search",
+      "expectedHead": "ea2a1e6ceaac98ce159b83ec03725a6c46c5f1c9",
+      "baseHead": "556a7ba932cdd4c3108a8f1db29651756bd1e486",
+      "acquiredAt": "2026-12-19T17:14:17.711Z",
+      "leaseUntil": "2026-12-19T17:34:17.711Z"
+    }
+  }
 }
