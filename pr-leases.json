@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:348": {
+      "owner": "dot:retry:348:1797642322986",
+      "key": "pr:348",
+      "operation": "bring in merged Airport tools regression fix",
+      "expectedHead": "c14799c33bdeb8ca5229f9207fd74d00811078d0",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:05:25.235Z",
+      "leaseUntil": "2026-12-19T01:25:25.235Z"
+    }
+  }
 }
