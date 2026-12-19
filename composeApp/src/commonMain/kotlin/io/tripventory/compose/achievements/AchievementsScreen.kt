@@ -137,7 +137,7 @@ private fun AccountAchievementsScreen(
             onDispose { onWrappedVisibilityChanged(false) }
         }
         WrappedStudioScreen(
-            it, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
+            it, api, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
             initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null,
             placeCatalogue = placeCatalogue
         )

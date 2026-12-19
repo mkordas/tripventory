@@ -434,6 +434,67 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `HTTP 304 reuses the already validated map edition instance`() = runTest {
+        val vm = ExploreViewModel("acct-unchanged")
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        val edition = validSnapshot("v1", basePlaces())
+        store.save(edition)
+        var cachedDuringFetch: io.tripventory.shared.explore.ExploreCatalogue? = null
+        val sync = PlaceCatalogSync({ version ->
+            assertEquals("v1", version)
+            cachedDuringFetch = vm.uiState.value.catalogue
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+
+        vm.loadCatalogue(cat, "en")
+
+        assertSame(assertNotNull(cachedDuringFetch), vm.uiState.value.catalogue)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
+    fun `returning to Explore refreshes a concurrently replaced edition`() = runTest {
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(validSnapshot("v1", basePlaces()))
+        val requested = mutableListOf<String?>()
+        val sync = PlaceCatalogSync({ version ->
+            requested += version
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+        val vm = ExploreViewModel("acct-return-replaced")
+
+        vm.loadCatalogue(cat, "en")
+        store.save(validSnapshot("v2", basePlaces()))
+        vm.loadCatalogue(cat, "en")
+
+        assertEquals(listOf<String?>("v1", "v2"), requested)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
+    fun `HTTP 304 never marks a different local edition fresh after concurrent replacement`() = runTest {
+        val places = basePlaces()
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        store.save(validSnapshot("v1", places))
+        val sync = PlaceCatalogSync({ version ->
+            assertEquals("v1", version)
+            store.save(validSnapshot("v2", places))
+            PlaceSnapshotFetch.NotModified
+        }, store)
+        val cat = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+        val vm = ExploreViewModel("acct-unchanged-replaced")
+
+        vm.loadCatalogue(cat, "en")
+
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertFalse(vm.uiState.value.catalogueFresh)
+        assertNotNull(vm.uiState.value.catalogueError)
+    }
+
+    @Test
     fun `HTTP 304 Unchanged without a valid cached edition keeps catalogueFresh false and surfaces error`() = runTest {
         val storage = ExploreVmTestStorage()
         val store = PlaceLocalStore(storage)
@@ -550,9 +611,14 @@ class ExploreViewModelTest {
         vm.loadCatalogue(cat, "en")
         val ui = vm.uiState.value
         assertEquals("v2", ui.catalogue?.version)
-        assertTrue(ui.catalogueFresh)
+        assertFalse(ui.catalogueFresh)
         assertFalse(ui.catalogueOffline)
-        assertNull(ui.catalogueError)
+        assertNotNull(ui.catalogueError)
+
+        vm.loadCatalogue(cat, "en")
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+        assertNull(vm.uiState.value.catalogueError)
     }
 
     @Test

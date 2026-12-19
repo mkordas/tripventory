@@ -146,7 +146,12 @@ internal fun RoadTripDetailPage(
                                 InfoHint(localizedDistanceMethodology(strings, trip))
                             }
                         }
-                        if (trip.distanceKm == null) Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        val singleMappedStop = !isGps && trip.cityStops.singleOrNull()?.let {
+                            it.latitude != null && it.longitude != null
+                        } == true
+                        if (trip.distanceKm == null && !singleMappedStop) {
+                            Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
+                        }
                         if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -159,11 +164,19 @@ internal fun RoadTripDetailPage(
                 if (stops.isNotEmpty() || track.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_PLACES)}")
-                        Text(
-                            strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (track.isNotEmpty() || stops.size > 1) {
+                            Text(
+                                strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("road-trip-map-note")
+                            )
+                        }
                     }
+                }
+
+                if (!isGps && mode == TravelMode.CAR) {
+                    RoadTripMapHandoff(trip.cityStops, strings)
                 }
 
                 if (trip.cityStops.isNotEmpty()) {

@@ -44,6 +44,24 @@ PLAYWRIGHT_ID_WAIT = re.compile(
 )
 
 
+PLAYWRIGHT_TEST_CLASS = re.compile(r"io\.tripventory\.e2e\.([A-Za-z][A-Za-z0-9]{0,60}WebE2ETest)")
+PLAYWRIGHT_STACK_FRAME = re.compile(
+    r"(?m)^[ \t]+at (?:app//)?(?P<owner>io\.tripventory\.e2e\.[A-Za-z][A-Za-z0-9]{0,70})"
+    r"\.[A-Za-z0-9_$]+\((?P<file>[A-Za-z][A-Za-z0-9]{0,70}\.kt):(?P<line>[1-9][0-9]{0,4})\)$"
+)
+
+
+def playwright_source_site(classname, stack):
+    owner = PLAYWRIGHT_TEST_CLASS.fullmatch(classname)
+    if owner is None:
+        return None
+    filename = owner[1] + ".kt"
+    for frame in PLAYWRIGHT_STACK_FRAME.finditer(stack[:8192]):
+        if frame["owner"] == classname and frame["file"] == filename:
+            return f"{filename}:{frame['line']}"
+    return None
+
+
 def gh(repo, path, *, paginate=False, output=None):
     cmd = ["gh", "api", *(["--paginate", "--slurp"] if paginate else ()), f"repos/{repo}/{path}"]
     with_errors = {"cwd": ROOT, "stderr": subprocess.DEVNULL, "timeout": 30}
@@ -101,6 +119,10 @@ def assertions_from_reports(reports):
                     call = next((match for match in candidates if match["id"] in PLAYWRIGHT_REVIEWED_IDS), None)
                     if call:
                         first += f"; waiting for {call['id']} to be {call['state']}"
+                    if not call:
+                        site = playwright_source_site(test.get("classname", ""), element.text or "")
+                        if site:
+                            first += f"; at {site}"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:

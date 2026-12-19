@@ -9,6 +9,27 @@ object MapLinks {
     fun googleMapsUrl(latitude: Double, longitude: Double): String =
         "https://www.google.com/maps/search/?api=1&query=${coordinate(latitude)},${coordinate(longitude)}"
 
+    /**
+     * Google Maps computes its own driving route; do not pretend it is a recorded track.
+     * Limit to three intermediate stops, supported by Maps URLs on mobile browsers.
+     */
+    fun googleDrivingDirectionsUrl(stops: List<Pair<Double, Double>>): String? {
+        if (stops.size !in 2..5 || stops.any { (latitude, longitude) ->
+                !latitude.isFinite() || !longitude.isFinite() || latitude !in -90.0..90.0 || longitude !in -180.0..180.0
+            }
+        ) return null
+        val coordinates = stops.map { (latitude, longitude) -> "${coordinate(latitude)},${coordinate(longitude)}" }
+        if (coordinates.distinct().size < 2) return null
+        return buildString {
+            append("https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=")
+            append(percentEncode(coordinates.first()))
+            append("&destination=").append(percentEncode(coordinates.last()))
+            if (coordinates.size > 2) {
+                append("&waypoints=").append(percentEncode(coordinates.subList(1, coordinates.lastIndex).joinToString("|")))
+            }
+        }
+    }
+
     /** Apple Maps pin at the exact point, with a label (iOS). */
     fun appleMapsUrl(latitude: Double, longitude: Double, label: String): String =
         "https://maps.apple.com/?ll=${coordinate(latitude)},${coordinate(longitude)}&q=${percentEncode(label)}"

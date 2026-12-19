@@ -156,6 +156,8 @@ interface TravelDataApi {
         throw UnsupportedOperationException("Privacy settings not configured")
     suspend fun createRedactedSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
         throw UnsupportedOperationException("Redacted snapshots not configured")
+    suspend fun createWrappedStudioSnapshot(request: CreateRedactedSnapshotRequestDto): CreatedRedactedSnapshotDto =
+        throw UnsupportedOperationException("Wrapped Studio snapshots not configured")
     suspend fun revokeRedactedSnapshot(snapshotId: String): Unit =
         throw UnsupportedOperationException("Redacted snapshots not configured")
     /** Owner-only private Explore state with strong ETag revalidation (`GET /api/v1/explore/state`). */
@@ -474,6 +476,16 @@ class KtorTravelDataApi(
         request: CreateRedactedSnapshotRequestDto
     ): CreatedRedactedSnapshotDto = call { token ->
         http.post("$baseUrl/api/v1/privacy/snapshots") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun createWrappedStudioSnapshot(
+        request: CreateRedactedSnapshotRequestDto
+    ): CreatedRedactedSnapshotDto = call { token ->
+        http.post("$baseUrl/api/v1/privacy/snapshots/wrapped-studio") {
             auth(token)
             contentType(ContentType.Application.Json)
             setBody(request)

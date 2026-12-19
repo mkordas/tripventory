@@ -366,49 +366,56 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_scenario_filters_are_exact_and_deduplicated(self):
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
-        names = screens.scenario_filters(root, ["dark-only-overview-wide", "dark-only-overview-phone", "flight-list-phone"])
+        checkpoint_owners = screens.scenario_owners(root)
+
+        def resolve(views):
+            return screens.filters_from_owners(checkpoint_owners, views)
+
+        first_views = ["dark-only-overview-wide", "dark-only-overview-phone", "flight-list-phone"]
+        names = screens.scenario_filters(root, first_views)
+        self.assertEqual(names, resolve(first_views))
         self.assertEqual(len(names), 2)
         self.assertTrue(names[0].startswith("io.tripventory.e2e.OverviewWebE2ETest."))
         self.assertTrue(names[1].startswith("io.tripventory.e2e.FlightsWebE2ETest."))
         all_views = [name for group in screens.VIEWS.values() for name, _ in group]
-        all_owners = screens.scenario_filters(root, all_views)
+        all_owners = resolve(all_views)
         self.assertEqual(all_owners, list(dict.fromkeys(all_owners)))
         self.assertEqual(
             all_owners,
             list(dict.fromkeys(
-                owner for view in all_views for owner in screens.scenario_filters(root, [view])
+                owner for view in all_views for owner in resolve([view])
             )),
         )
-        self.assertEqual(screens.scenario_filters(root, all_views + all_views), all_owners)
-        logbook = screens.scenario_filters(root, [name for name, _ in screens.VIEWS["logbook"]])
+        self.assertEqual(resolve(all_views + all_views), all_owners)
+        logbook = resolve([name for name, _ in screens.VIEWS["logbook"]])
         self.assertEqual(len(logbook), 2)
         self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
         visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone"]
         self.assertEqual(screens.select("visits", [])[0], visits)
         self.assertEqual(
-            screens.scenario_filters(root, visits),
+            resolve(visits),
             [
                 "io.tripventory.e2e.OverviewWebE2ETest.overview is the default screen and each section keeps its address after a refresh",
                 "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
             ],
         )
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]
-        quick_owners = screens.scenario_filters(root, quick)
+        quick_owners = resolve(quick)
         self.assertEqual(len(quick_owners), 1)
         self.assertTrue(quick_owners[0].startswith("io.tripventory.e2e.QuickCaptureWebE2ETest."))
         self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/QuickCaptureWebE2ETest.kt"]), (quick, []))
         startup = ["web-startup-wide", "web-startup-phone", "web-startup-error"]
-        owners = screens.scenario_filters(root, startup)
+        owners = resolve(startup)
         self.assertEqual(len(owners), 2)
         self.assertTrue(all(name.startswith("io.tripventory.e2e.StartupWebE2ETest.") for name in owners))
         for changed in ("composeApp/src/wasmJsMain/resources/index.html",
                         "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/main.kt",
                         "e2eTest/src/test/kotlin/io/tripventory/e2e/StartupWebE2ETest.kt"):
             self.assertEqual(screens.select("auto", [changed]), (startup, []))
-        self.assertEqual(len(screens.scenario_filters(root, screens.select("collection-related-unesco", [])[0])), 1)
+        self.assertEqual(len(resolve(screens.select("collection-related-unesco", [])[0])), 1)
         with self.assertRaises(ValueError):
-            screens.scenario_filters(root, ["unknown-view"])
+            resolve(["unknown-view"])
 
     def test_catalogue_has_unique_checkpoint_names(self):
         ids = [name for views in screens.VIEWS.values() for name, _ in views]

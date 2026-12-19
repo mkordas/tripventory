@@ -345,8 +345,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
-        mixed.clickCompose()
-        page.locator("#unesco-browse-explore").clickCompose()
+        mixed.clickComposeInMainList()
+        page.locator("#unesco-filter-mixed[aria-selected=true]").waitFor()
+        page.locator("#unesco-browse-explore").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
         val mixedChip = page.locator("#unesco-kind-mixed")
         mixedChip.waitFor()

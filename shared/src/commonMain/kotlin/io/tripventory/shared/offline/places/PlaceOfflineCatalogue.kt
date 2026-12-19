@@ -47,6 +47,9 @@ class PlaceOfflineCatalogue(
     suspend fun exploreCatalogue(locale: String, profileVersion: String? = null): ExploreCatalogue? =
         withContext(dispatcher) { store.load()?.let { ExploreCatalogue.from(it, locale, profileVersion = profileVersion) } }
 
+    /** Cheap version check after refresh; the label is not a substitute for snapshot validation. */
+    suspend fun storedVersion(): String? = withContext(dispatcher) { store.storedVersion() }
+
     /** Curated city rows from the same verified snapshot as the map, without building the search index. */
     suspend fun curatedCities(expectedVersion: String): List<PlaceSnapshotEntryDto>? =
         withContext(dispatcher) {

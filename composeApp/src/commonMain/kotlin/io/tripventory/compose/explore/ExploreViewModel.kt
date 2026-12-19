@@ -165,6 +165,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
             val previous = _uiState.value.catalogue
             val localeChanged = loadedLocale != null && loadedLocale != locale
             val cached = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
+            val sameEdition = cached != null && cached.version == previous?.version && !localeChanged
+            if (!sameEdition) refreshAttempted = false
             if (cached != null) {
                 loadedLocale = locale
                 val today = Clock.System.now().toString().substringBefore('T')
@@ -172,6 +174,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     copy(
                         catalogue = cached,
                         catalogueLoading = false,
+                        catalogueFresh = sameEdition && catalogueFresh,
                         catalogueError = null,
                         catalogueLoadedDate = catalogueLoadedDate ?: today,
                     )
@@ -185,22 +188,24 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 return
             }
 
+            refreshAttempted = false
             val refreshResult = cancellableRunCatching { placeCatalogue.refresh() }
             refreshResult.onSuccess { outcome ->
                 when (outcome) {
                     is PlaceRefreshResult.Updated -> {
                         val validated = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
                         if (validated != null) {
-                            refreshAttempted = true
+                            val confirmed = validated.version == outcome.version
+                            refreshAttempted = confirmed
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
                                     catalogue = validated,
                                     catalogueLoading = false,
-                                    catalogueFresh = true,
+                                    catalogueFresh = confirmed,
                                     catalogueOffline = false,
-                                    catalogueError = null,
+                                    catalogueError = if (confirmed) null else IllegalStateException("Explore edition changed during refresh"),
                                     catalogueLoadedDate = today,
                                 )
                             }
@@ -219,26 +224,31 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         }
                     }
                     is PlaceRefreshResult.Unchanged -> {
-                        val current = cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull() ?: cached
+                        // Reuse only the edition confirmed by sync and still present in storage.
+                        val storedVersion = cancellableRunCatching { placeCatalogue.storedVersion() }.getOrNull()
+                        val current = cached?.takeIf { it.version == outcome.version && it.version == storedVersion }
+                            ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
+                        val confirmed = current != null && current.version == outcome.version
                         if (current != null) {
-                            refreshAttempted = true
+                            refreshAttempted = confirmed
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
                                     catalogue = current,
                                     catalogueLoading = false,
-                                    catalogueFresh = true,
+                                    catalogueFresh = confirmed,
                                     catalogueOffline = false,
-                                    catalogueError = null,
+                                    catalogueError = if (confirmed) null else IllegalStateException("Explore edition changed during refresh"),
                                     catalogueLoadedDate = catalogueLoadedDate ?: today,
                                 )
                             }
                             applyInitialFilterFramingIfNeeded(current)
                         } else {
+                            refreshAttempted = false
                             updateState {
                                 copy(
-                                    catalogue = previous,
+                                    catalogue = cached ?: previous,
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,

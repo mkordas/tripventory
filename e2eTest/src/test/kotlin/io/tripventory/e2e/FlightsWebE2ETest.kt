@@ -1188,20 +1188,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
         page.locator("#flight-history-header").waitFor()
-        // Seeded flights lengthen the page, so the explorer's field is only in the DOM once scrolled near it.
+        // The loaded history moves Airport tools above the flight search. Wait for
+        // the actual saved flight count and a row before clicking, not just for the shell.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#flight-history-total")
+        ).hasText("4")
+        page.locator("[id^='flight-item-']").first().waitFor()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
-        page.mouse().move(720.0, 500.0)
-        repeat(30) {
-            if (searchField.count() == 0) {
-                page.mouse().wheel(0.0, 500.0)
-                bestEffortCapture {
-                    page.waitForCondition({ searchField.count() > 0 }, Page.WaitForConditionOptions().setTimeout(400.0))
-                }
-            }
-        }
-        page.fillCompose("Search airports", "EPKK")
+        revealBelow(searchField)
+        searchField.scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK", testTagOverride = "airport-search")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
 
         val weatherCard = page.locator("#airport-weather-card")
