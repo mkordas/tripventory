@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:376": {
-      "owner": "dot:cip1025:body:376",
-      "key": "pr:376",
-      "operation": "Document exact hosted CI performance evidence",
-      "expectedHead": "ae1a2de9cd16453437ae4b28f57ac5d72317ce03",
-      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
-      "acquiredAt": "2026-12-19T09:25:59.910Z",
-      "leaseUntil": "2026-12-19T09:45:59.910Z"
-    }
-  }
+  "leases": {}
 }
