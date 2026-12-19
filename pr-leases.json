@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:437": {
+      "owner": "quality700",
+      "key": "pr:437",
+      "operation": "test(flights): confirm the real airport search before framing its result",
+      "expectedHead": "ea84cea2c41f37e756ac13e964012c1d59a9926a",
+      "baseHead": "db8ddfbdc8533dc63342ade77d2769f98a2de689",
+      "acquiredAt": "2026-12-19T05:57:38.631Z",
+      "leaseUntil": "2026-12-19T06:17:38.631Z"
+    }
+  }
 }
