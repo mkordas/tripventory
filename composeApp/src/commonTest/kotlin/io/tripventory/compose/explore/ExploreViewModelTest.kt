@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.shared.api.CandidatePreviewPlaceDto
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
@@ -933,14 +935,22 @@ class ExploreViewModelTest {
             "z-unvisited-winner" to 902, "a-unvisited-runner-up" to 901,
             "unvisited-threshold" to 900, "unvisited-below-threshold" to 899,
         ) + (1..4).map { "unvisited-low-$it" to 800 - it }
-        val scored = values.mapIndexed { index, (id, value) ->
+        val scored = values.mapIndexed { index, (id, _) ->
+            attraction(id, "Synthetic ${values.size - index}", 48.8, 2.3, prominence = values.size - index)
+        }
+        val editorial = values.mapIndexed { index, (id, value) ->
             val ordinal = index + 1
-            val row = attraction(id, "Synthetic ${values.size - index}", 48.8, 2.3, prominence = values.size - index)
+            val subject = "curated:$id"
             val score = SightScore(value, value, value, value, value, "Synthetic test data",
                 "https://example.invalid/synthetic-score", SightScoreStatus.REVIEWED)
-            row.copy(explore = requireNotNull(row.explore).copy(
-                publishedScore = PublishedSightScore(score, ordinal, ordinal, values.size, "2026-01-01")
-            ))
+            EditorialSightDto(
+                subjectId = subject,
+                place = CandidatePreviewPlaceDto(subject, scored[index].name, listOf("TST"), "LANDMARK", 48.8, 2.3,
+                    canonicalIdentity = subject),
+                canonicalEntityId = id,
+                publishedScore = PublishedSightScore(score, ordinal, ordinal, values.size, "2026-01-01"),
+                canRecordVisit = true,
+            )
         }
         // The real Explore loader rejects editions without an official UNESCO roster.
         val places = scored + attraction(
@@ -952,6 +962,8 @@ class ExploreViewModelTest {
         val vm = ExploreViewModel(owner)
         vm.loadCatalogue(catalogue, "en")
         assertTrue(vm.uiState.value.catalogueFresh, "Score fixture must load as a complete Explore edition")
+        assertTrue(assertNotNull(vm.uiState.value.catalogue).places.none { it.publishedScore != null })
+        vm.loadEditorialSights { editorial }
         assertEquals(10, assertNotNull(vm.uiState.value.catalogue).places.count { it.publishedScore != null })
         vm.setMapHidden(true)
         vm.updateExploreSnapshot(ExploreStoreSnapshot(

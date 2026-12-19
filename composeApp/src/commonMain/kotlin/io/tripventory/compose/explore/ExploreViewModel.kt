@@ -146,12 +146,18 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private val _editorial = MutableStateFlow(EditorialSightLoad())
     val editorial = _editorial.asStateFlow()
 
-    suspend fun loadEditorialSights(api: TravelDataApi, forceRefresh: Boolean = false) {
+    suspend fun loadEditorialSights(api: TravelDataApi, forceRefresh: Boolean = false) =
+        loadEditorialSights(forceRefresh) { api.editorialSights() }
+
+    internal suspend fun loadEditorialSights(
+        forceRefresh: Boolean = false,
+        fetch: suspend () -> List<EditorialSightDto>,
+    ) {
         editorialMutex.withLock {
             if (!forceRefresh && _editorial.value.loaded) return
             _editorial.value = _editorial.value.copy(loading = true, failed = false)
             try {
-                cancellableRunCatching { api.editorialSights() }.onSuccess { rows ->
+                cancellableRunCatching { fetch() }.onSuccess { rows ->
                     val needsFraming = _uiState.value.displayedIds.isEmpty() &&
                         !_uiState.value.query.filter.queryText.isNullOrBlank()
                     _editorial.value = EditorialSightLoad(rows = rows, loaded = true)

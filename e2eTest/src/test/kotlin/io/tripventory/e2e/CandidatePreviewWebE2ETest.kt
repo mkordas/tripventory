@@ -110,6 +110,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             map.waitFor()
             page.locator("#explore-sight-map").waitFor()
             page.waitForCondition { initialScores != null }
+            page.locator("#explore-filter-toggle").clickComposeInMainList()
             val loading = page.locator("#editorial-sights-loading")
             val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
@@ -191,6 +192,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()

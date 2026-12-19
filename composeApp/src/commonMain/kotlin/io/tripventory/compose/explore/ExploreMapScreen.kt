@@ -363,18 +363,6 @@ internal fun ExploreMapScreen(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (editorial.loading && !editorial.loaded) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
-        }
-        if (editorial.failed) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
-                TextButton(
-                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
-                    modifier = Modifier.testTag("editorial-sights-retry"),
-                ) { Text(strings.text(UiText.STATE_RETRY)) }
-            }
-        }
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Keep search usable when the preview action is present beside the translated map controls.
             val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
@@ -434,6 +422,18 @@ internal fun ExploreMapScreen(
                 }
                 if (filterBarVisible) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (editorial.loading && !editorial.loaded) {
+                            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
+                        }
+                        if (editorial.failed) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
+                                TextButton(
+                                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
+                                    modifier = Modifier.testTag("editorial-sights-retry"),
+                                ) { Text(strings.text(UiText.STATE_RETRY)) }
+                            }
+                        }
                         ExploreFilterBar(
                             catalogue = uiState.catalogue,
                             filter = uiState.query.filter,
