@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:441": {
-      "owner": "dot:deep1202:country-isolate",
-      "key": "pr:441",
-      "operation": "test(explore): isolate country reset from serial-marker changes",
-      "expectedHead": "2fc1184bc4c551619cb5079359989a216aa080e2",
-      "baseHead": "bd78f4fef2187df40993c4d69eb02d7f61dc6f51",
-      "acquiredAt": "2026-12-19T11:02:18.905Z",
-      "leaseUntil": "2026-12-19T11:22:18.905Z"
-    }
-  }
+  "leases": {}
 }
