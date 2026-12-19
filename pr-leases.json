@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:manual:records_10:417",
-      "key": "pr:417",
-      "operation": "refresh exact expected historical lineage set",
-      "expectedHead": "3be62eb18a17dfff6161b441510c5eb72c039c08",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:51:48.653Z",
-      "leaseUntil": "2026-12-19T13:06:48.653Z"
-    }
-  }
+  "leases": {}
 }
