@@ -27,9 +27,9 @@ class EditorialSightDiscoveryTest {
             listOf(
                 PlaceSnapshotEntryDto(retired, "ATTRACTION", "Broad national park",
                     latitude = 44.6, longitude = -110.5, worldSetCodes = listOf("WORLD_UNESCO"),
-                    explore = ExploreMetadata(unescoRef = "28", unescoKind = "NATURAL", publishedScore = old)),
+                    explore = ExploreMetadata(prominence = 1, unescoRef = "28", unescoKind = "NATURAL", publishedScore = old)),
                 PlaceSnapshotEntryDto(exact, "ATTRACTION", "Exact structure", latitude = 37.97, longitude = 23.72,
-                    explore = ExploreMetadata(publishedScore = old.copy(officialRank = false))),
+                    explore = ExploreMetadata(prominence = 1, publishedScore = old.copy(officialRank = false))),
             ),
             ExploreEdition(2, mapOf("28" to "NATURAL")),
         )
