@@ -18,18 +18,20 @@ import java.util.regex.Pattern
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
-    private fun revealBelow(locator: Locator) {
+    private fun revealBelow(locator: Locator, frame: Boolean = true) {
+        // Field entry performs its own Compose framing before the real pointer tap.
+        // Allow those callers to mount a lazy row without settling it twice.
         val viewport = requireNotNull(page.viewportSize()) { "The E2E browser context must have a fixed viewport" }
         page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
         repeat(24) {
             if (locator.isVisible) {
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             }
             page.mouse().wheel(0.0, viewport.height * 0.4)
             try {
                 locator.waitFor(Locator.WaitForOptions().setTimeout(750.0))
-                locator.scrollComposeIntoView()
+                if (frame) locator.scrollComposeIntoView()
                 return
             } catch (_: TimeoutError) {
                 // The next wheel step composes more of the real list.
@@ -423,17 +425,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(edit)
         page.getByText("Enter actual flight details", Page.GetByTextOptions().setExact(true)).waitFor()
         edit.clickCompose()
-        revealBelow(page.locator("#flight-actual-departure-local"))
+        revealBelow(page.locator("#flight-actual-departure-local"), frame = false)
         page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
-        revealBelow(page.locator("#flight-actual-departure-offset"))
+        revealBelow(page.locator("#flight-actual-departure-offset"), frame = false)
         page.fillCompose("Actual departure UTC offset", "+02:00")
         val arrival = page.locator("#flight-actual-arrival-local")
-        revealBelow(arrival)
+        revealBelow(arrival, frame = false)
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
-        revealBelow(page.locator("#flight-actual-arrival-offset"))
+        revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
         val actualDestination = page.locator("#flight-actual-destination")
-        revealBelow(actualDestination)
+        revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)
@@ -1198,8 +1200,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
-        revealBelow(searchField)
-        searchField.scrollComposeInMainList()
+        revealBelow(searchField, frame = false)
         page.fillCompose("Search airports", "EPKK", testTagOverride = "airport-search")
         page.locator("#airport-result-KRK").also { it.waitFor() }.clickCompose()
 
