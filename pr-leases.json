@@ -18,6 +18,15 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:05:47.749Z",
       "leaseUntil": "2026-12-19T01:25:47.749Z"
+    },
+    "pr:344": {
+      "owner": "dot:retry:344:1797644655291",
+      "key": "pr:344",
+      "operation": "align PR checklist with Central Europe coverage",
+      "expectedHead": "dc6d79acedd72bc7582f3e022fbd516d55680400",
+      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
+      "acquiredAt": "2026-12-19T01:44:17.522Z",
+      "leaseUntil": "2026-12-19T02:04:17.522Z"
     }
   }
 }
