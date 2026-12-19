@@ -1,4 +1,5 @@
 subject_id	name	countries	category	latitude	longitude	coordinate_source
+sight:abu-simbel-great-temple-of-ramesses-ii	Great Temple of Ramesses II, Abu Simbel	EGY	LANDMARK	22.337232	31.625799	https://commons.wikimedia.org/wiki/File:Entrance_to_the_Temple_of_Ramesses_II_at_Abu_Simbel.jpg
 sight:achao-santa-maria-de-loreto-church	Church of Santa María de Loreto, Achao	CHL	LANDMARK	-42.47178	-73.491032	https://www.wikidata.org/wiki/Q501072
 sight:ait-benhaddou-agadir-granary	Hilltop Agadir Granary, Aït Ben Haddou	MAR	LANDMARK	31.04771	-7.12997	https://mapcarta.com/fr/W209569672
 sight:aloba-arch	Aloba Arch	TCD	NATURAL_SITE	16.74212849	22.23935792	https://naturalarches.org/big_arches/big10-5.htm
@@ -50,7 +51,7 @@ sight:hervartov-st-francis-of-assisi-church	Church of St Francis of Assisi, Herv
 sight:hierapolis-roman-theatre	Roman Theatre of Hierapolis	TUR	LANDMARK	37.92679	29.12917	https://mapcarta.com/W52287248
 sight:hildesheim-st-michaelis	St Michael's Church, Hildesheim	DEU	LANDMARK	52.15291	9.94314	https://www.visit-a-church.info/sacred-buildings/church/detail/1529805698502
 sight:hill-inlet-lookout-platform	Hill Inlet Lookout Platform, Tongue Point	AUS	LANDMARK	-20.2459	149.02047	https://mapcarta.com/N2838865940
-sight:hohle-fels-cave	Hohle Fels Cave	DEU	NATURAL_SITE	48.37924	9.75402	https://mapcarta.com/N295444342
+sight:hohle-fels-cave	Hohle Fels Cave	DEU	CAVE	48.37924	9.75402	https://mapcarta.com/N295444342
 sight:hungarian-national-gallery	Hungarian National Gallery	HUN	LANDMARK	47.49623	19.03977	https://mapcarta.com/N735186601
 sight:il-spir-viewing-platform	Il Spir Viewing Platform	CHE	LANDMARK	46.81268	9.3198	https://mapcarta.com/W1299519464
 sight:incahuasi-summit-viewpoint	Incahuasi Summit Viewpoint	BOL	NATURAL_SITE	-20.24333	-67.62556	https://www.peakbagger.com/peak.aspx?pid=-46297
@@ -88,6 +89,7 @@ sight:mont-saint-michel-abbey	Mont-Saint-Michel Abbey	FRA	LANDMARK	48.6360	-1.51
 sight:mulu-deer-cave	Deer Cave, Mulu	MYS	CAVE	3.990756	114.877533	https://gsm.org.my/wp-content/uploads/gsm_file_2/702001-101722-PDF.pdf#page=7
 sight:museum-of-the-american-man	Museum of the American Man	BRA	LANDMARK	-9.03255	-42.7008	https://mapcarta.com/W556077869
 sight:mutianyu-watchtower-14	Mutianyu Watchtower 14	CHN	LANDMARK	40.44053889	116.56011944	https://www.wikidata.org/wiki/Q142781124
+sight:muttbach-belvedere-station	Muttbach-Belvédère Station	CHE	LANDMARK	46.567230	8.404280	https://mapcarta.com/N2692406619
 sight:my-son-temple-b5	Mỹ Sơn Temple B5	VNM	LANDMARK	15.762895	108.124052	https://www.wikidata.org/wiki/Q132456986
 sight:nahanni-virginia-falls	Náįlįcho (Virginia Falls)	CAN	WATERFALL	61.60782	-125.73518	https://mapcarta.com/24694634
 sight:national-museum-lagos	National Museum Lagos	NGA	LANDMARK	6.444125	3.402914	https://commons.wikimedia.org/wiki/File:National_Museum_Nigeria,_Lagos_-_Onikan.jpg
@@ -146,6 +148,7 @@ sight:valdes-punta-norte-lighthouse	Punta Norte Lighthouse, Valdés	ARG	LANDMARK
 sight:vitaleta-chapel	Vitaleta Chapel	ITA	LANDMARK	43.07084	11.63438	https://mapcarta.com/W98583345
 sight:vlamingh-head-lighthouse	Vlamingh Head Lighthouse	AUS	LANDMARK	-21.80829	114.11037	https://mapcarta.com/N1270986674
 sight:vlkolinec-wooden-bell-tower	Vlkolínec Wooden Bell Tower	SVK	LANDMARK	49.03932	19.27845	https://www.pamiatkynaslovensku.sk/vlkolinec-ruzomberok-zvonica
+sight:voltron-nevera	Voltron Nevera	DEU	LANDMARK	48.265908	7.719925	https://commons.wikimedia.org/wiki/File:VoltronNeveraEntrance.jpg
 sight:wadi-al-hitan-fossil-museum	Wadi Al-Hitan Fossil and Climate Change Museum	EGY	LANDMARK	29.26399	30.02156	https://mapcarta.com/W525151654
 sight:wassu-stone-circles	Wassu Stone Circles	GMB	LANDMARK	13.692000	-14.873000	https://whc.unesco.org/en/list/1226/maps/
 sight:westerheversand-lighthouse	Westerheversand Lighthouse	DEU	LANDMARK	54.37336	8.63989	https://mapcarta.com/W87534169
