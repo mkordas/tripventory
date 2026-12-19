@@ -782,6 +782,7 @@ private fun ExploreInteractiveMapPane(
                     prominence = place.prominence,
                     inkState = state.inkStateOf(id),
                     artKey = place.artKey,
+                    categoryCode = place.categoryCode,
                 )
             }
         }

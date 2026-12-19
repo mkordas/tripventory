@@ -107,14 +107,21 @@ class DiscoveryPromptDetectorTest {
         assertTrue(detect(timed("a", waw, cdg, 0, 3 * hour), timed("b", unknown, waw, day, day + hour)).isEmpty())
     }
 
-    private fun sight(id: String, tier: RarityTier?, unesco: Boolean, lat: Double, lon: Double, visited: Boolean = false) =
-        DiscoverySight(id, "Sight $id", GeoCoordinate(lat, lon), tier, unesco, visited)
+    private fun sight(
+        id: String,
+        tier: RarityTier?,
+        unesco: Boolean,
+        lat: Double,
+        lon: Double,
+        visited: Boolean = false,
+        artKey: String? = null
+    ) = DiscoverySight(id, "Sight $id", GeoCoordinate(lat, lon), tier, unesco, visited, artKey = artKey)
 
     @Test
     fun rareOrUnescoSightsNearAMultiDayStayAreSuggestedWithinOneHundredKilometres() {
         val stay = arrayOf(timed("a", waw, lis, 0, 4 * hour), timed("b", lis, waw, 3 * day, 3 * day + 4 * hour))
         val sights = listOf(
-            sight("sintra", RarityTier.COMMON, true, 38.80, -9.38),
+            sight("sintra", RarityTier.COMMON, true, 38.80, -9.38, artKey = "sight-sintra"),
             sight("epic", RarityTier.EPIC, false, 38.70, -9.20),
             sight("common", RarityTier.COMMON, false, 38.75, -9.15),
             sight("far", RarityTier.MYTHIC, true, 41.15, -8.61),
@@ -123,6 +130,7 @@ class DiscoveryPromptDetectorTest {
         val prompts = detect(*stay, sights = sights)
         assertEquals(listOf("epic", "sintra"), prompts.mapNotNull { it.sightId })
         assertTrue(prompts.all { it.kind == DiscoveryPromptKind.NEARBY_WONDER })
+        assertEquals("sight-sintra", prompts.single { it.sightId == "sintra" }.artKey)
         assertEquals("4080", prompts.first().args[3])
     }
 

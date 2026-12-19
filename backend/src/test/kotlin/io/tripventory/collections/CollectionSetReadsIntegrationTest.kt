@@ -1,6 +1,7 @@
 package io.tripventory.collections
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.achievements.application.AchievementArtworkResolver
 import io.tripventory.collections.application.CollectionService
 import io.tripventory.collections.application.SetState
 import io.tripventory.testing.SharedPostgisContainer
@@ -26,6 +27,7 @@ class CollectionSetReadsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var collections: CollectionService
     @Autowired private lateinit var almostComplete: io.tripventory.collections.application.AlmostCompleteReader
+    @Autowired private lateinit var artwork: AchievementArtworkResolver
 
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444427")
     private val setId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666327")
@@ -127,6 +129,28 @@ class CollectionSetReadsIntegrationTest {
         assertEquals("LANDMARK", quito.categoryCode)
         assertEquals("CULTURAL", quito.unescoKind)
         assertEquals("OLD_TOWN", quito.thumbnailCategoryCode)
+    }
+
+    @Test
+    fun `achievement artwork resolution reuses canonical registry keys`() {
+        val eiffel = jdbc.queryForList(
+            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'eiffel-tower'",
+            UUID::class.java
+        ).single()
+        val heritage = member("TV-818 heritage")
+        jdbc.update(
+            "INSERT INTO place_detail(geo_entity_id, category_code, unesco_ref) VALUES (?, 'LANDMARK', '987654321')",
+            heritage
+        )
+
+        val resolved = artwork.resolve(setOf(eiffel.toString(), heritage.toString(), "not-a-uuid"))
+
+        assertEquals("sight-eiffel-tower", resolved.getValue(eiffel.toString()).artKey)
+        assertEquals("Eiffel Tower", resolved.getValue(eiffel.toString()).name)
+        assertEquals("LANDMARK", resolved.getValue(eiffel.toString()).categoryCode)
+        assertEquals("unesco-987654321", resolved.getValue(heritage.toString()).artKey)
+        assertEquals("TV-818 heritage", resolved.getValue(heritage.toString()).name)
+        assertEquals(2, resolved.size)
     }
 
     @Test

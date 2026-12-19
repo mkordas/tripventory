@@ -24,6 +24,7 @@ object UiTextAchievements {
     const val LOCKED = "achievements.locked"
     const val UNLOCKED = "achievements.unlocked"
     const val THRESHOLD = "achievements.threshold"
+    const val MEMBER_ART = "achievements.member_art"
     const val UNTRACKED = "achievements.untracked"
     const val TOAST = "achievements.toast"
 }

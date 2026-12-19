@@ -5,6 +5,7 @@ import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRarity
 import io.tripventory.geography.infrastructure.jdbc.attractionCountryRaritySql
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityInputs
 import io.tripventory.shared.domain.intelligence.DiscoveryAirport
@@ -138,6 +139,7 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                       ST_Y(near.point) AS latitude, ST_X(near.point) AS longitude,
                       pd.unesco_ref, pd.category_code, ge.canonical_name AS canonical_name, pd.annual_visitors, pd.visitors_source, pd.nearest_hub_km,
                       pd.elevation_meters, pd.is_roadless_island,
+                      ${placeArtKeySql("ge.id", "pd.unesco_ref")} AS art_key,
                        ${attractionCountryRaritySql("ge.id")} AS country_rarity_keys,
                       EXISTS (
                           SELECT 1 FROM visit_episode v
@@ -177,7 +179,8 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
                     tier = rarity.tier,
                     unesco = rs.getString("unesco_ref") != null,
                     alreadyVisited = rs.getBoolean("visited"),
-                    categoryCode = pinCategory(rs.getString("category_code"), rs.getString("unesco_ref") != null, rs.getString("canonical_name"))
+                    categoryCode = pinCategory(rs.getString("category_code"), rs.getString("unesco_ref") != null, rs.getString("canonical_name")),
+                    artKey = rs.getString("art_key")
                 )
             },
             at.longitude, at.latitude,

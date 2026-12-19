@@ -111,8 +111,15 @@ class DiscoveryPromptIntegrationTest {
         flight(userId, "KRK", "CDG", "2025-04-12T08:00", "2025-04-12T10:10", "LO501")
         flight(userId, "FRA", "KRK", "2025-04-14T10:00", "2025-04-14T11:40", "LO502")
         // The 2-day stay near CDG may also surface catalogue wonders; this test is about the overland gap only.
-        val gaps = prompts.prompts(userId, en).prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
+        val open = prompts.prompts(userId, en)
+        val gaps = open.prompts.filter { it.kind == DiscoveryPromptKind.OPEN_JAW_GAP }
         assertEquals(listOf("CDG", "FRA"), gaps.single().args.take(2))
+        val eiffelId = jdbc.queryForList(
+            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'eiffel-tower'",
+            UUID::class.java
+        ).single()
+        val eiffel = open.prompts.single { it.kind == DiscoveryPromptKind.NEARBY_WONDER && it.sightId == eiffelId.toString() }
+        assertEquals("sight-eiffel-tower", eiffel.artKey)
     }
 
     @Test

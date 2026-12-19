@@ -19,13 +19,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Painter
 import androidx.compose.ui.platform.testTag
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.InkState as ArtInkState
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.icons.CollectibleEmblems
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -37,9 +42,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
@@ -52,6 +59,7 @@ data class MapNodeMetadata(
     val inkState: InkState? = null,
     val contentDescription: String? = null,
     val artKey: String? = null,
+    val categoryCode: String? = null,
 )
 
 /** A visible [MapNode] projected to viewport pixel coordinates. */
@@ -271,7 +279,22 @@ internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkThe
 
 private const val MAX_FOCUSABLE_OVERLAY_NODES = 120
 
-private data class MarkerArtRequest(val key: String, val state: InkState)
+internal data class MarkerArtRequest(val key: String, val state: InkState, val sizePx: Int)
+
+internal fun markerArtRequest(
+    node: MapNode,
+    metadata: MapNodeMetadata?,
+    placeSizePx: Int,
+    clusterSizePx: Int
+): MarkerArtRequest? {
+    val key = metadata?.artKey?.takeIf { it.isNotBlank() } ?: return null
+    val state = metadata.inkState ?: InkState.GHOST
+    val sizePx = if (node is MapNode.Cluster) clusterSizePx else placeSizePx
+    return MarkerArtRequest(key, state, sizePx)
+}
+
+internal fun markerFallbackCategory(metadata: MapNodeMetadata?): CollectibleCategory? =
+    metadata?.categoryCode?.let(CollectibleCategory::fromPlaceCode)
 
 /**
  * Shared Compose marker layer drawn above the basemap (`EXPLORE_ARCHITECTURE.md#map-surface`).
@@ -316,21 +339,24 @@ fun MapNodeLayer(
     )
 
     val store = LocalPlaceArtStore.current
-    val glyphSizePx = with(density) { 36.dp.roundToPx() }.coerceAtLeast(1)
-    // Only individual visible markers request art; stable request keys avoid reloading
+    val emblems = CollectibleCategory.entries.map { category ->
+        category to rememberVectorPainter(CollectibleEmblems.of(category))
+    }.toMap()
+    val placeGlyphSizePx = with(density) { 24.dp.roundToPx() }.coerceAtLeast(1)
+    val clusterGlyphSizePx = with(density) { 22.dp.roundToPx() }.coerceAtLeast(1)
+    // Individual markers and cluster top members request art at their actual layout size; stable request keys avoid reloading
     // or rasterizing on every camera frame. The accessibility/bitmap budget is bounded.
-    val requests = visibleNodes.asSequence().filter { it.node is MapNode.Place }
-        .mapNotNull { item -> item.metadata?.artKey?.let { key ->
-            MarkerArtRequest(key, item.metadata.inkState ?: InkState.GHOST)
-        } }.distinct().take(MAX_FOCUSABLE_OVERLAY_NODES).toSet()
-    var glyphs by remember(store, darkTheme, glyphSizePx) {
+    val requests = visibleNodes.asSequence().filter { it.node is MapNode.Place || it.node is MapNode.Cluster }
+        .mapNotNull { item -> markerArtRequest(item.node, item.metadata, placeGlyphSizePx, clusterGlyphSizePx) }
+        .distinct().take(MAX_FOCUSABLE_OVERLAY_NODES).toSet()
+    var glyphs by remember(store, darkTheme, placeGlyphSizePx, clusterGlyphSizePx) {
         mutableStateOf<Map<MarkerArtRequest, ImageBitmap?>>(emptyMap())
     }
-    LaunchedEffect(store, requests, darkTheme, glyphSizePx) {
+    LaunchedEffect(store, requests, darkTheme, placeGlyphSizePx, clusterGlyphSizePx) {
         val retained = glyphs.filter { (key, bitmap) -> key in requests && bitmap != null }.toMutableMap()
         for (request in requests) {
             if (request in retained) continue
-            retained[request] = store.mapGlyph(request.key, ArtInkState.valueOf(request.state.name), glyphSizePx, darkTheme)
+            retained[request] = store.mapGlyph(request.key, ArtInkState.valueOf(request.state.name), request.sizePx, darkTheme)
         }
         glyphs = retained.toMap()
     }
@@ -342,6 +368,7 @@ fun MapNodeLayer(
                 palette = palette,
                 textMeasurer = textMeasurer,
                 glyphs = glyphs,
+                emblems = emblems,
             )
             if (showSinglePlaceLabel) {
                 visibleNodes.singleOrNull { it.node is MapNode.Place }?.let { item ->
@@ -375,7 +402,7 @@ fun MapNodeLayer(
         for (item in focusTargets) {
             val offsetX = (item.position.x - halfTargetPx).roundToInt()
             val offsetY = (item.position.y - halfTargetPx).roundToInt()
-            val artRequest = item.metadata?.artKey?.let { MarkerArtRequest(it, item.metadata.inkState ?: InkState.GHOST) }
+            val artRequest = markerArtRequest(item.node, item.metadata, placeGlyphSizePx, clusterGlyphSizePx)
             val artTag = if (item.node is MapNode.Place && artRequest != null && glyphs[artRequest] != null) {
                 "explore-map-art-${artRequest.key}"
             } else {
@@ -406,6 +433,7 @@ private fun DrawScope.drawMapNodes(
     palette: MapNodePalette,
     textMeasurer: TextMeasurer,
     glyphs: Map<MarkerArtRequest, ImageBitmap?>,
+    emblems: Map<CollectibleCategory, Painter>,
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
@@ -441,6 +469,7 @@ private fun DrawScope.drawMapNodes(
             textMeasurer = textMeasurer,
             clusterTextStyle = clusterTextStyle,
             glyphs = glyphs,
+            emblems = emblems,
         )
     }
     if (selectedItem != null) {
@@ -456,6 +485,7 @@ private fun DrawScope.drawMapNodes(
             textMeasurer = textMeasurer,
             clusterTextStyle = clusterTextStyle,
             glyphs = glyphs,
+            emblems = emblems,
         )
     }
 }
@@ -472,6 +502,7 @@ private fun DrawScope.drawSingleNode(
     textMeasurer: TextMeasurer,
     clusterTextStyle: TextStyle,
     glyphs: Map<MarkerArtRequest, ImageBitmap?>,
+    emblems: Map<CollectibleCategory, Painter>,
 ) {
     val center = item.position
     when (val node = item.node) {
@@ -486,17 +517,35 @@ private fun DrawScope.drawSingleNode(
                 item.metadata?.inkState == InkState.WANT -> palette.placeWantFill
                 else -> palette.placeFill
             }
-            val request = item.metadata?.artKey?.let { MarkerArtRequest(it, item.metadata.inkState ?: InkState.GHOST) }
+            val request = markerArtRequest(item.node, item.metadata, placeGlyphSizePx, clusterGlyphSizePx)
             val glyph = request?.let { glyphs[it] }
             if (glyph != null) {
-                val radius = 22.dp.toPx()
+                val radius = 18.dp.toPx()
                 drawCircle(palette.clusterFill, radius, center)
                 drawCircle(fill, radius, center, style = Stroke(width = 1.5.dp.toPx()))
                 drawImage(glyph, topLeft = Offset(center.x - glyph.width / 2f, center.y - glyph.height / 2f))
             } else {
-                val radius = if (item.isSelected) selectedPlaceRadius else placeRadius
-                drawCircle(color = fill, radius = radius, center = center)
-                drawCircle(color = palette.placeRing, radius = radius, center = center, style = ringStroke)
+                val emblem = markerFallbackCategory(item.metadata)?.let { emblems[it] }
+                if (emblem != null) {
+                    val side = 24.dp.toPx()
+                    val topLeft = Offset(center.x - side * 0.5f, center.y - side * 0.5f)
+                    drawRoundRect(
+                        color = palette.clusterFill,
+                        topLeft = topLeft,
+                        size = Size(side, side),
+                        cornerRadius = CornerRadius(8.dp.toPx())
+                    )
+                    val emblemSide = side * 0.7f
+                    translate(left = center.x - emblemSide * 0.5f, top = center.y - emblemSide * 0.5f) {
+                        with(emblem) {
+                            draw(size = Size(emblemSide, emblemSide), colorFilter = ColorFilter.tint(fill))
+                        }
+                    }
+                } else {
+                    val radius = if (item.isSelected) selectedPlaceRadius else placeRadius
+                    drawCircle(color = fill, radius = radius, center = center)
+                    drawCircle(color = palette.placeRing, radius = radius, center = center, style = ringStroke)
+                }
             }
         }
         is MapNode.Cluster -> {
@@ -527,14 +576,74 @@ private fun DrawScope.drawSingleNode(
                 drawCircle(color = palette.placeRing, radius = dotRadius, center = dotCenter, style = Stroke(width = 1.dp.toPx()))
             }
             val label = if (node.total > 999) "999+" else node.total.toString()
-            val measured = textMeasurer.measure(label, style = clusterTextStyle)
-            drawText(
-                textLayoutResult = measured,
-                topLeft = Offset(
-                    x = center.x - measured.size.width * 0.5f,
-                    y = center.y - measured.size.height * 0.5f,
-                ),
-            )
+            val request = markerArtRequest(item.node, item.metadata, placeGlyphSizePx, clusterGlyphSizePx)
+            val glyph = request?.let { glyphs[it] }
+            if (glyph != null) {
+                val artSide = clusterGlyphSizePx.toFloat()
+                drawImage(
+                    image = glyph,
+                    dstOffset = IntOffset(
+                        (center.x - artSide * 0.5f).roundToInt(),
+                        (center.y - artSide * 0.5f).roundToInt()
+                    ),
+                    dstSize = IntSize(artSide.roundToInt(), artSide.roundToInt())
+                )
+                drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle)
+            } else {
+                val emblem = markerFallbackCategory(item.metadata)?.let { emblems[it] }
+                if (emblem != null) {
+                    val artSide = 22.dp.toPx()
+                    translate(
+                        left = center.x - artSide * 0.5f,
+                        top = center.y - artSide * 0.5f
+                    ) {
+                        with(emblem) {
+                            draw(size = Size(artSide, artSide), colorFilter = ColorFilter.tint(palette.clusterText))
+                        }
+                    }
+                    drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle)
+                } else {
+                    drawClusterCount(center, label, clusterTextStyle, textMeasurer)
+                }
+            }
         }
     }
+}
+
+private fun DrawScope.drawClusterCount(
+    center: Offset,
+    label: String,
+    clusterTextStyle: TextStyle,
+    textMeasurer: TextMeasurer
+) {
+    val measured = textMeasurer.measure(label, style = clusterTextStyle)
+    drawText(
+        textLayoutResult = measured,
+        topLeft = Offset(
+            x = center.x - measured.size.width * 0.5f,
+            y = center.y - measured.size.height * 0.5f,
+        ),
+    )
+}
+
+private fun DrawScope.drawClusterCountBadge(
+    center: Offset,
+    radius: Float,
+    label: String,
+    palette: MapNodePalette,
+    textMeasurer: TextMeasurer,
+    clusterTextStyle: TextStyle
+) {
+    val badgeRadius = 9.dp.toPx()
+    val badgeCenter = Offset(center.x + radius * 0.76f, center.y + radius * 0.76f)
+    drawCircle(color = palette.clusterFill, radius = badgeRadius, center = badgeCenter)
+    drawCircle(color = palette.clusterTrack, radius = badgeRadius, center = badgeCenter, style = Stroke(width = 1.dp.toPx()))
+    val measured = textMeasurer.measure(label, style = clusterTextStyle.copy(fontSize = 9.sp))
+    drawText(
+        textLayoutResult = measured,
+        topLeft = Offset(
+            x = badgeCenter.x - measured.size.width * 0.5f,
+            y = badgeCenter.y - measured.size.height * 0.5f,
+        ),
+    )
 }
