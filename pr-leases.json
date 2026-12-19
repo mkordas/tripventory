@@ -25,6 +25,15 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:41.701Z",
       "leaseUntil": "2026-12-19T01:11:41.701Z"
+    },
+    "pr:417": {
+      "owner": "dot:retry:417:1797642405616",
+      "key": "pr:417",
+      "operation": "data(airports): cite local authorities for Bacolod and Qingdao cutovers",
+      "expectedHead": "96ea3b9219a4f3f3635c24f969ab5aa45eed9ddb",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:06:47.886Z",
+      "leaseUntil": "2026-12-19T01:26:47.886Z"
     }
   }
 }
