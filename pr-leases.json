@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:visual1604:scope-labels",
+      "key": "pr:344",
+      "operation": "fix(explore): distinguish rated visitor points from UNESCO properties",
+      "expectedHead": "3210bf9ac806eb300839b73fd4d95d6848ed2a6b",
+      "baseHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
+      "acquiredAt": "2026-12-19T15:06:03.287Z",
+      "leaseUntil": "2026-12-19T15:26:03.287Z"
+    }
+  }
 }
