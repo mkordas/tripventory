@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot-recovery-1753-344",
+      "key": "pr:344",
+      "operation": "test(explore): use explicit UNESCO reset before phone evidence",
+      "expectedHead": "c730f0212a83570172e5e5291893aa6e74e6a061",
+      "baseHead": "556a7ba932cdd4c3108a8f1db29651756bd1e486",
+      "acquiredAt": "2026-12-19T16:54:27.060Z",
+      "leaseUntil": "2026-12-19T17:14:27.060Z"
+    }
+  }
 }
