@@ -9,6 +9,15 @@
       "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
       "acquiredAt": "2026-12-19T12:25:48.183Z",
       "leaseUntil": "2026-12-19T12:40:48.183Z"
+    },
+    "new:dependency-snapshot-ci-scope": {
+      "owner": "Dot CI Performance 19.12 13:25 CET",
+      "key": "new:dependency-snapshot-ci-scope",
+      "operation": "ci: keep dependency snapshot edits on the workflow lint path",
+      "expectedHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
+      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
+      "acquiredAt": "2026-12-19T12:25:56.924Z",
+      "leaseUntil": "2026-12-19T12:45:56.924Z"
     }
   }
 }
