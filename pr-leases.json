@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:445": {
+      "owner": "dot-recovery-1923",
+      "key": "pr:445",
+      "operation": "Merge main and keep the independent CI fixture groups",
+      "expectedHead": "bffbda611646308b6c64620e8a14ba07591e1ef6",
+      "baseHead": "27e0adf23dc6e7ddc98882b9bba314f30e65841a",
+      "acquiredAt": "2026-12-19T18:30:08.929Z",
+      "leaseUntil": "2026-12-19T18:50:08.929Z"
+    }
+  }
 }
