@@ -1,7 +1,6 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Route
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
@@ -395,33 +394,30 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
+        org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium",
+            "The explicit denied-permission fixture uses Chromium's DevTools protocol")
         page.setViewportSize(390, 844)
-        // Keep the real browser geolocation implementation. The document policy denies access
-        // without granting device permission or substituting a mocked position.
-        val documentRoute = "**/*"
-        page.route(documentRoute) { route ->
-            if (!route.request().isNavigationRequest || route.request().resourceType() != "document") {
-                route.resume()
-            } else {
-                val response = route.fetch()
-                val headers = response.headers().filterKeys { !it.equals("permissions-policy", ignoreCase = true) }
-                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(
-                    headers + ("permissions-policy" to "geolocation=()")
-                ))
-            }
-        }
+        // Deny only geolocation in this Chromium fixture. Fulfilling the top-level
+        // document via a route strips its loopback address-space attribution and
+        // blocks the real API requests before any map interaction.
+        val devtools = context.newCDPSession(page)
+        val contextId = devtools.send("Target.getTargetInfo").getAsJsonObject("targetInfo")
+            .get("browserContextId").asString
         try {
-            val response = requireNotNull(page.navigate("$webBaseUrl/#/explore"))
-            assertTrue(response.headerValue("permissions-policy") == "geolocation=()", "Navigation must carry the denial policy")
-            assertTrue(page.evaluate("() => (document.permissionsPolicy ?? document.featurePolicy)?.allowsFeature('geolocation')") == false,
-                "The browser must enforce the policy before Around Me is exercised")
+            devtools.send("Browser.setPermission", com.google.gson.JsonObject().apply {
+                add("permission", com.google.gson.JsonObject().apply { addProperty("name", "geolocation") })
+                addProperty("setting", "denied")
+                addProperty("origin", webBaseUrl.trimEnd('/'))
+                addProperty("browserContextId", contextId)
+            })
+            page.navigate("$webBaseUrl/#/explore")
+            assertTrue(page.evaluate("async () => (await navigator.permissions.query({name:'geolocation'})).state") == "denied",
+                "Chromium must deny geolocation before Around Me is exercised")
             page.locator("#explore-sight-map").waitFor()
             page.locator("#explore-place-list").waitFor()
+            page.locator("[id^='explore-result-']").first().waitFor()
             val around = page.locator("#explore-lens-around")
             val surprise = page.locator("#explore-lens-surprise")
-            // Mounting the map or list does not mean the catalogue data has loaded.
-            // Surprise becomes usable only when the current catalogue has candidates.
-            page.waitForCondition { surprise.isEnabled && around.isEnabled }
             around.scrollComposeIntoView(bottomInset = 112.0)
             for (control in listOf(around, surprise)) {
                 val box = requireNotNull(control.boundingBox())
@@ -430,16 +426,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
             captureEvidence("explore-lens-controls-phone")
 
             around.clickComposeInMainList()
-            assertThat(around).hasAttribute("aria-checked", "true")
+            assertThat(around).hasAttribute("aria-selected", "true")
             val source = page.locator("#explore-around-source")
             source.waitFor()
             assertThat(source).hasText("Location unavailable — using the map centre")
             val defaultRadius = page.locator("#explore-around-radius-0")
-            assertThat(defaultRadius).hasAttribute("aria-checked", "true")
+            assertThat(defaultRadius).hasAttribute("aria-selected", "true")
             source.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("explore-around-fallback-phone")
         } finally {
-            page.unroute(documentRoute)
+            devtools.detach()
         }
     }
 }
