@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:348": {
-      "owner": "dot:repair-348:1797644605292",
-      "key": "pr:348",
-      "operation": "Separate comparator calibration from unchanged product benchmarks",
-      "expectedHead": "3bfb3b857d0c013274623d91f4338b13d4904956",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:43:30.595Z",
-      "leaseUntil": "2026-12-19T01:51:30.595Z"
-    },
     "pr:350": {
       "owner": "dot:retry:350:1797642345575",
       "key": "pr:350",
