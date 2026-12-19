@@ -278,7 +278,7 @@ internal fun ExploreMapScreen(
         if (!uiState.dreamMapActive) aroundMeSession = null
         viewModel.toggleDreamMapLens()
     }
-    val searchField: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, compact ->
+    val searchField: @Composable (Modifier, Boolean, Boolean) -> Unit = { fieldModifier, compact, shortHint ->
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -302,7 +302,7 @@ internal fun ExploreMapScreen(
                 ) {
                     if (queryState.text.isEmpty()) {
                         Text(
-                            text = if (compact) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT) else mapSearchLabel,
+                            text = if (shortHint) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT) else mapSearchLabel,
                             modifier = Modifier.testTag("explore-search-placeholder"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -454,7 +454,7 @@ internal fun ExploreMapScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    searchField(Modifier.weight(1f), false)
+                    searchField(Modifier.weight(1f), false, false)
                     toolbarChips(false)
                 }
             } else {
@@ -468,7 +468,9 @@ internal fun ExploreMapScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        searchField(Modifier.weight(1f), true)
+                        // A wide content column can still wrap the toolbar when the preview action is present.
+                        // Shorten the hint only for genuinely narrow or enlarged-text content, not every wrapped toolbar.
+                        searchField(Modifier.weight(1f), true, maxWidth < 520.dp * fontScale)
                         lensActions(true)
                     }
                     FlowRow(
