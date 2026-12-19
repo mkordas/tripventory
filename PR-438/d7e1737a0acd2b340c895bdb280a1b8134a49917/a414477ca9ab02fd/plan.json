@@ -1,7 +1,7 @@
 {
   "pr": 438,
-  "head": "c9c316b03a932a98168b2a33e951b23a84a1f1f8",
-  "revision": "c9c316b03a932a98168b2a33e951b23a84a1f1f8",
+  "head": "d7e1737a0acd2b340c895bdb280a1b8134a49917",
+  "revision": "d7e1737a0acd2b340c895bdb280a1b8134a49917",
   "spec": "auto",
   "views": [
     "explore-history-retry-ready-wide",
@@ -34,5 +34,5 @@
     "explore-history-retry-ready-wide": "desktop",
     "explore-history-retry-loading-wide": "desktop"
   },
-  "key": "7247deadf4c30084"
+  "key": "a414477ca9ab02fd"
 }
