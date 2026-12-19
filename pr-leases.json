@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:quality830:body:344",
-      "key": "pr:344",
-      "operation": "Fix red PR description check",
-      "expectedHead": "a2bc7285024a406e071e909cfbe9b32cbeb68e41",
-      "baseHead": "041b591082521b19c93f4568ffa59d10fedbad47",
-      "acquiredAt": "2026-12-19T07:33:12.320Z",
-      "leaseUntil": "2026-12-19T07:53:12.320Z"
-    }
-  }
+  "leases": {}
 }
