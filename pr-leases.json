@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:440": {
-      "owner": "Deep 2026-12-19 12:32 CET #440",
-      "key": "pr:440",
-      "operation": "merge main into PR branch",
-      "expectedHead": "0bd42eab19a8ef72a1735709d6adfcdbcb7363eb",
-      "baseHead": "d7fb403c407584f599257a80e7dce128ea8d27bb",
-      "acquiredAt": "2026-12-19T11:32:05.385Z",
-      "leaseUntil": "2026-12-19T11:52:05.385Z"
-    }
-  }
+  "leases": {}
 }
