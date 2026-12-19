@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "Test Engineering 2026-12-19 05:15 CET",
-      "key": "new:test-engineering",
-      "operation": "perf(test): frame flight-number evidence only when requested",
-      "expectedHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "acquiredAt": "2026-12-19T04:16:20.937Z",
-      "leaseUntil": "2026-12-19T04:36:20.937Z"
-    }
-  }
+  "leases": {}
 }
