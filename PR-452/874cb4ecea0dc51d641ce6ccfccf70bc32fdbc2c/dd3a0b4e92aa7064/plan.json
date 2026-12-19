@@ -1,0 +1,16 @@
+{
+  "pr": 452,
+  "head": "874cb4ecea0dc51d641ce6ccfccf70bc32fdbc2c",
+  "revision": "874cb4ecea0dc51d641ce6ccfccf70bc32fdbc2c",
+  "spec": "personal-records",
+  "views": [
+    "personal-records-elevation-wide",
+    "personal-records-elevation-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "personal-records-elevation-wide": "desktop",
+    "personal-records-elevation-phone": "mobile"
+  },
+  "key": "dd3a0b4e92aa7064"
+}
