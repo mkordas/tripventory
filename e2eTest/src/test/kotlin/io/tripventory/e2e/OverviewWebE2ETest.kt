@@ -881,31 +881,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
 
-        // A settling camera can dispose a previously visible Compose node. Resolve
-        // the exposed pin and its actual pointer coordinates together on each frame.
-        data class ExposedPin(val id: String, val x: Double, val y: Double)
-        fun exposedPin(): ExposedPin? {
+        // A camera update clips pins and changes their order. Inspect all current pins
+        // in one browser turn, then click the stable identity instead of a transient nth().
+        fun exposedPinId(): String? {
+            // Playwright resolves Compose semantics across shadow roots. document.getElementById
+            // inside an evaluation does not reliably reach the preview or map wrapper.
             val card = preview.boundingBox() ?: return null
-            val frame = map.boundingBox() ?: return null
-            val hit = pins.evaluateAll(
-                """(nodes, bounds) => {
-                    const [left, top, right, bottom, mapLeft, mapTop, mapRight, mapBottom] = bounds;
+            return pins.evaluateAll(
+                """(nodes, card) => {
+                    const [left, top, right, bottom] = card;
                     for (const pin of nodes) {
                         const box = pin.getBoundingClientRect();
                         const x = box.x + box.width / 2, y = box.y + box.height / 2;
                         if (box.width > 0 && box.height > 0 && x > 0 && x < innerWidth &&
                             y > 0 && y < innerHeight &&
-                            x > mapLeft && x < mapRight && y > mapTop && y < mapBottom &&
-                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y];
+                            (x < left || x > right || y < top || y > bottom)) return pin.id;
                     }
                     return null;
                 }""".trimIndent(),
-                listOf(card.x, card.y, card.x + card.width, card.y + card.height,
-                    frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
-            ) as? List<*> ?: return null
-            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble())
+                listOf(card.x, card.y, card.x + card.width, card.y + card.height),
+            ) as? String
         }
-        if (!phone && exposedPin() == null) {
+        if (!phone && exposedPinId() == null) {
             // The desktop card remains an overlay; retain the real drag if a point is hidden there.
             val box = checkNotNull(map.boundingBox())
             val x = box.x + box.width * 0.4
@@ -915,20 +912,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.mouse().move(x, y - 45)
             page.mouse().up()
         }
-        var previous: ExposedPin? = null
-        var stableFrames = 0
+        var pinId: String? = null
         page.waitForCondition {
-            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
-            val current = exposedPin()
-            val old = previous
-            stableFrames = if (current != null && old != null && current.id == old.id &&
-                kotlin.math.abs(current.x - old.x) < 1.0 && kotlin.math.abs(current.y - old.y) < 1.0
-            ) stableFrames + 1 else 0
-            previous = current
-            stableFrames >= 3
+            pinId = exposedPinId()
+            pinId != null
         }
-        val point = checkNotNull(previous)
-        page.mouse().click(point.x, point.y)
+        page.locator("[id='${checkNotNull(pinId)}']").clickCompose()
         preview.waitFor()
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
