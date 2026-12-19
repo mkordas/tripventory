@@ -289,6 +289,66 @@ class AttractionAchievementIntegrationTest {
         }
     }
 
+    @Test
+    fun `observed elevation extrema use only active evidence, count tied sites once and stay account scoped`() {
+        val entries = catalogue.catalog("WORLD_ICONS_250").entries
+        val sites = listOf("matterhorn", "mont-blanc").mapNotNull { slug -> entries.firstOrNull { it.slug == slug }?.geoEntityId }
+            .takeIf { it.size == 2 } ?: entries.map { it.geoEntityId }.distinct().take(2)
+        val (a, b) = sites
+        val owner = UUID.randomUUID()
+        val stranger = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", stranger)
+        try {
+            listOf(a to listOf("t346-one", "t346-two"), b to listOf("t346-one", "t346-two")).forEach { (parent, slugs) ->
+                slugs.forEach { insertDefinition(parent, it) }
+            }
+            assertNull(achievements.elevationExtrema(owner, "en").highest, "no observation is known-empty, never 0 m")
+            assertNull(achievements.elevationExtrema(owner, "en").lowest)
+
+            // Observation without an elevation does not count; an explicit zero does.
+            achievements.confirm(owner, AttractionAchievementKey(a, "t346-one"), AchievementObservation())
+            assertNull(achievements.elevationExtrema(owner, "en").highest)
+            achievements.confirm(owner, AttractionAchievementKey(a, "t346-one"), AchievementObservation(observedElevationMeters = 0))
+            achievements.elevationExtrema(owner, "en").let {
+                val zero = requireNotNull(it.highest)
+                assertEquals(0, zero.meters)
+                assertEquals(1, zero.siteCount)
+                assertEquals(zero, it.lowest, "One active observation is both the highest and lowest")
+            }
+
+            // Duplicate evidence for one site counts once; a tie across two sites reports the exact distinct total.
+            achievements.confirm(owner, AttractionAchievementKey(a, "t346-two"), AchievementObservation(observedElevationMeters = 1900))
+            achievements.confirm(owner, AttractionAchievementKey(b, "t346-one"), AchievementObservation(observedElevationMeters = 1900))
+            achievements.confirm(owner, AttractionAchievementKey(b, "t346-two"), AchievementObservation(observedElevationMeters = -430))
+            val both = achievements.elevationExtrema(owner, "en")
+            assertEquals(1900, both.highest!!.meters)
+            assertEquals(2, both.highest!!.siteCount)
+            assertEquals(setOf(a.toString(), b.toString()), both.highest!!.sites.map { it.id }.toSet())
+            assertEquals(both.highest!!.sites.map { it.name }.sorted(), both.highest!!.sites.map { it.name })
+            assertEquals(-430, both.lowest!!.meters)
+            assertEquals(1, both.lowest!!.siteCount)
+            assertEquals(b.toString(), both.lowest!!.sites.single().id)
+
+            // Undo removes only that observation.
+            achievements.revoke(owner, AttractionAchievementKey(b, "t346-two"))
+            assertEquals(0, achievements.elevationExtrema(owner, "en").lowest!!.meters)
+            achievements.revoke(owner, AttractionAchievementKey(a, "t346-two"))
+            achievements.elevationExtrema(owner, "en").let {
+                assertEquals(1900, it.highest!!.meters)
+                assertEquals(1, it.highest!!.siteCount)
+            }
+
+            // Another account never sees or affects these values.
+            assertNull(achievements.elevationExtrema(stranger, "en").highest)
+        } finally {
+            archive.eraseAccount(owner)
+            archive.eraseAccount(stranger)
+            jdbc.update("DELETE FROM attraction_achievement_text WHERE slug LIKE 't346-%'")
+            jdbc.update("DELETE FROM attraction_achievement WHERE slug LIKE 't346-%'")
+        }
+    }
+
     private fun insertDefinition(parent: UUID, slug: String, missingLocale: String? = null) {
         jdbc.update("INSERT INTO attraction_achievement (parent_geo_entity_id, slug, published) VALUES (?, ?, true)", parent, slug)
         for (locale in listOf("en", "pl", "de", "es", "fr", "it", "pt").filterNot { it == missingLocale }) {

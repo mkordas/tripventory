@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.AchievementElevationExtremaDto
+import io.tripventory.shared.api.AchievementElevationExtremeDto
+import io.tripventory.shared.api.AchievementElevationSiteDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryItemDto
@@ -14,6 +17,7 @@ import io.tripventory.shared.domain.records.RecordDistanceBasis
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
     @Test
@@ -134,4 +138,35 @@ class PersonalRecordsFeedTest {
         status = status, rowVersion = 1, createdAt = "2026-01-01T00:00:00Z",
         distanceKm = km, distanceMethodology = methodology, customTitle = true
     )
+
+    @Test
+    fun observedElevationFeedsSeparateRecordsAndUnavailableStaysAbsent() {
+        val sights = listOf(
+            SightCatalogItemDto(
+                catalogEntryId = "c1", geoEntityId = "p-peak", rank = 1, categoryCode = "PEAK",
+                name = "Peak", visited = true, latitude = 46.0, longitude = 8.0, elevationMeters = 2500
+            )
+        )
+        fun records(observed: AchievementElevationExtremaDto?) = buildPersonalRecords(
+            airports = emptyList(), visitedAirportIds = emptySet(), flights = emptyList(), aircraftTypes = emptyList(),
+            countryProgress = null, sights = sights, timeline = emptyList(), trips = emptyList(), observedElevations = observed
+        )
+        val site = { id: String, name: String -> AchievementElevationSiteDto(id, name) }
+        val full = records(
+            AchievementElevationExtremaDto(
+                highest = AchievementElevationExtremeDto(1900, 3, listOf(site("p-peak", "Peak"), site("p-b", "Ridge"))),
+                lowest = AchievementElevationExtremeDto(-430, 1, listOf(site("p-sea", "Dead Sea")))
+            )
+        )
+        assertEquals(2500.0, full.placeExtremes[Extreme.HIGHEST]?.value)
+        assertEquals(1900.0, full.observedElevations[Extreme.HIGHEST]?.value)
+        assertEquals(3, full.observedElevations[Extreme.HIGHEST]?.tieCount)
+        assertEquals("p-peak", full.observedElevations[Extreme.HIGHEST]?.sourceId)
+        assertEquals(-430.0, full.observedElevations[Extreme.LOWEST]?.value)
+
+        assertTrue(records(null).observedElevations.isEmpty(), "unavailable read shows no personal elevation")
+        assertTrue(records(AchievementElevationExtremaDto()).observedElevations.isEmpty(), "known-empty shows none, never 0 m")
+        val zero = records(AchievementElevationExtremaDto(highest = AchievementElevationExtremeDto(0, 1, listOf(site("p-shore", "Shore")))))
+        assertEquals(0.0, zero.observedElevations[Extreme.HIGHEST]?.value)
+    }
 }
