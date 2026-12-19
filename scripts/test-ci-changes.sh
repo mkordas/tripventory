@@ -15,6 +15,10 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
+run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
 run_case "import review packet tool only" "true false false false false" $'scripts/import-review-packet.py'
