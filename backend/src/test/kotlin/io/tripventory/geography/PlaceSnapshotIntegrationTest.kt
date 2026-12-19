@@ -61,14 +61,66 @@ class PlaceSnapshotIntegrationTest {
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
             Int::class.java, broader))
         try {
-            jdbc.update("UPDATE sight_score SET rationale = 'operator change' WHERE geo_entity_id = ?", matterhorn)
+            // The import writes an explicit operator marker even when it targets a formerly seeded row.
+            jdbc.update(
+                "UPDATE sight_score SET rationale = 'operator change', repository_managed = FALSE WHERE geo_entity_id = ?",
+                matterhorn,
+            )
             scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
             assertEquals("operator change", rationale())
             val updatedPreview = editorialScores.current()
             assertEquals("operator change", updatedPreview.getValue("matterhorn").rationale)
             assertEquals(startingPreview.getValue("ha-long-bay"), updatedPreview.getValue("ha-long-bay"))
         } finally {
-            jdbc.update("UPDATE sight_score SET rationale = ? WHERE geo_entity_id = ?", original, matterhorn)
+            jdbc.update(
+                "UPDATE sight_score SET rationale = ?, repository_managed = TRUE WHERE geo_entity_id = ?",
+                original, matterhorn,
+            )
+        }
+    }
+
+    @Test
+    fun `repo corrections replace owned rows but not operator or ambiguous legacy rows`() {
+        val seed = io.tripventory.explore.application.ApprovedSightScoreSeeds.entries
+            .single { it.researchId == "matterhorn" }
+        val id = requireNotNull(seed.binding).expectedId
+        val scoreB = seed.score.copy(wow = seed.score.wow - 1, rationale = "Corrected repository reason")
+        val revised = listOf(seed.copy(score = scoreB))
+
+        fun assertPublished(score: io.tripventory.shared.api.SightScore, managed: Boolean?) {
+            assertEquals(managed, jdbc.queryForObject(
+                "SELECT repository_managed FROM sight_score WHERE geo_entity_id = ?", Boolean::class.javaObjectType, id
+            ))
+            assertEquals(score.wow, jdbc.queryForObject(
+                "SELECT wow FROM current_sight_score WHERE geo_entity_id = ?", Int::class.java, id
+            ))
+            assertEquals(score.rationale, jdbc.queryForObject(
+                "SELECT rationale FROM current_sight_score WHERE geo_entity_id = ?", String::class.java, id
+            ))
+            assertEquals(score, editorialScores.current().getValue(seed.researchId))
+        }
+
+        try {
+            // An unchanged pre-provenance preview row can safely become repository-managed.
+            jdbc.update("UPDATE sight_score SET repository_managed = NULL WHERE geo_entity_id = ?", id)
+            scoreSeeder.publish(listOf(seed))
+            assertPublished(seed.score, true)
+            scoreSeeder.publish(revised)
+            assertPublished(scoreB, true)
+
+            val manual = scoreB.copy(rationale = "Operator override")
+            jdbc.update("UPDATE sight_score SET rationale = ?, repository_managed = FALSE WHERE geo_entity_id = ?",
+                manual.rationale, id)
+            scoreSeeder.publish(listOf(seed))
+            assertPublished(manual, false)
+
+            // An old preview's direct SQL edit must be protected even without an origin marker.
+            jdbc.update("UPDATE sight_score SET repository_managed = NULL WHERE geo_entity_id = ?", id)
+            scoreSeeder.publish(revised)
+            assertPublished(manual, null)
+        } finally {
+            jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", id)
+            scoreSeeder.publish(listOf(seed))
         }
     }
 

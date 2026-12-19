@@ -33,11 +33,13 @@ BEGIN
         RAISE EXCEPTION 'Reviewed scores must bind to active published canonical attractions';
     END IF;
 END $$;
-INSERT INTO sight_score (geo_entity_id, wow, uniqueness, significance, atmosphere, experience, rationale, source, reviewed_on, review_reference)
-SELECT geo_entity_id, wow, uniqueness, significance, atmosphere, experience, rationale, source, reviewed_on, review_reference
+INSERT INTO sight_score (geo_entity_id, wow, uniqueness, significance, atmosphere, experience, rationale, source,
+                         reviewed_on, review_reference, repository_managed)
+SELECT geo_entity_id, wow, uniqueness, significance, atmosphere, experience, rationale, source,
+       reviewed_on, review_reference, FALSE
 FROM reviewed_sight_score_import
 ON CONFLICT (geo_entity_id) DO UPDATE SET
     wow = EXCLUDED.wow, uniqueness = EXCLUDED.uniqueness, significance = EXCLUDED.significance,
     atmosphere = EXCLUDED.atmosphere, experience = EXCLUDED.experience, rationale = EXCLUDED.rationale,
-    source = EXCLUDED.source, reviewed_on = EXCLUDED.reviewed_on, review_reference = EXCLUDED.review_reference;
+    source = EXCLUDED.source, reviewed_on = EXCLUDED.reviewed_on, review_reference = EXCLUDED.review_reference, repository_managed = FALSE;
 COMMIT;
