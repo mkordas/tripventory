@@ -67,15 +67,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertThat(visitRows.filter(Locator.FilterOptions().setHasText(matterhorn))).hasCount(1)
         assertThat(visitRows.filter(Locator.FilterOptions().setHasText(acropolis))).hasCount(1)
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
-        assertThat(page.locator("#wrapped-tab-cards[aria-selected=true]")).isVisible()
+        openLoadedWrappedCards()
         val summary = page.locator("#wrapped-private-editorial-score")
         assertThat(summary).hasCount(0)
 
         fun selectYear(year: Int) {
             val yearChip = page.locator("#wrapped-period-$year")
             assertThat(yearChip).isVisible()
-            yearChip.clickCompose(bottomInset = 112.0)
+            yearChip.clickComposeInMainList()
             assertThat(page.locator("#wrapped-period-$year[aria-selected=true]")).isVisible()
         }
 
