@@ -120,6 +120,23 @@ else:
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
+        result, calls = self.invoke(RUN, "--expect-head", BASE)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("run HEAD differs", result.stdout)
+        self.assertEqual(calls, [f"actions/runs/{RUN}"])
+        self.assertNotIn("Run ", result.stdout)
+
+    def test_explicit_run_with_matching_head_uses_only_that_attempt(self):
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Run {RUN} attempt 2", result.stdout)
+        self.assertEqual(calls, [
+            f"actions/runs/{RUN}",
+            f"actions/runs/{RUN}/attempts/2/jobs?per_page=100",
+            f"actions/runs/{RUN}",
+        ])
+
     def test_failed_setup_does_not_read_junit(self):
         self.jobs.append({"id": 406, "name": "Web E2E (chromium)", "status": "completed", "conclusion": "failure",
                           "started_at": STARTED, "steps": [{"name": "Download bundle revision", "conclusion": "failure"}]})
@@ -153,6 +170,86 @@ else:
         result, calls = self.invoke("--from-dir", self.directory)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(result.stdout)
+        self.assertFalse(calls)
+
+    def test_playwright_timeout_keeps_only_the_safe_id_and_expected_state(self):
+        (self.directory / "TEST-playwright.xml").write_text(
+            '''<testsuite>
+               <testcase classname="FlightsE2E" name="nearby sights">
+                 <failure message="com.microsoft.playwright.TimeoutError: #customer-private https://example.invalid/private">
+                   Call log:
+                   - waiting for locator("#customer-flight-alice-123") to be hidden
+                   -   - waiting for locator("#discovery-sight-card") to be visible
+                     at irrelevant-stack-frame-https://example.invalid/private
+                 </failure>
+               </testcase>
+               <testcase classname="FlightsE2E" name="non-ID selector">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("text=private customer label") to be hidden
+                 </failure>
+               </testcase>
+               <testcase classname="FlightsE2E" name="unreviewed literal ID">
+                 <failure message="com.microsoft.playwright.TimeoutError: Error {">
+                   - waiting for locator("#discovery-sight-card-private") to be detached
+                 </failure>
+               </testcase>
+               </testsuite>''', encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("nearby sights | com.microsoft.playwright.TimeoutError; "
+                      "waiting for #discovery-sight-card to be visible", result.stdout)
+        self.assertNotIn("stack-frame", result.stdout)
+        self.assertNotIn("customer-private", result.stdout)
+        self.assertNotIn("example.invalid/private", result.stdout)
+        self.assertNotIn("customer label", result.stdout)
+        self.assertNotIn("customer-flight-alice-123", result.stdout)
+        self.assertNotIn("discovery-sight-card-private", result.stdout)
+        self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError", result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 3)
+        self.assertFalse(calls)
+
+    def test_timeout_without_reviewed_selector_only_reports_its_own_kotlin_call_site(self):
+        (self.directory / "TEST-explore.xml").write_text(
+            """<testsuite>
+               <testcase classname="io.tripventory.e2e.OverviewWebE2ETest" name="open card">
+                 <failure type="com.microsoft.playwright.TimeoutError">
+                   - waiting for locator('#private-locator') to be attached
+                   at app//io.tripventory.e2e.FlightsWebE2ETest.lookup(FlightsWebE2ETest.kt:88)
+                   at io.tripventory.e2e.OverviewWebE2ETest.lookup(PrivateFile.kt:92)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card$lambda$0(OverviewWebE2ETest.kt:491)
+                   at io.tripventory.e2e.OverviewWebE2ETest.open_card(OverviewWebE2ETest.kt:485)
+                 </failure>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("TimeoutError; at OverviewWebE2ETest.kt:491", result.stdout)
+        for private in ["private-locator", "FlightsWebE2ETest.kt", "PrivateFile.kt", "lambda", ":485"]:
+            self.assertNotIn(private, result.stdout)
+        self.assertFalse(calls)
+
+    def test_timeout_type_controls_redaction_without_hiding_jvm_assertions(self):
+        (self.directory / "TEST-timeout.xml").write_text(
+            """<testsuite>
+               <testcase classname="MapTest" name="typed browser failure">
+                 <failure type="com.microsoft.playwright.TimeoutError" message="https://example.invalid/private">
+                   - waiting for locator('#motion-keyboard') to be attached
+                 </failure>
+               </testcase>
+               <testcase classname="BackendTest" name="typed JVM failure">
+                 <failure type="io.tripventory.TimeoutError" message="io.tripventory.TimeoutError: expected 2 items"/>
+               </testcase>
+               <testcase classname="BackendTest" name="untyped assertion">
+                 <failure message="Expected TimeoutError but got 42"/>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("typed browser failure | com.microsoft.playwright.TimeoutError; waiting for #motion-keyboard to be attached",
+                      result.stdout)
+        self.assertNotIn("example.invalid/private", result.stdout)
+        self.assertIn("typed JVM failure | io.tripventory.TimeoutError: expected 2 items", result.stdout)
+        self.assertIn("untyped assertion | Expected TimeoutError but got 42", result.stdout)
         self.assertFalse(calls)
 
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):

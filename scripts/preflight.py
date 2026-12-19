@@ -2,6 +2,7 @@
 """Read-only pre-push checks for a committed Tripventory change."""
 import argparse
 import os
+import platform
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +10,13 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+COMPILE_ONLY_ARGS = (
+    "./gradlew", ":shared:compileKotlinJvm", ":backend:compileKotlin", ":composeApp:compileKotlinJvm",
+    "-Ptripventory.jvmOnly=true", "-Pkotlin.compiler.execution.strategy=in-process",
+    "-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8",
+    "--max-workers=1", "--no-parallel", "--no-configuration-cache",
+    "--no-daemon", "--console=plain",
+)
 
 
 def run(args, *, env=None, capture=False, timeout=None):
@@ -61,7 +69,14 @@ class Output:
         report("DETAIL", f"{label}: {actionable[:300]}")
 
 
-def verify(output, ci_integration=False, ci_only=False):
+def checkout_unchanged(head):
+    if git("rev-parse", "HEAD") != head or git("status", "--porcelain", "--untracked-files=normal"):
+        report("NOT_RUN", "checkout changed during verification; evidence is stale.")
+        return False
+    return True
+
+
+def verify(output, ci_integration=False, ci_only=False, compile_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
             report("NOT_RUN", "preflight requires a clean committed checkout; commit intended changes first.")
@@ -126,11 +141,6 @@ def verify(output, ci_integration=False, ci_only=False):
             report("FAIL", "repository integrity")
             return 1
         report("PASS", "repository integrity")
-        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
-        if ci_only:
-            selected_checks.append("--ci-only")
-        elif ci_integration:
-            selected_checks.append("--ci-backend")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",
@@ -143,6 +153,26 @@ def verify(output, ci_integration=False, ci_only=False):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
+        if compile_only:
+            report("RUN", "backend, shared and Compose JVM main sources; no local tests")
+            # Direct task allowlist; do not inherit check.sh's TASK or test-selection behavior.
+            # Stream Gradle output to the private log instead of buffering a build in memory.
+            output.detail("+ " + " ".join(COMPILE_ONLY_ARGS) + "\n")
+            result = subprocess.run(COMPILE_ONLY_ARGS, cwd=ROOT, stdout=output.log,
+                                    stderr=subprocess.STDOUT, check=False)
+            if result.returncode:
+                report("FAIL", f"local JVM compile (Gradle exit {result.returncode}); see private log")
+                return 1
+            if not checkout_unchanged(head):
+                return 2
+            report("PASS", "local JVM compile only (backend + shared/Compose commonMain/jvmMain)")
+            report("CI_ONLY", "tests and Android, iOS and Wasm verification remain in CI")
+            return 0
+        selected_checks = ["bash", "scripts/check-changed.sh", "--digest-already-passed"]
+        if ci_only:
+            selected_checks.append("--ci-only")
+        elif ci_integration:
+            selected_checks.append("--ci-backend")
         output.detail("+ " + " ".join(selected_checks) + "\n")
         incomplete = False
         first_lines, diagnostic_lines = [], []
@@ -189,8 +219,7 @@ def verify(output, ci_integration=False, ci_only=False):
             if flags[platform] == "true":
                 report("NOT_RUN", f"{platform} native checks (CI gate)")
         report("NOT_RUN", "exact merge-revision CI, applicable performance and review gates (not local preflight)")
-        if git("rev-parse", "HEAD") != head or git("status", "--porcelain", "--untracked-files=normal"):
-            report("NOT_RUN", "checkout changed during verification; evidence is stale.")
+        if not checkout_unchanged(head):
             return 2
         if incomplete:
             return 2
@@ -207,16 +236,33 @@ def verify(output, ci_integration=False, ci_only=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Mac defaults to compile-only outside CI. Use --no-compile for lightweight "
+               "checks without Gradle. Explicit CI modes and CI-only launcher sessions keep "
+               "their existing behavior.",
+    )
     parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ci-only", action="store_true",
                       help="no local Gradle or Chromium; require equivalent exact-merge CI before Ready")
     mode.add_argument("--ci-integration", action="store_true",
                         help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
+    mode.add_argument("--compile-only", action="store_true",
+                      help="low-memory backend + shared/Compose JVM main compilation; no tests")
+    mode.add_argument("--no-compile", action="store_true",
+                      help="run lightweight preflight without Gradle or Chromium; verify builds/tests in CI")
     opts = parser.parse_args()
-    ci_only = opts.ci_only or os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
-    if not opts.summary_only:
+    launcher_ci_only = os.environ.get("TRIPVENTORY_VERIFY_MODE") == "ci-only"
+    if opts.compile_only and launcher_ci_only:
+        report("NOT_RUN", "local Gradle disabled in ci-only mode; unset TRIPVENTORY_VERIFY_MODE to opt in")
+        return 2
+    ci_only = opts.ci_only or opts.no_compile or launcher_ci_only
+    running_in_ci = os.environ.get("CI", "").strip().lower() not in ("", "0", "false", "no", "off")
+    compile_only = opts.compile_only or (
+        not ci_only and not opts.ci_integration and not running_in_ci and platform.system() == "Darwin"
+    )
+    if not opts.summary_only and not compile_only:
         return verify(Output(), opts.ci_integration, ci_only)
     try:
         # Keep logs out of the committed checkout and readable only by the caller.
@@ -224,7 +270,7 @@ def main():
         with open(logs / "preflight.log", "w", encoding="utf-8",
                   opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             report("LOG", log.name)
-            return verify(Output(log), opts.ci_integration, ci_only)
+            return verify(Output(log), opts.ci_integration, ci_only, compile_only)
     except OSError as exc:
         report("NOT_RUN", f"could not create preflight log: {exc}")
         return 2

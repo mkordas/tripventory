@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,13 +17,18 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Lost to Time shelf opens the same historical flight from the keyboard`() = withFailureArtifact {
         val (flight, shelf) = openArchiveShelf()
+        // Keep keyboard setup identical in smoke and evidence runs.
         shelf.scrollComposeIntoView()
         captureEvidence("lost-to-time-wide")
 
-        // The search input is the focusable control immediately before the only shelf row.
-        // Use the real canvas and Tab instead of focusing a mirrored DOM semantics node.
+        // The empty airport search directly precedes the shelf. The DOM semantics
+        // mirror is not Compose's keyboard target; wait for its real focus indicator.
+        val arrivalFocus = shelf.locator("#lost-to-time-$flight-ARRIVAL-focus-ready")
         page.locator("#airport-search").clickComposeInMainList()
+        assertThat(arrivalFocus).hasCount(0)
         page.keyboard().press("Tab")
+        assertThat(arrivalFocus).isVisible()
+        captureEvidence("lost-to-time-focus-wide")
         page.keyboard().press("Enter")
         assertArchiveFlightOpened(flight)
         captureEvidence("lost-to-time-flight-wide")
@@ -55,10 +61,49 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(200, response.status())
         assertFalse(response.text().contains("\"flightId\""), "The real shelf API must return no historical contacts")
-        val explorer = page.locator("#airport-explorer")
-        explorer.scrollComposeIntoView(bottomInset = 88.0)
+        // Compose the explorer before asserting that the historical shelf is absent.
+        page.locator("#airport-explorer").scrollComposeIntoView(bottomInset = 88.0)
         assertThat(page.locator("#lost-to-time")).hasCount(0)
         captureEvidence("lost-to-time-empty-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `an unread historical shelf can retry without losing the saved flight`() = withFailureArtifact {
+        seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
+        var requests = 0
+        page.route("**/api/v1/airports/lost-to-time") { route ->
+            if (++requests == 1) {
+                route.fulfill(Route.FulfillOptions().setStatus(503).setContentType("application/json").setBody("{}"))
+            } else {
+                route.resume()
+            }
+        }
+        val flight = openAirportExplorer()
+        val failure = page.locator("#lost-to-time-error")
+        assertThat(failure).isVisible()
+        failure.scrollComposeIntoView(bottomInset = 88.0)
+        captureEvidence("lost-to-time-error-phone")
+        page.setViewportSize(1440, 1000)
+        failure.scrollComposeIntoView()
+        captureEvidence("lost-to-time-error-wide")
+        assertEquals(1, requests, "The shelf must wait for an explicit retry")
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
+            page.locator("#lost-to-time-retry").clickComposeInMainList()
+        }
+        assertEquals(200, response.status())
+        assertThat(failure).hasCount(0)
+        assertThat(page.locator("#lost-to-time-$flight-ARRIVAL")).isVisible()
+        if (evidenceRequested("lost-to-time-recovered-wide")) {
+            page.locator("#lost-to-time").scrollComposeIntoView()
+            captureEvidence("lost-to-time-recovered-wide")
+        }
+        assertEquals(2, requests, "Retry should do exactly one additional shelf request")
+        // Consume only the single, scoped fixture response. Leave unrelated browser
+        // errors and 5xx responses for the shared diagnostics to catch.
+        assertTrue(serverErrorResponses.remove("503 GET ${response.url()}"))
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
     }
 
     private fun openArchiveShelf(): Pair<String, Locator> {
