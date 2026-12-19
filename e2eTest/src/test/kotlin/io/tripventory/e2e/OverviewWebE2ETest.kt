@@ -712,7 +712,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone bulk Want undo keeps place action state and detail consistent`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#explore-toggle-map").clickCompose()
+        // The header can mount and then move as the catalogue inserts the map controls.
+        // Establish a real result before targeting the final mobile layout.
+        page.locator("[id^='explore-result-']").first().waitFor()
+        val fullList = page.locator("#explore-toggle-map")
+        fullList.clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
@@ -754,7 +758,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         want.waitFor()
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") != before }
         if (!before) captureWanted()
-        undo.clickCompose(bottomInset = 90.0)
+        // The Want marker changes optimistically. Verify the actual undo was accepted
+        // before opening the detail and reloading the document to check persistence.
+        val undoResponse = page.waitForResponse(
+            { response ->
+                val request = response.request()
+                val body = request.postData().orEmpty()
+                request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                    body.contains("WANT_MUTATE") && body.contains(id) && body.contains("UNDO")
+            },
+            { undo.clickCompose(bottomInset = 90.0) },
+        )
+        assertTrue(undoResponse.ok(), "The server must accept the Undo request before reload")
         page.waitForCondition { want.isEnabled() && (want.getAttribute("aria-selected") == "true") == before }
 
         row.clickCompose(bottomInset = 90.0)
