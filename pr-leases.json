@@ -27,15 +27,6 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
-    },
-    "pr:391": {
-      "owner": "dot:retry:391:1797644185097",
-      "key": "pr:391",
-      "operation": "publish targeted import visual evidence fixture",
-      "expectedHead": "e47ad4a50aef1b8c9ce4017354eaf475a7b15d71",
-      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
-      "acquiredAt": "2026-12-19T01:36:27.361Z",
-      "leaseUntil": "2026-12-19T01:56:27.361Z"
     }
   }
 }
