@@ -10,6 +10,7 @@ import java.sql.DriverManager
  * paying multiple Docker container startup cycles.
  */
 object SharedPostgisContainer {
+    private const val TEMPLATE_NAME = "tripventory_postgis_template"
     private val container: PostgreSQLContainer by lazy {
         PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
@@ -19,26 +20,47 @@ object SharedPostgisContainer {
             .apply { start() }
     }
 
+    // The test image already provisions a database, but it may include extra extensions. Match the old
+    // suite database exactly: create an empty template with just the PostGIS extension installed.
+    private val postgisTemplate: String by lazy {
+        val started = container
+        DriverManager.getConnection(started.jdbcUrl, started.username, started.password).use { admin ->
+            admin.createStatement().use { it.execute("CREATE DATABASE $TEMPLATE_NAME TEMPLATE template0") }
+            try {
+                DriverManager.getConnection(
+                    replaceDatabaseName(started.jdbcUrl, TEMPLATE_NAME), started.username, started.password,
+                ).use { template ->
+                    template.createStatement().use { it.execute("CREATE EXTENSION postgis") }
+                }
+                admin.createStatement().use { it.execute("ALTER DATABASE $TEMPLATE_NAME WITH ALLOW_CONNECTIONS false") }
+            } catch (failure: Exception) {
+                try {
+                    admin.createStatement().use { it.execute("DROP DATABASE $TEMPLATE_NAME") }
+                } catch (cleanupFailure: Exception) {
+                    failure.addSuppressed(cleanupFailure)
+                }
+                throw failure
+            }
+        }
+        TEMPLATE_NAME
+    }
+
     private val initializedDatabases = mutableSetOf("tripventory_test")
 
     @Synchronized
     fun jdbcUrlFor(databaseName: String): String {
-        require(databaseName.matches(Regex("[a-z][a-z0-9_]*"))) {
+        require(databaseName != TEMPLATE_NAME && databaseName.matches(Regex("[a-z][a-z0-9_]*"))) {
             "Unsupported test database name: $databaseName"
         }
         val started = container
-        if (initializedDatabases.add(databaseName)) {
+        if (databaseName !in initializedDatabases) {
+            val template = postgisTemplate
             DriverManager.getConnection(started.jdbcUrl, started.username, started.password).use { conn ->
                 conn.createStatement().use { st ->
-                    st.execute("CREATE DATABASE $databaseName")
+                    st.execute("CREATE DATABASE $databaseName TEMPLATE $template")
                 }
             }
-            val targetUrl = replaceDatabaseName(started.jdbcUrl, databaseName)
-            DriverManager.getConnection(targetUrl, started.username, started.password).use { conn ->
-                conn.createStatement().use { st ->
-                    st.execute("CREATE EXTENSION IF NOT EXISTS postgis")
-                }
-            }
+            initializedDatabases.add(databaseName)
         }
         return replaceDatabaseName(started.jdbcUrl, databaseName)
     }
