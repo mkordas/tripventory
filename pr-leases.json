@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-test-impact-preflight-benchmarks": {
-      "owner": "dot:ci2325:preflight-compare",
-      "key": "new:ci-test-impact-preflight-benchmarks",
-      "operation": "Create isolated preflight-only benchmark routing PR",
-      "expectedHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
-      "baseHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
-      "acquiredAt": "2026-12-19T22:30:19.224Z",
-      "leaseUntil": "2026-12-19T22:50:19.224Z"
-    }
-  }
+  "leases": {}
 }
