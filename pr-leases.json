@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot:cf2322:airport-iata-copy",
-      "key": "new:continuous-feature-delivery",
-      "operation": "Unclaimed standalone feature: airport IATA clipboard button",
-      "expectedHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
-      "baseHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
-      "acquiredAt": "2026-12-19T22:25:07.882Z",
-      "leaseUntil": "2026-12-19T22:45:07.882Z"
-    }
-  }
+  "leases": {}
 }
