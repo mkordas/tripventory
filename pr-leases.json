@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:387": {
-      "owner": "Interaction Review 2026-12-19 05:07 CET",
-      "key": "pr:387",
-      "operation": "test(trash): isolate the real keyboard restore flow",
-      "expectedHead": "290b95b89f22b3d7afe5bcd24c446129d8ae07c8",
-      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
-      "acquiredAt": "2026-12-19T04:13:01.380Z",
-      "leaseUntil": "2026-12-19T04:33:01.380Z"
-    }
-  }
+  "leases": {}
 }
