@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-wrapped-evidence-only-framing": {
-      "owner": "dot:test845:wrapped",
-      "key": "new:test-wrapped-evidence-only-framing",
-      "operation": "test: skip Wrapped screenshot-only scrolls in ordinary smoke runs",
-      "expectedHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "baseHead": "79805abbd2312b9e8ac0662f52a547f9e16238b1",
-      "acquiredAt": "2026-12-19T07:47:26.381Z",
-      "leaseUntil": "2026-12-19T08:07:26.381Z"
-    }
-  }
+  "leases": {}
 }
