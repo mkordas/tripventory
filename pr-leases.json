@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-0245",
+      "key": "new:test-engineering",
+      "operation": "create wrapped playback smoke performance draft",
+      "expectedHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
+      "baseHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
+      "acquiredAt": "2026-12-19T02:47:00Z",
+      "leaseUntil": "2026-12-19T03:07:00Z"
+    }
+  }
 }
