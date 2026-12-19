@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:369": {
-      "owner": "dot:manual:records_10:369",
-      "key": "pr:369",
-      "operation": "prove real dark Atlas partially filled cluster",
-      "expectedHead": "ccae87962d107b006a488b6ee994129c974e38a5",
-      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
-      "acquiredAt": "2026-12-19T13:34:54.203Z",
-      "leaseUntil": "2026-12-19T13:49:54.203Z"
-    }
-  }
+  "leases": {}
 }
