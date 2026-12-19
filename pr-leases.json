@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344-scope-batches-1",
+      "key": "pr:344",
+      "operation": "data(explore): score exact visitor sites instead of 48 broad areas",
+      "expectedHead": "edcb61e012098794f18b7ab037d7537631d72990",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:06:32.970Z",
+      "leaseUntil": "2026-12-19T14:26:32.970Z"
+    }
+  }
 }
