@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:466": {
-      "owner": "dot-interaction-1837",
-      "key": "pr:466",
-      "operation": "fix(explore): keep basemap credits above map markers",
-      "expectedHead": "b3e24d8c37aa441d34604f0aa4447e68ca80f507",
-      "baseHead": "446a8437edd6aa3d3c3997dfecb74967f9dc7ee8",
-      "acquiredAt": "2026-12-19T17:40:09.364Z",
-      "leaseUntil": "2026-12-19T18:00:09.364Z"
-    }
-  }
+  "leases": {}
 }
