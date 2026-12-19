@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "Recovery 2026-12-19 05:23 CET",
+      "key": "pr:382",
+      "operation": "fix(explore): show Around Me beside the desktop map (TV-827)",
+      "expectedHead": "1ab02d8a5a27ee53ef79dcccc900ff886a7140c1",
+      "baseHead": "1efde6f8a10c32350231357f26bd4fdb8773ce81",
+      "acquiredAt": "2026-12-19T04:22:30.809Z",
+      "leaseUntil": "2026-12-19T04:42:30.809Z"
+    }
+  }
 }
