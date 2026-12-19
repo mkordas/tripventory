@@ -27,15 +27,6 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:47.886Z",
       "leaseUntil": "2026-12-19T01:26:47.886Z"
-    },
-    "pr:387": {
-      "owner": "dot:retry:387:1797642608889",
-      "key": "pr:387",
-      "operation": "publish Trash keyboard focus regression fix",
-      "expectedHead": "cb1b15bdf9e835d0d28137295acd5737fc376592",
-      "baseHead": "01a74888c759307aca59415154e54eb21a2fa69f",
-      "acquiredAt": "2026-12-19T01:10:11.405Z",
-      "leaseUntil": "2026-12-19T01:30:11.405Z"
     }
   }
 }
