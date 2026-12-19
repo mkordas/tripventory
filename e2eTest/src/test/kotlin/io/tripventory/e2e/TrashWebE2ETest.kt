@@ -69,10 +69,8 @@ class TrashWebE2ETest : WebE2ESupport() {
 
     private fun tabTo(target: Locator) {
         if (target.isVisible()) return
-        // A pointer Restore disables the focused button; after the failure the browser can
-        // leave focus on its document. Enter the real Compose canvas before driving Tab.
-        assertTrue(page.evaluate("() => { const canvas = document.querySelector('canvas'); canvas?.focus(); return canvas === document.activeElement; }") == true,
-            "The Compose keyboard surface must own browser focus")
+        // A real Tab from a fresh page enters the browser/Compose focus order.
+        // Do not focus the first canvas: it need not be the keyboard surface.
         repeat(30) {
             if (target.isVisible()) return
             page.keyboard().press("Tab")
@@ -119,7 +117,7 @@ class TrashWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `restore conflict and temporary failure remain retryable and expiry preserves other focus`() = withFailureArtifact {
+    fun `restore conflict and temporary failure remain retryable`() = withFailureArtifact {
         withTrashFixture {
             val trash = page.locator("#trash-page")
             val restore = trash.locator("#trash-restore")
@@ -137,8 +135,19 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertThat(restore).hasCount(2)
             assertThat(restore.first()).isEnabled()
             clearExpectedError(429, "Too Many Requests")
+            assertEquals(listOf(expired, expired), restoreRequests)
+            assertEquals(1, listRequests)
+        }
+    }
 
-            // The Compose semantics mirror can place the focus indicator outside the text row.
+    @Test
+    @Tag("smoke")
+    fun `keyboard restore expiry keeps focus on Back`() = withFailureArtifact {
+        withTrashFixture {
+            val trash = page.locator("#trash-page")
+            val restore = trash.locator("#trash-restore")
+            val notice = trash.locator("#trash-notice")
+            // Start from natural keyboard focus, independent of the pointer retry fixture.
             tabTo(page.locator("#trash-restore-flight-focus-ready"))
             page.keyboard().press("Enter")
             page.waitForCondition { pendingRestore != null }
@@ -152,7 +161,7 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertThat(restore).hasCount(1)
             assertThat(restore).isEnabled()
             assertThat(backFocus).isVisible()
-            assertEquals(listOf(expired, expired, expired), restoreRequests)
+            assertEquals(listOf(expired), restoreRequests)
             assertEquals(1, listRequests)
             clearExpectedError(404, "Not Found")
             captureEvidence("trash-expired-restore-wide")
