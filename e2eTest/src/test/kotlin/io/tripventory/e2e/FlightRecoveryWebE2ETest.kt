@@ -160,6 +160,31 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `support copy reports denied browser clipboard access and lets the user retry`() = withFailureArtifact {
+        openFailedImport("csv", "date,flight_number,origin,destination")
+        page.evaluate("""
+            () => {
+                let attempts = 0;
+                Object.defineProperty(navigator, 'clipboard', {
+                    configurable: true,
+                    value: { writeText: () => {
+                        attempts++;
+                        return attempts === 1
+                            ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                            : Promise.resolve();
+                    } }
+                });
+            }
+        """.trimIndent())
+        val copy = page.locator("#error-banner-copy")
+        copy.clickComposeInMainList()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
+        copy.clickComposeInMainList()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `failed ICS revocation stays blocked after a row review returns old consent`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var confirmations = 0

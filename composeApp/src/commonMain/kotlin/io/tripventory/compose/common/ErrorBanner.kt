@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
-import io.tripventory.compose.platformCopyText
+import io.tripventory.compose.platformCopyTextConfirmed
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 /** What an error banner shows: a user-facing message and, when the server issued one, the support code. */
 data class UserFacingError(val message: String, val supportCode: String? = null)
@@ -71,7 +74,9 @@ internal fun ErrorBanner(
     val foreground = if (quiet) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    var copied by remember(error) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var result by remember(error) { mutableStateOf<Boolean?>(null) }
+    var copying by remember(error) { mutableStateOf(false) }
     Card(
         modifier = modifier.fillMaxWidth().testTag("error-banner"),
         shape = RoundedCornerShape(14.dp),
@@ -98,12 +103,27 @@ internal fun ErrorBanner(
                 val copyAction: @Composable () -> Unit = {
                     TextButton(
                         onClick = {
-                            copied = platformCopyText(code) ||
-                                runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
+                            if (!copying) {
+                                copying = true
+                                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                    try {
+                                        result = platformCopyTextConfirmed(code)
+                                            ?: runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
+                                    } finally {
+                                        copying = false
+                                    }
+                                }
+                            }
                         },
+                        enabled = !copying,
                         modifier = Modifier.testTag("error-banner-copy")
                     ) {
-                        Text(strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE), color = foreground)
+                        val label = when (result) {
+                            true -> UiText.SUPPORT_CODE_COPIED
+                            false -> UiText.COPY_SUPPORT_CODE_FAILED
+                            null -> UiText.COPY_SUPPORT_CODE
+                        }
+                        Text(strings.text(label), color = foreground)
                     }
                 }
                 val supportText: @Composable (Modifier) -> Unit = { modifier ->
