@@ -1,7 +1,7 @@
 {
   "pr": 453,
-  "head": "c39b0941f42ea954b4c9ed2140b198914723c03e",
-  "revision": "c39b0941f42ea954b4c9ed2140b198914723c03e",
+  "head": "08277889826354f4e02d401223b37eda2436f1bb",
+  "revision": "08277889826354f4e02d401223b37eda2436f1bb",
   "spec": "overview-collected-emblem-wide-dark, flight-questions-phone-dark, flight-nearby-sights-wide-dark, flight-nearby-sight-dialog-dark, flight-nearby-sights-phone-dark, flight-nearby-visit-dialog-phone-dark, discovery-inbox-miniature-wide-dark, trophy-unlocked-art-wide-dark, trophy-unlocked-art-phone-dark, signature-explore-matterhorn-map-phone-dark, explore-miniature-cluster-phone-dark, explore-miniature-cluster-drilldown-phone-dark",
   "views": [
     "overview-collected-emblem-wide-dark",
@@ -32,5 +32,5 @@
     "trophy-unlocked-art-wide-dark": "desktop",
     "trophy-unlocked-art-phone-dark": "mobile"
   },
-  "key": "da1eed61bac3036e"
+  "key": "6a64b1bdecf82457"
 }
