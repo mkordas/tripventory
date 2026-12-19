@@ -30,7 +30,16 @@ tasks.register<JavaExec>("installPlaywrightBrowsers") {
     args(installArgs)
 }
 
+val fixtureReadiness = providers.environmentVariable("TRIPVENTORY_E2E_READINESS_DIR").orNull
+val awaitFixtureReadiness = fixtureReadiness?.let { directory ->
+    tasks.register<Exec>("awaitFixtureReadiness") {
+        mustRunAfter("testClasses", "installPlaywrightBrowsers")
+        commandLine("bash", rootProject.file("scripts/lib/wait-for-e2e-readiness.sh"), directory)
+    }
+}
+
 tasks.test {
+    awaitFixtureReadiness?.let { dependsOn(it) }
     // Prebuilt CI bundles need no separate Gradle preparation invocation.
     if (providers.environmentVariable("TRIPVENTORY_E2E_INSTALL_ON_TEST").orElse("false").get() == "true") {
         dependsOn("installPlaywrightBrowsers")

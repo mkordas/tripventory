@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -76,26 +77,37 @@ import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.explore.lens.AroundMeLensChip
+import io.tripventory.compose.explore.lens.AroundMeResults
+import io.tripventory.compose.explore.lens.AroundMeRing
+import io.tripventory.compose.explore.lens.AroundMeSession
+import io.tripventory.compose.explore.lens.SurpriseMe
+import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
+import io.tripventory.compose.explore.lens.aroundMeZoom
+import io.tripventory.compose.explore.lens.uncollectedPlaceIds
+import io.tripventory.compose.OneShotLocationResult
+import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.explore.ExplorePlace
-import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
-
 /** Map camera offsets are physical pixels; compose the marker at their physical centre. */
 internal fun componentMarkerOffset(center: Offset, radiusPx: Float): IntOffset =
     IntOffset((center.x - radiusPx).roundToInt(), (center.y - radiusPx).roundToInt())
@@ -190,6 +202,65 @@ internal fun ExploreMapScreen(
     actionSession.onBeen = onCheckIn
     actionSession.afterChange = refreshOfflineQueue
 
+    var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
+    var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
+    val oneShotLocation = rememberOneShotLocation()
+    LaunchedEffect(active, aroundMeSession?.id) {
+        val session = aroundMeSession ?: return@LaunchedEffect
+        if (!active || session.origin != null) return@LaunchedEffect
+        val pending = CompletableDeferred<OneShotLocationResult>()
+        val cancel = oneShotLocation { pending.complete(it) }
+        val result = try {
+            withTimeoutOrNull(12_000L) { pending.await() }
+        } finally {
+            cancel()
+        }
+        if (aroundMeSession?.id != session.id) return@LaunchedEffect
+        val sample = result?.sample
+        val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }
+        val currentRadiusIndex = aroundMeSession?.radiusIndex ?: session.radiusIndex
+        aroundMeSession = session.copy(
+            origin = origin ?: viewModel.camera.center,
+            locationResolved = origin != null,
+            radiusIndex = currentRadiusIndex,
+        )
+        if (origin != null) {
+            viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
+            viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+        }
+    }
+
+    fun toggleAroundMeLens() {
+        focusManager.clearFocus(force = true)
+        val current = aroundMeSession
+        if (current == null) {
+            if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
+            aroundMeSessionCounter += 1
+            aroundMeSession = AroundMeSession(id = aroundMeSessionCounter)
+        } else {
+            aroundMeSession = null
+        }
+    }
+
+    fun setAroundMeRadius(radiusIndex: Int) {
+        val current = aroundMeSession ?: return
+        val updated = current.withRadius(radiusIndex, viewModel.camera.center.takeUnless { uiState.mapHidden })
+        aroundMeSession = updated
+        val origin = updated.origin
+        if (origin != null && !uiState.mapHidden) {
+            viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
+            viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+        }
+    }
+
+    val knownPlaceState = uiState.stateSnapshot.state.takeIf { uiState.stateKnown }
+    val surpriseCandidates = remember(uiState.catalogue?.index, uiState.query.filter, knownPlaceState) {
+        uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, knownPlaceState)
+    }
+    val surpriseSeed = remember(accountNamespace, uiState.catalogue?.version) {
+        accountNamespace.hashCode() * 31 + uiState.catalogue?.version.orEmpty().hashCode()
+    }
+
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     val queryState = rememberTextFieldState(initialText = searchInput)
     LaunchedEffect(searchInput) {
@@ -207,9 +278,10 @@ internal fun ExploreMapScreen(
     val dreamMapLabel = strings.text(UiTextWorld.EXPLORE_DREAM_MAP_LENS)
     val toggleDreamMap = {
         focusManager.clearFocus(force = true)
+        if (!uiState.dreamMapActive) aroundMeSession = null
         viewModel.toggleDreamMapLens()
     }
-    val searchField: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, compact ->
+    val searchField: @Composable (Modifier, Boolean, Boolean) -> Unit = { fieldModifier, compact, shortHint ->
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -233,7 +305,8 @@ internal fun ExploreMapScreen(
                 ) {
                     if (queryState.text.isEmpty()) {
                         Text(
-                            text = mapSearchLabel,
+                            text = if (shortHint) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT) else mapSearchLabel,
+                            modifier = Modifier.testTag("explore-search-placeholder"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -285,6 +358,20 @@ internal fun ExploreMapScreen(
         }
     }
 
+    val lensActions: @Composable (Boolean) -> Unit = { compact ->
+        AroundMeLensChip(
+            selected = aroundMeSession != null,
+            compact = compact,
+            onToggle = { toggleAroundMeLens() },
+        )
+        SurpriseMe(
+            candidateIds = surpriseCandidates,
+            seed = surpriseSeed,
+            compact = compact,
+            onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
+        )
+    }
+
     val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
         ExploreSortMenu(
             selected = uiState.query.sort,
@@ -292,6 +379,7 @@ internal fun ExploreMapScreen(
             hasPublishedScores = hasPublishedScores,
         )
         if (!compact) {
+            lensActions(false)
             FilterChip(
                 selected = uiState.dreamMapActive,
                 onClick = toggleDreamMap,
@@ -366,13 +454,15 @@ internal fun ExploreMapScreen(
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Keep search usable when the preview action is present beside the translated map controls.
             val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            // A wrapped toolbar may still have enough room for the full hint.
+            val shortSearchHint = maxWidth < 520.dp * fontScale
             if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    searchField(Modifier.weight(1f), false)
+                    searchField(Modifier.weight(1f), false, false)
                     toolbarChips(false)
                 }
             } else {
@@ -380,7 +470,15 @@ internal fun ExploreMapScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    searchField(Modifier.fillMaxWidth(), true)
+                    // Keep the map and first filtered result above navigation on narrow screens.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        searchField(Modifier.weight(1f), true, shortSearchHint)
+                        lensActions(true)
+                    }
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -499,6 +597,7 @@ internal fun ExploreMapScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             ExploreCounterLine(
+                                nearbyScope = aroundMeSession != null,
                                 counts = uiState.viewportResult.counts,
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                 isGlobalScope = true,
@@ -508,13 +607,28 @@ internal fun ExploreMapScreen(
                                 onToggleUnmapped = {},
                                 showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                             )
-                            ExploreSynchronizedList(
-                                uiState = uiState,
-                                viewModel = viewModel,
-                                onOpenEntity = openEntity,
-                                onRetryCatalogue = retryLoad,
-                                modifier = Modifier.weight(1f),
-                            )
+                            val aroundSession = aroundMeSession
+                            if (aroundSession != null) {
+                                AroundMeResults(
+                                    session = aroundSession,
+                                    index = uiState.catalogue?.index,
+                                    filter = uiState.query.filter,
+                                    state = uiState.stateSnapshot.state,
+                                    stateKnown = uiState.stateKnown,
+                                    onRadiusChange = { setAroundMeRadius(it) },
+                                    onSelectPlace = viewModel::selectPlaceAndCenter,
+                                    onOpenPlace = openEntity,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            } else {
+                                ExploreSynchronizedList(
+                                    uiState = uiState,
+                                    viewModel = viewModel,
+                                    onOpenEntity = openEntity,
+                                    onRetryCatalogue = retryLoad,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                     }
                 } else {
@@ -529,6 +643,7 @@ internal fun ExploreMapScreen(
                                 api = api,
                                 active = active,
                                 onOpenEntity = openEntity,
+                                aroundMeSession = aroundMeSession,
                                 dockSerialPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
@@ -546,6 +661,7 @@ internal fun ExploreMapScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 ExploreCounterLine(
+                                    nearbyScope = aroundMeSession != null,
                                     counts = if (uiState.showUnmapped) uiState.viewportResult.unmappedCounts else uiState.viewportResult.mappedCounts,
                                     unmappedCount = uiState.viewportResult.unmappedCounts.total,
                                     isGlobalScope = uiState.showUnmapped,
@@ -555,13 +671,28 @@ internal fun ExploreMapScreen(
                                     onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
                                     showBulkSelect = !uiState.stateSnapshot.editionMismatch,
                                 )
-                                ExploreSynchronizedList(
-                                    uiState = uiState,
-                                    viewModel = viewModel,
-                                    onOpenEntity = openEntity,
-                                    onRetryCatalogue = retryLoad,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                val aroundSession = aroundMeSession
+                                if (aroundSession != null) {
+                                    AroundMeResults(
+                                        session = aroundSession,
+                                        index = uiState.catalogue?.index,
+                                        filter = uiState.query.filter,
+                                        state = uiState.stateSnapshot.state,
+                                        stateKnown = uiState.stateKnown,
+                                        onRadiusChange = { setAroundMeRadius(it) },
+                                        onSelectPlace = viewModel::selectPlaceAndCenter,
+                                        onOpenPlace = openEntity,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
+                                    ExploreSynchronizedList(
+                                        uiState = uiState,
+                                        viewModel = viewModel,
+                                        onOpenEntity = openEntity,
+                                        onRetryCatalogue = retryLoad,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                             }
                         }
                     }
@@ -575,6 +706,8 @@ internal fun ExploreMapScreen(
                     onOpenEntity = openEntity,
                     onRetryCatalogue = retryLoad,
                     filterBarVisible = filterBarVisible,
+                    aroundMeSession = aroundMeSession,
+                    onAroundMeRadiusChange = { setAroundMeRadius(it) },
                 )
             }
         }
@@ -621,6 +754,8 @@ private fun PhoneExploreSheetLayout(
     onOpenEntity: (String) -> Unit,
     onRetryCatalogue: () -> Unit,
     filterBarVisible: Boolean,
+    aroundMeSession: AroundMeSession?,
+    onAroundMeRadiusChange: (Int) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -651,6 +786,7 @@ private fun PhoneExploreSheetLayout(
                 api = api,
                 active = active,
                 onOpenEntity = onOpenEntity,
+                aroundMeSession = aroundMeSession,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
@@ -720,6 +856,7 @@ private fun PhoneExploreSheetLayout(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ExploreCounterLine(
+                            nearbyScope = aroundMeSession != null,
                             counts = when {
                                 uiState.isGlobalListScope -> uiState.viewportResult.counts
                                 uiState.showUnmapped -> uiState.viewportResult.unmappedCounts
@@ -777,15 +914,32 @@ private fun PhoneExploreSheetLayout(
                 }
 
                 if (showList) {
-                    ExploreSynchronizedList(
-                        uiState = uiState,
-                        viewModel = viewModel,
-                        onOpenEntity = onOpenEntity,
-                        onRetryCatalogue = onRetryCatalogue,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (isExpandedList) 500.dp else 320.dp),
-                    )
+                    val aroundSession = aroundMeSession
+                    if (aroundSession != null) {
+                        AroundMeResults(
+                            session = aroundSession,
+                            index = uiState.catalogue?.index,
+                            filter = uiState.query.filter,
+                            state = uiState.stateSnapshot.state,
+                            stateKnown = uiState.stateKnown,
+                            onRadiusChange = onAroundMeRadiusChange,
+                            onSelectPlace = viewModel::selectPlaceAndCenter,
+                            onOpenPlace = onOpenEntity,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(if (isExpandedList) 500.dp else 320.dp),
+                        )
+                    } else {
+                        ExploreSynchronizedList(
+                            uiState = uiState,
+                            viewModel = viewModel,
+                            onOpenEntity = onOpenEntity,
+                            onRetryCatalogue = onRetryCatalogue,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(if (isExpandedList) 500.dp else 320.dp),
+                        )
+                    }
                 }
             }
         }
@@ -799,6 +953,7 @@ private fun ExploreInteractiveMapPane(
     api: TravelDataApi,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
+    aroundMeSession: AroundMeSession?,
     modifier: Modifier = Modifier,
     dockSerialPreview: Boolean = false,
 ) {
@@ -918,6 +1073,15 @@ private fun ExploreInteractiveMapPane(
                 },
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
+
+            aroundMeSession?.let { session ->
+                AroundMeRing(
+                    origin = session.origin,
+                    radiusMeters = aroundMeRadiiMeters[session.radiusIndex.coerceIn(0, aroundMeRadiiMeters.lastIndex)],
+                    camera = viewModel.camera,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
 
             val compactControls = maxWidth < 520.dp
             if (selectedPlace != null && componentPoints.isNotEmpty()) {

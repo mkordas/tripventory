@@ -6,6 +6,7 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
 import io.tripventory.shared.explore.ExploreCatalogue
