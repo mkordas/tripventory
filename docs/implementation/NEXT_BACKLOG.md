@@ -640,7 +640,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Verify:** `scripts/check.sh composeApp '*Import*'`, Flights smoke
 
 ### TV-370 - Show the first confirmed stamp after a single manual memory
-**PLANNED** · Med · M · P0 · Depends: TV-332 · Lanes: backend-footprint/visit-write, backend-aviation/manual-flight, compose-ui/capture, file/world-reveal, file/quick-capture
+**PLANNED** · Med · M · P0 · Depends: TV-332 · Lanes: backend-footprint/visit-write, backend-aviation/manual-flight, compose-ui/capture, file/world-reveal, file/quick-capture, file/visit-episode-service
 - **Run:** ui · Why: one result over existing writers; the reveal is judged on captures.
 - **Tier:** Med, because the result reuses the implemented TV-331 diff and the existing `clientMutationId` replay rule, and the reveal UI exists.
 - **Source:** NH-01/02/03, FS-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
@@ -2298,7 +2298,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh backend '*Explore*'` && `scripts/check.sh backend '*Account*'`
 
 ### TV-807 - Keep Want working offline
-**PLANNED** · High · M · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want, file/sync-mutation-service
+**PLANNED** · High · M · P0 · Depends: TV-805, TV-806 · Lanes: shared-domain/offline-want, file/sync-mutation-service, file/travel-data-api
 - **Contract:** [Want, Offline](../architecture/EXPLORE_ARCHITECTURE.md#want) · [client `ExploreState`](../architecture/EXPLORE_ARCHITECTURE.md#explore-state)
 - **Touch:** `shared/.../offline/OfflineMutationStreams.kt`, `backend/.../sync/SyncMutationService`, new `composeApp/.../ExploreStateStore.kt`, `TravelDataApi`.
 - **Spec:** Extend existing causal outbox with revisioned intent operations and account-scoped evidence overlay, explicit conflict handling; merge pending visit/stop/create/edit/delete/restore without losing surviving evidence. Atomic edition/revision refresh and stale label.
@@ -2545,7 +2545,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `scripts/check.sh composeApp '*Flight*'`
 
 ### TV-829 - Show existing hunts on the map
-**PLANNED** · Low · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/hunts
+**PLANNED** · Low · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/hunts, file/entity-card
 - **Run:** mech · Needs: render · Why: existing hunts on an existing map layer.
 - **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** `composeApp/.../explore/WorldSetCard.kt`, `EntityDetailPage.kt`, new `composeApp/.../explore/lens/HuntLens.kt`.
@@ -3463,7 +3463,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1092 - Publish only repository-managed sight scores in one ranking
-**PLANNED** · Low · S · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/publication, file/sight-score-seeds, shared-domain/sight-score
+**PLANNED** · Low · S · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/publication, file/sight-score-seeds, shared-domain/sight-score, file/entity-card
 - **Run:** code · Why: one view predicate, one delete and one removed read path, each pinned below.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway).
 - **Spec:**
@@ -3521,7 +3521,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Add `--subject attraction` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank attraction` succeeds (complete coverage).
   - It writes one `candidate:<id>` seed row per `RATED` attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
-  - `SEEDED` rows are skipped, because their seed row exists. `UNKNOWN` rows are listed, never written.
+  - `SEEDED` rows are skipped: their seed row is published when it is `RATED`, and listed with it when it is `UNKNOWN`. `UNKNOWN` rows are listed, never written.
   - A candidate is published only if its `candidate-preview.tsv` row exists and `audit_coordinates.py` reports a coordinate source for it. Others are listed as "awaiting coordinates" in the PR body.
   - Review reference `"TV-1094 rating guide v0.4 worldwide"`; methodology `0.4`.
   - One commit.
@@ -3602,7 +3602,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Add `scripts/i18n/catalogue_i18n.py`, with `--plan <dir>` (pairs to translate as TSV), `--apply <dir> <translations.tsv>` (writes values and state rows) and `--check [<dir>...]` (every check of the contract; no argument checks every registered catalogue).
   - The registry `scripts/i18n/catalogues.tsv` lists the i18n roots and their field caps. A root marked `sharded` treats each subdirectory as one translation unit with its own `translation-state.tsv`.
-  - Add `docs/i18n/glossary.tsv` (`term`, `locale`, `translation`, with `=` meaning unchanged) and `same-as-source.tsv`.
+  - Add `docs/i18n/glossary.tsv` (`term`, `locale`, `translation`, with `=` meaning unchanged), which batch PRs never edit, and a per-unit `same-as-source.tsv` beside each `translation-state.tsv`.
   - Add the step to `scripts/check-changed.sh` for changed i18n files.
   - Tests in `scripts/tests/test_catalogue_i18n.py` cover:
     - a changed English value plans only its key
@@ -3672,7 +3672,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** As TV-1036.
 
 ### TV-1038 - Show "Plan your visit" on place detail
-**PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide
+**PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide, file/travel-data-api, file/entity-card
 - **Run:** ui-lite · Why: one collapsed section with pinned rows, hidden states and fixtures.
 - **Contract:** [Travel intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence); start after #344 if it still edits the place sheet.
 - **Spec:** Add `suspend fun experienceGuide(entityId: String): ExperienceGuideDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, HTTP implementation `204` → `null`). `EntityDetailPage` calls it in the same `LaunchedEffect` after `api.entityDetail`. A failed call hides the section, like the rest of the online-only detail; there is no new cache. Add one collapsed card titled "Plan your visit", directly below the place header. Its rows, in order, each hidden when null:
@@ -3711,7 +3711,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1086 - Research airport knowledge for airports 101–200 and every Crown Jewel
 **PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079, TV-1044 · Lanes: data/airport-knowledge/top-101-200
 - **Run:** verify · Why: as TV-1041.
-- **Spec:** TV-1041 rules for passenger ranks 101–200, plus every Crown Jewels member not already covered.
+- **Spec:** TV-1041 rules for passenger ranks 101–200, plus every Crown Jewels member outside ranks 1–200, so no fact lands in two shards.
 - **Accept:** As TV-1041; every Crown Jewels member has at least the transit and rest groups researched, or a note that the official site states none.
 - **Verify:** As TV-1041.
 
@@ -3725,7 +3725,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; `Screenshots: airport-card-phone, airport-card-wide`.
 
 ### TV-1049 - Show airport knowledge facts on the Airport Passport
-**PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge
+**PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
 - **Run:** ui-lite · Why: fills a pinned slot from a pinned DTO; no layout decision.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
 - **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
@@ -3819,7 +3819,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - Copy the merged `ratings/crown-jewels-edition-1.tsv` to `composeApp/src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv`, with the columns `iata` and `reason_kind`.
   - Add `AirportWorldSet.CROWN_JEWELS`. `AirportWorldSets.members` takes the edition's IATA set as a parameter (an empty set means no members) and keeps the listed airports that resolve in the snapshot, ordered by IATA.
   - Add the `when` branches in `AviationShelves.kt` and `OverviewSecondaryBands.kt`, with the title key `airport_sets.crown_jewels` ("Airport Crown Jewels") and the Epic accent.
-  - Reasons are `airport_crown_jewels.1.<IATA>` keys in `files/i18n/<locale>.properties`, generated with `scripts/i18n/catalogue_i18n.py`.
+  - Reasons are `airport_crown_jewels.1.<IATA>` keys in their own translation unit, `files/catalogue/airport-crown-jewels-1-i18n/<locale>.properties`, generated with `scripts/i18n/catalogue_i18n.py`. Only the title key goes into the app's `files/i18n`.
   - Slot 4 of the Passport shows the badge and reason for a member.
 - **Accept:**
   - Progress counts visited members offline.
@@ -3851,17 +3851,17 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*Circle*'`.
 
 ### TV-1052 - Issue live links and serve the authorised place-level projection
-**PLANNED** · Med · M · P1 · Depends: TV-1061, TV-1006 · Lanes: backend-privacy/live-links
+**PLANNED** · Med · M · P1 · Depends: TV-1061, TV-1006, TV-1055 · Lanes: backend-privacy/live-links
 - **Run:** secure · Why: anonymous public tokens.
 - **Tier:** Med, because the [Live moments](../architecture/LIVE_MOMENTS.md) contract pins the token design, expiry, read-time authorisation and projection.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) links and authorised reads; reuse the hashed share-token codec from `PrivacyService`.
 - **Spec:** Add `V1052__live_links.sql` and these endpoints:
   - `POST /api/v1/sharing/circles/{id}/links` with `expiresAt` at most 30 days. It returns the token once.
   - `DELETE /api/v1/sharing/links/{id}`
-  - `GET /api/v1/public/live` with the token in the `Tripventory-Live-Link` header, permitted in `SecurityConfiguration` like `/api/v1/public/snapshots/**`, with the read-time authorisation of the contract, the 50 latest moments (or those after `since`) and the per-kind geometry. No path or query string carries a token.
-  - The `notification` field with generic or detailed text, as the delivery contract states.
+  - `GET /api/v1/public/live` with the token in the `Tripventory-Live-Link` header, permitted by method in `SecurityConfiguration` like `GET /api/v1/public/snapshots/**` and allowed in `WebCorsConfiguration`'s headers, with the read-time authorisation of the contract, the 50 latest moments (or those after `since`) and the per-kind geometry. No path or query string carries a token.
+  - The `notification` and `generic` fields, rendered from the TV-1055 templates as the delivery contract states, and the opaque `cursor` with `since`.
   Send `no-store`, `noindex`, `Referrer-Policy: no-referrer` and the CSP of the contract. Rate limiting per IP and per link comes from TV-1006.
-- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links; a token sent in `Authorization: Bearer` gets 401 without reaching the handler; country and milestone moments carry no point; detailed text needs both consents.
+- **Accept:** The contract's [security tests](../architecture/LIVE_MOMENTS.md#security-tests) for links pass; unknown, expired and revoked tokens return the same response; no log line contains a token or prefix; a moment outside the consent window is never returned; a deleted moment disappears on the next read; no coordinates in any payload (schema test on the DTO); circle deletion stops its links; a token sent in `Authorization: Bearer` gets 401 without reaching the handler; country and milestone moments carry no point; detailed text needs both consents; a cursor whose moment was deleted still returns only later moments; a browser preflight with `Tripventory-Live-Link` succeeds.
 - **Verify:** `scripts/check.sh backend '*LiveLink*'`.
 
 ### TV-1060 - Capture "I'm here now" and live flight states
@@ -3943,13 +3943,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*AutoVisit*'`.
 
 ### TV-1066 - Detect landings on the device for opted-in landing moments
-**PLANNED** · Med · M · P2 · Depends: TV-1060, TV-823, TV-1054 · Lanes: shared-domain/landing-detector, compose-ui/flights/announce-landings
+**PLANNED** · Med · M · P2 · Depends: TV-1060, TV-823, TV-1054 · Lanes: shared-domain/landing-detector, compose-ui/flights/announce-landings, backend-aviation/live-state
 - **Run:** secure · Needs: device · Why: location on the device; the contract pins the fence, the window and the opt-in.
 - **Contract:** [Path to automatic arrival moments](../architecture/LIVE_MOMENTS.md#path-to-automatic-arrival-moments), step 3.
 - **Spec:**
   - Add a pure `LandingDetector` in `shared` with the contract's arming, fence-fix and evidence rules. Its inputs are the segment (status, airports and their points, scheduled times), location fixes, and whether "Departed" was tapped. It returns `Announce(observedAt)`, `Ask(observedAt)` or `None`, at most once per segment.
-  - Platform glue reuses the TV-822 Android geofence and the TV-823 iOS region monitoring. It keeps one arrival fence per armed flight and a departure-airport fence for the evidence. Both are removed when the segment stops being `PLANNED`, is deleted or edited, or the window ends.
-  - `Announce` shows the cancellable 2-minute local notification and then posts `live-state` with `detected = true`. `Ask` shows "Did you land at <airport>?", and "Yes, announce" posts an ordinary `LANDED` tap. The device never sends a coordinate.
+  - Platform glue reuses the TV-822 Android geofence and the TV-823 iOS region monitoring. At scheduled departure − 4 h it registers the departure fence until departure + 1 h and the arrival fence until arrival + 6 h; an initial inside report counts as a fix. Both are removed when the segment stops being `PLANNED`, is deleted or edited, or the window ends.
+  - `Announce` shows the cancellable 2-minute local notification and then posts `live-state` with `detected = true`. `Ask` shows "Did you land at <airport>?" for 30 minutes after the fence fix, and "Yes, announce" posts an ordinary `LANDED` tap. The device never sends a coordinate.
   - The server re-checks status, times, distance and the arrival + 90 min limit before granting `HIGH` confidence; otherwise it returns 409. A detected landing writes no flight fact.
   - Add the opt-in "Announce my landings" (off by default) to the live-sharing settings of TV-1054.
 - **Accept:**
@@ -3963,12 +3963,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     - a ground arrival by car 6 h late asks
     - a 52 km/h fix, a 3.1 km fix and a + 6 h 1 min fix give `None`
     - a second fix after a result gives `None`
+    - a user already inside the arrival fence at arming asks
+    - the question is gone 31 min after the fence fix
   - Server: `detected = true` on a cancelled segment, on a 400 km route or after arrival + 90 min returns 409 and stores no moment. A later cancellation soft-deletes the moment without a push.
   - Without the opt-in, no fence is registered.
   - A field log from one real flight is attached, or the ticket stays PARTIAL.
 - **Verify:** `scripts/check.sh shared '*LandingDetector*'`; `scripts/check.sh backend '*LiveState*'`; device evidence in the status file.
 ### TV-1053 - Show the Live Odyssey page for link holders
-**PLANNED** · Med · M · P1 · Depends: TV-1052, TV-1055 · Lanes: compose-ui/live-odyssey
+**PLANNED** · Med · M · P1 · Depends: TV-1052 · Lanes: compose-ui/live-odyssey
 - **Run:** ui · Needs: vision, render · Why: a public page against the pinned contract layout, judged on captures.
 - **Tier:** Med, not High: the [Live Odyssey page](../architecture/LIVE_MOMENTS.md#live-odyssey-page) contract pins the sections, their order, the states and the budget. It reuses the place art miniature and the Logbook timeline card.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md#live-odyssey-page).
@@ -4023,17 +4025,18 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md#delivery) delivery and [security tests](../architecture/LIVE_MOMENTS.md#security-tests).
 - **Spec:**
   - **Dependency.** Record the OD-51 evidence for `com.interaso:webpush` (licence, exact version, notices, transitive dependencies, maintenance) in the status file before adding it to the version catalog. If it does not qualify, try one other maintained MIT or Apache-2.0 library. If none qualifies, ship with push off; never hand-write VAPID or ECE cryptography.
-  - **Storage.** `V1056__live_push.sql` adds the two tables of the contract.
+  - **Storage.** `V1056__live_push.sql` adds the three tables of the contract.
   - **Endpoints.** `POST /api/v1/public/live/push` and `DELETE /api/v1/public/live/push` take the token in the `Tripventory-Live-Link` header and the endpoint in the body.
-    - The endpoint is validated against the scheme, host allowlist and length.
+    - Both are permitted by method in `SecurityConfiguration`. The endpoint is validated against the scheme, host allowlist and length.
     - Limits: 10 per link, 50 per user, 10 links per endpoint (the 11th returns 409), upsert on repeat.
   - **Poller.** A `@Scheduled` outbox poller:
     - picks rows whose `due_at` has passed
     - re-checks authorisation
-    - sends one payload-free push per subscription per 30 minutes, with `TTL: 1800`, `Urgency: normal` and `Topic` = a hash of the link ID
+    - groups deliveries by endpoint and sends at most one payload-free push per endpoint per 30 minutes; a delivery due inside the window waits for its end, and one push settles every delivery due for that endpoint
+    - sends `TTL: 1800`, `Urgency: normal` and `Topic` = a hash of the endpoint ID
   - **HTTP client.** It re-resolves the host, refuses private and loopback addresses, connects to the validated address, never follows redirects and times out after 5 s. The poller runs every 15 s and drops a delivery 2 h after the moment's `observed_at`.
   - **Retries.** Three attempts (1, 5 and 30 min). A 404 or 410 deletes the subscription.
-  - **Service worker.** Add `composeApp/src/wasmJsMain/resources/live-sw.js`, plain JavaScript with no build step, and register it from the Live Odyssey page's "Notify me" button. It keeps one IndexedDB record per followed link and, on each push, behaves exactly as the contract's Showing and Notification text rules say: one fetch per link, one notification per link with `tag` = `live-<linkId>`, generic text unless both detail consents hold, and the generic fallback when nothing is new.
+  - **Service worker.** Add `composeApp/src/wasmJsMain/resources/live-sw.js`, plain JavaScript with no build step, and register it from the Live Odyssey page's "Notify me" button. It keeps one IndexedDB record per followed link and, on each push, behaves exactly as the contract's Showing and Notification text rules say: one fetch per link, one notification per link with `tag` = `live-<linkId>`, the cursor stored only after showing, generic text unless both detail consents hold, and a silent re-show or the stored generic text when nothing is new.
   - Push is off unless both VAPID keys are configured.
 - **Accept:**
   - All contract security tests pass.
@@ -4043,6 +4046,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - An Undo inside 30 s sends nothing.
   - Historical edits never enqueue.
   - Two links followed in one browser produce two notifications with distinct tags. A push for one link also surfaces the other link's news.
+  - Two travellers' moments inside one 30-minute window give one push to the shared endpoint; a moment recorded after that push goes in the next one, never lost; a second push with nothing new raises no new alert.
   - Generic text names no person, place or time. The four consent combinations each render the expected text in `en` and `pl`.
   - A delivery older than 2 h is dropped.
   - A Playwright test on the registered `live-odyssey-phone` view subscribes with a fake push service and asserts the notification's tag and text.
@@ -4068,7 +4072,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Deferred:** Needs an owner decision on provider and cost. Web Push (TV-1056) covers delivery until then.
 
 ### TV-1070 - Qualify the production release candidate
-**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
+**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355, TV-1092 · Lanes: release/r0-qualification
 - **Run:** review · Needs: device, render, vision, owner · Why: an independent release judgement against written criteria.
 - **Contract:** [Production readiness](../product/PRODUCTION_READINESS.md) release criteria R1–R12.
 - **Release map:** every criterion has implementation tickets. Depends lists only the edges that are not already implied through another dependency.
@@ -4078,7 +4082,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - R4 Operations: TV-714, TV-275, TV-1007, TV-1071
   - R5 Core flows: TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354
   - R6 Premium design: TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894
-  - R7 Honest numbers: TV-1024, TV-377
+  - R7 Honest numbers: TV-1024, TV-377, TV-1092 (TV-902 is on `main`)
   - R8 Performance: TV-836
   - R9 Mobile release: TV-1010
   - R10 Accessibility and locales: TV-377, TV-355
