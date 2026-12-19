@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-dependency-snapshot-main": {
+      "owner": "dot:ci1125:dependency",
+      "key": "new:ci-dependency-snapshot-main",
+      "operation": "perf(ci): prepare default-branch dependency snapshots",
+      "expectedHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:28:30.421Z",
+      "leaseUntil": "2026-12-19T10:48:30.421Z"
+    }
+  }
 }
