@@ -108,12 +108,13 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 |---|---|---|---|---|---|---|
 | mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium | GPT-6.2 Sol · medium |
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high | Claude Sonnet 5.5 · medium |
-| code | Med: features inside pinned contracts (backend, shared, Compose logic) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
+| code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high | Claude Fable 5.2 · high |
 | arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high | GPT-6.3 Astra · medium |
 | secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | (none: do not economise) | GPT-6.3 Astra · high |
-| research | Sourced facts and editorial ratings | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
+| research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
+| verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high | Claude Sonnet 5.5 · medium |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high | Claude Opus 5.5 · high |
 | ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | review | Independent review, UI included; use a different family from the implementer | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium | Claude Opus 5.5 · high |
