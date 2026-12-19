@@ -16,7 +16,7 @@ has accepted a written waiver. `PENDING` is not a pass. TV-1070 records the evid
 | R4 | Operations | Infrastructure as code applied (TV-714, TV-275). Alert rules as code, a runbook and a tested restore drill with an RPO and RTO the owner accepted (TV-1071). PII-free structured logs (TV-1007). | TV-714, TV-275, TV-1007, TV-1071 |
 | R5 | Core flows | On the release commit, web smoke and native CI are green, and the release journey (TV-1072) passes for sign-in, add flight, CSV import with confirmation, first stamp, Explore browse and check-in, Wrapped share and account deletion. A pasted booking is confirmed only after its passenger matches the user's first name (TV-354). | TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354 |
 | R6 | Premium design | An independent design verdict, from a reviewer with vision, for Settings, Explore root, Overview and mobile detail screens. Every defect in the [defect register](DESIGN_AUDIT_2026-12-19.md#defect-register) is fixed in its registered capture. Phone and wide captures exist for every root destination. 200 % text and reduced motion are verified. | TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894 |
-| R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. | TV-1024, TV-377 |
+| R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. If TV-902 is on `main` at release, TV-1092 must be too, so no operator import path ships. | TV-1024, TV-377 |
 | R8 | Performance | Existing query budgets and Explore budgets (TV-836) met on the release commit. | TV-836 |
 | R9 | Mobile release | Signed Android and iOS builds install on real devices. Store forms are backed by evidence. Auto-visits are either field-qualified (TV-825) or shipped switched off. | TV-1010, TV-825 |
 | R10 | Accessibility and locales | Seven-locale parity checks green. Screen-state coverage (empty, loading, error, offline) complete. First-session discovery and recovery pass with a keyboard and a screen reader (TV-355). | TV-377, TV-355 |
@@ -45,6 +45,35 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - TV-820–TV-825, TV-889: automatic visits and their production approval. R9 allows them to ship switched off.
 
 None of these may weaken R1–R12 when they ship.
+
+## Two finish lines
+
+Finishing TV-1070 makes Tripventory production-ready. It does not finish the differentiated product. The two are tracked separately so that neither is mistaken for the other.
+
+- **Minimum production-ready release (TV-1070).** R1–R12 hold on one commit:
+  - security, privacy and legal
+  - correct data
+  - operations
+  - the core flows
+  - premium design of every root destination, including the Airport Passport
+  - honest numbers and performance
+  - signed mobile builds
+  - accessibility and locales
+  - the Explore art edition
+  TV-1070's dependency closure is the exact list, and `test_release_graph.py` keeps it complete.
+- **Full product vision.** The release plus every group under "Not release blockers" that is not `DEFERRED`:
+  - Live Moments with the private trail map and automatic arrival moments (target 1.1)
+  - one v0.4 ranking for attractions and one for airports, visit-capable world sights and editions
+  - guides for 480 places, airport knowledge for 200 airports, Crown Jewels and airport scores on the Passport
+  - art beyond the featured edition, motion and video
+  - the open P0 work above: Explorer Rank calibration and automatic visits
+  Each item already has a contract and tickets, so no new architecture is needed.
+- **Owner decisions only the vision needs:**
+  - provider flight status (TV-1058)
+  - email and SMS delivery (TV-1064)
+  - the identity list of promoted world sights (TV-1095, approved by merging it)
+  - the video codec licence (TV-547)
+- **Progress.** Report the release as the open tickets in TV-1070's closure, and the vision as the open, non-deferred tickets of the groups above. Neither count includes `DEFERRED` work.
 
 ## Security and abuse
 
@@ -85,8 +114,8 @@ Measured on 2026-12-19 from recent GitHub Actions runs on `main` and pull reques
 | Critical path | "JVM, shared and backend" job: median 10.0 min, max 17.4 min. Its single `verifyJvm` step took 720 s. |
 | JVM tests | 367 suites, 606 s in total. Backend is 566 s, run serially (`junit.jupiter.execution.parallel.enabled=false`). |
 | Slowest suites | `CommitCaptureQueryBudgetPerformanceTest` 85 s, `JdbcFlightAchievementFactsIntegrationTest` 40 s, `QueryBudgetPerformanceTest` 32 s, `UnescoCatalogImporterIntegrationTest` 24 s, `CsvSourceFormatsIntegrationTest` 21 s |
-| Web E2E | Bundle 6.4 min, then shards: catalogue 6.6, explore 5.2, flights 4.7, wrapped 3.7 min |
-| Native | Android 4.8 min. iOS 28 min, which already runs only when a PR is marked Ready. |
+| Web E2E | Bundle job: 64–72 s on a cache hit, 261–403 s on a miss (its build step 198–350 s; last eight `main` runs). Then shards: catalogue 6.6, explore 5.2, flights 4.7, wrapped 3.7 min |
+| Native | Android 388 s on PRs: 206 s building the APKs and 129 s of instrumentation (an earlier sample gave 4.8 min). iOS 28 min, which already runs only when a PR is marked Ready. |
 | Perf comparison | Median 8 min |
 | PR screenshots | Median about 9 min per render. This reset's 12-view request took about 10 min end to end. |
 
@@ -98,13 +127,16 @@ Decisions:
   |---|---|---|---|
   | JVM job | 10.0 min | Parallel forks (TV-1004), then three runner shards with a union gate that fails if any test class is missing (TV-1073) | ≤ 5.0 min |
   | Web E2E, bundle cached | cache restore, then up to 6.6 min | Duration-balanced shards, from 4 to 6 (TV-1075) | ≤ 4.0 min |
-  | Web E2E, bundle miss | 6.4 + 6.6 min | Profile the production bundle, keeping its artifact identical (TV-1074); then the shards above | ≤ 3.5 + 3.5 min |
+  | Web E2E, bundle miss | 261–403 s + 6.6 min | Fewer Gradle-home cache misses (TV-1076), then profile the production bundle, keeping its artifact identical (TV-1074), then the shards above | ≤ 3.5 + 3.5 min |
+  | JVM job, catalogue generator step | 41–63 s inside the job | Move the step, unchanged, into a parallel job (TV-1087) | 0 s on the JVM path |
+  | Android | 388 s | Build and emulator reuse, measured first (TV-1088) | ≤ 270 s |
+  | Perf comparison | median 8 min | The owner's benchmark-workflow changes (#477–#479) already skip unchanged product; no ticket here duplicates them | reported separately |
 
   A UI change that misses the bundle cache stays above 5 minutes unless TV-1074 beats its target. That is reported honestly rather than met by weakening a gate. Development bundles, skipped optimisation and dropped tests are not levers.
 - Perf-tagged suites stay serial and separate.
 - Screenshot rendering already reuses the exact merge or head bundle and captures six views in parallel (`reuse-screenshot-bundle.sh`, `pr-screenshots.py`). No new screenshot ticket repeats that work. Render time falls with TV-1074 because the cache-miss build is the slow part.
 - Generating captures needs only a browser (`render`). Judging them needs a model with vision. A text-only model may write a registry entry, but never passes a visual gate.
-- Micro CI-performance PRs have a measurement bar. Merge one only with a median saving of at least 30 s, or at least 5 % of the affected job, over three runs. Batch small changes. At the time of the audit, nine perf PRs were open and five edited the same `ci.yml`, so every merge invalidated the others.
+- Micro CI-performance PRs have a measurement bar. Merge one only with a median saving of at least 30 s, or at least 5 % of the affected job, over three runs. Batch small changes. At the time of the audit, nine perf PRs were open and five edited the same `ci.yml`, so every merge invalidated the others. Every CI ticket here therefore reserves the shared `file/ci-workflow` lane and runs one at a time.
 - Screenshots stay selective by manifest paths. Request a view only when a ticket changes it or a review needs it. A docs-only PR requests none, unless an audit needs current-main evidence, as this one did.
 
 ## Imports

@@ -11,7 +11,7 @@ Rules shared by everything below:
 
 ## Experience Intelligence
 
-Experience Intelligence is structured visit guidance for an attraction, keyed by its canonical attraction ID. It answers "when and how do I get the experience people come for?" Storage is a static TSV under `catalogue/experience/` of at most 512 KB (TV-1035).
+Experience Intelligence is structured visit guidance for an attraction, keyed by its canonical attraction ID. It answers "when and how do I get the experience people come for?" Storage is static TSV shards under `catalogue/experience/`, each at most 512 KB (TV-1035).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -38,12 +38,12 @@ Beyond 480, a new batch ticket is added only when the official ranking has more 
 
 ### Storage and API contract (TV-1035)
 
-- **Files.** `backend/src/main/resources/catalogue/experience/experience.tsv`, UTF-8, tab-separated, with this exact header:
+- **Files.** One shard per batch under `backend/src/main/resources/catalogue/experience/`: `anchors.tsv` from TV-1035, then one file per guide batch named after its lane (`top-001-060.tsv`, `top-061-120.tsv`, …). Each is UTF-8, tab-separated, with this exact header:
   `attraction_id	best_months	avoid_months	best_time_of_day	typical_duration_min	signature_experience	signature_conditions	weather_sensitivity	crowd_sensitivity	reservation	access	detour_worthiness	photo_tip	source	verified_on`
-  Localized keys resolve in `catalogue/experience-i18n/<locale>.properties` in all seven locales, read with `Utf8Properties.parseStrict`.
+  Localized keys resolve in `catalogue/experience-i18n/<shard>/<locale>.properties`, one directory per shard with its own `translation-state.tsv`, in all seven locales, read with `Utf8Properties.parseStrict`. A batch therefore writes only its own files, and parallel batch PRs never touch the same file.
 - **Grammar.** Month ranges are `m-m` or `m`, comma-separated, months 1–12. A wrap such as `11-2` is allowed, and ranges must not overlap. `typical_duration_min` is `a-b` with `0 < a ≤ b ≤ 1440`. Enum sets are `|`-separated, sorted and unique. `source` is one or more `https://` URLs separated by `|`. `verified_on` is an ISO date that is not in the future.
 - **Empty means unknown.** An empty cell is unknown and is never defaulted. A row needs `source` and `verified_on` as soon as any field is non-empty.
-- **Loader.** `ExperienceCatalogue` validates at startup. It fails the build test on an unknown `attraction_id` (not an ACTIVE attraction), a duplicate ID, a bad grammar or enum, a missing locale key, or a file over 512 KB.
+- **Loader.** `ExperienceCatalogue` validates at startup. It reads every shard in file-name order. It fails the build test on an unknown `attraction_id` (not an ACTIVE attraction), an ID in two shards (naming both files), a key defined in two shard directories, a bad grammar or enum, a missing locale key, or a file over 512 KB.
 - **API.** `GET /api/v1/places/{id}/experience` returns `ExperienceGuideDto`, or `204` when no verified field exists. Every field in the DTO is nullable. `sourceUrls` and `verifiedOn` are always present. The DTO lives in `shared/api/ExperienceApiModels.kt`. The endpoint is public catalogue data, so it needs no user scope.
 - **Staleness.** None for experience facts: seasons do not expire. A research batch re-verifies a row when its `verified_on` is more than 36 months old.
 
@@ -64,7 +64,7 @@ Every fact is tri-state (`YES`, `NO` or `UNKNOWN`) or a bounded value, each with
 
 ### Storage and API contract (TV-1040)
 
-- **File.** `backend/src/main/resources/catalogue/airport-knowledge/airport-knowledge.tsv` in long format, one fact per row, with this exact header:
+- **Files.** One shard per batch under `backend/src/main/resources/catalogue/airport-knowledge/` (`anchors.tsv` from TV-1040, then `top-001-050.tsv`, `top-051-100.tsv` and `top-101-200.tsv`), in long format, one fact per row, each with this exact header:
   `iata	fact	value	source	verified_on`
 - **Fact codes and value types:**
 
@@ -74,11 +74,11 @@ Every fact is tri-state (`YES`, `NO` or `UNKNOWN`) or a bounded value, each with
   | `MIN_CONNECTION_MIN` | integer 10–360 |
   | `AIRSIDE_LOUNGES` | integer 0–200 |
   | `CITY_RAIL_MIN` | integer 1–240 |
-  | `ARCHITECTURE`, `SIGNATURE_AMENITY` | localized key in `catalogue/airport-knowledge-i18n/<locale>.properties` |
+  | `ARCHITECTURE`, `SIGNATURE_AMENITY` | localized key in `catalogue/airport-knowledge-i18n/<shard>/<locale>.properties` |
 
 - **Unknown is a missing row.** `UNKNOWN` is never written: an absent row is the unknown state.
 - **Staleness at read time.** A fact whose `verified_on` is more than 24 months before the request date is returned as unknown, with `stale = true`. The clock is injected, so tests pin the date.
-- **Loader.** `AirportKnowledgeCatalogue` fails the build test on an IATA code that resolves to no ACTIVE airport, a duplicate `(iata, fact)`, a value outside its type, a missing locale key, or a file over 512 KB.
+- **Loader.** `AirportKnowledgeCatalogue` reads every shard in file-name order. It fails the build test on an IATA code that resolves to no ACTIVE airport, a duplicate `(iata, fact)` within or across shards, a value outside its type, a missing locale key, or a file over 512 KB.
 - **API.** `GET /api/v1/airports/{iata}/knowledge` returns `AirportKnowledgeDto(facts: List<AirportFactDto>)`. Each fact carries `code`, `value`, `sourceUrls`, `verifiedOn` and `stale`. The DTO lives in `shared/api/AirportKnowledgeApiModels.kt`.
 
 Sources are the airport operator, a civil-aviation authority or a government page. Agents enter them manually with a URL. OpenStreetMap-derived values need the ODbL handling recorded in the data-source register (TV-1008). Community contributions are deferred; there are no user edits in v1.
@@ -142,10 +142,10 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 Catalogue text written by research agents (experience keys, airport knowledge keys, Crown Jewels reasons and world-sight names) follows one pipeline, so the catalogue grows without ever retranslating what has not changed. `scripts/i18n/catalogue_i18n.py` (TV-1079) implements it.
 
 - **English is the source.** Researchers write only `en.properties`. The other six locales are generated from it.
-- **Translation state.** `translation-state.tsv` sits beside each `<catalogue>-i18n/` directory, with the columns `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT` or `HUMAN`, and `source_sha256` is the hash of the English text that was translated.
+- **Translation state.** `translation-state.tsv` sits in each translation unit: a `<catalogue>-i18n/` directory, or `<catalogue>-i18n/<shard>/` for sharded catalogues. Its columns are `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT`, `HUMAN` (a person checked it) or `LEGACY` (present before this pipeline, provenance unknown), and `source_sha256` is the hash of the English text that was translated.
 - **Incremental updates.** `--plan` lists only the `(key, locale)` pairs that need work: the key is new, its English hash changed, or its locale row is missing. A changed English string re-translates that key alone. A deleted key is removed from every locale. Untouched keys are never re-translated, so a batch PR changes only its own keys.
 - **Who translates.** The agent of the batch ticket translates its own keys in the same PR, with no paid translation API. A text-only model may translate, but any of the checks below can fail the PR.
-- **Automated checks (`--check`, run by CI through the backend loader tests):**
+- **Automated checks (`--check`, run by CI through `scripts/check-changed.sh` for changed i18n files):**
   - all seven locales hold the same keys, and every value is non-empty
   - `Utf8Properties.parseStrict` parses every file
   - placeholders (`{0}`, `{name}`) match the English text exactly
