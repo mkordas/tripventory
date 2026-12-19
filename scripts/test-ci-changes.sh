@@ -64,6 +64,10 @@ run_case "performance comparator plus shared" "true true true false false" $'scr
 run_case "performance comparator plus native" "true false true true false" $'scripts/tests/test_performance_compare.py\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
 run_case "sibling performance script fails safe" "true true true true false" $'scripts/performance_compare.py\nscripts/performance_compare_experimental.py'
 run_case "other Python test" "true false false false false" $'scripts/tests/test_data_doctor.py'
+run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
+run_case "head age fixtures only" "false false false false false" "scripts/tests/test_pr_head_age.py"
+run_case "head age with iOS" "true false false true false" $'scripts/pr-head-age.py\nshared/src/iosMain/kotlin/A.kt'
+run_case "unknown sibling of head age reporter" "true true true true false" $'scripts/pr-head-age.py\nscripts/pr-head-age-experimental.py'
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
