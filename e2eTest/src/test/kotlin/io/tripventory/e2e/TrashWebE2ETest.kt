@@ -89,7 +89,7 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertThat(restore.last()).isDisabled()
             finishRestore(404, "Deleted activity is no longer available")
             val notice = trash.locator("#trash-notice")
-            assertThat(notice).containsText("can no longer be restored")
+            assertThat(notice).containsText("The item you selected can no longer be restored")
             assertThat(trash.getByText("Flight")).hasCount(0)
             assertThat(trash.getByText("Trip")).isVisible()
             assertThat(restore).hasCount(1)
