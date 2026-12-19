@@ -34,7 +34,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
-        page.locator("#flight-import-tab-countries").clickCompose()
+        // Use the real target inside the main list; the phone import header can reposition while mounting.
+        page.locator("#flight-import-tab-countries").clickComposeInMainList()
         val failure = page.locator("#country-history-error")
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
@@ -133,7 +134,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
-        page.locator("#flight-import-tab-countries").clickCompose()
+        // Use the real target inside the main list; the phone import header can reposition while mounting.
+        page.locator("#flight-import-tab-countries").clickComposeInMainList()
         page.fillCompose("Country memories", "Poland\nCongo\nAtlantis\nFrance\nSvalbard", testTagOverride = "country-history-input")
 
         page.locator("#country-history-when").clickCompose()
