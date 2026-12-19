@@ -1,0 +1,38 @@
+{
+  "pr": 387,
+  "head": "7f503a6f044fc47a5c5f7b46fe5a683dbc1451e3",
+  "revision": "7f503a6f044fc47a5c5f7b46fe5a683dbc1451e3",
+  "spec": "auto",
+  "views": [
+    "trash-expired-restore-phone",
+    "trash-expired-restore-wide",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone",
+    "explore-conflict-phone"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-conflict-phone": "mobile",
+    "trash-expired-restore-phone": "mobile",
+    "trash-expired-restore-wide": "desktop"
+  },
+  "key": "db55ce90f32311c0"
+}
