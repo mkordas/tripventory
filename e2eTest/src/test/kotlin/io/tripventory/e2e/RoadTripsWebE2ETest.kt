@@ -49,9 +49,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Trip saved on this device. It will sync when the connection returns.").waitFor()
-        page.locator("#road-trip-done").clickCompose()
+        page.locator("#road-trip-done").clickComposeInMainList()
         page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.locator("#road-trip-queued-discard").clickCompose()
+        // The historical form collapses and the queue moves inside the main list.
+        // Settle against the real list frame before sending a single pointer click.
+        val discard = page.locator("#road-trip-queued-discard")
+        discard.clickComposeInMainList()
+        discard.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.DETACHED,
+        ))
         page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor(
             com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
