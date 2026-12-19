@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:453": {
-      "owner": "dot:interaction1637:integrate",
-      "key": "pr:453",
-      "operation": "Integrate main into #453 to qualify cluster touch with Around Me controls",
-      "expectedHead": "749ee276a13605cf12e34ddddfeb90808d6c55eb",
-      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
-      "acquiredAt": "2026-12-19T15:39:05.278Z",
-      "leaseUntil": "2026-12-19T15:59:05.278Z"
-    }
-  }
+  "leases": {}
 }
