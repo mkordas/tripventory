@@ -260,8 +260,8 @@ class ConfirmationTest(unittest.TestCase):
 
 class CalibrationTest(unittest.TestCase):
     def test_calibration_injects_real_query_delay_and_restores_source(self):
-        for detected in (True, False):
-            with self.subTest(detected=detected), tempfile.TemporaryDirectory() as directory:
+        for detected, baseline, delay in ((True, 5.0, 10_000_000), (False, 0.7, 3_000_000)):
+            with self.subTest(detected=detected, baseline=baseline), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 base, pr, output = (root / side for side in ("base", "pr", "output"))
                 path = pr / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
@@ -275,9 +275,9 @@ class CalibrationTest(unittest.TestCase):
                         for pair in range(1, 5):
                             result = destination / f"pair-{pair}-base/result.json"
                             result.parent.mkdir(parents=True)
-                            result.write_text(json.dumps({"metrics": {"explore.global.p50": 5.0}}))
+                            result.write_text(json.dumps({"metrics": {"explore.global.p50": baseline}}))
                         return 0
-                    self.assertIn("2500000L", path.read_text())
+                    self.assertIn(f"{delay}L", path.read_text())
                     self.assertIn("q.bounds == null", path.read_text())
                     destination.mkdir()
                     (destination / "verdict.json").write_text(json.dumps({

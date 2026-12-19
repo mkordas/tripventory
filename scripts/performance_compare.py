@@ -379,8 +379,12 @@ def calibrate(base, candidate, output):
                 for path in sorted(aa.glob("pair-*-base/result.json"))]
     if len(measured) not in (4, 6):
         raise ValueError("Missing A/A calibration samples")
-    # Add 50% of the observed baseline time to the actual query, not to reported numbers.
-    delay_ns = max(1_500_000, round(statistics.median(measured) * 500_000))
+    # This positive control validates end-to-end detection, not the verdict boundary.
+    # A delay close to the observed A/A variation can be inconclusive on a hosted
+    # runner even though the same revision and product thresholds behave correctly.
+    # Apply twice the A/A median (at least 3 ms) to the real disposable query;
+    # unit tests cover near-threshold paired samples without runner noise.
+    delay_ns = max(3_000_000, round(statistics.median(measured) * 2_000_000))
     path = candidate / "shared/src/commonMain/kotlin/io/tripventory/shared/explore/ExploreIndex.kt"
     original = path.read_text()
     anchor = "fun query(q: ExploreQuery, state: ExploreState): ExploreResult {"
