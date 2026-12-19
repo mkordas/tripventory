@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:369": {
-      "owner": "dot:visual1134:body:369",
-      "key": "pr:369",
-      "operation": "Update verified standalone visual evidence",
-      "expectedHead": "6da53b5800154af1981c2d3b80ed3c450752cba8",
-      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
-      "acquiredAt": "2026-12-19T10:35:05.126Z",
-      "leaseUntil": "2026-12-19T10:55:05.126Z"
-    }
-  }
+  "leases": {}
 }
