@@ -160,15 +160,26 @@ If its own model is not listed for the ticket, it stops before claiming and repo
 
 - Escalate one step (primary or economical → stronger fallback) after **one** rejected review or failed CI
   root-cause attempt on the same ticket. Do not retry the same cheap model a third time.
-- Promote the economical alternative to primary only with evidence: two consecutive accepted PRs of the same
-  ticket kind on it without review fixes.
+- Promote the economical alternative to primary only on the evidence rule below.
 - A `High` tier does not require the strongest model: the tier reflects open judgement, the profile reflects the
   cheapest reliable executor for that risk.
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual model and effort in the claim metadata. The repository has no reliable success-rate data
-  yet; do not quote invented rates. Revisit these tables after about 30 recorded claims.
+- Record the actual model and effort in the claim metadata. Do not quote invented rates.
+- **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
+  claim metadata in closed PR bodies, the PR commits and their check runs. It reports, per profile, model and
+  effort:
+  - attempts and merges
+  - the first-pass rate: merged, the first pushed head after the claim green, and no later fix push (merges
+    of `main` do not count)
+  - median fix pushes and hours to merge
+  - an estimated cost per merged PR at list price. Abandoned attempts count towards the merges they preceded.
+  The cost uses fixed token budgets per tier, so it ranks models; it is not an invoice. Flat-rate plans cost less.
+- **Change a recommendation only on enough evidence.** A profile's primary moves when both models have at least
+  10 claims of that profile in the last 90 days, and the alternative's first-pass rate is at least 15 points
+  higher or its estimated cost per merged PR at least 25 % lower at an equal or better first-pass rate.
+  Record the report in the PR that changes the table. There is no dashboard, store or scheduled job.
 
 ### Sources (read 2026-12-19; third-party unless stated)
 
