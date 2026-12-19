@@ -50,7 +50,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         saveWant("Matterhorn")
         val fulfilled = saveWant("Taj Mahal")
         val markVisited = page.locator("#entity-mark-visited")
-        // A persisted Want may update the label before the entity session leaves its busy state.
+        // Want updates the visible label before its shared mutation session is idle.
         assertThat(markVisited).isEnabled()
         markVisited.clickCompose()
         page.locator("#checkin-sheet").waitFor()

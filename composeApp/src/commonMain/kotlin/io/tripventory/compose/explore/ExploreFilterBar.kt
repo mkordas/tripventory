@@ -44,6 +44,7 @@ import io.tripventory.shared.domain.RarityTier as SharedRarityTier
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreStatusFilter
+import io.tripventory.shared.explore.filterExploreOptionsByQuery
 
 /** Compact map toolbar control for the expandable Living Atlas filter panel. */
 @Composable
@@ -239,8 +240,7 @@ private fun ExploreFacetPicker(facet: ExploreFacet, options: List<ExploreFacetOp
     val strings = LocalUiStrings.current
     val searchFocus = remember(facet) { FocusRequester() }
     var query by remember(facet) { mutableStateOf("") }
-    val needle = query.trim()
-    val visible = options.filter { it.code.contains(needle, ignoreCase = true) || it.label.contains(needle, ignoreCase = true) }
+    val visible = filterExploreOptionsByQuery(options, query, ExploreFacetOption::code, ExploreFacetOption::label)
     val radio = facet == ExploreFacet.STATUS
     Surface(
         modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().testTag("explore-facet-picker-${facet.tag}"),
