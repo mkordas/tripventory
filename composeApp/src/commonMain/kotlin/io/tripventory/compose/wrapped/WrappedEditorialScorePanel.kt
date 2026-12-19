@@ -6,6 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,7 +30,10 @@ internal fun WrappedEditorialScorePanel(
     val strings = LocalUiStrings.current
     val ids = remember(places, year) { selectedEditorialVisitIds(places, year) }
     val state = remember(ids, catalogue) { mutableStateOf<WrappedEditorialScore?>(null) }
-    LaunchedEffect(state) {
+    // Wrapped can open before the offline catalogue finishes hydrating. A verified
+    // snapshot replacement must update this private, on-screen projection.
+    val snapshotRevision by catalogue.snapshotUpdates.collectAsState()
+    LaunchedEffect(state, snapshotRevision) {
         if (ids.isEmpty()) return@LaunchedEffect
         val scores = cancellableRunCatching {
             catalogue.all().mapNotNull { row ->

@@ -73,7 +73,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertThat(summary).hasCount(0)
 
         fun selectYear(year: Int) {
-            page.locator("#wrapped-period-$year").clickComposeInMainList()
+            val yearChip = page.locator("#wrapped-period-$year")
+            assertThat(yearChip).isVisible()
+            yearChip.clickCompose(bottomInset = 112.0)
             assertThat(page.locator("#wrapped-period-$year[aria-selected=true]")).isVisible()
         }
 
