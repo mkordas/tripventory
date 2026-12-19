@@ -58,6 +58,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -847,6 +850,7 @@ private fun ExploreInteractiveMapPane(
     fun MapViewport(viewportModifier: Modifier) {
         BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
             val widthDp = maxWidth.value
+            var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
                     viewModel.onViewportMeasured(widthDp)
@@ -862,6 +866,7 @@ private fun ExploreInteractiveMapPane(
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,
                 wheelZoomRequiresModifier = true,
+                clusterBadgeObstruction = mapControlsBounds,
                 contextLayer = if (uiState.cityLayerVisible) {
                     { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
                 } else {
@@ -934,7 +939,11 @@ private fun ExploreInteractiveMapPane(
             }
 
             val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
-            Box(Modifier.align(controlsAlignment).padding(6.dp)) {
+            Box(
+                Modifier.align(controlsAlignment).padding(6.dp).onGloballyPositioned { coordinates ->
+                    mapControlsBounds = coordinates.boundsInParent()
+                }
+            ) {
                 val controlFace: @Composable (ImageVector, Boolean) -> Unit = { icon, enabled ->
                     Surface(
                         modifier = Modifier.size(32.dp),

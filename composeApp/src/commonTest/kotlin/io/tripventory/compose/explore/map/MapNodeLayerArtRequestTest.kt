@@ -1,5 +1,8 @@
 package io.tripventory.compose.explore.map
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
@@ -7,8 +10,33 @@ import io.tripventory.compose.icons.CollectibleCategory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MapNodeLayerArtRequestTest {
+    @Test
+    fun `cluster count keeps its default corner when clear and stays inside the phone map at its edges`() {
+        val viewport = Size(350f, 192f)
+        val pill = Size(29f, 18f) // e.g. a padded 999+ label, wider than its height
+        val normal = clusterCountBadgeBounds(Offset(120f, 80f), 16f, pill, viewport, null, 1f)
+        assertTrue(normal.center.x > 120f && normal.center.y > 80f)
+        assertEquals(pill.width, normal.width, 0.01f)
+        assertEquals(pill.height, normal.height, 0.01f)
+        val edge = clusterCountBadgeBounds(Offset(346f, 185f), 16f, pill, viewport, null, 1f)
+        assertTrue(edge.center.x < 346f && edge.center.y < 185f)
+        assertTrue(edge.left >= 1f && edge.top >= 1f && edge.right <= 349f && edge.bottom <= 191f)
+        assertEquals(pill.width, edge.width, 0.01f)
+        assertEquals(pill.height, edge.height, 0.01f)
+    }
+
+    @Test
+    fun `cluster count flips above the measured control row without moving the marker`() {
+        val center = Offset(239f, 133f)
+        val controls = Rect(200f, 138f, 344f, 186f)
+        val badge = clusterCountBadgeBounds(center, 16f, Size(22f, 18f), Size(350f, 192f), controls, 1f)
+        assertTrue(badge.center.y < center.y)
+        assertTrue(badge.bottom <= controls.top - 1f)
+    }
+
     @Test
     fun `clusters use the top member artwork at cluster layout size`() {
         val cluster = MapNode.Cluster(

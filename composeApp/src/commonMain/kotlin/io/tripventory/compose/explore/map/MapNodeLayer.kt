@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -313,6 +314,7 @@ fun MapNodeLayer(
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
     showSinglePlaceLabel: Boolean = false,
+    clusterBadgeObstruction: Rect? = null,
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { mapNodePaletteFor(darkTheme) }
@@ -371,6 +373,7 @@ fun MapNodeLayer(
                 emblems = emblems,
                 placeGlyphSizePx = placeGlyphSizePx,
                 clusterGlyphSizePx = clusterGlyphSizePx,
+                clusterBadgeObstruction = clusterBadgeObstruction,
             )
             if (showSinglePlaceLabel) {
                 visibleNodes.singleOrNull { it.node is MapNode.Place }?.let { item ->
@@ -445,6 +448,7 @@ private fun DrawScope.drawMapNodes(
     emblems: Map<CollectibleCategory, VectorPainter>,
     placeGlyphSizePx: Int,
     clusterGlyphSizePx: Int,
+    clusterBadgeObstruction: Rect?,
 ) {
     val placeRadius = 6.dp.toPx()
     val selectedPlaceRadius = 8.5.dp.toPx()
@@ -483,6 +487,7 @@ private fun DrawScope.drawMapNodes(
             emblems = emblems,
             placeGlyphSizePx = placeGlyphSizePx,
             clusterGlyphSizePx = clusterGlyphSizePx,
+            clusterBadgeObstruction = clusterBadgeObstruction,
         )
     }
     if (selectedItem != null) {
@@ -501,6 +506,7 @@ private fun DrawScope.drawMapNodes(
             emblems = emblems,
             placeGlyphSizePx = placeGlyphSizePx,
             clusterGlyphSizePx = clusterGlyphSizePx,
+            clusterBadgeObstruction = clusterBadgeObstruction,
         )
     }
 }
@@ -520,6 +526,7 @@ private fun DrawScope.drawSingleNode(
     emblems: Map<CollectibleCategory, VectorPainter>,
     placeGlyphSizePx: Int,
     clusterGlyphSizePx: Int,
+    clusterBadgeObstruction: Rect?,
 ) {
     val center = item.position
     when (val node = item.node) {
@@ -605,7 +612,7 @@ private fun DrawScope.drawSingleNode(
                     ),
                     dstSize = IntSize(artSide.roundToInt(), artSide.roundToInt())
                 )
-                drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle)
+                drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle, clusterBadgeObstruction)
             } else {
                 val emblem = markerFallbackCategory(item.metadata)?.let { emblems[it] }
                 if (emblem != null) {
@@ -618,7 +625,7 @@ private fun DrawScope.drawSingleNode(
                             draw(size = Size(artSide, artSide), colorFilter = ColorFilter.tint(palette.clusterText))
                         }
                     }
-                    drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle)
+                    drawClusterCountBadge(center, radius, label, palette, textMeasurer, clusterTextStyle, clusterBadgeObstruction)
                 } else {
                     drawClusterCount(center, label, clusterTextStyle, textMeasurer)
                 }
@@ -643,24 +650,69 @@ private fun DrawScope.drawClusterCount(
     )
 }
 
+/** Position the label without moving the geographic marker or its accessibility hit target. */
+internal fun clusterCountBadgeBounds(
+    center: Offset,
+    markerRadius: Float,
+    badgeSize: Size,
+    viewport: Size,
+    obstruction: Rect?,
+    inset: Float,
+): Rect {
+    val dx = markerRadius * 0.76f
+    val halfWidth = badgeSize.width / 2f
+    val halfHeight = badgeSize.height / 2f
+    fun clamp(value: Float, half: Float, length: Float): Float =
+        if (length < 2f * (half + inset)) length / 2f else value.coerceIn(half + inset, length - half - inset)
+
+    var best: Rect? = null
+    var bestOverlap = Float.POSITIVE_INFINITY
+    var bestShift = Float.POSITIVE_INFINITY
+    // Prefer the usual lower-right placement; mirror inward only when the edge or actual UI gets in the way.
+    for (quadrant in 0..3) {
+        val x = center.x + if (quadrant % 2 == 0) dx else -dx
+        val y = center.y + if (quadrant < 2) dx else -dx
+        val px = clamp(x, halfWidth, viewport.width)
+        val py = clamp(y, halfHeight, viewport.height)
+        val rect = Rect(px - halfWidth, py - halfHeight, px + halfWidth, py + halfHeight)
+        val overlap = obstruction?.let {
+            (minOf(rect.right, it.right + inset) - maxOf(rect.left, it.left - inset)).coerceAtLeast(0f) *
+                (minOf(rect.bottom, it.bottom + inset) - maxOf(rect.top, it.top - inset)).coerceAtLeast(0f)
+        } ?: 0f
+        val shift = (px - x) * (px - x) + (py - y) * (py - y)
+        if (overlap < bestOverlap || (overlap == bestOverlap && shift < bestShift)) {
+            best = rect
+            bestOverlap = overlap
+            bestShift = shift
+        }
+    }
+    return checkNotNull(best)
+}
+
 private fun DrawScope.drawClusterCountBadge(
     center: Offset,
     radius: Float,
     label: String,
     palette: MapNodePalette,
     textMeasurer: TextMeasurer,
-    clusterTextStyle: TextStyle
+    clusterTextStyle: TextStyle,
+    obstruction: Rect?,
 ) {
-    val badgeRadius = 9.dp.toPx()
-    val badgeCenter = Offset(center.x + radius * 0.76f, center.y + radius * 0.76f)
-    drawCircle(color = palette.clusterFill, radius = badgeRadius, center = badgeCenter)
-    drawCircle(color = palette.clusterTrack, radius = badgeRadius, center = badgeCenter, style = Stroke(width = 1.dp.toPx()))
+    if (center.x + radius < 0f || center.x - radius > size.width ||
+        center.y + radius < 0f || center.y - radius > size.height
+    ) return
     val measured = textMeasurer.measure(label, style = clusterTextStyle.copy(fontSize = 9.sp))
+    val height = maxOf(18.dp.toPx(), measured.size.height + 2.dp.toPx())
+    val width = maxOf(height, measured.size.width + 6.dp.toPx())
+    val bounds = clusterCountBadgeBounds(center, radius, Size(width, height), size, obstruction, 1.dp.toPx())
+    val rounding = CornerRadius(height / 2f)
+    drawRoundRect(palette.clusterFill, bounds.topLeft, bounds.size, rounding)
+    drawRoundRect(palette.clusterTrack, bounds.topLeft, bounds.size, rounding, style = Stroke(width = 1.dp.toPx()))
     drawText(
         textLayoutResult = measured,
         topLeft = Offset(
-            x = badgeCenter.x - measured.size.width * 0.5f,
-            y = badgeCenter.y - measured.size.height * 0.5f,
+            x = bounds.center.x - measured.size.width * 0.5f,
+            y = bounds.center.y - measured.size.height * 0.5f,
         ),
     )
 }
