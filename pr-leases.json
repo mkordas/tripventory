@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot-fix-1913",
-      "key": "pr:344",
-      "operation": "fix(explore): use native web search selection on Explore",
-      "expectedHead": "ab364bf39bacda1cc8e1a3d84cbdac0154023d22",
-      "baseHead": "7931857a0c1932399ff4b08012a4c9a541a022cb",
-      "acquiredAt": "2026-12-19T18:15:33.855Z",
-      "leaseUntil": "2026-12-19T18:35:33.855Z"
-    }
-  }
+  "leases": {}
 }
