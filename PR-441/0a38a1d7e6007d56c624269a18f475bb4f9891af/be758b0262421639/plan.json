@@ -1,7 +1,7 @@
 {
   "pr": 441,
-  "head": "2fc1184bc4c551619cb5079359989a216aa080e2",
-  "revision": "2fc1184bc4c551619cb5079359989a216aa080e2",
+  "head": "0a38a1d7e6007d56c624269a18f475bb4f9891af",
+  "revision": "0a38a1d7e6007d56c624269a18f475bb4f9891af",
   "spec": "auto",
   "views": [
     "explore-wide",
@@ -17,9 +17,7 @@
     "explore-filter-applied-phone",
     "explore-set-scope-wide"
   ],
-  "unmapped": [
-    "Automatic selection exceeds image budget; specify affected views."
-  ],
+  "unmapped": [],
   "viewports": {
     "explore-wide": "desktop",
     "explore-phone": "mobile",
@@ -34,5 +32,5 @@
     "explore-filter-applied-phone": "mobile",
     "explore-set-scope-wide": "desktop"
   },
-  "key": "52d83e29931a38d2"
+  "key": "be758b0262421639"
 }
