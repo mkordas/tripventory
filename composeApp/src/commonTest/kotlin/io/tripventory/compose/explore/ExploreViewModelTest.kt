@@ -413,6 +413,24 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `opening Dream Map from an expanded phone sheet shows the map`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-dream-full-sheet")
+        vm.camera.updateViewport(IntSize(390, 208), 1f)
+        vm.onViewportMeasured(390f)
+        vm.loadCatalogue(cat, "en")
+        vm.setSheetStop(ExploreSheetStop.FULL)
+
+        vm.toggleDreamMapLens()
+
+        val ui = vm.uiState.value
+        assertTrue(ui.dreamMapActive)
+        assertFalse(ui.mapHidden)
+        assertEquals(ExploreSheetStop.HALF, ui.sheetStop)
+        assertEquals(ExploreStatusFilter.WANT, ui.query.filter.status)
+    }
+
+    @Test
     fun `selecting a row from FULL sheet stop drops back to HALF and centres map`() = runTest {
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
         val vm = ExploreViewModel("acct-sheet-center")

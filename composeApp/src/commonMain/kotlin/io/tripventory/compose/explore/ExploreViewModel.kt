@@ -390,7 +390,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 dreamMapPreviousStatus = current.query.filter.status,
                 mapHidden = false,
                 showUnmapped = false,
-                sheetStop = if (sheetStop == ExploreSheetStop.PEEK) ExploreSheetStop.HALF else sheetStop,
+                sheetStop = ExploreSheetStop.HALF,
             )
         }
     }
@@ -753,7 +753,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val current = _uiState.value
         if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
-        if (!filter.queryText.isNullOrBlank()) {
+        if (current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
         } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.stateSnapshot.state)
