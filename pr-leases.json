@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:474": {
-      "owner": "recovery2053-474-doctor-count",
-      "key": "pr:474",
-      "operation": "docs(backlog): report the verified post-gate ready wave",
-      "expectedHead": "af06dbc73ba0f0e9a01a0e6cc353ec6936cc65dd",
-      "baseHead": "9aa263d2411d28525f657871d423809028347da6",
-      "acquiredAt": "2026-12-19T19:53:08.660Z",
-      "leaseUntil": "2026-12-19T20:13:08.660Z"
-    }
-  }
+  "leases": {}
 }
