@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-confirm-support-clipboard": {
+      "owner": "dot:di2336:clipboard-confirm",
+      "key": "new:defect-confirm-support-clipboard",
+      "operation": "Create support code clipboard truthfulness regression PR",
+      "expectedHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
+      "baseHead": "345da4659ea542371e18ddc4e34dcccfaad52a31",
+      "acquiredAt": "2026-12-19T22:37:19.252Z",
+      "leaseUntil": "2026-12-19T22:57:19.252Z"
+    }
+  }
 }
