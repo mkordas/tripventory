@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "visual734",
+      "key": "pr:382",
+      "operation": "fix(explore): present very close places in metres without false bearings",
+      "expectedHead": "240e2456c0ad4fa19c3ab118c5bdb9e15048f38e",
+      "baseHead": "97f7c31581ef6e1d5818823f49db7ae19637ef7b",
+      "acquiredAt": "2026-12-19T06:36:49.865Z",
+      "leaseUntil": "2026-12-19T06:56:49.865Z"
+    }
+  }
 }
