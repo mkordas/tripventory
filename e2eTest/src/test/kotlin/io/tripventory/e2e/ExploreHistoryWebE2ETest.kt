@@ -13,6 +13,33 @@ import java.util.UUID
 class ExploreHistoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `failure diagnostics find focus and bounded state inside open shadow roots`() {
+        page.setContent(
+            """
+            <div id="semantic-shell"></div>
+            <script>
+                const root = document.querySelector('#semantic-shell').attachShadow({ mode: 'open' });
+                const nested = root.appendChild(document.createElement('section')).attachShadow({ mode: 'open' });
+                nested.innerHTML = '<input id="nested-focus" value="sensitive-value" aria-label="sensitive-label">';
+                for (let i = 0; i < 16; i++) {
+                    const entry = nested.appendChild(document.createElement('button'));
+                    entry.id = 'entry-' + i;
+                    entry.setAttribute(i === 0 ? 'aria-checked' : 'aria-pressed', 'true');
+                    entry.textContent = 'sensitive-text';
+                }
+                nested.querySelector('input').focus();
+            </script>
+            """.trimIndent(),
+        )
+        val result = page.collectFailureSemantics()
+        assertTrue(result.contains("\"id\":\"nested-focus\""))
+        assertTrue(result.contains("\"id\":\"entry-0\""))
+        assertEquals(12, Regex("\"id\":\"entry-[0-9]+\"").findAll(result).count())
+        assertTrue(!result.contains("sensitive-"), "Diagnostics must not include values, labels, or text")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `cached history waits for live validation and Retry cannot start a second request`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
