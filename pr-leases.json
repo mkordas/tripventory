@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:317": {
-      "owner": "dot:retry:317:1797641982891",
-      "key": "pr:317",
-      "operation": "dock mobile serial preview below map so real component pins stay tappable",
-      "expectedHead": "8d7a1d33fcaca9a0a7372abf1a83b082d9219dd6",
-      "baseHead": "6e79629743598727f7b9f960af0f713808eb19fe",
-      "acquiredAt": "2026-12-19T00:59:45.551Z",
-      "leaseUntil": "2026-12-19T01:19:45.551Z"
-    }
-  }
+  "leases": {}
 }
