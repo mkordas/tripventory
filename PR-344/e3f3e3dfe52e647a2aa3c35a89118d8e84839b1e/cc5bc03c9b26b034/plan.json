@@ -1,8 +1,8 @@
 {
   "pr": 344,
-  "head": "624e1666427e964d380c7d194663f038cf803146",
-  "revision": "624e1666427e964d380c7d194663f038cf803146",
-  "spec": "candidate-reviewed-score-card-saved, candidate-reviewed-score-card-saved-phone, candidate-approved-score-phone, candidate-approved-score-comparison, candidate-approved-score-filter, approved-iguazu-photo-detail, wrapped-studio-editorial-score-wide, wrapped-studio-editorial-score-phone, candidate-approved-scores-retry-wide",
+  "head": "e3f3e3dfe52e647a2aa3c35a89118d8e84839b1e",
+  "revision": "e3f3e3dfe52e647a2aa3c35a89118d8e84839b1e",
+  "spec": "candidate-reviewed-score-card-saved, candidate-reviewed-score-card-saved-phone, candidate-approved-score-phone, candidate-approved-score-comparison, candidate-approved-score-filter, approved-iguazu-photo-detail, wrapped-studio-editorial-score-wide, wrapped-studio-editorial-score-phone, candidate-approved-scores-retry-wide, official-score-comparison-phone",
   "views": [
     "candidate-reviewed-score-card-saved",
     "candidate-reviewed-score-card-saved-phone",
@@ -12,7 +12,8 @@
     "approved-iguazu-photo-detail",
     "wrapped-studio-editorial-score-wide",
     "wrapped-studio-editorial-score-phone",
-    "candidate-approved-scores-retry-wide"
+    "candidate-approved-scores-retry-wide",
+    "official-score-comparison-phone"
   ],
   "unmapped": [],
   "viewports": {
@@ -23,8 +24,9 @@
     "candidate-approved-score-filter": "desktop",
     "approved-iguazu-photo-detail": "desktop",
     "candidate-approved-scores-retry-wide": "desktop",
+    "official-score-comparison-phone": "mobile",
     "wrapped-studio-editorial-score-wide": "desktop",
     "wrapped-studio-editorial-score-phone": "mobile"
   },
-  "key": "dff8ef89f198a20b"
+  "key": "cc5bc03c9b26b034"
 }
