@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
@@ -14,7 +15,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.time.Duration
-import java.util.UUID
 import java.util.regex.Pattern
 
 class WrappedWebE2ETest : WebE2ESupport() {
@@ -33,15 +33,23 @@ class WrappedWebE2ETest : WebE2ESupport() {
     }
 
     private fun exerciseEditorialScore(capture: () -> Unit) {
-        page.navigate("$webBaseUrl/#/explore")
+        // Seed the two persisted visits via the authoritative catalogue snapshot.
+        // Search ranking, localized labels and lazy rows are unrelated to this Wrapped contract.
+        val catalogueRequest = backendRequest("/api/v1/places/snapshot").timeout(Duration.ofSeconds(15)).GET().build()
+        val catalogue = httpClient.send(catalogueRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, catalogue.statusCode())
+        val places = JsonParser.parseString(catalogue.body()).asJsonObject.getAsJsonArray("places")
 
-        fun recordVisit(name: String, date: String) {
-            page.fillCompose("Search countries, cities, sights or airports", name)
-            val open = page.locator("[id^='explore-result-']")
-                .filter(Locator.FilterOptions().setHasText(name))
-                .locator("[id^='explore-place-open-']")
-            assertThat(open).hasCount(1)
-            val id = UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+        fun recordVisit(scoreSource: String, date: String): String {
+            val matches = places.map { it.asJsonObject }.filter { entry ->
+                val explore = entry.get("explore")?.takeIf { it.isJsonObject }?.asJsonObject
+                val published = explore?.get("publishedScore")?.takeIf { it.isJsonObject }?.asJsonObject
+                val score = published?.get("score")?.takeIf { it.isJsonObject }?.asJsonObject
+                score?.get("source")?.asString == scoreSource
+            }
+            assertEquals(1, matches.size, "Expected one published catalogue place for $scoreSource")
+            val place = matches.single()
+            val id = place.get("geoEntityId").asString
             val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(
@@ -49,16 +57,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
                 )).build()
             val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
             assertTrue(saved.statusCode() in 200..299, saved.body())
+            return place.get("name").asString
         }
 
-        // Two real visits with distinct reviewed scores prove the selected year
-        // changes the calculation, without depending on unrelated flight caches.
-        recordVisit("Matterhorn", "2025-06-15")
-        recordVisit("Acropolis, Athens", "2020-05-01")
+        val matterhorn = recordVisit("catalogue:matterhorn", "2025-06-15")
+        val acropolis = recordVisit("https://whc.unesco.org/en/list/404/", "2020-05-01")
         page.navigate("$webBaseUrl/#/explore/visits")
         val visitRows = page.locator("[id^='visit-timeline-entry-']")
-        assertThat(visitRows.filter(Locator.FilterOptions().setHasText("Matterhorn"))).hasCount(1)
-        assertThat(visitRows.filter(Locator.FilterOptions().setHasText("Acropolis, Athens"))).hasCount(1)
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText(matterhorn))).hasCount(1)
+        assertThat(visitRows.filter(Locator.FilterOptions().setHasText(acropolis))).hasCount(1)
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         assertThat(page.locator("#wrapped-tab-cards[aria-selected=true]")).isVisible()
