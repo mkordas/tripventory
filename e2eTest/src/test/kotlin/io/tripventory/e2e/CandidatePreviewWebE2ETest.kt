@@ -200,8 +200,17 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val dialog = page.locator("#canonical-score-dialog")
         dialog.waitFor()
-        fun comparisonSearch(value: String) = page.fillCompose("Search places", value,
-            testTagOverride = "canonical-score-compare-search")
+        fun comparisonSearch(value: String) {
+            val search = dialog.locator("#canonical-score-compare-search")
+            search.clickCompose()
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            if (search.textContent().orEmpty().trim().isNotEmpty()) {
+                page.keyboard().press("Control+A")
+                page.keyboard().press("Backspace")
+            }
+            page.keyboard().type(value)
+            assertThat(search).hasText(value)
+        }
         comparisonSearch("Acropolis")
         val acropolis = dialog.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()

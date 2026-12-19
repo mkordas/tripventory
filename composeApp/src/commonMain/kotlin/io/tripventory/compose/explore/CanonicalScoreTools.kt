@@ -1,8 +1,13 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +80,7 @@ internal fun CanonicalScoreTools(
     var expanded by remember(accountNamespace) { mutableStateOf(false) }
     var importance by remember(accountNamespace) { mutableStateOf(PersonalSightWeights.defaults) }
     var comparison by remember(accountNamespace) { mutableStateOf<List<String>>(emptyList()) }
-    var search by remember(accountNamespace) { mutableStateOf("") }
+    val search = androidx.compose.runtime.key(accountNamespace) { rememberTextFieldState() }
     val weights = remember(importance) { PersonalSightWeights.normalize(importance) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().testTag("canonical-score-tools")) {
@@ -128,10 +133,33 @@ internal fun CanonicalScoreTools(
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("canonical-score-compare-search"),
-            label = { Text(strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)) })
-        scored.asSequence().filter { it.name.contains(search, ignoreCase = true) }.take(6).forEach { place ->
+        val comparisonQuery = search.text.toString()
+        val comparisonLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                if (comparisonQuery.isEmpty()) {
+                    Text(comparisonLabel, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                BasicTextField(
+                    state = search,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth()
+                        .semantics { contentDescription = comparisonLabel }
+                        .testTag("canonical-score-compare-search"),
+                )
+            }
+        }
+        scored.asSequence()
+            .filter { it.name.contains(comparisonQuery, ignoreCase = true) || it.aliases.any { alias -> alias.contains(comparisonQuery, ignoreCase = true) } }
+            .take(6).forEach { place ->
             FilterChip(selected = place.id in comparison,
                 onClick = { comparison = if (place.id in comparison) comparison - place.id else (comparison + place.id).takeLast(2) },
                 label = { Text(place.name) },
