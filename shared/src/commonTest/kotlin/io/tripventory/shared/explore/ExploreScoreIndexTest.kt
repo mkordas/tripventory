@@ -49,4 +49,28 @@ class ExploreScoreIndexTest {
         val result = index.query(query, ExploreState())
         assertEquals((1..10).map { "place-$it" }.toSet(), result.ids.toSet())
     }
+    @Test
+    fun independentScoresAppearOnMapAndInSearchWithoutPersonalMembership() {
+        val museum = place("sight:technik-museum-sinsheim", 915).copy(
+            canRecordVisit = false, aliases = listOf("Aircraft museum Sinsheim"),
+        )
+        val canonical = place("canonical-colosseum", 952, 2)
+        val index = ExploreIndex(listOf(museum, canonical))
+        val status = ExploreState()
+        val editorial = ExploreQuery(filter = ExploreFilter(queryText = "aircraft museum"))
+        assertEquals(listOf(museum.id), index.query(editorial, status).ids)
+        assertEquals(listOf(museum.id), index.nodes(editorial, status, 10).map { (it as MapNode.Place).id })
+        val unvisited = ExploreQuery(filter = ExploreFilter(status = ExploreStatusFilter.NOT_BEEN))
+        assertEquals(listOf(canonical.id), index.query(unvisited, status).ids)
+    }
+
+    @Test
+    fun legacyNonOfficialRankDoesNotEnterAnOfficialTopPrefix() {
+        val value = place("legacy", 990)
+        val unranked = value.copy(publishedScore = requireNotNull(value.publishedScore).copy(
+            rank = 1, ordinal = 1, rankedCount = 99, officialRank = false,
+        ))
+        val query = ExploreQuery(filter = ExploreFilter(topScoreCount = 10))
+        assertEquals(emptyList(), ExploreIndex(listOf(unranked)).query(query, ExploreState()).ids)
+    }
 }

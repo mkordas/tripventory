@@ -16,6 +16,10 @@ class ExploreCatalogue private constructor(
 ) {
     val index = ExploreIndex(places)
 
+    /** Editorial subjects enrich discovery without changing the validated visit edition or its profiles. */
+    fun withDiscoveryPlaces(places: List<ExplorePlace>): ExploreCatalogue =
+        ExploreCatalogue(version, places, visitProfiles)
+
     /** Profile lookup for the on-device detector; absent means the place cannot be detected. */
     fun visitProfile(placeId: String): VisitProfile? = visitProfiles[placeId]
 

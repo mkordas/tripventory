@@ -79,6 +79,7 @@ object AppRoutes {
                         ?.removePrefix("overviewRoot=")?.takeIf(::isUuid)?.lowercase()
                     AppRoute.EntityCard(second.lowercase(), root, root == null && "from=flight-records" in query.split('&'))
                 }
+                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
                 else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
             }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
@@ -93,6 +94,14 @@ object AppRoutes {
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             else -> DEFAULT
         }
+    }
+
+    /** Editorial IDs are read-only details, never accepted as flight-record or capture UUIDs. */
+    fun isEditorialSubject(id: String): Boolean {
+        val scope = id.substringBefore(':')
+        val slug = id.substringAfter(':', "")
+        return scope in setOf("sight", "unesco", "curated") && slug.length in 1..160 &&
+            slug.all { it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '_' }
     }
 
     private fun isIsoDay(value: String): Boolean = runCatching { kotlinx.datetime.LocalDate.parse(value) }.isSuccess && value.length == 10

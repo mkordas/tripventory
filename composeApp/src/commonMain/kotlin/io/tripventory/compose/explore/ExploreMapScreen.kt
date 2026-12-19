@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.DreamMapLens
@@ -126,6 +127,8 @@ internal fun ExploreMapScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val editorial by viewModel.editorial.collectAsState()
+    LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
@@ -360,6 +363,18 @@ internal fun ExploreMapScreen(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (editorial.loading && !editorial.loaded) {
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
+        }
+        if (editorial.failed) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
+                TextButton(
+                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
+                    modifier = Modifier.testTag("editorial-sights-retry"),
+                ) { Text(strings.text(UiText.STATE_RETRY)) }
+            }
+        }
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Keep search usable when the preview action is present beside the translated map controls.
             val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
@@ -814,9 +829,10 @@ private fun ExploreInteractiveMapPane(
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
 
-    LaunchedEffect(api, active, requestedId, previewAttempt) {
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
+        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
         cancellableRunCatching { api.entityDetail(requestedId) }
             .onSuccess { detail ->
                 if (viewModel.uiState.value.selectedPlaceId == requestedId) {

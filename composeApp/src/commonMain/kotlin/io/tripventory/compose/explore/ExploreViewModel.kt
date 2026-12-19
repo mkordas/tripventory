@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
@@ -140,6 +141,33 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var preFilterCamera: CameraBookmark? = null
     private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
+    private var canonicalCatalogue: ExploreCatalogue? = null
+    private val editorialMutex = Mutex()
+    private val _editorial = MutableStateFlow(EditorialSightLoad())
+    val editorial = _editorial.asStateFlow()
+
+    suspend fun loadEditorialSights(api: TravelDataApi, forceRefresh: Boolean = false) {
+        editorialMutex.withLock {
+            if (!forceRefresh && _editorial.value.loaded) return
+            _editorial.value = _editorial.value.copy(loading = true, failed = false)
+            try {
+                cancellableRunCatching { api.editorialSights() }.onSuccess { rows ->
+                    val needsFraming = _uiState.value.displayedIds.isEmpty() &&
+                        !_uiState.value.query.filter.queryText.isNullOrBlank()
+                    _editorial.value = EditorialSightLoad(rows = rows, loaded = true)
+                    canonicalCatalogue?.let { base -> updateState { copy(catalogue = base.withEditorialSights(rows)) } }
+                    if (needsFraming && _uiState.value.catalogue != null) resetCamera()
+                }.onFailure { _editorial.value = _editorial.value.copy(failed = true) }
+            } finally {
+                _editorial.value = _editorial.value.copy(loading = false)
+            }
+        }
+    }
+
+    private fun displayCatalogue(base: ExploreCatalogue): ExploreCatalogue {
+        canonicalCatalogue = base
+        return base.withEditorialSights(_editorial.value.rows)
+    }
     private val canonicalAttractionSetCodes = setOf(
         "WORLD_ICONS_250", "WORLD_UNESCO", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
         "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS",
@@ -171,17 +199,18 @@ internal class ExploreViewModel(val accountNamespace: String) {
             if (!sameEdition) refreshAttempted = false
             if (cached != null) {
                 loadedLocale = locale
+                val display = displayCatalogue(cached)
                 val today = Clock.System.now().toString().substringBefore('T')
                 updateState {
                     copy(
-                        catalogue = cached,
+                        catalogue = display,
                         catalogueLoading = false,
                         catalogueFresh = sameEdition && catalogueFresh,
                         catalogueError = null,
                         catalogueLoadedDate = catalogueLoadedDate ?: today,
                     )
                 }
-                applyInitialFilterFramingIfNeeded(cached)
+                applyInitialFilterFramingIfNeeded(display)
             } else if (previous == null) {
                 updateState { copy(catalogueLoading = true, catalogueOffline = false, catalogueError = null) }
             }
@@ -200,10 +229,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
                             val confirmed = validated.version == outcome.version
                             refreshAttempted = confirmed
                             loadedLocale = locale
+                            val display = displayCatalogue(validated)
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
-                                    catalogue = validated,
+                                    catalogue = display,
                                     catalogueLoading = false,
                                     catalogueFresh = confirmed,
                                     catalogueOffline = false,
@@ -211,12 +241,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                     catalogueLoadedDate = today,
                                 )
                             }
-                            applyInitialFilterFramingIfNeeded(validated)
+                            applyInitialFilterFramingIfNeeded(display)
                         } else {
                             // Never replace a verified offline edition with an unvalidated copy.
                             updateState {
                                 copy(
-                                    catalogue = previous ?: cached,
+                                    catalogue = previous ?: cached?.withEditorialSights(_editorial.value.rows),
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,
@@ -232,12 +262,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
                             ?: cancellableRunCatching { placeCatalogue.exploreCatalogue(locale) }.getOrNull()
                         val confirmed = current != null && current.version == outcome.version
                         if (current != null) {
+                            val display = displayCatalogue(current)
                             refreshAttempted = confirmed
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
                                 copy(
-                                    catalogue = current,
+                                    catalogue = display,
                                     catalogueLoading = false,
                                     catalogueFresh = confirmed,
                                     catalogueOffline = false,
@@ -245,12 +276,12 @@ internal class ExploreViewModel(val accountNamespace: String) {
                                     catalogueLoadedDate = catalogueLoadedDate ?: today,
                                 )
                             }
-                            applyInitialFilterFramingIfNeeded(current)
+                            applyInitialFilterFramingIfNeeded(display)
                         } else {
                             refreshAttempted = false
                             updateState {
                                 copy(
-                                    catalogue = cached ?: previous,
+                                    catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                     catalogueLoading = false,
                                     catalogueFresh = false,
                                     catalogueOffline = false,
@@ -262,7 +293,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     PlaceRefreshResult.QuotaExceeded -> {
                         updateState {
                             copy(
-                                catalogue = cached ?: previous,
+                                catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                 catalogueLoading = false,
                                 catalogueFresh = false,
                                 catalogueOffline = false,
@@ -273,7 +304,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     is PlaceRefreshResult.Failed -> {
                         updateState {
                             copy(
-                                catalogue = cached ?: previous,
+                                catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                                 catalogueLoading = false,
                                 catalogueFresh = false,
                                 catalogueOffline = true,
@@ -285,7 +316,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             }.onFailure { err ->
                 updateState {
                     copy(
-                        catalogue = cached ?: previous,
+                        catalogue = cached?.withEditorialSights(_editorial.value.rows) ?: previous,
                         catalogueLoading = false,
                         catalogueFresh = false,
                         catalogueOffline = true,

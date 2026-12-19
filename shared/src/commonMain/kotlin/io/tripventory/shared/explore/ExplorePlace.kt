@@ -38,6 +38,8 @@ data class ExplorePlace(
     /** Backend-resolved continent codes (e.g. `"EU"`, `"AS"`), never inferred on clients. */
     val continentCodes: List<String> = emptyList(),
     val publishedScore: PublishedSightScore? = null,
+    val canRecordVisit: Boolean = true,
+    val aliases: List<String> = emptyList(),
 ) {
     /** Valid primary coordinate, or null when missing or out of WGS-84 range. */
     val primaryPoint: GeoPoint?

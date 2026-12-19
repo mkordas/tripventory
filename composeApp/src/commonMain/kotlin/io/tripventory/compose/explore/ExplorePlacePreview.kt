@@ -100,8 +100,8 @@ internal fun ExplorePlacePreview(
     val session = LocalExploreActions.current
     val stateKnown = snapshot.serverRevision != null
     val inkState = snapshot.state.inkStateOf(place.id)
-    val actionModel = remember(snapshot, place.id, session) {
-        session?.takeIf { stateKnown && !snapshot.editionMismatch }?.model(snapshot, place.id)
+    val actionModel = remember(snapshot, place.id, place.canRecordVisit, session) {
+        session?.takeIf { place.canRecordVisit && stateKnown && !snapshot.editionMismatch }?.model(snapshot, place.id)
     }
     val canonicalArtKey = detail?.artKey?.takeIf { it.isNotBlank() } ?: place.artKey
     val countryNames = remember(place, detail) {
@@ -221,6 +221,7 @@ internal fun ExplorePlacePreview(
                 ) {
                     place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
                     place.rarity?.let { rarity -> RarityBadge(rarity) }
+                    place.publishedScore?.let { SightScoreBadge(it.score) }
                 }
                 val categoryCode = place.categoryCode?.takeIf {
                     it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")

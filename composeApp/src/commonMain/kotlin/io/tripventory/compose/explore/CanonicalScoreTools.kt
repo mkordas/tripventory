@@ -99,7 +99,8 @@ internal fun CanonicalScoreTools(
             }
         }
         val top = uiState.query.filter.topScoreCount
-        val availableSizes = SightRanking.supportedSizes.filter { it <= scored.size || it == top }
+        val officialCount = scored.count { it.publishedScore?.officialRank == true }
+        val availableSizes = SightRanking.supportedSizes.filter { it <= officialCount || it == top }
         if (availableSizes.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 availableSizes.forEach { count ->
@@ -205,11 +206,12 @@ internal fun CanonicalScoreTools(
         Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("canonical-score-compare-search"),
-            label = { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_SEARCH)) })
+            label = { Text(strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)) })
         scored.asSequence().filter { it.name.contains(search, ignoreCase = true) }.take(6).forEach { place ->
             FilterChip(selected = place.id in comparison,
                 onClick = { comparison = if (place.id in comparison) comparison - place.id else (comparison + place.id).takeLast(2) },
-                label = { Text(place.name) })
+                label = { Text(place.name) },
+                modifier = Modifier.testTag("canonical-score-compare-choice-${place.id}"))
         }
         val pair = comparison.mapNotNull { id -> scored.firstOrNull { it.id == id } }
         if (pair.size == 2) {

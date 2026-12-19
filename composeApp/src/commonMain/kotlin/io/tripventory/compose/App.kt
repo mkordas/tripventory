@@ -827,11 +827,24 @@ fun App(
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
-                        io.tripventory.compose.explore.EntityDetailPage(
+                        val mapModel = remember(accountNamespace) {
+                            io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                        }
+                        val editorial by mapModel.editorial.collectAsState()
+                        LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
+                        if (AppRoutes.isEditorialSubject(card.entityId)) {
+                            io.tripventory.compose.explore.EditorialSightDetail(
+                                subjectId = card.entityId,
+                                state = editorial,
+                                onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
+                                onBack = { navigate(AppRoute.Explore()) },
+                            )
+                        } else io.tripventory.compose.explore.EntityDetailPage(
                             api = entityDetailApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
+                            officialScore = editorial.rows.firstOrNull { it.canonicalEntityId == card.entityId }?.publishedScore,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },

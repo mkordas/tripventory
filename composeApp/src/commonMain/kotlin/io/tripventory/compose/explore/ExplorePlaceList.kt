@@ -356,9 +356,9 @@ private fun ExplorePlaceRow(
 ) {
     val strings = LocalUiStrings.current
     val session = LocalExploreActions.current
-    val bulkOn = session?.selecting == true
-    val bulkMarked = session != null && session.selecting && place.id in session.selected
-    val model = if (session != null && stateKnown && !snapshot.editionMismatch) session.model(snapshot, place.id) else null
+    val bulkOn = session?.selecting == true && place.canRecordVisit
+    val bulkMarked = bulkOn && session != null && place.id in session.selected
+    val model = if (place.canRecordVisit && session != null && stateKnown && !snapshot.editionMismatch) session.model(snapshot, place.id) else null
     var artReady by remember(place.id, place.artKey) { mutableStateOf(false) }
     val artState = inkState.toArtInkState()
     val rowTag = "explore-result-${place.id}" + if (artReady) "-art-ready-${artState.name.lowercase()}" else ""
@@ -426,7 +426,7 @@ private fun ExplorePlaceRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (stateKnown) {
+                    if (stateKnown && place.canRecordVisit) {
                         val (stateLabel, stateColor) = when (inkState) {
                             InkState.INKED -> strings.text(UiTextWorld.EXPLORE_STATE_INKED) to TripventorySemanticColors.success
                             InkState.WANT -> strings.text(UiTextWorld.EXPLORE_STATE_WANT) to TripventorySemanticColors.warning
@@ -443,7 +443,7 @@ private fun ExplorePlaceRow(
                     }
                     if (secondaryMeta.isNotEmpty()) {
                         Text(
-                            text = if (stateKnown) "· $secondaryMeta" else secondaryMeta,
+                            text = if (stateKnown && place.canRecordVisit) "· $secondaryMeta" else secondaryMeta,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

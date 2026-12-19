@@ -36,7 +36,6 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `candidate map loads searches restores and revalidates the research snapshot`() = withFailureArtifact {
         openPreview()
         assertThat(page.locator("#candidate-preview-count")).containsText("candidate places")
-        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
         captureEvidence("candidate-preview-wide")
 
         page.fillCompose("Search candidate places", "krakow", testTagOverride = "candidate-preview-search")
@@ -76,8 +75,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `official scores recover independently and candidate search still accepts the keyboard`() = withFailureArtifact {
-        val scorePath = "**/api/v1/explore/candidate-preview/approved-scores"
+    fun `official scores recover independently and atlas search still accepts the keyboard`() = withFailureArtifact {
+        val scorePath = "**/api/v1/explore/editorial-sights"
         var initialScores: Route? = null
         var scoreRequests = 0
         var geometryRequests = 0
@@ -100,19 +99,20 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
         page.onConsoleMessage(expectedScoreDiagnostic)
         page.onRequest { request ->
-            if (request.url().endsWith("/api/v1/explore/candidate-preview")) geometryRequests++
+            if (request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests++
         }
         page.route(scorePath) { route ->
             if (++scoreRequests == 1) initialScores = route else route.resume()
         }
         try {
-            openPreview()
+            page.navigate("$webBaseUrl/#/explore/map")
+            val map = page.locator("#explore-map-screen")
+            map.waitFor()
+            page.locator("#explore-sight-map").waitFor()
             page.waitForCondition { initialScores != null }
-            val loading = page.locator("#candidate-preview-scores-loading")
-            val retry = page.locator("#candidate-preview-scores-retry")
-            val sort = page.locator("#candidate-preview-score-sort")
+            val loading = page.locator("#editorial-sights-loading")
+            val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
-            assertThat(sort).hasCount(0)
             val loadedGeometry = geometryRequests
             val failedRequest = checkNotNull(initialScores)
             val failedUrl = failedRequest.request().url()
@@ -125,33 +125,33 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
                 page.waitForCondition { handledInjectedDiagnostic }
             }
 
-            assertThat(page.locator("#candidate-preview-scores-failed")).isVisible()
-            assertThat(page.locator("#candidate-preview-map")).isVisible()
+            assertThat(retry).isVisible()
+            assertThat(page.locator("#explore-sight-map")).isVisible()
             assertThat(retry).isEnabled()
             retry.scrollComposeInMainList()
             captureEvidence("candidate-approved-scores-retry-wide")
             retry.clickComposeInMainList()
-            sort.waitFor()
             assertThat(retry).hasCount(0)
+            assertThat(loading).hasCount(0)
             assertEquals(2, scoreRequests)
             assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
 
-            val search = page.locator("#candidate-preview-search")
+            val search = page.locator("#explore-omni-search")
             // This helper clicks the actual Compose field and waits for the backing input to
             // accept keyboard events; a pointer hit is not yet a ready editor on Wasm.
-            page.fillCompose("Search candidate places", "no match xvzz0", testTagOverride = "candidate-preview-search")
+            page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
             assertThat(search).hasText("no match xvzz0")
-            assertThat(page.locator("#candidate-preview-empty")).isVisible()
+            assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
             // Do not call fillCompose again: prove that the same editor retains keyboard focus.
             page.keyboard().press("Control+A")
             page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            page.keyboard().insertText("Ha Long Bay")
-            assertThat(search).hasText("Ha Long Bay")
-            val result = page.locator("#candidate-preview-item-ha-long-bay")
+            page.keyboard().insertText("Technik Museum Sinsheim")
+            assertThat(search).hasText("Technik Museum Sinsheim")
+            val result = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
             result.waitFor()
-            assertThat(page.locator("#candidate-preview-empty")).hasCount(0)
+            assertThat(page.locator("#explore-empty-search-everywhere")).hasCount(0)
             result.clickComposeInMainList()
-            assertThat(page.locator("#candidate-preview-detail #sight-score-profile")).containsText("Tripventory Score")
+            assertThat(page.locator("#editorial-sight-detail #sight-score-profile")).containsText("rated places")
         } finally {
             page.offConsoleMessage(expectedScoreDiagnostic)
             page.unroute(scorePath)
@@ -161,54 +161,69 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `a regular account sees an approved candidate score without enabling the private pilot`() = withFailureArtifact {
-        openPreview()
-        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
-        assertThat(page.locator("#candidate-preview-score-sort")).isVisible()
-        page.fillCompose("Search candidate places", "Ha Long Bay", testTagOverride = "candidate-preview-search")
-        page.locator("#candidate-preview-item-ha-long-bay").clickComposeInMainList()
-        val profile = page.locator("#candidate-preview-detail #sight-score-profile")
-        assertThat(profile).containsText("Tripventory Score")
+    fun `a regular account sees an exact independently rated site in normal Explore`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        assertThat(page.locator("#explore-candidate-preview-toggle")).hasCount(0)
+        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
+        val item = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
+        assertThat(item).hasCount(1)
+        assertThat(item).containsText("Technik Museum Sinsheim")
+        assertThat(item.locator("[id^='explore-actions-']")).hasCount(0)
+        val marker = page.locator("[id='explore-map-node-p:sight:technik-museum-sinsheim']")
+        marker.waitFor()
+        marker.clickCompose()
+        page.locator("[id='explore-preview-open-sight:technik-museum-sinsheim']").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/sight:technik-museum-sinsheim") }
+        val detail = page.locator("#editorial-sight-detail")
+        assertThat(detail.locator("#sight-score-profile")).containsText("rated places")
+        assertThat(detail.locator("#entity-mark-visited")).hasCount(0)
+        assertThat(detail.locator("#entity-no-visits")).hasCount(0)
+        page.reload()
+        val profile = page.locator("#editorial-sight-detail #sight-score-profile")
+        assertThat(profile).containsText("rated places")
         profile.scrollComposeInMainList()
         captureEvidence("candidate-approved-score-phone")
     }
 
     @Test
     @Tag("smoke")
-    fun `approved candidates can be compared and filtered by their exact score`() = withFailureArtifact {
-        openPreview()
-        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
-        val sort = page.locator("#candidate-preview-score-sort")
-        assertThat(sort).isVisible()
+    fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val tools = page.locator("#canonical-score-tools")
+        tools.waitFor()
+        tools.locator("#canonical-score-more").clickComposeInMainList()
 
-        fun search(value: String) = page.fillCompose("Search candidate places", value,
-            testTagOverride = "candidate-preview-search")
-        val haLong = page.locator("#candidate-preview-item-ha-long-bay")
-        val yellowstone = page.locator("#candidate-preview-item-yellowstone")
-        search("Ha Long Bay")
-        haLong.clickComposeInMainList()
-        page.locator("#candidate-preview-compare-select").clickComposeInMainList()
-        search("Yellowstone")
-        yellowstone.clickComposeInMainList()
+        fun comparisonSearch(value: String) = page.fillCompose("Search places", value,
+            testTagOverride = "canonical-score-compare-search")
+        comparisonSearch("Acropolis")
+        val acropolis = tools.locator("[id^='canonical-score-compare-choice-']")
+            .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
+        acropolis.clickComposeInMainList()
+        comparisonSearch("Technik Museum Sinsheim")
+        tools.locator("[id='canonical-score-compare-choice-sight:technik-museum-sinsheim']").clickComposeInMainList()
 
-        val comparison = page.locator("#candidate-preview-detail #sight-score-comparison")
-        assertThat(comparison).containsText("Ha Long Bay")
-        assertThat(comparison).containsText("Yellowstone")
+        val comparison = tools.locator("#sight-score-comparison")
+        assertThat(comparison).containsText("Acropolis")
+        assertThat(comparison).containsText("Technik Museum Sinsheim")
         for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
             assertThat(comparison).containsText(criterion)
         }
         comparison.scrollComposeInMainList()
         captureEvidence("candidate-approved-score-comparison")
 
-        page.locator("#candidate-preview-detail-close").clickComposeInMainList()
-        sort.clickComposeInMainList()
-        val threshold = page.locator("#candidate-preview-score-min-980")
+        val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
-        assertThat(yellowstone).isVisible() // Exact 9.801 qualifies at 9.8.
-        search("Ha Long Bay")
-        assertThat(page.locator("#candidate-preview-empty")).isVisible()
-        assertThat(haLong).hasCount(0) // Exact 9.6245 falls below 9.8.
-        page.locator("#candidate-preview-empty").scrollComposeInMainList()
+        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
+        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
+        val empty = page.locator("#explore-empty-search-everywhere")
+        assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
+        assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
+        empty.scrollComposeInMainList()
         captureEvidence("candidate-approved-score-filter")
     }
 
@@ -343,7 +358,11 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    /** Compatibility calibration tests use the explicit owner surface, never the ordinary Explore route. */
     private fun openPreview() {
+        page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
+        }
         page.navigate("$webBaseUrl/#/explore")
         openPreviewFromMapToolbar()
         page.locator("#candidate-preview-map").waitFor()

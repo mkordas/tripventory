@@ -83,6 +83,7 @@ class ExploreIndex(
                 setCodes = p.setCodes.toList(),
                 componentPoints = p.componentPoints.toList(),
                 continentCodes = p.continentCodes.toList(),
+                aliases = p.aliases.toList(),
             )
         }
 
@@ -169,8 +170,8 @@ class ExploreIndex(
         for (entry in entries) {
             if (!entry.mappable) {
                 if (hasStatic && !compiledFilter.matchesStatic(entry)) continue
-                val inkState = state.inkStateOf(entry.place.id)
-                if (hasStatusFilter && !compiledFilter.matchesStatus(inkState)) continue
+                val inkState = if (entry.place.canRecordVisit) state.inkStateOf(entry.place.id) else InkState.GHOST
+                if (hasStatusFilter && !compiledFilter.matchesStatus(inkState, entry.place.canRecordVisit)) continue
                 unmappedMatched.add(entry)
                 if (inkState == InkState.INKED || inkState == InkState.GO_AGAIN) unmappedBeen++
                 if (inkState == InkState.WANT || inkState == InkState.GO_AGAIN) unmappedWant++
@@ -180,8 +181,8 @@ class ExploreIndex(
             if (onlyUnmapped) continue
             if (bounds != null && entry.visibleAnchor(bounds) == null) continue
             if (hasStatic && !compiledFilter.matchesStatic(entry)) continue
-            val inkState = state.inkStateOf(entry.place.id)
-            if (hasStatusFilter && !compiledFilter.matchesStatus(inkState)) continue
+            val inkState = if (entry.place.canRecordVisit) state.inkStateOf(entry.place.id) else InkState.GHOST
+            if (hasStatusFilter && !compiledFilter.matchesStatus(inkState, entry.place.canRecordVisit)) continue
 
             mappedMatched.add(entry)
             if (inkState == InkState.INKED || inkState == InkState.GO_AGAIN) mappedBeen++
@@ -269,8 +270,8 @@ class ExploreIndex(
             if (!entry.mappable) continue
             if (hasStatic && !compiledFilter.matchesStatic(entry)) continue
             val anchor = entry.visibleAnchor(bounds) ?: continue
-            val inkState = state.inkStateOf(entry.place.id)
-            if (!compiledFilter.matchesStatus(inkState)) continue
+            val inkState = if (entry.place.canRecordVisit) state.inkStateOf(entry.place.id) else InkState.GHOST
+            if (!compiledFilter.matchesStatus(inkState, entry.place.canRecordVisit)) continue
 
             val px = anchor.mx * worldDp
             val py = anchor.my * worldDp
@@ -411,8 +412,8 @@ class ExploreIndex(
             if (entry.components.isEmpty()) continue
             if (!compiledFilter.matchesStatic(entry)) continue
             val anchor = entry.visibleAnchor(bounds) ?: continue
-            val inkState = state.inkStateOf(entry.place.id)
-            if (!compiledFilter.matchesStatus(inkState)) continue
+            val inkState = if (entry.place.canRecordVisit) state.inkStateOf(entry.place.id) else InkState.GHOST
+            if (!compiledFilter.matchesStatus(inkState, entry.place.canRecordVisit)) continue
             appendExtraComponents(entry, anchor, bounds, out)
         }
         return out
@@ -696,13 +697,18 @@ class ExploreIndex(
                 (p.publishedScore?.score?.orderedValue(minimumScoreDimension) ?: -1) < minimumScore * 100) return false
             if (topScoreCount != null) {
                 val score = p.publishedScore ?: return false
-                if (score.rankedCount < topScoreCount || score.ordinal > topScoreCount) return false
+                if (!score.officialRank || score.rankedCount < topScoreCount || score.ordinal > topScoreCount) return false
             }
             if (queryTokens != null && !matchesText(entry, queryTokens)) return false
             return true
         }
 
-        fun matchesStatus(inkState: InkState): Boolean = when (status) {
+        fun matchesStatus(inkState: InkState, canRecordVisit: Boolean): Boolean = when {
+            !canRecordVisit -> status == ExploreStatusFilter.ALL
+            else -> matchesCollectibleStatus(inkState)
+        }
+
+        private fun matchesCollectibleStatus(inkState: InkState): Boolean = when (status) {
             ExploreStatusFilter.ALL -> true
             ExploreStatusFilter.NOT_BEEN -> inkState == InkState.GHOST || inkState == InkState.WANT
             ExploreStatusFilter.WANT -> inkState == InkState.WANT || inkState == InkState.GO_AGAIN
@@ -715,7 +721,7 @@ class ExploreIndex(
                 val hitName = entry.nameTokens.any { it.startsWith(token) } || entry.foldedName.contains(token)
                 val upperToken = token.uppercase()
                 val hitCountry = entry.place.countryIso3.any { it.trim().uppercase().startsWith(upperToken) }
-                if (!hitName && !hitCountry) return false
+                if (!hitName && !hitCountry && entry.place.aliases.none { ExploreText.fold(it).contains(token) }) return false
             }
             return true
         }

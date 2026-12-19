@@ -104,6 +104,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    officialScore: io.tripventory.shared.api.PublishedSightScore? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -384,15 +385,15 @@ internal fun EntityDetailPage(
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
-                card.publishedScore?.let { published ->
+                (officialScore ?: card.publishedScore)?.let { published ->
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
                         SightScoreProfile(
                             score = published.score,
-                            heading = strings.text(
+                            heading = if (published.officialRank) strings.text(
                                 UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
-                            ),
+                            ) else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }
