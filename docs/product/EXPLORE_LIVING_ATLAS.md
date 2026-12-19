@@ -99,6 +99,6 @@ Canonical `GeoEntity` identity; read-time propagation to city and country; Tiers
 
 ## Release gates
 
-- **TV-836** — map, Been/Want, featured original art and labelled fallback elsewhere. Preserve Android, iOS and Web qualification; first usable delivery is owner-only private Web from protected main (TV-900). Qualified CARTO under TV-888 is mandatory; ATLAS remains the runtime fallback, not a standalone first release. Full-catalogue art (TV-901) and the private ratings pilot (TV-899) do not gate this delivery.
+- **TV-836** — map, Been/Want, featured original art and labelled fallback elsewhere. Preserve Android, iOS and Web qualification; first usable delivery is owner-only private Web from protected main (TV-900). Qualified CARTO under TV-888 is mandatory; ATLAS remains the runtime fallback, not a standalone first release. Full-catalogue art (TV-901) and private calibration (TV-899) do not gate this delivery. The separate TV-902 implementation ships reviewed editorial scores from the repository to every signed-in app account; it does not change the private deployment checks.
 - **TV-825 → TV-889** — automatic visits, per platform, after positive field/privacy qualification and recorded release evidence under OD-40.
 - P1 lenses and exports ship independently once their prerequisites are in.

@@ -1,4 +1,4 @@
-# Tripventory Score v0.3 — pilot, not a published ranking (TV-902)
+# Tripventory Score v0.3 — reviewed editorial ratings (TV-902)
 
 The owner chose youthful names and a five-dimensional model. Retain the v0.2
 calibration and staging schema as historical, not as v0.3 data. Never copy Appeal
@@ -19,12 +19,15 @@ Weighted numerator uses integers, 0..100000 (score * 10000). Compare exact
 values; round half-up to one visible decimal for the locale only. Filters compare unrounded scores. Exact ties remain legitimate and use canonical ID for stable ordering; never adjust scores merely to break ties. Do not rank using rounded values,
 number of visitors, entrance fees, accessibility, rarity or travel points.
 
-Keep real pilot rows in private owner evidence outside the public repository,
-general candidate-preview API, and general offline cache. Only approved editorial rows may enter the approved catalogue overlay; signed-in readers see that overlay without owner pilot access. Owner-only access, if added, must be enforced on the
-server and use isolated storage. Pilot scores cannot establish membership,
-rank, visits or TP; independent review and owner agreement on anchors are
-mandatory before reviewed data can enter the canonical catalogue. Re-score missing candidates in
-batches, with blind comparison across types and continents; never extrapolate.
+Keep raw TV-899 calibration judgments, worksheets and optional personal TSVs
+outside Git, the candidate-preview API and the geometry cache. TV-902 ships the
+[reviewed editorial seed](../../../backend/src/main/resources/catalogue/approved-sight-score-seeds.tsv)
+in Git from the first implementation. Every signed-in app account can view
+these scores without owner entitlement or a manual import; owner-only access
+applies to personal TSVs, not editorial ratings. Startup seeds eligible exact
+canonical identities without overwriting existing operator edits. Candidate-only
+ratings cannot establish canonical rank, membership, visits or TP. Re-score
+missing candidates in batches and review factual anchors; never extrapolate.
 Crowd density can modestly affect only Vibe when typical on-site crowding changes
 the immediate atmosphere; do not score popularity, ticket wait, access, or the
 visitor count, and do not deduct a second time from another dimension. For
