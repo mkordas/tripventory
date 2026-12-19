@@ -1,7 +1,7 @@
 {
   "pr": 391,
-  "head": "db0715dc35af38da42297ce935c640eba321b3a5",
-  "revision": "db0715dc35af38da42297ce935c640eba321b3a5",
+  "head": "6f91531c4ff4a3cb3ad58423cc52156a0d83b36b",
+  "revision": "6f91531c4ff4a3cb3ad58423cc52156a0d83b36b",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -24,7 +24,8 @@
     "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/StepDateFields.kt"
   ],
   "viewports": {
     "country-history-wide": "desktop",
@@ -39,5 +40,5 @@
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile"
   },
-  "key": "e80ac7c054ca6e09"
+  "key": "39d74b06f77bdf8d"
 }
