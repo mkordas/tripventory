@@ -79,12 +79,13 @@ internal fun rememberCollectedLandmarkGlyphs(pins: List<CollectedLandmarkPin>, d
 }
 
 /**
- * Draws each pin as a small round marker with a generic attraction star. The size is in screen pixels (divided by [invZoom] inside
- * the zoomed transform), so markers keep the same size when the map is zoomed. The [selectedId] marker is drawn in [selectedFill].
+ * Draws each pin with its signature art, or its category emblem when that art is unavailable. The size is in screen pixels
+ * (divided by [invZoom] inside the zoomed transform), so markers keep the same size when the map is zoomed.
+ * The [selectedId] marker is drawn in [selectedFill].
  */
 internal fun DrawScope.drawCollectedLandmarkPins(
     pins: List<Pair<CollectedLandmarkPin, Pair<Float, Float>>>,
-    icon: Painter,
+    icons: Map<CollectibleCategory, Painter>,
     invZoom: Float,
     fill: Color,
     selectedId: String?,
@@ -93,7 +94,6 @@ internal fun DrawScope.drawCollectedLandmarkPins(
 ) {
     val radius = 5.dp.toPx() * invZoom
     val outline = 1.2.dp.toPx() * invZoom
-    val glyph = radius * 1.3f
     pins.forEach { (pin, projected) ->
         val x = projected.first * size.width
         val y = projected.second * size.height
@@ -112,10 +112,18 @@ internal fun DrawScope.drawCollectedLandmarkPins(
             }) { drawImage(art) }
             return@forEach
         }
-        drawCircle(Color.White, radius = radius + outline, center = Offset(x, y))
-        drawCircle(if (pin.geoEntityId == selectedId) selectedFill else fill, radius = radius, center = Offset(x, y))
-        translate(left = x - glyph / 2f, top = y - glyph / 2f) {
-            with(icon) { draw(size = Size(glyph, glyph), colorFilter = ColorFilter.tint(Color.White)) }
+        val icon = icons.getValue(pin.category)
+        val side = 24.dp.toPx() * invZoom
+        val backgroundRadius = side * 0.63f
+        drawCircle(Color(0xFF182336), radius = backgroundRadius, center = Offset(x, y))
+        drawCircle(
+            if (pin.geoEntityId == selectedId) selectedFill else fill,
+            radius = backgroundRadius,
+            center = Offset(x, y),
+            style = Stroke(width = outline)
+        )
+        translate(left = x - side / 2f, top = y - side / 2f) {
+            with(icon) { draw(size = Size(side, side), colorFilter = ColorFilter.tint(Color.White)) }
         }
     }
 }

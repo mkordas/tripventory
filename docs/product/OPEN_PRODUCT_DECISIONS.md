@@ -15,7 +15,7 @@ Status: **Owner answered all five questions (2026-12-18)**. This decision record
 [OD-58](../architecture/OWNER_DECISIONS.md#owner-decisions--first-explore-delivery-2026-12-18) and the [canonical backlog](../implementation/NEXT_BACKLOG.md#active-sprint--explore-first-od-58) now drive this decision. The table above is the record of selections; ticket status files are the delivery record.
 
 - **PD-1:** The active sprint scope is enforced by automatic `--next` and `--wave`; full readiness and direct claims remain available through the usual gates.
-- **PD-2/3:** TV-888 qualifies CARTO; TV-802/803 implement and verify the layer and style; TV-900 owns private protected-main runtime; TV-836 owns owner-only handoff. #340 is secretless admission preflight, not a deployed preview. ATLAS fallback is not the first release.
+- **PD-2/3:** TV-888 qualifies CARTO; TV-802/803 implement and verify the layer and style; TV-836 qualifies the existing owner-only protected-main Web environment and owns handoff; do not provision a duplicate environment. ATLAS fallback is not the first release.
 - **PD-4:** TV-890 supplies the fixed featured 24; TV-817 adds a scoped gate; TV-818/881 handle labelled fallback and state. TV-901 tracks full coverage without blocking first delivery. Pins and visit credit do not change.
 - **PD-5:** TV-899 executes the [private 48-place pilot](../research/top-1000/scoring-calibration-pilot.md); an owner-only local preview of the frozen calibration is permitted. The later narrow approval covers the 50 supplied editorial scores in TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)), not the raw calibration packet, a wider rollout, or a new rubric.
 

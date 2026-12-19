@@ -594,9 +594,60 @@ abstract class WebE2ESupport {
                 println("FAILURE-DIAG [$currentTestName] url=${page.url()}")
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
+            bestEffortCapture { println("FAILURE-DIAG semantics: " + page.collectFailureSemantics()) }
             throw failure
         }
     }
+
+    /** Snapshot bounded, known control IDs only; do not log arbitrary DOM identifiers or suffixes. */
+    protected fun Page.collectFailureSemantics(): String = evaluate(
+        """
+        () => {
+            const knownIds = new Set([
+                'explore-omni-search', 'explore-filter-toggle', 'explore-facet-search',
+                'explore-facet-search-reset', 'explore-facet-done', 'entity-history-retry',
+                'wrapped-tab-cards', 'wrapped-tab-video', 'wrapped-period-lifetime',
+                'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
+                'motion-settings-toggle', 'motion-keyboard'
+            ]);
+            const knownFamilies = [
+                'explore-filter-status', 'explore-filter-category', 'explore-filter-rarity',
+                'explore-filter-set', 'explore-filter-country', 'explore-filter-continent',
+                'wrapped-period'
+            ];
+            const tags = new Set(['button', 'canvas', 'div', 'input', 'select', 'textarea']);
+            const roles = new Set(['button', 'checkbox', 'combobox', 'option', 'radio',
+                'searchbox', 'slider', 'switch', 'tab', 'textbox']);
+            const known = (allowed, value) => allowed.has(value) ? value : null;
+            // Keep a known family only, even when its suffix looks like a valid safe token.
+            const controlId = id => known(knownIds, id) ??
+                knownFamilies.find(family => id.startsWith(family + '-')) ?? null;
+            const describe = node => node ? {
+                tag: known(tags, node.localName), id: controlId(node.id), role: known(roles, node.getAttribute("role"))
+            } : null;
+            let focus = document.activeElement;
+            for (let depth = 0; depth < 12 && focus?.shadowRoot?.activeElement; depth++) {
+                focus = focus.shadowRoot.activeElement;
+            }
+            const findMarked = '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]';
+            const selected = [];
+            const walker = root => document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+            const stack = [walker(document)];
+            let visited = 0;
+            while (stack.length && selected.length < 12 && visited < 2048) {
+                const node = stack[stack.length - 1].nextNode();
+                if (!node) { stack.pop(); continue; }
+                visited++;
+                if (node.matches(findMarked)) {
+                    const control = describe(node);
+                    if (control.id !== null) selected.push(control);
+                }
+                if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
+            }
+            return JSON.stringify({ focus: describe(focus), selected });
+        }
+        """.trimIndent(),
+    ) as String
 
     /** Permanent, reusable review checkpoint. No request means no review images. */
     protected fun evidenceRequested(view: String): Boolean =

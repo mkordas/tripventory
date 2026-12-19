@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import io.tripventory.compose.UiText
@@ -108,7 +109,9 @@ internal fun CountryMapPicker(
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
     // Collected-landmark pins are on by default; the pill in the control row switches them off.
     var showLandmarks by remember { mutableStateOf(true) }
-    val attractionIcon = rememberVectorPainter(CollectibleEmblems.Attraction)
+    val landmarkIcons = CollectibleCategory.entries.map { category ->
+        category to rememberVectorPainter(CollectibleEmblems.of(category))
+    }.toMap()
     var tappedLandmark by remember(landmarkPins) { mutableStateOf<CollectedLandmarkPin?>(null) }
     val landmarkPoints = remember(landmarkPins) {
         landmarkPins.map { it to WorldMapProjection.project(it.longitude, it.latitude) }
@@ -226,7 +229,7 @@ internal fun CountryMapPicker(
                                     .map { (pin, p) ->
                                         val dx = mapX - p.first * size.width
                                         val dy = mapY - p.second * size.height
-                                        val hit = (if (pin.artKey?.let { it in landmarkGlyphs } == true) 18.dp else 9.dp).toPx() / zoom
+                                        val hit = 18.dp.toPx() / zoom
                                         pin to (dx * dx + dy * dy).takeIf { it <= hit * hit }
                                     }
                                     .mapNotNull { (pin, distance) -> distance?.let { pin to it } }
@@ -357,7 +360,7 @@ internal fun CountryMapPicker(
                         // Collected landmarks: emblem pins above the tap-assist markers, so they are never hidden by them
                         if (showLandmarks) {
                             drawCollectedLandmarkPins(
-                                landmarkPoints, attractionIcon, invZoom,
+                                landmarkPoints, landmarkIcons, invZoom,
                                 fill = markerVisited, selectedId = tappedLandmark?.geoEntityId, selectedFill = markerSelected,
                                 glyphs = landmarkGlyphs
                             )

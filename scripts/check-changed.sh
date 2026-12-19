@@ -74,6 +74,7 @@ need_screenshot_tests=false
 need_screenshot_registry=false
 need_web_launcher_tests=false
 need_wasm_cache_tests=false
+need_owner_decision=false
 need_art_registry=false
 need_approved_art=false
 
@@ -87,6 +88,9 @@ while IFS= read -r f; do
       ;;
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py)
       need_digest=true
+      ;;
+    scripts/owner-decision-doctor.py)
+      need_owner_decision=true
       ;;
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
@@ -201,6 +205,9 @@ if [ "$gradle_modules" -ge 2 ]; then
 fi
 
 steps=()
+if $need_owner_decision; then
+  steps+=("python3 scripts/owner-decision-doctor.py --self-test")
+fi
 if $need_approved_art; then
   approved_art_check="python3 scripts/check-approved-place-art.py"
   if ! $use_stdin; then approved_art_check="$approved_art_check --base-ref $mb"; fi

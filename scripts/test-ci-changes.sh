@@ -18,6 +18,12 @@ run_case() { # name expected files
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "E2E metrics fixture only" "false false false false false" "scripts/tests/test_e2e_run_metrics.py"
+run_case "E2E metrics fixture with Android" "true false true false false" $'scripts/tests/test_e2e_run_metrics.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "E2E metrics fixture with iOS and browser" "true true false true true" $'scripts/tests/test_e2e_run_metrics.py\nshared/src/iosMain/kotlin/Platform.kt\ne2eTest/src/test/kotlin/A.kt'
+run_case "E2E metrics fixture with unrecognized neighboring script" "true true true true false" $'scripts/tests/test_e2e_run_metrics.py\nscripts/e2e-run-metrics-experimental.py'
+run_case "E2E metrics production implementation" "true true true true false" "scripts/e2e-run-metrics.py"
+run_case "unrecognized neighboring metrics fixture" "true false false false false" "scripts/tests/test_e2e_run_metrics_experimental.py"
 run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
@@ -33,6 +39,11 @@ run_case "merge matrix plus iOS change" "true false false true false" $'scripts/
 run_case "unknown merge matrix sibling" "true true true true false" $'scripts/pr-merge-matrix.py\nscripts/pr-merge-matrix-experimental.py'
 run_case "nested markdown"    "false false false false false" $'backend/README.md'
 run_case "backend"            "true true false false false"   $'backend/src/main/kotlin/A.kt'
+run_case "backend Kotlin test only" "true false false false false" $'backend/src/test/kotlin/io/tripventory/timeline/OnThisDayIntegrationTest.kt'
+run_case "backend Kotlin test plus production" "true true false false false" $'backend/src/test/kotlin/io/tripventory/timeline/OnThisDayIntegrationTest.kt\nbackend/src/main/kotlin/A.kt'
+run_case "backend Kotlin test plus browser test" "true true false false true" $'backend/src/test/kotlin/A.kt\ne2eTest/src/test/kotlin/B.kt'
+run_case "backend similar test source path" "true true false false false" $'backend/src/testFixtures/kotlin/SharedFixture.kt'
+run_case "backend non-Kotlin test fixture" "true true false false false" $'backend/src/test/resources/fixture.json'
 run_case "backend resource"   "true true false false false"   $'backend/src/main/resources/catalogue/x.tsv'
 run_case "shared"             "true true true false false"    $'shared/src/commonMain/kotlin/A.kt'
 run_case "shared tests only"  "true false false false false"  $'shared/src/commonTest/kotlin/ATest.kt\nshared/src/jvmTest/kotlin/BTest.kt'
@@ -93,7 +104,10 @@ run_case "non-ci workflow"    "false false false false false" $'.github/workflow
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
 run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
 run_case "jvm tool scripts"   "true false false false false"  $'scripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
-run_case "ci-only Gradle fallback has covering jobs" "true true false false false" $'scripts/check.sh\nscripts/data-doctor.py\nscripts/validate-coordinate-provenance.py\nscripts/owner-decision-doctor.py'
+run_case "owner-decision checker plus docs" "false false false false false" $'scripts/owner-decision-doctor.py\ndocs/architecture/OWNER_DECISIONS.md'
+run_case "owner-decision checker with production code" "true true false false false" $'scripts/owner-decision-doctor.py\nbackend/src/main/kotlin/Service.kt'
+run_case "unknown owner-decision script" "true true true true false" 'scripts/owner-decision-doctor-next.py'
+run_case "ci-only Gradle fallback has covering jobs" "true true false false false" $'scripts/check.sh\nscripts/data-doctor.py\nscripts/validate-coordinate-provenance.py'
 run_case "web-only scripts"   "true true false false false"   $'scripts/run-web-e2e.sh\nscripts/run-local-demo.sh\nscripts/preview-launch.sh\nscripts/lib/local-postgis.sh'
 run_case "check help PR exact scope" "true true false false false" $'scripts/check.sh\nscripts/test-check-help.sh\nscripts/tests/test_check_help.py'
 run_case "demo options PR exact scope" "true true false false false" $'scripts/run-local-demo.sh\nscripts/test-run-local-demo-options.sh\nscripts/tests/test_run_local_demo_options.py'

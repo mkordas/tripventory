@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -110,6 +111,7 @@ fun ExploreMap(
     wheelZoomRequiresModifier: Boolean = false,
     showSinglePlaceLabel: Boolean = false,
     onAuxiliaryTap: (Offset) -> Boolean = { false },
+    clusterBadgeObstruction: Rect? = null,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -354,6 +356,7 @@ fun ExploreMap(
             anchorLookup = anchorLookup,
             nodeMetadata = nodeMetadata,
             showSinglePlaceLabel = showSinglePlaceLabel,
+            clusterBadgeObstruction = clusterBadgeObstruction,
             modifier = Modifier.fillMaxSize(),
         )
     }

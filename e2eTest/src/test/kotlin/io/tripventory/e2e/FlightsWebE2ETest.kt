@@ -1321,12 +1321,43 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // controls there; generic canvas framing can land on a recent flight row.
         searchField.clickComposeInMainList()
         assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
-        // Give Compose a frame to install its actual canvas keyboard target.
-        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        // Wait for the browser text target after the real pointer click; a single frame
+        // does not guarantee that Compose has installed its canvas keyboard bridge.
+        page.waitForCondition {
+            page.evaluate(
+                """() => {
+                    let target = document.activeElement;
+                    while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+                    return Boolean(target?.isContentEditable ||
+                        target?.matches('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled])'));
+                }""".trimIndent(),
+            ) == true
+        }
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                 it.url().substringAfter('?').split('&').contains("query=EPKK") },
-            { page.keyboard().insertText("EPKK") },
+            {
+                // The focused visuals can arrive before the browser text bridge accepts input.
+                // Keep the response listener armed, but retry only the real pointer/key gesture
+                // while this exact field has not acknowledged the query.
+                for (attempt in 1..3) {
+                    if (searchField.textContent()?.trim() == "EPKK") break
+                    if (attempt > 1) searchField.clickComposeInMainList()
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                    if (searchField.textContent().orEmpty().trim().isNotEmpty()) {
+                        page.keyboard().press("Control+A")
+                        page.keyboard().press("Backspace")
+                    }
+                    page.keyboard().type("EPKK")
+                    val accepted = runCatching {
+                        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText(
+                            "EPKK", com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(2000.0),
+                        )
+                    }.isSuccess
+                    if (accepted) break
+                }
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("EPKK")
+            },
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
         val result = page.locator("#airport-result-KRK")
@@ -1429,14 +1460,30 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         connections.waitFor()
         val fra = page.locator("#airport-connection-FRA")
+        val cdg = page.locator("#airport-connection-CDG")
         fra.waitFor()
-        page.locator("#airport-connection-CDG").waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-wide")
-
-        page.setViewportSize(390, 844)
-        connections.waitFor()
-        connections.scrollComposeIntoView()
-        captureEvidence("airport-connections-phone")
+        cdg.waitFor()
+        if (evidenceRequested("airport-connections-wide")) {
+            connections.scrollComposeIntoView()
+            captureEvidence("airport-connections-wide")
+        }
+        if (evidenceRequested("airport-connections-phone")) {
+            page.setViewportSize(390, 844)
+            connections.waitFor()
+            connections.scrollComposeIntoView(bottomInset = 112.0)
+            val mainList = page.locator("#main-scroll-list")
+            val navigation = page.locator("#navigation-flights")
+            page.waitForCondition {
+                val frame = mainList.boundingBox() ?: return@waitForCondition false
+                val nav = navigation.boundingBox() ?: return@waitForCondition false
+                val first = fra.boundingBox() ?: return@waitForCondition false
+                val second = cdg.boundingBox() ?: return@waitForCondition false
+                val bottom = minOf(frame.y + frame.height, nav.y)
+                listOf(first, second).all { row ->
+                    row.height > 0 && row.y >= frame.y - 1 && row.y + row.height <= bottom + 1
+                }
+            }
+            captureEvidence("airport-connections-phone")
+        }
     }
 }
