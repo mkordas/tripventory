@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "visual634",
+      "key": "pr:382",
+      "operation": "test(explore): publish the desktop Around Me radius evidence",
+      "expectedHead": "3436a1d64643228350997752644718e03a96458a",
+      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
+      "acquiredAt": "2026-12-19T05:33:30.981Z",
+      "leaseUntil": "2026-12-19T05:53:30.981Z"
+    }
+  }
 }
