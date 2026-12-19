@@ -448,6 +448,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:01 / 0:15")).waitFor()
         repeat(3) { page.keyboard().press("ArrowLeft") }
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
+        // Start a few seconds from the end: this still exercises real playback and
+        // automatic stopping without replaying the full 15-second film in smoke.
+        page.keyboard().press("End")
+        repeat(9) { page.keyboard().press("ArrowLeft") }
+        page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:11 / 0:15")).waitFor()
         page.keyboard().press("Space")
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15"))
