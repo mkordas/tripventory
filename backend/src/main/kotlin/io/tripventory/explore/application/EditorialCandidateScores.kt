@@ -39,9 +39,15 @@ class EditorialCandidateScores(
             val place = checkNotNull(OfficialSightPoints.bySubjectId[entry.subjectId] ?: placesById[entry.researchId]) {
                 "Missing exact visitor geometry for ${entry.subjectId}"
             }
+            val visitorPointName = visitorPointDisplayNames[entry.subjectId]
             EditorialSightDto(
                 subjectId = entry.subjectId,
-                place = place.copy(canonicalIdentity = entry.subjectId.takeIf { entry.entityId != null }, score = null),
+                place = place.copy(
+                    name = visitorPointName ?: place.name,
+                    aliases = if (visitorPointName != null) (listOf(place.name) + place.aliases).distinct() else place.aliases,
+                    canonicalIdentity = entry.subjectId.takeIf { entry.entityId != null },
+                    score = null,
+                ),
                 canonicalEntityId = entry.entityId?.toString(),
                 publishedScore = entry.publishedScore,
                 canRecordVisit = entry.entityId != null,
@@ -56,6 +62,14 @@ class EditorialCandidateScores(
             item.entityId?.takeIf { it in requested }?.let { it to item.publishedScore }
         }.toMap()
     }
+
+    // Disambiguate reviewed physical points from the overlapping UNESCO catalogue entry.
+    // The research fixture is generated independently and is not the public display contract.
+    private val visitorPointDisplayNames = mapOf(
+        "sight:colosseum" to "Colosseum Amphitheatre",
+        "sight:machu-picchu" to "Machu Picchu Citadel",
+        "sight:sagrada-familia" to "Sagrada Família Basilica",
+    )
 
     private fun rankedSubjects(): List<RankedSubject> {
         val exact = currentExact()

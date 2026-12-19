@@ -172,6 +172,17 @@ class PlaceSnapshotIntegrationTest {
             UUID::class.java, requireNotNull(oldYellowstone.binding).sourceCode, "28",
         ))
         val expected = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
+        for ((key, name, alias) in listOf(
+            Triple("sight:colosseum", "Colosseum Amphitheatre", "Colosseum"),
+            Triple("sight:machu-picchu", "Machu Picchu Citadel", "Machu Picchu"),
+            Triple("sight:sagrada-familia", "Sagrada Família Basilica", "Sagrada Família"),
+        )) {
+            val point = expected.single { it.subjectId == key }
+            assertEquals(name, point.place.name)
+            assertTrue(alias in point.place.aliases)
+            assertNull(point.canonicalEntityId)
+            assertFalse(point.canRecordVisit)
+        }
         val oldFaithful = expected.single { it.subjectId == "sight:old-faithful-geyser" }
         assertFalse(oldFaithful.canRecordVisit)
         assertNull(oldFaithful.canonicalEntityId)
