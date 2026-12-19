@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:350": {
-      "owner": "dot:stable-ids:350",
-      "key": "pr:350",
-      "operation": "preserve stable identities and remove renamed duplicate nominations",
-      "expectedHead": "461402f9c293216ec64730a6b2dda58cdabda429",
-      "baseHead": "4c1d3c7f7f664a5984cfb9bbc905f1f74f4c4ecf",
-      "acquiredAt": "2026-12-19T12:55:16.626Z",
-      "leaseUntil": "2026-12-19T13:15:16.626Z"
-    }
-  }
+  "leases": {}
 }
