@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:481": {
-      "owner": "dot:quality2241:481-r7",
-      "key": "pr:481",
-      "operation": "Resolve TV-902 backlog conflict and require the R7 ratings publication guard",
-      "expectedHead": "7aed03478803e909247b4c82fac02d3249a0ba41",
-      "baseHead": "8ecf51094b6d81b15ba43373acdc927636dfb0b3",
-      "acquiredAt": "2026-12-19T21:43:02.427Z",
-      "leaseUntil": "2026-12-19T22:03:02.427Z"
-    }
-  }
+  "leases": {}
 }
