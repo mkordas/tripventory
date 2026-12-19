@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:351": {
-      "owner": "dot:recovery423:351",
-      "key": "pr:351",
-      "operation": "test(explore): retain selected filter readiness before Browse",
-      "expectedHead": "1577bc46e4b893b99462fb0ec4421ff03f87c732",
-      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
-      "acquiredAt": "2026-12-19T03:23:11.472Z",
-      "leaseUntil": "2026-12-19T03:43:11.472Z"
-    }
-  }
+  "leases": {}
 }
