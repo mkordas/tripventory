@@ -41,6 +41,9 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 
 Set `TRIPVENTORY_CAPS` (comma list, for example `web,vision,render`) in a launcher to hide tickets the
 current agent cannot complete. The Mac launcher defaults to no extra capabilities unless you set them.
+On the text-only GLM-5.3 route it removes `vision` even if inherited from a shared shell, before both
+selection and claim. `render` alone lets the agent retrieve images, not review them. For visual work
+choose a route that can actually inspect images; the launcher never silently switches models.
 Direct calls with the variable unset keep legacy behavior and print the needs for manual checking.
 Claim validation reads the profile guide and backlog from the same pinned revision.
 

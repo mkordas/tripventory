@@ -119,11 +119,16 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "with open(os.environ['EVENTS'], 'a') as f: f.write('packet ' + ' '.join(sys.argv[1:]) + '\\n')\n"
+                   "if os.environ.get('RECORD_CAPS'):\n"
+                   " with open(os.environ['EVENTS'], 'a') as f: f.write('plan caps ' + os.environ['TRIPVENTORY_CAPS'] + '\\n')\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 if [[ $1 == --claim ]]; then
   printf 'claim %s\n' "$2" >> "$EVENTS"
+  if [[ ${RECORD_CAPS:-} == 1 ]]; then
+    printf 'claim caps %s\n' "$TRIPVENTORY_CAPS" >> "$EVENTS"
+  fi
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   exit 4
 fi
@@ -149,6 +154,7 @@ printf '**TODO** · Med · TV-27\n'
         cli = self.home / "mock-codex"
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
+if [[ $1 == login && $2 == status ]]; then echo "Logged in using ChatGPT"; exit; fi
 if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
   printf 'git config %s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" >> "$EVENTS"
 fi
@@ -229,6 +235,20 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(1, self.launch("/claim", "med", "TV-27", cwd=worktree).returncode)
         self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim")])
         self.assertIn("provenance codex:glm-5.3:med:medium:unset", self.events())
+
+    def test_model_capability_gate_applies_before_local_selection_and_claim(self):
+        declared = "web, ViSiOn ,render,vision"
+        env = dict(RECORD_CAPS="1", TRIPVENTORY_CAPS=declared)
+        med = self.launch("/next", "med", **env)
+        self.assertEqual(0, med.returncode, med.stderr)
+        med_worktree, = self.root.iterdir()
+        high = self.launch("/next", "high", **env)
+        self.assertEqual(0, high.returncode, high.stderr)
+        claim = self.launch("/claim", "med", "TV-27", cwd=med_worktree, **env)
+        self.assertEqual(4, claim.returncode, claim.stderr)
+        cap_events = [line for line in self.events() if " caps " in line]
+        self.assertEqual(["plan caps web,render", f"plan caps {declared}",
+                          "claim caps web,render"], cap_events)
 
     def test_interactive_git_disables_incidental_maintenance_and_preserves_inherited_config(self):
         result = self.launch(

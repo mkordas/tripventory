@@ -54,6 +54,17 @@ case "$cmd:$#" in
     ;;
   *) usage; exit 2 ;;
 esac
+# A machine can download a render without the selected model being able to inspect it.
+# Enforce the model ceiling before both packet selection and an explicit /claim.
+if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
+  typeset -a usable_caps=()
+  for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
+    compact_capability="${capability//[[:space:]]/}"
+    [[ "${compact_capability:l}" == vision ]] && continue
+    usable_caps+=("$capability")
+  done
+  export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
+fi
 repo="${repo:A}"
 base="${base:A}"
 root="${root:A}"
