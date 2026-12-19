@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:manual:344:offline-fixture-fix",
+      "key": "pr:344",
+      "operation": "supply mandatory fixture prominence",
+      "expectedHead": "f2fc24bbc7b531c45b7db298cab41c4f731df035",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:15:52.505Z",
+      "leaseUntil": "2026-12-19T14:26:52.505Z"
+    }
+  }
 }
