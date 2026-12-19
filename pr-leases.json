@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:417": {
-      "owner": "dot:manual:records_10:417",
-      "key": "pr:417",
-      "operation": "retain confirmed dated former civil airport references",
-      "expectedHead": "641d7ac61f4b8c78c0f24429d7825bf312785b9d",
-      "baseHead": "81fe4c3d3acf94177ee1647ec0a7839a311c8494",
-      "acquiredAt": "2026-12-19T12:30:08.351Z",
-      "leaseUntil": "2026-12-19T12:45:08.351Z"
-    }
-  }
+  "leases": {}
 }
