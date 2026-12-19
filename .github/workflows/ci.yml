@@ -381,9 +381,11 @@ jobs:
       - uses: android-actions/setup-android@v4
         name: Set up Android SDK
         with:
-          packages: "platform-tools emulator"
+          packages: ""
       - name: Install Android SDK platform and build tools
-        run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
+        run: |
+          sdkmanager "platform-tools" "emulator"
+          sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs
         run: ./gradlew --stacktrace verifyAndroidBuild :androidApp:assembleDebugAndroidTest
       - name: Enable KVM for the Android emulator
