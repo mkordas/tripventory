@@ -84,6 +84,33 @@ class ComparisonTest(unittest.TestCase):
                     self.assertEqual(expected == 2, "BASELINE_NOT_COMPARABLE" in logs.getvalue())
 
 
+    def test_candidate_kotlin_compile_failure_stops_remaining_pairs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, pr, output = (root / side for side in ("base", "pr", "output"))
+            suite = perf.BENCHMARKS["backend"]
+            for side in (base, pr):
+                fixture = side / suite[0]
+                fixture.parent.mkdir(parents=True)
+                fixture.write_text("test harness")
+
+            def execute(side, destination, selected):
+                if side == pr:
+                    destination.mkdir(parents=True)
+                    (destination / "gradle.log").write_text("> Task :backend:compileTestKotlin FAILED\n")
+                    return {}, ["Gradle exit 1"]
+                return {name: 10.0 for name in suite[3]}, []
+
+            with patch.object(perf, "revision", return_value="a" * 40), \
+                 patch.object(perf, "execute", side_effect=execute) as run, \
+                 redirect_stdout(io.StringIO()):
+                self.assertEqual(1, perf.compare(base, pr, output, {"backend"}))
+            self.assertEqual(2, run.call_count)
+            self.assertIn("Stopped after the first candidate Kotlin compile failure",
+                          (output / "summary.md").read_text())
+            self.assertTrue((output / "pair-1-pr" / "gradle.log").is_file())
+
+
 class ScopeTest(unittest.TestCase):
     def test_wrapped_and_motion_only_keep_backend(self):
         self.assertEqual({"backend"}, perf.select_benchmarks([
