@@ -18,8 +18,8 @@ class TrashWebE2ETest : WebE2ESupport() {
     private val restoreRequests = mutableListOf<String>()
     private var pendingRestore: Route? = null
 
-    private fun reply(route: Route, status: Int, json: String) {
-        route.fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json").setBody(json))
+    private fun reply(route: Route, status: Int, json: String, contentType: String = "application/json") {
+        route.fulfill(Route.FulfillOptions().setStatus(status).setContentType(contentType).setBody(json))
     }
 
     private fun withTrashFixture(block: () -> Unit) {
@@ -58,7 +58,8 @@ class TrashWebE2ETest : WebE2ESupport() {
         page.waitForCondition { pendingRestore != null }
         val route = requireNotNull(pendingRestore)
         pendingRestore = null
-        reply(route, status, """{"message":"$message"}""")
+        // Match the server problem envelope consumed by apiCallException, not a legacy message field.
+        reply(route, status, """{"status":$status,"detail":"$message"}""", "application/problem+json")
     }
 
     private fun clearExpectedError(status: Int, reason: String) {
