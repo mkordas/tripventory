@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:382": {
+      "owner": "dot:interaction1037:382",
+      "key": "pr:382",
+      "operation": "fix(explore): keep fallback radius centered on the panned map",
+      "expectedHead": "5f621503766afa40a3253626935a366572bc6bc4",
+      "baseHead": "08db2c863489a9bd1074b81588412c9fff9a45f8",
+      "acquiredAt": "2026-12-19T09:36:42.340Z",
+      "leaseUntil": "2026-12-19T09:56:42.340Z"
+    }
+  }
 }
