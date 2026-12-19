@@ -13,8 +13,9 @@ The Mac launcher keeps its pinned model per tier (`med` → GLM-5.3, `high` → 
 - **Run:** <profile> · Needs: <capability>, ... · Why: <one clause>
 ```
 
-`scripts/backlog-item.sh` expands the profile into the concrete primary model and effort, the economical
-alternative and the stronger fallback (`--next`, `--ready`, `--wave`, `TV-xxx`). `--doctor` rejects a
+`scripts/backlog-item.sh --next` and direct lookup by `TV-xxx` expand the profile into the primary model
+and effort, economical alternative and stronger fallback. `--ready` and `--wave` show the primary
+recommendation in their compact inventory. `--doctor` rejects a
 malformed `Run:` line, or one that hands the work to a model that cannot do it, and reports missing profiles
 for remaining legacy tickets. Unprofiled tickets stay in the inventory and are still claimable explicitly after
 checking their requirements; automatic dispatch skips them. Existing reservations are unchanged. Add a profile

@@ -651,7 +651,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ### TV-355 - Exercise first-session discovery and accessible recovery
 **PLANNED** · Low · M · P0 · Depends: TV-370 · Lanes: tests/first-session
-- **Run:** mech · Needs: render · Why: E2E coverage of already specified flows.
+- **Run:** ui · Needs: render, vision · Why: deterministic E2E plus direct inspection of compact and wide recovery screens.
 - **Source:** NH-25, FS-01/02/03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** new `e2eTest/.../FirstSessionWebE2ETest.kt`, `WebE2ESupport`, seeding via `LocalE2eSupportController`; moderated-task script and observations in `status/TV-355.md`.
 - **Spec:** Exercise empty authenticated user → DATE_ONLY file review or one manual memory → verified first discovery → normal atlas; returning, planned-only and parser-unavailable users bypass the personal reward. Write EN/PL moderated task instructions in the status file; record local timings to first confirmed fact and first personal discovery separately, labelling observations vs untested hypotheses. Tests stay deterministic, with no timing assertions about the user.
@@ -3026,7 +3026,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-902 - Publish reviewed Tripventory sight scores (owner PR #344)
 **IN_PROGRESS** · High · L · P1 · Depends: none · Lanes: backend-places/sight-score, data/sight-scores, file/App.kt, file/explore-map-screen, file/explore-screen, file/explore-view-model
-- **Claim:** The owner's draft PR #344 (`tv-902-tripventory-score`). This entry records its lanes, so TV-1001, TV-1022, TV-1030–TV-1033 wait for it automatically and start when it merges or closes. Do not claim it or edit that PR.
+- **Claim:** Owner PR #344 (`tv-902-tripventory-score`). Shared lanes only prevent parallel writes; TV-1001 and TV-1022 may proceed when the conflicting lane is free.
+- **Completion:** PR #344 must be merged and its score seed/schema verified on `main` before recording TV-902 as `IMPLEMENTED`; closing it without merge does not satisfy a dependency.
 - **Provides:** `sight_score`, `current_sight_score`, `approved-sight-score-seeds.tsv` (321 rows) and `JdbcPublishedSightScores`.
 
 ### TV-1001 - Split App.kt below the size budget before new shell work
@@ -3372,9 +3373,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Rarest*'`, `scripts/check.sh composeApp '*FlightList*'`; PR captures for both views.
 
 ### TV-1030 - Re-score approved seeds 1–107 under rating guide v0.4
-**PLANNED** · Med · M · P1 · Depends: TV-1000 · Lanes: data/sight-scores/reseed-01
+**PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-01
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
-- **Waits for:** PR #344 through the shared `data/sight-scores` lane (TV-902), because the seed file lands there. TV-1000 completes when this calibration PR merges, which is the v0.4 approval; nothing else unblocks it.
+- **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 1–107 of the seed file, in file order.
 - **Spec:** Rate every `reseed-01` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-01.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
@@ -3386,9 +3387,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1031 - Re-score approved seeds 108–214 under rating guide v0.4
-**PLANNED** · Med · M · P1 · Depends: TV-1000 · Lanes: data/sight-scores/reseed-02
+**PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-02
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
-- **Waits for:** PR #344 through the shared `data/sight-scores` lane (TV-902), because the seed file lands there. TV-1000 completes when this calibration PR merges, which is the v0.4 approval; nothing else unblocks it.
+- **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 108–214 of the seed file, in file order.
 - **Spec:** Rate every `reseed-02` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-02.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
@@ -3400,9 +3401,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1032 - Re-score approved seeds 215–321 under rating guide v0.4
-**PLANNED** · Med · M · P1 · Depends: TV-1000 · Lanes: data/sight-scores/reseed-03
+**PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-03
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
-- **Waits for:** PR #344 through the shared `data/sight-scores` lane (TV-902), because the seed file lands there. TV-1000 completes when this calibration PR merges, which is the v0.4 approval; nothing else unblocks it.
+- **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 215–321 of the seed file, in file order.
 - **Spec:** Rate every `reseed-03` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-03.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
@@ -3421,9 +3422,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*SightScore*'`; `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1033 - Rate airports with the same five-dimension score
-**PLANNED** · Med · M · P1 · Depends: none · Lanes: backend-places/sight-score/subjects, shared-domain/score-subject
+**PLANNED** · Med · M · P1 · Depends: TV-902 · Lanes: backend-places/sight-score/subjects, shared-domain/score-subject
 - **Run:** code · Why: mirrors the TV-902 schema for a second subject type.
-- **Tier:** Med, because the [airport score contract](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033) pins the table, view, seed format and read path. It waits for PR #344 through the `backend-places/sight-score` lane (TV-902).
+- **Tier:** Med, because the [airport score contract](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033) pins the table, view, seed format and read path. It depends on the implemented TV-902 score schema on `main`; the lane itself is not a completion signal.
 - **Contract:** [Rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports); keys, weights and scale unchanged.
 - **Spec:**
   - `V1033__airport_scores.sql` adds `airport_score` and `current_airport_score` exactly as the contract states.

@@ -112,7 +112,7 @@ These apply to TV-1030 onward:
 
 ## Worldwide rating roadmap
 
-Merging this guide is the only approval. The batch tickets below depend on TV-1000 and become dispatchable on that merge. TV-1030 to TV-1032 also wait for TV-902 (PR #344), because the seed file they re-score lands there.
+Merging this guide is the only approval. The batch tickets below depend on TV-1000 and become dispatchable on that merge. TV-1030 to TV-1032 also depend on implemented TV-902 (PR #344), which supplies their seed file; TV-1033 depends on its score schema. Closing #344 without merging the implementation does not satisfy either dependency.
 
 ### Scope
 
