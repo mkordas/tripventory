@@ -1,9 +1,11 @@
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "e2e-run-metrics.py"
 
@@ -19,6 +21,22 @@ class E2eRunMetricsTest(unittest.TestCase):
             self.assertEqual(17, metrics["exit_code"])
             self.assertGreater(metrics["elapsed_seconds"], 0)
             self.assertGreaterEqual(metrics["memory_samples"], 0)
+
+    def test_records_peak_and_count_across_wait_timeouts(self):
+        spec = importlib.util.spec_from_file_location("e2e_run_metrics", SCRIPT)
+        metrics_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(metrics_module)
+        command = ["e2e-command"]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "run-metrics.json"
+            with mock.patch.object(metrics_module, "host_memory_used_bytes", side_effect=[100, 700, None, 300]), \
+                    mock.patch.object(metrics_module.subprocess, "Popen") as popen:
+                process = popen.return_value.__enter__.return_value
+                process.wait.side_effect = [subprocess.TimeoutExpired(command, 1) for _ in range(3)] + [17]
+                self.assertEqual(17, metrics_module.measure(command, output))
+            metrics = json.loads(output.read_text())
+            self.assertEqual(3, metrics["memory_samples"])
+            self.assertEqual(700, metrics["peak_sampled_host_used_bytes"])
 
     def test_summary_includes_launches_slowest_tests_and_missing_metrics(self):
         with tempfile.TemporaryDirectory() as tmp:
