@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot:manual:records_10:test-engineering",
+      "key": "new:test-engineering",
+      "operation": "publish exact On This Day ordered pagination regression",
+      "expectedHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
+      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
+      "acquiredAt": "2026-12-19T13:51:08.722Z",
+      "leaseUntil": "2026-12-19T14:06:08.722Z"
+    }
+  }
 }
