@@ -1,0 +1,49 @@
+{
+  "pr": 453,
+  "head": "17401d257770997fd99246fd7d4fb8c632def903",
+  "revision": "17401d257770997fd99246fd7d4fb8c632def903",
+  "spec": "auto",
+  "views": [
+    "flight-questions-wide-dark",
+    "flight-questions-phone-dark",
+    "flight-nearby-sights-wide-dark",
+    "flight-nearby-sight-dialog-dark",
+    "flight-nearby-sights-phone-dark",
+    "flight-nearby-visit-dialog-phone-dark",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide",
+    "explore-want-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAchievements.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/achievements/TrophyCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CollectedLandmarkLayer.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "explore-want-phone": "mobile",
+    "flight-nearby-sights-wide-dark": "desktop",
+    "flight-nearby-sight-dialog-dark": "desktop",
+    "flight-nearby-sights-phone-dark": "mobile",
+    "flight-nearby-visit-dialog-phone-dark": "mobile",
+    "flight-questions-wide-dark": "desktop",
+    "flight-questions-phone-dark": "mobile"
+  },
+  "key": "1e7ee8aafee4b076"
+}
