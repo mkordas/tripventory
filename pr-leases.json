@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:466": {
+      "owner": "dot:quality1700:bounded-tile-retries",
+      "key": "pr:466",
+      "operation": "fix(explore): keep the retry budget local to each visible tile",
+      "expectedHead": "270aca86e5454b36e6ae87f08f4ed3481cf7d1ec",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T15:57:27.747Z",
+      "leaseUntil": "2026-12-19T16:17:27.747Z"
+    }
+  }
 }
