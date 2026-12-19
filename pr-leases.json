@@ -20,13 +20,13 @@
       "leaseUntil": "2026-12-19T01:25:47.749Z"
     },
     "pr:417": {
-      "owner": "dot:retry:417:1797642405616",
+      "owner": "dot:retry:417:1797644448899",
       "key": "pr:417",
-      "operation": "data(airports): cite local authorities for Bacolod and Qingdao cutovers",
-      "expectedHead": "96ea3b9219a4f3f3635c24f969ab5aa45eed9ddb",
-      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
-      "acquiredAt": "2026-12-19T01:06:47.886Z",
-      "leaseUntil": "2026-12-19T01:26:47.886Z"
+      "operation": "preserve history Retry when artwork shifts the detail hero",
+      "expectedHead": "02afe14356b9b2ed501ff68dc9a8d26082369f71",
+      "baseHead": "126d21b9ba95713c152bd70cfdedb2b8af2cf30c",
+      "acquiredAt": "2026-12-19T01:40:51.342Z",
+      "leaseUntil": "2026-12-19T02:00:51.342Z"
     }
   }
 }
