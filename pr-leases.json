@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:437": {
-      "owner": "quality630",
-      "key": "pr:437",
-      "operation": "test(flights): assert the airport result instead of canvas DOM text",
-      "expectedHead": "8e1ee5e91c1c22bb83fc5f4d117a7e4ddde2cb9e",
-      "baseHead": "b013515cb8479b78b2f63f5f161818f3c2b2590c",
-      "acquiredAt": "2026-12-19T05:32:26.128Z",
-      "leaseUntil": "2026-12-19T05:52:26.128Z"
-    }
-  }
+  "leases": {}
 }
