@@ -47,9 +47,13 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   trap 'rm -rf "$base_docs"' EXIT
   git archive -o "$base_docs/base.tar" "$claim_base" docs/implementation/NEXT_BACKLOG.md docs/implementation/status
   tar -xf "$base_docs/base.tar" -C "$base_docs"
+  # The execution profile and claimed ticket must come from the same commit.
+  if git cat-file -e "$claim_base:docs/agent/MODEL_GUIDE.md" 2>/dev/null; then
+    git show "$claim_base:docs/agent/MODEL_GUIDE.md" >"$base_docs/model-guide.md"
+  fi
   read_base() {
     env -u OPEN_PRS_TEXT SKIP_GH=0 BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
-      STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" "$@"
+      STATUS_DIR="$base_docs/docs/implementation/status" MODEL_GUIDE_FILE="$base_docs/model-guide.md" bash "$0" "$@"
   }
   read_base --claimable "$tid"
   if [ "$1" = "--claim-direct" ]; then
@@ -113,7 +117,8 @@ $metadata" --jq .html_url)"; then
       return 3
     fi
     OPEN_PRS_TEXT="$rows" BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
-      STATUS_DIR="$base_docs/docs/implementation/status" bash "$0" --claimable "$tid" "$number" "$branch" "$claim_head"
+      STATUS_DIR="$base_docs/docs/implementation/status" MODEL_GUIDE_FILE="$base_docs/model-guide.md" \
+      bash "$0" --claimable "$tid" "$number" "$branch" "$claim_head"
   }
   rc=0
   verify_draft || rc=$?
@@ -250,18 +255,26 @@ def load_profiles(path):
     try:
         with open(path, encoding="utf-8") as fh:
             guide = fh.read()
-    except OSError:
+    except (OSError, UnicodeError):
         return None
-    m = re.search(r"<!-- profiles:start -->\n(.*?)<!-- profiles:end -->", guide, re.S)
-    if not m:
+    matches = re.findall(r"<!-- profiles:start -->\n(.*?)<!-- profiles:end -->", guide, re.S)
+    if len(matches) != 1:
         return None
-    for row in m[1].splitlines():
-        cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        if len(cells) != 6 or cells[0] in ("Profile", "") or set(cells[0]) <= set("-: "):
+    for row in matches[0].splitlines():
+        if not row.strip():
             continue
-        profiles[cells[0].lower()] = {"primary": f"{cells[2]} · {cells[3]}", "economical": cells[4],
-                                      "fallback": cells[5]}
-    return profiles
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) != 6:
+            return None
+        if cells[0] == "Profile" or all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+            continue
+        name = cells[0].lower()
+        if (not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in profiles
+                or any(not cell for cell in cells) or cells[3].lower() not in EFFORTS):
+            return None
+        profiles[name] = {"primary": f"{cells[2]} · {cells[3]}", "economical": cells[4],
+                          "fallback": cells[5]}
+    return profiles or None
 
 profiles = load_profiles(os.environ.get("MODEL_GUIDE_FILE", ""))
 
@@ -277,12 +290,21 @@ def parse_run(it):
         it["run_errors"].append("Run: must start with a profile name")
     elif profiles is not None and it["profile"] not in profiles:
         it["run_errors"].append(f"unknown run profile {it['profile']}")
+    seen = set()
     for part in parts[1:]:
         key, _, value = part.partition(":")
         key, value = key.strip().lower(), value.strip()
+        if key in seen:
+            it["run_errors"].append(f"duplicate Run: clause {key or part}")
+            continue
+        seen.add(key)
         if key == "needs":
-            names = [n.strip().lower() for n in value.split(",") if n.strip()]
-            names = [] if names == ["none"] else names
+            names = [n.strip().lower() for n in value.split(",")]
+            if names == ["none"]:
+                names = []
+            elif not all(names) or len(names) != len(set(names)):
+                it["run_errors"].append("Needs: specify each capability once, or none")
+                continue
             unknown = [n for n in names if n not in NEEDS]
             if unknown:
                 it["run_errors"].append("unknown need " + ",".join(unknown))
@@ -307,9 +329,19 @@ agent_caps = None if caps_env is None else {c.strip().lower() for c in caps_env.
 def caps_ok(it):
     return agent_caps is None or set(it["needs"]) <= agent_caps
 
+def profile_ok(it):
+    return profiles is not None and bool(it["profile"]) and not it["run_errors"]
+
+def require_profile_guide():
+    if profiles is None and any(it["run_lines"] for it in items):
+        sys.stderr.write("Invalid or missing execution profile table (MODEL_GUIDE_FILE); dispatch blocked.\n")
+        sys.exit(2)
+
 def run_summary(it):
-    if not it["profile"]:
+    if not it["run_lines"]:
         return "run:none"
+    if not profile_ok(it):
+        return "run:invalid"
     return f"run:{it['profile']}" + (f"({'+'.join(it['needs'])})" if it["needs"] else "")
 
 def run_expansion(it):
@@ -489,7 +521,7 @@ def dispatchable_items(tier=""):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)
-            and it["profile"] and not it["run_errors"] and caps_ok(it)]
+            and profile_ok(it) and caps_ok(it)]
 
 def wave_items(tier=""):
     candidates = dispatchable_items(tier)
@@ -687,11 +719,15 @@ elif cmd == "--claimable":
     if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
         sys.stderr.write(f"{tid} is unavailable (status, dependency, claim or busy write lane).\n")
         sys.exit(4)
+    if by_id[tid]["run_lines"] and not profile_ok(by_id[tid]):
+        sys.stderr.write(f"{tid} has an invalid or unavailable Run: profile; claim refused.\n")
+        sys.exit(4)
     if not caps_ok(by_id[tid]):
         missing = sorted(set(by_id[tid]["needs"]) - agent_caps)
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
 elif cmd == "--next":
+    require_profile_guide()
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
     if not rdy:
@@ -700,6 +736,7 @@ elif cmd == "--next":
         sys.exit(1)
     print_item(min(rdy, key=priority_key))
 elif cmd == "--wave":
+    require_profile_guide()
     for it in wave_items(args[1] if len(args) > 1 else ""):
         print(f"{it['id']} [{it['tier'] or 'any'} · {it['size'] or '?'} · lane:{it['lane']} · {run_summary(it)}] - {it['title']}")
 elif cmd == "--release-ready":

@@ -21,6 +21,8 @@ valid_tier() { [[ "$1" == med || "$1" == high ]]; }
 # Keep interactive development lightweight by default. Local checks are an explicit opt-in.
 verify_mode="${TRIPVENTORY_VERIFY_MODE:-ci-only}"
 case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi być ci-only albo local.' ;; esac
+# Do not infer extra capabilities from a model name or an installed executable.
+export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # Shared by the actual Codex invocation and the frozen claim provenance.
 local_effort=medium

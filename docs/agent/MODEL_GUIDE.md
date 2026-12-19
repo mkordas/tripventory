@@ -1,8 +1,9 @@
 # Model, effort and capability guide
 
 Execution guidance, not an architectural dependency. Tiers (`low`/`med`/`high`) stay the dispatch
-mechanism; this file says which model to launch for a ticket. Update the profile table when prices or
-models change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
+mechanism; profiles recommend a model and effort. The Mac launcher still uses its existing pinned model
+per tier; it does not switch models based on the recommendation. Update this table when recommendations
+change, without editing every ticket.
 
 ## How a ticket names its run
 
@@ -11,9 +12,11 @@ models change; every ticket picks up the change through its `Run:` profile, so n
 ```
 
 `scripts/backlog-item.sh` expands the profile into the concrete primary model and effort, the economical
-alternative and the stronger fallback (`--next`, `--ready`, `--wave`, `TV-xxx`). `--doctor` fails a
-`PLANNED` ticket without a valid `Run:` line. An optional `Model: <name> <effort>` clause overrides the
-profile's primary model for that ticket only.
+alternative and the stronger fallback (`--next`, `--ready`, `--wave`, `TV-xxx`). `--doctor` rejects a
+malformed `Run:` line and reports missing profiles for remaining legacy tickets. Unprofiled tickets stay
+in the inventory and are still claimable explicitly after checking their requirements; automatic dispatch
+skips them. Existing reservations are unchanged. Add a profile before returning a legacy ticket to automatic
+selection. An optional `Model: <name> <effort>` clause overrides the recommendation for that ticket only.
 
 Four separate concepts; do not infer one from another:
 
@@ -37,7 +40,9 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 | `owner` | Needs an owner decision, credential or approval to complete | Agent judgement |
 
 Set `TRIPVENTORY_CAPS` (comma list, for example `web,vision,render`) in a launcher to hide tickets the
-current agent cannot complete; unset means no filtering, and the needs are printed for a manual check.
+current agent cannot complete. The Mac launcher defaults to no extra capabilities unless you set them.
+Direct calls with the variable unset keep legacy behavior and print the needs for manual checking.
+Claim validation reads the profile guide and backlog from the same pinned revision.
 
 ## Profiles
 

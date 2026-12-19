@@ -283,9 +283,18 @@ unavailable 2 '' --doctor
 (
     real_git="$(command -v git)"
     claim_repo="$tmp/claim-repo"
-    mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$tmp/fake-bin"
+    mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$claim_repo/docs/agent" "$tmp/fake-bin"
     cp "$root/scripts/backlog-item.sh" "$claim_repo/scripts/"
-    printf '### TV-900 - Claim base fixture\n**PLANNED** · Med · S\n' >"$claim_repo/docs/implementation/NEXT_BACKLOG.md"
+    cat >"$claim_repo/docs/implementation/NEXT_BACKLOG.md" <<'BACKLOG'
+### TV-900 - Claim base fixture
+**PLANNED** · Med · S
+- **Run:** code · Why: claim must use its pinned guide.
+BACKLOG
+    cat >"$claim_repo/docs/agent/MODEL_GUIDE.md" <<'GUIDE'
+<!-- profiles:start -->
+| code | Features | Model A | high | Model B · medium | Model C · high |
+<!-- profiles:end -->
+GUIDE
     : >"$claim_repo/docs/implementation/status/.keep"
     "$real_git" init -q --bare "$tmp/claim-origin"
     "$real_git" init -q -b main "$claim_repo"
@@ -295,9 +304,10 @@ unavailable 2 '' --doctor
     "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm base
     pinned="$("$real_git" rev-parse HEAD)"
     "$real_git" push -q origin main
-    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit --allow-empty -qm advance
+    printf '%s\n' 'This checkout deliberately lacks a valid profile table.' >docs/agent/MODEL_GUIDE.md
+    "$real_git" add docs/agent/MODEL_GUIDE.md
+    "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm advance
     advanced="$("$real_git" rev-parse HEAD)"
-    "$real_git" reset -q --hard "$pinned"
     cat >"$tmp/fake-bin/git" <<'GIT'
 #!/usr/bin/env bash
 case "$1" in
@@ -415,7 +425,30 @@ for bad in '- **Run:** wizard · Why: x.' '- **Run:** code · Needs: telepathy �
   if dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted: $bad"; exit 1; else [[ "$?" == 2 ]]; fi
   grep -q '^TV-983: ' "$tmp/err"
 done
-if MODEL_GUIDE_FILE="$tmp/missing.md" dispatch --doctor >"$tmp/err" 2>&1; then echo 'missing guide accepted'; exit 1; fi
+expect_rejected() {
+  local expected="$1" rc=0
+  shift
+  dispatch "$@" >"$tmp/err" 2>&1 || rc=$?
+  [[ "$rc" == "$expected" ]] || { cat "$tmp/err"; echo "unexpected status $rc: $*"; exit 1; }
+}
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
+sed '/<!-- profiles:end -->/i\
+| code | Duplicate code | Other | high | B | C |' "$tmp/guide.md" >"$tmp/duplicate.md"
+sed 's/| Model A | high |/| Model A | invalid-effort |/' "$tmp/guide.md" >"$tmp/bad-effort.md"
+for guide in "$tmp/missing.md" "$tmp/duplicate.md" "$tmp/bad-effort.md"; do
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --doctor
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --next med
+  MODEL_GUIDE_FILE="$guide" expect_rejected 2 --wave med
+  MODEL_GUIDE_FILE="$guide" expect_rejected 4 --claimable TV-980
+  [[ "$(MODEL_GUIDE_FILE="$guide" dispatch --ready med)" == *'run:invalid'* ]]
+done
+sed 's/Needs: web · Why:/Needs: web · Needs: none · Why:/' "$tmp/tickets.md" >"$BACKLOG_FILE"
+expect_rejected 2 --doctor
+TRIPVENTORY_CAPS= expect_rejected 4 --claimable TV-980
+[[ "$(TRIPVENTORY_CAPS= dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
+[[ "$(TRIPVENTORY_CAPS= dispatch --wave med)" != *TV-980* ]]
+# Ledger/status stays separate: no Run profile is required for an explicit legacy claim.
+dispatch --claimable TV-982
 # Several sprint markers form one union; a ticket may appear in only one of them.
 { echo '<!-- active-sprint-next: TV-981 -->'; echo '<!-- active-sprint-next: TV-982 -->'; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
 [[ "$(dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
