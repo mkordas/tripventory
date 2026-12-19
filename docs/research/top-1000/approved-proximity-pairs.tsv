@@ -55,6 +55,7 @@ arc-de-triomphe	sainte-chapelle	APPROVED_DISTINCT	Distinct experiences at separa
 arenal-volcano	la-fortuna-waterfall	APPROVED_DISTINCT	Arenal is a volcano and La Fortuna Falls is a named cataract on a separate visitor site.
 argyle-waterfall	tobago-main-ridge-forest	APPROVED_DISTINCT	Argyle is the specifically documented waterfall visit; the Main Ridge Forest is a distinct, broader reserve with a separate representative point. Do not equate visits.
 ark-fortress-bukhara	bukhara-poi-kalyan	APPROVED_DISTINCT	Bukhara’s Ark fortress and the Po-i-Kalyan worship complex are different enclosed sites.
+armenian-genocide-museum-institute	matenadaran	APPROVED_DISTINCT	Separate visitor institutions in Yerevan: the genocide museum at the Tsitsernakaberd memorial complex and the Matenadaran manuscript institute on Mashtots Avenue.
 aros-aarhus-art-museum	den-gamle-by	APPROVED_DISTINCT	Separate visitor venues: ARoS contemporary art museum at Aros Allé 2; Den Gamle By open-air historic town museum with its own public admission at Viborgvej 2.
 art-institute-of-chicago	cloud-gate	APPROVED_DISTINCT	Distinct visitor destinations: art museum; public sculpture in Millennium Park.
 artscience-museum	cloud-forest-singapore	APPROVED_DISTINCT	The Marina Bay Sands museum building and the Cloud Forest conservatory are separate attractions.
@@ -241,6 +242,7 @@ church-of-the-savior-on-spilled-blood	hermitage-winter-palace	APPROVED_DISTINCT	
 church-of-the-savior-on-spilled-blood	saint-isaac-s-cathedral	APPROVED_DISTINCT	Distinct experiences at separate places: the distinct Church of the Savior on Spilled Blood and the cathedral at St Isaac’s Square.
 chureito-pagoda	lake-kawaguchiko	APPROVED_DISTINCT	Chureito Pagoda is a specific monument; Lake Kawaguchiko is a separate natural attraction.
 citadel-of-saladin	egyptian-museum-cairo	APPROVED_DISTINCT	The Tahrir Square Egyptian Museum and the Saladin Citadel are distinct sites.
+citadel-of-saladin	national-museum-of-egyptian-civilization	APPROVED_DISTINCT	Separate visitor destinations: the historic citadel on the Mokattam spur and the Egyptian civilization museum in Al Fustat.
 citadelle-laferriere	haiti-sans-souci-palace	APPROVED_DISTINCT	The Sans-Souci palace in Milot is distinct from the mountaintop Citadelle within the jointly inscribed property.
 cloud-forest-singapore	marina-bay-sands	APPROVED_DISTINCT	The Cloud Forest conservatory and Marina Bay Sands complex are distinct visitor facilities and footprints.
 cloud-forest-singapore	national-gallery-singapore	APPROVED_DISTINCT	Singapore’s National Gallery and the glasshouse conservatory are distinct attractions.
@@ -277,6 +279,7 @@ dongdaemun-design-plaza	n-seoul-tower	APPROVED_DISTINCT	Distinct experiences at 
 dongdaemun-design-plaza	unesco-738	APPROVED_DISTINCT	Distinct visitor destinations: modern design exhibition complex; Jongmyo royal ancestral shrine.
 donggung-palace-wolji-pond	gyeongju-tumuli-park	APPROVED_DISTINCT	Donggung/Wolji is a palace and pond complex; Daereungwon is a separately sited tomb park.
 drangarnir	mulafossur-waterfall	APPROVED_DISTINCT	Distinct experiences at separate places: the sea arch offshore and the Gásadalur coastal waterfall.
+dubai-frame	jameel-arts-centre	APPROVED_DISTINCT	Separate visitor destinations: observation landmark in Zabeel Park and the publicly accessible contemporary art galleries on Jaddaf Waterfront.
 dubai-frame	museum-of-the-future	APPROVED_DISTINCT	Distinct experiences at separate places: the viewpoint structure in Zabeel Park and the distinct science and design museum on Sheikh Zayed Road.
 dun-aonghasa	inishmore-wormhole	APPROVED_DISTINCT	Dún Aonghasa is a prehistoric fort at the edge of the cliff; Poll na bPéist is a separately named rock pool a kilometre away.
 duomo-florence	galleria-dell-accademia-david	APPROVED_DISTINCT	Distinct visitor destinations or visible features: cathedral complex on Piazza del Duomo; independent art museum housing Michelangelo’s David.
@@ -285,6 +288,7 @@ duomo-florence	uffizi-gallery	APPROVED_DISTINCT	Distinct named locations: the Uf
 dwejra-inland-sea	gozo-cittadella	APPROVED_DISTINCT	The Dwejra Inland Sea is a coastal lagoon and Gozo’s Cittadella is a separate hilltop citadel in Victoria.
 east-side-gallery	museum-island-pergamon-museum	APPROVED_DISTINCT	The East Side Gallery mural corridor and the Pergamon museum on Museum Island are distinct.
 east-side-gallery	reichstag-dome	APPROVED_DISTINCT	The Reichstag Dome and the original wall-art section on Mühlenstraße are independently named visit sites.
+egyptian-museum-cairo	national-museum-of-egyptian-civilization	APPROVED_DISTINCT	Distinct museum institutions and entrances: Egyptian Museum on Tahrir Square and the National Museum of Egyptian Civilization in Al Fustat.
 eiffel-tower	galerie-vivienne	APPROVED_DISTINCT	Distinct visitor destinations or visible features: observation tower on Champ de Mars; covered shopping passage.
 eiffel-tower	louvre	APPROVED_DISTINCT	Separate observation tower and museum.
 eiffel-tower	musee-d-orsay	APPROVED_DISTINCT	Distinct experiences at separate places: the tower on the Champ de Mars and the art museum in the converted Orsay railway station.
@@ -456,6 +460,7 @@ mansudae-grand-monument	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct exp
 maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or visible features: football stadium; archaeological wharf site in the port area.
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 marina-bay-sands	singapore-flyer	APPROVED_DISTINCT	The Marina Bay Sands resort is on a different footprint from the independently accessed Singapore Flyer.
+masmak-fortress	saudi-national-museum	APPROVED_DISTINCT	Separate visitor venues: the historic Masmak fort in ad-Dirah and the Saudi National Museum at the King Abdulaziz Historical Centre.
 mayreau-salt-whistle-bay	tobago-cays	APPROVED_DISTINCT	Salt Whistle Bay is on Mayreau. Tobago Cays refers to the distinct adjacent offshore cay group, not another name for the bay.
 meads-bay	rendezvous-bay	APPROVED_DISTINCT	Meads Bay and Rendezvous Bay are distinct named bays in Anguilla, not alternate labels.
 meiji-shrine	shibuya-crossing	APPROVED_DISTINCT	Distinct named experiences and separate locations: Meiji Jingu and Shibuya Crossing. Neither point is used to infer a visit to the other.
