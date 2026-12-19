@@ -1,0 +1,28 @@
+{
+  "pr": 344,
+  "head": "4afff5472a5cf268c97a8bba15301812ddde11d4",
+  "revision": "4afff5472a5cf268c97a8bba15301812ddde11d4",
+  "spec": "candidate-reviewed-score-card-saved, candidate-reviewed-score-card-saved-phone, candidate-approved-score-phone, candidate-approved-score-comparison, candidate-approved-score-filter, approved-iguazu-photo-detail, wrapped-studio-editorial-score-wide, wrapped-studio-editorial-score-phone",
+  "views": [
+    "candidate-reviewed-score-card-saved",
+    "candidate-reviewed-score-card-saved-phone",
+    "candidate-approved-score-phone",
+    "candidate-approved-score-comparison",
+    "candidate-approved-score-filter",
+    "approved-iguazu-photo-detail",
+    "wrapped-studio-editorial-score-wide",
+    "wrapped-studio-editorial-score-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "candidate-reviewed-score-card-saved": "desktop",
+    "candidate-reviewed-score-card-saved-phone": "mobile",
+    "candidate-approved-score-phone": "mobile",
+    "candidate-approved-score-comparison": "desktop",
+    "candidate-approved-score-filter": "desktop",
+    "approved-iguazu-photo-detail": "desktop",
+    "wrapped-studio-editorial-score-wide": "desktop",
+    "wrapped-studio-editorial-score-phone": "mobile"
+  },
+  "key": "aa9509d643e83870"
+}
