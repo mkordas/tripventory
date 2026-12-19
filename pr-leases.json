@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "dot:manual:344-scope-batches-3",
-      "key": "pr:344",
-      "operation": "data(explore): resolve remaining first-pass area ratings to exact sites",
-      "expectedHead": "0e274ad8a3619939da45ed6cd6b4f73d3ba9d26e",
-      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
-      "acquiredAt": "2026-12-19T14:15:19.121Z",
-      "leaseUntil": "2026-12-19T14:35:19.121Z"
-    }
-  }
+  "leases": {}
 }
