@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:350": {
+      "owner": "dot:manual1014:body:350",
+      "key": "pr:350",
+      "operation": "Document new scored-catalogue candidate count and tests",
+      "expectedHead": "f65902107a8f238d3610ad3db7541d4d1f71c44a",
+      "baseHead": "491887d7db628e7ad4ac915c0567f0a5857836bd",
+      "acquiredAt": "2026-12-19T10:21:51.990Z",
+      "leaseUntil": "2026-12-19T10:41:51.990Z"
+    }
+  }
 }
