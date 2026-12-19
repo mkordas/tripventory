@@ -485,6 +485,15 @@ jobs:
           path: iosApp/build/*.xcresult
           if-no-files-found: warn
           retention-days: 14
+      - name: Retain the resolved Swift package lockfile
+        if: ${{ always() && hashFiles('iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: ios-swiftpm-resolved
+          path: iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 7
       - name: Collect CoreSimulator logs
         if: failure()
         run: |
