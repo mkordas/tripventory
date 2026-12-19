@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:official-sight-data:344",
+      "key": "pr:344",
+      "operation": "official attraction subject ranking and visitor point registry",
+      "expectedHead": "127fae2a5af409ad649c327e4cc49d825b6792e5",
+      "baseHead": "8159df6fd227351bf98b733fece6632e2bc2c9d7",
+      "acquiredAt": "2026-12-19T14:00:39.201Z",
+      "leaseUntil": "2026-12-19T14:20:39.201Z"
+    }
+  }
 }
