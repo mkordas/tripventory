@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
@@ -389,5 +390,44 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#unesco-kind-clear").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        // Keep the real browser geolocation implementation. The document policy denies access
+        // without granting device permission or substituting a mocked position.
+        val documentUrl = Pattern.compile("^" + Pattern.quote(webBaseUrl.trimEnd('/')) + "/(?:index[.]html)?$")
+        page.route(documentUrl) { route ->
+            val response = route.fetch()
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(
+                response.headers() + ("permissions-policy" to "geolocation=()")
+            ))
+        }
+        try {
+            val response = requireNotNull(page.navigate("$webBaseUrl/#/explore"))
+            assertTrue(response.headers()["permissions-policy"] == "geolocation=()")
+            page.locator("#explore-sight-map").waitFor()
+            page.locator("#explore-place-list").waitFor()
+            val around = page.locator("#explore-lens-around")
+            val surprise = page.locator("#explore-lens-surprise")
+            around.scrollComposeIntoView(bottomInset = 112.0)
+            for (control in listOf(around, surprise)) {
+                val box = requireNotNull(control.boundingBox())
+                assertTrue(box.width >= 48.0 && box.height >= 48.0, "Lens targets must be at least 48 px")
+            }
+            captureEvidence("explore-lens-controls-phone")
+
+            around.clickCompose(bottomInset = 112.0)
+            val source = page.locator("#explore-around-source")
+            assertThat(source).hasText("Location unavailable — using the map centre")
+            val defaultRadius = page.locator("#explore-around-radius-0")
+            assertThat(defaultRadius).hasAttribute("aria-selected", "true")
+            source.scrollComposeIntoView(bottomInset = 112.0)
+            captureEvidence("explore-around-fallback-phone")
+        } finally {
+            page.unroute(documentUrl)
+        }
     }
 }
