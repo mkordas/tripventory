@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only pre-push checks for a committed Tripventory change."""
 import argparse
+from collections import Counter
 import os
 import platform
 from pathlib import Path
@@ -10,6 +11,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+BACKLOG_PATH = "docs/implementation/NEXT_BACKLOG.md"
+BACKLOG_TICKET = re.compile(r"^### (TV-[0-9]+)[ \t]*-[ \t]*[^\n]+", re.MULTILINE)
 COMPILE_ONLY_ARGS = (
     "./gradlew", ":shared:compileKotlinJvm", ":backend:compileKotlin", ":composeApp:compileKotlinJvm",
     "-Ptripventory.jvmOnly=true", "-Pkotlin.compiler.execution.strategy=in-process",
@@ -90,6 +93,7 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
         base = git("rev-parse", "refs/remotes/origin/main")
         common = git("merge-base", base, head)
         report("PASS", f"fresh origin/main {base[:12]}; HEAD {head[:12]}")
+        tested_tree = head
         if common != base:
             result = run(["git", "merge-tree", "--write-tree", "--name-only", base, head],
                          capture=True)
@@ -101,9 +105,17 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                     return 1
                 report("NOT_RUN", "merge-tree could not verify integration (Git 2.38+ required).")
                 return 2
+            tested_tree = result.stdout.splitlines()[0].strip()
             report("PASS", "merge simulation is clean; branch is behind main.")
         else:
             report("PASS", "branch includes fetched main.")
+        titles = Counter(BACKLOG_TICKET.findall(git("cat-file", "blob", f"{tested_tree}:{BACKLOG_PATH}")))
+        duplicates = sorted(ticket for ticket, count in titles.items() if count > 1)
+        if duplicates:
+            shown = ", ".join(duplicates[:10])
+            extra = f" (+{len(duplicates) - 10} more)" if len(duplicates) > 10 else ""
+            report("FAIL", f"duplicate backlog ticket IDs in tested integration: {shown}{extra}")
+            return 1
         if not output.checked(["git", "diff", "--check", common, head]):
             report("FAIL", "diff whitespace or conflict markers")
             return 1

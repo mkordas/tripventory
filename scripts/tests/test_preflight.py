@@ -49,6 +49,7 @@ class PreflightTest(unittest.TestCase):
         self.write("scripts/check-digest.sh", "echo digest-executed\n")
         self.write("scripts/check-changed.sh", 'if [ "$1" = --dry-run ]; then echo "would run: scripts/check.sh shared"; else echo local-checks-executed; fi\n'.replace('"$1"', '"'+chr(36)+'{1:-}"'))
         self.write("file.txt", "original\n")
+        self.write("docs/implementation/NEXT_BACKLOG.md", "\n".join(f"stable line {n}" for n in range(20)) + "\n")
         self.commit("base")
         self.git("push", "-u", "origin", "main")
         self.git("checkout", "-b", "feature")
@@ -315,6 +316,25 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         output = self.preflight(1)
         self.assertIn("FAIL merge conflict", output)
         self.assertNotIn("local-checks-executed", output)
+
+    def test_clean_text_merge_with_duplicate_ticket_stops_before_checks(self):
+        path = "docs/implementation/NEXT_BACKLOG.md"
+        self.git("checkout", "main")
+        original = (self.repo / path).read_text(encoding="utf-8")
+        self.git("checkout", "feature")
+        self.write(path, "### TV-902 - Feature insertion\n\n" + original)
+        self.commit("feature assigns a new ID")
+        self.advance_main(path, original + "\n### TV-902 - Independent main insertion\n")
+        output = self.preflight(1, "--ci-only")
+        self.assertIn("PASS merge simulation is clean", output)
+        self.assertIn("FAIL duplicate backlog ticket IDs in tested integration: TV-902", output)
+        self.assertNotIn("digest-executed", output)
+
+    def test_duplicate_ticket_already_in_head_stops_before_checks(self):
+        path = "docs/implementation/NEXT_BACKLOG.md"
+        self.write(path, "### TV-7 - One\n\n### TV-7 - Two\n")
+        self.commit("duplicate ticket in branch")
+        self.assertIn("FAIL duplicate backlog ticket IDs in tested integration: TV-7", self.preflight(1, "--ci-only"))
 
     def test_behind_without_conflict(self):
         self.advance_main("unrelated.txt", "main\n")
