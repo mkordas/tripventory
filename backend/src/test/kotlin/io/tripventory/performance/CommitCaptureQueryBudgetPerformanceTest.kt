@@ -52,12 +52,27 @@ class CommitCaptureQueryBudgetPerformanceTest {
         }
     }
 
-    private fun seedAirport(iata: String, countryId: UUID): UUID {
-        val id = UUID.randomUUID()
-        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?)", id, "Perf Airport $iata")
-        jdbc.update("INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id) VALUES (?, ?, ?)", id, iata, countryId)
-        seededAirports += id
-        return id
+    private fun seedAirports(iatas: List<String>, countryId: UUID) {
+        val airports = iatas.map { iata -> iata to UUID.randomUUID() }
+        // Register every ID before the first write so teardown also removes a partial batch.
+        seededAirports.addAll(airports.map { it.second })
+        jdbc.batchUpdate(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?)",
+            airports.map { (iata, id) -> arrayOf<Any>(id, "Perf Airport $iata") }
+        )
+        jdbc.batchUpdate(
+            "INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id) VALUES (?, ?, ?)",
+            airports.map { (iata, id) -> arrayOf<Any>(id, iata, countryId) }
+        )
+    }
+
+    private fun stageMeasuredFixture(rows: List<String>, scenario: String): UUID {
+        val csv = (listOf(openFlightsHeader) + rows).joinToString("\n")
+        val start = System.nanoTime()
+        val batchId = csvImports.stagePreview(userId, csv).batchId
+        val milliseconds = (System.nanoTime() - start) / 1_000_000.0
+        println("FIXTURE tv331.stage.${rows.size}.$scenario=${"%.1f".format(milliseconds)}ms")
+        return batchId
     }
 
     @Test
@@ -82,7 +97,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
                 if (i % 2 == 0) "$date,KRK,FRA,LH${1000 + i},Lufthansa,900,02:00"
                 else "$date,FRA,KRK,LH${1000 + i},Lufthansa,900,02:00"
             }
-            val zeroBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + zeroRows).joinToString("\n")).batchId
+            val zeroBatch = stageMeasuredFixture(zeroRows, "zero_discoveries")
             val zeroStart = System.nanoTime()
             val zeroRes = csvImports.commitResult(userId, zeroBatch)
             val zeroMs = (System.nanoTime() - zeroStart) / 1_000_000.0
@@ -93,7 +108,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
 
             // Case B: 1 discovery (same KRK <-> FRA history, plus 1 new airport in Germany: ZAA -> 1 new airport, Germany already counted).
             reset()
-            seedAirport(oneNewAirport, germany)
+            seedAirports(listOf(oneNewAirport), germany)
             val seedBatch1 = csvImports.stagePreview(
                 userId,
                 listOf(openFlightsHeader, "2010-01-01,KRK,FRA,LH1,Lufthansa,900,02:00", "2010-01-02,FRA,KRK,LH2,Lufthansa,900,02:00").joinToString("\n"),
@@ -106,7 +121,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
                 else if (i % 2 == 0) "$date,KRK,FRA,AF${1000 + i},Lufthansa,900,02:00"
                 else "$date,FRA,KRK,AF${1000 + i},Lufthansa,900,02:00"
             }
-            val oneBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + oneRows).joinToString("\n")).batchId
+            val oneBatch = stageMeasuredFixture(oneRows, "one_discovery")
             val oneStart = System.nanoTime()
             val oneRes = csvImports.commitResult(userId, oneBatch)
             val oneMs = (System.nanoTime() - oneStart) / 1_000_000.0
@@ -119,10 +134,9 @@ class CommitCaptureQueryBudgetPerformanceTest {
             // Case C: 100+ discoveries (fresh user, 60 distinct airport pairs + repeated rows up to rowCount).
             reset()
             val iatas = (0 until 120).map { i ->
-                val code = "Z${'A' + (i / 26)}${'A' + (i % 26)}"
-                seedAirport(code, germany)
-                code
+                "Z${'A' + (i / 26)}${'A' + (i % 26)}"
             }
+            seedAirports(iatas, germany)
             val manyRows = (0 until rowCount).map { i ->
                 val date = LocalDate.of(2011, 1, 1).plusDays((i / 2).toLong())
                 val pairIdx = i % 60
@@ -130,7 +144,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
                 val to = iatas[pairIdx * 2 + 1]
                 "$date,$from,$to,BA${1000 + i},TestAir,600,01:30"
             }
-            val manyBatch = csvImports.stagePreview(userId, (listOf(openFlightsHeader) + manyRows).joinToString("\n")).batchId
+            val manyBatch = stageMeasuredFixture(manyRows, "many_discoveries")
             val manyStart = System.nanoTime()
             val manyRes = csvImports.commitResult(userId, manyBatch)
             val manyMs = (System.nanoTime() - manyStart) / 1_000_000.0
