@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:369": {
+      "owner": "dot:deep1632:epkk",
+      "key": "pr:369",
+      "operation": "test(flights): confirm EPKK input through real keyboard events",
+      "expectedHead": "050ea8484363174e1ca9b84d606cfdfa1bbbc58c",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T15:32:27.926Z",
+      "leaseUntil": "2026-12-19T15:52:27.926Z"
+    }
+  }
 }
