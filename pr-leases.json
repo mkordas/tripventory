@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:370": {
+      "owner": "dot:retry:370:1797641123728",
+      "key": "pr:370",
+      "operation": "test(imports): assert exact batch replay and cross-format duplicates",
+      "expectedHead": "1a0fceb33c8d0b62b2fcfc02b812c155e78df00f",
+      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
+      "acquiredAt": "2026-12-19T00:45:26.064Z",
+      "leaseUntil": "2026-12-19T01:05:26.064Z"
+    }
+  }
 }
