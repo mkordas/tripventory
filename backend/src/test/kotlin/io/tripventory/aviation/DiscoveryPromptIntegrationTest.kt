@@ -118,16 +118,16 @@ class DiscoveryPromptIntegrationTest {
 
     @Test
     fun `nearby wonder prompt carries canonical artwork`() {
-        flight(userId, "KRK", "IGR", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
-        flight(userId, "IGR", "KRK", "2025-04-14", "2025-04-14", precision = FlightTimePrecision.DATE_ONLY)
+        flight(userId, "KRK", "MXP", "2025-04-12", "2025-04-12", precision = FlightTimePrecision.DATE_ONLY)
+        flight(userId, "MXP", "KRK", "2025-04-14", "2025-04-14", precision = FlightTimePrecision.DATE_ONLY)
         val sightId = jdbc.queryForList(
-            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'iguazu-falls'",
+            "SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'matterhorn'",
             UUID::class.java
         ).single()
         val wonder = prompts.prompts(userId, en).prompts.single {
             it.kind == DiscoveryPromptKind.NEARBY_WONDER && it.sightId == sightId.toString()
         }
-        assertEquals("sight-iguazu-falls", wonder.artKey)
+        assertEquals("sight-matterhorn", wonder.artKey)
     }
 
     @Test
