@@ -26,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
@@ -137,7 +140,7 @@ internal fun CanonicalScoreTools(
                     SightScoreDimension.entries.forEach { dimension ->
                         Row(Modifier.fillMaxWidth()) {
                             Text(strings.text(dimension.labelKey()), Modifier.weight(1f))
-                            Text(strings.decimal(((dna.averageHundredths[dimension.ordinal] + 5) / 10) / 10.0, 1))
+                            Text(strings.decimal(dna.displayedTenths(dimension) / 10.0, 1))
                         }
                     }
                 }
@@ -165,15 +168,23 @@ internal fun CanonicalScoreTools(
         Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL), style = MaterialTheme.typography.titleMedium)
         Text(strings.text(UiTextWorld.SIGHT_SCORE_PERSONAL_NOTE), style = MaterialTheme.typography.bodySmall)
         SightScoreDimension.entries.forEach { dimension ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(dimension.labelKey()), Modifier.weight(0.8f))
+            val label = strings.text(dimension.labelKey())
+            val percentage = "${strings.integer(weights[dimension.ordinal].toLong())}%"
+            Column(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(label, Modifier.weight(1f))
+                    Text(percentage)
+                }
                 Slider(
                     value = importance[dimension.ordinal].toFloat(),
                     onValueChange = { value -> importance = importance.toMutableList().apply { set(dimension.ordinal, value.roundToInt()) } },
                     valueRange = 0f..100f,
-                    modifier = Modifier.weight(1f).testTag("score-weight-" + dimension.name.lowercase()),
+                    modifier = Modifier.fillMaxWidth().testTag("score-weight-" + dimension.name.lowercase())
+                        .semantics {
+                            contentDescription = label
+                            stateDescription = percentage
+                        },
                 )
-                Text("${weights[dimension.ordinal]}%")
             }
         }
         TextButton(onClick = { importance = PersonalSightWeights.defaults }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_RESET)) }

@@ -94,10 +94,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
     def test_candidate_preview_is_distinct_from_published_explore_evidence(self):
         names = ["candidate-preview-wide", "candidate-preview-phone", "candidate-preview-detail-phone",
                  "candidate-preview-synthetic-score-method", "candidate-preview-synthetic-score-method-phone",
-                 "candidate-reviewed-score-card-saved", "candidate-reviewed-score-card-saved-phone"]
+                 "candidate-reviewed-score-card-saved", "candidate-reviewed-score-card-saved-phone",
+                 "candidate-approved-score-phone", "candidate-approved-score-comparison",
+                 "candidate-approved-score-filter"]
         self.assertEqual(screens.select("candidate-preview", []), (names, []))
-        self.assertEqual(screens.select(", ".join(names[-3:-1]), []), (names[-3:-1], []))
-        self.assertEqual(screens.select(", ".join(names[-2:]), []), (names[-2:], []))
+        self.assertEqual(screens.select(", ".join(names[-3:]), []), (names[-3:], []))
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        approved_scenarios = screens.scenario_filters(root, names[-3:])
+        self.assertEqual(len(approved_scenarios), 2)
+        self.assertTrue(all("CandidatePreviewWebE2ETest." in name for name in approved_scenarios))
         changed = "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CandidatePreviewScreen.kt"
         auto_names, auto_unknown = screens.select("auto", [changed])
         self.assertEqual(auto_names, names)

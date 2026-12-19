@@ -313,9 +313,9 @@ internal fun ExploreCollectionsHub(
     }
     val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
     LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
-        if (active) collectionScores = cancellableRunCatching {
+        if (active) cancellableRunCatching {
             collectionSightScores(placeCatalogue?.all().orEmpty())
-        }.getOrElse { emptyMap() }
+        }.onSuccess { collectionScores = it }
     }
     val worldSetEntries = remember(countryProgress, activeCountries, projectedSights, projectedUnescoSights, airportSets, strings, collectionScores) {
         buildList<Pair<WorldSetSummary, (() -> Unit)?>> {

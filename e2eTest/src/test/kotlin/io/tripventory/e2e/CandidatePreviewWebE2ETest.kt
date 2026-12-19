@@ -63,7 +63,49 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#candidate-preview-score-sort")).isVisible()
         page.fillCompose("Search candidate places", "Ha Long Bay", testTagOverride = "candidate-preview-search")
         page.locator("#candidate-preview-item-ha-long-bay").clickComposeInMainList()
-        assertThat(page.locator("#candidate-preview-detail #sight-score-profile")).containsText("Tripventory Score")
+        val profile = page.locator("#candidate-preview-detail #sight-score-profile")
+        assertThat(profile).containsText("Tripventory Score")
+        profile.scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `approved candidates can be compared and filtered by their exact score`() = withFailureArtifact {
+        openPreview()
+        assertThat(page.locator("#candidate-preview-import-pilot")).hasCount(0)
+        val sort = page.locator("#candidate-preview-score-sort")
+        assertThat(sort).isVisible()
+
+        fun search(value: String) = page.fillCompose("Search candidate places", value,
+            testTagOverride = "candidate-preview-search")
+        val haLong = page.locator("#candidate-preview-item-ha-long-bay")
+        val yellowstone = page.locator("#candidate-preview-item-yellowstone")
+        search("Ha Long Bay")
+        haLong.clickComposeInMainList()
+        page.locator("#candidate-preview-compare-select").clickComposeInMainList()
+        search("Yellowstone")
+        yellowstone.clickComposeInMainList()
+
+        val comparison = page.locator("#candidate-preview-detail #sight-score-comparison")
+        assertThat(comparison).containsText("Ha Long Bay")
+        assertThat(comparison).containsText("Yellowstone")
+        for (criterion in listOf("WOW", "Unique", "Story", "Vibe", "Adventure")) {
+            assertThat(comparison).containsText(criterion)
+        }
+        comparison.scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-comparison")
+
+        page.locator("#candidate-preview-detail-close").clickComposeInMainList()
+        sort.clickComposeInMainList()
+        val threshold = page.locator("#candidate-preview-score-min-980")
+        threshold.clickComposeInMainList()
+        assertThat(yellowstone).isVisible() // Exact 9.801 qualifies at 9.8.
+        search("Ha Long Bay")
+        assertThat(page.locator("#candidate-preview-empty")).isVisible()
+        assertThat(haLong).hasCount(0) // Exact 9.6245 falls below 9.8.
+        page.locator("#candidate-preview-empty").scrollComposeInMainList()
+        captureEvidence("candidate-approved-score-filter")
     }
 
     @Test

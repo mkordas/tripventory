@@ -54,24 +54,25 @@ data class SightScore(
 }
 
 /** Only explicitly reviewed, unique canonical identities may feed a personal profile. */
-data class TravelScoreProfile(val count: Int, val averageHundredths: List<Int>) {
+data class TravelScoreProfile private constructor(val count: Int, private val criterionSums: List<Long>) {
+    val averageHundredths: List<Int>
+        get() = criterionSums.map { if (count == 0) 0 else ((it + count / 2L) / count).toInt() }
+
     val strongest: SightScoreDimension?
         get() {
             if (count == 0) return null
-            val top = averageHundredths.maxOrNull() ?: return null
-            return SightScoreDimension.entries.singleOrNull { averageHundredths[it.ordinal] == top }
+            val top = criterionSums.maxOrNull() ?: return null
+            return SightScoreDimension.entries.singleOrNull { criterionSums[it.ordinal] == top }
         }
+
+    fun displayedTenths(dimension: SightScoreDimension): Int =
+        if (count == 0) 0 else ((criterionSums[dimension.ordinal] + count * 5L) / (count * 10L)).toInt()
 
     companion object {
         fun from(scores: Map<String, SightScore>): TravelScoreProfile {
             val reviewed = scores.values.filter { it.status == SightScoreStatus.REVIEWED }
-            return TravelScoreProfile(
-                reviewed.size,
-                SightScoreDimension.entries.map { dimension ->
-                    if (reviewed.isEmpty()) 0 else
-                        ((reviewed.sumOf { it.criterion(dimension).toLong() } + reviewed.size / 2) / reviewed.size).toInt()
-                },
-            )
+            val totals = SightScoreDimension.entries.map { dimension -> reviewed.sumOf { it.criterion(dimension).toLong() } }
+            return TravelScoreProfile(reviewed.size, totals)
         }
     }
 }

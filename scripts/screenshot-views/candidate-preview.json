@@ -6,7 +6,10 @@
     ["candidate-preview-synthetic-score-method", "desktop"],
     ["candidate-preview-synthetic-score-method-phone", "mobile"],
     ["candidate-reviewed-score-card-saved", "desktop"],
-    ["candidate-reviewed-score-card-saved-phone", "mobile"]
+    ["candidate-reviewed-score-card-saved-phone", "mobile"],
+    ["candidate-approved-score-phone", "mobile"],
+    ["candidate-approved-score-comparison", "desktop"],
+    ["candidate-approved-score-filter", "desktop"]
   ],
   "paths": [
     "composeapp/src/*/kotlin/io/tripventory/compose/explore/candidatepreviewscreen.kt",

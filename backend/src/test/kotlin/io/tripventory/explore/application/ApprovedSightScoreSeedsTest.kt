@@ -10,15 +10,17 @@ class ApprovedSightScoreSeedsTest {
     @Test
     fun `owner approval does not collapse research scopes into matching UNESCO aliases`() {
         val entries = ApprovedSightScoreSeeds.entries.associateBy { it.researchId }
-        assertEquals(54, entries.size)
-        assertEquals(23, entries.values.count { it.binding != null })
+        assertEquals(58, entries.size)
+        assertEquals(27, entries.values.count { it.binding != null })
         listOf("angkor-wat", "menga-dolmen", "ha-long-bay", "colosseum").forEach {
             assertNull(entries.getValue(it).binding)
             assertTrue(it in ApprovedSightScoreSeeds.ownerScores)
         }
         assertEquals("1645", entries.getValue("dholavira").binding?.externalId)
-        mapOf("acropolis" to "404", "serengeti" to "156", "yellowstone" to "28", "yosemite" to "308").forEach { (id, unesco) ->
-            assertEquals(unesco, entries.getValue(id).binding?.externalId)
+        listOf("acropolis", "serengeti", "yellowstone", "yosemite", "dubrovnik-old-town", "himeji-castle", "lalibela", "plitvice-lakes").forEach { id ->
+            val binding = requireNotNull(entries.getValue(id).binding)
+            assertEquals("TRIPVENTORY_CURATED_SIGHT", binding.sourceCode, id)
+            assertEquals(id, binding.externalId)
         }
         assertEquals("TRIPVENTORY_CURATED_SIGHT", entries.getValue("matterhorn").binding?.sourceCode)
     }

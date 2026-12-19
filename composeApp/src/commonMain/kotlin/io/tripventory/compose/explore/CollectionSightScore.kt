@@ -15,7 +15,7 @@ internal fun collectionSightScores(entries: List<PlaceSnapshotEntryDto>): Map<St
     buildMap {
         for (entry in entries) {
             if (entry.entityType == "ATTRACTION" && entry.lifecycleStatus == "ACTIVE") {
-                entry.explore?.takeIf { it.cataloguePublished }?.publishedScore?.score
+                entry.explore?.takeIf { it.cataloguePublished && !it.aliasConflict }?.publishedScore?.score
                     ?.let { put(entry.geoEntityId, it) }
             }
         }

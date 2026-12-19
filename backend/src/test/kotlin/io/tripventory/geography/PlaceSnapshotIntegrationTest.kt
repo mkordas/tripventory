@@ -62,6 +62,25 @@ class PlaceSnapshotIntegrationTest {
         }
     }
 
+    @Test
+    fun `exact dual catalogue sights publish scores on their reconciled canonical UUID`() {
+        val refs = mapOf(
+            "acropolis" to "404", "serengeti" to "156", "yellowstone" to "28", "yosemite" to "308",
+            "dubrovnik-old-town" to "95", "himeji-castle" to "661", "lalibela" to "18", "plitvice-lakes" to "98",
+        )
+        for ((slug, ref) in refs) {
+            val id = io.tripventory.sights.application.CuratedSightCatalogLoader
+                .deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+            assertEquals(id, jdbc.queryForObject(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?",
+                UUID::class.java, io.tripventory.geography.unesco.UnescoCatalogLoader.SOURCE_CODE, ref,
+            ), slug)
+            assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?", Int::class.java, id,
+            ), slug)
+        }
+    }
+
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
 

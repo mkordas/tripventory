@@ -27,6 +27,17 @@ class SightScoreTest {
     }
 
     @Test
+    fun travelProfileUsesExactAveragesForDisplayAndStrength() {
+        val a = score.copy(wow = 995, uniqueness = 995, status = SightScoreStatus.REVIEWED)
+        val b = a.copy(wow = 994)
+        val profile = TravelScoreProfile.from(mapOf("a" to a, "b" to b))
+
+        assertEquals(99, profile.displayedTenths(SightScoreDimension.WOW))
+        assertEquals(100, profile.displayedTenths(SightScoreDimension.UNIQUENESS))
+        assertEquals(SightScoreDimension.UNIQUENESS, profile.strongest)
+    }
+
+    @Test
     fun roundingNeverControlsRankingOrThreshold() {
         fun uniform(value: Int) = SightScore(value, value, value, value, value, "Fixture", "test", SightScoreStatus.REVIEWED)
         val a = uniform(991)

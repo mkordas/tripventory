@@ -23,6 +23,7 @@ class CollectionSightScoreTest {
             canonical.copy(geoEntityId = "inactive", lifecycleStatus = "HISTORICAL"),
             canonical.copy(geoEntityId = "withheld", explore = meta.copy(cataloguePublished = false)),
             canonical.copy(geoEntityId = "city", entityType = "CITY"),
+            canonical.copy(geoEntityId = "alias-conflict", explore = meta.copy(aliasConflict = true)),
         )
         assertEquals(mapOf("canonical" to rating), collectionSightScores(snapshot))
     }
