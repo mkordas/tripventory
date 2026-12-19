@@ -1,7 +1,7 @@
 {
   "pr": 453,
-  "head": "b6620f2ee32c2f4404716005d16c38495f5a5bf9",
-  "revision": "b6620f2ee32c2f4404716005d16c38495f5a5bf9",
+  "head": "b42b982deaaaea9693d525ceffa36a3220169b93",
+  "revision": "b42b982deaaaea9693d525ceffa36a3220169b93",
   "spec": "auto",
   "views": [
     "flight-questions-wide-dark",
@@ -11,11 +11,11 @@
     "flight-nearby-sights-phone-dark",
     "flight-nearby-visit-dialog-phone-dark",
     "discovery-inbox-miniature-wide-dark",
+    "trophy-unlocked-art-wide-dark",
+    "trophy-unlocked-art-phone-dark",
     "explore-wide",
     "explore-phone",
-    "explore-country-filter-phone",
-    "explore-country-search-empty-phone",
-    "explore-country-search-empty-wide"
+    "explore-country-filter-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -26,7 +26,6 @@
     "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
     "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAchievements.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/achievements/TrophyCard.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CollectedLandmarkLayer.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
     "Automatic selection exceeds image budget; specify affected views."
@@ -35,15 +34,15 @@
     "explore-wide": "desktop",
     "explore-phone": "mobile",
     "explore-country-filter-phone": "mobile",
-    "explore-country-search-empty-phone": "mobile",
-    "explore-country-search-empty-wide": "desktop",
     "flight-nearby-sights-wide-dark": "desktop",
     "flight-nearby-sight-dialog-dark": "desktop",
     "flight-nearby-sights-phone-dark": "mobile",
     "flight-nearby-visit-dialog-phone-dark": "mobile",
     "discovery-inbox-miniature-wide-dark": "desktop",
     "flight-questions-wide-dark": "desktop",
-    "flight-questions-phone-dark": "mobile"
+    "flight-questions-phone-dark": "mobile",
+    "trophy-unlocked-art-wide-dark": "desktop",
+    "trophy-unlocked-art-phone-dark": "mobile"
   },
-  "key": "b5f4f4b67f2407fe"
+  "key": "2d7bf19574c66033"
 }
