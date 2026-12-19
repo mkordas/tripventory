@@ -53,6 +53,22 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
+    fun `Fort George Citadel has an exact visitor score while the surrounding park does not`() {
+        val subject = "sight:fort-george-citadel-brimstone-hill"
+        val entries = ApprovedSightScoreSeeds.entries
+        val links = UnescoCatalogLoader().curatedLinks
+        assertNull(entries.single { it.subjectId == subject }.binding)
+        assertTrue(entries.none { it.subjectId == "unesco:910" })
+        assertTrue(ApprovedSightScoreSeeds.publicationTargets(links).none { it.binding.externalId == "910" })
+        assertTrue(UnescoCatalogLoader.entityId("910") in OfficialSightScopeAudit.retiredCanonicalIds(links))
+        val point = OfficialSightPoints.bySubjectId.getValue(subject)
+        assertEquals("Fort George Citadel, Brimstone Hill", point.name)
+        assertEquals(listOf("KNA"), point.countries)
+        assertEquals(17.347667, point.latitude)
+        assertEquals(-62.836267, point.longitude)
+    }
+
+    @Test
     fun `publishing the same canonical attraction under both formats is rejected`() {
         val target = ApprovedSightScoreSeeds.entries.single { it.researchId == "acropolis" }
         val curated = target.copy(binding = ApprovedSightScoreSeeds.Binding(
