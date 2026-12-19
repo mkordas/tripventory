@@ -333,18 +333,25 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-scene-next").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Countries shown on map")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
-        page.locator("#motion-preview").scrollComposeIntoView()
+        // Frame only requested screenshots; the real pointer controls settle themselves.
+        val frameMapEvidence = evidenceRequested("wrapped-studio-video-map-wide")
+        if (frameMapEvidence) page.locator("#motion-preview").scrollComposeIntoView()
         page.locator("#motion-details-toggle").clickComposeInMainList()
-        page.locator("#motion-preview").scrollComposeIntoView()
-        captureEvidence("wrapped-studio-video-map-wide")
+        if (frameMapEvidence) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            captureEvidence("wrapped-studio-video-map-wide")
+        }
         page.locator("#motion-scene-next").clickComposeInMainList()
         page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
-        page.locator("#motion-preview").scrollComposeIntoView()
+        val frameFlagsEvidence = evidenceRequested("wrapped-studio-video-flags-wide")
+        if (frameFlagsEvidence) page.locator("#motion-preview").scrollComposeIntoView()
         page.locator("#motion-details-toggle").clickComposeInMainList()
-        page.locator("#motion-preview").scrollComposeIntoView()
-        captureEvidence("wrapped-studio-video-flags-wide")
+        if (frameFlagsEvidence) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            captureEvidence("wrapped-studio-video-flags-wide")
+        }
         page.locator("#motion-geography").clickComposeInMainList()
         page.locator("#motion-geography[aria-selected=true]").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
