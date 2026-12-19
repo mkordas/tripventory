@@ -50,7 +50,7 @@ The UI can derive two views at read time:
 - **Intrinsic** = (30·wow + 25·uniqueness + 20·significance) / 75
 - **Realistic** = (15·atmosphere + 10·experience) / 25
 
-The published total stays the v0.3 weighted mean, so existing ranks remain comparable. Rarity and WOW stay independent; this guide never changes rarity.
+The weighted formula and scale stay the same. The anchor table displays exact weighted totals rounded half-up to two decimal places. A v0.3 rank is not directly comparable to a v0.4 rank until the affected places have been recalibrated under the same definitions. Rarity and WOW stay independent; this guide never changes rarity.
 
 ## Anti-inflation anchors
 
@@ -66,11 +66,11 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 
 | Anchor | Kind | v0.4 total | v0.3 total | Teaches |
 |---|---|---:|---:|---|
-| Victoria Falls | attraction | 9.39 | 9.56 | World-benchmark nature; seasonal delivery lowers Visit, not WOW |
-| Sagrada Família | attraction | 9.32 | 9.54 | Managed timed entry still delivers; midday crowds lower Vibe |
-| Acropolis | attraction | 9.21 | 9.54 | Significance benchmark; caps and heat closures lower Visit |
-| Matterhorn | attraction | 9.12 | 9.32 | The signature view is weather-dependent; allow several days |
-| Škocjan Caves | attraction | 9.06 | 9.60 | Uniqueness inflation corrected against other great caves |
+| Victoria Falls | attraction | 9.40 | 9.57 | World-benchmark nature; seasonal delivery lowers Visit, not WOW |
+| Sagrada Família | attraction | 9.32 | 9.55 | Managed timed entry still delivers; midday crowds lower Vibe |
+| Acropolis | attraction | 9.22 | 9.54 | Significance benchmark; caps and heat closures lower Visit |
+| Matterhorn | attraction | 9.12 | 9.33 | The signature view is weather-dependent; allow several days |
+| Škocjan Caves | attraction | 9.07 | 9.60 | Uniqueness inflation corrected against other great caves |
 | Upper Antelope Canyon | attraction | 8.22 | 9.33 | Comparable slot canyons nearby; guided-only and seasonal beams |
 | Jungfraujoch | attraction | 7.95 | 8.97 | A commercial high-alpine viewpoint with a high price and weather risk |
 | Dholavira | attraction | 7.84 | — | High significance with modest visual impact; remote |
@@ -79,7 +79,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Singapore Changi | airport | 8.55 | — | Airport benchmark for Visit; Jewel is landside |
 | Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; weather makes Visit unreliable |
 
-Place keys for anchors without an existing seed are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
+Reuse the official exact subject ID when it exists (for example, `sight:sagrada-familia` refers only to the basilica). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
 
 ## Airports
 
