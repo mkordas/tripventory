@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-preflight-backlog-merge": {
-      "owner": "dot:di2306:backlog-dup",
-      "key": "new:defect-preflight-backlog-merge",
-      "operation": "Create isolated preflight duplicate-backlog regression PR",
-      "expectedHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
-      "baseHead": "1b4c4b1ab3aae596850a54c0c57d3eacc9030e68",
-      "acquiredAt": "2026-12-19T22:06:57.548Z",
-      "leaseUntil": "2026-12-19T22:26:57.548Z"
-    }
-  }
+  "leases": {}
 }
