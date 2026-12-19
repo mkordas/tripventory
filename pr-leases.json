@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:391": {
+      "owner": "dot:deep432:391",
+      "key": "pr:391",
+      "operation": "fix(import): align country review controls with live staging contract",
+      "expectedHead": "5becde6e29da66047ecad7eb91196695eb85bcab",
+      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
+      "acquiredAt": "2026-12-19T03:31:58.728Z",
+      "leaseUntil": "2026-12-19T03:51:58.728Z"
+    }
+  }
 }
