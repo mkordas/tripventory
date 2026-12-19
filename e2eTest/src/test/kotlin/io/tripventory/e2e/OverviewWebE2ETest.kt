@@ -482,6 +482,48 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `real dark Atlas cluster displays a partial progress ring after one visit`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        val row = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        row.locator("#explore-place-open-$id").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+        val visit = page.locator("#entity-mark-visited")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
+        visit.clickCompose()
+        page.locator("#checkin-sheet").waitFor()
+        page.locator("#checkin-confirm").clickCompose()
+        page.getByText("Marked as visited").waitFor()
+
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val filters = page.locator("#explore-filter-toggle")
+        filters.clickComposeInMainList()
+        page.locator("#explore-facet-country").clickComposeInMainList()
+        page.fillCompose("Find an option", "Italy", testTagOverride = "explore-facet-search")
+        page.locator("#explore-filter-country-ITA").clickComposeInMainList()
+        page.locator("#explore-facet-done").clickComposeInMainList()
+        filters.clickComposeInMainList()
+        page.locator("#explore-map-reset").clickComposeInMainList()
+        val partial = page.locator("[id^='explore-map-node-c:']").and(
+            page.getByLabel(Pattern.compile("^Cluster of (?:[2-9]|[1-9][0-9]+) places(?: including .+)?, 1 visited, [0-9]+ wanted$")),
+        ).first()
+        partial.waitFor()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
+        val pin = checkNotNull(partial.boundingBox())
+        val viewport = checkNotNull(page.viewportSize())
+        assertTrue(pin.x >= 0 && pin.y >= 0 && pin.x + pin.width <= viewport.width &&
+            pin.y + pin.height <= viewport.height, "The partial cluster must be inside the actual captured viewport")
+        captureEvidence("atlas-partial-cluster-wide-dark")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
