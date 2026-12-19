@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -292,11 +293,20 @@ internal fun AroundMeRing(
             geodesicDestination(origin, index * 360.0 / RING_SEGMENTS, radiusMeters)
         }
     }
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier.fillMaxSize().clipToBounds()) {
+        val project = camera.projector()
         val path = Path()
         var previous: androidx.compose.ui.geometry.Offset? = null
+        var left = Float.POSITIVE_INFINITY
+        var right = Float.NEGATIVE_INFINITY
+        var top = Float.POSITIVE_INFINITY
+        var bottom = Float.NEGATIVE_INFINITY
         points.forEachIndexed { index, point ->
-            val position = camera.project(point)
+            val position = project(point)
+            left = minOf(left, position.x)
+            right = maxOf(right, position.x)
+            top = minOf(top, position.y)
+            bottom = maxOf(bottom, position.y)
             if (index == 0) path.moveTo(position.x, position.y) else {
                 val prior = previous
                 if (prior == null || abs(position.x - prior.x) <= size.width * 0.5f) {
@@ -307,11 +317,14 @@ internal fun AroundMeRing(
             }
             previous = position
         }
-        drawPath(
-            path = path,
-            color = Color(0xFF67E8F9).copy(alpha = 0.72f),
-            style = Stroke(width = 2.dp.toPx()),
-        )
+        val cyan = Color(0xFF67E8F9).copy(alpha = 0.72f)
+        // At world zoom the real radius can be smaller than the outline. Mark its origin,
+        // rather than magnifying the search area or pretending the ring has a visible extent.
+        if (maxOf(right - left, bottom - top) < 4.dp.toPx()) {
+            drawCircle(color = cyan, radius = 2.dp.toPx(), center = project(origin))
+        } else {
+            drawPath(path = path, color = cyan, style = Stroke(width = 2.dp.toPx()))
+        }
     }
 }
 
@@ -325,7 +338,7 @@ internal fun compassPoint(bearingDegrees: Double): String {
     return points[(normalized / 45.0).roundToInt() % points.size]
 }
 
-private fun geodesicDestination(
+internal fun geodesicDestination(
     origin: GeoPoint,
     bearingDegrees: Double,
     distanceMeters: Double,
@@ -337,12 +350,10 @@ private fun geodesicDestination(
     val cosPhi1 = cos(phi1)
     val sinDelta = sin(angularDistance)
     val cosDelta = cos(angularDistance)
-    val lat = asin(sinPhi1 * cosDelta + cosPhi1 * sinDelta * cos(bearing)) * RAD_TO_DEG
-    val lon = Geodesic.normalizeLon(
-        origin.lon + atan2(
-            sin(bearing) * cosPhi1,
-            cosPhi1 * cosDelta - sinPhi1 * sinDelta * cos(bearing),
-        ) * RAD_TO_DEG
+    val sinPhi2 = (sinPhi1 * cosDelta + cosPhi1 * sinDelta * cos(bearing)).coerceIn(-1.0, 1.0)
+    val longitudeDelta = atan2(
+        sin(bearing) * sinDelta * cosPhi1,
+        cosDelta - sinPhi1 * sinPhi2,
     )
-    return GeoPoint(lat, lon)
+    return GeoPoint(asin(sinPhi2) * RAD_TO_DEG, Geodesic.normalizeLon(origin.lon + longitudeDelta * RAD_TO_DEG))
 }

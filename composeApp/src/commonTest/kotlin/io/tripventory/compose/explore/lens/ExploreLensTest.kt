@@ -7,6 +7,13 @@ import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -27,6 +34,26 @@ class ExploreLensTest {
         assertEquals(device.copy(radiusIndex = 2), device.withRadius(2, panned))
         val pending = AroundMeSession(id = 2)
         assertEquals(pending.copy(radiusIndex = 2), pending.withRadius(2, panned))
+    }
+
+    @Test
+    fun `drawn perimeter stays at the requested spherical radius in every direction`() {
+        val origins = listOf(GeoPoint(27.1751, 78.0421), GeoPoint(0.0, 179.99), GeoPoint(84.5, 15.0))
+        val radians = PI / 180.0
+        for (origin in origins) for (radius in aroundMeRadiiMeters) {
+            for (bearing in 0 until 360 step 15) {
+                val point = geodesicDestination(origin, bearing.toDouble(), radius)
+                val dLat = (point.lat - origin.lat) * radians
+                val dLon = (point.lon - origin.lon) * radians
+                val a = sin(dLat / 2) * sin(dLat / 2) +
+                    cos(origin.lat * radians) * cos(point.lat * radians) * sin(dLon / 2) * sin(dLon / 2)
+                val distance = 2 * Geodesic.EARTH_RADIUS_M * asin(sqrt(a.coerceIn(0.0, 1.0)))
+                assertTrue(point.isValid)
+                assertTrue(abs(distance - radius) < 0.01, "$origin $bearing: ${distance}m != ${radius}m")
+            }
+        }
+        val dateline = geodesicDestination(GeoPoint(0.0, 179.99), 90.0, 10_000.0)
+        assertTrue(dateline.lon in -180.0..-179.0)
     }
 
     @Test
