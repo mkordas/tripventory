@@ -73,10 +73,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
         page.route("**/api/v1/countries/preferences") { route ->
             if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
-            manualMarking = true
+            manualMarking = route.request().postData().orEmpty().filterNot(Char::isWhitespace)
+                .contains(""""allowManualCountryMarking":true""")
             route.fulfillJson(
                 200,
-                """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":true}"""
+                """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":$manualMarking}"""
             )
         }
         page.route("**/api/v1/proposals/country-history") { route ->
@@ -117,7 +118,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                                 ]},
                                 {"index":2,"status":"UNMATCHED"},
                                 {"index":3,"status":"DUPLICATE","country":{"id":"c4","name":"France","isoAlpha2":"FR"}},
-                                {"index":4,"status":"OUTSIDE_LENS","country":{"id":"c5","name":"Svalbard","isoAlpha2":"SJ"}}
+                                {"index":4,"status":"OUTSIDE_LENS","candidates":[{"id":"c5","name":"Svalbard","isoAlpha2":"SJ"}]}
                             ]}"""
                         )
                     }
@@ -198,6 +199,15 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-when-p1-done").clickComposeInMainList()
         assertThat(confirmButton).isDisabled()
         val save = page.locator("#country-history-save-p1")
+        assertThat(save).isEnabled()
+        val consent = page.locator("#country-history-manual-consent")
+        consent.clickComposeInMainList()
+        page.waitForCondition { !manualMarking }
+        assertThat(save).isDisabled()
+        assertThat(page.locator("#country-history-when-p1")).isDisabled()
+        assertThat(page.locator("#country-history-dismiss-p1")).isEnabled()
+        consent.clickComposeInMainList()
+        page.waitForCondition { manualMarking }
         assertThat(save).isEnabled()
         save.clickComposeInMainList()
         page.waitForCondition { editRoute != null }

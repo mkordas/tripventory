@@ -215,7 +215,7 @@ fun CountryHistoryImportCard(
     }
 
     fun saveEdit(id: String) {
-        if (busy() || pendingLoadFailed || pending.none { it.id == id }) return
+        if (busy() || pendingLoadFailed || !manualAllowed || pending.none { it.id == id }) return
         val pick = editPicks[id] ?: return
         val whenValue = countryWhen(pick)
         editingId = id
@@ -254,7 +254,7 @@ fun CountryHistoryImportCard(
     fun confirm() {
         if (busy() || pendingLoadFailed || progress?.allowManualCountryMarking != true || selected.any { it in editPicks }) return
         val ids = pending.mapNotNull { proposal -> proposal.id.takeIf(selected::contains) }
-        if (ids.isEmpty()) return
+        if (ids.isEmpty() || ids.size > MAX_COUNTRY_HISTORY_ENTRIES) return
         confirming = true
         error = null
         scope.launch {
@@ -354,7 +354,11 @@ fun CountryHistoryImportCard(
                             "AMBIGUOUS" -> strings.text(UiTextCountryHistory.STATUS_AMBIGUOUS)
                             "UNMATCHED" -> strings.text(UiTextCountryHistory.STATUS_UNMATCHED)
                             "DUPLICATE" -> strings.text(UiTextCountryHistory.STATUS_DUPLICATE, result.country?.name.orEmpty())
-                            "OUTSIDE_LENS" -> strings.text(UiTextCountryHistory.STATUS_OUTSIDE_LENS, result.country?.name.orEmpty())
+                            "OUTSIDE_LENS" -> {
+                                val namesOutsideLens = result.candidates.joinToString { it.name }
+                                strings.text(UiTextCountryHistory.STATUS_OUTSIDE_LENS,
+                                    namesOutsideLens.ifBlank { result.country?.name ?: entry.name.orEmpty() })
+                            }
                             else -> result.status
                         }
                         Text("${index + 1}. ${entry.name.orEmpty()}", style = MaterialTheme.typography.labelMedium)
@@ -397,9 +401,9 @@ fun CountryHistoryImportCard(
                                 Checkbox(
                                     checked = proposal.id in selected,
                                     onCheckedChange = { checked ->
-                                        if (!busy()) selected = if (checked) selected + proposal.id else selected - proposal.id
+                                        if (!busy()) selected = toggleCountryHistorySelection(selected, proposal.id, checked)
                                     },
-                                    enabled = !busy(),
+                                    enabled = !busy() && (proposal.id in selected || selected.size < MAX_COUNTRY_HISTORY_ENTRIES),
                                     modifier = Modifier
                                         .semantics { contentDescription = proposal.country.name }
                                         .testTag("country-history-select-${proposal.id}")
@@ -415,7 +419,7 @@ fun CountryHistoryImportCard(
                             StepWhenField(
                                 pick = pick,
                                 onPick = { next ->
-                                    if (!busy()) {
+                                    if (!busy() && manualAllowed) {
                                         if (countryWhen(next) == countryWhen(proposal.pick())) editPicks.remove(proposal.id)
                                         else editPicks[proposal.id] = next
                                     }
@@ -423,19 +427,24 @@ fun CountryHistoryImportCard(
                                 label = strings.text(UiTextEntity.CHECKIN_WHEN),
                                 tag = "country-history-when-${proposal.id}",
                                 modifier = Modifier.fillMaxWidth(),
-                                enabled = !busy()
+                                enabled = !busy() && manualAllowed
                             )
                             OutlinedButton(
                                 onClick = { saveEdit(proposal.id) },
-                                enabled = proposal.id in editPicks && !busy(),
+                                enabled = proposal.id in editPicks && !busy() && manualAllowed,
                                 modifier = Modifier.testTag("country-history-save-${proposal.id}")
                             ) { Text(strings.text(UiTextDiscovery.VISIT_SAVE)) }
                         }
                     }
                 }
+                if (selected.size >= MAX_COUNTRY_HISTORY_ENTRIES) {
+                    Text(strings.text(UiTextCountryHistory.SELECTION_LIMIT, MAX_COUNTRY_HISTORY_ENTRIES),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Button(
                     onClick = ::confirm,
-                    enabled = !busy() && manualAllowed && selected.isNotEmpty() && selected.none { it in editPicks },
+                    enabled = !busy() && manualAllowed && selected.size in 1..MAX_COUNTRY_HISTORY_ENTRIES && selected.none { it in editPicks },
                     modifier = Modifier.fillMaxWidth().heightIn(48.dp).testTag("country-history-confirm")
                 ) {
                     if (confirming) CircularProgressIndicator(Modifier.heightIn(20.dp))
@@ -466,3 +475,10 @@ fun CountryHistoryImportCard(
 }
 
 private const val MAX_COUNTRY_HISTORY_ENTRIES = 250
+
+internal fun toggleCountryHistorySelection(selected: Set<String>, id: String, checked: Boolean): Set<String> =
+    when {
+        !checked -> selected - id
+        selected.size < MAX_COUNTRY_HISTORY_ENTRIES -> selected + id
+        else -> selected
+    }

@@ -18,6 +18,7 @@ object UiTextCountryHistory {
     const val STATUS_OUTSIDE_LENS = "country_history.status_outside_lens"
     const val PENDING_TITLE = "country_history.pending_title"
     const val EMPTY = "country_history.empty"
+    const val SELECTION_LIMIT = "country_history.selection_limit"
     const val CONFIRM_SELECTED = "country_history.confirm_selected"
     const val CONFIRMED = "country_history.confirmed"
 }

@@ -7,6 +7,15 @@ import kotlin.test.assertEquals
 
 class CountryHistoryImportLogicTest {
     @Test
+    fun `country history confirmation selection cannot exceed the API limit`() {
+        val full = (1..250).map(Int::toString).toSet()
+        assertEquals(full, toggleCountryHistorySelection(full, "251", true))
+        val smaller = toggleCountryHistorySelection(full, "1", false)
+        assertEquals(249, smaller.size)
+        assertEquals(full - "1" + "251", toggleCountryHistorySelection(smaller, "251", true))
+    }
+
+    @Test
     fun `country lines preserve blanks duplicates and commas without inventing names`() {
         assertEquals(
             listOf("Poland", "Republic of the Congo", "Poland", "Atlantis"),
