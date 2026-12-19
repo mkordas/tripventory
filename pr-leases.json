@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:465": {
+      "owner": "dot:test1645:fixture-timings",
+      "key": "pr:465",
+      "operation": "test(perf): measure airport fixture setup with stable numeric output",
+      "expectedHead": "84cf1cce93954818da925888f59dc1d9d8d46a6d",
+      "baseHead": "cb5b7e243f8773bf28e5113cb3ff577d2e3fcaa5",
+      "acquiredAt": "2026-12-19T15:46:49.543Z",
+      "leaseUntil": "2026-12-19T16:06:49.543Z"
+    }
+  }
 }
