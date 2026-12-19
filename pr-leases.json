@@ -34,6 +34,15 @@
       "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
       "acquiredAt": "2026-12-19T01:06:08.669Z",
       "leaseUntil": "2026-12-19T01:11:08.669Z"
+    },
+    "pr:394": {
+      "owner": "dot:retry:394:1797642370359",
+      "key": "pr:394",
+      "operation": "test(explore): verify UNESCO tab selection before browsing",
+      "expectedHead": "48164968f6749fabaa4a70a8c0bec78e881aa996",
+      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
+      "acquiredAt": "2026-12-19T01:06:12.768Z",
+      "leaseUntil": "2026-12-19T01:26:12.768Z"
     }
   }
 }
