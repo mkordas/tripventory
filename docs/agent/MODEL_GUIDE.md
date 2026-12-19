@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher keeps its pinned model per tier (`med` → GLM-5.3, `high` → GPT-6.2 Sol).
+The Mac launcher keeps its pinned model per tier (`low` and `med` → GLM-5.3, `high` → GPT-6.2 Sol).
 
 ## How a ticket names its run
 
@@ -64,6 +64,15 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   models is rejected, and so is a `TRIPVENTORY_CLAIM_MODEL` outside the list.
 - An invalid or missing profile or model table blocks automatic dispatch (exit 2) and claims (exit 4) until it
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
+- **Claim gate.** `--claim` and `--claim-direct` of a ticket with a `Run:` line need `TRIPVENTORY_CLAIM_MODEL`
+  and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
+  is refused (exit 4, nothing written) when:
+  - a declaration is missing;
+  - the model is not the ticket's override, primary or economical choice;
+  - the effort is unsupported by the model or below the recommended effort;
+  - the model lacks `vision` for a vision ticket.
+
+  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims.
 
 ## Models
 
