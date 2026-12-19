@@ -1824,7 +1824,7 @@ museum-island-pergamon-museum	Museum Island, Berlin	DEU	LANDMARK	https://whc.une
 museum-of-anatolian-civilizations	Museum of Anatolian Civilizations	TUR	LANDMARK	https://www.ktb.gov.tr/EN-114057/ankara-museum-of-anatolian-civilizations-360--degree-panoramic-tour.html							
 museum-of-civilizations-cote-ivoire	Museum of Civilizations of Côte d’Ivoire	CIV	LANDMARK	https://www.museedescivilisations.com/en/contacts.html	Musée des Civilisations de Côte d’Ivoire						
 museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	https://en.wikipedia.org/?curid=6618006							art-museum
-museum-of-memory-and-human-rights	Museum of Memory and Human Rights	CHL	LANDMARK	https://mmdh.cl/visitanos	Museo de la Memoria y los Derechos Humanos						
+museum-of-memory-and-human-rights-santiago	Museum of Memory and Human Rights	CHL	LANDMARK	https://mmdh.cl/visitanos	Museo de la Memoria y los Derechos Humanos|Museum of Memory and Human Rights Santiago						museum
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	https://www.moma.org/							art-museum
 museum-of-the-future	Museum of the Future	ARE	LANDMARK	https://www.visitdubai.com/places-to-visit/museum-of-the-future							science-museum
 museum-of-the-north-fairbanks	University of Alaska Museum of the North	USA	LANDMARK	https://www.uaf.edu/campusmap/for-visitors/buildings/museum.php	Museum of the North						
@@ -3278,7 +3278,7 @@ western-wall	Western Wall	ISR	LANDMARK	https://en.wikipedia.org/wiki/Western_Wal
 westman-islands	Westman Islands	ISL	ISLAND	https://www.openstreetmap.org/node/6370754499							archipelago
 westminster-abbey	Westminster Abbey	GBR	LANDMARK	https://whc.unesco.org/en/list/426/							monastery
 weta-workshop-wellington	Wētā Workshop Wellington	NZL	LANDMARK	https://www.wetaworkshop.com/tours/wellington/plan-your-visit	Wētā Cave						
-whanganui-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/bridge-to-nowhere-walk/	Whanganui Bridge to Nowhere						
+whanganui-river-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/bridge-to-nowhere-walk/	Whanganui Bridge to Nowhere|Whanganui River Bridge to Nowhere						bridge
 wharariki-beach	Wharariki Beach	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/farewell-spit-and-puponga-farm-park/							beach
 whistler-peak-to-peak	Whistler Peak to Peak	CAN	NATURAL_SITE	https://en.wikipedia.org/?curid=18555540							aerial-cableway
 white-bay-jost-van-dyke	White Bay Jost Van Dyke	VGB	NATURAL_SITE	https://mapcarta.com/19500274							beach
@@ -3332,7 +3332,7 @@ zaanse-schans	Zaanse Schans	NLD	LANDMARK	https://en.wikipedia.org/?curid=7578101
 zabid-historic-mosque	Zabid Historic Mosque	YEM	LANDMARK	https://whc.unesco.org/en/list/611/							mosque
 zadar-sea-organ	Zadar Sea Organ	HRV	LANDMARK	https://en.wikipedia.org/?curid=2912519							architecture
 zakouma-national-park	Zakouma National Park	TCD	PARK	https://www.africanparks.org/the-parks/zakouma							national-park|safari-site
-zealandia-ecosanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	https://www.visitzealandia.com/visit/plan-your-visit/	Zealandia Ecosanctuary						
+zealandia-eco-sanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	https://www.visitzealandia.com/visit/plan-your-visit/	Zealandia Ecosanctuary|Zealandia Eco Sanctuary						protected-area
 zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	https://www.namibian.com.na/romancing-the-skeleton-coast/							land-wreck
 zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	https://zeitzmocaa.museum/							museum
 zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	https://en.wikipedia.org/?curid=14569787							water-feature

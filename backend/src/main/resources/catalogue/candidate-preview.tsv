@@ -1824,7 +1824,7 @@ museum-island-pergamon-museum	Museum Island, Berlin	DEU	LANDMARK	52.51972000	13.
 museum-of-anatolian-civilizations	Museum of Anatolian Civilizations	TUR	LANDMARK	39.93795000	32.86176000		
 museum-of-civilizations-cote-ivoire	Museum of Civilizations of Côte d’Ivoire	CIV	LANDMARK	5.33355000	-4.02418000		Musée des Civilisations de Côte d’Ivoire
 museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	25.29501870	51.53926545		
-museum-of-memory-and-human-rights	Museum of Memory and Human Rights	CHL	LANDMARK	-33.43974000	-70.67941000		Museo de la Memoria y los Derechos Humanos
+museum-of-memory-and-human-rights-santiago	Museum of Memory and Human Rights	CHL	LANDMARK	-33.43974000	-70.67941000		Museo de la Memoria y los Derechos Humanos|Museum of Memory and Human Rights Santiago
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	40.76170000	-73.97750000		
 museum-of-the-future	Museum of the Future	ARE	LANDMARK	25.21912000	55.28210000		
 museum-of-the-north-fairbanks	University of Alaska Museum of the North	USA	LANDMARK	64.85833300	-147.84222200		Museum of the North
@@ -3278,7 +3278,7 @@ western-wall	Western Wall	ISR	LANDMARK	31.77670000	35.23450000
 westman-islands	Westman Islands	ISL	ISLAND	63.44448000	-20.27351000		
 westminster-abbey	Westminster Abbey	GBR	LANDMARK	51.49944400	-0.12750000		
 weta-workshop-wellington	Wētā Workshop Wellington	NZL	LANDMARK	-41.30635000	174.82425000		Wētā Cave
-whanganui-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	-39.27105000	174.97239000		Whanganui Bridge to Nowhere
+whanganui-river-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	-39.27105000	174.97239000		Whanganui Bridge to Nowhere|Whanganui River Bridge to Nowhere
 wharariki-beach	Wharariki Beach	NZL	NATURAL_SITE	-40.50600000	172.67000000		
 whistler-peak-to-peak	Whistler Peak to Peak	CAN	NATURAL_SITE	50.06944444	-122.94583333		
 white-bay-jost-van-dyke	White Bay Jost Van Dyke	VGB	NATURAL_SITE	18.44122000	-64.76299000		
@@ -3332,7 +3332,7 @@ zaanse-schans	Zaanse Schans	NLD	LANDMARK	52.47388889	4.81638889
 zabid-historic-mosque	Zabid Historic Mosque	YEM	LANDMARK	14.19593000	43.31258000		
 zadar-sea-organ	Zadar Sea Organ	HRV	LANDMARK	44.11722222	15.22000000		
 zakouma-national-park	Zakouma National Park	TCD	PARK	10.84777778	19.64777778		
-zealandia-ecosanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	-41.29085000	174.75344000		Zealandia Ecosanctuary
+zealandia-eco-sanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	-41.29085000	174.75344000		Zealandia Ecosanctuary|Zealandia Eco Sanctuary
 zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	-22.24121000	14.35355000		
 zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	-33.90840000	18.42300000		
 zelenci-springs	Zelenci Springs	SVN	NATURAL_SITE	46.49200000	13.73780000		

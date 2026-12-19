@@ -3537,7 +3537,6 @@ museum-of-anatolian-civilizations	Museum of Anatolian Civilizations	TUR	LANDMARK
 museum-of-civilizations-cote-ivoire	Museum of Civilizations of Côte d’Ivoire	CIV	LANDMARK	https://www.museedescivilisations.com/en/contacts.html	Musée des Civilisations de Côte d’Ivoire						
 museum-of-contemporary-art-sydney	Museum of Contemporary Art Sydney	AUS	LANDMARK	nomination:editorial							museum
 museum-of-islamic-art-doha	Museum of Islamic Art Doha	QAT	LANDMARK	https://en.wikipedia.org/?curid=6618006							art-museum
-museum-of-memory-and-human-rights	Museum of Memory and Human Rights	CHL	LANDMARK	https://mmdh.cl/visitanos	Museo de la Memoria y los Derechos Humanos						
 museum-of-modern-art	Museum of Modern Art	USA	LANDMARK	https://www.moma.org/							art-museum
 museum-of-the-future	Museum of the Future	ARE	LANDMARK	https://www.visitdubai.com/places-to-visit/museum-of-the-future							science-museum
 museum-of-the-north-fairbanks	University of Alaska Museum of the North	USA	LANDMARK	https://www.uaf.edu/campusmap/for-visitors/buildings/museum.php	Museum of the North						
@@ -6024,9 +6023,8 @@ whakaari-white-island	Whakaari White Island	NZL	ISLAND	nomination:editorial					
 whakarewarewa-redwood-forest	Whakarewarewa Redwood Forest	NZL	NATURAL_SITE	nomination:editorial							forest
 whale-bay-northland	Whale Bay Northland	NZL	NATURAL_SITE	nomination:editorial							bay
 whalers-way	Whalers Way	AUS	NATURAL_SITE	nomination:editorial							coastal-landscape
-whanganui-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/bridge-to-nowhere-walk/	Whanganui Bridge to Nowhere						
 whanganui-national-park	Whanganui National Park	NZL	NATURAL_SITE	nomination:editorial							national-park
-whanganui-river-bridge-to-nowhere	Whanganui River Bridge to Nowhere	NZL	NATURAL_SITE	nomination:editorial							bridge
+whanganui-river-bridge-to-nowhere	Bridge to Nowhere	NZL	LANDMARK	https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/bridge-to-nowhere-walk/	Whanganui Bridge to Nowhere|Whanganui River Bridge to Nowhere						bridge
 whangapoua-beach	Whangapoua Beach	NZL	NATURAL_SITE	nomination:editorial							beach
 whangarei-falls	Whangarei Falls	NZL	NATURAL_SITE	nomination:editorial							waterfall
 wharariki-beach	Wharariki Beach	NZL	NATURAL_SITE	https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/farewell-spit-and-puponga-farm-park/							beach
@@ -6119,8 +6117,7 @@ zanzibar	Zanzibar	TZA	ISLAND	catalogue:zanzibar
 zanzibar-nungwi-beach	Zanzibar Nungwi Beach	TZA	NATURAL_SITE	nomination:editorial							beach
 zanzibar-stone-town-old-fort	Zanzibar Stone Town Old Fort	TZA	LANDMARK	nomination:editorial							fortress
 zavora-reef	Zavora Reef	MOZ	NATURAL_SITE	nomination:editorial							coral-reef
-zealandia-eco-sanctuary	Zealandia Eco Sanctuary	NZL	LANDMARK	nomination:editorial							protected-area
-zealandia-ecosanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	https://www.visitzealandia.com/visit/plan-your-visit/	Zealandia Ecosanctuary						
+zealandia-eco-sanctuary	Zealandia Te Māra a Tāne	NZL	NATURAL_SITE	https://www.visitzealandia.com/visit/plan-your-visit/	Zealandia Ecosanctuary|Zealandia Eco Sanctuary						protected-area
 zeila-historic-mosques	Zeila Historic Mosques	SOM	LANDMARK	nomination:editorial							mosque
 zeila-shipwreck	Zeila Shipwreck	NAM	LANDMARK	https://www.namibian.com.na/romancing-the-skeleton-coast/							land-wreck
 zeitz-mocaa	Zeitz MOCAA	ZAF	LANDMARK	https://zeitzmocaa.museum/							museum
