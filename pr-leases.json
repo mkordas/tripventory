@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "dot:ci425:skip-duplicate-web-python",
-      "key": "new:ci-performance",
-      "operation": "create orthogonal duplicate Python suite fix",
-      "expectedHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
-      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
-      "acquiredAt": "2026-12-19T03:27:02.852Z",
-      "leaseUntil": "2026-12-19T03:47:02.852Z"
-    }
-  }
+  "leases": {}
 }
