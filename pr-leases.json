@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:387": {
-      "key": "pr:387",
-      "owner": "dot:edit:387:1797647650898",
-      "operation": "test(trash): drive Tab from focused Compose canvas",
-      "expectedHead": "1a32c194de46158e2044a3d558de275d9a5554b9",
-      "baseHead": "8baa61931fc0d5230149bfe44918aa66a328dece",
-      "acquiredAt": "2026-12-19T02:34:13.318Z",
-      "leaseUntil": "2026-12-19T02:54:13.318Z"
-    }
-  }
+  "leases": {}
 }
