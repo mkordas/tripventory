@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:quality430:344",
+      "key": "pr:344",
+      "operation": "test(wrapped): verify selected years with two persisted scored visits",
+      "expectedHead": "4e0809476393ae7475bca71f3b1224da5200cf11",
+      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
+      "acquiredAt": "2026-12-19T03:33:55.085Z",
+      "leaseUntil": "2026-12-19T03:53:55.085Z"
+    }
+  }
 }
