@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:387": {
+      "owner": "dot:retry:387:1797645321475",
+      "key": "pr:387",
+      "operation": "fix keyboard focus before disabling busy Restore for catalogue red",
+      "expectedHead": "669cb3bf5f9de08b1839c837b3aaa384b0c8157b",
+      "baseHead": "984933e34130327007b07141f132c4472825775f",
+      "acquiredAt": "2026-12-19T01:55:24.107Z",
+      "leaseUntil": "2026-12-19T02:15:24.107Z"
+    }
+  }
 }
