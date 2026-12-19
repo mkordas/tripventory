@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot:all-pr-10:score-console-344",
+      "key": "pr:344",
+      "operation": "test(explore): scope the injected score console error",
+      "expectedHead": "17ee5d8652064cff54a080aa3bb840e78e7d2e62",
+      "baseHead": "b8b3a731df227bcd2e5ef67558eec5c64f58cbfb",
+      "acquiredAt": "2026-12-19T13:35:38.973Z",
+      "leaseUntil": "2026-12-19T13:55:38.973Z"
+    }
+  }
 }
