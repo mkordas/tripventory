@@ -16,7 +16,7 @@ has accepted a written waiver. `PENDING` is not a pass. TV-1070 records the evid
 | R4 | Operations | Infrastructure as code applied (TV-714, TV-275). Alert rules as code, a runbook and a tested restore drill with an RPO and RTO the owner accepted (TV-1071). PII-free structured logs (TV-1007). | TV-714, TV-275, TV-1007, TV-1071 |
 | R5 | Core flows | On the release commit, web smoke and native CI are green, and the release journey (TV-1072) passes for sign-in, add flight, CSV import with confirmation, first stamp, Explore browse and check-in, Wrapped share and account deletion. A pasted booking is confirmed only after its passenger matches the user's first name (TV-354). | TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354 |
 | R6 | Premium design | An independent design verdict, from a reviewer with vision, for Settings, Explore root, Overview and mobile detail screens. Every defect in the [defect register](DESIGN_AUDIT_2026-12-19.md#defect-register) is fixed in its registered capture. Phone and wide captures exist for every root destination. 200 % text and reduced motion are verified. | TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894 |
-| R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. If TV-902 is on `main` at release, TV-1092 must be too, so no operator import path ships. | TV-1024, TV-377 |
+| R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. TV-902 is on `main`; TV-1092 is therefore required for release, so no operator import path ships. | TV-1024, TV-377, TV-1092 |
 | R8 | Performance | Existing query budgets and Explore budgets (TV-836) met on the release commit. | TV-836 |
 | R9 | Mobile release | Signed Android and iOS builds install on real devices. Store forms are backed by evidence. Auto-visits are either field-qualified (TV-825) or shipped switched off. | TV-1010, TV-825 |
 | R10 | Accessibility and locales | Seven-locale parity checks green. Screen-state coverage (empty, loading, error, offline) complete. First-session discovery and recovery pass with a keyboard and a screen reader (TV-355). | TV-377, TV-355 |
@@ -30,7 +30,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - Live Moments (TV-1050–TV-1057, TV-1060–TV-1063, TV-1065, TV-1066). Target 1.1 unless the owner promotes it.
 - Experience Intelligence and its catalogue translation tool (TV-1035–TV-1038, TV-1079, TV-1080–TV-1085).
 - Airport Knowledge Engine, airport scores and Crown Jewels (TV-1040–TV-1042, TV-1044–TV-1049, TV-1086, TV-1096–TV-1098). The Airport Passport page itself is a release item under R6, because it fixes D13.
-- Re-scoring, the single published ranking and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091–TV-1095, TV-1101–TV-1134).
+- Re-scoring, the single published ranking and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091, TV-1093–TV-1095, TV-1101–TV-1134).
 - CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.
 - Art shards beyond the featured edition.
 - Motion and video.

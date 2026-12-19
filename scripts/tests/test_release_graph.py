@@ -145,6 +145,13 @@ class ReleaseGraphTest(unittest.TestCase):
         }
         self.assertEqual({k: v for k, v in missing.items() if v}, {}, "add these to TV-1070 Depends")
 
+    def test_the_first_release_with_ratings_requires_the_publication_guard(self):
+        if self.tickets.get("TV-902", {}).get("status") != "IMPLEMENTED":
+            return
+        self.assertIn("TV-1092", criteria_tickets(self.readiness)["R7"])
+        self.assertIn("TV-1092", self.closure)
+        self.assertNotIn("TV-1092", self.optional)
+
     def test_every_defect_owner_is_released(self):
         defects = defect_tickets(DESIGN_AUDIT.read_text(encoding="utf-8"))
         self.assertGreater(len(defects), 20)

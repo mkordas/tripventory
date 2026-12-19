@@ -2687,14 +2687,12 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Check cohort uniqueness/completeness and review independence; privately compare rankings and report unresolved disagreements.
 
 ### TV-902 - Ship repository-backed Tripventory Score and discovery
-**IN_PROGRESS** · High · L · P1 · Depends: none · Lanes: explore/sight-scores, backend/sight-scores, backend-places/sight-score, data/sight-scores, file/App.kt, file/explore-map-screen, file/explore-screen, file/explore-view-model
+**IMPLEMENTED** · High · L · Depends: none
+- **Delivered:** [PR #344](https://github.com/mkordas/tripventory/pull/344), [merge `a924b9b`](https://github.com/mkordas/tripventory/commit/a924b9bee93fffa871f462a09eeff01cb9ce6f80). On `main`: `sight_score`, `current_sight_score`, `JdbcPublishedSightScores` and 321 rated visitor subjects. Closing a draft alone would not satisfy this dependency.
 - **Contract:** OD-58, [scoring contract](../research/top-1000/scoring-calibration-v03.md), [delivery status](status/TV-902.md) and [PR #344](https://github.com/mkordas/tripventory/pull/344). This is not the TV-899 calibration worksheet or a deployment.
-- **Spec:** Version the reviewed seed in Git, bundle it at build time, and initialize eligible canonical scores at startup without a manual import or overwriting editorial operator edits. Make editorial scores and explanations available by default to signed-in accounts without owner entitlement. Keep optional personal scores outside Git; candidate-only ratings never grant rank, membership or visit credit.
+- **Spec:** Version the reviewed seed in Git, bundle it at build time, and initialize eligible canonical scores at startup without a manual import or overwriting editorial operator edits. Make editorial scores and explanations available by default to signed-in accounts without owner entitlement. Keep optional personal scores outside Git; precise score-only sights are included in the public editorial ranking but do not grant membership or visit credit.
 - **Accept:** A fresh database and an ordinary signed-in account show repository-backed ratings. Canonical controls use exact, published identities; rankings appear only with sufficient verified coverage. Preserve optional personal import isolation, and verify detail/filter/comparison, collections, card export and private Wrapped across relevant states.
-- **Verify:** Hosted PostGIS seed and Top-100 regression, authenticated API and Web tests, and exact product screenshots/interactions. Report verified coverage; do not fill ranking thresholds with candidate-only rows.
-- **Claim:** Owner PR #344 (`tv-902-tripventory-score`), merged to `main` in `a924b9be`; [its status](status/TV-902.md) still reads IN_PROGRESS. Shared lanes only prevent parallel writes; TV-1001 and TV-1022 may proceed when the conflicting lane is free.
-- **Completion:** PR #344 must be merged and its score seed/schema verified on `main` before recording TV-902 as `IMPLEMENTED`; closing it without merge does not satisfy a dependency.
-- **Provides:** `sight_score`, `current_sight_score`, `approved-sight-score-seeds.tsv` (321 rows) and `JdbcPublishedSightScores`.
+- **Verified:** Hosted PostGIS, regular-account/API and Web tests plus current phone/desktop screenshots; all 321 are named visitor subjects. No coverage claim for a larger ranking.
 
 ## E10 art production shards (TV-837–868, TV-872–879)
 
@@ -4070,7 +4068,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Deferred:** Needs an owner decision on provider and cost. Web Push (TV-1056) covers delivery until then.
 
 ### TV-1070 - Qualify the production release candidate
-**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
+**PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1023, TV-1026, TV-894, TV-1024, TV-377, TV-1092, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
 - **Run:** review · Needs: device, render, vision, owner · Why: an independent release judgement against written criteria.
 - **Contract:** [Production readiness](../product/PRODUCTION_READINESS.md) release criteria R1–R12.
 - **Release map:** every criterion has implementation tickets. Depends lists only the edges that are not already implied through another dependency.
@@ -4080,7 +4078,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - R4 Operations: TV-714, TV-275, TV-1007, TV-1071
   - R5 Core flows: TV-356, TV-357, TV-332, TV-370, TV-1072, TV-354
   - R6 Premium design: TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894
-  - R7 Honest numbers: TV-1024, TV-377
+  - R7 Honest numbers: TV-1024, TV-377, TV-1092
   - R8 Performance: TV-836
   - R9 Mobile release: TV-1010
   - R10 Accessibility and locales: TV-377, TV-355
