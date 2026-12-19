@@ -19,13 +19,6 @@
       "acquiredAt": "2026-12-19T01:05:47.749Z",
       "leaseUntil": "2026-12-19T01:25:47.749Z"
     },
-    "pr:382": {
-      "owner": "unblock-visual-382-1797642397169",
-      "expectedHead": "2409e760fd32bf8df8430ce64b33b554c3c88817",
-      "baseHead": "3b6bf30e3ca0147c7996b76fb632eae9852a3804",
-      "acquiredAt": "2026-12-19T01:06:41.701Z",
-      "leaseUntil": "2026-12-19T01:11:41.701Z"
-    },
     "pr:417": {
       "owner": "dot:retry:417:1797642405616",
       "key": "pr:417",
