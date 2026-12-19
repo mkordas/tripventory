@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:344": {
+      "owner": "dot-deep-1732-344",
+      "key": "pr:344",
+      "operation": "fix(explore): keep score comparison in the map focus tree",
+      "expectedHead": "17d06debdbdf47b60657b832dba68ed8330fafb6",
+      "baseHead": "b871908ec1aa7669180cb27a74fa76da4300325d",
+      "acquiredAt": "2026-12-19T16:33:08.621Z",
+      "leaseUntil": "2026-12-19T16:53:08.621Z"
+    }
+  }
 }
