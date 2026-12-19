@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-web-shards-only-routing": {
+      "owner": "dot-ci-1855-c",
+      "key": "new:ci-web-shards-only-routing",
+      "operation": "open draft routing Web shard inputs to corresponding jobs",
+      "expectedHead": "7931857a0c1932399ff4b08012a4c9a541a022cb",
+      "baseHead": "7931857a0c1932399ff4b08012a4c9a541a022cb",
+      "acquiredAt": "2026-12-19T18:03:10.773Z",
+      "leaseUntil": "2026-12-19T18:23:10.773Z"
+    }
+  }
 }
