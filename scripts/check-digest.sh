@@ -27,3 +27,5 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py
+# Every mandatory release item stays under TV-1070, and nothing optional slips into it.
+python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
