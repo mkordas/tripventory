@@ -18,10 +18,17 @@ class AchievementServiceTest {
         collected: Map<String, Set<String>>,
         entities: List<CanonicalTpEntity> = emptyList(),
         rankEnabled: Boolean = true,
+        artwork: Map<String, TierEvidenceArt> = emptyMap(),
+        requestedArtwork: MutableSet<String>? = null,
     ) = AchievementService(manifest, object : AchievementMembershipSource {
         override fun collectedBySet(userId: UUID) = collected
         override fun tpEntities(userId: UUID) = entities
-        override fun resolvedSets() = setOf("UN_193_COUNTRIES")
+        override fun resolvedSets() = setOf("UN_193_COUNTRIES", "WORLD_ICONS_250")
+    }, object : AchievementArtworkResolver {
+        override fun resolve(entityIds: Set<String>): Map<String, TierEvidenceArt> {
+            requestedArtwork?.addAll(entityIds)
+            return artwork
+        }
     }, rankEnabled)
 
     @Test
@@ -52,6 +59,27 @@ class AchievementServiceTest {
         assertNull(unesco.highest)
         assertNull(unesco.next)
         assertEquals(emptyList<TierEvidence>(), unesco.tiers)
+    }
+
+    @Test
+    fun `unlocked tiers expose only a bounded member artwork strip`() {
+        val members = (1..6).map { "p$it" }.toSet()
+        val artworkByMember = members.associateWith { id ->
+            TierEvidenceArt(id, "Place $id", "art-$id", "LANDMARK")
+        }
+        val requested = mutableSetOf<String>()
+        val view = service(
+            mapOf("WORLD_ICONS_250" to members),
+            artwork = artworkByMember,
+            requestedArtwork = requested
+        ).achievements(userId)
+        val first = view.families.single { it.setId == "WORLD_ICONS_250" }
+            .tiers.first { it.unlocked }
+        val expected = members.sorted().take(5)
+
+        assertEquals(expected, first.evidenceIds)
+        assertEquals(expected.map(artworkByMember::getValue), first.evidenceArt)
+        assertEquals(expected.toSet(), requested)
     }
 
     @Test
@@ -99,7 +127,14 @@ class AchievementServiceTest {
             override fun resolve(inputs: AchievementInputs) = ResolvedMembership(mapOf("UN_193_COUNTRIES" to members), emptyList())
             override fun resolvedSets() = setOf("UN_193_COUNTRIES")
         }
-        val service = AchievementService(manifest, source, true)
+        val service = AchievementService(
+            manifest,
+            source,
+            object : AchievementArtworkResolver {
+                override fun resolve(entityIds: Set<String>) = emptyMap<String, TierEvidenceArt>()
+            },
+            true
+        )
 
         assertEquals(service.achievements(userId), service.achievements(source.load(userId)))
     }

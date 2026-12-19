@@ -18,10 +18,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.accent
+import io.tripventory.compose.icons.CollectibleCategory
 
 /** One tier of one Achievement family: title, tier badge, the threshold and whether it is unlocked. */
 @Composable
@@ -41,6 +44,28 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(strings.text(trophy.family.titleKey), fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAchievements.THRESHOLD, tier.threshold), style = MaterialTheme.typography.bodySmall)
+                if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 8.dp)
+                            .testTag("trophy-member-art-${trophy.family.familyId}-${tier.tier.name.lowercase()}")
+                    ) {
+                        tier.evidenceArt.forEach { art ->
+                            PlaceArt(
+                                artKey = art.artKey,
+                                category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                state = InkState.INKED,
+                                size = 32.dp,
+                                reducedMotion = true,
+                                readyTestTag = "trophy-evidence-art-${art.id}",
+                                contentDescription = strings.text(
+                                    UiTextAchievements.MEMBER_ART,
+                                    art.name ?: strings.text(trophy.family.titleKey)
+                                )
+                            )
+                        }
+                    }
+                }
             }
             Text(
                 strings.text(if (tier.unlocked) UiTextAchievements.UNLOCKED else UiTextAchievements.LOCKED),

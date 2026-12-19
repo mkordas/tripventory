@@ -52,7 +52,9 @@ data class DiscoverySight(
     val unesco: Boolean,
     val alreadyVisited: Boolean = false,
     /** `place_detail.category_code` (`LANDMARK`, `PARK`, `VOLCANO`, ...); picks the pin shown for the sight. */
-    val categoryCode: String? = null
+    val categoryCode: String? = null,
+    /** Canonical GeoEntity artwork identifier, resolved by the catalogue. */
+    val artKey: String? = null
 )
 
 data class DiscoveryPrompt(
@@ -83,7 +85,9 @@ data class DiscoveryPrompt(
     /** Explicit producer-supplied GPX candidate source, not a landmark ID (TV-359). */
     val gpxCandidateId: String? = null,
     /** Connection prompts: whether the stay already counts without an answer (the canonical landing decision: gap at or above the user's transit limit). `null` for other kinds. */
-    val countedByDefault: Boolean? = null
+    val countedByDefault: Boolean? = null,
+    /** Wonder prompts: canonical GeoEntity artwork identifier. */
+    val artKey: String? = null
 )
 
 /**
@@ -320,6 +324,7 @@ object DiscoveryPromptDetector {
                         nextFlightId = departing.flightId,
                         sightId = sight.id,
                         sightCategory = sight.categoryCode,
+                        artKey = sight.artKey,
                         unesco = sight.unesco,
                         args = listOf(sight.name, iata, km.roundToInt().toString(), stayMinutes.toString()),
                         suggestedDate = reachable.first,

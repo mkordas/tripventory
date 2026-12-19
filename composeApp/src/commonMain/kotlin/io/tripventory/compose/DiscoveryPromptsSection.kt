@@ -59,6 +59,8 @@ import io.tripventory.compose.explore.parseIsoDate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -345,9 +347,10 @@ private fun PromptCard(
         entered = true
     }
     val kind = DiscoveryPromptLogic.kindOf(prompt)
+    val pin = DiscoveryPromptLogic.pinOf(prompt)
     val (icon, container, content) = when (kind) {
         DiscoveryPromptKind.NEARBY_WONDER -> Triple(
-            CollectibleEmblems.of(DiscoveryPromptLogic.pinOf(prompt)),
+            CollectibleEmblems.of(pin),
             MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant
         )
         DiscoveryPromptKind.OPEN_JAW_GAP -> Triple(TripventoryIcons.Route, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
@@ -367,9 +370,20 @@ private fun PromptCard(
             modifier = Modifier.fillMaxWidth().testTag("discovery-prompt-${prompt.kind.lowercase()}")
         ) {
             Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconBadge(icon, container, content)
+                if (kind == DiscoveryPromptKind.NEARBY_WONDER) {
+                    PlaceArt(
+                        artKey = prompt.artKey,
+                        category = pin,
+                        state = InkState.GHOST,
+                        size = 40.dp,
+                        reducedMotion = true,
+                        contentDescription = prompt.args.firstOrNull(),
+                        readyTestTag = "discovery-prompt-art-ready"
+                    )
+                } else {
+                    IconBadge(icon, container, content)
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val pin = DiscoveryPromptLogic.pinOf(prompt)
                     DiscoveryPromptContent(
                         prompt = prompt,
                         strings = strings,
