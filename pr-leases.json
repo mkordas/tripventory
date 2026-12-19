@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:317": {
-      "owner": "dot:visual434:317",
-      "key": "pr:317",
-      "operation": "fix(explore): reset preview scroll when switching markers",
-      "expectedHead": "4031b713a2feb9f2206a07d2331463ab5ad19a9c",
-      "baseHead": "0c6a4e3bea17cf9694031ac2d7a96be14a774d9c",
-      "acquiredAt": "2026-12-19T03:35:33.397Z",
-      "leaseUntil": "2026-12-19T03:55:33.397Z"
-    }
-  }
+  "leases": {}
 }
