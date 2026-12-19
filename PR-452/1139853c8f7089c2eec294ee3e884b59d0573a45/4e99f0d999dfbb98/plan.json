@@ -1,0 +1,26 @@
+{
+  "pr": 452,
+  "head": "1139853c8f7089c2eec294ee3e884b59d0573a45",
+  "revision": "1139853c8f7089c2eec294ee3e884b59d0573a45",
+  "spec": "auto",
+  "views": [
+    "flight-list-wide",
+    "flight-list-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections",
+    "flight-detail-phone-dark",
+    "flight-detail-airport-details-wide-dark",
+    "flight-detail-source-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "flight-detail-airport-details-wide-dark": "desktop",
+    "flight-detail-source-phone-dark": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile"
+  },
+  "key": "4e99f0d999dfbb98"
+}
