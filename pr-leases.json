@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:391": {
-      "owner": "dot:retry:391:1797641184455",
-      "key": "pr:391",
-      "operation": "test(imports): open country memories inside the stable main list",
-      "expectedHead": "6f91531c4ff4a3cb3ad58423cc52156a0d83b36b",
-      "baseHead": "c6aabdda51f567e407d97af48932ad15600cd0bd",
-      "acquiredAt": "2026-12-19T00:46:26.713Z",
-      "leaseUntil": "2026-12-19T01:06:26.713Z"
-    }
-  }
+  "leases": {}
 }
