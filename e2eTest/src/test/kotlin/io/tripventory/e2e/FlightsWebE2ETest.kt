@@ -1337,9 +1337,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                 it.url().substringAfter('?').split('&').contains("query=EPKK") },
             {
-                page.keyboard().insertText("EPKK")
-                // The canvas keyboard bridge is shared. Check that the actual airport field received this text.
-                page.waitForCondition { searchField.textContent()?.trim() == "EPKK" }
+                // The focused visuals can arrive before the browser text bridge accepts input.
+                // Keep the response listener armed, but retry only the real pointer/key gesture
+                // while this exact field has not acknowledged the query.
+                for (attempt in 1..3) {
+                    if (searchField.textContent()?.trim() == "EPKK") break
+                    if (attempt > 1) searchField.clickComposeInMainList()
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                    if (searchField.textContent().orEmpty().trim().isNotEmpty()) {
+                        page.keyboard().press("Control+A")
+                        page.keyboard().press("Backspace")
+                    }
+                    page.keyboard().type("EPKK")
+                    val accepted = runCatching {
+                        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText(
+                            "EPKK", com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(2000.0),
+                        )
+                    }.isSuccess
+                    if (accepted) break
+                }
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("EPKK")
             },
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
