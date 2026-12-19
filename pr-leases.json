@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:344": {
-      "owner": "Dot Visual Review 19.12 13:04 CET",
-      "key": "pr:344",
-      "operation": "Polish the canonical sight score header without duplicating its title",
-      "expectedHead": "efe32fc8cfabde42820663eec296761659f9667d",
-      "baseHead": "fa16d6827e7c7e25ee8c10e325a8857105b150df",
-      "acquiredAt": "2026-12-19T12:05:13.799Z",
-      "leaseUntil": "2026-12-19T12:25:13.799Z"
-    }
-  }
+  "leases": {}
 }
