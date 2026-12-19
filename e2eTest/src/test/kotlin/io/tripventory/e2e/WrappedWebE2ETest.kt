@@ -373,8 +373,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         if (evidenceRequested("wrapped-studio-cards-phone")) {
             page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("wrapped-studio-cards-phone")
+            // Framing has already brought Cards into view; don't require the header to be at the top again.
+            page.locator("#wrapped-tab-video").clickComposeInMainList()
+        } else {
+            enterVideoFromCards()
         }
-        page.locator("#wrapped-tab-video").clickComposeInMainList()
         page.locator("#motion-preview").scrollComposeIntoView(bottomInset = 112.0)
         page.locator("#motion-play").waitFor()
         assertEquals(0, page.locator("#motion-keyboard").count(), "desktop keyboard hint must not occupy the phone preview")
