@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -49,15 +50,19 @@ internal fun ExploreSortMenu(
             expanded = expanded,
             onDismissRequest = { onExpandedChange(false) },
         ) {
-            ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
-                DropdownMenuItem(
-                    text = { Text(strings.text(sort.label())) },
-                    onClick = {
-                        onExpandedChange(false)
-                        focusManager.clearFocus(force = true)
-                        onSelect(sort)
-                    },
-                )
+            // The popup has its own layout root. Do not register its short labels in the
+            // app-wide SelectionContainer or a fast click during dismissal can cross roots.
+            DisableSelection {
+                ExploreSort.entries.filter { !it.isScore || hasPublishedScores || it == selected }.forEach { sort ->
+                    DropdownMenuItem(
+                        text = { Text(strings.text(sort.label())) },
+                        onClick = {
+                            onExpandedChange(false)
+                            focusManager.clearFocus(force = true)
+                            onSelect(sort)
+                        },
+                    )
+                }
             }
         }
     }
