@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:425": {
+      "owner": "dot:fix413:425",
+      "key": "pr:425",
+      "operation": "rerun transient SSL checkout once",
+      "expectedHead": "ceeb2829122904eb00da46d3740a260f32d97c69",
+      "baseHead": "3bb96e4938cd34d74e81544ccd5840b69311c33b",
+      "acquiredAt": "2026-12-19T03:16:02.277Z",
+      "leaseUntil": "2026-12-19T03:36:02.277Z"
+    }
+  }
 }
