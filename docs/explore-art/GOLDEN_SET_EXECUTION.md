@@ -1,5 +1,34 @@
 # TV-890 golden-set execution
 
+## Start with one bounded packet
+
+After the usual main refresh, run this once before research or drawing:
+
+```sh
+python3 scripts/golden-art-packet.py \
+  sight-colosseum sight-dubrovnik-old-town sight-iguazu-falls sight-victoria-falls
+```
+
+Select at most six canonical keys. Read only their named brief rows; the packet
+separates draft-only sketching, reusable owner-accepted pilot designs, unchanged
+approved production controls and existing work that needs evidence. Keep an
+accepted design as-is before spending on variants; it is not production evidence. Use `--intent evidence` for review follow-up. It reads a
+local cached `origin/main` (or explicitly supplied `--base`) and stops if Golden
+Art policy changed there since the branch fork. It cannot tell whether that
+local ref is still current on GitHub and never fetches or starts Gradle.
+If a workflow-file edit is planned, pass `--planned-workflow-change` to see the
+publishing requirement before work; existing changed or untracked workflow
+files are also flagged. Confirm authorized workflow-write access with the
+publisher rather than inspecting credentials. This is not a release validator:
+file presence is not approval; `--intent promote` points to the existing gates.
+
+Every planning packet also includes the full owner-accepted reference index from
+the merged production manifest and the pilot review table, checking blob hashes
+against the reviewed base. Use `--references-only` for the index alone, or
+`--references-only --with-reference-svg` to read all approved SVG sources in
+one go at the start of an art session. Do not pass full sources again for
+each batch. Historical previews, draft PRs and synthetic fixtures are excluded.
+
 ## Reference hierarchy
 
 - **Production anchors, unchanged.** Use the exact [Matterhorn, Eiffel Tower and Taj Mahal](../../catalogue-art/places/production/owner-approved.json) for broad light/shadow planes, open negative spaces and optical centering. Reuse these three files byte-for-byte; Taj Mahal's canonical key and UNESCO pack aliases stay unchanged. Do not redraw them or regenerate the protected pack.
