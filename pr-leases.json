@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:469": {
+      "owner": "dot:test1615:postgis-database-isolation",
+      "key": "pr:469",
+      "operation": "test(backend): reject truncated PostGIS fixture database names",
+      "expectedHead": "5d646209b77d64f2c8940337556006d63ce783cf",
+      "baseHead": "d2c9258c49b7b1b21871db15bc43474eb4ce65e9",
+      "acquiredAt": "2026-12-19T15:16:04.555Z",
+      "leaseUntil": "2026-12-19T15:36:04.555Z"
+    }
+  }
 }
