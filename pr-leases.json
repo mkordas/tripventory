@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:493": {
-      "owner": "dot-backlog-TV1001-predecessor-1797772220284",
-      "key": "pr:493",
-      "operation": "backlog-TV1001-predecessor",
-      "expectedHead": "5855e398105709f4ae26983357d843de6e4e2913",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:10:22.251Z",
-      "leaseUntil": "2026-12-20T13:30:22.251Z"
-    }
-  }
+  "leases": {}
 }
