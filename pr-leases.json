@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:544": {
+      "owner": "dot-unambiguous check help flag handling-1797760780725",
+      "key": "pr:544",
+      "operation": "unambiguous check help flag handling",
+      "expectedHead": "4fe56b90402190eb5a6f2824c1f6d888a69ff516",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T09:59:42.574Z",
+      "leaseUntil": "2026-12-20T10:19:42.574Z"
+    }
+  }
 }
