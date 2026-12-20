@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:492": {
-      "owner": "dot:quality-replays-0200",
-      "key": "pr:492",
-      "operation": "Align auto-visit replay inputs with existing timing and geometry contract",
-      "expectedHead": "ea219f561f2b6b339a70696c866470cdc6dbba7a",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:01:56.192Z",
-      "leaseUntil": "2026-12-20T01:21:56.192Z"
-    }
-  }
+  "leases": {}
 }
