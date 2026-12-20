@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "ci-performance-critical-path": {
-      "owner": "dot-test-engineering-1797755379207",
-      "key": "ci-performance-critical-path",
-      "operation": "perf(ci): overlap independent static catalogue test suites",
-      "expectedHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:29:41.011Z",
-      "leaseUntil": "2026-12-20T08:49:41.011Z"
-    }
-  }
+  "leases": {}
 }
