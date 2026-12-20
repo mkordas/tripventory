@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:505": {
+      "owner": "dot-settle-explore-serial-camera-before-result-1797770571104",
+      "key": "pr:505",
+      "operation": "settle-explore-serial-camera-before-result",
+      "expectedHead": "4aba4d1e02314913b1f20d22cf07e14511910cbf",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:42:53.049Z",
+      "leaseUntil": "2026-12-20T13:02:53.049Z"
+    }
+  }
 }
