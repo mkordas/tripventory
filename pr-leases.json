@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance": {
+      "owner": "dot-test-engineering-1797780498856",
+      "key": "new:ci-performance",
+      "operation": "perf(ci): verify preflight fixtures in the required digest",
+      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:28:20.602Z",
+      "leaseUntil": "2026-12-20T15:48:20.602Z"
+    }
+  }
 }
