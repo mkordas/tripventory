@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:499": {
+      "owner": "dot-repair stale Sagrada test and keep qualified Wasm CI path-1797759142162",
+      "key": "pr:499",
+      "operation": "repair stale Sagrada test and keep qualified Wasm CI path",
+      "expectedHead": "b1d83c542cdd8986b5c95a34c928d948e470be3a",
+      "baseHead": "0194a0e2d3bbe4625babba9126252f0deacfdc37",
+      "acquiredAt": "2026-12-20T09:32:24.040Z",
+      "leaseUntil": "2026-12-20T09:52:24.040Z"
+    }
+  }
 }
