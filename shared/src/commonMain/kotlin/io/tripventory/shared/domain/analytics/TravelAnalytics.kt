@@ -294,16 +294,17 @@ object TravelAnalytics {
         range: WrappedRange?,
         period: AnalyticsPeriod,
     ): AnalyticsContinents {
-        val countries = facts.evidence
+        val byContinent = facts.evidence
+            .asSequence()
             .filter { it.kind == AnalyticsKind.COUNTRY }
-            .groupBy { it.entityId }
-        val inPeriod = countries.filterValues { values ->
+            .flatMap { item -> facts.continentsOf[item.entityId].orEmpty().asSequence().map { it to item } }
+            .groupBy({ it.first }, { it.second })
+            .values
+        val inPeriod = byContinent.count { values ->
             period is AnalyticsPeriod.Lifetime || values.any { placement(it.span, range, false) == Placement.INSIDE }
-        }.keys.flatMap { facts.continentsOf[it].orEmpty() }.toSet()
-        val new = countries.filterValues { values ->
-            status(values, range, period) == AnalyticsStatus.NEW
-        }.keys.flatMap { facts.continentsOf[it].orEmpty() }.toSet()
-        return AnalyticsContinents(inPeriod = inPeriod.size, new = new.size)
+        }
+        val new = byContinent.count { values -> status(values, range, period) == AnalyticsStatus.NEW }
+        return AnalyticsContinents(inPeriod = inPeriod, new = new)
     }
 
     private fun flightSummary(

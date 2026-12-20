@@ -396,6 +396,21 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(0, beforeRecords.continents.inPeriod)
     }
 
+    test("a new country does not make an already visited continent new") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2023-08-01", entityId = "poland", id = "earlier"),
+                countryEvidence("2024-04-04", entityId = "germany", id = "new-country"),
+                countryEvidence("2024-04-09", entityId = "turkey", id = "cross-continent-country"),
+            ),
+            continentsOf = mapOf("poland" to setOf("EU"), "germany" to setOf("EU"), "turkey" to setOf("EU", "AS")),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2025, 1, 1))
+        assertEquals(2, summary.kind(AnalyticsKind.COUNTRY).new)
+        assertEquals(2, summary.continents.inPeriod)
+        assertEquals(1, summary.continents.new)
+    }
+
     test("count in period excludes possible entities for generated evidence") {
         checkAll<Int, Int>(500, PropTestConfig(seed = 2026122001)) { insideSeed, crossingSeed ->
             val facts = AnalyticsFacts(
