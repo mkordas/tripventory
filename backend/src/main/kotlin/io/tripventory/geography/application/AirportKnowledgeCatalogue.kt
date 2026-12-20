@@ -1,0 +1,130 @@
+package io.tripventory.geography.application
+
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
+/** Value type of an Airport Knowledge fact code (TRAVEL_INTELLIGENCE, Airport Knowledge Engine). */
+enum class AirportFactType { YES_NO, MINUTES_CONNECTION, LOUNGE_COUNT, RAIL_MINUTES, LOCALIZED_KEY }
+
+enum class AirportFactCode(val type: AirportFactType) {
+    AIRSIDE_TRANSFER(AirportFactType.YES_NO),
+    TRANSIT_VISA_REQUIRED(AirportFactType.YES_NO),
+    MIN_CONNECTION_MIN(AirportFactType.MINUTES_CONNECTION),
+    AIRSIDE_SLEEP_AREA(AirportFactType.YES_NO),
+    AIRSIDE_TRANSIT_HOTEL(AirportFactType.YES_NO),
+    AIRSIDE_SHOWERS(AirportFactType.YES_NO),
+    OPEN_24H(AirportFactType.YES_NO),
+    AIRSIDE_LOUNGES(AirportFactType.LOUNGE_COUNT),
+    PAY_PER_USE_LOUNGE(AirportFactType.YES_NO),
+    CITY_RAIL_LINK(AirportFactType.YES_NO),
+    CITY_RAIL_MIN(AirportFactType.RAIL_MINUTES),
+    OBSERVATION_DECK(AirportFactType.YES_NO),
+    ARCHITECTURE(AirportFactType.LOCALIZED_KEY),
+    SIGNATURE_AMENITY(AirportFactType.LOCALIZED_KEY),
+    FREE_WIFI(AirportFactType.YES_NO),
+    WATER_REFILL(AirportFactType.YES_NO),
+}
+
+/** One verified fact row. [value] is `YES`/`NO`, an integer as text, or a localized key. */
+data class AirportFactRecord(
+    val iata: String,
+    val code: AirportFactCode,
+    val value: String,
+    val sourceUrl: String,
+    val verifiedOn: LocalDate,
+)
+
+/** One TSV shard, named by its file name without the `.tsv` extension. */
+data class AirportKnowledgeShard(val name: String, val text: String)
+
+/**
+ * The strict, read-only Airport Knowledge fact store. A missing `(iata, fact)` row is the unknown state.
+ * [parse] fails on the first invalid row, so a broken shard never reaches the API.
+ */
+class AirportKnowledgeCatalogue private constructor(
+    private val factsByIata: Map<String, Map<AirportFactCode, AirportFactRecord>>,
+) {
+    /** The recorded facts of an airport, in fact-code order. Empty when nothing is recorded. */
+    fun factsOf(iata: String): List<AirportFactRecord> =
+        factsByIata[iata].orEmpty().values.sortedBy { it.code.ordinal }
+
+    companion object {
+        const val HEADER = "iata\tfact\tvalue\tsource\tverified_on"
+        const val MAX_SHARD_BYTES = 512 * 1024
+
+        private val IATA = Regex("[A-Z0-9]{3}")
+        private val LOCALIZED_KEY = Regex("[A-Za-z0-9._-]+")
+        private val SOURCE_URL = Regex("https?://\\S+")
+
+        /**
+         * Parses every shard in file-name order.
+         * @param isActiveIata true when the code resolves to an ACTIVE airport.
+         * @param hasLocalizedKey true when the key exists in every locale file of the shard.
+         */
+        fun parse(
+            shards: List<AirportKnowledgeShard>,
+            isActiveIata: (String) -> Boolean,
+            hasLocalizedKey: (shard: String, key: String) -> Boolean,
+        ): AirportKnowledgeCatalogue {
+            val factsByIata = LinkedHashMap<String, MutableMap<AirportFactCode, AirportFactRecord>>()
+            for (shard in shards.sortedBy { it.name }) {
+                require(shard.text.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) {
+                    "${shard.name}.tsv exceeds 512 KB"
+                }
+                val lines = shard.text.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
+                require(lines.firstOrNull() == HEADER) { "${shard.name}.tsv header must be exactly: $HEADER" }
+                lines.forEachIndexed { index, line ->
+                    if (index == 0 || line.isEmpty()) return@forEachIndexed
+                    val where = "${shard.name}.tsv line ${index + 1}"
+                    val columns = line.split('\t')
+                    require(columns.size == 5) { "$where: expected 5 tab-separated columns" }
+                    val (iata, factName, value, source, verified) = columns
+
+                    require(IATA.matches(iata)) { "$where: bad IATA code '$iata'" }
+                    require(isActiveIata(iata)) { "$where: $iata resolves to no ACTIVE airport" }
+                    val code = requireNotNull(AirportFactCode.entries.firstOrNull { it.name == factName }) {
+                        "$where: unknown fact '$factName'"
+                    }
+                    validateValue(code, value, shard.name, hasLocalizedKey, where)
+                    require(SOURCE_URL.matches(source)) { "$where: source must be an http(s) URL" }
+                    val verifiedOn = try {
+                        LocalDate.parse(verified)
+                    } catch (e: DateTimeParseException) {
+                        throw IllegalArgumentException("$where: verified_on must be yyyy-MM-dd", e)
+                    }
+
+                    val facts = factsByIata.getOrPut(iata) { LinkedHashMap() }
+                    require(code !in facts) { "$where: duplicate $iata $factName" }
+                    facts[code] = AirportFactRecord(iata, code, value, source, verifiedOn)
+                }
+            }
+            return AirportKnowledgeCatalogue(factsByIata)
+        }
+
+        private fun validateValue(
+            code: AirportFactCode,
+            value: String,
+            shard: String,
+            hasLocalizedKey: (String, String) -> Boolean,
+            where: String,
+        ) {
+            when (code.type) {
+                AirportFactType.YES_NO -> require(value == "YES" || value == "NO") { "$where: ${code.name} takes YES or NO" }
+                AirportFactType.MINUTES_CONNECTION -> requireIntIn(value, 10..360, code, where)
+                AirportFactType.LOUNGE_COUNT -> requireIntIn(value, 0..200, code, where)
+                AirportFactType.RAIL_MINUTES -> requireIntIn(value, 1..240, code, where)
+                AirportFactType.LOCALIZED_KEY -> {
+                    require(LOCALIZED_KEY.matches(value)) { "$where: ${code.name} needs a localized key" }
+                    require(hasLocalizedKey(shard, value)) { "$where: missing locale key '$value' in every locale" }
+                }
+            }
+        }
+
+        private fun requireIntIn(value: String, range: IntRange, code: AirportFactCode, where: String) {
+            val number = value.toIntOrNull()
+            require(number != null && number in range) {
+                "$where: ${code.name} must be an integer ${range.first}..${range.last}"
+            }
+        }
+    }
+}

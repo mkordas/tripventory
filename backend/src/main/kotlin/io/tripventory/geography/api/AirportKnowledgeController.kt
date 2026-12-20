@@ -1,0 +1,21 @@
+package io.tripventory.geography.api
+
+import io.tripventory.geography.application.AirportKnowledgeService
+import io.tripventory.shared.api.AirportKnowledgeDto
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import java.time.Clock
+import java.time.LocalDate
+
+/** `GET /api/v1/airports/{iata}/knowledge` (TV-1040). */
+@RestController
+@RequestMapping("/api/v1/airports")
+class AirportKnowledgeController(private val knowledge: AirportKnowledgeService) {
+    private val clock: Clock = Clock.systemUTC()
+
+    @GetMapping("/{iata}/knowledge")
+    fun airportKnowledge(@PathVariable iata: String): AirportKnowledgeDto =
+        knowledge.knowledge(iata, LocalDate.now(clock))
+}
