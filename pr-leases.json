@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:622": {
+      "owner": "dot-quality-route-copy-1797793102790",
+      "key": "pr:622",
+      "operation": "quality-route-copy",
+      "expectedHead": "c22680845687d36bc9a870518f4666f095562be6",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:58:24.757Z",
+      "leaseUntil": "2026-12-20T19:18:24.757Z"
+    }
+  }
 }
