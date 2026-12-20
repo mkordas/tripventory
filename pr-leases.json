@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-test-engineering-1797789470649",
+      "key": "new:agent-productivity",
+      "operation": "docs(test): verify explicit answers in import confirmation",
+      "expectedHead": "7baf5978f4a55023824c46e30cb041ee4686a61c",
+      "baseHead": "7baf5978f4a55023824c46e30cb041ee4686a61c",
+      "acquiredAt": "2026-12-20T17:57:52.455Z",
+      "leaseUntil": "2026-12-20T18:17:52.455Z"
+    }
+  }
 }
