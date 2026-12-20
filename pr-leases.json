@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-perf-release-actionlint": {
-      "owner": "dot-test-engineering-1797787646773",
-      "key": "new:ci-perf-release-actionlint",
-      "operation": "perf(ci): use verified actionlint release binary in release checks",
-      "expectedHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:27:28.786Z",
-      "leaseUntil": "2026-12-20T17:47:28.786Z"
-    }
-  }
+  "leases": {}
 }
