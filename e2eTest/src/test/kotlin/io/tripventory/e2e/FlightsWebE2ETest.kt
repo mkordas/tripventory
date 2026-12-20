@@ -1366,7 +1366,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             revealBelow(fmnResult, frame = false)
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(fmnResult)
                 .containsText("Four Corners Regional Airport")
-            fmnResult.clickComposeInMainList(horizontalFraction = 0.25)
+            // The profile is loaded independently of directory search. In the failed
+            // capture the click selected FMN, but the Passport was still loading.
+            val profile = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/FMN") },
+                { fmnResult.clickComposeInMainList(horizontalFraction = 0.25) },
+            )
+            assertTrue(profile.ok(), "Airport profile must load successfully for FMN")
 
             val passportHeader = page.locator("#airport-passport-header")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
