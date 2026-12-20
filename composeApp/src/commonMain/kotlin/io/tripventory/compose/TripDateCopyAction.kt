@@ -41,7 +41,7 @@ internal fun TripDateCopyAction(tripId: String, dateLabel: String, strings: UiSt
                 }
             }
         }
-    }, modifier = Modifier.testTag("trip-copy-dates")) {
+    }, enabled = !busy, modifier = Modifier.testTag("trip-copy-dates")) {
         Text(strings.text("road.copy_dates"))
     }
     result?.let { copied ->

@@ -26,15 +26,21 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         page.evaluate("""
             () => Object.defineProperty(navigator.clipboard, 'writeText', {
                 configurable: true,
-                value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                value: () => new Promise((_, reject) => {
+                    window.finishTripDateCopy = () => reject(new DOMException('Denied', 'NotAllowedError'));
+                })
             })
         """.trimIndent())
         try {
             copy.clickComposeInMainList()
+            assertThat(copy).isDisabled()
+            assertThat(result).hasCount(0)
+            page.evaluate("() => window.finishTripDateCopy()")
             assertThat(result).hasText("Couldn’t copy trip dates.")
+            assertThat(copy).isEnabled()
             org.junit.jupiter.api.Assertions.assertEquals("keep this", page.evaluate("() => navigator.clipboard.readText()"))
         } finally {
-            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            page.evaluate("() => { window.finishTripDateCopy?.(); delete window.finishTripDateCopy; delete navigator.clipboard.writeText; }")
         }
         copy.clickComposeInMainList()
         page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "March 14, 2026 – March 19, 2026" }
