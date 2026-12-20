@@ -289,16 +289,23 @@ def collect(repo, base):
             continue
         for kind, value in scan_line(line):
             found.append(((commit, "author", "", line), f"commit {commit[:12]} author metadata", kind, len(value)))
-    # Each commit is diffed against each parent (-m), so a merge's conflict resolutions are read wherever the merge sits.
+    # Non-merge commits are read against their own parent. A merge is read only where it differs from every parent: that is
+    # its conflict resolution. Lines a side branch brought in are equal to that branch, and its own commits are scanned.
     common = ("log", "--reverse", "-p", "--text", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
               "--format=COMMIT %H", f"{base}..HEAD")
-    log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "-m")
-    for commit, path, number, text in added_lines(log):
+    for commit, path, number, text in added_lines(run(repo, *common, "--no-merges")):
         for kind, value in scan_line(text):
             found.append(((commit, "line", path, text), f"commit {commit[:12]} line {number}", kind, len(value)))
+    for merge in run(repo, "rev-list", "--merges", "--reverse", f"{base}..HEAD").split():
+        for path, number, text in merge_resolution_lines(repo, merge):
+            for kind, value in scan_line(text):
+                found.append(((merge, "line", path, text), f"commit {merge[:12]} line {number}", kind, len(value)))
+        for name in merge_resolution_names(repo, merge):
+            for kind, value in scan_line(name):
+                found.append(((merge, "name", "", name), f"commit {merge[:12]} file name", kind, len(value)))
     # File names are content too. The name is not printed: it can carry the same value as the content.
     names_common = ("log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
-    names = run(repo, *names_common, "--no-merges") + run(repo, *names_common, "--merges", "-m")
+    names = run(repo, *names_common, "--no-merges")
     commit = None
     for line in names.split("\n"):
         if line.startswith("COMMIT "):
@@ -307,6 +314,32 @@ def collect(repo, base):
             for kind, value in scan_line(line):
                 found.append(((commit, "name", "", line), f"commit {commit[:12]} file name", kind, len(value)))
     return found
+
+
+def parents_of(repo, commit):
+    return run(repo, "rev-list", "--parents", "-n", "1", commit).split()[1:]
+
+
+def merge_resolution_lines(repo, merge):
+    """(path, line number, text) for each line the merge adds that differs from every parent: its conflict resolution."""
+    shared, numbers = None, {}
+    for parent in parents_of(repo, merge):
+        diff = run(repo, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", "--text", parent, merge)
+        added = [(path, number, text) for _, path, number, text in added_lines("COMMIT " + merge + "\n" + diff)]
+        keys = {(path, text) for path, _, text in added}
+        for path, number, text in added:
+            numbers.setdefault((path, text), number)
+        shared = keys if shared is None else shared & keys
+    return [(path, numbers[(path, text)], text) for path, text in sorted(shared or ())]
+
+
+def merge_resolution_names(repo, merge):
+    """File names the merge changes against every parent. The same rule as the lines above."""
+    shared = None
+    for parent in parents_of(repo, merge):
+        names = {name for name in run(repo, "diff", "--name-only", "--no-renames", parent, merge).split("\n") if name}
+        shared = names if shared is None else shared & names
+    return sorted(shared or ())
 
 
 def scan_history(repo, base, allowed=frozenset()):

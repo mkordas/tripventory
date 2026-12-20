@@ -506,6 +506,30 @@ class AuthorMetadataTests(unittest.TestCase):
         self.assertNotIn(address, result.stdout + result.stderr)
 
 
+class MergeAttributionTests(unittest.TestCase):
+    _git = EndToEndTests._git
+    _repo = EndToEndTests._repo
+    _cli = EndToEndTests._cli
+
+    def test_a_merge_is_not_charged_with_lines_its_side_branch_already_carries(self):
+        repo = self._repo({"a.txt": "base\n"})
+        self._git(repo, "checkout", "-q", "-b", "side", "base-ref")
+        (repo / "side.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "side.txt")
+        self._git(repo, "commit", "-q", "-m", "side")
+        side_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "b.txt").write_text("ok\n")
+        self._git(repo, "add", "b.txt")
+        self._git(repo, "commit", "-q", "-m", "feature")
+        self._git(repo, "merge", "-q", "--no-edit", "side")
+        merge_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        found = privacy_scan.scan_history(repo, "base-ref")
+        locations = [location for location, _, _ in found]
+        self.assertTrue(any(side_sha[:12] in location for location in locations), locations)
+        self.assertFalse(any(merge_sha[:12] in location for location in locations), locations)
+
+
 def _scanner_bytes():
     return (ROOT / "scripts" / "privacy-scan.py").read_bytes()
 
@@ -515,8 +539,12 @@ def _table(*entries):
     return json.dumps({"version": 1, "occurrences": list(entries)}).encode()
 
 
-class AuthorityTests(EndToEndTests):
+class AuthorityTests(unittest.TestCase):
     """The base branch decides what may be exempt, and the base copy of the scanner is the one that runs."""
+
+    _git = EndToEndTests._git
+    _repo = EndToEndTests._repo
+    _cli = EndToEndTests._cli
 
     def _sha(self, repo, rev="HEAD"):
         return subprocess.run(["git", "rev-parse", rev], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
