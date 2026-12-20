@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "owner": "dot-capital-identity-audited-pin-1797771391351",
+      "key": "pr:579",
+      "operation": "capital-identity-audited-pin",
+      "expectedHead": "0986b0589382b53ee240c85481a7346cc290845d",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:56:33.213Z",
+      "leaseUntil": "2026-12-20T13:16:33.213Z"
+    }
+  }
 }
