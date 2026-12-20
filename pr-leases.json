@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "project-integration-2159-1797804333802",
+      "key": "pr:490",
+      "operation": "resolve-confirmed-atlas-integration-conflict",
+      "expectedHead": "ecac0558e59f37e340879ba0e812d0f1b77d7b92",
+      "baseHead": "1ff5377c5541eecf1a3529391a9cac2afdc5e28f",
+      "acquiredAt": "2026-12-20T22:05:34.626Z",
+      "leaseUntil": "2026-12-20T22:25:34.626Z"
+    }
+  }
 }
