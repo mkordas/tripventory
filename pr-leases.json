@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot-test-20261220-0345",
-      "key": "pr:490",
-      "operation": "official-score-filter-real-canvas-search",
-      "expectedHead": "0a4441ff9512a1bd864e8a7e94839466afbd57bf",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T02:46:48.903Z",
-      "leaseUntil": "2026-12-20T03:06:48.903Z"
-    }
-  }
+  "leases": {}
 }
