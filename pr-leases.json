@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-merged-evidence-batch": {
+      "owner": "dot-test-engineering-1797786626238",
+      "key": "new:backlog-merged-evidence-batch",
+      "operation": "docs(backlog): reconcile merged miniature and live-visit evidence",
+      "expectedHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:10:28.272Z",
+      "leaseUntil": "2026-12-20T17:30:28.272Z"
+    }
+  }
 }
