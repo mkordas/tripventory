@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:528": {
-      "owner": "dot-status-real-dependency-1797745107038",
-      "key": "pr:528",
-      "operation": "status-real-dependency",
-      "expectedHead": "a356a5c13417d44e2f465ab9f67c14a3ef01173b",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T05:38:28.808Z",
-      "leaseUntil": "2026-12-20T05:58:28.808Z"
-    }
-  }
+  "leases": {}
 }
