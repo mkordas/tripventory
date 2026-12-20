@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:505": {
+      "owner": "backlog-0408",
+      "key": "pr:505",
+      "operation": "Reconcile exact TV-1035 partial status with the seed and published follow-up tickets",
+      "expectedHead": "24e11f5f9980f1738a2239a981a24326a6ee2941",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:08:14.089Z",
+      "leaseUntil": "2026-12-20T04:28:14.089Z"
+    }
+  }
 }
