@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:512": {
+      "owner": "product-0428",
+      "key": "pr:512",
+      "operation": "Correct Passport ordinal date semantics and end-to-end harness",
+      "expectedHead": "885c38db9b17c4a4a0f81fe0a499f75f25c59f0e",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:28:06.281Z",
+      "leaseUntil": "2026-12-20T04:48:06.281Z"
+    }
+  }
 }
