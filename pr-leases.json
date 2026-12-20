@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:533": {
-      "owner": "project-0359",
-      "key": "pr:533",
-      "operation": "Correct stale environment-specific README caveat in existing setup draft",
-      "expectedHead": "2698fe337ff406487c4ccb7a4203f5032c5099f7",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:03:07.716Z",
-      "leaseUntil": "2026-12-20T04:23:07.716Z"
-    }
-  }
+  "leases": {}
 }
