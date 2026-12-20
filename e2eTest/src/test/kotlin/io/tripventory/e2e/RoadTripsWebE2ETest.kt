@@ -182,6 +182,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-gpx-pick-file")).isEnabled()
         page.getByText("Add a past trip").waitFor()
         page.locator("#road-trip-city-search").waitFor()
+        captureResponsiveEvidence("road-trip-web-gpx-choice-wide", "road-trip-web-gpx-choice-phone",
+            page.locator("#road-trip-gpx-pick-file"))
     }
 
     @Test
