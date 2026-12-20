@@ -110,15 +110,14 @@ internal fun AirportPassport(
     knowledge: (@Composable () -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
-    val airport = profile.airport
     Card(
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().testTag("airport-passport")
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(12.dp)) {
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale)
             Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale)
                 if (wide) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(0.58f).testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -245,7 +244,7 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
                 visits.forEach { visit ->
                     FilterChip(
                         selected = false,
-                        onClick = { visit.filter?.let(onOpenFlights) },
+                        onClick = { visit.filter?.let { filter -> onOpenFlights?.invoke(filter) } },
                         enabled = visit.filter != null && onOpenFlights != null,
                         label = { Text("${visit.label} · ${visit.count}") },
                         modifier = Modifier.testTag("airport-passport-visit-${visit.key}")

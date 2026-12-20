@@ -311,7 +311,7 @@ private fun AirportProfileContent(
 }
 
 @Composable
-private fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
+internal fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
     val statistics = profile.passengerStatistics ?: return
     val strings = LocalUiStrings.current
     Card(
