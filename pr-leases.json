@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:548": {
-      "owner": "dot-keep exact job link on artifact listing failure-1797760608423",
-      "key": "pr:548",
-      "operation": "keep exact job link on artifact listing failure",
-      "expectedHead": "8b4b3ffbcb4c2b8a4bb83e02e55ae40a9fcc78ee",
-      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "acquiredAt": "2026-12-20T09:56:50.191Z",
-      "leaseUntil": "2026-12-20T10:16:50.191Z"
-    }
-  }
+  "leases": {}
 }
