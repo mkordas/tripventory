@@ -120,6 +120,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
+                   "assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
                    "with open(os.environ['EVENTS'], 'a') as f: f.write('packet ' + ' '.join(sys.argv[1:]) + '\\n')\n"
                    "if os.environ.get('RECORD_CAPS'):\n"
                    " with open(os.environ['EVENTS'], 'a') as f: f.write('plan caps ' + os.environ['TRIPVENTORY_CAPS'] + '\\n')\n"
@@ -187,7 +188,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
                         TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
-        for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS"):
+        for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS", "TRIPVENTORY_FIXED_EFFORT"):
             self.env.pop(inherited, None)
 
     def git(self, *args):
@@ -290,7 +291,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn('model_provider="openai"', self.events()[-1])
 
     def test_low_uses_same_approval_free_path(self):
-        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision")
+        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
+                             TRIPVENTORY_FIXED_EFFORT="fixed")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
         self.assertEqual("packet --next low", self.events()[0])

@@ -79,7 +79,10 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
 fi
 # Selection and claim see only tickets that recommend this tier's pinned model.
-if valid_tier "$tier"; then export TRIPVENTORY_MODELS="$(model_for "$tier")"; fi
+if valid_tier "$tier"; then
+  unset TRIPVENTORY_FIXED_EFFORT
+  export TRIPVENTORY_MODELS="$(model_for "$tier")"
+fi
 repo="${repo:A}"
 base="${base:A}"
 root="${root:A}"

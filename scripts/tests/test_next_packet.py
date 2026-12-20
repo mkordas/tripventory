@@ -75,7 +75,7 @@ class PacketTest(unittest.TestCase):
             env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
                        BACKLOG_FILE=str(fixture), STATUS_DIR=td,
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"))
-            for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_CLAIM_MODEL",
+            for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_FIXED_EFFORT", "TRIPVENTORY_CLAIM_MODEL",
                         "TRIPVENTORY_CLAIM_REASONING_EFFORT"):
                 env.pop(key, None)
 
@@ -126,6 +126,7 @@ class PacketTest(unittest.TestCase):
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"),
                        TRIPVENTORY_MODELS="gemini-4-neon", TRIPVENTORY_CAPS="web,vision,render,docker",
                        TRIPVENTORY_CLAIM_MODEL="gemini-4-neon", TRIPVENTORY_CLAIM_REASONING_EFFORT="high")
+            env.pop("TRIPVENTORY_FIXED_EFFORT", None)
 
             def run(args, **overrides):
                 return subprocess.run(args, capture_output=True, text=True, timeout=30,
@@ -146,6 +147,65 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_CAPS="render").returncode)
             self.assertEqual(4, run(dispatcher + ["--claim-metadata", "TV-98766", "--direct"],
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="medium").returncode)
+
+    def test_mainstream_models_and_fixed_effort_do_not_bypass_gates(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            fixture.write_text(
+                "### TV-98765 - Architecture\n**PLANNED** · High · S · P0 · Depends: none\n"
+                "- **Run:** arch · Why: unresolved contract.\n\n"
+                "### TV-98766 - Mechanical edits\n**PLANNED** · Low · S · P0 · Depends: none\n"
+                "- **Run:** mech · Why: pinned changes.\n\n"
+                "### TV-98767 - Security\n**PLANNED** · High · S · P1 · Depends: none\n"
+                "- **Run:** secure · Why: auth.\n\n"
+                "### TV-98768 - Visual check\n**PLANNED** · Low · S · P1 · Depends: none\n"
+                "- **Run:** ui-lite · Why: screenshot acceptance.\n", encoding="utf-8"
+            )
+            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td,
+                       MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"))
+            for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_FIXED_EFFORT",
+                        "TRIPVENTORY_CLAIM_MODEL", "TRIPVENTORY_CLAIM_REASONING_EFFORT"):
+                env.pop(key, None)
+            dispatcher = ["bash", str(SCRIPTS / "backlog-item.sh")]
+
+            def run(args, **overrides):
+                return subprocess.run(dispatcher + args, capture_output=True, text=True, timeout=30,
+                                      env=dict(env, **overrides))
+
+            for model, effort in (("gemini-helium", "medium"), ("gpt-6.1-terra", "medium"),
+                                  ("composer-2.5", "fixed"), ("muse-ember-1.1", "medium"),
+                                  ("grok-4.7", "medium"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
+                                  ("gemini-3.8-flash", "medium"), ("gpt-6.1-sol", "low")):
+                with self.subTest(model=model):
+                    selected = run(["--next", "low"], TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="none",
+                                   TRIPVENTORY_FIXED_EFFORT=effort)
+                    self.assertEqual(0, selected.returncode, selected.stderr)
+                    self.assertTrue(selected.stdout.startswith("### TV-98766 -"))
+                    metadata = run(["--claim-metadata", "TV-98766", "--direct"],
+                                   TRIPVENTORY_MODELS=model, TRIPVENTORY_CLAIM_MODEL=model,
+                                   TRIPVENTORY_CLAIM_REASONING_EFFORT=effort, TRIPVENTORY_FIXED_EFFORT=effort,
+                                   TRIPVENTORY_CLAIM_AGENT="grok-build")
+                    self.assertEqual(0, metadata.returncode, metadata.stderr)
+                    self.assertIn(f"- model: `{model}`", metadata.stdout)
+                    self.assertIn("- agent: `grok-build`", metadata.stdout)
+            self.assertEqual(1, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
+                                    TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="medium").returncode)
+            self.assertEqual(0, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
+                                    TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="high").returncode)
+            self.assertEqual(2, run(["--next", "low"], TRIPVENTORY_MODELS="composer-2.5",
+                                    TRIPVENTORY_FIXED_EFFORT="medium").returncode)
+            self.assertEqual(4, run(["--claim-metadata", "TV-98767", "--direct"],
+                                    TRIPVENTORY_CLAIM_MODEL="composer-2.5",
+                                    TRIPVENTORY_CLAIM_REASONING_EFFORT="fixed").returncode)
+            self.assertEqual(4, run(["--claim-metadata", "TV-98768", "--direct"],
+                                    TRIPVENTORY_CLAIM_MODEL="composer-2.5",
+                                    TRIPVENTORY_CLAIM_REASONING_EFFORT="fixed",
+                                    TRIPVENTORY_CAPS="render").returncode)
+            self.assertEqual(4, run(["--claim-metadata", "TV-98765", "--direct"],
+                                    TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_FIXED_EFFORT="medium",
+                                    TRIPVENTORY_CLAIM_MODEL="grok-4.7",
+                                    TRIPVENTORY_CLAIM_REASONING_EFFORT="high").returncode)
 
     def test_actual_cli_returns_one_ticket_even_with_other_backlog_entries(self):
         with tempfile.TemporaryDirectory() as td:

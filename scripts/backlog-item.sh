@@ -257,22 +257,26 @@ if cur:
 NEEDS = ("web", "vision", "render", "docker", "device", "owner")
 # Needs the model itself must satisfy; a client cannot add them to a text-only model.
 MODEL_NEEDS = ("vision",)
-EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
+EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "fixed")
 # Public claim labels. Every Claim ID in the model guide must appear here (the doctor checks it).
-CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi"}
+CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi", "grok-build", "chatgpt"}
 CLAIM_MODELS = {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
                 "gpt-6-luna", "gpt-5.6", "grok-4.7", "gemini-4-hydrogen", "gemini-4-neon",
                 "gemini-4-carbon", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5",
-                "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"}
-CLAIM_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
+                "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5",
+                "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-astra", "gemini-helium",
+                "gemini-3.8-flash", "gemini-4-argon", "grok-4.5", "grok-4.6", "composer-2.5",
+                "muse-ember-1.1", "muse-wonder-1.0"}
+CLAIM_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "fixed"}
 CLAIM_ALIASES = {
-    "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli"},
+    "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli", "grok": "grok-build"},
     "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
               "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
               "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
               "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2",
               "gemini-hydrogen": "gemini-4-hydrogen", "gemini-neon": "gemini-4-neon",
-              "gemini-carbon": "gemini-4-carbon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
+              "gemini-carbon": "gemini-4-carbon", "gemini-4-helium": "gemini-helium",
+              "muse-wonder": "muse-wonder-1.0", "gemini-argon": "gemini-4-argon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
               "gemini-4.0-neon": "gemini-4-neon", "gemini-4.0-carbon": "gemini-4-carbon"},
     "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
 }
@@ -321,7 +325,8 @@ def load_guide(path):
                  "efforts": {e.strip().lower() for e in efforts.split(",") if e.strip()}}
         if not vision.startswith(("yes", "no")):
             errors.append(f"model guide: {name} vision must start with yes or no")
-        if not model["efforts"] or not model["efforts"] <= set(EFFORTS):
+        if (not model["efforts"] or not model["efforts"] <= set(EFFORTS)
+                or ("fixed" in model["efforts"] and model["efforts"] != {"fixed"})):
             errors.append(f"model guide: {name} has unknown efforts {efforts}")
         if claim_id not in CLAIM_MODELS:
             errors.append(f"model guide: claim ID {claim_id} is missing from the claim allowlist")
@@ -475,6 +480,20 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
+EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
+
+def effort_at_least(actual, floor):
+    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
+    if "fixed" in (actual, floor):
+        return actual == floor
+    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
+
+raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
+fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
+if raw_fixed_effort is not None and (not agent_models or
+        not any(fixed_effort in m["efforts"] for m in agent_models.values())):
+    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT; declare a supported actual effort and model.\n")
+    sys.exit(2)
 
 def caps_ok(it):
     return agent_caps is None or set(effective_needs(it)) <= agent_caps
@@ -484,13 +503,15 @@ def agent_slot(it):
     # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
     for role, model, effort in model_slots(it):
         if agent_models and role != "fallback" and model["id"] in agent_models:
+            if fixed_effort is not None:
+                if fixed_effort not in model["efforts"] or not effort_at_least(fixed_effort, effort):
+                    continue
+                return role, model, fixed_effort
             return role, model, effort
     return None
 
 def model_ok(it):
     return agent_models is None or agent_slot(it) is not None
-
-EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
@@ -516,8 +537,9 @@ def claim_gate(it, claim_model, claim_effort):
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
-    floor = min(EFFORT_RANK.get(e, 0) for _, e in slots)
-    if EFFORT_RANK.get(claim_effort, 0) < floor:
+    if fixed_effort is not None and claim_effort != fixed_effort:
+        return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
+    if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
     return None
 
@@ -922,7 +944,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):
-        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS for a fresh claim; see its Run: line.\n")
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort for a fresh claim; see its Run: line.\n")
         sys.exit(4)
 elif cmd == "--run-model":
     # The model and effort a launcher must use: the first Run: slot it can launch.
@@ -932,7 +954,7 @@ elif cmd == "--run-model":
         sys.exit(2)
     slot = agent_slot(by_id[tid])
     if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
-        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS.\n")
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")
 elif cmd == "--check-env":
