@@ -1,7 +1,7 @@
 {
   "pr": 522,
-  "head": "22ddbd7186db7ffc8c6b89bed76a735a3a0db56b",
-  "revision": "22ddbd7186db7ffc8c6b89bed76a735a3a0db56b",
+  "head": "06825fae32d79067412f51a90e9b67c93abc630c",
+  "revision": "06825fae32d79067412f51a90e9b67c93abc630c",
   "spec": "ink-in",
   "views": [
     "ink-in-first-visit-wide",
@@ -12,5 +12,5 @@
     "ink-in-first-visit-wide": "desktop",
     "ink-in-first-visit-phone": "mobile"
   },
-  "key": "2e034cf88cc7ec00"
+  "key": "19f2a1e2a53cbd2f"
 }
