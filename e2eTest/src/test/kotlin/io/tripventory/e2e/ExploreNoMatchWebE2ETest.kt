@@ -21,6 +21,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         val clear = page.locator("#explore-empty-clear-filters")
         assertThat(clear).isVisible()
         assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
+        clear.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("explore-filter-no-match-phone")
         clear.clickComposeInMainList()
         assertThat(clear).hasCount(0)

@@ -15,6 +15,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#overview-stats")).isVisible()
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasText(Pattern.compile("^0\\s*Flights flown$"))
+        flights.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("overview-empty-phone")
     }
 }
