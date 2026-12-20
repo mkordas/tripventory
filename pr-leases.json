@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "backlog-0438",
-      "key": "pr:505",
-      "operation": "Synchronize digest with latest tickets added by PR",
-      "expectedHead": "8096e742668b1621a913b581b5634b5c2109dfd7",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:42:11.340Z",
-      "leaseUntil": "2026-12-20T05:02:11.340Z"
-    }
-  }
+  "leases": {}
 }
