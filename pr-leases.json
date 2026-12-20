@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:492": {
+      "owner": "dot-repair same-occupancy visit replay-1797749652103",
+      "key": "pr:492",
+      "operation": "repair same-occupancy visit replay",
+      "expectedHead": "058fb2134e5f45314405e5456b897e5c6e316c04",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:54:13.740Z",
+      "leaseUntil": "2026-12-20T07:14:13.740Z"
+    }
+  }
 }
