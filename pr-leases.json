@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:489": {
-      "owner": "dot-Request exact clipboard-denial evidence-1797761536931",
-      "key": "pr:489",
-      "operation": "Request exact clipboard-denial evidence",
-      "expectedHead": "e93e316423d6c0cd58d738cae6adbb5018c7aa2f",
-      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "acquiredAt": "2026-12-20T10:12:18.682Z",
-      "leaseUntil": "2026-12-20T10:32:18.682Z"
-    }
-  }
+  "leases": {}
 }
