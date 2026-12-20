@@ -180,12 +180,35 @@ def validate(root=ROOT):
     return owner, load_batches(root / "ratings", owner, anchor_ids, anchors)
 
 
+def rated_retired_scopes(rows, audit_path):
+    """Report already-retired broad keys for human review, never infer an alias."""
+    scope_header = ["previous_research_id", "subject_id", "previous_binding"]
+    retired = {}
+    for entry in read_tsv(audit_path, scope_header):
+        key = "candidate:" + entry["previous_research_id"]
+        if key in retired:
+            raise RatingError(f"{audit_path.name}: duplicate previous research key {key}")
+        retired[key] = entry["subject_id"]
+    return sorted(
+        (row["place_key"], retired[row["place_key"]])
+        for row in rows
+        if row["status"] == "RATED" and row["place_key"] in retired
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    mode.add_argument("--scope-audit", type=Path, help="list rated retired keys from the official sight scope audit TSV")
     args = parser.parse_args(argv)
     try:
         owner, rows = validate()
+        if args.scope_audit:
+            print("rated_previous_key\tscoped_subject_for_review")
+            for key, subject in rated_retired_scopes(rows, args.scope_audit):
+                print(f"{key}\t{subject}")
+            return 0
         if args.rank:
             for rank, key, total in ranking(rows, owner, args.rank):
                 print(f"{rank}\t{key}\t{total}")
