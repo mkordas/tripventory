@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync": {
-      "owner": "backlog-sync-2138-1797802823283",
-      "key": "new:backlog-sync",
-      "operation": "backlog-sync:sprint-shipped-scores",
-      "expectedHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "acquiredAt": "2026-12-20T21:40:24.196Z",
-      "leaseUntil": "2026-12-20T22:00:24.196Z"
-    }
-  }
+  "leases": {}
 }
