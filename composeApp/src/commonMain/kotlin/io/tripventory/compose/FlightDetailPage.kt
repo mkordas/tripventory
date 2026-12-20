@@ -650,7 +650,12 @@ private fun FlightCheckInCopyAction(
         OutlinedButton(onClick = copy, modifier = semantics,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
             Text("••••••", style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
-            Icon(glyph, contentDescription = null, modifier = Modifier.padding(start = 6.dp).size(18.dp), tint = tint)
+            Icon(glyph, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(18.dp), tint = tint)
+            Text(
+                feedback ?: action,
+                color = if (result == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 6.dp).clearAndSetSemantics {},
+            )
         }
     } else {
         IconButton(onClick = copy, modifier = semantics) {
