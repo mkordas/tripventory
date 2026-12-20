@@ -16,16 +16,19 @@ import org.springframework.test.context.TestPropertySource
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
+import java.net.URLEncoder
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /**
- * Runs the production `prod` profile (ECS console output from application.yml) against a real HTTP server and
- * checks that the wired PII customizer and the request correlation id hold for real requests.
+ * Runs the production `prod` profile (ECS console output from application.yml) against a real HTTP server.
+ * Only one Spring context with logging in this JVM test class set: the local profile is checked by the YAML contract test,
+ * because logging state is JVM-global and a second context would reconfigure it.
  */
 @ExtendWith(OutputCaptureExtension::class)
 @SpringBootTest(classes = [CorrelationProbeApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -44,7 +47,16 @@ class ProductionLoggingCorrelationIntegrationTest {
     }
 
     private fun ecsLines(output: String): List<JsonNode> =
-        output.lineSequence().filter { it.startsWith("{") }.map { objectMapper.readTree(it) }.toList()
+        output.lineSequence().filter { it.startsWith("{\"@timestamp\"") }.map { objectMapper.readTree(it) }.toList()
+
+    private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
+
+    /** Each assertion on log content first proves the production ECS formatter is the active one. */
+    private fun ecsOutput(output: CapturedOutput): List<JsonNode> {
+        val lines = ecsLines(output.all)
+        assertTrue(lines.isNotEmpty(), "ECS formatter is not active; output was: ${output.all.take(500)}")
+        return lines
+    }
 
     @Test
     fun errorResponseAndEcsLogShareTheRequestIdAndCarryNoPii(output: CapturedOutput) {
@@ -56,12 +68,55 @@ class ProductionLoggingCorrelationIntegrationTest {
         assertEquals(requestId, response.headers().firstValue("X-Request-Id").orElse(null))
         assertEquals(requestId, objectMapper.readTree(response.body())["requestId"].asText())
 
-        val errorLine = ecsLines(output.all).single { it["message"]?.asText()?.startsWith("Unhandled API error") == true }
+        val errorLine = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
         assertEquals(requestId, errorLine["requestId"].asText())
-        assertEquals("[redacted-email]", errorLine["error"]["message"].asText().substringAfter("boom for "))
+        assertEquals("boom for [redacted-email]", errorLine["error"]["message"].asText())
         assertTrue(errorLine["error"]["stack_trace"].asText().contains("[redacted-email]"))
         assertFalse(output.all.contains("jan.kowalski@example.org"))
-        assertFalse(output.all.contains("person@example.com"))
+    }
+
+    @Test
+    fun everyPiiKindInARealRequestIsAbsentFromTheEcsLog(output: CapturedOutput) {
+        val share = "Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
+        val secrets = listOf(
+            "person@example.com", "o'brien@example.com", "michał.kowalski@example.pl",
+            "abc.def.ghi", share, "50.0755381", "14.4378001", "48.8566", "2.3522", "ABC123", "XYZ789"
+        )
+        val text = "Bearer abc.def.ghi | person@example.com | o'brien@example.com | michał.kowalski@example.pl | " +
+            "share $share | at 50.0755381,14.4378001 | lat=48.8566&lon=2.3522 | PNR ABC123 | PNR ref XYZ789"
+
+        val response = get("/test/pii?text=" + URLEncoder.encode(text, StandardCharsets.UTF_8), UUID.randomUUID().toString())
+
+        assertEquals(500, response.statusCode())
+        val errorLine = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
+        val rendered = errorLine["error"]["message"].asText()
+        listOf("[redacted-email]", "[redacted-token]", "[redacted-coordinates]", "PNR [redacted]", "Bearer [redacted]").forEach {
+            assertTrue(rendered.contains(it), "expected $it in $rendered")
+        }
+        secrets.forEach { secret -> assertFalse(output.all.contains(secret), "leaked $secret") }
+    }
+
+    @Test
+    fun accessLineAndErrorLineShareTheRequestId(output: CapturedOutput) {
+        val requestId = UUID.randomUUID().toString()
+
+        get("/test/fail?x=secret-query-value", requestId)
+
+        val lines = ecsOutput(output)
+        val access = lines.single { messageOf(it)?.startsWith("GET /test/fail 500 ") == true }
+        val error = lines.single { messageOf(it)?.startsWith("Unhandled API error") == true }
+        assertEquals(requestId, access["requestId"].asText())
+        assertEquals(requestId, error["requestId"].asText())
+        assertFalse(output.all.contains("secret-query-value"), "query string must never be logged")
+    }
+
+    @Test
+    fun unknownPathStillCarriesTheRequestId() {
+        val requestId = UUID.randomUUID().toString()
+
+        val response = get("/does-not-exist", requestId)
+
+        assertEquals(requestId, response.headers().firstValue("X-Request-Id").orElse(null))
     }
 
     @Test
@@ -85,12 +140,12 @@ class ProductionLoggingCorrelationIntegrationTest {
                 assertEquals(id, observed.first)
             }
 
-            val lines = ecsLines(output.all)
+            val lines = ecsOutput(output)
             expected.forEach { (tag, id) ->
                 val line = if (tag % 4 == 0) {
-                    lines.single { it["message"]?.asText()?.startsWith("Unhandled API error") == true && it["requestId"]?.asText() == id }
+                    lines.single { messageOf(it)?.startsWith("Unhandled API error") == true && it["requestId"]?.asText() == id }
                 } else {
-                    lines.single { it["message"]?.asText() == "echo tag=$tag owner=[redacted-email]" }
+                    lines.single { messageOf(it) == "echo tag=$tag owner=[redacted-email]" }
                 }
                 assertEquals(id, line["requestId"].asText(), "tag $tag logged under the wrong request id")
             }
@@ -106,13 +161,13 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         val fresh = get("/test/echo?tag=fresh", null).headers().firstValue("X-Request-Id").orElseThrow()
         assertNotEquals(failedId, fresh)
-        assertTrue(UUID.fromString(fresh).toString() == fresh)
+        assertEquals(fresh, UUID.fromString(fresh).toString())
 
         val replaced = get("/test/echo?tag=invalid", "not-a-uuid").headers().firstValue("X-Request-Id").orElseThrow()
         assertNotEquals("not-a-uuid", replaced)
 
-        val lines = ecsLines(output.all)
-        assertEquals(fresh, lines.single { it["message"]?.asText() == "echo tag=fresh owner=[redacted-email]" }["requestId"].asText())
-        assertEquals(failedId, lines.single { it["message"]?.asText()?.startsWith("Unhandled API error") == true }["requestId"].asText())
+        val lines = ecsOutput(output)
+        assertEquals(fresh, lines.single { messageOf(it) == "echo tag=fresh owner=[redacted-email]" }["requestId"].asText())
+        assertEquals(failedId, lines.single { messageOf(it)?.startsWith("Unhandled API error") == true }["requestId"].asText())
     }
 }

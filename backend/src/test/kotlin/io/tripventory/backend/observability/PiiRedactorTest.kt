@@ -30,3 +30,22 @@ class PiiRedactorTest {
         assertEquals(text, PiiRedactor.redact(text))
     }
 }
+
+class PiiRedactorReviewCasesTest {
+    @Test
+    fun redactsCoordinatePairsInQueryAndSpaceForms() {
+        assertEquals("lat=[redacted-coordinates]", PiiRedactor.redact("lat=48.8566&lon=2.3522"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566 2.3522"))
+    }
+
+    @Test
+    fun redactsPnrWithDotAndRefWords() {
+        assertEquals("PNR.[redacted]", PiiRedactor.redact("PNR.ABC123"))
+        assertEquals("PNR ref [redacted]", PiiRedactor.redact("PNR ref ABC123"))
+    }
+
+    @Test
+    fun redactsApostropheLocalParts() {
+        assertEquals("[redacted-email]", PiiRedactor.redact("o'brien@example.com"))
+    }
+}

@@ -33,6 +33,9 @@ class CorrelationProbeController {
         return tag
     }
 
+    @GetMapping("/test/pii")
+    fun pii(@RequestParam text: String): String = throw IllegalStateException(text)
+
     @GetMapping("/test/fail")
     fun fail(): String = throw IllegalStateException("boom for jan.kowalski@example.org")
 
