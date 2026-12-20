@@ -41,6 +41,7 @@ import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.MemoryHuntItemDto
 import io.tripventory.shared.domain.RarityTier
@@ -57,6 +58,7 @@ internal fun MemoryHuntSection(
     onOpenEntity: (String) -> Unit, onChanged: () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val inkInMoment = LocalInkInMoment.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     // Open and skipped survive opening a place and coming back; the list itself is fetched again (no cached membership).
@@ -219,8 +221,22 @@ internal fun MemoryHuntSection(
                                     saveFailed = null
                                     scope.launch {
                                         try {
-                                            api.createVisit(CreateVisitRequestDto(id, dates.precision, dates.startsOn, dates.endsOn,
+                                            val visit = api.createVisit(CreateVisitRequestDto(id, dates.precision, dates.startsOn, dates.endsOn,
                                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }, firstVisitOnly = true))
+                                            enqueueInkInMoment(
+                                                controller = inkInMoment,
+                                                entityType = target.entityType,
+                                                placeId = target.id,
+                                                placeName = target.name,
+                                                artKey = target.artKey,
+                                                categoryCode = target.categoryCode,
+                                                visit = visit,
+                                                dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
+                                                wasVisited = false,
+                                                undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
+                                                todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
+                                                monthName = strings::shortMonthName,
+                                            )
                                             state = state.confirm(id)
                                             marking = null
                                             notice = strings.text(UiTextEntity.HUNT_SAVED, target.name)

@@ -1,0 +1,371 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.art.Postmark
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.domain.CheckInDates
+import io.tripventory.shared.explore.InkState as ExploreInkState
+import kotlinx.coroutines.launch
+
+internal data class InkInEvent(
+    val placeId: String,
+    val placeName: String,
+    val artKey: String?,
+    val categoryCode: String?,
+    val visitId: String,
+    val activityId: String,
+    val postmarkDate: String,
+)
+
+internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
+
+/** In-memory queue for ink-in celebration moments; never restored across reloads. */
+internal class InkInMomentController {
+    private val queue = mutableStateListOf<InkInEvent>()
+    var visible by mutableStateOf(false)
+        private set
+    var summaryMode by mutableStateOf(false)
+        private set
+    var events by mutableStateOf<List<InkInEvent>>(emptyList())
+        private set
+    var animationDone by mutableStateOf(false)
+        private set
+    var undoBusy by mutableStateOf(false)
+        private set
+
+    fun enqueue(event: InkInEvent) {
+        val known = (queue + events).map { it.placeId }.toSet()
+        if (event.placeId in known) return
+        if (visible) {
+            queue += event
+            if (summaryMode) {
+                events = events + event
+            }
+            return
+        }
+        begin(listOf(event))
+    }
+
+    private fun begin(batch: List<InkInEvent>) {
+        events = batch
+        summaryMode = batch.size > 1
+        animationDone = summaryMode
+        visible = true
+    }
+
+    fun onAnimationComplete() {
+        if (summaryMode || events.isEmpty()) return
+        if (queue.isNotEmpty()) {
+            val merged = events + queue
+            queue.clear()
+            begin(merged)
+        } else {
+            animationDone = true
+        }
+    }
+
+    fun dismiss() {
+        queue.clear()
+        events = emptyList()
+        visible = false
+        summaryMode = false
+        animationDone = false
+    }
+
+    internal fun markUndoBusy(busy: Boolean) {
+        undoBusy = busy
+    }
+}
+
+internal fun qualifiesForInkInMoment(entityType: String, priorInk: ExploreInkState): Boolean =
+    entityType == "ATTRACTION" &&
+        priorInk != ExploreInkState.INKED &&
+        priorInk != ExploreInkState.GO_AGAIN
+
+internal fun qualifiesForInkInMoment(entityType: String, wasVisited: Boolean): Boolean =
+    entityType == "ATTRACTION" && !wasVisited
+
+internal fun inkInPostmarkDate(
+    dates: CheckInDates,
+    undatedLabel: String,
+    todayLabel: String,
+    monthName: (Int) -> String,
+): String = pickSummary(
+    WhenPick.fromVisit(dates.precision, dates.startsOn, dates.endsOn),
+    todayLabel,
+    undatedLabel,
+    monthName,
+)
+
+internal fun inkInPostmarkDate(visit: VisitEpisodeDto, undatedLabel: String, todayLabel: String, monthName: (Int) -> String): String =
+    inkInPostmarkDate(CheckInDates(visit.precision, visit.startsOn, visit.endsOn), undatedLabel, todayLabel, monthName)
+
+internal fun enqueueInkInMoment(
+    controller: InkInMomentController?,
+    entityType: String,
+    placeId: String,
+    placeName: String,
+    artKey: String?,
+    categoryCode: String?,
+    visit: VisitEpisodeDto,
+    dates: CheckInDates,
+    priorInk: ExploreInkState? = null,
+    wasVisited: Boolean? = null,
+    undatedLabel: String,
+    todayLabel: String,
+    monthName: (Int) -> String,
+) {
+    if (controller == null) return
+    val qualifies = when {
+        priorInk != null -> qualifiesForInkInMoment(entityType, priorInk)
+        wasVisited != null -> qualifiesForInkInMoment(entityType, wasVisited)
+        else -> false
+    }
+    if (!qualifies) return
+    val event = InkInEvent(
+        placeId = placeId,
+        placeName = placeName,
+        artKey = artKey,
+        categoryCode = categoryCode,
+        visitId = visit.id,
+        activityId = visit.activityId,
+        postmarkDate = inkInPostmarkDate(dates, undatedLabel, todayLabel, monthName),
+    )
+    controller.enqueue(event)
+}
+
+/** Hook for automatic-visit receipts (TV-821). */
+internal fun enqueueInkInFromAutomaticReceipt(
+    controller: InkInMomentController?,
+    entityType: String,
+    priorInk: ExploreInkState,
+    placeId: String,
+    placeName: String,
+    artKey: String?,
+    categoryCode: String?,
+    visit: VisitEpisodeDto,
+    undatedLabel: String,
+    todayLabel: String,
+    monthName: (Int) -> String,
+) {
+    if (controller == null || !qualifiesForInkInMoment(entityType, priorInk)) return
+    controller.enqueue(
+        InkInEvent(
+            placeId = placeId,
+            placeName = placeName,
+            artKey = artKey,
+            categoryCode = categoryCode,
+            visitId = visit.id,
+            activityId = visit.activityId,
+            postmarkDate = inkInPostmarkDate(visit, undatedLabel, todayLabel, monthName),
+        )
+    )
+}
+
+@Composable
+internal fun InkInMomentOverlay(
+    controller: InkInMomentController,
+    api: TravelDataApi,
+    exploreStore: ExploreStateStore?,
+    modifier: Modifier = Modifier,
+) {
+    if (!controller.visible) return
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    var systemReduced by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
+        snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
+    }
+    val primary = controller.events.firstOrNull() ?: return
+    val announcement = when {
+        controller.summaryMode -> strings.text(UiTextWorld.EXPLORE_INK_IN_SUMMARY_TITLE, controller.events.size.toLong())
+        else -> strings.text(UiTextWorld.EXPLORE_INK_IN_ANNOUNCED, primary.placeName)
+    }
+
+    Popup(
+        alignment = Alignment.BottomCenter,
+        properties = PopupProperties(focusable = false, dismissOnClickOutside = false),
+    ) {
+        Card(
+            modifier = modifier
+                .padding(horizontal = 16.dp, vertical = 20.dp)
+                .fillMaxWidth()
+                .testTag("ink-in-moment")
+                .semantics {
+                    contentDescription = announcement
+                    liveRegion = LiveRegionMode.Polite
+                },
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+        ) {
+            Column(
+                Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (controller.summaryMode) {
+                    Text(
+                        strings.text(UiTextWorld.EXPLORE_INK_IN_SUMMARY_TITLE, controller.events.size.toLong()),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.testTag("ink-in-summary-title"),
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        controller.events.forEach { event ->
+                            InkInArtTile(event, showPostmark = true, progress = 1f, reducedMotion = true)
+                        }
+                    }
+                } else {
+                    Text(
+                        strings.text(UiTextWorld.EXPLORE_INK_IN_TITLE, primary.placeName),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    SingleInkInAnimation(
+                        event = primary,
+                        systemReduced = systemReduced,
+                        onComplete = controller::onAnimationComplete,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ActionPill(
+                        text = strings.text(UiTextWorld.EXPLORE_INK_IN_POSTCARD),
+                        icon = StatIcons.Landscape,
+                        filled = false,
+                        enabled = false,
+                        modifier = Modifier.testTag("ink-in-postcard"),
+                        onClick = {},
+                    )
+                    if (!controller.summaryMode) {
+                        TextButton(
+                            enabled = !controller.undoBusy && controller.animationDone,
+                            onClick = {
+                                scope.launch {
+                                    controller.markUndoBusy(true)
+                                    try {
+                                        runCatching { api.deleteVisit(primary.visitId) }
+                                            .onSuccess {
+                                                cancellableRunCatching { exploreStore?.refresh() }
+                                                controller.dismiss()
+                                            }
+                                    } finally {
+                                        controller.markUndoBusy(false)
+                                    }
+                                }
+                            },
+                            modifier = Modifier.testTag("ink-in-undo"),
+                        ) { Text(strings.text(UiTextWorld.EXPLORE_INK_IN_UNDO)) }
+                    }
+                    TextButton(
+                        enabled = !controller.undoBusy && controller.animationDone,
+                        onClick = controller::dismiss,
+                        modifier = Modifier.testTag("ink-in-continue"),
+                    ) { Text(strings.text(UiTextWorld.EXPLORE_INK_IN_CONTINUE)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SingleInkInAnimation(
+    event: InkInEvent,
+    systemReduced: Boolean,
+    onComplete: () -> Unit,
+) {
+    val progress = remember(event.visitId) { Animatable(0f) }
+    LaunchedEffect(event.visitId, systemReduced) {
+        if (systemReduced) {
+            progress.snapTo(1f)
+            onComplete()
+        } else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(durationMillis = 1_200))
+            onComplete()
+        }
+    }
+    InkInArtTile(
+        event = event,
+        showPostmark = progress.value >= 0.98f || systemReduced,
+        progress = progress.value,
+        reducedMotion = systemReduced,
+    )
+}
+
+@Composable
+private fun InkInArtTile(
+    event: InkInEvent,
+    showPostmark: Boolean,
+    progress: Float,
+    reducedMotion: Boolean,
+) {
+    val strings = LocalUiStrings.current
+    val category = CollectibleCategory.fromPlaceCode(event.categoryCode)
+    val postmark = if (showPostmark) Postmark(event.placeName, event.postmarkDate) else null
+    val artState = if (progress < 0.05f && !reducedMotion) InkState.GHOST else InkState.INKED
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PlaceArt(
+            artKey = event.artKey,
+            category = category,
+            state = artState,
+            size = 96.dp,
+            postmark = postmark,
+            progress = progress,
+            reducedMotion = reducedMotion,
+            contentDescription = strings.text(UiTextWorld.EXPLORE_INK_IN_ART, event.placeName),
+            readyTestTag = "ink-in-art-${event.placeId}",
+            plateBackground = true,
+        )
+        if (showPostmark) {
+            Text(
+                event.postmarkDate,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("ink-in-date-${event.placeId}"),
+            )
+        }
+    }
+}
