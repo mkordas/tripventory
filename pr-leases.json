@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:579": {
-      "owner": "dot-capital-id-data-contract-1797770279313",
-      "key": "pr:579",
-      "operation": "capital-id-data-contract",
-      "expectedHead": "53d0150d12861a3a4a10676143d44b4df45ccde4",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:38:01.022Z",
-      "leaseUntil": "2026-12-20T12:58:01.022Z"
-    }
-  }
+  "leases": {}
 }
