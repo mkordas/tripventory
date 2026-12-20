@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-airport-estimate-mobile-fresh-evidence-1797777163217",
+      "key": "pr:509",
+      "operation": "airport-estimate-mobile-fresh-evidence",
+      "expectedHead": "30b4847f9958c8fca3f369fb70fdff3bd83d79f1",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:32:44.954Z",
+      "leaseUntil": "2026-12-20T14:52:44.954Z"
+    }
+  }
 }
