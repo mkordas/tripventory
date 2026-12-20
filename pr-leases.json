@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:486": {
-      "owner": "dot-keep-iata-copy-action-stable-for-assistive-tech-1797788603379",
-      "key": "pr:486",
-      "operation": "keep-iata-copy-action-stable-for-assistive-tech",
-      "expectedHead": "df6503123b4f4d40f44155c51cbba3c13b25dba8",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:43:26.356Z",
-      "leaseUntil": "2026-12-20T18:03:26.356Z"
-    }
-  }
+  "leases": {}
 }
