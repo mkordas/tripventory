@@ -44,5 +44,18 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#open-trash")).containsText("Trash")
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         captureEvidence("settings-wide")
+        val wrappedAction = page.locator("#privacy-create-wrapped-link")
+        val trophyAction = page.locator("#privacy-create-trophy-link")
+        trophyAction.scrollComposeIntoView(bottomInset = 240.0)
+        assertThat(wrappedAction).isVisible()
+        assertThat(trophyAction).isVisible()
+        page.waitForCondition {
+            val first = wrappedAction.boundingBox()
+            val second = trophyAction.boundingBox()
+            first != null && second != null &&
+                kotlin.math.abs(first.y - second.y) < 2.0 &&
+                second.x + 1.0 >= first.x + first.width
+        }
+        captureEvidence("settings-privacy-wide")
     }
 }
