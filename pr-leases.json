@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:528": {
-      "owner": "dot-preserve-airport-shard-claim-1797747047929",
-      "key": "pr:528",
-      "operation": "preserve-airport-shard-claim",
-      "expectedHead": "bc1d45a83aead372e37c4e301776fdc53fb2a67e",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T06:10:49.913Z",
-      "leaseUntil": "2026-12-20T06:30:49.913Z"
-    }
-  }
+  "leases": {}
 }
