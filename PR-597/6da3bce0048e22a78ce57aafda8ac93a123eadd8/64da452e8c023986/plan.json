@@ -1,0 +1,23 @@
+{
+  "pr": 597,
+  "head": "6da3bce0048e22a78ce57aafda8ac93a123eadd8",
+  "revision": "6da3bce0048e22a78ce57aafda8ac93a123eadd8",
+  "spec": "auto",
+  "views": [
+    "country-history-wide",
+    "country-history-phone",
+    "country-history-load-error-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-history-wide": "desktop",
+    "country-history-phone": "mobile",
+    "country-history-load-error-phone": "mobile"
+  },
+  "merge": {
+    "revision": "e8654c4c642208f1784eb955a96ecc683882245c",
+    "base": "e1d59d42e4147024c91bac8f65555d130704faf2",
+    "run": 50630103924
+  },
+  "key": "64da452e8c023986"
+}
