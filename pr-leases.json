@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:494": {
-      "owner": "dot-ci-20261220-0355",
-      "key": "pr:494",
-      "operation": "exact-gcp-iac-input-routing",
-      "expectedHead": "fa4371335373121eb534774168c5140b3d3e359a",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T02:57:43.413Z",
-      "leaseUntil": "2026-12-20T03:17:43.413Z"
-    }
-  }
+  "leases": {}
 }
