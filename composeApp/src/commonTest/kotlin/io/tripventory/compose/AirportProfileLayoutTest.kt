@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AirportProfileLayoutTest {
@@ -106,6 +107,16 @@ class AirportProfileLayoutTest {
         assertEquals(
             listOf("f1"),
             SavedFlightFilter(from = "KRK", statuses = counted).apply(flights).map { it.id }
+        )
+    }
+
+    @Test
+    fun `unavailable weather has no compact strip text`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        assertNull(airportPassportWeatherLine(null, strings))
+        assertEquals(
+            "Weather: 4°C · Cloudy · wind 12 km/h",
+            airportPassportWeatherLine(AirportWeather(4.0, 12.0, UiTextAviation.WEATHER_CLOUDY), strings)
         )
     }
 

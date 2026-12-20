@@ -766,14 +766,14 @@ fun App(
                                 activeAirportDirectoryApi,
                                 accountNamespace = accountNamespace,
                                 collector = remember(
-                                    airportCatalogue, readCache, offlineOutbox, state.savedFlights, state.flightHistoryAvailability
+                                    airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability
                                 ) {
                                     AirportCollectorSources(
                                         airportCatalogue,
                                         readCache,
                                         offlineOutbox,
                                         state.savedFlights,
-                                        state.flightHistoryAvailability.hasKnownTotal
+                                        flightHistoryAvailability.hasKnownTotal
                                     )
                                 },
                                 onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },

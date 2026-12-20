@@ -92,6 +92,12 @@ internal fun airportPassportUsesTwoColumns(widthDp: Float, fontScale: Float): Bo
 internal fun airportPassportStripInline(widthDp: Float, fontScale: Float): Boolean =
     widthDp / fontScale.coerceAtLeast(1f) >= 320f
 
+internal fun airportPassportWeatherLine(weather: AirportWeather?, strings: UiStrings): String? =
+    weather?.let {
+        strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE) + ": " +
+            strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, it.temperatureC.toInt(), strings.text(it.conditionKey), it.windKmh.toInt())
+    }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportPassport(
@@ -267,10 +273,7 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
                     Column(Modifier.weight(1f)) {
                         AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
                             weather?.let {
-                                Text(
-                                    strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, it.temperatureC.toInt(), strings.text(it.conditionKey), it.windKmh.toInt()),
-                                    Modifier.testTag("airport-passport-weather")
-                                )
+                                Text(airportPassportWeatherLine(it, strings).orEmpty(), Modifier.testTag("airport-passport-weather"))
                             }
                         }
                     }
@@ -282,10 +285,7 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
                         weather?.let {
-                            Text(
-                                strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, it.temperatureC.toInt(), strings.text(it.conditionKey), it.windKmh.toInt()),
-                                Modifier.testTag("airport-passport-weather")
-                            )
+                            Text(airportPassportWeatherLine(it, strings).orEmpty(), Modifier.testTag("airport-passport-weather"))
                         }
                     }
                     AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
