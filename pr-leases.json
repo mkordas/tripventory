@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:575": {
-      "owner": "dot-separate-airport-export-from-rating-batches-1797779468857",
-      "key": "pr:575",
-      "operation": "separate-airport-export-from-rating-batches",
-      "expectedHead": "0ea4de7f87ec98c36a99aec0070f9a37b80b9e0e",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:11:10.778Z",
-      "leaseUntil": "2026-12-20T15:31:10.778Z"
-    }
-  }
+  "leases": {}
 }
