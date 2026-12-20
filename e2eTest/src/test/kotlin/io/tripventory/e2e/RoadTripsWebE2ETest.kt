@@ -198,4 +198,64 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Tab")
         page.getByText("2. Frankfurt").waitFor()
     }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a recorded antimeridian route keeps its endpoints while zooming`() = withFailureArtifact {
+        val client = java.net.http.HttpClient.newHttpClient()
+        fun post(path: String, data: String, expected: Int): String {
+            val result = client.send(
+                backendRequest(path).timeout(java.time.Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(data)).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(expected, result.statusCode(), "Synthetic GPS fixture request failed: $path")
+            return result.body()
+        }
+        val trip = com.google.gson.JsonParser.parseString(
+            post("/api/v1/road-trips/recordings", """{"title":"Antimeridian GPS fixture","travelMode":"CAR"}""", 201)
+        ).asJsonObject.get("id").asString
+        val started = java.time.Instant.now().minusSeconds(10)
+        val points = listOf(9.8 to 179.1, 10.1 to 179.8, 10.3 to -179.1)
+            .mapIndexed { i, (lat, lon) ->
+                """{"clientSampleId":"${java.util.UUID.randomUUID()}","sequenceNo":$i,"recordedAt":"${started.plusSeconds(i.toLong())}","latitude":$lat,"longitude":$lon,"accuracyMeters":8}"""
+            }.joinToString(",")
+        post("/api/v1/road-trips/$trip/points", """{"points":[$points]}""", 200)
+        post("/api/v1/road-trips/$trip/stop", "{}", 200)
+        page.navigate("$webBaseUrl/#/trips/$trip")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
+            .hasText("Antimeridian GPS fixture")
+        val map = page.locator("#road-trip-detail-map")
+        map.scrollComposeInMainList()
+
+        fun horizontalEndpointDistance(): Double? {
+            val image = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(map.screenshot()))
+            fun centerX(rgb: Int): Double? {
+                var count = 0
+                var sumX = 0L
+                val row = IntArray(image.width)
+                for (y in 0 until image.height) {
+                    image.getRGB(0, y, image.width, 1, row, 0, image.width)
+                    for (x in row.indices) if ((row[x] and 0xffffff) == rgb) {
+                        count++
+                        sumX += x
+                    }
+                }
+                return if (count < 4) null else sumX.toDouble() / count
+            }
+            val start = centerX(0x2e7d32) ?: return null
+            val end = centerX(0xc62828) ?: return null
+            return kotlin.math.abs(end - start)
+        }
+
+        page.waitForCondition { (horizontalEndpointDistance() ?: 0.0) > 20.0 }
+        val before = requireNotNull(horizontalEndpointDistance())
+        captureEvidence("road-trip-gps-antimeridian-phone")
+        page.locator("#road-trip-map-zoom-out").clickComposeInMainList()
+        page.waitForCondition { horizontalEndpointDistance()?.let { it in 10.0..(before * 0.8) } == true }
+        captureEvidence("road-trip-gps-antimeridian-zoom-phone")
+    }
+
 }
