@@ -431,6 +431,13 @@ private fun countryEvidence(
     source = AnalyticsSource(AnalyticsKind.COUNTRY, id),
 )
 
+private fun countryEvidence(
+    date: LocalDate,
+    entityId: String = "country",
+    id: String = "source",
+    exact: Boolean = true,
+): AnalyticsEvidence = countryEvidence(WrappedSpan.day(date), entityId, id, exact)
+
 private fun airportEvidence(
     entityId: String,
     date: String,
@@ -448,7 +455,18 @@ private fun flight(
     date: String,
     precision: AnalyticsDatePrecision = AnalyticsDatePrecision.EXACT_INSTANT,
     number: String? = null,
-    span: WrappedSpan = WrappedSpan.of(date),
+    span: WrappedSpan? = null,
+): AnalyticsFlight {
+    val day = LocalDate.parse(date)
+    return flight(segmentId, day, precision, number, span ?: WrappedSpan.day(day))
+}
+
+private fun flight(
+    segmentId: String,
+    date: LocalDate,
+    precision: AnalyticsDatePrecision = AnalyticsDatePrecision.EXACT_INSTANT,
+    number: String? = null,
+    span: WrappedSpan = WrappedSpan.day(date),
 ): AnalyticsFlight = AnalyticsFlight(
     segmentId = segmentId,
     departureSpan = span,
