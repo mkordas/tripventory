@@ -182,8 +182,23 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-gpx-pick-file")).isEnabled()
         page.getByText("Add a past trip").waitFor()
         page.locator("#road-trip-city-search").waitFor()
-        captureResponsiveEvidence("road-trip-web-gpx-choice-wide", "road-trip-web-gpx-choice-phone",
-            page.locator("#road-trip-gpx-pick-file"))
+        val choose = page.locator("#road-trip-gpx-pick-file")
+        if (evidenceRequested("road-trip-web-gpx-choice-wide")) {
+            choose.scrollComposeIntoView()
+            captureEvidence("road-trip-web-gpx-choice-wide")
+        }
+        if (evidenceRequested("road-trip-web-gpx-choice-phone")) {
+            page.setViewportSize(390, 844)
+            page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: Double.MAX_VALUE) <= 391.0 }
+            choose.scrollComposeInMainList(verticalInset = 88.0)
+            val quickCapture = page.locator("#global-quick-capture")
+            page.waitForCondition {
+                val control = choose.boundingBox() ?: return@waitForCondition false
+                val dock = quickCapture.boundingBox() ?: return@waitForCondition false
+                control.y >= 0.0 && control.y + control.height <= dock.y - 8.0
+            }
+            captureEvidence("road-trip-web-gpx-choice-phone", stable = true)
+        }
     }
 
     @Test
