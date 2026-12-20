@@ -41,25 +41,21 @@ class AutoVisitCommitService(
         }
         val current = latestEpochRevision(userId)
         require(command.epochRevision >= current) { "Consent epoch revision cannot roll backward" }
-        val updated = jdbc.update(
-            """UPDATE auto_visit_consent_epoch SET
-                   epoch_revision = ?, standing_foreground = ?,
-                   background_started_at = ?, background_ends_at = ?, revoked_at = ?
-             WHERE id = ? AND user_id = ?""".trimIndent(),
-            command.epochRevision, command.standingForeground,
+        jdbc.update(
+            """INSERT INTO auto_visit_consent_epoch(
+                   id, user_id, epoch_revision, standing_foreground,
+                   background_started_at, background_ends_at, revoked_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (id) DO UPDATE SET
+                   epoch_revision = EXCLUDED.epoch_revision,
+                   standing_foreground = EXCLUDED.standing_foreground,
+                   background_started_at = EXCLUDED.background_started_at,
+                   background_ends_at = EXCLUDED.background_ends_at,
+                   revoked_at = EXCLUDED.revoked_at
+             WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id""".trimIndent(),
+            command.epochId, userId, command.epochRevision, command.standingForeground,
             command.backgroundStartedAt, command.backgroundEndsAt, command.revokedAt,
-            command.epochId, userId,
         )
-        if (updated == 0) {
-            jdbc.update(
-                """INSERT INTO auto_visit_consent_epoch(
-                       id, user_id, epoch_revision, standing_foreground,
-                       background_started_at, background_ends_at, revoked_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                command.epochId, userId, command.epochRevision, command.standingForeground,
-                command.backgroundStartedAt, command.backgroundEndsAt, command.revokedAt,
-            )
-        }
     }
 
     @Transactional

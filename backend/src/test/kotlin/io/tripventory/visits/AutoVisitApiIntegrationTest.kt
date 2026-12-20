@@ -64,6 +64,7 @@ class AutoVisitApiIntegrationTest {
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", demoUser)
         jdbc.update(
             "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'",
             placeId
@@ -97,7 +98,7 @@ class AutoVisitApiIntegrationTest {
     ): String {
         val bundle = visitProfiles.bundle.version
         val start = day.atStartOfDay(ZoneId.of(zone)).plusHours(10).toInstant()
-        val end = start.plusSeconds(400)
+        val end = start.plusSeconds(610)
         val created = end.plusSeconds(5)
         return """
         {
@@ -115,7 +116,7 @@ class AutoVisitApiIntegrationTest {
             "localDate":"$day",
             "zoneId":"$zone",
             "independentFixCount":3,
-            "worstAccuracyM":20,
+            "worstAccuracyM":15,
             "trigger":"FOREGROUND",
             "detectionId":"$detectionId",
             "deviceCreatedAt":"$created"
