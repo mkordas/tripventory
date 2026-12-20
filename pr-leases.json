@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "dot-quality-verify-clipboard-denial-1797779076100",
+      "key": "pr:604",
+      "operation": "quality-verify-clipboard-denial",
+      "expectedHead": "083af5ae9fb669d0faf045e54c1e5b996524962f",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:04:37.812Z",
+      "leaseUntil": "2026-12-20T15:24:37.812Z"
+    }
+  }
 }
