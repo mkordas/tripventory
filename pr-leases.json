@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:572": {
-      "owner": "dot-prove-desktop-privacy-share-buttons-1797768092768",
-      "key": "pr:572",
-      "operation": "prove-desktop-privacy-share-buttons",
-      "expectedHead": "8f27396a5b2648efd337bb8322251f98869f48ba",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:01:34.542Z",
-      "leaseUntil": "2026-12-20T12:21:34.542Z"
-    }
-  }
+  "leases": {}
 }
