@@ -224,8 +224,9 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
   saving available.
 - Record the actual model and effort in the claim metadata. Do not quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
-  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
-  profile, model and effort:
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
+  show the model as `withheld`, so new reports group by profile and effort; per-model attribution comes only
+  from claims recorded before that rule. It reports, per profile, model and effort:
   - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
     after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
   - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
