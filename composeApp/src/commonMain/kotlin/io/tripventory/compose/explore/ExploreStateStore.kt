@@ -25,11 +25,13 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.WantMutationEnvelope
 import io.tripventory.shared.offline.WantMutationPayload
 import io.tripventory.shared.offline.store.LocalWriteResult
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
@@ -92,6 +94,7 @@ class ExploreStateStore(
     private var expectedEdition: String? = null
     private var offlineStale: Boolean = true
     private var revalidatedRevision: String? = null
+    private var syncingHistoryCount = 0
     private var quotaExceeded: Boolean = false
     private var lastError: String? = null
 
@@ -113,11 +116,15 @@ class ExploreStateStore(
      * state in memory and labels [ExploreFreshness.STALE_QUOTA_EXCEEDED].
      */
     suspend fun refresh(expectedCatalogueEdition: String? = expectedEdition): ExploreStoreSnapshot = mutex.withLock {
+        refreshLocked(expectedCatalogueEdition)
+    }
+
+    private suspend fun refreshLocked(expectedCatalogueEdition: String?): ExploreStoreSnapshot {
         if (expectedCatalogueEdition != null) expectedEdition = expectedCatalogueEdition
         if (cachedServerState == null) {
             cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
         }
-        return@withLock try {
+        return try {
             val observedAcks = outbox.acknowledgedWantChanges().mapTo(hashSetOf()) { it.operationId }
             when (val fetch = api.exploreState(knownRevision = cachedServerState?.revision)) {
                 ExploreStateFetch.NotModified -> {
@@ -271,11 +278,38 @@ class ExploreStateStore(
         emitProjectedLocked()
     }
 
-    /** Drains pending outbox mutations via [syncEngine] and then refreshes authoritative Explore state atomically. */
+    /** Suspends new revision-bound reads until synchronization's authoritative refresh. */
     suspend fun syncAndRefresh(expectedCatalogueEdition: String? = expectedEdition): SyncSummary {
-        val summary = syncEngine?.syncOnce() ?: SyncSummary(0, 0, outbox.pending().size)
-        refresh(expectedCatalogueEdition)
-        return summary
+        mutex.withLock {
+            syncingHistoryCount++
+            invalidateHistoryLocked()
+        }
+        var invalidationHeld = true
+        try {
+            val summary = syncEngine?.syncOnce() ?: SyncSummary(0, 0, outbox.pending().size)
+            mutex.withLock {
+                // Any independent refresh during sync may have validated the pre-mutation revision.
+                invalidateHistoryLocked()
+                syncingHistoryCount--
+                invalidationHeld = false
+                refreshLocked(expectedCatalogueEdition)
+            }
+            return summary
+        } finally {
+            if (invalidationHeld) {
+                withContext(NonCancellable) {
+                    mutex.withLock {
+                        syncingHistoryCount--
+                        invalidateHistoryLocked()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun invalidateHistoryLocked() {
+        revalidatedRevision = null
+        _snapshot.value = _snapshot.value.copy(historyRevision = null)
     }
 
     /** Explicit conflict recovery: discards a conflicted mutation and recomputes state. */
@@ -392,7 +426,7 @@ class ExploreStateStore(
             }.toSet() + acknowledgements.mapNotNull { it.deletedEpisodeId },
             acknowledgedClosedHistory = acknowledgements.mapNotNull { it.result.closedIntent },
             historyRevision = overlay.serverRevision?.takeIf {
-                !offlineStale && !overlay.editionMismatch && it == revalidatedRevision
+                syncingHistoryCount == 0 && !offlineStale && !overlay.editionMismatch && it == revalidatedRevision
             },
         )
         _snapshot.value = next
