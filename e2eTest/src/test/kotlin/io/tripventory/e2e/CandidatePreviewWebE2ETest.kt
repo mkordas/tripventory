@@ -19,9 +19,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
+        // The photo contract is independent of the map viewport. Use the public global list
+        // instead of trying to scroll a nested desktop result pane via the outer map gutter.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
-        page.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).isVisible()
+        fullList.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).containsText(Pattern.compile("Iguaz", Pattern.CASE_INSENSITIVE))
         val photo = page.locator("#approved-place-photo")
         assertThat(photo).isVisible()
         photo.scrollComposeIntoView(bottomInset = 112.0)

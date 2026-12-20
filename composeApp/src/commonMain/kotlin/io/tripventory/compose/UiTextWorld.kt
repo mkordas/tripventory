@@ -588,6 +588,7 @@ object UiTextWorld {
     const val EXPLORE_OPEN_PLACE = "explore.open_place"
     const val EXPLORE_MAP_CATALOGUE_UNAVAILABLE = "explore.map_catalogue_unavailable"
     const val EXPLORE_COMPONENTS_COUNT = "explore.components_count"
+    const val EXPLORE_COMPONENT_POSITION = "explore.component_position"
     const val EXPLORE_DISTANCE_FROM_MAP_CENTER = "explore.distance_from_map_center"
     const val EXPLORE_UNESCO_FILTER = "explore.unesco_filter"
     const val EXPLORE_MAP_SEARCH_LABEL = "explore.map_search_label"

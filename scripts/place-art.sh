@@ -1,10 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Help must work on a clean checkout, including CI-only Macs with no JVM cache.
+# Help at the end of a valid command stays local, even after other options.
+trailing_help=false
+needs_value=false
+remaining=$#
+for argument in "$@"; do
+  remaining=$((remaining - 1))
+  if [[ "$needs_value" == true ]]; then
+    needs_value=false
+    continue
+  fi
+  case "$argument" in
+    --src|--out|--max-chunk-bytes|--shard|--art-root|--art-key|--seed|--key|--answers|--item|--choice|--reviewer|--author|--date)
+      # Match the value-taking options consumed by PlaceArtCliMain.kt.
+      needs_value=true
+      ;;
+    --help|-h)
+      if [[ "$remaining" -eq 0 ]]; then trailing_help=true; fi
+      ;;
+  esac
+done
 if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
-   [[ $# -eq 2 && ${1-} =~ ^(pack|validate|sheet|recognize)$ && ( ${2-} == --help || ${2-} == -h ) ]] ||
-   [[ $# -eq 3 && ${1-} == recognize && ${2-} =~ ^(prepare|record)$ && ( ${3-} == --help || ${3-} == -h ) ]]; then
+   [[ "$trailing_help" == true && ${1-} =~ ^(pack|validate|sheet)$ ]] ||
+   [[ "$trailing_help" == true && ${1-} == recognize && ( $# -eq 2 || ${2-} =~ ^(prepare|record)$ ) ]]; then
   cat <<'EOF'
 Usage: scripts/place-art.sh <subcommand> [options]
 

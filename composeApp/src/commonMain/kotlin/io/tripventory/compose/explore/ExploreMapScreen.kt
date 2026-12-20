@@ -1151,8 +1151,10 @@ private fun ExploreInteractiveMapPane(
                                         viewModel.selectPlace(selectedPlace.id)
                                         true
                                     }
-                                    contentDescription = "${selectedPlace.name} · " +
-                                        strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, selectedPlace.componentCount)
+                                    contentDescription = strings.text(
+                                        UiTextWorld.EXPLORE_COMPONENT_POSITION,
+                                        selectedPlace.name, componentIndex + 1, selectedPlace.componentCount,
+                                    )
                                 },
                         ) {
                             Canvas(Modifier.fillMaxSize()) {

@@ -22,10 +22,16 @@ run_case "E2E metrics fixture only" "false false false false false" "scripts/tes
 run_case "E2E metrics fixture with Android" "true false true false false" $'scripts/tests/test_e2e_run_metrics.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "E2E metrics fixture with iOS and browser" "true true false true true" $'scripts/tests/test_e2e_run_metrics.py\nshared/src/iosMain/kotlin/Platform.kt\ne2eTest/src/test/kotlin/A.kt'
 run_case "E2E metrics fixture with unrecognized neighboring script" "true true true true false" $'scripts/tests/test_e2e_run_metrics.py\nscripts/e2e-run-metrics-experimental.py'
-run_case "E2E metrics production implementation" "true true true true false" "scripts/e2e-run-metrics.py"
+run_case "E2E metrics launcher uses Web only" "false true false false false" "scripts/e2e-run-metrics.py"
+run_case "E2E metrics launcher plus its isolated fixture still uses Web only" "false true false false false" $'scripts/e2e-run-metrics.py\nscripts/tests/test_e2e_run_metrics.py'
+run_case "E2E metrics launcher does not suppress iOS or Android product checks" "true true true true false" $'scripts/e2e-run-metrics.py\niosApp/App.swift\nandroidApp/src/main/AndroidManifest.xml'
+run_case "E2E metrics launcher does not exempt unknown adjacent tooling" "true true true true false" $'scripts/e2e-run-metrics.py\nscripts/unknown-e2e-runner.py'
 run_case "unrecognized neighboring metrics fixture" "true false false false false" "scripts/tests/test_e2e_run_metrics_experimental.py"
 run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
-run_case "model and release reporting tooling stays on JVM tests" "true false false false false" $'scripts/model-outcomes.py\nscripts/tests/test_model_outcomes.py\nscripts/tests/test_release_graph.py'
+run_case "release graph fixture only uses required digest" "false false false false false" "scripts/tests/test_release_graph.py"
+run_case "release graph fixture with Android preserves its build" "true false true false false" $'scripts/tests/test_release_graph.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "unrecognized neighboring release fixture is not exempt" "true false false false false" "scripts/tests/test_release_graph_experiment.py"
+run_case "model tooling mixed with release fixture keeps JVM tests" "true false false false false" $'scripts/model-outcomes.py\nscripts/tests/test_model_outcomes.py\nscripts/tests/test_release_graph.py'
 run_case "report tooling still respects a real iOS change" "true false false true false" $'scripts/model-outcomes.py\niosApp/TripventoryUITests/Example.swift'
 run_case "unknown neighboring reporting implementation remains fail safe" "true true true true false" $'scripts/model-outcomes.py\nscripts/model-outcomes-data.py'
 run_case "empty diff"         "false false false false false" ""
@@ -79,6 +85,10 @@ run_case "screenshot workflow" "false true false false true" $'.github/workflows
 run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
 run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
+run_case "screenshot ownership fixture only" "false false false false false" "scripts/tests/test_pr_screenshot_owner_field.py"
+run_case "screenshot owner fix still runs Web" "false true false false true" $'scripts/tests/test_pr_screenshot_owner_field.py\nscripts/pr-screenshots.py'
+run_case "screenshot ownership fixture does not suppress Android" "true false true false false" $'scripts/tests/test_pr_screenshot_owner_field.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "unknown neighboring screenshot test is still verified" "true false false false false" "scripts/tests/test_screenshot_owner_field_extra.py"
 run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot plus core workflow" "true true true true true" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
@@ -90,6 +100,9 @@ run_case "Top 1000 research workflow and rating validator" "false false false fa
 run_case "Top 1000 research workflow plus published data" "true true false false false" $'.github/workflows/top-1000-research.yml\nbackend/src/main/resources/catalogue/candidate-preview.tsv'
 run_case "Top 1000 research workflow plus native iOS" "true false false true false" $'.github/workflows/top-1000-research.yml\niosApp/App.swift'
 run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
+run_case "preflight fixture only uses required digest" "false false false false false" "scripts/tests/test_preflight.py"
+run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
 run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "performance comparator only" "false false false false false" $'scripts/performance_compare.py'
 run_case "performance comparator test only" "false false false false false" $'scripts/tests/test_performance_compare.py'

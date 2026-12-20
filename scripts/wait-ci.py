@@ -227,9 +227,25 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 
 
 def gh(endpoint, paginate=False):
-    flags = ["--paginate", "--slurp"] if paginate else []
-    return json.loads(subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30))
+    flags = ["--paginate"] if paginate else []
+    output = subprocess.check_output(
+        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30)
+    if not paginate:
+        return json.loads(output)
+    # Older gh versions can paginate but do not support --slurp.
+    # Parse complete JSON values rather than assuming one page per line.
+    decoder = json.JSONDecoder()
+    pages = []
+    position = 0
+    while position < len(output):
+        while position < len(output) and output[position].isspace():
+            position += 1
+        if position < len(output):
+            value, position = decoder.raw_decode(output, position)
+            pages.append(value)
+    if not pages:
+        raise ValueError("empty GitHub pagination response")
+    return pages
 
 
 def get_pr(repo, number):

@@ -96,6 +96,49 @@ class LogbookWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `quick capture still opens after returning from a flight with no basemap`() = withFailureArtifact {
+        seedHistory()
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val flight = page.locator("[id='logbook-entry']")
+            .filter(Locator.FilterOptions().setHasText("LH1364"))
+        assertThat(flight).hasCount(1)
+        // The anniversary section loads independently and can shift the timeline.
+        assertThat(page.locator("#logbook-on-this-day-entry").first()).containsText("LH1363")
+
+        val basemap = Pattern.compile(".*/composeResources/[^/]+/files/map/world_territories\\.bin(?:\\?.*)?$")
+        var missingBasemapResponses = 0
+        val otherMissingResources = mutableListOf<String>()
+        page.onResponse { response ->
+            if (response.status() == 404) {
+                if (basemap.matcher(response.url()).matches()) missingBasemapResponses++
+                else otherMissingResources += response.url()
+            }
+        }
+        // The browser logs HTTP 404 itself. All other 404s and uncaught page errors still fail.
+        allowedConsoleErrorFragments += "the server responded with a status of 404"
+        page.route(basemap) { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(404).setBody(""))
+        }
+
+        flight.clickComposeInMainList(horizontalFraction = 0.25)
+        assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
+        page.waitForCondition { missingBasemapResponses > 0 }
+        assertThat(page.locator("#flight-map-label-FRA").first()).isVisible()
+        assertThat(page.locator("#flight-map-label-KRK").first()).isVisible()
+        page.locator("#flight-detail-back").clickCompose()
+        assertThat(page.locator("#flight-detail-number")).hasCount(0)
+        val header = page.locator("#logbook-header")
+        assertThat(header.locator("#logbook-title")).hasText("Travel log")
+        assertThat(page.locator("#quick-capture-sheet")).hasCount(0)
+        header.locator("#global-quick-capture").clickCompose()
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+        assertThat(page.locator("#quick-capture-add-flight")).isVisible()
+        assertTrue(otherMissingResources.isEmpty(), "Unexpected missing resources: $otherMissingResources")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `one retry recovers both history regions after a shared failure`() = withFailureArtifact {
         seedHistory()
         val endpoints = Pattern.compile(".*/api/v1/logbook(?:/on-this-day)?(?:\\?.*)?$")

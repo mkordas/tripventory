@@ -21,6 +21,33 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-phone")
+    }
+
+    private fun verifySingleAchievementsHeading() {
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/achievements") },
+            { page.navigate("$webBaseUrl/#/achievements") },
+        )
+        check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
+        page.locator("#achievements-page #achievements-tp").waitFor()
+        val main = page.locator("#main-scroll-list")
+        assertThat(main.locator("#achievements-page")).isVisible()
+        assertThat(main.getByText("Achievements", Locator.GetByTextOptions().setExact(true))).hasCount(1)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Cards shows a private catalogue score for the selected year only`() = withFailureArtifact {
         exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-wide") }
     }
@@ -409,20 +436,21 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
         // Frame only requested screenshots; the real pointer controls settle themselves.
         val frameMapEvidence = evidenceRequested("wrapped-studio-video-map-wide")
-        if (frameMapEvidence) page.locator("#motion-preview").scrollComposeIntoView()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
         if (frameMapEvidence) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            page.locator("#motion-details-toggle").clickComposeInMainList()
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-map-wide")
         }
+        // Details are scoped to one story, not one scene. Ordinary smoke runs can
+        // read the next scene without closing and reopening the same panel.
         page.locator("#motion-scene-next").clickComposeInMainList()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
+        if (frameMapEvidence) page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
-        val frameFlagsEvidence = evidenceRequested("wrapped-studio-video-flags-wide")
-        if (frameFlagsEvidence) page.locator("#motion-preview").scrollComposeIntoView()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
-        if (frameFlagsEvidence) {
+        if (evidenceRequested("wrapped-studio-video-flags-wide")) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            page.locator("#motion-details-toggle").clickComposeInMainList()
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-flags-wide")
         }

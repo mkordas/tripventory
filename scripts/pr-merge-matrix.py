@@ -14,7 +14,7 @@ import sys
 def git(*args):
     return subprocess.run(
         ("git", *args), capture_output=True, timeout=8,
-        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"},
     )
 
 
@@ -42,6 +42,8 @@ def check(pair):
         paths = merge.stdout.split(b"\0")[1:]
         paths = paths[:paths.index(b"")] if b"" in paths else paths
         return {**result, "status": "conflict", "paths": [os.fsdecode(p) for p in paths]}
+    if b"refusing to merge unrelated histories" in merge.stderr:
+        return {**result, "status": "pending", "reason": "missing-merge-base"}
     missing = b"promisor remote" in merge.stderr
     return {**result, "status": "pending", "reason": "missing-object" if missing else "git-error"}
 
