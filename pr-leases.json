@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:529": {
+      "owner": "dot-visual-optional-wide-guard-1797786332407",
+      "key": "pr:529",
+      "operation": "visual-optional-wide-guard",
+      "expectedHead": "c127e3ea7930d617369b10089e3f20795857ae29",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:05:34.068Z",
+      "leaseUntil": "2026-12-20T17:25:34.068Z"
+    }
+  }
 }
