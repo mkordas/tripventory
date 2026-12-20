@@ -1356,11 +1356,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#flight-airport-tools").clickComposeInMainList()
             val search = page.locator("#airport-search")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
-            page.fillCompose("Search airports", "KFMN")
-
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                    it.url().substringAfter('?').split('&').contains("query=KFMN") },
+                { page.fillCompose("Search airports", "KFMN") },
+            )
+            assertTrue(response.ok(), "Airport search must return a successful response for KFMN")
             val fmnResult = page.locator("#airport-result-FMN")
-            fmnResult.waitFor()
-            fmnResult.clickComposeInMainList()
+            revealBelow(fmnResult, frame = false)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(fmnResult)
+                .containsText("Four Corners Regional Airport")
+            fmnResult.clickComposeInMainList(horizontalFraction = 0.25)
 
             val passportHeader = page.locator("#airport-passport-header")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
