@@ -713,6 +713,16 @@ rm -f "$rules/status/TV-203.md"
 printf '# TV-204\n\n**Status:** IN_PROGRESS\n\nPENDING: owner decision OD-13 review\n' >"$rules/status/TV-204.md"
 expect_rules 0
 rm -f "$rules/status/TV-204.md"
+printf '# TV-206\n\n**Status:** IN_PROGRESS\n\n- A prose mention of PENDING is not a declaration.\n' >"$rules/status/TV-206.md"
+expect_rules 0
+rm -f "$rules/status/TV-206.md"
+printf '# TV-207\n\n**Status:** IN_PROGRESS\n\n- PENDING: owner\n' >"$rules/status/TV-207.md"
+expect_rules 2
+grep -q "TV-207: line 5: PENDING without a named external dependency" "$rules/out" || { echo "FAIL generic owner accepted"; exit 1; }
+rm -f "$rules/status/TV-207.md"
+printf '# TV-208\n\n**Status:** PENDING (Needs: web)\n' >"$rules/status/TV-208.md"
+expect_rules 0
+rm -f "$rules/status/TV-208.md"
 printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
 expect_rules 2
 rm -f "$rules/status/TV-205.md"

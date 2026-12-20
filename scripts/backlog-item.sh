@@ -575,7 +575,13 @@ def run_expansion(it):
     return text + ")*"
 
 STATUS_OPEN_SECTION = re.compile(r"^##\s+(Open|Blockers|Not entered|Missing)\b", re.IGNORECASE)
-STATUS_EXTERNAL = re.compile(r"external|dependency|owner|\bOD-\d+", re.IGNORECASE)
+# Status declarations are checked; a prose mention of PENDING is not itself a declaration.
+STATUS_PENDING = re.compile(r"^\s*(?:[-*+]\s+|\*\*Status:\*\*\s*)?PENDING\b")
+STATUS_EXTERNAL = re.compile(
+    r"\b(?:OD|TV)-\d+\b|\bhttps?://[^\s]+|"
+    r"\b(?:needs|host|credential|owner decision|capability)\s*:\s*\S",
+    re.IGNORECASE,
+)
 
 def status_problems(text):
     """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
@@ -598,7 +604,7 @@ def status_problems(text):
             if STATUS_OPEN_SECTION.match(heading) and any(line.strip() for line in body):
                 problems.append(f"IMPLEMENTED but '{heading[3:]}' lists open items")
     for number, line in enumerate(text.splitlines(), start=1):
-        if "PENDING" in line and not STATUS_EXTERNAL.search(line):
+        if STATUS_PENDING.match(line) and not STATUS_EXTERNAL.search(line):
             problems.append(f"line {number}: PENDING without a named external dependency")
     return problems
 
