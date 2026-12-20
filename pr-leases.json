@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:530": {
+      "owner": "fix-0413",
+      "key": "pr:530",
+      "operation": "Stabilize actual new-collection click in Wrapped regression test",
+      "expectedHead": "e240bab1115262adf15ecd484a04cdf980f88cfd",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:13:35.646Z",
+      "leaseUntil": "2026-12-20T04:33:35.646Z"
+    }
+  }
 }
