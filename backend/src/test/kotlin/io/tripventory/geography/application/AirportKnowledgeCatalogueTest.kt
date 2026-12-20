@@ -27,6 +27,18 @@ class AirportKnowledgeCatalogueTest {
     private fun row(vararg columns: String) = columns.joinToString("\t")
 
     @Test
+    fun `the shipped anchors shard parses with its verified Changi rows`() {
+        val text = checkNotNull(javaClass.classLoader.getResourceAsStream("catalogue/airport-knowledge/anchors.tsv")) {
+            "missing anchors.tsv"
+        }.use { String(it.readBytes(), Charsets.UTF_8) }
+        val catalogue = parse(text, shard = "anchors", active = setOf("SIN"))
+        assertEquals(
+            setOf(AirportFactCode.PAY_PER_USE_LOUNGE, AirportFactCode.CITY_RAIL_LINK),
+            catalogue.factsOf("SIN").map { it.code }.toSet(),
+        )
+    }
+
+    @Test
     fun `parses a header only shard as an empty store`() {
         val catalogue = parse("$header\n")
         assertTrue(catalogue.factsOf("SIN").isEmpty())

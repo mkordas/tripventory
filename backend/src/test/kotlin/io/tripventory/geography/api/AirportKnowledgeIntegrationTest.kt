@@ -32,6 +32,13 @@ class AirportKnowledgeIntegrationTest {
     }
 
     @Test
+    fun `verified Changi rows load against the database and are not stale`() {
+        val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 20)).facts
+        assertEquals(setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK"), facts.map { it.code }.toSet())
+        assertTrue(facts.all { !it.stale && it.value == "YES" && it.sourceUrls.single().startsWith("https://www.changiairport.com/") })
+    }
+
+    @Test
     fun `an unknown airport code is not found`() {
         assertThrows(NotFoundException::class.java) { knowledge.knowledge("ZZZ", LocalDate.of(2026, 12, 20)) }
     }
