@@ -20,7 +20,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextTrash
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.shared.api.TravelDataApi
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.shared.offline.OfflineOutbox
 
 @Composable
@@ -31,12 +31,12 @@ internal fun SettingsHost(
     api: TravelDataApi,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
-    refreshOfflineQueue: () -> Unit,
+    refreshOfflineQueue: suspend () -> Unit,
     onDismiss: () -> Unit,
     onOpenTrash: () -> Unit,
     onLanguageSelected: (String) -> Unit,
     onCountryPreferencesChanged: () -> Unit,
-    onAccountErased: () -> Unit
+    onAccountErased: suspend () -> Unit
 ) {
     androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
         onDismissRequest = onDismiss,

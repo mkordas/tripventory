@@ -85,6 +85,9 @@ internal fun AppRouteHost(
     activeLogbookApi: LogbookApi,
     activeRoadTripApi: RoadTripApi,
     activeTravelDataApi: TravelDataApi,
+    entityDetailApi: TravelDataApi,
+    overviewPrefsStore: OverviewSectionPrefsStore,
+    showDeveloperBadge: Boolean,
     airportCatalogue: AirportOfflineCatalogue,
     airportCounters: Map<String, AirportCounters>,
     airportsByIata: Map<String, AirportSnapshotEntryDto>,
@@ -219,7 +222,7 @@ internal fun AppRouteHost(
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         DevBuildBadge(
-                            enabled = api == null && platformIsDevEnvironment(),
+                            enabled = showDeveloperBadge,
                             modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
                         )
                         OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -483,7 +486,7 @@ internal fun AppRouteHost(
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
                                 activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi,
-                                onOpenRecordSource = ::navigate
+                                onOpenRecordSource = navigate
                             )
                         }
                         item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }, onOpenFlight = { navigate(AppRoute.FlightDetail(it)) }) }
@@ -513,7 +516,7 @@ internal fun AppRouteHost(
                 }
                 if (route == AppRoute.Logbook) {
                     item {
-                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, ::navigate)
+                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
                     }
                 }
                 if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
