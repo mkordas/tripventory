@@ -20,6 +20,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(unknown, [])
         self.assertEqual(screens.select("auto", ["backend/src/main/Foo.kt"]), ([], []))
 
+    def test_auto_flight_route_map_keeps_flight_detail_evidence(self):
+        path = "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt"
+        names, unknown = screens.select("auto", [path])
+        self.assertIn("flight-detail-phone-dark", names)
+        self.assertIn("flight-detail-wide-dark", names)
+        self.assertEqual(unknown, [])
+
     def test_override_deduplicates_and_filters(self):
         names, unknown = screens.select("flights mobile, flight-list-phone, airport-card:desktop", [])
         self.assertEqual(names, ["flight-list-phone", "airport-card-wide"])
