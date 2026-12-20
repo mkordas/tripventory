@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -20,7 +18,6 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
-import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -29,8 +26,10 @@ import java.time.LocalDate
 /**
  * Real PostGIS and the production application context: the shipped Airport Knowledge shards load against the local
  * airports (the ACTIVE check runs against the database), the read returns the verified SIN rows, fresh, and no facts
- * for a known airport without rows. The HTTP check goes through the production security chain and Jackson
- * configuration, so the empty list is serialized as `{"facts":[]}` by the same converter the app uses.
+ * for a known airport without rows. The HTTP check goes through the real MVC dispatch and the application's Jackson
+ * configuration, so the empty list is serialized as `{"facts":[]}`. This runs under the `local` profile, whose security
+ * chain permits all requests, so authentication is not exercised here; the production security chain is covered by
+ * ProductionOidcSecurityIntegrationTest.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
@@ -41,7 +40,7 @@ class AirportKnowledgeIntegrationTest {
     @Autowired private lateinit var context: WebApplicationContext
 
     private val mockMvc: MockMvc by lazy {
-        MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
+        MockMvcBuilders.webAppContextSetup(context).build()
     }
 
     @Test
@@ -52,7 +51,7 @@ class AirportKnowledgeIntegrationTest {
 
     @Test
     fun `the production HTTP stack serializes a known airport without rows as an empty facts list`() {
-        mockMvc.perform(get("/api/v1/airports/KRK/knowledge").with(user("integration-test-user")))
+        mockMvc.perform(get("/api/v1/airports/KRK/knowledge"))
             .andExpect(status().isOk)
             .andExpect(content().string("""{"facts":[]}"""))
     }
