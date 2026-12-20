@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:575": {
-      "owner": "dot-airport-pool-input-contract-1797768824879",
-      "key": "pr:575",
-      "operation": "airport-pool-input-contract",
-      "expectedHead": "312c15592e7a1bd6825eddf319e2c2f4de63a0cc",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:13:46.461Z",
-      "leaseUntil": "2026-12-20T12:33:46.461Z"
-    }
-  }
+  "leases": {}
 }
