@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance-test-impact": {
-      "owner": "dot-test-engineering-1797782251139",
-      "key": "new:ci-performance-test-impact",
-      "operation": "perf(ci): keep screenshot owner fixtures off JVM jobs",
-      "expectedHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "acquiredAt": "2026-12-20T15:57:33.000Z",
-      "leaseUntil": "2026-12-20T16:17:33.000Z"
-    }
-  }
+  "leases": {}
 }
