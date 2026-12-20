@@ -7,6 +7,12 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class TripDateCopyWebE2ETest : WebE2ESupport() {
+    private data class PartialDateCase(val id: String, val title: String, val dateField: String, val expectedLabel: String)
+
+    private val partialDateCases = listOf(
+        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f20", "Known start", "startsOn", "March 14, 2026 –"),
+        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f21", "Known end", "endsOn", "– March 14, 2026"),
+    )
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -48,6 +54,15 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/trips/$undatedId")
         assertThat(page.locator("#road-trip-detail-title")).hasText("Undated journey")
         assertThat(page.locator("#trip-copy-dates")).hasCount(0)
+
+        for (case in partialDateCases) {
+            page.navigate("$webBaseUrl/#/trips/${case.id}")
+            assertThat(page.locator("#road-trip-detail-title")).hasText(case.title)
+            assertThat(result).hasCount(0)
+            copy.clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == case.expectedLabel }
+            assertThat(result).hasText("Trip dates copied.")
+        }
     }
 
     private fun checkCopy(): String {
@@ -58,10 +73,9 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         fun trip(id: String, title: String, dates: String) =
             """{"id":"$id","activityId":"$id","title":"$title","customTitle":true,"captureMode":"HISTORICAL","status":"COMPLETED","rowVersion":1,"createdAt":"2026-03-19T13:00:00Z","notes":"private notes"$dates}"""
         val dates = ", \"startsOn\":\"2026-03-14\", \"endsOn\":\"2026-03-19\""
-        val json = """[
-            ${trip(datedId, "A private journey", dates)},
-            ${trip(undatedId, "Undated journey", "")}
-        ]"""
+        val json = (listOf(trip(datedId, "A private journey", dates), trip(undatedId, "Undated journey", "")) +
+            partialDateCases.map { case -> trip(case.id, case.title, ", \"${case.dateField}\":\"2026-03-14\"") })
+            .joinToString(prefix = "[", postfix = "]")
         page.route("**/api/v1/road-trips") { route ->
             if (route.request().method() == "GET") {
                 route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(json))
