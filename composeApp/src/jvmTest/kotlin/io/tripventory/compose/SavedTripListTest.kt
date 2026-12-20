@@ -83,6 +83,16 @@ class SavedTripListTest {
             assertEquals(1_999, editingResult.trips.size)
             assertEquals(groupTrips(trips.drop(1), TripSort.TRIP_DATE), editingResult.groups)
 
+            // A date edit keeps the input length and ID but must invalidate the cached grouping.
+            val redated = trips[1].copy(startsOn = "2024-06-01", rowVersion = 2)
+            current.value = trips.map { if (it.id == redated.id) redated else it }
+            advanceComposition()
+            val afterSameSizeEdit = observed.last().second
+            assertNotSame(editingResult, afterSameSizeEdit)
+            assertEquals(1_999, afterSameSizeEdit.trips.size)
+            assertEquals("2024", afterSameSizeEdit.groups.first().year)
+            assertEquals(listOf(redated), afterSameSizeEdit.groups.first().trips)
+
             current.value = trips.take(1)
             advanceComposition()
             assertEquals(emptyList(), observed.last().second.trips)
