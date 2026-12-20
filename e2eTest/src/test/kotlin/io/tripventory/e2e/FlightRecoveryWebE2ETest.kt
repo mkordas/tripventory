@@ -162,26 +162,30 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `support copy reports denied browser clipboard access and lets the user retry`() = withFailureArtifact {
         openFailedImport("csv", "date,flight_number,origin,destination")
-        page.evaluate("""
-            () => {
-                let attempts = 0;
-                Object.defineProperty(navigator, 'clipboard', {
-                    configurable: true,
-                    value: { writeText: () => {
-                        attempts++;
-                        return attempts === 1
-                            ? Promise.reject(new DOMException('Denied', 'NotAllowedError'))
-                            : Promise.resolve();
-                    } }
-                });
-            }
-        """.trimIndent())
-        val copy = page.locator("#error-banner-copy")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
-        copy.clickComposeInMainList()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
-        copy.clickComposeInMainList()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
+        context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+        page.evaluate("() => navigator.clipboard.writeText('unchanged')")
+        try {
+            page.evaluate("""
+                () => {
+                    navigator.clipboard.writeText =
+                        () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+                }
+            """.trimIndent())
+            val copy = page.locator("#error-banner-copy")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
+            assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
+
+            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
+            assertEquals("TEST-RECOVERY", page.evaluate("() => navigator.clipboard.readText()"))
+        } finally {
+            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            page.evaluate("() => navigator.clipboard.writeText('')")
+            context.clearPermissions()
+        }
     }
 
     @Test
