@@ -144,6 +144,19 @@ class ProposalVerificationIntegrationTest {
     }
 
     @Test
+    fun `explicit passenger refusal is preserved despite a matching inferred name`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.MATCH).proposal.id
+        assertFailsWith<ConflictException> {
+            transaction.execute {
+                service.takeForConfirmation(user, id, PassengerNameConfirmation.DOES_NOT_MATCH)
+            }
+        }
+        assertEquals(id, service.listForReview(user).single().proposal.id)
+        assertEquals(0, activityCount(user))
+    }
+
+    @Test
     fun `staging persists only the passenger verdict not traveller names`() {
         jdbc.update("UPDATE app_user SET first_name = ?, first_name_source = 'USER' WHERE id = ?", "Łukasz", user)
         val flight = FlightProposal(origin, destination, date, date)

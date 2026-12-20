@@ -65,10 +65,13 @@ class ProposalVerificationService(
     fun takeForConfirmation(userId: UUID, id: UUID, passengerNameConfirmation: PassengerNameConfirmation? = null): StagedProposal {
         timelineLock.lock(userId)
         val proposal = proposals.lock(userId, id) ?: throw NotFoundException("Proposal was not found")
-        if (proposal.passengerNameVerdict != NameMatchVerdict.MATCH &&
-            (proposal.source == ProposalSource.BOOKING || proposal.details is FlightProposal) &&
-            passengerNameConfirmation != PassengerNameConfirmation.MATCHES
-        ) {
+        val needsPassengerAnswer = proposal.source == ProposalSource.BOOKING || proposal.details is FlightProposal
+        val passengerAccepted = when (passengerNameConfirmation) {
+            PassengerNameConfirmation.MATCHES -> true
+            PassengerNameConfirmation.DOES_NOT_MATCH -> false
+            null -> proposal.passengerNameVerdict == NameMatchVerdict.MATCH
+        }
+        if (needsPassengerAnswer && !passengerAccepted) {
             throw ConflictException("Confirm that the passenger name matches yours before adding this proposal")
         }
 
