@@ -1374,7 +1374,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("airport-estimate-wide")
         page.setViewportSize(390, 844)
         explanation.waitFor()
-        explanation.scrollComposeIntoView()
+        // After shrinking to phone width, fit the full explanation above sticky app chrome.
+        explanation.scrollComposeInMainList(verticalInset = 88.0)
         captureEvidence("airport-estimate-phone")
     }
 
