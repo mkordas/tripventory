@@ -102,6 +102,8 @@ Coverage:
 
 These tests do not mock the database or the HTTP server. The same-user timeline lock is tested by the actual service and repository path.
 
+For import confirmation with an optional user answer and an inferred result, cover omission, explicit approval and explicit refusal as distinct inputs at the smallest real handler/service boundary. In the conflicting case (inferred match plus explicit refusal), assert the intended outcome and whether a record was written. Reuse an existing fixture and fake only the extractor if needed; a browser screenshot or a discard-only scenario does not prove that the confirmation path preserves the answer.
+
 ### 5. Browser E2E tests on the real Compose Web UI
 
 Location: `e2eTest/src/test`
