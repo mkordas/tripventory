@@ -36,11 +36,17 @@ class CheckCliTest(unittest.TestCase):
         self.assertFalse(self.calls.exists())
 
     def test_bad_arguments_are_not_treated_as_gradle_work(self):
-        for args in (("--unsupported",), ("shared", "--unknown"), ("shared", "*", "extra")):
+        for args in (("--unsupported",), ("shared", "--unknown"), ("shared", "*", "extra"),
+                     ("--help:extra",), ("shared", "--help", "extra"), ("--unknown", "--help")):
             with self.subTest(args=args):
                 result = self.run_check(*args)
                 self.assertEqual(2, result.returncode)
                 self.assertFalse(self.calls.exists())
+
+    def test_help_suffix_in_filter_is_literal(self):
+        result = self.run_check("shared", "package:--help")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(["--tests", "package:--help"], self.calls.read_text(encoding="utf-8").splitlines()[-2:])
 
     def test_documented_filter_still_reaches_gradle(self):
         result = self.run_check(":shared", "*Analytics*")
