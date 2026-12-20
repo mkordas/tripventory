@@ -23,7 +23,8 @@ class AutoVisitDetectorTest {
     fun detectsTrueVisitWithJitter() {
         val detector = detector(autoProfile())
         assertEquals(emptyList(), detector.onFix(fix(0, 52.0, 21.0)))
-        assertEquals(emptyList(), detector.onFix(fix(150_000, 52.00001, 21.00001)))
+        assertEquals(emptyList(), detector.onFix(fix(100_000, 52.00001, 21.00001)))
+        assertEquals(emptyList(), detector.onFix(fix(200_000, 52.0, 21.00001)))
 
         val detections = detector.onFix(fix(300_000, 51.99999, 20.99999))
 
@@ -32,7 +33,7 @@ class AutoVisitDetectorTest {
         assertEquals(1, visit.receipt.profileVersion)
         assertEquals(0L, visit.receipt.startedAtEpochMs)
         assertEquals(300_000L, visit.receipt.completedAtEpochMs)
-        assertEquals(3, visit.receipt.insideFixCount)
+        assertEquals(4, visit.receipt.insideFixCount)
     }
 
     @Test
@@ -72,9 +73,10 @@ class AutoVisitDetectorTest {
         val detector = detector(autoProfile())
 
         assertTrue(detector.onFix(fix(0, speedMps = null)).isEmpty())
-        assertTrue(detector.onFix(fix(150_000, speedMps = null)).isEmpty())
+        assertTrue(detector.onFix(fix(100_000, speedMps = null)).isEmpty())
+        assertTrue(detector.onFix(fix(200_000, speedMps = null)).isEmpty())
         assertTrue(detector.onFix(fix(300_000, speedMps = null)).isEmpty())
-        assertTrue(detector.onFix(fix(450_000, speedMps = null)).single() is Detection.Visit)
+        assertTrue(detector.onFix(fix(400_000, speedMps = null)).single() is Detection.Visit)
     }
 
     @Test
@@ -120,11 +122,13 @@ class AutoVisitDetectorTest {
         detector.onFix(fix(0))
         detector.onFix(fix(0, 52.1, 21.1))
         detector.onFix(fix(-1_000))
-        detector.onFix(fix(150_000))
+        detector.onFix(fix(100_000))
+        detector.onFix(fix(200_000))
 
         val detections = detector.onFix(fix(300_000))
 
-        assertTrue(detections.single() is Detection.Visit)
+        val visit = detections.single() as Detection.Visit
+        assertEquals(4, visit.receipt.insideFixCount)
     }
 
     @Test
@@ -136,7 +140,7 @@ class AutoVisitDetectorTest {
         val detector = AutoVisitDetector(profiles::get)
 
         val detections = detector.onFix(fix(0, candidates = setOf(autoId, otherId))) +
-            detector.onFix(fix(150_000, candidates = setOf(autoId, otherId)))
+            detector.onFix(fix(60_000, candidates = setOf(autoId, otherId)))
 
         assertEquals(
             listOf(Detection.Suggest(autoId), Detection.Suggest(otherId)),
@@ -154,7 +158,8 @@ class AutoVisitDetectorTest {
         val candidates = setOf(autoId, otherId)
 
         detector.onFix(fix(0, candidates = candidates))
-        detector.onFix(fix(150_000, candidates = candidates))
+        detector.onFix(fix(100_000, candidates = candidates))
+        detector.onFix(fix(200_000, candidates = candidates))
         val detections = detector.onFix(fix(300_000, candidates = candidates))
 
         assertEquals(2, detections.count { it is Detection.Visit })
@@ -164,8 +169,8 @@ class AutoVisitDetectorTest {
     fun suggestionWorksNearZoneBorder() {
         val detector = detector(suggestProfile())
 
-        val detections = detector.onFix(fix(0, 52.0, 21.00025)) +
-            detector.onFix(fix(60_000, 52.0, 21.00025))
+        val detections = detector.onFix(fix(0, 52.0, 21.00025, candidates = setOf(suggestId))) +
+            detector.onFix(fix(60_000, 52.0, 21.00025, candidates = setOf(suggestId)))
 
         assertEquals(listOf(Detection.Suggest(suggestId)), detections)
     }
@@ -214,7 +219,7 @@ class AutoVisitDetectorTest {
         val candidates = setOf(autoId, suggestId, otherId)
 
         val detections = detector.onFix(fix(0, candidates = candidates)) +
-            detector.onFix(fix(150_000, candidates = candidates))
+            detector.onFix(fix(60_000, candidates = candidates))
 
         assertTrue(detections.isEmpty())
     }
@@ -223,15 +228,16 @@ class AutoVisitDetectorTest {
     fun consentResetAndRestartRequireFreshEvidence() {
         val detector = detector(autoProfile())
         detector.onFix(fix(0))
-        detector.onFix(fix(150_000))
+        detector.onFix(fix(100_000))
         detector.reset()
         assertTrue(detector.onFix(fix(300_000)).isEmpty())
-        assertTrue(detector.onFix(fix(450_000)).isEmpty())
+        assertTrue(detector.onFix(fix(400_000)).isEmpty())
+        assertTrue(detector.onFix(fix(500_000)).isEmpty())
         assertTrue(detector.onFix(fix(600_000)).single() is Detection.Visit)
 
         val restarted = detector(autoProfile())
         restarted.onFix(fix(900_000))
-        restarted.onFix(fix(1_050_000))
+        restarted.onFix(fix(1_000_000))
         assertTrue(restarted.onFix(fix(1_100_000)).isEmpty())
     }
 
@@ -242,16 +248,18 @@ class AutoVisitDetectorTest {
         detector.trim(900_001)
 
         assertTrue(detector.onFix(fix(840_000, speedMps = null)).isEmpty())
-        assertTrue(detector.onFix(fix(990_000, speedMps = null)).isEmpty())
+        assertTrue(detector.onFix(fix(940_000, speedMps = null)).isEmpty())
+        assertTrue(detector.onFix(fix(1_040_000, speedMps = null)).isEmpty())
         assertTrue(detector.onFix(fix(1_140_000, speedMps = null)).isEmpty())
-        assertTrue(detector.onFix(fix(1_290_000, speedMps = null)).single() is Detection.Visit)
+        assertTrue(detector.onFix(fix(1_240_000, speedMps = null)).single() is Detection.Visit)
     }
 
     @Test
     fun liveContextUpdatesRemoveNewlySkippedCandidates() {
         val detector = detector(autoProfile())
         detector.onFix(fix(0))
-        detector.onFix(fix(150_000))
+        detector.onFix(fix(100_000))
+        detector.onFix(fix(200_000))
         detector.updateContext(ExploreState(footprintBeenIds = setOf(autoId)), emptySet())
 
         assertTrue(detector.onFix(fix(300_000)).isEmpty())
@@ -262,14 +270,15 @@ class AutoVisitDetectorTest {
         val valid = detector(antimeridianProfile())
         val invalid = detector(
             antimeridianProfile().copy(
-                visitZones = listOf(VisitZone("bad", rings = listOf(listOf(listOf(179.0, 52.0))))),
+                visitZones = listOf(VisitZone("bad", rings = listOf(listOf(listOf(179.995, 52.0))))),
             ),
         )
 
-        assertTrue(valid.onFix(fix(0, 52.005, -179.5)).isEmpty())
-        assertTrue(valid.onFix(fix(150_000, 52.005, -179.5)).isEmpty())
-        assertTrue(valid.onFix(fix(300_000, 52.005, -179.5)).single() is Detection.Visit)
-        assertTrue(invalid.onFix(fix(0, 52.005, -179.5)).isEmpty())
+        assertTrue(valid.onFix(fix(0, 52.005, -179.999)).isEmpty())
+        assertTrue(valid.onFix(fix(100_000, 52.005, -179.999)).isEmpty())
+        assertTrue(valid.onFix(fix(200_000, 52.005, -179.999)).isEmpty())
+        assertTrue(valid.onFix(fix(300_000, 52.005, -179.999)).single() is Detection.Visit)
+        assertTrue(invalid.onFix(fix(0, 52.005, -179.999)).isEmpty())
     }
 
     @Test
@@ -394,11 +403,11 @@ class AutoVisitDetectorTest {
                 "zone",
                 rings = listOf(
                     listOf(
-                        listOf(179.0, 52.0),
-                        listOf(181.0, 52.0),
-                        listOf(181.0, 52.01),
-                        listOf(179.0, 52.01),
-                        listOf(179.0, 52.0),
+                        listOf(179.995, 52.0),
+                        listOf(180.005, 52.0),
+                        listOf(180.005, 52.01),
+                        listOf(179.995, 52.01),
+                        listOf(179.995, 52.0),
                     ),
                 ),
             ),
