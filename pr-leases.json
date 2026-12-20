@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:513": {
+      "owner": "dot-enforce-canonical-auto-visit-facts-1797780736249",
+      "key": "pr:513",
+      "operation": "enforce-canonical-auto-visit-facts",
+      "expectedHead": "b8312b883756f5b3242363daf8273125d762aa93",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:32:18.181Z",
+      "leaseUntil": "2026-12-20T15:52:18.181Z"
+    }
+  }
 }
