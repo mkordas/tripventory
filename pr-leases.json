@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "app-performance": {
+      "owner": "dot-test-engineering-1797764319730",
+      "key": "app-performance",
+      "operation": "perf(airports): stream Passport visit-date aggregation",
+      "expectedHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T10:58:41.514Z",
+      "leaseUntil": "2026-12-20T11:18:41.514Z"
+    }
+  }
 }
