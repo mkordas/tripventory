@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-ink-in-late-event-queue-1797746574615",
+      "key": "pr:522",
+      "operation": "ink-in-late-event-queue",
+      "expectedHead": "bfb23c962603686b77466e4a7b4b2f2323546779",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:02:56.292Z",
+      "leaseUntil": "2026-12-20T06:22:56.292Z"
+    }
+  }
 }
