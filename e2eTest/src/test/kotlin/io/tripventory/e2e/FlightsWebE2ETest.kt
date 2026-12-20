@@ -1349,13 +1349,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // admits it only through those boardings, and the verified total stays absent.
         fun showEstimate() {
             page.navigate("$webBaseUrl/#/flights")
-            page.locator("#flight-airport-tools").clickCompose()
             page.locator("#flight-history-header").waitFor()
+            val flightTotal = page.locator("#flight-history-total")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
+            // The phone's history layout moves this link during its first composition.
+            page.locator("#flight-airport-tools").clickComposeInMainList()
+            val search = page.locator("#airport-search")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
             page.fillCompose("Search airports", "KFMN")
 
             val fmnResult = page.locator("#airport-result-FMN")
             fmnResult.waitFor()
-            fmnResult.clickCompose()
+            fmnResult.clickComposeInMainList()
 
             val passportHeader = page.locator("#airport-passport-header")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
