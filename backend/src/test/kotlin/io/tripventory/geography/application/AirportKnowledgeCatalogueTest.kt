@@ -12,16 +12,22 @@ import kotlin.test.assertTrue
 class AirportKnowledgeCatalogueTest {
     private val header = AirportKnowledgeCatalogue.HEADER
     private val activeIata = setOf("SIN", "CDG")
+    private val AS_OF: LocalDate = LocalDate.of(2026, 12, 20)
+
+    private fun shipped(read: (String) -> String?, isActiveIata: (String) -> Boolean) =
+        AirportKnowledgeCatalogue.loadShipped(read, isActiveIata, AS_OF)
 
     private fun parse(
         text: String,
         shard: String = "anchors",
         active: Set<String> = activeIata,
         keys: Set<String> = setOf("changi.jewel"),
+        today: LocalDate = AS_OF,
     ) = AirportKnowledgeCatalogue.parse(
         shards = listOf(AirportKnowledgeShard(shard, text)),
         isActiveIata = { it in active },
         hasLocalizedKey = { _, key -> key in keys },
+        today = today,
     )
 
     private fun row(vararg columns: String) = columns.joinToString("\t")
@@ -43,7 +49,7 @@ class AirportKnowledgeCatalogueTest {
 
     @Test
     fun `the shipped catalogue loads from the classpath with the verified Changi rows`() {
-        val catalogue = AirportKnowledgeCatalogue.loadShipped(::classpath, isActiveIata = { it == "SIN" })
+        val catalogue = shipped(::classpath, isActiveIata = { it == "SIN" })
         assertEquals(2, catalogue.factsOf("SIN").size)
     }
 
@@ -52,7 +58,7 @@ class AirportKnowledgeCatalogueTest {
         val read: (String) -> String? = { path ->
             if (path.endsWith("top-051-100/fr.properties")) null else classpath(path)
         }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
@@ -60,7 +66,7 @@ class AirportKnowledgeCatalogueTest {
         val read: (String) -> String? = { path ->
             if (path.endsWith("anchors/de.properties")) "# only a key in de\nchangi.jewel=x\n" else classpath(path)
         }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
@@ -70,7 +76,7 @@ class AirportKnowledgeCatalogueTest {
                 "$header\n" + row("SIN", "OPEN_24H", "MAYBE", "https://a.example", "2026-06-01") + "\n"
             } else classpath(path)
         }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
@@ -107,7 +113,7 @@ class AirportKnowledgeCatalogueTest {
         val first = AirportKnowledgeShard("top-001-050", "$header\n" + row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-06-01") + "\n")
         val second = AirportKnowledgeShard("anchors", "$header\n" + row("SIN", "OPEN_24H", "NO", "https://b.example", "2026-06-01") + "\n")
         val error = assertFailsWith<IllegalArgumentException> {
-            AirportKnowledgeCatalogue.parse(listOf(first, second), { true }, { _, _ -> true })
+            AirportKnowledgeCatalogue.parse(listOf(first, second), { true }, { _, _ -> true }, today = AS_OF)
         }
         // Shards are read in file-name order, so "anchors" is first and the repeat is reported in top-001-050.
         assertTrue(error.message!!.contains("top-001-050.tsv"), error.message)
@@ -274,13 +280,13 @@ class AirportKnowledgeCatalogueTest {
     @Test
     fun `a missing TSV shard fails the shipped load as a content failure`() {
         val read: (String) -> String? = { path -> if (path.endsWith("top-101-200.tsv")) null else classpath(path) }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
     fun `a missing en properties file fails the parity check as a content failure`() {
         val read: (String) -> String? = { path -> if (path.endsWith("anchors/en.properties")) null else classpath(path) }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
@@ -288,7 +294,7 @@ class AirportKnowledgeCatalogueTest {
         val read: (String) -> String? = { path ->
             if (path.endsWith("anchors/pl.properties")) "# ok\nthis line has no separator\n" else classpath(path)
         }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { true }) }
     }
 
     @Test
@@ -298,13 +304,13 @@ class AirportKnowledgeCatalogueTest {
                 "$header\n" + row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-06-01") + "\n"
             } else classpath(path)
         }
-        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { false }) }
+        assertFailsWith<AirportKnowledgeContentException> { shipped(read, { false }) }
     }
 
     @Test
     fun `a runtime failure from the ACTIVE check is not a content failure, so it is not cached`() {
         val failure = assertFailsWith<RuntimeException> {
-            AirportKnowledgeCatalogue.loadShipped(::classpath, { throw RuntimeException("database unavailable") })
+            shipped(::classpath, { throw RuntimeException("database unavailable") })
         }
         assertFalse(failure is AirportKnowledgeContentException)
     }
@@ -314,10 +320,10 @@ class AirportKnowledgeCatalogueTest {
         var loads = 0
         val cache = ShippedCatalogueCache {
             loads++
-            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" })
+            shipped(::classpath, { it == "SIN" })
         }
-        val first = cache.get()
-        assertTrue(first === cache.get())
+        val first = cache.get(AS_OF)
+        assertTrue(first === cache.get(AS_OF))
         assertEquals(1, loads)
     }
 
@@ -328,8 +334,8 @@ class AirportKnowledgeCatalogueTest {
             loads++
             throw AirportKnowledgeContentException("broken packaged shard")
         }
-        assertFailsWith<AirportKnowledgeContentException> { cache.get() }
-        assertFailsWith<AirportKnowledgeContentException> { cache.get() }
+        assertFailsWith<AirportKnowledgeContentException> { cache.get(AS_OF) }
+        assertFailsWith<AirportKnowledgeContentException> { cache.get(AS_OF) }
         assertEquals(1, loads)
     }
 
@@ -339,10 +345,10 @@ class AirportKnowledgeCatalogueTest {
         val cache = ShippedCatalogueCache {
             loads++
             if (loads == 1) throw RuntimeException("database unavailable")
-            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" })
+            shipped(::classpath, { it == "SIN" })
         }
-        assertFailsWith<RuntimeException> { cache.get() }
-        assertEquals(2, cache.get().factsOf("SIN").size)
+        assertFailsWith<RuntimeException> { cache.get(AS_OF) }
+        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
         assertEquals(2, loads)
     }
 
@@ -351,11 +357,40 @@ class AirportKnowledgeCatalogueTest {
         var loads = 0
         val cache = ShippedCatalogueCache {
             loads++
-            AirportKnowledgeCatalogue.loadShipped(::classpath, { if (loads == 1) throw IllegalArgumentException("db driver") else it == "SIN" })
+            shipped(::classpath, { if (loads == 1) throw IllegalArgumentException("db driver") else it == "SIN" })
         }
-        val first = assertFailsWith<IllegalArgumentException> { cache.get() }
+        val first = assertFailsWith<IllegalArgumentException> { cache.get(AS_OF) }
         assertEquals(IllegalArgumentException::class.java, first.javaClass)
-        assertEquals(2, cache.get().factsOf("SIN").size)
+        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
+        assertEquals(2, loads)
+    }
+
+    @Test
+    fun `verified_on yesterday and today are accepted, and tomorrow is rejected`() {
+        fun verifiedOn(date: String) = parse(
+            header + "\n" + row("SIN", "CITY_RAIL_LINK", "YES", "https://www.changiairport.com/a", date) + "\n",
+            today = AS_OF,
+        ).factsOf("SIN").single().verifiedOn
+
+        assertEquals(AS_OF.minusDays(1), verifiedOn("2026-12-19"))
+        assertEquals(AS_OF, verifiedOn("2026-12-20"))
+        val error = assertFailsWith<IllegalArgumentException> { verifiedOn("2026-12-21") }
+        assertTrue(error.message!!.contains("is after 2026-12-20"), error.message)
+    }
+
+    @Test
+    fun `a shipped row verified after the request day is a content failure, retried on the day it becomes valid`() {
+        var loads = 0
+        val cache = ShippedCatalogueCache { today ->
+            loads++
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" }, today)
+        }
+        val dayBefore = AS_OF.minusDays(1)
+        assertFailsWith<AirportKnowledgeContentException> { cache.get(dayBefore) }
+        assertFailsWith<AirportKnowledgeContentException> { cache.get(dayBefore) }
+        assertEquals(1, loads)
+
+        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
         assertEquals(2, loads)
     }
 }

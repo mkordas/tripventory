@@ -71,11 +71,13 @@ class AirportKnowledgeCatalogue private constructor(
          * Parses every shard in file-name order.
          * @param isActiveIata true when the code resolves to an ACTIVE airport.
          * @param hasLocalizedKey true when the key exists in every locale file of the shard.
+         * @param today the request date; a verified_on after it is rejected.
          */
         fun parse(
             shards: List<AirportKnowledgeShard>,
             isActiveIata: (String) -> Boolean,
             hasLocalizedKey: (shard: String, key: String) -> Boolean,
+            today: LocalDate,
         ): AirportKnowledgeCatalogue {
             val factsByIata = LinkedHashMap<String, MutableMap<AirportFactCode, AirportFactRecord>>()
             for (shard in shards.sortedBy { it.name }) {
@@ -103,6 +105,7 @@ class AirportKnowledgeCatalogue private constructor(
                     } catch (e: DateTimeParseException) {
                         throw IllegalArgumentException("$where: verified_on must be yyyy-MM-dd", e)
                     }
+                    require(!verifiedOn.isAfter(today)) { "$where: verified_on $verifiedOn is after $today" }
 
                     val facts = factsByIata.getOrPut(iata) { LinkedHashMap() }
                     require(code !in facts) { "$where: duplicate $iata $factName" }
@@ -136,7 +139,7 @@ class AirportKnowledgeCatalogue private constructor(
          * with [AirportKnowledgeContentException] (a server fault). Any other exception, such as a database error from
          * [isActiveIata], propagates unchanged.
          */
-        fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean): AirportKnowledgeCatalogue {
+        fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean, today: LocalDate): AirportKnowledgeCatalogue {
             // A failure from the ACTIVE check is a runtime error (for example a database failure), not packaged content:
             // it is rethrown unchanged so the cache does not keep it.
             var activeFailure: Throwable? = null
@@ -162,6 +165,7 @@ class AirportKnowledgeCatalogue private constructor(
                     shards = SHIPPED_SHARDS.map { AirportKnowledgeShard(it, text("catalogue/airport-knowledge/$it.tsv")) },
                     isActiveIata = checkActive,
                     hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
+                    today = today,
                 )
             } catch (e: IllegalArgumentException) {
                 if (e === activeFailure) throw e

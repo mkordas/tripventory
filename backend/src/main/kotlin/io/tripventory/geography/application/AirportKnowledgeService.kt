@@ -22,26 +22,31 @@ internal fun AirportFactRecord.toDto(today: LocalDate): AirportFactDto {
 }
 
 /**
- * Caches the loaded catalogue for the life of the process. A packaged-content failure is cached too (it cannot change
- * without a new build). Any other failure, such as a database error, is not cached, so the next request retries.
+ * Caches a successful load for the life of the process. A packaged-content failure is remembered only for the day it
+ * was seen: a shipped verification date can become valid on a later day (a date after today is rejected), so that day
+ * loads again. Any other failure, such as a database error, is not cached, so the next request retries.
  */
-internal class ShippedCatalogueCache(private val load: () -> AirportKnowledgeCatalogue) {
+internal class ShippedCatalogueCache(private val load: (today: LocalDate) -> AirportKnowledgeCatalogue) {
     private val lock = Any()
     private var loaded: AirportKnowledgeCatalogue? = null
     private var contentFailure: AirportKnowledgeContentException? = null
+    private var failedOn: LocalDate? = null
 
-    fun get(): AirportKnowledgeCatalogue = synchronized(lock) {
-        val cached = loaded
-        if (cached != null) return cached
-        val failed = contentFailure
-        if (failed != null) throw failed
-        try {
-            val fresh = load()
-            loaded = fresh
-            fresh
-        } catch (e: AirportKnowledgeContentException) {
-            contentFailure = e
-            throw e
+    fun get(today: LocalDate): AirportKnowledgeCatalogue = synchronized(lock) {
+        loaded ?: run {
+            val failed = contentFailure
+            if (failed != null && failedOn == today) throw failed
+            try {
+                load(today).also {
+                    loaded = it
+                    contentFailure = null
+                    failedOn = null
+                }
+            } catch (e: AirportKnowledgeContentException) {
+                contentFailure = e
+                failedOn = today
+                throw e
+            }
         }
     }
 }
@@ -49,14 +54,16 @@ internal class ShippedCatalogueCache(private val load: () -> AirportKnowledgeCat
 /** Loads the shipped catalogue from the classpath, once per successful load. */
 @Component
 class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
-    private val cache = ShippedCatalogueCache {
+    private val cache = ShippedCatalogueCache { today ->
         AirportKnowledgeCatalogue.loadShipped(
             read = ::classpathText,
             isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
+            today = today,
         )
     }
 
-    fun catalogue(): AirportKnowledgeCatalogue = cache.get()
+    /** The catalogue as of [today]; shipped rows verified after [today] are rejected as packaged content. */
+    fun catalogue(today: LocalDate): AirportKnowledgeCatalogue = cache.get(today)
 
     private fun classpathText(path: String): String? =
         AirportKnowledgeCatalogueSource::class.java.classLoader.getResourceAsStream(path)?.use { String(it.readBytes(), Charsets.UTF_8) }
@@ -76,6 +83,6 @@ class AirportKnowledgeService(
     /** The facts of an airport as of [today]. An airport without recorded facts returns an empty list (all unknown). */
     override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
         val iata = requireNotNull(airports.requireByIataCode(identifier).iataCode)
-        return AirportKnowledgeDto(source.catalogue().factsOf(iata).map { it.toDto(today) })
+        return AirportKnowledgeDto(source.catalogue(today).factsOf(iata).map { it.toDto(today) })
     }
 }

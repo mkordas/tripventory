@@ -11,15 +11,26 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 
 /**
- * Real PostGIS: the shipped Airport Knowledge shards load against the local airports (the ACTIVE check runs against
- * the database), and the read returns the verified SIN rows, fresh, and no facts for a known airport without rows.
+ * Real PostGIS and the production application context: the shipped Airport Knowledge shards load against the local
+ * airports (the ACTIVE check runs against the database), the read returns the verified SIN rows, fresh, and no facts
+ * for a known airport without rows. The HTTP check goes through the production security chain and Jackson
+ * configuration, so the empty list is serialized as `{"facts":[]}` by the same converter the app uses.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
@@ -27,11 +38,23 @@ import java.time.LocalDate
 class AirportKnowledgeIntegrationTest {
     @Autowired private lateinit var source: AirportKnowledgeCatalogueSource
     @Autowired private lateinit var knowledge: AirportKnowledgeService
+    @Autowired private lateinit var context: WebApplicationContext
+
+    private val mockMvc: MockMvc by lazy {
+        MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
+    }
 
     @Test
     fun `shipped shards load against the database and a known airport without rows is unknown`() {
-        assertTrue(source.catalogue().factsOf("KRK").isEmpty())
+        assertTrue(source.catalogue(LocalDate.of(2026, 12, 20)).factsOf("KRK").isEmpty())
         assertTrue(knowledge.knowledge("KRK", LocalDate.of(2026, 12, 20)).facts.isEmpty())
+    }
+
+    @Test
+    fun `the production HTTP stack serializes a known airport without rows as an empty facts list`() {
+        mockMvc.perform(get("/api/v1/airports/KRK/knowledge").with(user("integration-test-user")))
+            .andExpect(status().isOk)
+            .andExpect(content().string("""{"facts":[]}"""))
     }
 
     @Test
