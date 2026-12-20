@@ -97,7 +97,7 @@ class OverviewStatsIntegrationTest {
             userId,
             ManualFlightCommand(
                 UUID.randomUUID(), "LO332", "FRA", "KRK",
-                ManualFlightMoment("2021-06-01"), ManualFlightMoment("2021-06-01"),
+                ManualFlightMoment("2022-06-01"), ManualFlightMoment("2022-06-01"),
                 FlightStatus.COMPLETED, timePrecision = FlightTimePrecision.DATE_ONLY
             )
         )
@@ -109,11 +109,11 @@ class OverviewStatsIntegrationTest {
         assertEquals(1, all.timeInAirCoverage.missingInputs)
         assertEquals(StatisticsCoverageState.COMPLETE, all.distanceCoverage.state)
 
-        val june = stats.stats(userId, "UTC", 2021, "en")
-        assertEquals(1, june.flights)
-        assertEquals(0L, june.minutesInAir)
-        assertEquals(StatisticsCoverageState.UNKNOWN, june.timeInAirCoverage.state)
-        assertEquals(1, june.timeInAirCoverage.missingInputs)
+        val dateOnlyYear = stats.stats(userId, "UTC", 2022, "en")
+        assertEquals(1, dateOnlyYear.flights)
+        assertEquals(0L, dateOnlyYear.minutesInAir)
+        assertEquals(StatisticsCoverageState.UNKNOWN, dateOnlyYear.timeInAirCoverage.state)
+        assertEquals(1, dateOnlyYear.timeInAirCoverage.missingInputs)
     }
 
     @Test

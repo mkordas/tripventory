@@ -63,7 +63,8 @@ internal object OverviewHighlights {
         var shortest: FlownFlight? = null
 
         for (flight in flights) {
-            val departure = if (useScheduledLocalDate) flight.scheduledDepartureDate else flight.departureDate
+            val departure = if (useScheduledLocalDate) flight.scheduledDepartureDate
+                else flight.departure?.atZone(zone)?.toLocalDate() ?: flight.departureDate
             years.add(departure.year)
             if (!inPeriod(departure.year)) continue
 
