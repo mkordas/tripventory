@@ -1,0 +1,22 @@
+{
+  "pr": 563,
+  "head": "966d14389d7ded2cfcd527bc102a23131c371cb3",
+  "revision": "966d14389d7ded2cfcd527bc102a23131c371cb3",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/legal/attributions.json"
+  ],
+  "viewports": {
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
+  },
+  "key": "1fc56fec9c9f1de5"
+}
