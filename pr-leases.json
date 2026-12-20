@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance-critical": {
-      "owner": "dot-ci-actionlint-1797800285085",
-      "key": "new:ci-performance-critical",
-      "operation": "open-critical-ci-workflow-lint-binary",
-      "expectedHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
-      "baseHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
-      "acquiredAt": "2026-12-20T20:58:07.401Z",
-      "leaseUntil": "2026-12-20T21:18:07.401Z"
-    }
-  }
+  "leases": {}
 }
