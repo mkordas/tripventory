@@ -38,6 +38,41 @@ class AirportKnowledgeCatalogueTest {
         )
     }
 
+    private fun classpath(path: String): String? =
+        javaClass.classLoader.getResourceAsStream(path)?.use { String(it.readBytes(), Charsets.UTF_8) }
+
+    @Test
+    fun `the shipped catalogue loads from the classpath with the verified Changi rows`() {
+        val catalogue = AirportKnowledgeCatalogue.loadShipped(::classpath, isActiveIata = { it == "SIN" })
+        assertEquals(2, catalogue.factsOf("SIN").size)
+    }
+
+    @Test
+    fun `a missing locale file fails the shipped load as a server fault`() {
+        val read: (String) -> String? = { path ->
+            if (path.endsWith("top-051-100/fr.properties")) null else classpath(path)
+        }
+        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
+    @Test
+    fun `a locale parity mismatch fails the shipped load as a server fault`() {
+        val read: (String) -> String? = { path ->
+            if (path.endsWith("anchors/de.properties")) "# only a key in de\nchangi.jewel=x\n" else classpath(path)
+        }
+        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
+    @Test
+    fun `a broken shipped row fails the shipped load as a server fault`() {
+        val read: (String) -> String? = { path ->
+            if (path.endsWith("catalogue/airport-knowledge/anchors.tsv")) {
+                "$header\n" + row("SIN", "OPEN_24H", "MAYBE", "https://a.example", "2026-06-01") + "\n"
+            } else classpath(path)
+        }
+        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
     @Test
     fun `parses a header only shard as an empty store`() {
         val catalogue = parse("$header\n")
@@ -144,7 +179,7 @@ class AirportKnowledgeCatalogueTest {
     }
 
     @Test
-    fun `rejects a source that is not an http or https URL`() {
+    fun `rejects a source that is not a URL`() {
         assertFailsWith<IllegalArgumentException> {
             parse("$header\n" + row("SIN", "OPEN_24H", "YES", "Changi website", "2026-06-01") + "\n")
         }

@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import io.tripventory.shared.resources.Utf8Properties
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -55,6 +56,10 @@ class AirportKnowledgeCatalogue private constructor(
         private val IATA = Regex("[A-Z0-9]{3}")
         private val LOCALIZED_KEY = Regex("[A-Za-z0-9._-]+")
         private val SOURCE_URL = Regex("https://\\S+")
+        private val PLAIN_INTEGER = Regex("0|[1-9][0-9]*")
+
+        val SHIPPED_SHARDS = listOf("anchors", "top-001-050", "top-051-100", "top-101-200")
+        val SHIPPED_LOCALES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
 
         /**
          * Parses every shard in file-name order.
@@ -120,6 +125,29 @@ class AirportKnowledgeCatalogue private constructor(
             }
         }
 
+        /**
+         * Loads the shipped shards through [read] (resource path to text, null when absent). Every failure is an
+         * IllegalStateException: a broken shipped file is a server fault, not a client error.
+         */
+        fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean): AirportKnowledgeCatalogue = try {
+            fun text(path: String): String = checkNotNull(read(path)) { "Missing $path" }
+            val keysByShard = SHIPPED_SHARDS.associateWith { shard ->
+                requireLocaleParity(
+                    shard,
+                    SHIPPED_LOCALES.associateWith { locale ->
+                        Utf8Properties.parseStrict(text("catalogue/airport-knowledge-i18n/$shard/$locale.properties")).keys
+                    },
+                )
+            }
+            parse(
+                shards = SHIPPED_SHARDS.map { AirportKnowledgeShard(it, text("catalogue/airport-knowledge/$it.tsv")) },
+                isActiveIata = isActiveIata,
+                hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
+            )
+        } catch (e: IllegalArgumentException) {
+            throw IllegalStateException("Airport Knowledge catalogue is invalid: ${e.message}", e)
+        }
+
         /** Locale files of one shard must carry the same key set; returns that set. */
         fun requireLocaleParity(shard: String, keysByLocale: Map<String, Set<String>>): Set<String> {
             val reference = requireNotNull(keysByLocale["en"]) { "$shard: en.properties is missing" }
@@ -130,7 +158,7 @@ class AirportKnowledgeCatalogue private constructor(
         }
 
         private fun requireIntIn(value: String, range: IntRange, code: AirportFactCode, where: String) {
-            val number = if (value.matches(Regex("0|[1-9][0-9]*"))) value.toIntOrNull() else null
+            val number = if (value.matches(PLAIN_INTEGER)) value.toIntOrNull() else null
             require(number != null && number in range) {
                 "$where: ${code.name} must be an integer ${range.first}..${range.last}"
             }
