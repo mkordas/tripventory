@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-publish-exact-verdict-capture-proof-1797788504554",
-      "key": "pr:529",
-      "operation": "publish-exact-verdict-capture-proof",
-      "expectedHead": "1f47c54bccbe70937f233b646e6fd284e7d17e10",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:41:46.239Z",
-      "leaseUntil": "2026-12-20T18:01:46.239Z"
-    }
-  }
+  "leases": {}
 }
