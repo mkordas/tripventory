@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:521": {
-      "owner": "dot-remove-frozen-score-seed-count-1797779364546",
-      "key": "pr:521",
-      "operation": "remove-frozen-score-seed-count",
-      "expectedHead": "32216c2f3a06740f9b9a449153a99b8a5bde9a65",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:09:26.195Z",
-      "leaseUntil": "2026-12-20T15:29:26.195Z"
-    }
-  }
+  "leases": {}
 }
