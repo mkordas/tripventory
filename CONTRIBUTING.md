@@ -20,7 +20,7 @@ Example: `feat(flights): add flight by flight number (TV-104)`
 
 ## New product tasks
 
-A feature missing from the backlog may add a new ticket and its implementation in the same draft PR. Use a free TV number under normal coordination, and check the backlog, open PRs and active claims for overlap. In the ticket, state the user problem, the relevant [Product Vision](docs/product/PRODUCT_VISION.md) or accepted owner decision, scope and non-goals, dependencies, and testable acceptance criteria. Use the same ID in the PR and implementation status. Do not treat this as approval to change the vision or bypass release gates.
+A feature missing from the backlog may add a new ticket and its implementation in the same draft PR. Use a free TV number under normal coordination, and check the backlog, open PRs and active claims for overlap. In the ticket, state the user problem, the relevant [Product Vision](docs/product/PRODUCT_VISION.md) or accepted owner decision, scope and non-goals, dependencies, and testable acceptance criteria. Use the same ID in the PR and implementation status. The same-PR path is only for authorized new work; it does not replace `/next` or `--claim-direct` for an existing ticket, or let a contributor claim work already in progress. Do not treat this as approval to change the vision or bypass release gates.
 
 ## Behavioral review gate
 
