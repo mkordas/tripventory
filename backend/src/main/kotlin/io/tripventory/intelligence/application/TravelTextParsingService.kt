@@ -77,7 +77,8 @@ class TravelTextParsingService(
             val details = visitDetails(visit)
             if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
         }
-        return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), extracted.transcript)
+        val transcript = extracted.transcript.takeIf { audio != null && source != ProposalSource.BOOKING }
+        return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), transcript)
     }
 
     private fun passengerNameVerdict(

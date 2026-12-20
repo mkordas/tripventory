@@ -68,7 +68,9 @@ class GeminiTravelParserAdapter(
             "generationConfig" to mapOf("temperature" to 0, "responseMimeType" to "application/json")
         )
         val body = post(request) ?: throw TravelTextExtractionException("The travel parser returned nothing")
-        return parse(body, objectMapper)
+        val parsed = parse(body, objectMapper)
+        // A pasted text response never needs a transcript, even if the provider echoes one.
+        return if (audio == null) parsed.copy(transcript = null) else parsed
     }
 
     private fun userParts(text: String, audio: AudioClip?): List<Map<String, Any>> = buildList {

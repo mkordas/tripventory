@@ -74,9 +74,11 @@ class GeminiTravelParserAdapterTravelParserTest {
     @Test
     fun `reads passenger given names when stated`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
-            .andRespond(withSuccess(answer("""{"flights":[{"originIata":"WAW","destinationIata":"FRA","departureDate":"2024-05-01","passengerNames":["Łukasz Nowak","Maria Kowalska"]}]}"""), MediaType.APPLICATION_JSON))
+            .andRespond(withSuccess(answer("""{"flights":[{"originIata":"WAW","destinationIata":"FRA","departureDate":"2024-05-01","passengerNames":["Łukasz Nowak","Maria Kowalska"]}],"transcript":"Synthetic pasted booking for Łukasz Nowak"}"""), MediaType.APPLICATION_JSON))
 
-        assertEquals(listOf("Łukasz Nowak", "Maria Kowalska"), adapter.extract("x").flights.single().passengerNames)
+        val parsed = adapter.extract("x")
+        assertEquals(listOf("Łukasz Nowak", "Maria Kowalska"), parsed.flights.single().passengerNames)
+        assertNull(parsed.transcript, "A text import must not echo the model transcript")
     }
 
     @Test
