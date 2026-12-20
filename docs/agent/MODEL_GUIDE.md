@@ -222,7 +222,7 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual model and effort in the claim metadata. Do not quote invented rates.
+- Record the actual effort in claim metadata; keep the routed model private for new claims. Do not rewrite an existing claim block or quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
   claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
   show the model as `withheld`, so new reports group by profile and effort; per-model attribution comes only

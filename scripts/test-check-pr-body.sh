@@ -79,4 +79,15 @@ case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_bloc
 git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
 git -C "$repo" rm -q "$status" && git -C "$repo" commit -qm 'accidental status removal' || exit 1
 case_history "missing status file on head" 1 "$preamble$claim_block" "$fixture_base"
+# A branch already claimed before rollout must retain the original value.
+git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
+old_block="${claim_block/withheld/legacy-model}"
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$old_block" || exit 1
+case_history "pre-rollout named claim stays valid unchanged" 0 "$preamble$old_block" "$fixture_base"
+case_history "pre-rollout body cannot rewrite model" 1 "$preamble$claim_block" "$fixture_base"
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'changed model in status' || exit 1
+case_history "pre-rollout status cannot rewrite model" 1 "$preamble$old_block" "$fixture_base"
+
 exit "$fail"
