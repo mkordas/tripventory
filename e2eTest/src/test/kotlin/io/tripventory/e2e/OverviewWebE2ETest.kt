@@ -765,8 +765,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `first recorded attraction shows the ink-in moment at both viewport sizes`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
-        page.navigate("$webBaseUrl/#/explore")
-        openCollectedCountryFixtureSight()
+        // Use the canonical curated fixture with a shipped, owner-approved SVG;
+        // the Colosseum scenarios below still cover the fallback emblem.
+        val matterhornId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
+        page.navigate("$webBaseUrl/#/explore/$matterhornId")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-mark-visited").clickComposeInMainList()
         page.locator("#checkin-confirm").clickComposeInMainList()
@@ -781,6 +784,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         assertThat(moment).isVisible()
         assertThat(art).isVisible()
+        val actualArtwork = moment.locator("#ink-in-art-$matterhornId-inked")
+        assertThat(actualArtwork).isVisible()
         page.waitForCondition { artworkCentered() }
         assertThat(continueButton).isEnabled()
         assertThat(moment.locator("#ink-in-postcard")).isDisabled()
@@ -798,6 +803,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 card.x + card.width <= viewport.width + 1 &&
                 action.y + action.height <= viewport.height + 1 && continueButton.isEnabled() && artworkCentered()
         }
+        assertThat(actualArtwork).isVisible()
         captureEvidence("ink-in-first-visit-phone")
         continueButton.clickCompose()
         assertThat(moment).hasCount(0)
