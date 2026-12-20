@@ -1,3 +1,3 @@
-# Spring Boot loads structured logging customizers from spring.factories (not as beans).
-org.springframework.boot.logging.structured.StructuredLoggingJsonMembersCustomizer=\
-  io.tripventory.backend.observability.PiiRedactingJsonMembersCustomizer
+# Spring Boot discovers the redaction installer from spring.factories: it wraps every log appender once logging is set up.
+org.springframework.context.ApplicationListener=\
+  io.tripventory.backend.observability.RedactingLogInstaller

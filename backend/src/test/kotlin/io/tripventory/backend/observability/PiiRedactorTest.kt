@@ -1,6 +1,8 @@
 package io.tripventory.backend.observability
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class PiiRedactorTest {
@@ -34,19 +36,19 @@ class PiiRedactorTest {
 class PiiRedactorCoordinatePnrTest {
     @Test
     fun redactsCoordinatePairsInQueryLabelledAndSpaceForms() {
-        assertEquals("lat=[redacted-coordinates]", PiiRedactor.redact("lat=48.8566&lon=2.3522"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566 2.3522"))
-        assertEquals("lat: [redacted-coordinates]", PiiRedactor.redact("lat: 48.8566, lon: 2.3522"))
-        assertEquals("lat [redacted-coordinates]", PiiRedactor.redact("lat 48.8566 lon 2.3522"))
+        assertCoordinatesHidden("lat=48.8566&lon=2.3522")
+        assertCoordinatesHidden("48.8566 2.3522")
+        assertCoordinatesHidden("lat: 48.8566, lon: 2.3522")
+        assertCoordinatesHidden("lat 48.8566 lon 2.3522")
     }
 
     @Test
     fun redactsDegreeAndEncodedSeparatorForms() {
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566°N, 2.3522°E"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C2.35222"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2c2.35222"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%252C2.35222"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C%202.35222"))
+        assertCoordinatesHidden("48.8566°N, 2.3522°E")
+        assertCoordinatesHidden("48.85661%2C2.35222")
+        assertCoordinatesHidden("48.85661%2c2.35222")
+        assertCoordinatesHidden("48.85661%252C2.35222")
+        assertCoordinatesHidden("48.85661%2C%202.35222")
     }
 
     @Test
@@ -86,4 +88,11 @@ class PiiRedactorShareTokenTest {
     fun redactsBearerTokensWithColons() {
         assertEquals("Bearer [redacted]", PiiRedactor.redact("Bearer abc:def"))
     }
+}
+
+/** Coordinate values are gone: no decimal number with two or more decimals survives, and the marker is there. */
+private fun assertCoordinatesHidden(input: String) {
+    val out = PiiRedactor.redact(input)
+    assertFalse(Regex("""\d+[.,]\d{2,}""").containsMatchIn(out), "coordinate visible in: $out")
+    assertTrue(out.contains("[redacted-coordinates]"), out)
 }

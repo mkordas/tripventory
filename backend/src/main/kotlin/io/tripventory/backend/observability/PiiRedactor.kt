@@ -1,34 +1,8 @@
 package io.tripventory.backend.observability
 
-import ch.qos.logback.classic.spi.ILoggingEvent
-import org.springframework.boot.json.JsonWriter
-import org.springframework.boot.logging.structured.StructuredLoggingJsonMembersCustomizer
-import java.util.function.UnaryOperator
-
 /**
- * Rewrites personal data out of structured (ECS) log output: message and exception text only.
- * Registered in META-INF/spring.factories, which is how Spring Boot discovers logging customizers.
- * Request bodies and the `Authorization` / `Tripventory-Live-Link` headers are never logged, so they are not handled here.
- */
-class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer<ILoggingEvent> {
-    override fun customize(members: JsonWriter.Members<ILoggingEvent>) {
-        members.applyingValueProcessor(
-            JsonWriter.ValueProcessor.of(
-                String::class.java,
-                UnaryOperator<String?> { text -> text?.let { PiiRedactor.redactForLog(it) } }
-            )
-                .whenHasPath { path -> path.toUnescapedString() in REDACTED_PATHS }
-        )
-    }
-
-    companion object {
-        /** ECS fields that carry free text: the log message and the exception message and stack trace. */
-        val REDACTED_PATHS: Set<String> = setOf("message", "error.message", "error.stack_trace")
-    }
-}
-
-/**
- * Pure text redaction, shared by the JSON customizer, the access line and the tests.
+ * Pure text redaction, the only redaction implementation. Logging calls it through RedactingLogAppender (for every log
+ * format) and the access line calls it through the same logger, so no output path has its own rules.
  * Patterns cover raw and percent-encoded forms, because request paths are logged raw.
  * Rules are applied in order; each one replaces only what it matches.
  */
@@ -64,8 +38,6 @@ object PiiRedactor {
     private const val GAP = """(?:[^\p{L}\p{N}.]|$ENCODED_SEPARATOR)*"""
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:$GAP(?:[=:]|%3[Dd]|%3[Aa]))?$GAP)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
-    private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
-    private const val DECIMAL_COMMA = """-?\d{1,3},\d{3,}"""
     // An explicitly labelled value may have two decimals ("lat=50.12").
     private const val LABELLED_DECIMAL = """-?\d{1,3}[.,]\d{2,}"""
 
@@ -86,18 +58,10 @@ object PiiRedactor {
     private val SURVIVING_ESCAPE = Regex("%[0-9A-Fa-f]{2}")
     private const val REDACTED_ENCODED_LINE = "[redacted-encoded-line]"
 
-    // A lone three-decimal value left after a pair split ("1.000 50.0612,19.9372") is redacted too: the partner of a
-    // coordinate must never remain visible on its own.
-    private val DECIMAL_SINGLE = Regex("""(?<!\d)-?\d{1,3}\.\d{3,}(?!\d)""")
-
-    // Decimal pairs: separator, optional labels after either value, degree signs and compass letters.
-    private val DECIMAL_PAIR = Regex(
-        """(?<![\d.])$DECIMAL$DEGREES(?:\s*(?<![\p{L}])[A-Za-z]{1,12}(?![\p{L}]))?$SEPARATOR$LABEL?$DECIMAL$DEGREES"""
-    )
-
-    // Decimal-comma pairs need three or more decimals. This also matches some thousands ("1,000 2,000"): over-redaction
-    // is preferred to showing a coordinate.
-    private val DECIMAL_COMMA_PAIR = Regex("""(?<![\d,])$DECIMAL_COMMA$DEGREES$SEPARATOR$DECIMAL_COMMA$DEGREES""")
+    // Any coordinate-like number with three or more decimals, with its degree sign or compass letter. A pair is two such
+    // numbers, so each member is redacted on its own: the partner of a coordinate never remains visible.
+    // Decimal-comma values also match some thousands ("1,000 2,000"): over-redaction is preferred to showing a coordinate.
+    private val DECIMAL_COORDINATE = Regex("""(?<!\d)-?\d{1,3}[.,]\d{3,}(?!\d)$DEGREES""")
 
     // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
@@ -226,9 +190,7 @@ object PiiRedactor {
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)
         result = BEARER.replace(result, "Bearer [redacted]")
         result = EMAIL.replace(result, REDACTED_EMAIL)
-        result = DECIMAL_PAIR.replace(result, REDACTED_COORDINATES)
-        result = DECIMAL_COMMA_PAIR.replace(result, REDACTED_COORDINATES)
-        result = DECIMAL_SINGLE.replace(result, REDACTED_COORDINATES)
+        result = DECIMAL_COORDINATE.replace(result, REDACTED_COORDINATES)
         result = LABELLED_COORDINATE.replace(result) { match -> match.groupValues[1] + REDACTED_COORDINATES }
         result = PNR.replace(result) { match -> match.groupValues[1] + REDACTED_BOOKING }
         result = BASE64URL_43.replace(result) { match ->
