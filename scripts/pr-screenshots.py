@@ -544,30 +544,123 @@ def validate_files(directory, plan):
     if expected != actual:
         raise ValueError(f"Screenshot mismatch: missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
 
+KOTLIN_CHECKPOINT_TOKEN = re.compile(
+    r'//[^\n]*|/\*|"""|["\x27]|\x60[^\x60]*\x60|[A-Za-z_][A-Za-z_0-9]*|[{}@(),.:=]'
+)
+BLOCK_COMMENT_EDGE = re.compile(r"/\*|\*/")
+
+
+def kotlin_block_comment_end(source, offset):
+    depth = 1
+    while depth and (edge := BLOCK_COMMENT_EDGE.search(source, offset)):
+        depth += 1 if edge[0] == "/*" else -1
+        offset = edge.end()
+    return len(source) if depth else offset
+
+
+def kotlin_quoted_end(source, offset, quote, nesting=0):
+    """Skip a Kotlin literal, including nested quotes inside a string template."""
+    if nesting == 32:
+        raise ValueError("Too many nested Kotlin strings while locating screenshot owners")
+    while offset < len(source):
+        if source.startswith(quote, offset):
+            end = offset + len(quote)
+            if quote == '"""':
+                while end < len(source) and source[end] == '"':
+                    end += 1
+            return end
+        if quote != '"""' and source[offset] == "\\":
+            offset += 2
+        elif quote != "'" and source.startswith("${", offset):
+            depth = 1
+            offset += 2
+            while depth and (match := KOTLIN_CHECKPOINT_TOKEN.search(source, offset)):
+                token = match[0]
+                offset = match.end()
+                if token in ('"', "'", '"""'):
+                    offset = kotlin_quoted_end(source, offset, token, nesting + 1)
+                elif token == "/*":
+                    offset = kotlin_block_comment_end(source, offset)
+                elif token in ("{", "}"):
+                    depth += 1 if token == "{" else -1
+            if depth:
+                return len(source)
+        else:
+            offset += 1
+    return len(source)
+
+
+def kotlin_checkpoint_tokens(source):
+    """Treat comments and string contents as opaque when locating literal capture calls."""
+    offset = 0
+    while match := KOTLIN_CHECKPOINT_TOKEN.search(source, offset):
+        token = match[0]
+        offset = match.end()
+        if token.startswith("//"):
+            continue
+        if token == "/*":
+            offset = kotlin_block_comment_end(source, offset)
+            continue
+        if token in ('"', "'", '"""'):
+            offset = kotlin_quoted_end(source, offset, token)
+            token = source[match.start():offset]
+        yield token
+
+
 def scenario_owners(root):
-    """Build the checkpoint-to-JUnit-method index, rejecting ambiguous owners."""
+    """Index literal capture calls inside the lexical body of annotated JUnit methods."""
     owners = {}
     for path in sorted(root.glob("*WebE2ETest.kt")):
+        tokens = list(kotlin_checkpoint_tokens(path.read_text(encoding="utf-8")))
+        depth = 0
+        test_depth = None
         method = None
-        in_block_comment = False
-        for line in path.read_text().splitlines():
-            candidate = line.lstrip()
-            if in_block_comment or candidate.startswith("/*"):
-                in_block_comment = "*/" not in candidate
-                continue
-            if candidate.startswith("//"):
-                continue
-            match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
-            if match:
-                method = path.stem + "." + match[1]
-            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', line)
-            responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
-            for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
-                if not method or view in owners:
-                    raise ValueError("Ambiguous checkpoint owner: " + view)
-                owners[view] = method
+        method_depth = None
+        in_body = False
+        for index, token in enumerate(tokens):
+            if token == "@":
+                end = index + 1
+                while end + 2 < len(tokens) and tokens[end + 1] == ".":
+                    end += 2
+                if end < len(tokens) and tokens[end] == "Test":
+                    test_depth = depth
+            elif token == "fun":
+                if test_depth == depth and index + 2 < len(tokens):
+                    name = tokens[index + 1]
+                    if name.startswith("\x60") and tokens[index + 2] == "(":
+                        method, method_depth, in_body = path.stem + "." + name[1:-1], depth, False
+                if test_depth == depth:
+                    test_depth = None
+            elif token == "{":
+                if method is not None and depth == method_depth:
+                    in_body = True
+                depth += 1
+            elif token == "}":
+                depth -= 1
+                if method is not None and in_body and depth == method_depth:
+                    method, method_depth, in_body = None, None, False
+                if test_depth is not None and test_depth > depth:
+                    test_depth = None
+            elif in_body and token in ("captureEvidence", "captureResponsiveEvidence"):
+                expected = 1 if token == "captureEvidence" else 2
+                args = tokens[index + 1:index + 2 * expected + 3]
+                if not args or args[0] != "(":
+                    continue
+                views = []
+                for i in range(expected):
+                    pair = args[1 + 2 * i:3 + 2 * i]
+                    if len(pair) != 2 or pair[1] not in (",", ")") or (i < expected - 1 and pair[1] != ","):
+                        break
+                    raw = pair[0]
+                    if not raw.startswith('"') or not raw.endswith('"') or not ID.fullmatch(raw[1:-1]):
+                        break
+                    views.append(raw[1:-1])
+                if len(views) == expected:
+                    for view in views:
+                        if view in owners:
+                            raise ValueError("Ambiguous checkpoint owner: " + view)
+                        owners[view] = method
     return owners
-
 
 def filters_from_owners(owners, views):
     missing = set(views) - owners.keys()

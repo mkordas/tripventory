@@ -10,11 +10,12 @@ SCRIPT = Path(__file__).resolve().parents[1] / "pr-screenshots.py"
 
 
 class ScreenshotOwnerFieldTest(unittest.TestCase):
-    def run_field(self, spec, capture, *flags):
+    def run_field(self, spec, capture, *flags, annotated=True):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             (root / "ExampleWebE2ETest.kt").write_text(
-                "fun `current phone fixture`() {\n" + capture + "\n}\n", encoding="utf-8"
+                ("@Test\n" if annotated else "") + "fun `current phone fixture`() {\n" + capture + "\n}\n",
+                encoding="utf-8",
             )
             body = root / "body.md"
             body.write_text(f"Screenshots: {spec}\n", encoding="utf-8")
@@ -43,6 +44,26 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
             with self.subTest(capture=capture):
                 result = self.run_field("flight-list-phone", capture, "--check-owners")
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn("No scenario for flight-list-phone", result.stderr)
+
+    def test_plain_backticked_function_is_not_a_test(self):
+        result = self.run_field("flight-list-phone", 'captureEvidence("flight-list-phone")',
+                                "--check-owners", annotated=False)
+        self.assertIn("No scenario for flight-list-phone", result.stderr)
+
+    def test_helper_after_test_does_not_inherit_owner(self):
+        result = self.run_field("flight-list-phone", 'println("test")\n}\n'
+                                'private fun helper() {\n    captureEvidence("flight-list-phone")',
+                                "--check-owners")
+        self.assertIn("No scenario for flight-list-phone", result.stderr)
+
+    def test_inline_comment_or_string_is_not_executable_capture(self):
+        for capture in (
+            'val placeholder = 1 // captureEvidence("flight-list-phone")',
+            'val placeholder = """captureEvidence("flight-list-phone")"""',
+        ):
+            with self.subTest(capture=capture):
+                result = self.run_field("flight-list-phone", capture, "--check-owners")
                 self.assertIn("No scenario for flight-list-phone", result.stderr)
 
     def test_auto_cannot_look_like_a_successful_owner_check(self):
