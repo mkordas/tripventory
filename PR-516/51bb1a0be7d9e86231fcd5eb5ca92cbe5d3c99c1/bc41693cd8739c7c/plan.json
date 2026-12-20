@@ -1,0 +1,47 @@
+{
+  "pr": 516,
+  "head": "51bb1a0be7d9e86231fcd5eb5ca92cbe5d3c99c1",
+  "revision": "51bb1a0be7d9e86231fcd5eb5ca92cbe5d3c99c1",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
+    "trips-wide",
+    "trips-phone",
+    "wrapped-studio-cards-wide",
+    "wrapped-studio-share-only-me-wide",
+    "wrapped-studio-share-prepared-phone",
+    "wrapped-studio-share-copy-confirmation-phone",
+    "wrapped-studio-video-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/WorldCountriesCard.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "trips-wide": "desktop",
+    "trips-phone": "mobile",
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-share-only-me-wide": "desktop",
+    "wrapped-studio-share-prepared-phone": "mobile",
+    "wrapped-studio-share-copy-confirmation-phone": "mobile",
+    "wrapped-studio-video-wide": "desktop"
+  },
+  "key": "bc41693cd8739c7c"
+}
