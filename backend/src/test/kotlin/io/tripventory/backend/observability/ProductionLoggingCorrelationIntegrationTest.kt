@@ -27,8 +27,8 @@ import java.util.concurrent.Executors
 
 /**
  * Runs the production `prod` profile (ECS console output from application.yml) against a real HTTP server.
- * Only one Spring context with logging in this JVM test class set: the local profile is checked by the YAML contract test,
- * because logging state is JVM-global and a second context would reconfigure it.
+ * Logging state is JVM-global, so another context with different logging config could flip the output format.
+ * Every assertion on log content first checks that ECS lines exist, so a flip fails loudly instead of passing vacuously.
  */
 @ExtendWith(OutputCaptureExtension::class)
 @SpringBootTest(classes = [CorrelationProbeApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -50,6 +50,19 @@ class ProductionLoggingCorrelationIntegrationTest {
         output.lineSequence().filter { it.startsWith("{\"@timestamp\"") }.map { objectMapper.readTree(it) }.toList()
 
     private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
+
+    /**
+     * The access line is written in the filter's finally block, which can run just after the client has received
+     * the response. Poll for it with a bounded timeout instead of reading the output once.
+     */
+    private fun awaitLine(output: CapturedOutput, predicate: (JsonNode) -> Boolean): JsonNode {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (true) {
+            ecsOutput(output).firstOrNull(predicate)?.let { return it }
+            check(System.nanoTime() < deadline) { "no matching ECS line; output: ${output.all.takeLast(800)}" }
+            Thread.sleep(10)
+        }
+    }
 
     /** Each assertion on log content first proves the production ECS formatter is the active one. */
     private fun ecsOutput(output: CapturedOutput): List<JsonNode> {
@@ -102,12 +115,24 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         get("/test/fail?x=secret-query-value", requestId)
 
-        val lines = ecsOutput(output)
-        val access = lines.single { messageOf(it)?.startsWith("GET /test/fail 500 ") == true }
-        val error = lines.single { messageOf(it)?.startsWith("Unhandled API error") == true }
+        val access = awaitLine(output) { messageOf(it)?.startsWith("GET /test/fail 500 ") == true }
+        val error = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
         assertEquals(requestId, access["requestId"].asText())
         assertEquals(requestId, error["requestId"].asText())
         assertFalse(output.all.contains("secret-query-value"), "query string must never be logged")
+    }
+
+    @Test
+    fun shareTokenInThePathNeverReachesTheLog(output: CapturedOutput) {
+        val token = "tvs_snap_Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
+
+        val response = get("/test/snap/$token", UUID.randomUUID().toString())
+
+        assertEquals(200, response.statusCode())
+        val access = awaitLine(output) { messageOf(it)?.startsWith("GET /test/snap/") == true }
+        assertTrue(Regex("GET /test/snap/\\[redacted-token\\] 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
+        assertFalse(output.all.contains(token), "share token leaked into the log")
+        assertFalse(output.all.contains("Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"), "token body leaked")
     }
 
     @Test

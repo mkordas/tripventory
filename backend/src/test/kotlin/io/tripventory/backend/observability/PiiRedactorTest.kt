@@ -49,3 +49,24 @@ class PiiRedactorReviewCasesTest {
         assertEquals("[redacted-email]", PiiRedactor.redact("o'brien@example.com"))
     }
 }
+
+class PiiRedactorSecondReviewCasesTest {
+    @Test
+    fun redactsSharePrefixedTokensInPaths() {
+        val token = "tvs_snap_Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
+        assertEquals("GET /api/v1/public/snapshots/[redacted-token] 200", PiiRedactor.redact("GET /api/v1/public/snapshots/$token 200"))
+    }
+
+    @Test
+    fun redactsCoordinatesWithLabelsDegreesAndEncodedCommas() {
+        assertEquals("lat: [redacted-coordinates]", PiiRedactor.redact("lat: 48.8566, lon: 2.3522"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566°N, 2.3522°E"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C2.35222"))
+    }
+
+    @Test
+    fun redactsTypographicPnrQuotesAndUnusualEmailLocalParts() {
+        assertEquals("PNR ‘[redacted]’", PiiRedactor.redact("PNR ‘ABC123’"))
+        assertEquals("[redacted-email]", PiiRedactor.redact("a!b@x.com"))
+    }
+}

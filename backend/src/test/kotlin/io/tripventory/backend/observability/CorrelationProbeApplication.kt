@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
@@ -32,6 +33,9 @@ class CorrelationProbeController {
         log.info("echo tag={} owner=person@example.com", tag)
         return tag
     }
+
+    @GetMapping("/test/snap/{token}")
+    fun snap(@PathVariable token: String): String = token.length.toString()
 
     @GetMapping("/test/pii")
     fun pii(@RequestParam text: String): String = throw IllegalStateException(text)

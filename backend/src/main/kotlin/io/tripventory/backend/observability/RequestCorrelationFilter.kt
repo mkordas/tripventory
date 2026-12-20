@@ -1,5 +1,8 @@
 package io.tripventory.backend.observability
 
+import jakarta.servlet.AsyncEvent
+import jakarta.servlet.AsyncListener
+import jakarta.servlet.DispatcherType
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -13,7 +16,8 @@ import java.util.UUID
 
 /**
  * Adds a bounded, server-generated correlation ID to every HTTP request and its log context, and writes one
- * completion line per request (method, path without query, status, duration) under the same ID.
+ * completion line per request (method, redacted path without query, status, duration) under the same ID.
+ * Async requests log when the async context completes. Error dispatches and async dispatches reuse the request's ID.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 20)
@@ -23,7 +27,6 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         response: HttpServletResponse,
         filterChain: FilterChain
     ) {
-        // Error dispatches (e.g. forwards to /error) reuse the id of the original request, so their log lines still correlate.
         val requestId = (request.getAttribute(ATTRIBUTE) as? String) ?: run {
             val supplied = request.getHeader(HEADER)
             supplied?.takeIf(UUID_PATTERN::matches) ?: UUID.randomUUID().toString()
@@ -32,25 +35,44 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         response.setHeader(HEADER, requestId)
         MDC.put(MDC_KEY, requestId)
         val started = System.nanoTime()
+        var failure: Throwable? = null
         try {
             filterChain.doFilter(request, response)
+        } catch (error: Throwable) {
+            failure = error
+            throw error
         } finally {
-            // The query string is never logged: it can carry share tokens or other personal data.
-            if (!request.isAsyncStarted && request.dispatcherType == jakarta.servlet.DispatcherType.REQUEST) {
-                access.info(
-                    "{} {} {} {}ms",
-                    request.method,
-                    request.requestURI,
-                    response.status,
-                    (System.nanoTime() - started) / 1_000_000
-                )
+            if (request.dispatcherType == DispatcherType.REQUEST) {
+                if (request.isAsyncStarted) {
+                    request.asyncContext.addListener(AccessLogListener(requestId, response, started))
+                } else {
+                    logAccess(requestId, request, response.status, failure, started)
+                }
             }
             MDC.remove(MDC_KEY)
         }
     }
 
-    // Default skips ERROR dispatches, which would leave error-page log lines without a request id.
+    // Default skips ERROR and ASYNC dispatches, which would leave their log lines without a request id.
     override fun shouldNotFilterErrorDispatch(): Boolean = false
+
+    override fun shouldNotFilterAsyncDispatch(): Boolean = false
+
+    private class AccessLogListener(
+        private val requestId: String,
+        private val response: HttpServletResponse,
+        private val started: Long
+    ) : AsyncListener {
+        override fun onComplete(event: AsyncEvent) {
+            val request = event.asyncContext.request as HttpServletRequest
+            val completed = (event.suppliedResponse as? HttpServletResponse) ?: response
+            logAccess(requestId, request, completed.status, null, started)
+        }
+
+        override fun onTimeout(event: AsyncEvent) = Unit
+        override fun onError(event: AsyncEvent) = Unit
+        override fun onStartAsync(event: AsyncEvent) = Unit
+    }
 
     companion object {
         const val HEADER = "X-Request-Id"
@@ -58,5 +80,21 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         private const val ATTRIBUTE = "io.tripventory.requestId"
         private val access = LoggerFactory.getLogger("io.tripventory.access")
         private val UUID_PATTERN = Regex("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+
+        /**
+         * The query string is never logged. The path is passed through the same redactor as messages, because
+         * share tokens travel in paths (e.g. public snapshot links). An escaped exception is logged as 500.
+         */
+        private fun logAccess(requestId: String, request: HttpServletRequest, status: Int, failure: Throwable?, started: Long) {
+            val path = PiiRedactor.redact(request.requestURI)
+            val effectiveStatus = if (failure != null && status < 500) 500 else status
+            val elapsedMs = (System.nanoTime() - started) / 1_000_000
+            MDC.put(MDC_KEY, requestId)
+            try {
+                access.info("{} {} {} {}ms", request.method, path, effectiveStatus, elapsedMs)
+            } finally {
+                MDC.remove(MDC_KEY)
+            }
+        }
     }
 }

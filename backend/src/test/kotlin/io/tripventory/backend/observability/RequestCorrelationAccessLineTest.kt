@@ -1,0 +1,76 @@
+package io.tripventory.backend.observability
+
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import jakarta.servlet.FilterChain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
+import org.springframework.mock.web.MockAsyncContext
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
+
+
+class RequestCorrelationAccessLineTest {
+    private val filter = RequestCorrelationFilter()
+    private val logger = LoggerFactory.getLogger("io.tripventory.access") as Logger
+    private val appender = ListAppender<ILoggingEvent>()
+
+    @BeforeEach
+    fun attach() {
+        appender.start()
+        logger.addAppender(appender)
+    }
+
+    @AfterEach
+    fun detach() {
+        logger.detachAppender(appender)
+    }
+
+    private fun access(): List<String> = appender.list.filter { it.level == Level.INFO }.map { it.formattedMessage }
+
+    @Test
+    fun escapedExceptionIsLoggedAs500() {
+        val request = MockHttpServletRequest("GET", "/boom")
+        val chain = FilterChain { _, _ -> throw IllegalStateException("boom") }
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException::class.java) { filter.doFilter(request, MockHttpServletResponse(), chain) }
+
+        assertEquals(1, access().size)
+        assertTrue(access().single().startsWith("GET /boom 500 "), access().single())
+    }
+
+    @Test
+    fun asyncRequestLogsWhenItCompletesWithItsStatus() {
+        val request = MockHttpServletRequest("GET", "/async").apply { isAsyncSupported = true }
+        val response = MockHttpServletResponse()
+        val chain = FilterChain { req, res ->
+            (req as MockHttpServletRequest).startAsync()
+            (res as MockHttpServletResponse).status = 202
+        }
+
+        filter.doFilter(request, response, chain)
+        assertTrue(access().isEmpty(), "no line before the async context completes")
+
+        (request.asyncContext as MockAsyncContext).complete()
+
+        assertEquals(1, access().size)
+        assertTrue(access().single().startsWith("GET /async 202 "), access().single())
+    }
+
+    @Test
+    fun queryStringIsNeverLogged() {
+        val request = MockHttpServletRequest("GET", "/p").apply { queryString = "token=secret-value" }
+
+        filter.doFilter(request, MockHttpServletResponse(), FilterChain { _, _ -> })
+
+        assertFalse(access().single().contains("secret-value"))
+        assertTrue(access().single().startsWith("GET /p 200 "))
+    }
+}
