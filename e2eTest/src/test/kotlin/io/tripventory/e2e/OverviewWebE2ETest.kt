@@ -646,7 +646,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
         result.waitFor()
         val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickCompose()
+        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
