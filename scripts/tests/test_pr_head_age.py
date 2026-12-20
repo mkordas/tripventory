@@ -23,13 +23,21 @@ def pr(number, sha, *, draft=False):
 
 
 class PullRequestHeadAgeTest(unittest.TestCase):
-    def test_roster_only_uses_one_paged_read_and_skips_commit_reads(self):
+    def test_roster_only_reads_each_live_base_once_and_skips_commit_reads(self):
         main = MODULE["main"]
         first, second = pr(9, A, draft=True), pr(1, B)
-        first["base"]["sha"] = second["base"]["sha"] = C
+        first["base"]["sha"], second["base"]["sha"] = A, B
+        calls = []
+
+        def github(endpoint, **kwargs):
+            calls.append(endpoint)
+            if kwargs.get("paginated"):
+                return [[first], [second]]
+            return {"ref": "refs/heads/main", "object": {"type": "commit", "sha": C}}
+
         stdout = StringIO()
         with patch.dict(main.__globals__, {
-                "gh": lambda *_args, **_kw: [[first], [second]],
+                "gh": github,
                 "commit_clock": lambda *_args, **_kw: self.fail("unexpected commit lookup"),
         }), redirect_stdout(stdout):
             self.assertEqual(main(["--roster-only"]), 0)
@@ -37,14 +45,21 @@ class PullRequestHeadAgeTest(unittest.TestCase):
             {"number": 1, "head": B, "base": "main", "draft": False, "base_sha": C},
             {"number": 9, "head": A, "base": "main", "draft": True, "base_sha": C},
         ]})
+        self.assertEqual(calls, [
+            "repos/mkordas/tripventory/pulls?state=open&per_page=100",
+            "repos/mkordas/tripventory/git/ref/heads/main",
+        ])
 
-    def test_roster_rejects_missing_or_moving_base(self):
-        first, second = pr(1, A), pr(2, B)
-        with self.assertRaises(KeyError):
-            MODULE["roster"]([[first]])
-        first["base"]["sha"], second["base"]["sha"] = B, C
-        with self.assertRaisesRegex(ValueError, "base changed"):
-            MODULE["roster"]([[first], [second]])
+    def test_roster_rejects_moving_pr_and_mismatched_ref(self):
+        first, second = pr(1, A), pr(1, B)
+        with self.assertRaisesRegex(ValueError, "changed"):
+            MODULE["roster"]([[first], [second]], lambda _: C)
+        tip = MODULE["base_tip"]
+        with patch.dict(tip.__globals__, {"gh": lambda *_a, **_kw: {
+                "ref": "refs/heads/another", "object": {"type": "commit", "sha": A}
+        }}):
+            with self.assertRaisesRegex(ValueError, "unmatched target"):
+                tip("mkordas/tripventory", "main", timeout=1)
 
     def test_concatenated_rest_pages_use_only_supported_cli_flags(self):
         gh = MODULE["gh"]

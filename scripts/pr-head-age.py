@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import time
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -93,11 +94,10 @@ def commit_clock(repo, sha, *, allow_remote=True, deadline=None):
     return parse_time(data["commit"]["committer"]["date"])
 
 
-def pull_rows(pages, *, exact_base=False):
+def pull_rows(pages):
     if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
         raise ValueError("unexpected pull request pages")
     rows = {}
-    known_bases = {}
     for page in pages:
         for pr in page:
             number = pr["number"]
@@ -106,24 +106,30 @@ def pull_rows(pages, *, exact_base=False):
             row = (pr["head"]["sha"], pr["base"]["ref"], pr["draft"])
             if not isinstance(row[1], str) or not row[1].strip() or type(row[2]) is not bool:
                 raise ValueError("invalid PR base or draft metadata")
-            if exact_base:
-                base_sha = pr["base"]["sha"]
-                if not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in (row[0], base_sha)):
-                    raise ValueError("invalid PR head or base SHA")
-                if known_bases.setdefault(row[1], base_sha) != base_sha:
-                    raise ValueError("base changed during enumeration")
-                row += (base_sha,)
             if number in rows and rows[number] != row:
                 raise ValueError("pull request changed during enumeration")
             rows[number] = row
     return rows
 
 
-def roster(pages):
-    rows = pull_rows(pages, exact_base=True)
+def base_tip(repo, branch, *, timeout):
+    value = gh(f"repos/{repo}/git/ref/heads/{quote(branch, safe='/')}", timeout=timeout)
+    if value["ref"] != "refs/heads/" + branch or value["object"]["type"] != "commit":
+        raise ValueError("unmatched target branch")
+    sha = value["object"]["sha"]
+    if not isinstance(sha, str) or not SHA.fullmatch(sha):
+        raise ValueError("invalid target branch SHA")
+    return sha
+
+
+def roster(pages, lookup_base):
+    rows = pull_rows(pages)
+    if any(not isinstance(head, str) or not SHA.fullmatch(head) for head, _, _ in rows.values()):
+        raise ValueError("invalid PR head SHA")
+    tips = {branch: lookup_base(branch) for branch in sorted({row[1] for row in rows.values()})}
     return {"total": len(rows), "prs": [
-        dict(number=n, head=head, base=base, draft=draft, base_sha=base_sha)
-        for n, (head, base, draft, base_sha) in sorted(rows.items())
+        dict(number=n, head=head, base=base, draft=draft, base_sha=tips[base])
+        for n, (head, base, draft) in sorted(rows.items())
     ]}
 
 
@@ -181,7 +187,12 @@ def main(argv=None):
         pages = gh(f"repos/{args.repo}/pulls?state=open&per_page=100", paginated=True,
                    timeout=min(30, args.timeout))
         if args.roster_only:
-            result = roster(pages)
+            def resolve_base(branch):
+                budget = deadline - time.monotonic()
+                if budget <= 0:
+                    raise GitHubUnavailable("report time budget exhausted")
+                return base_tip(args.repo, branch, timeout=min(30, budget))
+            result = roster(pages, resolve_base)
         else:
             now = utc_now()
             result = inventory(pages, now, args.minutes,
