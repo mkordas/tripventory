@@ -49,6 +49,12 @@ Each friction source lands in exactly one dimension:
 - Use the existing same-subject anchors as numerical guardrails and cite comparable real places in the note when no close anchor exists. Do not compare an attraction with airport anchors, even as a proxy for an adventurous arrival. Maintain the existing anchors and formula in every batch; do not target a fixed distribution or promote every famous site.
 - Explain material dimension changes with concrete observable facts and the comparison, not a generic crowd/heat/remote-location note. If a claim or visit scope cannot be substantiated, leave it out or use UNKNOWN for insufficient evidence.
 
+### Coherent complexes and nested attractions
+
+A named attraction can be a coherent complex, archaeological park, historic district, garden, or publicly accessible landscape, not only an individual building. Rate the exact named parent independently when a normal, bounded visitor itinerary delivers a coherent encounter. A parent and its separately rated components are distinct subjects, not aliases; never copy a component's vector to its parent or sum component scores. Describe the ordinary route and exclude optional or separately accessed experiences unless explicitly within the defined scope. Compare complexes with comparable complexes, districts with districts, and individual monuments with individual monuments.
+
+Do not mark a coherent parent UNKNOWN merely because it contains several attractions or has a separately rated child. A geographically dispersed serial collection without a coherent visitor itinerary still requires separately identified components. Unverified access, actual closure, unresolved identity and insufficient evidence remain legitimate UNKNOWN reasons. Do not silently rename a broad catalogue identity to a narrower component.
+
 ### Editorial calibration for standout experiences
 
 Write down the one scene, spatial encounter or sequence the visitor actually gets. Compare it with a strong same-type peer and with a more ordinary example. Then score the five dimensions separately, before looking at the weighted total. Their jobs differ:
