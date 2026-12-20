@@ -104,6 +104,11 @@ for browser in chromium firefox webkit; do
 done
 ```
 
+## Diagnose a Compose input miss before retrying
+
+- **Pointer in a scrollable dialog:** a visible accessibility node can still overlap a fixed footer. In the failing shard's trace, compare the actual pointer coordinates with the dialog's usable content area. If the event missed the action, use the existing bounded Compose scroll/click helpers with enough bottom inset to clear the footer. Keep one real click and assert that specific action's request or resulting state; do not make a second click or replace it with a synthetic DOM event.
+- **Keyboard after a responsive resize:** focus on the semantics overlay does not prove that the matching app control receives Enter. Check the focus target **and** the resulting app state (for example, new clipboard contents and no airport overlay). If the requirement is fresh desktop input rather than focus handoff across widths, open the same saved record at desktop width before using Tab and Enter. If handoff is the requirement, keep the resize in the test and fix the application instead.
+
 ## Demo data warning
 
 The local provider returns two synthetic, intentionally overlapping KRK-FRA candidates (`TV1001` and `TV1004`) for 15 June 2027. They exist to exercise browser selection and concurrency/conflict validation; they are not real airline timetable data.
