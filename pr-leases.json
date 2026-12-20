@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "test-engineering": {
+      "owner": "dot-test-engineering-1797761973317",
+      "key": "test-engineering",
+      "operation": "test(wrapped): settle the mobile Cards target once",
+      "expectedHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T10:19:35.006Z",
+      "leaseUntil": "2026-12-20T10:39:35.006Z"
+    }
+  }
 }
