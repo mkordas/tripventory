@@ -750,6 +750,16 @@ printf '# TV-209\n\n**Status:** PENDING: needs: ..\n' >"$rules/status/TV-209.md"
 expect_rules 2
 printf '# TV-209\n\n**Status:** PENDING: [status](https://other.example/docs/implementation/status/TV-209.md)\n' >"$rules/status/TV-209.md"
 expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: http://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://www.github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: [x](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md "status")\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: <https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md>\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: [x](https://other.example/docs/implementation/status/TV-209.md "status")\n' >"$rules/status/TV-209.md"
+expect_rules 0
 rm -f "$rules/status/TV-209.md"
 printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
 expect_rules 2

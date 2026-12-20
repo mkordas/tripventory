@@ -586,20 +586,20 @@ STATUS_EXTERNAL = re.compile(
 def names_external_dependency(line, ticket_id):
     # This is a syntax check, not validation of the existence or availability of a link.
     # A markdown link counts as its target: [label](url) -> url.
-    line = re.sub(r"\[[^\]]*\]\(([^)\s]+)\)", r"\1", line)
+    line = re.sub(r"\[[^\]]*\]\(\s*(\S+?)(?:\s+\"[^\"]*\")?\s*\)", r"\1", line)
     own_status_url = re.compile(
-        rf"^https://github\.com/mkordas/tripventory/(?:blob|tree)/\S+?/docs/implementation/status/{re.escape(ticket_id)}\.md(?:[?#]\S*)?$",
+        rf"^https?://(?:www\.)?github\.com/mkordas/tripventory/(?:blob|tree)/\S+?/docs/implementation/status/{re.escape(ticket_id)}\.md(?:[?#]\S*)?$",
         re.IGNORECASE,
     )
     for match in STATUS_EXTERNAL.finditer(line):
-        value = match.group(1) or match.group()
+        value = (match.group(1) or match.group()).strip("<>")
         # Compare the bare identifier: markdown wrapping and trailing punctuation are not part of it.
         bare = re.sub(r"[^A-Za-z0-9-]", "", value).strip("-")
         if not bare:
             continue
         if bare.upper() == ticket_id:
             continue
-        if value.lower().startswith(("https://", "http://")) and own_status_url.search(value.rstrip(")]`*_.,;:'\"")):
+        if value.lower().startswith(("https://", "http://")) and own_status_url.search(value.rstrip(")]`*_.,;:'\">")):
             continue
         return True
     return False
