@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ratings/airport-pool.tsv from a saved GET /api/v1/airports/snapshot JSON body (TV-1045)."""
+"""Build airport-pool.tsv from a saved GET /api/v1/airports/snapshot JSON body (TV-1045)."""
 from __future__ import annotations
 
 import argparse
@@ -86,7 +86,7 @@ def main() -> None:
     parser.add_argument("--snapshot", type=Path, required=True, help="Path to airports/snapshot JSON")
     parser.add_argument(
         "-o", "--output", type=Path,
-        default=Path(__file__).resolve().parent / "ratings" / "airport-pool.tsv",
+        default=Path(__file__).resolve().parent / "airport-pool.tsv",
     )
     parser.add_argument("--date", type=date.fromisoformat, default=None, help="Header date (ISO)")
     args = parser.parse_args()

@@ -130,7 +130,7 @@ def check_row(name, row, owner, anchor_ids, anchors):
 def load_batches(ratings_dir, owner, anchor_ids, anchors):
     rows, rubrics, seen = [], set(), {}
     for path in sorted(ratings_dir.glob("*.tsv")):
-        if path.name in ("manifest.tsv", "airport-pool.tsv"):
+        if path.name == "manifest.tsv":
             continue
         name = path.stem
         if name not in set(owner.values()):
