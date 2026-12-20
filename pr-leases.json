@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "test-engineering": {
+      "owner": "dot-test-engineering-1797754749938",
+      "key": "test-engineering",
+      "operation": "test(imports): prove the country suggestions read and retry occurred",
+      "expectedHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
+      "baseHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
+      "acquiredAt": "2026-12-20T08:19:11.881Z",
+      "leaseUntil": "2026-12-20T08:39:11.881Z"
+    }
+  }
 }
