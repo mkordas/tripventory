@@ -33,8 +33,15 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `clearing during the airport profile request leaves no stale error`() = withFailureArtifact {
         var profileRequested = false
-        // Intentionally keep the selected profile pending until Clear cancels it.
-        page.route("**/api/v1/airports/KRK") { profileRequested = true }
+        var profileCancelled = false
+        // Keep the real browser request pending; don't force a failure from the test.
+        val profilePath = "/api/v1/airports/KRK"
+        page.onRequestFailed { request ->
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith(profilePath)) {
+                profileCancelled = request.failure() in setOf("net::ERR_ABORTED", "Load request cancelled", "NS_BINDING_ABORTED")
+            }
+        }
+        page.route("**$profilePath") { profileRequested = true }
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-airport-tools").clickComposeInMainList()
         page.locator("#airport-search").scrollComposeInMainList()
@@ -46,6 +53,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         page.waitForCondition { profileRequested }
         page.locator("#airport-search-clear").clickComposeInMainList()
 
+        page.waitForCondition { profileCancelled }
         assertThat(loading).hasCount(0)
         assertThat(page.getByText("Could not load airport information.")).hasCount(0)
         assertThat(page.locator("#airport-search-clear")).hasCount(0)
