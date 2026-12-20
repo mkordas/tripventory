@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:504": {
-      "owner": "dot-visual-20261220-0334",
-      "key": "pr:504",
-      "operation": "frame-capture-overview-explore",
-      "expectedHead": "e7432cf61996ba1109967da1cda2f1f57af606c4",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T02:36:52.091Z",
-      "leaseUntil": "2026-12-20T02:56:52.091Z"
-    }
-  }
+  "leases": {}
 }
