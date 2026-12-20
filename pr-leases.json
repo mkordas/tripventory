@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:618": {
+      "owner": "dot-quality-gpx-guard-evidence-1797786051099",
+      "key": "pr:618",
+      "operation": "quality-gpx-guard-evidence",
+      "expectedHead": "51879a6efa645b537ec5fc44df7528ca4babd9fe",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:00:52.991Z",
+      "leaseUntil": "2026-12-20T17:20:52.991Z"
+    }
+  }
 }
