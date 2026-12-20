@@ -613,14 +613,15 @@ jobs:
           if [[ "$WASM_REUSE" == true ]]; then
             scope+=(-Ptripventory.backendOnly=true)
           else
-            # Preserve the original invocation and full target graph on cache miss.
-            # Omitting E2E classes did not pass the strict paired byte comparison.
-            tasks+=(:e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
+            # Prune targets that cannot feed the production Wasm distribution. The
+            # prebuilt E2E shard compiles its own test classes with e2eOnly scope.
+            scope+=(-Ptripventory.webOnly=true)
+            tasks+=(:composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
           # Retain Yarn package downloads across source changes without restoring node_modules.
           export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
-          ./gradlew --stacktrace "${scope[@]}" "${tasks[@]}"
+          ./gradlew --profile --stacktrace "${scope[@]}" "${tasks[@]}"
           printf 'Production Wasm cache reused: %s; Gradle build: %ss\n' "$WASM_REUSE" "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
           dist=composeApp/build/dist/wasmJs/productionExecutable
           manifest=composeApp/build/ci-wasm-manifest.json

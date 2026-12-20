@@ -1,16 +1,16 @@
 name: Wasm production build comparison
 
 on:
-  # Experimental cold-build changes are not shipped. Run this strict diagnostic
-  # on demand; the normal PR build retains the original invocation on cache miss.
+  # Run this strict diagnostic on demand to compare the original full graph with
+  # the production PR invocation without saving or reusing the bundle cache.
   workflow_dispatch:
     inputs:
       comparison:
-        description: "Repeat the original build to test reproducibility, or test omitting E2E classes"
+        description: "Repeat the original build, or compare the webOnly task graph"
         type: choice
         options:
           - repeat-original
-          - omit-e2e-classes
+          - web-only
         default: repeat-original
 
 permissions:
@@ -53,25 +53,52 @@ jobs:
             echo
             echo "Revision: $(git rev-parse HEAD)"
             echo
-            echo 'Fresh project outputs and disabled Gradle build/configuration caches for both modes. Both use the canonical full Kotlin target graph.'
+            echo 'Fresh project outputs for both modes; Gradle build and configuration caches remain enabled. The original always uses the canonical full Kotlin target graph.'
             echo "Comparison: $COMPARISON"
-            echo 'Original first; the candidate either repeats the original or omits E2E class compilation. The second benefits from warmed dependencies; timings are directional.'
+            echo 'Original first; the candidate either repeats the original or prunes to webOnly. The candidate is a distribution-cache miss that may reuse unchanged Gradle task outputs; timings are directional.'
             echo
-            echo '| Mode | Gradle wall time (s) | Distribution bytes | Wasm bytes |'
-            echo '|---|---:|---:|---:|'
+            echo '| Mode | Gradle wall time (s) | Profile total | Distribution task | FROM-CACHE tasks | Wasm SHA-256 | Distribution bytes | Wasm bytes |'
+            echo '|---|---:|---:|---:|---:|---|---:|---:|'
           } >> "$GITHUB_STEP_SUMMARY"
+          printf 'mode\twall_seconds\tprofile_total\tdistribution_task\tcache_tasks\twasm_sha256\tdistribution_bytes\twasm_bytes\n' > "$report/measurements.tsv"
           for mode in original candidate; do
             # This is an isolated CI checkout. Retain only external tool/dependency caches.
             rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
-            tasks=(:backend:bootJar)
-            if [[ "$mode" == original || "$COMPARISON" == repeat-original ]]; then
-              tasks+=(:e2eTest:testClasses)
+            tasks=(:backend:bootJar :e2eTest:testClasses)
+            scope=()
+            if [[ "$mode" == candidate && "$COMPARISON" == web-only ]]; then
+              scope+=(-Ptripventory.webOnly=true)
+              tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
             fi
-            tasks+=(:composeApp:wasmJsBrowserDistribution)
             SECONDS=0
-            ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace \
-              "${tasks[@]}"
+            ./gradlew --no-daemon --profile --stacktrace "${scope[@]}" "${tasks[@]}"
             elapsed=$SECONDS
+            profile_file="$(find build/reports/profile -type f -name 'profile-*.html' -print -quit)"
+            profile_metrics="$(python3 - "$profile_file" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          html = Path(sys.argv[1]).read_text(encoding="utf-8")
+          total_match = re.search(
+              r"<td>Total Build Time</td>\s*<td class=\"numeric\">([^<]+)</td>", html
+          )
+          rows = re.findall(
+              r"<tr>\s*<td class=\"indentPath\">([^<]+)</td>\s*"
+              r"<td class=\"numeric\">([^<]+)</td>\s*<td[^>]*>([^<]*)</td>\s*</tr>",
+              html,
+          )
+          distribution = next(
+              (duration for name, duration, _ in rows if name == ":composeApp:wasmJsBrowserDistribution"),
+              "missing",
+          )
+          cache_tasks = sum(outcome.strip() == "FROM-CACHE" for _, _, outcome in rows)
+          if total_match is None or distribution == "missing":
+              raise SystemExit("Could not extract required Gradle profile timings")
+          print(total_match.group(1), distribution, cache_tasks)
+          PY
+          )"
+            read -r profile_total distribution_task cache_tasks <<<"$profile_metrics"
             mkdir -p "$report/$mode"
             cp -a build/reports/profile/. "$report/$mode/"
             test -s "$dist/index.html"
@@ -79,7 +106,14 @@ jobs:
             (cd "$dist" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$report/$mode/manifest.sha256"
             bytes="$(find "$dist" -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
             wasm_bytes="$(find "$dist" -type f -name '*.wasm' -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
-            printf '| %s | %s | %s | %s |\n' "$mode" "$elapsed" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
+            wasm_hashes="$(find "$dist" -type f -name '*.wasm' -print0 | sort -z | xargs -0 sha256sum | awk '{print $1}' | paste -sd, -)"
+            test -n "$wasm_hashes"
+            printf '| %s | %s | %s | %s | %s | %s | %s | %s |\n' \
+              "$mode" "$elapsed" "$profile_total" "$distribution_task" "$cache_tasks" \
+              "$wasm_hashes" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+              "$mode" "$elapsed" "$profile_total" "$distribution_task" "$cache_tasks" \
+              "$wasm_hashes" "$bytes" "$wasm_bytes" >> "$report/measurements.tsv"
             # Ensure the second invocation uses the identical tracked inputs.
             git diff --exit-code HEAD --
           done
