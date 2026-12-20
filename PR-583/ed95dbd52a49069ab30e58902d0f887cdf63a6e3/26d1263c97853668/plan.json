@@ -1,0 +1,16 @@
+{
+  "pr": 583,
+  "head": "ed95dbd52a49069ab30e58902d0f887cdf63a6e3",
+  "revision": "ed95dbd52a49069ab30e58902d0f887cdf63a6e3",
+  "spec": "road-trip-gps-antimeridian-phone, road-trip-gps-antimeridian-zoom-phone",
+  "views": [
+    "road-trip-gps-antimeridian-phone",
+    "road-trip-gps-antimeridian-zoom-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-trip-gps-antimeridian-phone": "mobile",
+    "road-trip-gps-antimeridian-zoom-phone": "mobile"
+  },
+  "key": "26d1263c97853668"
+}
