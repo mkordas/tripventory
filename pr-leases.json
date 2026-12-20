@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync": {
-      "owner": "dot-test-engineering-1797759452375",
-      "key": "new:backlog-sync",
-      "operation": "docs(aviation): record merged Airport Passport verification",
-      "expectedHead": "0194a0e2d3bbe4625babba9126252f0deacfdc37",
-      "baseHead": "0194a0e2d3bbe4625babba9126252f0deacfdc37",
-      "acquiredAt": "2026-12-20T09:37:34.065Z",
-      "leaseUntil": "2026-12-20T09:57:34.065Z"
-    }
-  }
+  "leases": {}
 }
