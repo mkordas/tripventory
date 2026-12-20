@@ -275,17 +275,24 @@ internal fun EntityDetailPage(
                                                 val latitude = card.latitude
                                                 val longitude = card.longitude
                                                 if (latitude != null && longitude != null) {
-                                                    // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                                            .padding(vertical = 4.dp).testTag("entity-location")
+                                                    FlowRow(
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                     ) {
-                                                        Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                                        Text(
-                                                            strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                                        )
+                                                        // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                                                        Row(
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                                .padding(vertical = 4.dp).testTag("entity-location")
+                                                        ) {
+                                                            Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                                            Text(
+                                                                strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                                            )
+                                                        }
+                                                        if (card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE") {
+                                                            PlaceCoordinateCopy(card.id, latitude, longitude)
+                                                        }
                                                     }
                                                 }
                                                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }

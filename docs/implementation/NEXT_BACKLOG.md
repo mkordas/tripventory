@@ -4687,3 +4687,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+## Map-first Explore improvements
+
+### TV-1144 - Copy public attraction pin coordinates
+**IMPLEMENTED** · Med · XS · P2 · Depends: none · Lanes: explore/place-coordinate-copy
+- **Run:** code · Why: existing place card and clipboard pattern; phone and desktop evidence independently reviewed.
+- **Vision:** [Map-first Explore](../product/PRODUCT_VISION.md) and [OD-37/OD-58](../architecture/OWNER_DECISIONS.md). A traveller can paste the same public catalogue pin into another map or a message without retyping the displayed coordinates.
+- **Scope:** Only active attraction cards with valid coordinates. A separately labelled copy action writes locale-independent decimal degrees to the local clipboard; success appears only after confirmed write. Retain the map link.
+- **Non-goals:** No private/GPS positions, visit or score changes, public share links, new requests, routing, or changes to coordinates.
+- **Accept:** From Explore → attraction card, verify the existing map action and copy action coexist, clipboard contains only the pin, and missing/invalid coordinates are not copied. Use both phone and desktop Chromium plus applicable registered evidence.
