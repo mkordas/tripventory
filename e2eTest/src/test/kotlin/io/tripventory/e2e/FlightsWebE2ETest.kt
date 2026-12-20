@@ -1425,22 +1425,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         detailsToggle.clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
 
-        val takeoffChip = page.locator("#airport-passport-visit-takeoff")
-        revealBelow(takeoffChip)
-        takeoffChip.clickComposeInMainList()
-        val filteredFlights = page.locator("[id^='flight-item-']")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-            page.getByText("Flights shown: 3 / 4", Page.GetByTextOptions().setExact(true))
-        ).isVisible()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(filteredFlights).hasCount(3)
-        for (flightNumber in listOf("LO3001", "LO3003", "LO3004")) {
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-                filteredFlights.filter(Locator.FilterOptions().setHasText(flightNumber))
-            ).isVisible()
-        }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-            filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
-        ).hasCount(0)
         page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")
@@ -1480,5 +1464,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
             captureEvidence("airport-connections-phone")
         }
+
+        // Opening departures leaves the Passport, so check the connections above first.
+        page.setViewportSize(390, 844)
+        val takeoffChip = page.locator("#airport-passport-visit-takeoff")
+        revealBelow(takeoffChip)
+        takeoffChip.clickComposeInMainList()
+        val filteredFlights = page.locator("[id^='flight-item-']")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.getByText("Flights shown: 3 / 4", Page.GetByTextOptions().setExact(true))
+        ).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(filteredFlights).hasCount(3)
+        for (flightNumber in listOf("LO3001", "LO3003", "LO3004")) {
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                filteredFlights.filter(Locator.FilterOptions().setHasText(flightNumber))
+            ).isVisible()
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
+        ).hasCount(0)
     }
 }
