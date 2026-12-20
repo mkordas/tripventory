@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:506": {
-      "owner": "dot-unblock-airport-knowledge-research-1797765419491",
-      "key": "pr:506",
-      "operation": "unblock-airport-knowledge-research",
-      "expectedHead": "8ca12fbf82bba72cf73c8673407920b0e0c7c264",
-      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "acquiredAt": "2026-12-20T11:17:01.271Z",
-      "leaseUntil": "2026-12-20T11:37:01.271Z"
-    }
-  }
+  "leases": {}
 }
