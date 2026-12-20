@@ -187,6 +187,13 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
             assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
 
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy support code")
+            assertEquals(2, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
+            page.evaluate("() => { window.testSupportCopy.deny(); }")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
+
             page.evaluate("() => { delete navigator.clipboard.writeText; }")
             copy.clickComposeInMainList()
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")

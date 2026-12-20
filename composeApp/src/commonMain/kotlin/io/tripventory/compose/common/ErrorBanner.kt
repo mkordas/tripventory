@@ -107,6 +107,7 @@ internal fun ErrorBanner(
                     TextButton(
                         onClick = {
                             if (!copying) {
+                                result = null
                                 copying = true
                                 scope.launch(start = CoroutineStart.UNDISPATCHED) {
                                     try {
