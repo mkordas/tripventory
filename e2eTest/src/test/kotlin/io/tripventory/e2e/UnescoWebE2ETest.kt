@@ -208,7 +208,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("collections-related-unesco-phone")
         }
-        heritageDetails.locator("[id^=related-unesco-done-]").clickCompose(bottomInset = 112.0)
+        heritageDetails.locator("[id^=related-unesco-done-]").clickComposeInMainList()
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
