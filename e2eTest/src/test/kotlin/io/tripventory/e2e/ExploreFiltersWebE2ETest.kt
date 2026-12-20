@@ -96,6 +96,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
+        // The card exists during the empty/first layout. Wait for the loaded set
+        // before taking pointer coordinates for its disclosure.
+        val progress = page.locator("#world-set-progress-unesco-sights")
+        assertThat(progress).containsText(java.util.regex.Pattern.compile("/\\s*[1-9]\\d*"))
         page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
         page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
