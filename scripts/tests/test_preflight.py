@@ -100,6 +100,15 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("local-checks-executed", output)
         self.assertIn("digest-executed", output)
 
+    def test_rejects_duplicate_platform_flag_before_local_checks(self):
+        self.write("scripts/ci-changes.sh",
+                   "printf 'jvm=true\\nweb=false\\nandroid=false\\nios=false\\nui=false\\njvm=false\\n'\n")
+        self.commit("make classifier emit conflicting JVM flags")
+        output = self.preflight(1)
+        self.assertIn("FAIL invalid change classification", output)
+        self.assertNotIn("digest-executed", output)
+        self.assertNotIn("local-checks-executed", output)
+
     def test_summary_retains_full_log_and_disables_reruns(self):
         self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
 echo noisy-local-check
