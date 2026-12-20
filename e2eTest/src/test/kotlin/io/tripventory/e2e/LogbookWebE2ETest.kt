@@ -123,4 +123,36 @@ class LogbookWebE2ETest : WebE2ESupport() {
         page.locator("#logbook-on-this-day-entry").first().waitFor()
         assertThat(page.locator("#error-banner-retry")).hasCount(0)
     }
+    @Test
+    @Tag("smoke")
+    fun `a pending older page does not block pagination after an era switch`() = withFailureArtifact {
+        val pages = Pattern.compile(".*/api/v1/logbook(?:\\?.*)?$")
+        var pendingOldPage = false
+        fun reply(route: Route, json: String) {
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(json))
+        }
+        page.route(pages) { route ->
+            val url = route.request().url()
+            when {
+                "cursor=all-next" in url -> pendingOldPage = true
+                "cursor=era-next" in url -> reply(route, """{"entries":[{"activityId":"era-second","kind":"FLIGHT","title":"Era second page"}]}""")
+                "year=2020" in url -> reply(route, """{"entries":[{"activityId":"era-first","kind":"FLIGHT","title":"Era first page"}],"nextCursor":"era-next"}""")
+                else -> reply(route, """{"entries":[{"activityId":"all-first","kind":"FLIGHT","title":"All years page"}],"eras":[{"year":2020,"items":2,"cumulativeItems":2}],"nextCursor":"all-next"}""")
+            }
+        }
+
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val older = page.locator("#logbook-load-more")
+        assertThat(page.getByText("All years page")).isVisible()
+        older.clickComposeInMainList()
+        page.waitForCondition { pendingOldPage }
+        assertThat(older).isDisabled()
+        page.locator("#logbook-eras").getByText("2020 · 2").clickCompose()
+        assertThat(page.getByText("Era first page")).isVisible()
+        assertThat(older).isEnabled()
+        older.clickComposeInMainList()
+        assertThat(page.getByText("Era second page")).isVisible()
+        assertThat(page.getByText("All years page")).hasCount(0)
+    }
+
 }
