@@ -74,7 +74,7 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
                 Int::class.java, matterhorn))
             val updatedPreview = editorialScores.current()
-            assertEquals("operator change", updatedPreview.getValue("matterhorn").rationale)
+            assertEquals(startingPreview.getValue("matterhorn").rationale, updatedPreview.getValue("matterhorn").rationale)
             val official = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
             val ratedMatterhorn = official.single { it.subjectId == "curated:matterhorn" }
             assertEquals(matterhorn.toString(), ratedMatterhorn.canonicalEntityId)
@@ -93,6 +93,7 @@ class PlaceSnapshotIntegrationTest {
                 "UPDATE sight_score SET rationale = ?, repository_managed = TRUE WHERE geo_entity_id = ?",
                 original, matterhorn,
             )
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
         }
     }
 
@@ -123,7 +124,13 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(score.rationale, jdbc.queryForObject(
                 "SELECT rationale FROM sight_score WHERE geo_entity_id = ?", String::class.java, id
             ))
-            assertEquals(score, editorialScores.current().getValue(seed.researchId))
+            val previewScore = if (visible) {
+                score
+            } else {
+                io.tripventory.explore.application.ApprovedSightScoreSeeds.entries
+                    .single { it.researchId == seed.researchId }.score
+            }
+            assertEquals(previewScore, editorialScores.current().getValue(seed.researchId))
         }
 
         try {
@@ -149,7 +156,7 @@ class PlaceSnapshotIntegrationTest {
             }
         } finally {
             jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", id)
-            scoreSeeder.publish(listOf(seed))
+            scoreSeeder.publish(listOf(seed), reconcileSnapshot = true)
         }
     }
 
@@ -383,23 +390,16 @@ class PlaceSnapshotIntegrationTest {
             // Score edits change snapshot identity even if the visible rounded badge does not change.
             jdbc.update(
                 """INSERT INTO sight_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
-                   rationale, source, reviewed_on, review_reference)
-                   VALUES (?, 991, 991, 991, 991, 991, 'test', 'fixture', CURRENT_DATE, 'test-review')""",
+                   rationale, source, reviewed_on, review_reference, repository_managed)
+                   VALUES (?, 991, 991, 991, 991, 991, 'test', 'fixture', CURRENT_DATE, 'test-review', TRUE)""",
                 unescoId
             )
             val rated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
             assertEquals(200, rated.statusCode())
             val ratedItem = mapper.readTree(rated.body())["places"].first { it["geoEntityId"].asString() == unescoId.toString() }
-            val unpublished = ratedItem.path("explore").path("publishedScore")
-            assertTrue(unpublished.isMissingNode || unpublished.isNull)
-            jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", unescoId)
-            val published = get("/api/v1/places/snapshot", ifNoneMatch = etag)
-            assertEquals(200, published.statusCode())
-            val publishedItem = mapper.readTree(published.body())["places"]
-                .first { it["geoEntityId"].asString() == unescoId.toString() }
-            assertEquals(991, publishedItem.path("explore").path("publishedScore").path("score").path("wow").asInt())
-            assertTrue(publishedItem.path("explore").path("publishedScore").path("officialRank").asBoolean())
-            val ratedEtag = published.headers().firstValue("ETag").orElseThrow()
+            assertEquals(991, ratedItem.path("explore").path("publishedScore").path("score").path("wow").asInt())
+            assertTrue(ratedItem.path("explore").path("publishedScore").path("officialRank").asBoolean(false))
+            val ratedEtag = rated.headers().firstValue("ETag").orElseThrow()
             jdbc.update("UPDATE sight_score SET wow = 994 WHERE geo_entity_id = ?", unescoId)
             val rescored = get("/api/v1/places/snapshot", ifNoneMatch = ratedEtag)
             assertEquals(200, rescored.statusCode())

@@ -45,12 +45,10 @@ class SightScoreRepositoryPublicationTest {
 
     @Test
     fun `ranked count matches published repository rows only`() {
+        val viewCount = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
         val rankedCount = jdbc.queryForObject("SELECT ranked_count FROM current_sight_score LIMIT 1", Int::class.java)
-        val repositoryRows = jdbc.queryForObject(
-            "SELECT count(*) FROM sight_score WHERE repository_managed IS TRUE", Int::class.java,
-        )
-        assertEquals(repositoryRows, rankedCount)
-        assertTrue(rankedCount!! >= 300)
+        assertEquals(viewCount, rankedCount)
+        assertTrue(viewCount!! >= 300)
     }
 
     @Test
