@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:542": {
-      "owner": "dot-polish-overview-evidence-1797765145481",
-      "key": "pr:542",
-      "operation": "polish-overview-evidence",
-      "expectedHead": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
-      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "acquiredAt": "2026-12-20T11:12:27.251Z",
-      "leaseUntil": "2026-12-20T11:32:27.251Z"
-    }
-  }
+  "leases": {}
 }
