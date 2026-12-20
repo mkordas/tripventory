@@ -637,9 +637,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         if (context.browser()?.browserType()?.name() == "chromium") {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             val copyRoute = page.locator("#flight-detail-copy-route")
+            val routeResult = page.locator("#flight-detail-copy-route-result")
+            page.evaluate("() => navigator.clipboard.writeText('keep this clipboard text')")
+            page.evaluate("""
+                () => Object.defineProperty(navigator.clipboard, 'writeText', {
+                    configurable: true,
+                    value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                })
+            """.trimIndent())
+            try {
+                copyRoute.clickComposeInMainList()
+                assertThat(routeResult).hasText("Couldn’t copy the route.")
+                assertEquals("keep this clipboard text", page.evaluate("() => navigator.clipboard.readText()"))
+            } finally {
+                page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            }
             copyRoute.clickComposeInMainList()
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK → CDG" }
-            val routeResult = page.locator("#flight-detail-copy-route-result")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(routeResult).hasText("Route copied.")
             captureResponsiveEvidence("flight-copy-route-wide", "flight-copy-route-phone", routeResult)
         }
