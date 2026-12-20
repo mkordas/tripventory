@@ -51,6 +51,11 @@ while :; do
   fi
   deepen_attempts=$((deepen_attempts + 1))
   echo "privacy scan needs more history; deepening (step $deepen_attempts of 4)"
-  git -C "$root" fetch --no-tags --quiet --deepen=100 origin +refs/heads/main:refs/remotes/origin/main
-  git -C "$root" fetch --no-tags --quiet --deepen=100 origin "$(git -C "$root" rev-parse HEAD)" || true
+  git -C "$root" fetch --no-tags --quiet --deepen=100 origin +refs/heads/main:refs/remotes/origin/main || {
+    echo "FAILED privacy scan: could not deepen origin/main; history incomplete." >&2
+    exit 3
+  }
+  # The PR head may be unfetchable by SHA (for example a synthetic merge ref); the scan result stays the gate.
+  git -C "$root" fetch --no-tags --quiet --deepen=100 origin "$(git -C "$root" rev-parse HEAD)" \
+    || echo "note: deepening by HEAD SHA failed; relying on the scan result." >&2
 done
