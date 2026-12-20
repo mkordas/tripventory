@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "fix-0443",
+      "key": "pr:522",
+      "operation": "Extract ink-in feature host without relaxing 64 KB architecture guard",
+      "expectedHead": "5f9fca123ed84db4d48841c75ff0fbaadcebd6f9",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:45:07.844Z",
+      "leaseUntil": "2026-12-20T05:05:07.844Z"
+    }
+  }
 }
