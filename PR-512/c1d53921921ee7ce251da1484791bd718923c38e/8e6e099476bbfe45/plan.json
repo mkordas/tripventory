@@ -1,0 +1,20 @@
+{
+  "pr": 512,
+  "head": "c1d53921921ee7ce251da1484791bd718923c38e",
+  "revision": "c1d53921921ee7ce251da1484791bd718923c38e",
+  "spec": "airport-weather, airport-connections",
+  "views": [
+    "airport-weather-wide",
+    "airport-weather-phone",
+    "airport-connections-wide",
+    "airport-connections-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-connections-wide": "desktop",
+    "airport-connections-phone": "mobile",
+    "airport-weather-wide": "desktop",
+    "airport-weather-phone": "mobile"
+  },
+  "key": "8e6e099476bbfe45"
+}
