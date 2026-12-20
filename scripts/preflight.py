@@ -161,7 +161,10 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             "docs/legal/DATA_SOURCES.md",
             "composeApp/src/commonMain/composeResources/files/legal/",
             "backend/src/main/resources/catalogue/data-source-header-refs.tsv",
+            "backend/src/main/resources/catalogue/airport-passengers.tsv",
+            "backend/src/main/resources/catalogue/country-classifications.properties",
             "scripts/check-data-sources.py",
+            "scripts/tests/test_check_data_sources.py",
         )
         if any(path.startswith(data_prefixes) or path in {
                 "scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"

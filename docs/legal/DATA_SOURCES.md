@@ -13,6 +13,8 @@ Approved baseline sources are also listed in OD-06 (Wikidata, UNESCO coordinates
 | `wikidata` | `airport-passengers.tsv`, `sets/unesco-sites.tsv` |
 | `national_statistics` | `airport-passengers.tsv` |
 | `eurostat` | `airport-passengers.tsv` |
+| `aci_world` | `airport-passengers.tsv` |
+| `geonames` | `country-classifications.properties` |
 | `iso_3166_country_lists` | `country-classifications.properties` |
 | `unesco_datahub` | `sets/unesco-sites.tsv`, `sets/unesco-kinds.tsv` |
 | `unesco_cc` | `sets/unesco-sites.tsv` |
@@ -119,3 +121,9 @@ These sources are not named in catalogue headers but are included in the registe
 
 - When a catalogue header names a new upstream source, add a register row, a `### \`id\`` section here, and rows in `data-source-header-refs.tsv`, then run `python3 scripts/check-data-sources.py`.
 - When the owner resolves `UNESCO_LICENSE_REVIEW`, update `releaseBlockers` in `attributions.json`, this document, and the data-doctor review item in the same change set (owner approval required).
+
+### `aci_world`
+
+- **Source:** [Airports Council International World Data Center](https://aci.aero/resources/data-center/).
+- **Usage:** The airport-passenger catalogue header identifies ACI World among the publishers used for final figures. Preserve the exact source on each applicable row.
+- **Rights:** Terms for the cited publication are not verified here. This register entry is not a licence determination or permission to redistribute.

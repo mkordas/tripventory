@@ -4,6 +4,8 @@ source_id	catalogue_path
 wikidata	airport-passengers.tsv
 national_statistics	airport-passengers.tsv
 eurostat	airport-passengers.tsv
+aci_world	airport-passengers.tsv
+geonames	country-classifications.properties
 iso_3166_country_lists	country-classifications.properties
 unesco_datahub	sets/unesco-sites.tsv
 wikidata	sets/unesco-sites.tsv

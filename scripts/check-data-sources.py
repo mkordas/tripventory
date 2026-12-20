@@ -15,6 +15,10 @@ ATTRIBUTIONS = (
 DATA_SOURCES_MD = ROOT / "docs/legal/DATA_SOURCES.md"
 HEADER_REFS = CATALOGUE / "data-source-header-refs.tsv"
 REQUIRED_SOURCE_KEYS = ("id", "name", "license", "sourceUrl", "attribution", "shownIn")
+NAMED_HEADER_SOURCES = {
+    "airport-passengers.tsv": ("aci_world", re.compile(r"\bACI World\b", re.IGNORECASE)),
+    "country-classifications.properties": ("geonames", re.compile(r"\bGeoNames\b", re.IGNORECASE)),
+}
 
 
 def load_header_refs():
@@ -27,6 +31,22 @@ def load_header_refs():
         source_id, rel_path = line.split("\t", 1)
         rows.append((source_id.strip(), rel_path.strip()))
     return rows
+
+
+def missing_named_header_refs(catalogue, known_refs):
+    for rel_path, (source_id, marker) in NAMED_HEADER_SOURCES.items():
+        path = catalogue / rel_path
+        if not path.is_file():
+            continue
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                if not line.lstrip().startswith("#"):
+                    break
+                if marker.search(line) and (source_id, rel_path) not in known_refs:
+                    yield f"catalogue header names `{source_id}` without a reference: {rel_path}"
+                    break
 
 
 def section_present(markdown: str, source_id: str) -> bool:
@@ -96,6 +116,8 @@ def main() -> int:
             continue
         if source_id not in sources:
             failed.append(f"catalogue header source `{source_id}` ({rel_path}) not in attributions.json")
+
+    failed.extend(missing_named_header_refs(CATALOGUE, seen_refs))
 
     if failed:
         print_register_errors(failed)

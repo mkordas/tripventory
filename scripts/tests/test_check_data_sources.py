@@ -30,6 +30,21 @@ class CheckDataSourcesTest(unittest.TestCase):
         self.assertIn("OK", result.stdout)
 
 
+    def test_explicit_header_mentions_require_the_corresponding_refs(self):
+        check = runpy.run_path(str(SCRIPT))["missing_named_header_refs"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory)
+            (path / "airport-passengers.tsv").write_text("# ACI World final figures\ndata\n", encoding="utf-8")
+            (path / "country-classifications.properties").write_text("# Derived from GeoNames\ndata\n", encoding="utf-8")
+            mentioned = list(check(path, set()))
+            self.assertEqual(len(mentioned), 2)
+            self.assertIn("aci_world", mentioned[0])
+            self.assertIn("geonames", mentioned[1])
+            self.assertEqual(list(check(path, {
+                ("aci_world", "airport-passengers.tsv"),
+                ("geonames", "country-classifications.properties"),
+            })), [])
+
     def test_incomplete_or_duplicate_input_fails(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         with tempfile.TemporaryDirectory() as directory:
