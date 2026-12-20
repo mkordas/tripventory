@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:512": {
+      "owner": "dot-passport-new-flow-after-connections-1797746042983",
+      "key": "pr:512",
+      "operation": "passport-new-flow-after-connections",
+      "expectedHead": "2c1ea63c9d5c3f68c395ea44858c3dbcf8d0fa32",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T05:54:04.734Z",
+      "leaseUntil": "2026-12-20T06:14:04.734Z"
+    }
+  }
 }
