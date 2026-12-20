@@ -136,23 +136,37 @@ class AirportKnowledgeCatalogue private constructor(
          * with [AirportKnowledgeContentException] (a server fault). Any other exception, such as a database error from
          * [isActiveIata], propagates unchanged.
          */
-        fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean): AirportKnowledgeCatalogue = try {
-            fun text(path: String): String = read(path) ?: throw AirportKnowledgeContentException("Missing $path")
-            val keysByShard = SHIPPED_SHARDS.associateWith { shard ->
-                requireLocaleParity(
-                    shard,
-                    SHIPPED_LOCALES.associateWith { locale ->
-                        Utf8Properties.parseStrict(text("catalogue/airport-knowledge-i18n/$shard/$locale.properties")).keys
-                    },
-                )
+        fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean): AirportKnowledgeCatalogue {
+            // A failure from the ACTIVE check is a runtime error (for example a database failure), not packaged content:
+            // it is rethrown unchanged so the cache does not keep it.
+            var activeFailure: Throwable? = null
+            val checkActive: (String) -> Boolean = { iata ->
+                try {
+                    isActiveIata(iata)
+                } catch (e: Throwable) {
+                    activeFailure = e
+                    throw e
+                }
             }
-            parse(
-                shards = SHIPPED_SHARDS.map { AirportKnowledgeShard(it, text("catalogue/airport-knowledge/$it.tsv")) },
-                isActiveIata = isActiveIata,
-                hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
-            )
-        } catch (e: IllegalArgumentException) {
-            throw AirportKnowledgeContentException("Airport Knowledge catalogue is invalid: ${e.message}", e)
+            return try {
+                fun text(path: String): String = read(path) ?: throw AirportKnowledgeContentException("Missing $path")
+                val keysByShard = SHIPPED_SHARDS.associateWith { shard ->
+                    requireLocaleParity(
+                        shard,
+                        SHIPPED_LOCALES.associateWith { locale ->
+                            Utf8Properties.parseStrict(text("catalogue/airport-knowledge-i18n/$shard/$locale.properties")).keys
+                        },
+                    )
+                }
+                parse(
+                    shards = SHIPPED_SHARDS.map { AirportKnowledgeShard(it, text("catalogue/airport-knowledge/$it.tsv")) },
+                    isActiveIata = checkActive,
+                    hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
+                )
+            } catch (e: IllegalArgumentException) {
+                if (e === activeFailure) throw e
+                throw AirportKnowledgeContentException("Airport Knowledge catalogue is invalid: ${e.message}", e)
+            }
         }
 
         /** Locale files of one shard must carry the same key set; returns that set. */

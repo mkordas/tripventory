@@ -40,13 +40,15 @@ class AirportKnowledgeControllerTest {
         override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
             calls += identifier to today
             failure?.let { throw it }
-            if (identifier == "ZZZ") throw NotFoundException("Airport ZZZ was not found in the Tripventory catalogue")
-            if (!identifier.matches(Regex("[A-Z0-9]{3}"))) throw IllegalArgumentException("Airport code must be a three-character IATA code")
-            return AirportKnowledgeDto(facts[identifier].orEmpty())
+            // Stub of AirportCatalogService.requireByIataCode: trims and upper-cases, then rejects non-IATA input.
+            val iata = identifier.trim().uppercase()
+            if (!iata.matches(Regex("[A-Z0-9]{3}"))) throw IllegalArgumentException("Airport code must be a three-character IATA code")
+            if (iata == "ZZZ") throw NotFoundException("Airport ZZZ was not found in the Tripventory catalogue")
+            return AirportKnowledgeDto(facts[iata].orEmpty())
         }
     }
 
-    /** Same inclusion as the application's `spring.jackson.default-property-inclusion: non_null`, so the wire shape matches production. */
+    /** Same setting as `spring.jackson.default-property-inclusion: non_null` in application.yml (a copy, not the auto-configured bean). */
     private val productionMapper = JsonMapper.builder()
         .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
         .build()

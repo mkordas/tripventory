@@ -52,7 +52,7 @@ class AirportKnowledgeCatalogueTest {
         val read: (String) -> String? = { path ->
             if (path.endsWith("top-051-100/fr.properties")) null else classpath(path)
         }
-        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
     }
 
     @Test
@@ -60,7 +60,7 @@ class AirportKnowledgeCatalogueTest {
         val read: (String) -> String? = { path ->
             if (path.endsWith("anchors/de.properties")) "# only a key in de\nchangi.jewel=x\n" else classpath(path)
         }
-        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
     }
 
     @Test
@@ -70,7 +70,7 @@ class AirportKnowledgeCatalogueTest {
                 "$header\n" + row("SIN", "OPEN_24H", "MAYBE", "https://a.example", "2026-06-01") + "\n"
             } else classpath(path)
         }
-        assertFailsWith<IllegalStateException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
     }
 
     @Test
@@ -342,6 +342,19 @@ class AirportKnowledgeCatalogueTest {
             AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" })
         }
         assertFailsWith<RuntimeException> { cache.get() }
+        assertEquals(2, cache.get().factsOf("SIN").size)
+        assertEquals(2, loads)
+    }
+
+    @Test
+    fun `an IllegalArgumentException from the ACTIVE check is a runtime failure, not packaged content, and is not cached`() {
+        var loads = 0
+        val cache = ShippedCatalogueCache {
+            loads++
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { if (loads == 1) throw IllegalArgumentException("db driver") else it == "SIN" })
+        }
+        val first = assertFailsWith<IllegalArgumentException> { cache.get() }
+        assertEquals(IllegalArgumentException::class.java, first.javaClass)
         assertEquals(2, cache.get().factsOf("SIN").size)
         assertEquals(2, loads)
     }

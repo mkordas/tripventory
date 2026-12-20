@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * `GET /api/v1/airports/{iata}/knowledge` (TV-1040): structured airport facts. An absent fact is unknown, so it is not listed.
- * An airport with no recorded facts returns an empty list; the server may omit it, and clients read an absent list as empty.
+ * `facts` is always present: an airport with no recorded facts returns an empty array (`{"facts":[]}`).
  */
 @Serializable
 data class AirportKnowledgeDto(val facts: List<AirportFactDto> = emptyList())
