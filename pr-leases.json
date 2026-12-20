@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:551": {
+      "owner": "dot-screen-bundle-partial-payload-tests-1797765470998",
+      "key": "pr:551",
+      "operation": "screen-bundle-partial-payload-tests",
+      "expectedHead": "0a55654e591938973a21cae7098671faaf6b4c29",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:17:52.712Z",
+      "leaseUntil": "2026-12-20T11:37:52.712Z"
+    }
+  }
 }
