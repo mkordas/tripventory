@@ -144,8 +144,8 @@ class LocalReferenceDataSeeder(
 @Order(21)
 class LocalReferenceEnplanementSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
     override fun run(args: ApplicationArguments) {
-        // OurAirports reports FMN as not scheduled, so the fixture must not look scheduled: the commercial gate under
-        // test only admits an unscheduled airport when verified boardings exist.
+        // The curated demo row marks FMN as not scheduled. Setting it here keeps the E2E fixture on the same footing, so the
+        // commercial gate under test admits FMN only through its verified boardings.
         jdbc.update(
             "UPDATE airport_detail SET scheduled_service = FALSE WHERE current_iata_code = ? AND scheduled_service IS NULL",
             "FMN"

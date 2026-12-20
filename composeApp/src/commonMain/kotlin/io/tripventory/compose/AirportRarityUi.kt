@@ -51,19 +51,26 @@ import io.tripventory.shared.offline.airports.displayRarity
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
     val rarity = airport?.displayRarity() ?: return
     val tier = rarity.tier ?: return
-    val estimated = rarity.explanation?.name?.startsWith("ESTIMATED_") == true
+    val estimated = rarity.explanation?.name.isEstimatedRarityExplanation()
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
-        if (estimated) {
-            Text(
-                LocalUiStrings.current.text(UiTextAviation.AIRPORT_RARITY_ESTIMATED_BADGE),
-                modifier = Modifier.testTag("airport-rarity-estimated-${airport.iataCode}"),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        if (estimated) AirportEstimateLabel(Modifier.testTag("airport-rarity-estimated-${airport.iataCode}"))
         if (rarity.isVaulted) GoldenCrest()
     }
+}
+
+/** True when the rarity explanation code (see `AirportRarityExplanation`) rests on an estimated passenger figure. */
+internal fun String?.isEstimatedRarityExplanation(): Boolean = this?.startsWith("ESTIMATED_") == true
+
+/** The visible "Estimated" marker that goes next to any tier pill resting on an estimated figure. */
+@Composable
+internal fun AirportEstimateLabel(modifier: Modifier = Modifier) {
+    Text(
+        LocalUiStrings.current.text(UiTextAviation.AIRPORT_RARITY_ESTIMATED_BADGE),
+        modifier = modifier,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 private val CrestGold = Color(0xFFD4A017)

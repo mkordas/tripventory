@@ -19,7 +19,7 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.UUID
 
 /** A tier plus the plain-language `because` behind it (Tier B: derived at read time, never stored). */
-data class CardRarity(val tier: RarityTier, val because: String)
+data class CardRarity(val tier: RarityTier, val because: String, val estimated: Boolean = false)
 
 /**
  * Geometry and rarity for the Collectible Entity Card (TV-284). Every lookup is by the entity's own id (indexed, `O(1)` rows),
@@ -161,7 +161,10 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
             else -> passengers ?: "passenger figure"
         }
-        return CardRarity(tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because)
+        return CardRarity(
+            tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because,
+            estimated = assessment.passengerFigureEstimated
+        )
     }
 
     private companion object {
