@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:528": {
+      "owner": "dot-separate-airport-foundation-and-research-completion-1797746981328",
+      "key": "pr:528",
+      "operation": "separate-airport-foundation-and-research-completion",
+      "expectedHead": "b11b9d0a3d669fe05817d8b991382072da12b009",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:09:43.115Z",
+      "leaseUntil": "2026-12-20T06:29:43.115Z"
+    }
+  }
 }
