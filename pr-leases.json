@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "backlog-20261220-2238",
+      "key": "new:backlog-readiness",
+      "operation": "create-draft:tv-354-completion-override",
+      "expectedHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "baseHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "acquiredAt": "2026-12-20T22:39:27.767Z",
+      "leaseUntil": "2026-12-20T22:59:27.767Z"
+    }
+  }
 }
