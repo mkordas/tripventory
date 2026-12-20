@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:591": {
-      "owner": "rating-pass3-receipts-1797804260945",
-      "key": "pr:591",
-      "operation": "document-exact-ratings-pass3",
-      "expectedHead": "cb6963e1c4c1efe4eceb247c2aa1dfb68fbf18c5",
-      "baseHead": "1ff5377c5541eecf1a3529391a9cac2afdc5e28f",
-      "acquiredAt": "2026-12-20T22:04:21.735Z",
-      "leaseUntil": "2026-12-20T22:24:21.735Z"
-    },
-    "pr:592": {
-      "owner": "rating-pass3-receipts-1797804260945",
-      "key": "pr:592",
-      "operation": "document-exact-ratings-pass3",
-      "expectedHead": "38e9ff38392ceda0f8594de33ba32fef6fdfc514",
-      "baseHead": "1ff5377c5541eecf1a3529391a9cac2afdc5e28f",
-      "acquiredAt": "2026-12-20T22:04:21.735Z",
-      "leaseUntil": "2026-12-20T22:24:21.735Z"
-    }
-  }
+  "leases": {}
 }
