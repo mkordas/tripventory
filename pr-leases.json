@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:587": {
+      "owner": "dot-align-sagrada-reference-test-1797779440201",
+      "key": "pr:587",
+      "operation": "align-sagrada-reference-test",
+      "expectedHead": "351cb40413f81973395f5c72fdc1fdd96f400df0",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:10:43.220Z",
+      "leaseUntil": "2026-12-20T15:30:43.220Z"
+    }
+  }
 }
