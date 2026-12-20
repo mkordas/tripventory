@@ -232,6 +232,11 @@ if [[ "$1" == fetch ]]; then
   : > "$FETCH_MARKER"
   exit 91
 fi
+if [[ "$1" == "${FAIL_GIT_PHASE:-}" ]]; then
+  printf '%s\n' 'backend/src/main/kotlin/Partial.kt'
+  echo 'fixture: working tree scan failed' >&2
+  exit 92
+fi
 exec "$REAL_GIT" "$@"
 SH
 chmod +x "$git_shim/git"
@@ -244,5 +249,18 @@ else
   echo "FAIL unresolved custom base: $base_status [$base_error]"
   fail=1
 fi
+
+for phase in diff ls-files; do
+  scan_status=0
+  scan_output="$(PATH="$git_shim:$PATH" REAL_GIT="$real_git" FETCH_MARKER="$git_shim/fetched" \
+    FAIL_GIT_PHASE="$phase" CHECK_BASE=HEAD bash "$root/scripts/check-changed.sh" --dry-run 2>&1)" || scan_status=$?
+  if [[ "$scan_status" == 2 && "$scan_output" == *'Cannot complete the changed-path scan'* &&
+        "$scan_output" != *'would run:'* && "$scan_output" != *'nothing to check'* ]]; then
+    echo "ok   $phase failure rejects the incomplete changed-path set"
+  else
+    echo "FAIL $phase error was not propagated: $scan_status [$scan_output]"
+    fail=1
+  fi
+done
 
 [ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
