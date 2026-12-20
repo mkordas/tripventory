@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:509": {
-      "owner": "dot-visual-fresh-phone-passport-context-1797788056356",
-      "key": "pr:509",
-      "operation": "visual-fresh-phone-passport-context",
-      "expectedHead": "576a69aa91798402da6d472fc297577f13f32c22",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:34:18.099Z",
-      "leaseUntil": "2026-12-20T17:54:18.099Z"
-    }
-  }
+  "leases": {}
 }
