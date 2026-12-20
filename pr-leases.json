@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:635": {
-      "owner": "deep-review-same-frame-1797802327981",
-      "key": "pr:635",
-      "operation": "deep-review-same-frame",
-      "expectedHead": "1bfc9cea6acb70e14df456c852929711e6b5a174",
-      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "acquiredAt": "2026-12-20T21:32:10.388Z",
-      "leaseUntil": "2026-12-20T21:52:10.388Z"
-    }
-  }
+  "leases": {}
 }
