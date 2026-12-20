@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-sync": {
+      "owner": "dot-tv897-backlog-1797801016859",
+      "key": "new:backlog-sync",
+      "operation": "open-backlog-TV897-alignment",
+      "expectedHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "baseHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "acquiredAt": "2026-12-20T21:10:19.627Z",
+      "leaseUntil": "2026-12-20T21:30:19.627Z"
+    }
+  }
 }
