@@ -100,8 +100,11 @@ class LogbookWebE2ETest : WebE2ESupport() {
     fun `quick capture still opens after returning from a flight with no basemap`() = withFailureArtifact {
         seedHistory()
         page.navigate("$webBaseUrl/#/trips?view=logbook")
-        val flight = page.locator("[id='logbook-entry']").first()
-        assertThat(flight).containsText("LH1364")
+        val flight = page.locator("[id='logbook-entry']")
+            .filter(Locator.FilterOptions().setHasText("LH1364"))
+        assertThat(flight).hasCount(1)
+        // The anniversary section loads independently and can shift the timeline.
+        assertThat(page.locator("#logbook-on-this-day-entry").first()).containsText("LH1363")
 
         val basemap = Pattern.compile(".*/composeResources/[^/]+/files/map/world_territories\\.bin(?:\\?.*)?$")
         var missingBasemapResponses = 0
@@ -118,7 +121,7 @@ class LogbookWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setStatus(404).setBody(""))
         }
 
-        flight.clickCompose()
+        flight.clickComposeInMainList(horizontalFraction = 0.25)
         assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
         page.waitForCondition { missingBasemapResponses > 0 }
         assertThat(page.locator("#flight-map-label-FRA").first()).isVisible()
