@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:550": {
+      "owner": "dot-Reconcile Airport Passport actual evidence and layout-1797762234844",
+      "key": "pr:550",
+      "operation": "Reconcile Airport Passport actual evidence and layout",
+      "expectedHead": "ead92b655d49dca2cc8cde87f627e0b9f06f525f",
+      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "acquiredAt": "2026-12-20T10:23:56.646Z",
+      "leaseUntil": "2026-12-20T10:43:56.646Z"
+    }
+  }
 }
