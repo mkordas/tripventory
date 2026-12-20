@@ -1,0 +1,247 @@
+# Airport rating pool from AirportRarity v2 (TV-1045). Snapshot export; not hand-edited.
+# Exported on 2026-12-20.
+iata	name	country	passengers	rarity_tier	aviation_traits	vaulted
+BRR	Barra Airport	United Kingdom	11296	MYTHIC	SHORT_RUNWAY,SPECIAL_APPROACH,UNUSUAL_SURFACE	0
+AKI	Akiak Airport	United States	6174	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+AKK	Akhiok Airport	United States	1766	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+ATT	Atmautluak Airport	United States	6722	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+BKC	Buckland Airport	United States	9106	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+CEM	Central Airport	United States	46	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+CKX	Chicken Airport	United States	46	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+CLP	Clarks Point Airport	United States	812	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+CYF	Chefornak Airport	United States	10470	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+EEK	Eek Airport	United States	9046	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+GNU	Goodnews Airport	United States	2648	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+IGG	Igiugig Airport	United States	1246	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+IRC	Circle City (New) Airport	United States	584	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+JMO	Jomsom Airport	Nepal	39620	MYTHIC	HIGH_ELEVATION,SHORT_RUNWAY	0
+KCG	Chignik Airport	United States	1216	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KCQ	Chignik Lake Airport	United States	500	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KEB	Nanwalek Airport	United States	4148	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KFP	False Pass Airport	United States	1334	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KKA	Koyuk Alfred Adams Airport	United States	5240	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KKH	Kongiganak Airport	United States	8282	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KLG	Kalskag Airport	United States	9950	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KLN	Larsen Bay Airport	United States	4076	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KNW	New Stuyahok Airport	United States	4738	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KPN	Kipnuk Airport	United States	13460	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KTS	Brevig Mission Airport	United States	5954	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KUK	Kasigluk Airport	United States	9006	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KWK	Kwigillingok Airport	United States	7606	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KWT	Kwethluk Airport	United States	8450	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+KYK	Karluk Airport	United States	596	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+NCN	Chenega Bay Airport	United States	718	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+NME	Nightmute Airport	United States	4642	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+NUP	Nunapitchuk Airport	United States	8374	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+OLH	Old Harbor Airport	United States	4444	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+ORI	Port Lions Airport	United States	2966	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+PDB	Pedro Bay Airport	United States	1390	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+PGM	Port Graham Airport	United States	4662	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+PIP	Pilot Point Airport	United States	1216	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+PTA	Port Alsworth Airport	United States	5268	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+SCM	Scammon Bay Airport	United States	10078	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+SLQ	Sleetmute Airport	United States	724	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+SOV	Seldovia Airport	United States	8420	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+SRV	Stony River 2 Airport	United States	464	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+TLA	Teller Airport	United States	3146	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+TWA	Twin Hills Airport	United States	406	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+VAK	Chevak Airport	United States	11970	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+WBB	Stebbins Airport	United States	7482	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+WLK	Selawik Airport	United States	10346	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+WMO	White Mountain Airport	United States	4072	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+WNA	Napakiak Airport	United States	3564	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+WTL	Tuntutuliak Airport	United States	9958	MYTHIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+AET	Allakaket Airport	United States	3746	MYTHIC	UNUSUAL_SURFACE	0
+AKP	Anaktuvuk Pass Airport	United States	7150	MYTHIC	UNUSUAL_SURFACE	0
+ANS	Andahuaylas Airport	Peru	4600	MYTHIC	HIGH_ELEVATION	0
+APK	Apataki Airport	French Polynesia	409	MYTHIC	SHORT_RUNWAY	0
+AUK	Alakanuk Airport	United States	6038	MYTHIC	UNUSUAL_SURFACE	0
+BJF	Båtsfjord Airport	Norway	25620	MYTHIC	SHORT_RUNWAY	0
+BMY	Île Art - Waala Airport	New Caledonia	1124	MYTHIC	SHORT_RUNWAY	0
+BTI	Barter Island Long Range Radar Station Airport	United States	6076	MYTHIC	UNUSUAL_SURFACE	0
+CHH	Chachapoyas Airport	Peru	42900	MYTHIC	HIGH_ELEVATION	0
+CHU	Chuathbaluk Airport	United States	1046	MYTHIC	UNUSUAL_SURFACE	0
+CIK	Chalkyitsik Airport	United States	2106	MYTHIC	UNUSUAL_SURFACE	0
+CKD	Crooked Creek Airport	United States	928	MYTHIC	UNUSUAL_SURFACE	0
+CVU	Corvo Airport	Portugal	11692	MYTHIC	SHORT_RUNWAY	0
+DDR	Shigatse Tingri Airport	China	4954	MYTHIC	HIGH_ELEVATION	0
+DOP	Dolpa Airport	Nepal	5579	MYTHIC	HIGH_ELEVATION	0
+EAA	Eagle Airport	United States	1288	MYTHIC	UNUSUAL_SURFACE	0
+ELI	Elim Airport	United States	5374	MYTHIC	UNUSUAL_SURFACE	0
+FTI	Fitiuta Airport	American Samoa	2296	MYTHIC	SHORT_RUNWAY	0
+FYU	Fort Yukon Airport	United States	14474	MYTHIC	UNUSUAL_SURFACE	0
+GGF	Almeirim Airport	Brazil	569	MYTHIC	UNUSUAL_SURFACE	0
+GLV	Golovin Airport	United States	4588	MYTHIC	UNUSUAL_SURFACE	0
+HAA	Hasvik Airport	Norway	28393	MYTHIC	SHORT_RUNWAY	0
+HBQ	Haibei Qilian Airport	China	10444	MYTHIC	HIGH_ELEVATION	0
+HCR	Holy Cross Airport	United States	3606	MYTHIC	UNUSUAL_SURFACE	0
+HJB	Hejing Bayinbuluke Airport	China	208	MYTHIC	HIGH_ELEVATION	0
+HQL	Tashikuergan Hongqilafu Airport	China	16209	MYTHIC	HIGH_ELEVATION	0
+HUS	Hughes Airport	United States	2286	MYTHIC	UNUSUAL_SURFACE	0
+HVG	Honningsvåg Airport, Valan	Norway	23728	MYTHIC	SHORT_RUNWAY	0
+HXD	Haixi Delingha Airport	China	47122	MYTHIC	HIGH_ELEVATION	0
+IKO	Nikolski Air Station	United States	296	MYTHIC	UNUSUAL_SURFACE	0
+IMK	Simikot Airport	Nepal	35367	MYTHIC	HIGH_ELEVATION	0
+IRZ	Tapuruquara Airport	Brazil	33	MYTHIC	UNUSUAL_SURFACE	0
+JUM	Jumla Airport	Nepal	11977	MYTHIC	SHORT_RUNWAY	0
+JZH	Jiuzhai Huanglong Airport	China	32011	MYTHIC	HIGH_ELEVATION	0
+KAL	Kaltag Airport	United States	3758	MYTHIC	UNUSUAL_SURFACE	0
+KBC	Birch Creek Airport	United States	836	MYTHIC	UNUSUAL_SURFACE	0
+KGK	Koliganek Airport	United States	1872	MYTHIC	UNUSUAL_SURFACE	0
+KGT	Kangding Airport	China	6430	MYTHIC	HIGH_ELEVATION	0
+KGX	Grayling Airport	United States	2110	MYTHIC	UNUSUAL_SURFACE	0
+KKI	Akiachak Airport	United States	7406	MYTHIC	UNUSUAL_SURFACE	0
+KMO	Manokotak Airport	United States	2730	MYTHIC	UNUSUAL_SURFACE	0
+KNK	Kokhanok Airport	United States	2670	MYTHIC	UNUSUAL_SURFACE	0
+KNQ	Koné Airport	New Caledonia	5474	MYTHIC	SHORT_RUNWAY	0
+KOT	Kotlik Airport	United States	6866	MYTHIC	UNUSUAL_SURFACE	0
+KOZ	Ouzinkie Airport	United States	2516	MYTHIC	UNUSUAL_SURFACE	0
+KPV	Perryville Airport	United States	1324	MYTHIC	UNUSUAL_SURFACE	0
+KSJ	Kasos Airport	Greece	3605	MYTHIC	SHORT_RUNWAY	0
+KUG	Kubin Island Airport	Australia	7296	MYTHIC	SHORT_RUNWAY	0
+KVC	King Cove Airport	United States	2778	MYTHIC	UNUSUAL_SURFACE	0
+KVL	Kivalina Airport	United States	9542	MYTHIC	SHORT_RUNWAY	0
+KWN	Quinhagak Airport	United States	14996	MYTHIC	UNUSUAL_SURFACE	0
+KYU	Koyukuk Airport	United States	2356	MYTHIC	UNUSUAL_SURFACE	0
+LDH	Lord Howe Island Airport	Australia	30623	MYTHIC	SHORT_RUNWAY	0
+LDX	Saint-Laurent-du-Maroni Airport	French Guiana	5803	MYTHIC	SHORT_RUNWAY	0
+LGZ	Shannan Longzi Airport	China	4813	MYTHIC	HIGH_ELEVATION	0
+MAU	Maupiti Airport	French Polynesia	31262	MYTHIC	SHORT_RUNWAY	0
+MEE	Maré Airport	New Caledonia	41433	MYTHIC	SHORT_RUNWAY	0
+MEH	Mehamn Airport	Norway	26154	MYTHIC	SHORT_RUNWAY	0
+MLL	Marshall Don Hunter Sr Airport	United States	5966	MYTHIC	SHORT_RUNWAY	0
+MOU	Mountain Village Airport	United States	8304	MYTHIC	UNUSUAL_SURFACE	0
+MQC	Miquelon Airport	Saint Pierre & Miquelon	5923	MYTHIC	SHORT_RUNWAY	0
+MYU	Mekoryuk Airport	United States	3682	MYTHIC	SHORT_RUNWAY	0
+NIB	Nikolai Airport	United States	60	MYTHIC	UNUSUAL_SURFACE	0
+NLG	Nelson Lagoon Airport	United States	688	MYTHIC	UNUSUAL_SURFACE	0
+OBU	Kobuk Airport	United States	4154	MYTHIC	UNUSUAL_SURFACE	0
+ODO	Bodaybo Airport	Russia	20	MYTHIC	UNUSUAL_SURFACE	0
+OOK	Toksook Bay Airport	United States	9340	MYTHIC	SHORT_RUNWAY	0
+ORV	Robert (Bob) Curtis Memorial Airport	United States	10304	MYTHIC	UNUSUAL_SURFACE	0
+OUI	Ouessant Airport	France	3328	MYTHIC	SHORT_RUNWAY	0
+PJM	Puerto Jimenez Airport	Costa Rica	38165	MYTHIC	SHORT_RUNWAY	0
+PKA	Napaskiak Airport	United States	3766	MYTHIC	SHORT_RUNWAY	0
+PKP	Puka Puka Airport	French Polynesia	1477	MYTHIC	SHORT_RUNWAY	0
+RDV	Red Devil Airport	United States	414	MYTHIC	UNUSUAL_SURFACE	0
+RSH	Russian Mission Airport	United States	5672	MYTHIC	UNUSUAL_SURFACE	0
+RVK	Rørvik Airport, Ryum	Norway	48039	MYTHIC	SHORT_RUNWAY	0
+SKK	Shaktoolik Airport	United States	6382	MYTHIC	UNUSUAL_SURFACE	0
+SMK	St Michael Airport	United States	7394	MYTHIC	UNUSUAL_SURFACE	0
+SXP	Nunam Iqua Airport	United States	2468	MYTHIC	UNUSUAL_SURFACE	0
+TAL	Ralph M Calhoun Memorial Airport	United States	4722	MYTHIC	UNUSUAL_SURFACE	0
+TCT	Takotna Airport	United States	44	MYTHIC	UNUSUAL_SURFACE	0
+TEK	Tatitlek Airport	United States	874	MYTHIC	UNUSUAL_SURFACE	0
+TEX	Telluride Regional Airport	United States	11038	MYTHIC	HIGH_ELEVATION	0
+TKJ	Tok Junction Airport	United States	404	MYTHIC	SHORT_RUNWAY	0
+TKP	Takapoto Airport	French Polynesia	4012	MYTHIC	SHORT_RUNWAY	0
+TLT	Tuluksak Airport	United States	5830	MYTHIC	UNUSUAL_SURFACE	0
+TNC	Tin City Long Range Radar Station Airport	United States	180	MYTHIC	UNUSUAL_SURFACE	0
+TNK	Tununak Airport	United States	5470	MYTHIC	UNUSUAL_SURFACE	0
+UAH	Ua Huka Airport	French Polynesia	2449	MYTHIC	SHORT_RUNWAY	0
+UAP	Ua Pou Airport	French Polynesia	6545	MYTHIC	SHORT_RUNWAY	0
+ULK	Lensk Airport	Russia	4760	MYTHIC	UNUSUAL_SURFACE	0
+UVI	José Cleto Airport	Brazil	548	MYTHIC	SHORT_RUNWAY	0
+VEE	Venetie Airport	United States	4192	MYTHIC	UNUSUAL_SURFACE	0
+VPN	Vopnafjörður Airport	Iceland	1042	MYTHIC	SHORT_RUNWAY	0
+WAA	Wales Airport	United States	2634	MYTHIC	UNUSUAL_SURFACE	0
+WBQ	Beaver Airport	United States	1984	MYTHIC	UNUSUAL_SURFACE	0
+WSN	South Naknek Number 2 Airport	United States	180	MYTHIC	UNUSUAL_SURFACE	0
+WTK	Noatak Airport	United States	11308	MYTHIC	UNUSUAL_SURFACE	0
+XMH	Manihi Airport	French Polynesia	9938	MYTHIC	SHORT_RUNWAY	0
+YBV	Berens River Airport	Canada	4848	MYTHIC	SHORT_RUNWAY	0
+YFH	Fort Hope Airport	Canada	3227	MYTHIC	UNUSUAL_SURFACE	0
+YHP	Poplar Hill Airport	Canada	3710	MYTHIC	UNUSUAL_SURFACE	0
+YNL	Points North Landing Airport	Canada	3295	MYTHIC	UNUSUAL_SURFACE	0
+YNO	North Spirit Lake Airport	Canada	1915	MYTHIC	UNUSUAL_SURFACE	0
+YPM	Pikangikum Airport	Canada	9931	MYTHIC	UNUSUAL_SURFACE	0
+YSK	Sanikiluaq Airport	Canada	6397	MYTHIC	UNUSUAL_SURFACE	0
+YVZ	Deer Lake Airport	Canada	6805	MYTHIC	UNUSUAL_SURFACE	0
+ZPB	Sachigo Lake Airport	Canada	1815	MYTHIC	UNUSUAL_SURFACE	0
+ZRJ	Round Lake (Weagamow Lake) Airport	Canada	1377	MYTHIC	UNUSUAL_SURFACE	0
+ZSJ	Sandy Lake Airport	Canada	8159	MYTHIC	UNUSUAL_SURFACE	0
+DCY	Daocheng Yading Airport	China	89635	LEGENDARY	HIGH_ELEVATION	0
+GMQ	Golog Maqên Airport	China	106239	LEGENDARY	HIGH_ELEVATION	0
+GXH	Gannan Xiahe Airport	China	112335	LEGENDARY	HIGH_ELEVATION	0
+GZG	Garze Gesar Airport	China	53896	LEGENDARY	HIGH_ELEVATION	0
+HFT	Hammerfest Airport	Norway	133932	LEGENDARY	SHORT_RUNWAY	0
+ISC	St. Mary's Airport	United Kingdom	72244	LEGENDARY	SHORT_RUNWAY	0
+JAU	Francisco Carle Airport	Peru	104800	LEGENDARY	HIGH_ELEVATION	0
+LEQ	Land's End Airport	United Kingdom	51588	LEGENDARY	SHORT_RUNWAY	0
+MJF	Mosjøen Airport, Kjærstad	Norway	70213	LEGENDARY	SHORT_RUNWAY	0
+NGQ	Ngari Gunsa Airport	China	191746	LEGENDARY	HIGH_ELEVATION	0
+RKZ	Xigaze Peace Airport / Shigatse Air Base	China	125883	LEGENDARY	HIGH_ELEVATION	0
+VDS	Vadsø Airport	Norway	72867	LEGENDARY	SHORT_RUNWAY	0
+LUA	Tenzing-Hillary Airport	Nepal	137207	EPIC	HIGH_ELEVATION,SHORT_RUNWAY,SPECIAL_APPROACH	0
+MNT	Minto Al Wright Airport	United States	418	EPIC	SHORT_RUNWAY,UNUSUAL_SURFACE	0
+SAB	Juancho E. Yrausquin Airport	Caribbean Netherlands	32400	EPIC	SHORT_RUNWAY,SPECIAL_APPROACH	0
+TPJ	Taplejung Airport	Nepal	583	EPIC	HIGH_ELEVATION,SHORT_RUNWAY	0
+ACI	Alderney Airport	Bailiwick of Guernsey	47387	EPIC	SHORT_RUNWAY	0
+AGE	Wangerooge Airport	Germany	59346	EPIC	SHORT_RUNWAY	0
+AGJ	Aguni Airport	Japan	941	EPIC	SHORT_RUNWAY	0
+AXJ	Amakusa Airport	Japan	35679	EPIC	SHORT_RUNWAY	0
+AYP	Air Force Colonel Alfredo Mendivil Duarte Airport	Peru	485165	EPIC	HIGH_ELEVATION	0
+BID	Block Island State Airport	United States	33814	EPIC	SHORT_RUNWAY	0
+BPX	Qamdo Bangda Airport	China	468926	EPIC	HIGH_ELEVATION	0
+CJA	Mayor General FAP Armando Revoredo Iglesias Airport	Peru	681121	EPIC	HIGH_ELEVATION	0
+CNI	Changhai Dachangshandao Airport	China	2174	EPIC	SHORT_RUNWAY	0
+CPX	Benjamin Rivera Noriega Airport	Puerto Rico	44022	EPIC	SHORT_RUNWAY	0
+CUE	Mariscal Lamar Airport	Ecuador	179384	EPIC	HIGH_ELEVATION	0
+DCF	Canefield Airport	Dominica	3686	EPIC	SHORT_RUNWAY	0
+DIG	Diqing Shangri-La Airport	China	428318	EPIC	HIGH_ELEVATION	0
+DSD	La Désirade Airport	Guadeloupe	56	EPIC	SHORT_RUNWAY	0
+EBA	Marina di Campo Airport	Italy	1815	EPIC	SHORT_RUNWAY	0
+ESD	Orcas Island Airport	United States	18410	EPIC	SHORT_RUNWAY	0
+FDE	Førde Airport, Bringeland	Norway	64026	EPIC	SHORT_RUNWAY	0
+GOQ	Golmud Airport	China	362343	EPIC	HIGH_ELEVATION	0
+HEI	Heide-Büsum Airport	Germany	19162	EPIC	SHORT_RUNWAY	0
+HGL	Helgoland-Düne Airport	Germany	23800	EPIC	SHORT_RUNWAY	0
+HPG	Shennongjia Hongping Airport	China	6739	EPIC	HIGH_ELEVATION	0
+IOR	Inishmore Aerodrome	Ireland	8831	EPIC	SHORT_RUNWAY	0
+IPI	San Luis Airport	Colombia	29828	EPIC	HIGH_ELEVATION	0
+JHM	Kapalua Airport	United States	2987	EPIC	SHORT_RUNWAY	0
+JNX	Naxos Island National Airport	Greece	238362	EPIC	SHORT_RUNWAY	0
+JTY	Astypalaia Airport	Greece	27671	EPIC	SHORT_RUNWAY	0
+JUI	Juist Airport	Germany	51860	EPIC	SHORT_RUNWAY	0
+JUL	Inca Manco Capac International Airport	Peru	666302	EPIC	HIGH_ELEVATION	0
+KZS	Kastelorizo Airport	Greece	7517	EPIC	SHORT_RUNWAY	0
+LKN	Leknes Airport	Norway	161134	EPIC	SHORT_RUNWAY	0
+LPB	El Alto International Airport	Bolivia	950000	EPIC	HIGH_ELEVATION	0
+LUP	Kalaupapa Airport	United States	9226	EPIC	SHORT_RUNWAY	0
+LZY	Nyingchi Mainling Airport	China	967829	EPIC	HIGH_ELEVATION	0
+MLY	Manley Hot Springs Airport	United States	228	EPIC	UNUSUAL_SURFACE	0
+MNI	John A. Osborne Airport	Montserrat	15374	EPIC	SHORT_RUNWAY	0
+MQN	Mo i Rana Airport, Røssvoll	Norway	110507	EPIC	SHORT_RUNWAY	0
+MTP	Montauk Airport	United States	176	EPIC	SHORT_RUNWAY	0
+NLH	Ninglang Luguhu Airport	China	7917	EPIC	HIGH_ELEVATION	0
+NNR	Connemara Regional Airport	Ireland	15382	EPIC	SHORT_RUNWAY	0
+NOD	Norden-Norddeich Airport	Germany	60248	EPIC	SHORT_RUNWAY	0
+NPT	Newport State Airport	United States	156	EPIC	SHORT_RUNWAY	0
+OSY	Namsos Airport	Norway	37656	EPIC	SHORT_RUNWAY	0
+OTS	Anacortes Airport	United States	220	EPIC	SHORT_RUNWAY	0
+PKG	Pulau Pangkor Airport	Malaysia	205	EPIC	SHORT_RUNWAY	0
+PRM	Portimão Airport	Portugal	6110	EPIC	SHORT_RUNWAY	0
+RMP	Rampart Airport	United States	798	EPIC	UNUSUAL_SURFACE	0
+SBH	St. Jean Airport	Saint Barthélemy	232460	EPIC	SHORT_RUNWAY	0
+SDN	Sandane Airport, Anda	Norway	40240	EPIC	SHORT_RUNWAY	0
+SDS	Sado Airport	Japan	86	EPIC	SHORT_RUNWAY	0
+SKN	Stokmarknes Airport, Skagen	Norway	124872	EPIC	SHORT_RUNWAY	0
+SOG	Sogndal Airport, Haukåsen	Norway	63273	EPIC	SHORT_RUNWAY	0
+SOJ	Sørkjosen Airport	Norway	18745	EPIC	SHORT_RUNWAY	0
+SQL	San Carlos Airport	United States	10138	EPIC	SHORT_RUNWAY	0
+SVJ	Svolvær Airport, Helle	Norway	89927	EPIC	SHORT_RUNWAY	0
+SVS	Stevens Village Airport	United States	836	EPIC	UNUSUAL_SURFACE	0
+TOD	Tioman Airport	Malaysia	9217	EPIC	SHORT_RUNWAY	0
+UST	Northeast Florida Regional Airport	United States	340	EPIC	UNUSUAL_SURFACE	0
+VRL	Vila Real Airport	Portugal	2198	EPIC	SHORT_RUNWAY	0
+YUS	Yushu Batang Airport	China	405531	EPIC	HIGH_ELEVATION	0
+AQP	Rodríguez Ballón International Airport	Peru	2374205	RARE	HIGH_ELEVATION	0
+CBB	Jorge Wilsterman International Airport	Bolivia	2631862	RARE	HIGH_ELEVATION	0
+CUZ	Alejandro Velasco Astete International Airport	Peru	4772100	RARE	HIGH_ELEVATION	0
+DYG	Zhangjiajie Hehua International Airport	China	2062663	RARE	HIGH_ELEVATION	0
+GIB	Gibraltar Airport	Gibraltar	437172	RARE	SPECIAL_APPROACH	0
+IXL	Leh Kushok Bakula Rimpochee Airport	India	1069368	RARE	HIGH_ELEVATION	0
+MIG	Mianyang Nanjiao Airport	China	3286383	RARE	HIGH_ELEVATION	0
+OMS	Omsk Central Airport	Russia	1630000	RARE	UNUSUAL_SURFACE	0
+PBH	Paro International Airport	Bhutan	300000	RARE	SPECIAL_APPROACH	0
+TLC	Adolfo López Mateos International Airport	Mexico	1520255	RARE	HIGH_ELEVATION	0
