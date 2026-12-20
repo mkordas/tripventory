@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:explore-stable-search-detail-click": {
+      "owner": "dot-interaction-20261220-0337",
+      "key": "new:explore-stable-search-detail-click",
+      "operation": "create standalone Explore search pointer regression PR",
+      "expectedHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T02:38:51.025Z",
+      "leaseUntil": "2026-12-20T02:58:51.025Z"
+    }
+  }
 }
