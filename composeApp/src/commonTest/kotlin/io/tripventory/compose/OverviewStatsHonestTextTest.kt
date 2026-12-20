@@ -37,6 +37,27 @@ class OverviewStatsHonestTextTest {
     }
 
     @Test
+    fun `missing-input counts read naturally for one and many flights`() {
+        val missingKeys = listOf(UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS, UiTextWorld.OVERVIEW_STATS_MISSING_TIMES)
+        UiLanguages.supported.forEach { locale ->
+            val strings = UiStrings(locale)
+            for (count in listOf(1, 3)) {
+                val coverage = StatisticsCoverage.fromInputs(1, count)
+                missingKeys.forEach { key ->
+                    val caption = statisticMissingCaption(strings, coverage, key)
+                    assertTrue(caption.orEmpty().endsWith(": " + strings.integer(count.toLong())), "${locale.code}: $caption")
+                }
+            }
+        }
+        val polish = UiStrings(UiLanguages.fromTag("pl"))
+        val oneMissing = StatisticsCoverage.fromInputs(1, 1)
+        assertEquals(
+            "Loty bez podanych godzin: 1",
+            statisticMissingCaption(polish, oneMissing, UiTextWorld.OVERVIEW_STATS_MISSING_TIMES)
+        )
+    }
+
+    @Test
     fun `percent precision follows the available evidence`() {
         val strings = UiStrings(UiLanguages.fromTag("en"))
 
