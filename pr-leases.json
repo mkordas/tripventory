@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:580": {
-      "owner": "dot-verify-exact-pin-clipboard-1797771179722",
-      "key": "pr:580",
-      "operation": "verify-exact-pin-clipboard",
-      "expectedHead": "ec55e7eeb7108113ef434ff0428172ac5c39ef6d",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:53:01.344Z",
-      "leaseUntil": "2026-12-20T13:13:01.344Z"
-    }
-  }
+  "leases": {}
 }
