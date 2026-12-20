@@ -161,9 +161,9 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 - Grok Build's included Grok models qualify for text work; 4.7 is preferred over 4.5/4.6.
   The API confirms 4.7 image input, but the Build model card does not confirm actual screenshot
   inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
-- Sol, Sonnet, Neon and Carbon cover architecture, complex UI and independent review as appropriate.
+- Sol, Sonnet, Neon and Carbon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  Security alternatives are limited to strong models at high effort; independent review still applies.
+  Security alternatives are limited to strong models at high effort; the review mode rules in AGENTS.md Independent review still apply.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.

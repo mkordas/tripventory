@@ -60,7 +60,7 @@ If `render-head / render` succeeded and `publish` failed before publishing (for 
 
 ### Re-review without reopening unchanged screenshots
 
-After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; an independent reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:
+After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; a separate review pass or reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:
 
 ```bash
 receipt="$(mktemp -d)/review.json"
