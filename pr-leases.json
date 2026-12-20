@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-test-engineering-1797769166022",
+      "key": "new:agent-productivity",
+      "operation": "perf(workflow): reuse one paginated open PR roster",
+      "expectedHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
+      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
+      "acquiredAt": "2026-12-20T12:19:27.825Z",
+      "leaseUntil": "2026-12-20T12:39:27.825Z"
+    }
+  }
 }
