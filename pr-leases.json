@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:500": {
-      "owner": "dot:fix-0213-analytics",
-      "key": "pr:500",
-      "operation": "repair shared analytics compiler contracts",
-      "expectedHead": "f5bf0a0e0e9deabe376e77216240ffc34d29962b",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:14:51.837Z",
-      "leaseUntil": "2026-12-20T01:34:51.837Z"
-    }
-  }
+  "leases": {}
 }
