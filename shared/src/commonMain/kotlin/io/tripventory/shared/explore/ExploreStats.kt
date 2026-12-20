@@ -1,6 +1,8 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.analytics.Placement
+import io.tripventory.shared.domain.analytics.classifyPeriodPlacement
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -333,8 +335,8 @@ object ExploreStats {
         for (place in catalogue) {
             val rawEvidences = state.evidencesByPlace[place.id]
             val activeEvidences = activeEvidencesFor(state, place.id)
-            val inside = activeEvidences.filter { isDefinitelyWithin(it, from, to) }
-            val hasUncertain = activeEvidences.any { isUncertainForPeriod(it, from, to) }
+            val inside = activeEvidences.filter { periodPlacement(it, from, to) == Placement.INSIDE }
+            val hasUncertain = activeEvidences.any { periodPlacement(it, from, to).isUncertain }
             val hasUnplacedFootprint = place.id in state.footprintBeenIds &&
                 (rawEvidences == null || (state.isPartial && activeEvidences.isEmpty()))
 
@@ -362,9 +364,10 @@ object ExploreStats {
                 if (status is FulfilmentStatus.Fulfilled) {
                     val ev = activeEvidences.firstOrNull { it.evidenceId == status.evidenceId }
                     if (ev != null) {
-                        when {
-                            isDefinitelyWithin(ev, from, to) -> fulfilled.add(toFulfilledDream(place, ep, status))
-                            isUncertainForPeriod(ev, from, to) -> uncertainFulfilledIds.add(ep.episodeId)
+                        when (periodPlacement(ev, from, to)) {
+                            Placement.INSIDE -> fulfilled.add(toFulfilledDream(place, ep, status))
+                            Placement.CROSSING, Placement.UNDATED -> uncertainFulfilledIds.add(ep.episodeId)
+                            Placement.OUTSIDE -> Unit
                         }
                     }
                 }
@@ -401,22 +404,11 @@ object ExploreStats {
                     .thenBy { it.episodeId }
             )
 
-    private fun isDefinitelyWithin(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Boolean {
-        if (!ev.active) return false
-        val lower = ev.earliestKnownDate ?: return false
-        val upper = ev.latestKnownDate ?: return false
-        return lower >= from && upper <= to
-    }
+    private fun periodPlacement(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Placement =
+        classifyPeriodPlacement(ev.earliestKnownDate, ev.latestKnownDate, from, to)
 
-    private fun isDefinitelyOutside(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Boolean {
-        if (!ev.active) return false
-        val lower = ev.earliestKnownDate ?: return false
-        val upper = ev.latestKnownDate ?: return false
-        return upper < from || lower > to
-    }
-
-    private fun isUncertainForPeriod(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Boolean =
-        ev.active && !isDefinitelyWithin(ev, from, to) && !isDefinitelyOutside(ev, from, to)
+    private val Placement.isUncertain: Boolean
+        get() = this == Placement.CROSSING || this == Placement.UNDATED
 
     private fun toFulfilledDream(
         place: ExplorePlace,

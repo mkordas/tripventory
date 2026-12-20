@@ -110,7 +110,22 @@ data class AnalyticsFlightItem(
     override val sortId: String = segmentId
 }
 
-private enum class Placement { INSIDE, CROSSING, OUTSIDE, UNDATED }
+internal enum class Placement { INSIDE, CROSSING, OUTSIDE, UNDATED }
+
+/** Inclusive placement of one known interval. A missing bound is not a definite visit. */
+internal fun classifyPeriodPlacement(
+    start: LocalDate?,
+    end: LocalDate?,
+    from: LocalDate,
+    to: LocalDate,
+): Placement {
+    if (start == null || end == null) return Placement.UNDATED
+    return when {
+        start >= from && end <= to -> Placement.INSIDE
+        end >= from && start <= to -> Placement.CROSSING
+        else -> Placement.OUTSIDE
+    }
+}
 
 object TravelAnalytics {
     fun summarize(
@@ -228,11 +243,7 @@ object TravelAnalytics {
         }
         if (span == null) return Placement.UNDATED
         val boundedRange = range ?: return Placement.OUTSIDE
-        return when {
-            span.start >= boundedRange.start && span.end <= boundedRange.end -> Placement.INSIDE
-            span.end >= boundedRange.start && span.start <= boundedRange.end -> Placement.CROSSING
-            else -> Placement.OUTSIDE
-        }
+        return classifyPeriodPlacement(span.start, span.end, boundedRange.start, boundedRange.end)
     }
 
     private fun status(
