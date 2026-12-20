@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "deep-review-mobile-unesco-done": {
-      "owner": "dot-test-engineering-1797773678871",
-      "key": "deep-review-mobile-unesco-done",
-      "operation": "test(explore): settle the mobile UNESCO disclosure before closing",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:34:40.744Z",
-      "leaseUntil": "2026-12-20T13:54:40.744Z"
-    }
-  }
+  "leases": {}
 }
