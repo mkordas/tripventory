@@ -20,6 +20,7 @@ All endpoints require an authenticated user and are scoped to `currentUser.requi
 | `POST` | `/api/v1/imports/flights/csv/{batchId}/review` | Apply one or more row decisions (`keep: true` -> `READY`, `keep: false` -> `SKIPPED`). | Re-sending the same decisions is idempotent. Previously reviewed rows (`reviewed = true`, state `READY` or `SKIPPED`) can be updated before commit. Rejected with `409 Conflict` if the batch is already `COMMITTED` or a target row is not reviewable. |
 | `POST` | `/api/v1/imports/flights/csv/{batchId}/reset-review` | Reset all reviewed pending rows (`READY`/`SKIPPED` with `reviewed = true`) back to `REQUIRES_REVIEW`. | Idempotent on uncommitted batches. Rejected with `409 Conflict` if the batch is already `COMMITTED`. |
 | `POST` | `/api/v1/imports/flights/csv/{batchId}/commit` | Commit all `READY` rows into the user's timeline as `UNCONFIRMED` flights. | Idempotent under sequential retries and concurrent requests (serialized by the per-user timeline lock and row-level `FOR UPDATE`). Re-committing an already `COMMITTED` batch returns `200 OK` with zero duplicate flights. |
+| `POST` | `/api/v1/imports/flights/csv/{batchId}/confirm-flown` | Confirm up to 100 selected timed rows with user-entered actual times, or affirm all past file times with `affirmFileTimes: "ALL_PAST"` and `expectedEligibleCount`. Returns one `ConfirmedChangeDto` (`TV-331`). | Exact retries transition nothing and return zero discoveries. Duplicate, foreign, ineligible, stale-row, changed-count and overlap requests roll back the whole request with `409 Conflict`. |
 
 ## Issue structure and source-row references
 
@@ -86,6 +87,7 @@ Staged calendar flight import shares the same review/duplicate/overlap/dated-air
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/reset-review` | Reset pending reviewed rows. |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/confirm-passenger` | Record mandatory passenger-identity confirmation (`confirmed`, optional `passengerName`). |
 | `POST` | `/api/v1/imports/flights/ics/{batchId}/commit` | Commit `READY` rows (`ICS_IMPORT`) using existing confirmation. With `passengerConfirmed: true`, the normalized `passengerName` must match the saved confirmation. Commit cannot grant or change consent. Unconfirmed or mismatched assertions return `409 Conflict`; an exact retry of a committed batch returns the existing result. |
+| `POST` | `/api/v1/imports/flights/ics/{batchId}/confirm-flown` | Confirm selected timed rows or all past file times after commit, using the same request contract and `ConfirmedChangeDto` result as the CSV endpoint. | Exact retries transition nothing and return zero discoveries. Ineligible, stale-row, changed-count and overlap requests roll back with `409 Conflict`. |
 
 ## Compact views and row pages (`TV-326`)
 
