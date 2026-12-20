@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "test-engineering": {
-      "owner": "dot-test-engineering-1797763634306",
-      "key": "test-engineering",
-      "operation": "test(flights): settle seeded flight cards once",
-      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:47:16.062Z",
-      "leaseUntil": "2026-12-20T11:07:16.062Z"
-    }
-  }
+  "leases": {}
 }
