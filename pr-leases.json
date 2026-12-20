@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:visual-review": {
-      "owner": "dot-iguazu-photo-1797793516359",
-      "key": "new:visual-review",
-      "operation": "iguazu-photo-global-list",
-      "expectedHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
-      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
-      "acquiredAt": "2026-12-20T19:05:19.172Z",
-      "leaseUntil": "2026-12-20T19:25:19.172Z"
-    }
-  }
+  "leases": {}
 }
