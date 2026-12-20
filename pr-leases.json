@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:538": {
+      "owner": "dot-route-label-edge-overlap-1797765320501",
+      "key": "pr:538",
+      "operation": "route-label-edge-overlap",
+      "expectedHead": "39043bf6080b93925879bea2ef931d049d82b81c",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:15:22.238Z",
+      "leaseUntil": "2026-12-20T11:35:22.238Z"
+    }
+  }
 }
