@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:622": {
-      "owner": "dot-feature-targeted-evidence-1797791103302",
-      "key": "pr:622",
-      "operation": "feature-targeted-evidence",
-      "expectedHead": "c22680845687d36bc9a870518f4666f095562be6",
-      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
-      "acquiredAt": "2026-12-20T18:25:05.528Z",
-      "leaseUntil": "2026-12-20T18:45:05.528Z"
-    }
-  }
+  "leases": {}
 }
