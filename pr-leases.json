@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:575": {
-      "owner": "dot-claim-section-delimiter-1797770042621",
-      "key": "pr:575",
-      "operation": "claim-section-delimiter",
-      "expectedHead": "7807a0ae0a03d828806df86e6a6e7870a483ba66",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:34:04.544Z",
-      "leaseUntil": "2026-12-20T12:54:04.544Z"
-    }
-  }
+  "leases": {}
 }
