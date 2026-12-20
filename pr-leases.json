@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-tv802-verification": {
-      "owner": "dot:backlog-0208-tv802",
-      "key": "new:backlog-tv802-verification",
-      "operation": "Reconcile verified CARTO implementation evidence without claiming rollout",
-      "expectedHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:07:56.870Z",
-      "leaseUntil": "2026-12-20T01:27:56.870Z"
-    }
-  }
+  "leases": {}
 }
