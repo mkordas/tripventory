@@ -506,7 +506,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
             openSeededFlight("SCHEDULED")
             page.setViewportSize(390, 844)
-            val copyNumber = page.locator("#flight-detail-copy-number")
+            val copyNumber = page.locator("#flight-detail-copy-number, #flight-detail-copy-number-focused")
             copyNumber.waitFor()
             assertEquals(0, page.locator("#flight-detail-copy-booking").count(), "No booking code must not offer a copy action")
             copyNumber.clickCompose()
@@ -515,7 +515,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#flight-detail-booking-edit").clickCompose()
             page.fillCompose("Booking code", "Q7X5Z9")
             page.locator("#flight-detail-booking-save").clickCompose()
-            val copyBooking = page.locator("#flight-detail-copy-booking")
+            val copyBooking = page.locator("#flight-detail-copy-booking, #flight-detail-copy-booking-focused")
             copyBooking.waitFor()
             assertEquals(0, page.getByText("Q7X5Z9", Page.GetByTextOptions().setExact(true)).count())
             assertEquals(0, page.locator("[aria-label*='Q7X5Z9']").count())
@@ -527,7 +527,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
             page.setViewportSize(1440, 1000)
             page.locator("#flight-header-wide").waitFor()
-            copyNumber.press("Enter")
+            tabAndEnter("flight-detail-copy-number")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
             captureEvidence("flight-check-in-copy-wide")
 
@@ -544,6 +544,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     });
                 }
             """.trimIndent())
+            copyBooking.scrollComposeInMainList()
             copyBooking.clickCompose()
             page.waitForFunction("() => window.__bookingCopyRejected === 1")
             assertEquals("LH1363", page.evaluate("() => navigator.clipboard.readText()"))

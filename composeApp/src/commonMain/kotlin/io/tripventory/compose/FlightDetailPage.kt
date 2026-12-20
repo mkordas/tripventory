@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -612,11 +613,14 @@ private fun FlightCheckInCopyAction(
             result = null
         }
     }
-    val semantics = Modifier.testTag(tag).semantics {
-        contentDescription = action
-        liveRegion = LiveRegionMode.Polite
-        feedback?.let { stateDescription = it }
-    }
+    var focused by remember { mutableStateOf(false) }
+    val semantics = Modifier.onFocusChanged { focused = it.isFocused }
+        .testTag(if (focused) "$tag-focused" else tag)
+        .semantics {
+            contentDescription = action
+            liveRegion = LiveRegionMode.Polite
+            feedback?.let { stateDescription = it }
+        }
     val copy: () -> Unit = {
         if (!busy) {
             result = null
@@ -643,13 +647,13 @@ private fun FlightCheckInCopyAction(
         null -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     if (masked) {
-        OutlinedButton(onClick = copy, enabled = !busy, modifier = semantics,
+        OutlinedButton(onClick = copy, modifier = semantics,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
             Text("••••••", style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
             Icon(glyph, contentDescription = null, modifier = Modifier.padding(start = 6.dp).size(18.dp), tint = tint)
         }
     } else {
-        IconButton(onClick = copy, enabled = !busy, modifier = semantics) {
+        IconButton(onClick = copy, modifier = semantics) {
             Icon(glyph, contentDescription = null, modifier = Modifier.size(18.dp), tint = tint)
         }
     }
