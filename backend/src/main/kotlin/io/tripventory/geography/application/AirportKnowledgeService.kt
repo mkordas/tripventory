@@ -29,17 +29,24 @@ class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
 
     fun catalogue(): AirportKnowledgeCatalogue = loaded
 
-    private fun load(): AirportKnowledgeCatalogue {
+    /** A broken shipped shard is a server fault (500), not a client error: it is reported as an IllegalStateException. */
+    private fun load(): AirportKnowledgeCatalogue = try {
+        val keysByShard = SHARDS.associateWith { shard ->
+            AirportKnowledgeCatalogue.requireLocaleParity(
+                shard,
+                LOCALES.associateWith { locale ->
+                    Utf8Properties.parseStrict(resource("catalogue/airport-knowledge-i18n/$shard/$locale.properties")).keys
+                },
+            )
+        }
         val shards = SHARDS.map { AirportKnowledgeShard(it, resource("catalogue/airport-knowledge/$it.tsv")) }
-        return AirportKnowledgeCatalogue.parse(
+        AirportKnowledgeCatalogue.parse(
             shards = shards,
             isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
-            hasLocalizedKey = { shard, key ->
-                LOCALES.all { locale ->
-                    key in Utf8Properties.parseStrict(resource("catalogue/airport-knowledge-i18n/$shard/$locale.properties"))
-                }
-            },
+            hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
         )
+    } catch (e: IllegalArgumentException) {
+        throw IllegalStateException("Airport Knowledge catalogue is invalid: ${e.message}", e)
     }
 
     private fun resource(path: String): String {

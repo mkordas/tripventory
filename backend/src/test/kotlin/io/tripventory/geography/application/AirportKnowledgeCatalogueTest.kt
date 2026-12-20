@@ -74,6 +74,8 @@ class AirportKnowledgeCatalogueTest {
         val error = assertFailsWith<IllegalArgumentException> {
             AirportKnowledgeCatalogue.parse(listOf(first, second), { true }, { _, _ -> true })
         }
+        // Shards are read in file-name order, so "anchors" is first and the repeat is reported in top-001-050.
+        assertTrue(error.message!!.contains("top-001-050.tsv"), error.message)
         assertTrue(error.message!!.contains("duplicate SIN OPEN_24H"))
     }
 
@@ -159,6 +161,52 @@ class AirportKnowledgeCatalogueTest {
     fun `rejects a shard over 512 KB`() {
         val oversized = "$header\n" + "#".repeat(AirportKnowledgeCatalogue.MAX_SHARD_BYTES)
         assertFailsWith<IllegalArgumentException> { parse(oversized) }
+    }
+
+    @Test
+    fun `rejects a duplicate row within one shard`() {
+        val text = "$header\n" +
+            row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-06-01") + "\n" +
+            row("SIN", "OPEN_24H", "NO", "https://a.example", "2026-06-01") + "\n"
+        val error = assertFailsWith<IllegalArgumentException> { parse(text) }
+        assertTrue(error.message!!.contains("line 3"), error.message)
+    }
+
+    @Test
+    fun `rejects an impossible calendar date`() {
+        assertFailsWith<IllegalArgumentException> {
+            parse("$header\n" + row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-02-30") + "\n")
+        }
+    }
+
+    @Test
+    fun `rejects a plain http source and a signed or zero-padded integer`() {
+        assertFailsWith<IllegalArgumentException> {
+            parse("$header\n" + row("SIN", "OPEN_24H", "YES", "http://a.example", "2026-06-01") + "\n")
+        }
+        listOf("+30", "007").forEach { value ->
+            assertFailsWith<IllegalArgumentException>(value) {
+                parse("$header\n" + row("SIN", "MIN_CONNECTION_MIN", value, "https://a.example", "2026-06-01") + "\n")
+            }
+        }
+    }
+
+    @Test
+    fun `accepts a BOM and CRLF line endings`() {
+        val text = "\uFEFF$header\r\n" + row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-06-01") + "\r\n"
+        assertEquals(listOf(AirportFactCode.OPEN_24H), parse(text).factsOf("SIN").map { it.code })
+    }
+
+    @Test
+    fun `locale parity requires every locale file to carry the same keys`() {
+        val same = setOf("changi.jewel")
+        assertEquals(same, AirportKnowledgeCatalogue.requireLocaleParity("anchors", mapOf("en" to same, "de" to same)))
+        assertFailsWith<IllegalArgumentException> {
+            AirportKnowledgeCatalogue.requireLocaleParity("anchors", mapOf("en" to same, "de" to emptySet()))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            AirportKnowledgeCatalogue.requireLocaleParity("anchors", mapOf("de" to same))
+        }
     }
 
     @Test

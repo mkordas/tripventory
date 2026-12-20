@@ -54,7 +54,7 @@ class AirportKnowledgeCatalogue private constructor(
 
         private val IATA = Regex("[A-Z0-9]{3}")
         private val LOCALIZED_KEY = Regex("[A-Za-z0-9._-]+")
-        private val SOURCE_URL = Regex("https?://\\S+")
+        private val SOURCE_URL = Regex("https://\\S+")
 
         /**
          * Parses every shard in file-name order.
@@ -86,7 +86,7 @@ class AirportKnowledgeCatalogue private constructor(
                         "$where: unknown fact '$factName'"
                     }
                     validateValue(code, value, shard.name, hasLocalizedKey, where)
-                    require(SOURCE_URL.matches(source)) { "$where: source must be an http(s) URL" }
+                    require(SOURCE_URL.matches(source)) { "$where: source must be an https URL" }
                     val verifiedOn = try {
                         LocalDate.parse(verified)
                     } catch (e: DateTimeParseException) {
@@ -120,8 +120,17 @@ class AirportKnowledgeCatalogue private constructor(
             }
         }
 
+        /** Locale files of one shard must carry the same key set; returns that set. */
+        fun requireLocaleParity(shard: String, keysByLocale: Map<String, Set<String>>): Set<String> {
+            val reference = requireNotNull(keysByLocale["en"]) { "$shard: en.properties is missing" }
+            keysByLocale.forEach { (locale, keys) ->
+                require(keys == reference) { "$shard: $locale.properties keys differ from en.properties" }
+            }
+            return reference
+        }
+
         private fun requireIntIn(value: String, range: IntRange, code: AirportFactCode, where: String) {
-            val number = value.toIntOrNull()
+            val number = if (value.matches(Regex("0|[1-9][0-9]*"))) value.toIntOrNull() else null
             require(number != null && number in range) {
                 "$where: ${code.name} must be an integer ${range.first}..${range.last}"
             }
