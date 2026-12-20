@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-flight-status-overview-state-1797775750221",
+      "key": "pr:517",
+      "operation": "flight-status-overview-state",
+      "expectedHead": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:09:12.175Z",
+      "leaseUntil": "2026-12-20T14:29:12.175Z"
+    }
+  }
 }
