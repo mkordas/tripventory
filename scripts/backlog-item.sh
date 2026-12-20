@@ -583,6 +583,19 @@ STATUS_EXTERNAL = re.compile(
     re.IGNORECASE,
 )
 
+def names_external_dependency(line, ticket_id):
+    # This is a syntax check, not validation of the existence or availability of a link.
+    own_status_url = re.compile(rf"/{re.escape(ticket_id)}\.md(?:$|[?#\s)\].,;])", re.IGNORECASE)
+    for match in STATUS_EXTERNAL.finditer(line):
+        value = match.group(1) or match.group()
+        if value.upper() == ticket_id or (
+            value.lower().startswith(("https://", "http://")) and own_status_url.search(value)
+        ):
+            continue
+        return True
+    return False
+
+
 def status_problems(text, ticket_id):
     """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
     status = re.search(r"^\*\*Status:\*\*\s*(\S+)", text, re.M)
@@ -606,8 +619,7 @@ def status_problems(text, ticket_id):
     for number, line in enumerate(text.splitlines(), start=1):
         if not STATUS_PENDING.match(line):
             continue
-        if not any((match.group(1) or match.group()).upper() != ticket_id
-                   for match in STATUS_EXTERNAL.finditer(line)):
+        if not names_external_dependency(line, ticket_id):
             problems.append(f"line {number}: PENDING without a named external dependency")
     return problems
 

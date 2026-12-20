@@ -728,6 +728,10 @@ expect_rules 2
 grep -q "TV-209: line 3: PENDING without a named external dependency" "$rules/out" || { echo "FAIL self-reference accepted"; exit 1; }
 printf '# TV-209\n\n**Status:** PENDING (Needs: TV-209)\n' >"$rules/status/TV-209.md"
 expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: [status](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md#open)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: [status](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-208.md)\n' >"$rules/status/TV-209.md"
+expect_rules 0
 printf '# TV-209\n\n**Status:** PENDING: TV-209 awaits TV-208\n' >"$rules/status/TV-209.md"
 expect_rules 0
 rm -f "$rules/status/TV-209.md"
@@ -757,4 +761,14 @@ ready="$(research_ready)"
 [[ "$ready" == *TV-210* && "$ready" == *TV-211* ]] || { echo "FAIL research not ready after foundation"; exit 1; }
 printf '**Status:** IN_PROGRESS\n' >"$rules/status/TV-211.md"
 [[ "$(research_ready)" == *TV-210* ]] || { echo "FAIL unfinished sibling blocked research"; exit 1; }
+research_claim() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    bash "$root/scripts/backlog-item.sh" --claimable TV-210
+}
+if research_claim "" >"$rules/out" 2>&1; then
+  echo "FAIL research claimed without web"
+  exit 1
+fi
+grep -qi 'web' "$rules/out" || { echo "FAIL research rejected for a reason other than web"; cat "$rules/out"; exit 1; }
+research_claim "web"
 echo "airport research dependency tests passed"
