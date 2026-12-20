@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:542": {
-      "owner": "dot-Add actual Overview Atlas before-after visual evidence-1797763571479",
-      "key": "pr:542",
-      "operation": "Add actual Overview Atlas before-after visual evidence",
-      "expectedHead": "fce1eccd2272a752225fd8fe03677cff3b071666",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:46:13.302Z",
-      "leaseUntil": "2026-12-20T11:06:13.302Z"
-    }
-  }
+  "leases": {}
 }
