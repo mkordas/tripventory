@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot-test-engineering-1797791375515",
+      "key": "new:project-improvements",
+      "operation": "fix(dev): explain missing ancestry in the merge matrix",
+      "expectedHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:29:37.151Z",
+      "leaseUntil": "2026-12-20T18:49:37.151Z"
+    }
+  }
 }
