@@ -47,10 +47,13 @@ PNR_CONTEXT = (
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
 # RFC 5322 atext (dot-atom) plus RFC 6531 Unicode letters and digits (\w). The class is complete, not a list of patches.
-ATEXT = r"[\w!#$%&'*+/=?^`{|}~.-]"
+# Every non-ASCII code point is atext under RFC 6531, so combining marks and other non-\w characters stay in the local part.
+ATEXT = r"[\w!#$%&'*+/=?^`{|}~.\-\x80-\U0010FFFF]"
+# A quoted-string local part (RFC 5322) such as "jo hn"@domain is matched as a whole.
+LOCAL_PART = r'(?:"[^"\n@]+"|' + ATEXT + r"+)"
 # The local part is the whole atext run, so a match never starts inside it: an atext prefix stays in the address.
 # The domain must end at a label boundary, so "gmail.com2" is one domain and is not cut down to "gmail.com".
-EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + ATEXT + r"+)@((?:[\w-]+\.)+[A-Za-z][\w-]*)(?![\w-]|\.\w)")
+EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + LOCAL_PART + r")@((?:[\w-]+\.)+[A-Za-z][\w-]*)(?![\w-]|\.\w)")
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 # An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
 # does not end in one.
@@ -79,17 +82,25 @@ ZERO_WIDTH = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
 UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
+MAX_DECODE_PASSES = 64
+
+
+class UndecodableInput(RuntimeError):
+    """Decoding did not reach a fixed point within MAX_DECODE_PASSES; the line cannot be scanned reliably."""
+
+
 def decode(text):
     """Undo encodings that hide e-mail or reference separators: percent (repeated), HTML entities, \\uXXXX escapes,
-    compatibility forms (fullwidth @ and colon) and zero-width characters."""
+    compatibility forms (fullwidth @ and colon) and zero-width characters. Repeats until the text is stable. Each pass
+    shortens the text, so this ends; if it does not settle within MAX_DECODE_PASSES, the line fails closed."""
     text = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text))
-    for _ in range(3):
+    for _ in range(MAX_DECODE_PASSES):
         decoded = html.unescape(urllib.parse.unquote(text))
         decoded = UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), decoded)
         if decoded == text:
-            break
+            return text
         text = decoded
-    return text
+    raise UndecodableInput("a line is still changing after decoding; it cannot be scanned")
 
 
 def scan_line(text, rules):
@@ -100,8 +111,14 @@ def scan_line(text, rules):
         value = match.group(0)
         # Kotlin qualifiers such as this@Class and super@Class are not addresses.
         # Kotlin label qualifiers (this@Class, return@label) are not addresses unless their "domain" ends in a common TLD.
-        tld = match.group(2).rsplit(".", 1)[-1].lower()
-        qualifier = (match.group(1) in KOTLIN_QUALIFIERS and tld.isalpha() and tld not in COMMON_TLDS)
+        # Kotlin qualifiers: a camel-case last label (this@launch.coroutineContext), or a capitalised class name followed by
+        # a member (return this@MainActivity.foo()). Two-letter and common TLDs (a keyword with a two-letter TLD) are always addresses.
+        # Residual gap: a capitalised real domain with an uncommon longer TLD is treated as a qualifier.
+        labels = match.group(2).split(".")
+        tld = labels[-1]
+        camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
+        class_name = labels[0][:1].isupper() and len(tld) > 2 and tld.lower() not in COMMON_TLDS
+        qualifier = match.group(1) in KOTLIN_QUALIFIERS and (camel or class_name)
         if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))

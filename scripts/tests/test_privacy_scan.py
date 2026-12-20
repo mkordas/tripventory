@@ -25,6 +25,25 @@ def kinds(text, rules=RULES):
     return [kind for kind, _ in privacy_scan.scan_line(text, rules)]
 
 
+class DecodingAndLocalPartRegressionTests(unittest.TestCase):
+    def test_a_quadruple_encoded_at_sign_is_still_decoded(self):
+        self.assertEqual(["email"], kinds("jan%25252540" + REAL_DOMAIN))
+
+    def test_a_non_ascii_combining_mark_stays_in_the_local_part(self):
+        self.assertEqual([("email", "x\u0301jan@" + REAL_DOMAIN)],
+                         privacy_scan.scan_line("x\u0301jan@" + REAL_DOMAIN, RULES))
+
+    def test_rfc_sub_delimiters_stay_in_the_local_part(self):
+        for ch in "&=?/":
+            with self.subTest(ch=ch):
+                self.assertEqual([("email", "jan" + ch + "u@" + REAL_DOMAIN)],
+                                 privacy_scan.scan_line("jan" + ch + "u@" + REAL_DOMAIN, RULES))
+
+    def test_decoding_that_never_settles_fails_closed(self):
+        with self.assertRaises(privacy_scan.UndecodableInput):
+            privacy_scan.decode("%" + "25" * 70 + "40")
+
+
 class AtextTests(unittest.TestCase):
     """The local part is the whole RFC 5322 atext run (with RFC 6531 letters). Sample literals match whole addresses only."""
 
@@ -252,8 +271,14 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(["email"], kinds("write to this@gmail.com"))
         self.assertEqual([], kinds("super@Owner.bar"))
         self.assertEqual([], kinds("this@launch.coroutineContext"))
-        self.assertEqual([], kinds("return@setOnClickListener.run { x() }"))
-        self.assertEqual([], kinds("this@apply.foo()"))
+        self.assertEqual([], kinds("return@Listener.run { x() }"))  # class-like label: a qualifier
+        # A lower-case label followed by a member has the same shape as a lower-case TLD, so it is flagged (fail-safe).
+        self.assertEqual(["email"], kinds("return@setOnClickListener.run { x() }"))
+        # Lower-case labels with a member have the same shape as a lower-case TLD: flagged (fail-safe).
+        self.assertEqual(["email"], kinds("this@apply.foo()"))
+        # Two-letter and common TLDs under a keyword local part are addresses, not qualifiers.
+        self.assertEqual(["email"], kinds("this@" + "pro" + "be.ch"))
+        self.assertEqual(["email"], kinds("return@" + "pro" + "be.info"))
 
     def test_a_value_added_and_removed_on_a_nested_merge_is_still_reported(self):
         repo = pathlib.Path(tempfile.mkdtemp())
