@@ -1,0 +1,18 @@
+{
+  "pr": 618,
+  "head": "51879a6efa645b537ec5fc44df7528ca4babd9fe",
+  "revision": "51879a6efa645b537ec5fc44df7528ca4babd9fe",
+  "spec": "auto",
+  "views": [
+    "road-trip-named-gpx-ready",
+    "trips-wide",
+    "trips-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-trip-named-gpx-ready": "desktop",
+    "trips-wide": "desktop",
+    "trips-phone": "mobile"
+  },
+  "key": "c68440b8d4632664"
+}
