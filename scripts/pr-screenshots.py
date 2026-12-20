@@ -607,6 +607,51 @@ def kotlin_checkpoint_tokens(source):
         yield token
 
 
+def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
+    """Exclude captures in uncalled named local block functions of the owning test."""
+    pairs, stack = {}, []
+    for i in range(start, end):
+        token = tokens[i]
+        if token in ("(", "{"):
+            stack.append(i)
+        elif token in (")", "}") and stack:
+            pairs[stack.pop()] = i
+    helpers = {}
+    declarations = set()
+    for i in range(start, end - 2):
+        if tokens[i] != "fun" or tokens[i + 2] != "(" or i + 2 not in pairs:
+            continue
+        declarations.add(i + 1)
+        j = pairs[i + 2] + 1
+        if j < end and tokens[j] == ":":
+            j += 1
+            while j < end and tokens[j] not in ("{", "}", "=", "fun", "val", "var", "("):
+                j += 1
+        if j < end and tokens[j] == "{" and j in pairs:
+            helpers[j] = (tokens[i + 1], pairs[j])
+    if not helpers:
+        return set(checkpoint_offsets)
+
+    def scope(index):
+        return max((left for left, (_, right) in helpers.items() if left < index < right), default=None)
+
+    by_name = {}
+    for helper, (name, _) in helpers.items():
+        by_name.setdefault(name, []).append(helper)
+    edges = {}
+    for i in range(start, end - 1):
+        name = tokens[i]
+        if i not in declarations and name in by_name and tokens[i + 1] == "(" and tokens[i - 1] != ".":
+            edges.setdefault(scope(i), set()).update(by_name[name])
+    reachable, pending = {None}, [None]
+    while pending:
+        for helper in edges.get(pending.pop(), ()):
+            if helper not in reachable:
+                reachable.add(helper)
+                pending.append(helper)
+    return {i for i in checkpoint_offsets if scope(i) in reachable}
+
+
 def scenario_owners(root):
     """Index literal capture calls inside the lexical body of annotated JUnit methods."""
     owners = {}
@@ -617,6 +662,8 @@ def scenario_owners(root):
         method = None
         method_depth = None
         in_body = False
+        body_start = None
+        checkpoints = []
         for index, token in enumerate(tokens):
             if token == "@":
                 end = index + 1
@@ -642,11 +689,20 @@ def scenario_owners(root):
                 method, method_depth = None, None
             elif token == "{":
                 if method is not None and depth == method_depth:
-                    in_body = True
+                    in_body, body_start, checkpoints = True, index + 1, []
                 depth += 1
             elif token == "}":
                 depth -= 1
                 if method is not None and in_body and depth == method_depth:
+                    reachable = reachable_checkpoint_offsets(
+                        tokens, body_start, index, [offset for offset, _ in checkpoints],
+                    )
+                    for offset, view in checkpoints:
+                        if offset not in reachable:
+                            continue
+                        if view in owners:
+                            raise ValueError("Ambiguous checkpoint owner: " + view)
+                        owners[view] = method
                     method, method_depth, in_body = None, None, False
                 if test_depth is not None and test_depth > depth:
                     test_depth = None
@@ -666,9 +722,7 @@ def scenario_owners(root):
                     views.append(raw[1:-1])
                 if len(views) == expected:
                     for view in views:
-                        if view in owners:
-                            raise ValueError("Ambiguous checkpoint owner: " + view)
-                        owners[view] = method
+                        checkpoints.append((index, view))
     return owners
 
 def filters_from_owners(owners, views):

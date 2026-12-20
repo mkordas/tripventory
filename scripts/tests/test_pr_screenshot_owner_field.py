@@ -64,6 +64,21 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
                                 "--check-owners")
         self.assertIn("No scenario for flight-list-phone", result.stderr)
 
+    def test_local_block_helper_requires_reachability_from_test_body(self):
+        for call, expected in (("", 1), ("outerHelper()", 0)):
+            with self.subTest(call=call):
+                source = f"""
+                    @Test fun currentPhoneFixture() {{
+                        fun innerHelper() {{ captureEvidence("flight-list-phone") }}
+                        fun outerHelper() {{ innerHelper() }}
+                        {call}
+                    }}
+                """
+                result = self.run_source("flight-list-phone", source, "--check-owners")
+                self.assertEqual(expected, result.returncode, result.stderr)
+                if expected:
+                    self.assertIn("No scenario for flight-list-phone", result.stderr)
+
     def test_expression_body_does_not_assign_sibling_capture(self):
         for member in ("private fun helper()", "val helper = run"):
             with self.subTest(member=member):
