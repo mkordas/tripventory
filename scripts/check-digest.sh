@@ -19,7 +19,8 @@ fi
 python3 "$root/scripts/check-flyway-versions.py" "$root/backend/src/main/resources/db/migration"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_flyway_versions.py
 
-bash "$root/scripts/test-backlog-item.sh"
+# Exercise the real launcher environment; the self-test must isolate its fixtures.
+TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS= bash "$root/scripts/test-backlog-item.sh"
 bash "$root/scripts/test-check-changed.sh"
 bash "$root/scripts/test-wait-ci.sh"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
@@ -27,3 +28,7 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py
+# Every mandatory release item stays under TV-1070, and nothing optional slips into it.
+python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
+# The model outcome report parses claim metadata and the guide's price table without the network.
+python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py

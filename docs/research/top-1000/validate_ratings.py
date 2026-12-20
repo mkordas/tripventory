@@ -101,6 +101,8 @@ def check_row(name, row, owner, anchor_ids, anchors):
     if status not in STATUSES:
         raise RatingError(f"{where}: status must be one of {', '.join(sorted(STATUSES))}")
     values = [row[d] for d in DIMENSIONS]
+    if status == "UNKNOWN" and key in anchors:
+        raise RatingError(f"{where}: an anchor is always RATED with its anchor values")
     if status != "RATED":
         if any(values) or row["total"]:
             raise RatingError(f"{where}: {status} rows leave scores and total empty")
@@ -148,12 +150,17 @@ def load_batches(ratings_dir, owner, anchor_ids, anchors):
 
 
 def ranking(rows, owner, subject):
-    """Rank one subject; refuse while any manifest place lacks a row or a seed lacks its re-score."""
+    """Rank one subject; refuse while any manifest place lacks a row or a seed lacks its re-score.
+
+    Only RATED rows are ranked or published. A SEEDED alias is settled once its seed has a RATED or a
+    documented UNKNOWN re-score; neither the alias nor an UNKNOWN row is ever ranked.
+    """
     by_key = {row["place_key"]: row for row in rows}
     missing = sorted(key for key, batch in owner.items() if subject_of(key) == subject and key not in by_key)
     rated = {key: row for key, row in by_key.items() if row["subject"] == subject and row["status"] == "RATED"}
+    settled = {key for key, row in by_key.items() if row["subject"] == subject and row["status"] in ("RATED", "UNKNOWN")}
     unresolved = sorted(row["place_key"] for row in by_key.values() if row["subject"] == subject
-                        and row["status"] == "SEEDED" and SEED_KEY.search(row["note"]).group(0) not in rated)
+                        and row["status"] == "SEEDED" and SEED_KEY.search(row["note"]).group(0) not in settled)
     if missing or unresolved:
         raise RatingError(f"{subject} coverage incomplete: {len(missing)} without a row, "
                           f"{len(unresolved)} seeds without a re-score; no ranking")
