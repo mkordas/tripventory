@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot-receipt-cli-1797798650543",
-      "key": "new:project-improvements",
-      "operation": "open-screenshot-receipt-cli-validation",
-      "expectedHead": "335a587f31bb3b1c5c0376251a97d72267fdc471",
-      "baseHead": "335a587f31bb3b1c5c0376251a97d72267fdc471",
-      "acquiredAt": "2026-12-20T20:30:51.790Z",
-      "leaseUntil": "2026-12-20T20:50:51.790Z"
-    }
-  }
+  "leases": {}
 }
