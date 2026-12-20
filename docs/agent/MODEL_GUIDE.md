@@ -60,7 +60,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   text-only GLM-5.3 route it removes `vision` even if inherited from a shared shell, before both selection and
   claim.
 - `TRIPVENTORY_MODELS`: comma list of the Claim IDs the agent can launch. Selection then returns only tickets
-  that recommend one of them as override, primary or economical choice. `vision` together with only text-only
+  that recommend one of them as override, primary or an economical choice. `vision` together with only text-only
   models is rejected, and so is a `TRIPVENTORY_CLAIM_MODEL` outside the list.
 - An invalid or missing profile or model table blocks automatic dispatch (exit 2) and claims (exit 4) until it
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
@@ -68,7 +68,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
   is refused (exit 4, nothing written) when:
   - a declaration is missing;
-  - the model is not the ticket's override, primary or economical choice;
+  - the model is not the ticket's override, primary or an economical choice;
   - the effort is unsupported by the model or below the recommended effort;
   - the model lacks `vision` for a vision ticket.
 
@@ -102,11 +102,12 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 ## Profiles
 
 `Requires` lists needs every model in the row must meet and every ticket of the profile inherits.
+Economical alternatives may be separated by semicolons; all are eligible for a fresh claim at their own listed effort. The primary and fallback remain single models.
 
 <!-- profiles:start -->
-| Profile | Use for | Requires | Primary | Effort | Economical alternative | Stronger fallback |
+| Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
 |---|---|---|---|---|---|---|
-| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium | GPT-6.2 Sol · medium |
+| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium | GPT-6.2 Sol · medium |
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high | Claude Sonnet 5.5 · medium |
 | code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium | Claude Opus 5.5 · high |
@@ -146,15 +147,18 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 
 A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
 one model pinned to the requested tier. Selection then returns only tickets whose Run line names that model
-as override, primary or economical choice. The launcher takes the effort from that slot with
+as override, primary or an economical choice. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
 ticket that recommends another model, and records the same model and effort in the claim. The stronger
 fallback slot is for escalating a ticket that is already claimed, never for a fresh claim. A `Med` ticket whose
 profile lists neither GLM-5.3 nor another model the launcher runs (for example `secure`, `ui`, `research`)
 is left to a direct client that runs a recommended model.
 
-A direct client follows the Run line: launch the primary model at its effort, or the economical alternative.
-If its own model is not listed for the ticket, it stops before claiming and reports the recommendation.
+A direct client declares its actual model and available capabilities before requesting a packet.
+For automatic selection, `TRIPVENTORY_MODELS` is required; absent `TRIPVENTORY_CAPS` means no extra
+capabilities. The selector skips incompatible tickets in the requested tier in the same selection, never
+relaxing dependencies, lanes or capabilities. The claim still enforces the required effort. A named ticket that is incompatible must not be claimed.
+If no eligible ticket exists, stop; never retry an uncertain claim or switch tiers automatically.
 
 ### Cost per accepted PR, not per token
 

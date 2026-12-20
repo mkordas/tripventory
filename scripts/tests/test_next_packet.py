@@ -63,6 +63,52 @@ class PacketTest(unittest.TestCase):
             self.assertIn("READ_RANGE docs/architecture/sample.md:1-2", out.getvalue())
             self.assertNotIn("large-requirement", out.getvalue())
 
+    def test_haiku_selects_compatible_mechanical_ticket_before_claim(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            fixture.write_text(
+                "### TV-98765 - Screenshot registry\n**PLANNED** · Low · S · P0 · Depends: none\n"
+                "- **Run:** mech · Needs: render · Why: registry fixtures.\n\n"
+                "### TV-98766 - Mechanical edits\n**PLANNED** · Low · S · P1 · Depends: none\n"
+                "- **Run:** mech · Why: pinned changes.\n", encoding="utf-8"
+            )
+            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td,
+                       MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"))
+            for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_CLAIM_MODEL",
+                        "TRIPVENTORY_CLAIM_REASONING_EFFORT"):
+                env.pop(key, None)
+
+            def run(args, **overrides):
+                return subprocess.run(args, capture_output=True, text=True, timeout=30,
+                                      env=dict(env, **overrides))
+
+            next_cmd = ["python3", str(SCRIPTS / "next-packet.py"), "--next", "low"]
+            missing_model = run(next_cmd)
+            self.assertEqual(2, missing_model.returncode)
+            self.assertIn("Declare TRIPVENTORY_MODELS", missing_model.stderr)
+            for model in ("claude-haiku-5-5", "gpt-6-luna", "glm-5.3"):
+                with self.subTest(model=model):
+                    no_render = run(next_cmd, TRIPVENTORY_MODELS=model)
+                    self.assertEqual(0, no_render.returncode, no_render.stderr)
+                    self.assertTrue(no_render.stdout.startswith("### TV-98766 -"))
+                    render = run(next_cmd, TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="render")
+                    self.assertEqual(0, render.returncode, render.stderr)
+                    self.assertTrue(render.stdout.startswith("### TV-98765 -"))
+            fallback = run(next_cmd, TRIPVENTORY_MODELS="gpt-6.2-sol", TRIPVENTORY_CAPS="render")
+            self.assertEqual(1, fallback.returncode)
+            haiku = dict(TRIPVENTORY_MODELS="claude-haiku-5-5",
+                         TRIPVENTORY_CLAIM_MODEL="claude-haiku-5-5",
+                         TRIPVENTORY_CLAIM_REASONING_EFFORT="medium")
+            cmd = ["bash", str(SCRIPTS / "backlog-item.sh"), "--claim-metadata", "TV-98765", "--direct"]
+            self.assertEqual(4, run(cmd, **haiku).returncode)
+            self.assertEqual(4, run(cmd, **haiku, TRIPVENTORY_CAPS="vision").returncode)
+            allowed = run(cmd, **haiku, TRIPVENTORY_CAPS="render")
+            self.assertEqual(0, allowed.returncode, allowed.stderr)
+            self.assertIn("- model: `claude-haiku-5-5`", allowed.stdout)
+            self.assertEqual(4, run(cmd, **dict(haiku, TRIPVENTORY_CLAIM_REASONING_EFFORT="low"),
+                                    TRIPVENTORY_CAPS="render").returncode)
+
     def test_actual_cli_returns_one_ticket_even_with_other_backlog_entries(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "backlog.md"

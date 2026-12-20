@@ -341,8 +341,14 @@ def load_guide(path):
         if not requires <= set(NEEDS):
             errors.append(f"profile {name}: unknown requirement {cells[2]}")
         slots = []
-        for role, text in (("primary", f"{cells[3]} · {cells[4]}"), ("economical", cells[5]), ("fallback", cells[6])):
-            if text.startswith("("):
+        # Multiple economical choices keep the primary preference and escalation policy intact.
+        alternatives = cells[5].split(";")
+        if len(alternatives) > 1 and any(not a.strip() or a.strip().startswith("(") for a in alternatives):
+            errors.append(f"profile {name}: invalid economical alternatives")
+        recommendations = [("primary", f"{cells[3]} · {cells[4]}"),
+                           *(("economical", a.strip()) for a in alternatives), ("fallback", cells[6])]
+        for role, text in recommendations:
+            if role == "economical" and text.startswith("("):
                 continue  # Deliberately no slot, for example no economising on security work.
             model_name, _, effort = text.rpartition(" · ")
             model = models.get(model_name.lower())
@@ -354,6 +360,8 @@ def load_guide(path):
             for need in sorted(requires & set(MODEL_NEEDS)):
                 if not model.get(need):
                     errors.append(f"profile {name}: {role} {model['name']} lacks {need}")
+            if any(previous["id"] == model["id"] for _, previous, _ in slots):
+                errors.append(f"profile {name}: duplicate recommendation for {model['name']}")
             slots.append((role, model, effort.lower()))
         profiles[name] = {"requires": requires, "slots": slots, "primary": f"{cells[3]} · {cells[4]}",
                           "economical": cells[5], "fallback": cells[6]}
