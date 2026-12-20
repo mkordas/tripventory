@@ -43,9 +43,8 @@ object PiiRedactor {
     // Every alternative consumes only separator characters, so a value next to a separator is never swallowed.
     private const val ENCODED_SEPARATOR =
         """%(?:20|2[bBdDfF]|3[aAbBdD]|2[cC]|26|28|7[cC]|0[aA]|09|25(?:2[bBcCdDfF]|20|26|28|3[aA]|7[cC]|09|0[aA])?)"""
-    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||:|\(|_|-|$ENCODED_SEPARATOR)+"""
-    private const val PNR_SEPARATOR =
-        """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[dDfF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]|25(?:2[bBdDcCfF]|20|26|28|3[aA]|7[cC]|09|0[aA])?))"""
+    private const val SEPARATOR = """(?:[^\p{L}\p{N}.]|$ENCODED_SEPARATOR)+"""
+    private const val PNR_SEPARATOR = """(?:[^\p{L}\p{N}]|$ENCODED_SEPARATOR)"""
     private const val PNR_LABEL =
         """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja|referencja|rez|id|value)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
     /**
@@ -54,10 +53,16 @@ object PiiRedactor {
      */
     private const val MAX_INPUT = 1024
     private const val GUARD = 256
+    /** Raw input beyond this is not decoded or matched at all; the line is marked truncated. */
+    private const val MAX_RAW = 4096
+    /** Separator codes that "%25" + code stands for, as in "%2520" (a double-encoded space) or "%252C" (a comma). */
+    private val DOUBLE_ENCODED_SEPARATORS = setOf("20", "2C", "2B", "2F", "26", "3A", "28", "2D", "3D", "7C", "3B", "09", "0A")
     private const val SEPARATOR_RUN = 16
     private const val TRUNCATED = " [truncated]"
     private const val REDACTION_FAILED = "[redaction-failed]"
-    private const val LABEL = """(?:[A-Za-z]{1,12}(?:[\s_]*(?:[=:]|%3[Dd]|%3[Aa]))?[\s_]*)"""
+    // Gap between a label and its value: every separator the pair regex accepts, so "lat,50.0" is still labelled.
+    private const val GAP = """(?:[^\p{L}\p{N}.]|$ENCODED_SEPARATOR)*"""
+    private const val LABEL = """(?:[A-Za-z]{1,12}(?:$GAP(?:[=:]|%3[Dd]|%3[Aa]))?$GAP)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
     private const val DECIMAL_COMMA = """-?\d{1,3},\d{4,}"""
@@ -81,7 +86,7 @@ object PiiRedactor {
     // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
         """(?iu)((?<!\p{L})(?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?)(?!\p{L})""" +
-            """(?:\.?[\s_]*(?:geograficzna|geogr)\.?|\.)?[\s_]*(?:[=:]|%3[Dd]|%3[Aa])?[\s_]*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
+            """(?:\.?$GAP(?:geograficzna|geogr)\.?|\.)?$GAP(?:[=:]|%3[Dd]|%3[Aa])?$GAP)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
     )
 
     // Booking references after "PNR" or a reference label: any run of label words and common separators (brackets,
@@ -97,12 +102,42 @@ object PiiRedactor {
      * the stack or cost quadratic time), and the output of an overlong input always ends with [truncated].
      */
     fun redact(input: String): String {
-        val window = window(input)
+        val rawComplete = input.length <= MAX_RAW
+        val window = window(normalize(if (rawComplete) input else input.substring(0, MAX_RAW)))
         val processed = redactBounded(window.text)
-        return if (window.complete) processed else processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
+        val complete = rawComplete && window.complete
+        return if (complete) processed else processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
     }
 
-    private class Window(val text: String, val complete: Boolean)
+    /**
+     * One bounded, linear decoding pass over a line. "%XX" becomes the character XX. "%25" followed by a separator code
+     * (see DOUBLE_ENCODED_SEPARATORS) becomes that separator, so "%2520" is a space and "%252C" a comma. Any other "%25"
+     * becomes a literal "%" that is never decoded again, so the digits after it are never consumed as an escape.
+     * Deeper encodings are not decoded; a residual "%" is an ordinary separator character.
+     */
+    internal fun normalize(input: String): String {
+        if ('%' !in input) return input
+        val out = StringBuilder(input.length)
+        var index = 0
+        while (index < input.length) {
+            if (input[index] == '%' && hexPairAt(input, index + 1)) {
+                val code = input.substring(index + 1, index + 3).uppercase()
+                if (code == "25" && hexPairAt(input, index + 3) &&
+                    input.substring(index + 3, index + 5).uppercase() in DOUBLE_ENCODED_SEPARATORS
+                ) {
+                    out.append(input.substring(index + 3, index + 5).toInt(16).toChar())
+                    index += 5
+                } else {
+                    out.append(code.toInt(16).toChar())
+                    index += 3
+                }
+            } else {
+                out.append(input[index])
+                index++
+            }
+        }
+        return out.toString()
+    }
 
     /**
      * The first MAX_INPUT characters, after each run of SEPARATOR_RUN or more separator tokens is collapsed to one space.
@@ -134,23 +169,8 @@ object PiiRedactor {
         return Window(out.toString(), complete)
     }
 
-    /**
-     * Width of a separator token at [index], or 0. Any character that is not a letter or digit is a separator, and a
-     * percent-escape "%XX" is one token: so every form the regexes can use between values is also collapsed by the window.
-     */
-    private fun separatorWidth(input: String, index: Int): Int {
-        val ch = input[index]
-        if (ch == '%' && hexPairAt(input, index + 1)) {
-            // "%25XX" with XX a separator escape is a double-encoded separator: one token. Any other "%25" is three
-            // characters, so content after it (such as the partner value's digits) is never consumed.
-            return if (input.regionMatches(index, "%25", 0, 3, ignoreCase = true) && hexPairAt(input, index + 3) &&
-                input.substring(index + 3, index + 5).uppercase() in DOUBLE_ENCODED_SEPARATORS
-            ) 5 else 3
-        }
-        return if (ch.isLetterOrDigit()) 0 else 1
-    }
-
-    private val DOUBLE_ENCODED_SEPARATORS = setOf("2C", "20", "2B", "2F", "26", "3A", "28", "2D", "3D", "7C", "3B", "09", "0A")
+    /** Width of a separator token at [index], or 0. After normalization every separator is one character. */
+    private fun separatorWidth(input: String, index: Int): Int = if (input[index].isLetterOrDigit()) 0 else 1
 
     private fun hexPairAt(input: String, index: Int): Boolean =
         index + 1 < input.length && Character.digit(input[index], 16) >= 0 && Character.digit(input[index + 1], 16) >= 0
@@ -166,6 +186,9 @@ object PiiRedactor {
     } catch (failure: StackOverflowError) {
         REDACTION_FAILED
     }
+
+    /** A window of the input: its text, and whether it covers the whole input (no characters were cut). */
+    private class Window(val text: String, val complete: Boolean)
 
     private fun redactBounded(text: String): String {
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)
