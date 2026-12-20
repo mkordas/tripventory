@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "owner": "dot-align-capital-ticket-evidence-1797775781493",
+      "key": "pr:579",
+      "operation": "align-capital-ticket-evidence",
+      "expectedHead": "2b74ec329321103d2baf6cea147ba4b3b347d9d9",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:09:43.136Z",
+      "leaseUntil": "2026-12-20T14:29:43.136Z"
+    }
+  }
 }
