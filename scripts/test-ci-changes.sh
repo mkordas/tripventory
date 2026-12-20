@@ -82,6 +82,10 @@ run_case "screenshot workflow" "false true false false true" $'.github/workflows
 run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
 run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
+run_case "screenshot ownership fixture only" "false false false false false" "scripts/tests/test_pr_screenshot_owner_field.py"
+run_case "screenshot owner fix still runs Web" "false true false false true" $'scripts/tests/test_pr_screenshot_owner_field.py\nscripts/pr-screenshots.py'
+run_case "screenshot ownership fixture does not suppress Android" "true false true false false" $'scripts/tests/test_pr_screenshot_owner_field.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "unknown neighboring screenshot test is still verified" "true false false false false" "scripts/tests/test_screenshot_owner_field_extra.py"
 run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot plus core workflow" "true true true true true" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
