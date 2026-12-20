@@ -1,7 +1,7 @@
 {
   "pr": 622,
-  "head": "c22680845687d36bc9a870518f4666f095562be6",
-  "revision": "c22680845687d36bc9a870518f4666f095562be6",
+  "head": "f6ce60a0c0b0c77c143ec19e66e92a3cd7ec8950",
+  "revision": "f6ce60a0c0b0c77c143ec19e66e92a3cd7ec8950",
   "spec": "flight-copy-route-wide, flight-copy-route-phone",
   "views": [
     "flight-copy-route-wide",
@@ -12,5 +12,5 @@
     "flight-copy-route-wide": "desktop",
     "flight-copy-route-phone": "mobile"
   },
-  "key": "e6f52ae17db822a4"
+  "key": "8253479c7ca1d016"
 }
