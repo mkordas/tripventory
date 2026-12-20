@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "owner": "dot-capital-integration-jackson-array-assertion-1797777807914",
+      "key": "pr:579",
+      "operation": "capital-integration-jackson-array-assertion",
+      "expectedHead": "78f2db1cbf219b2a7fbf77cfdd43042e748c070e",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:43:29.884Z",
+      "leaseUntil": "2026-12-20T15:03:29.884Z"
+    }
+  }
 }
