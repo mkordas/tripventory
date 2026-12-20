@@ -1,7 +1,7 @@
 """Adversarial tests for scripts/privacy-scan.py.
 
-This file is exempt from the scanner, so it may name reserved sample values. Real-looking samples are built from parts
-so that no real address or booking reference appears as a literal here.
+This file is scanned like any other file, so its samples are reserved domains or are built from parts: no real address or
+booking reference appears as a literal here.
 """
 import importlib.util
 import pathlib
@@ -18,11 +18,8 @@ spec.loader.exec_module(privacy_scan)
 
 REAL_DOMAIN = "gm" + "ail.com"
 TOKEN_BODY = "Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
-NO_EXEMPT = frozenset()
-
-
-def kinds(text, exempt=NO_EXEMPT):
-    return [kind for kind, _ in privacy_scan.scan_line(text, exempt)]
+def kinds(text):
+    return [kind for kind, _ in privacy_scan.scan_line(text)]
 
 
 class DecodingAndLocalPartRegressionTests(unittest.TestCase):
@@ -77,11 +74,10 @@ class AtextTests(unittest.TestCase):
     ATEXT = "abcXYZ019!#$%&'*+-/=?^_`{|}~."
 
     def test_every_atext_character_before_a_sample_keyword_keeps_the_address_whole(self):
-        exempt = frozenset({"this@" + REAL_DOMAIN})
         # A backtick before "this" is the code-span delimiter of the sample form itself (`?this@domain), not a prefix.
         for ch in self.ATEXT.replace("`", ""):
             with self.subTest(prefix=ch):
-                self.assertEqual(["email"], kinds(ch + "this@" + REAL_DOMAIN, exempt))
+                self.assertEqual(["email"], kinds(ch + "this@" + REAL_DOMAIN))
 
     def test_every_atext_character_around_a_real_address_is_part_of_the_local_part(self):
         for ch in self.ATEXT:
@@ -89,10 +85,9 @@ class AtextTests(unittest.TestCase):
                 self.assertEqual(["email"], kinds("x" + ch + "jan@" + REAL_DOMAIN))
 
     def test_a_sample_literal_does_not_suppress_an_arbitrary_address(self):
-        exempt = frozenset({"this@" + REAL_DOMAIN})
-        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN, exempt))
-        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2", exempt))
-        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + ".au", exempt))
+        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2"))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + ".au"))
 
     def test_a_non_alphabetic_tld_is_not_treated_as_a_kotlin_qualifier(self):
         self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2"))
@@ -426,15 +421,6 @@ class EndToEndTests(unittest.TestCase):
         found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
         self.assertTrue(found and set(found) == {"email"}, found)
 
-    def test_a_branch_allow_file_is_ignored_so_it_cannot_hide_a_value(self):
-        repo = self._repo(
-            {"a.txt": "base\n"},
-            {"scripts/privacy-scan-allow.txt": ".+@.+\n", "fixture.txt": "contact jan@" + REAL_DOMAIN + "\n"},
-        )
-        result = self._cli(repo)
-        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
-
     def test_a_new_commit_cannot_reuse_a_historical_placeholder(self):
         repo = self._repo({"a.txt": "base\n"}, {"docs.txt": "see `this@" + REAL_DOMAIN + "` as a sample\n"})
         self.assertEqual(1, self._cli(repo).returncode)
@@ -442,30 +428,6 @@ class EndToEndTests(unittest.TestCase):
     def test_a_reserved_domain_sample_needs_no_exception(self):
         repo = self._repo({"a.txt": "base\n"}, {"docs.txt": "see `this@example.com` as a sample\n"})
         self.assertEqual(0, self._cli(repo).returncode)
-
-    def test_an_exception_covers_only_the_commit_and_literal_it_is_bound_to(self):
-        repo = pathlib.Path(tempfile.mkdtemp())
-        self._git(repo, "init", "-q", "-b", "main")
-        (repo / "a.txt").write_text("base\n")
-        self._git(repo, "add", "a.txt")
-        self._git(repo, "commit", "-q", "-m", "base")
-        self._git(repo, "checkout", "-q", "-b", "feature")
-        (repo / "docs.txt").write_text("see this@" + REAL_DOMAIN + "\n")
-        self._git(repo, "add", "docs.txt")
-        self._git(repo, "commit", "-q", "-m", "sample")
-        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
-        (repo / "other.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
-        self._git(repo, "add", "other.txt")
-        self._git(repo, "commit", "-q", "-m", "other")
-        exempt = {sha: frozenset({"this@" + REAL_DOMAIN})}
-        with mock.patch.dict(privacy_scan.SAMPLE_EXCEPTIONS, exempt, clear=True):
-            findings = privacy_scan.scan_history(repo, "main")
-        self.assertEqual(["email"], [kind for _, kind, _ in findings])
-        self.assertTrue(all("commit " + sha[:12] not in location for location, _, _ in findings))
-
-    def test_exception_table_is_bound_to_full_commit_shas(self):
-        for sha in privacy_scan.SAMPLE_EXCEPTIONS:
-            self.assertRegex(sha, r"^[0-9a-f]{40}$")
 
     def test_while_the_base_has_no_allow_file_platform_noreply_still_passes(self):
         repo = self._repo(
@@ -525,14 +487,6 @@ class ReviewRound4Tests(unittest.TestCase):
         with self.assertRaises(privacy_scan.UndecodableInput):
             privacy_scan.scan_line("mail jan@" + REAL_DOMAIN[:2] + "\ufffd" + REAL_DOMAIN[2:])
 
-    def test_a_sample_exception_with_a_hyphenated_domain_is_refused(self):
-        with self.assertRaises(ValueError):
-            privacy_scan._validate_exceptions({"a" * 40: frozenset({"this@probe-mail.com"})})
-
-    def test_a_sample_exception_with_an_identifier_domain_is_accepted(self):
-        privacy_scan._validate_exceptions({"a" * 40: frozenset({"this@" + REAL_DOMAIN})})
-
-
 class AuthorMetadataTests(unittest.TestCase):
     _git = EndToEndTests._git
     _repo = EndToEndTests._repo
@@ -550,6 +504,176 @@ class AuthorMetadataTests(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("author metadata", result.stdout)
         self.assertNotIn(address, result.stdout + result.stderr)
+
+
+def _scanner_bytes():
+    return (ROOT / "scripts" / "privacy-scan.py").read_bytes()
+
+
+def _table(*entries):
+    import json
+    return json.dumps({"version": 1, "occurrences": list(entries)}).encode()
+
+
+class AuthorityTests(EndToEndTests):
+    """The base branch decides what may be exempt, and the base copy of the scanner is the one that runs."""
+
+    def _sha(self, repo, rev="HEAD"):
+        return subprocess.run(["git", "rev-parse", rev], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+    def _line_entry(self, repo, commit, location, path, text, note="synthetic historical literal, reviewed"):
+        import hashlib
+        return {"commit": commit, "location": location, "path": path,
+                "line_sha256": hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest(), "note": note}
+
+    def _base_with_authority(self, table=None):
+        files = {"a.txt": "base\n", "scripts/privacy-scan.py": _scanner_bytes()}
+        if table is not None:
+            files["scripts/privacy-exceptions.json"] = table
+        return self._repo(files)
+
+    def _run_base_copy(self, repo, base="base-ref"):
+        """Runs the scanner as the digest does: the copy taken from the base branch, not the candidate's."""
+        import tempfile as _tf
+        copy_dir = pathlib.Path(_tf.mkdtemp())
+        copy = copy_dir / "privacy-scan.py"
+        copy.write_bytes(subprocess.run(["git", "show", f"{base}:scripts/privacy-scan.py"], cwd=repo,
+                                        capture_output=True, check=True).stdout)
+        return subprocess.run([sys.executable, "-I", str(copy), "--base", base, "--repo", str(repo)],
+                              capture_output=True, text=True, check=False)
+
+    def test_a_base_table_exempts_its_exact_line(self):
+        line = "see `this@" + REAL_DOMAIN + "` as a sample"
+        repo = self._base_with_authority()
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "docs.txt").write_text(line + "\n")
+        self._git(repo, "add", "docs.txt")
+        self._git(repo, "commit", "-q", "-m", "docs")
+        commit = self._sha(repo)
+        self._git(repo, "checkout", "-q", "base-ref")
+        self._git(repo, "checkout", "-q", "-b", "main-table")
+        (repo / "scripts" / "privacy-exceptions.json").write_bytes(_table(self._line_entry(repo, commit, "line", "docs.txt", line)))
+        self._git(repo, "add", "scripts/privacy-exceptions.json")
+        self._git(repo, "commit", "-q", "-m", "table")
+        table_commit = self._sha(repo)
+        self._git(repo, "checkout", "-q", "feature")
+        result = self._run_base_copy_for(repo, "feature", table_commit)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def _run_base_copy_for(self, repo, branch, base_rev):
+        """The base copy is read from base_rev, the table is the base's: the candidate branch is scanned against it."""
+        import tempfile as _tf
+        copy_dir = pathlib.Path(_tf.mkdtemp())
+        copy = copy_dir / "privacy-scan.py"
+        copy.write_bytes(subprocess.run(["git", "show", f"{base_rev}:scripts/privacy-scan.py"], cwd=repo,
+                                        capture_output=True, check=True).stdout)
+        return subprocess.run([sys.executable, "-I", str(copy), "--base", base_rev, "--repo", str(repo)],
+                              capture_output=True, text=True, check=False)
+
+    def test_a_candidate_table_cannot_exempt_its_own_line(self):
+        line = "see `this@" + REAL_DOMAIN + "` as a sample"
+        repo = self._base_with_authority(table=_table())
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "docs.txt").write_text(line + "\n")
+        self._git(repo, "add", "docs.txt")
+        self._git(repo, "commit", "-q", "-m", "docs")
+        commit = self._sha(repo)
+        (repo / "scripts" / "privacy-exceptions.json").write_bytes(_table(self._line_entry(repo, commit, "line", "docs.txt", line)))
+        self._git(repo, "add", "scripts/privacy-exceptions.json")
+        self._git(repo, "commit", "-q", "-m", "self-authorise")
+        result = self._run_base_copy(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_an_exemption_is_bound_to_its_exact_line_not_to_the_literal(self):
+        keep = "see `this@" + REAL_DOMAIN + "` as a sample"
+        other = "also `this@" + REAL_DOMAIN + "` here"
+        repo = self._base_with_authority()
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "docs.txt").write_text(keep + "\n" + other + "\n")
+        self._git(repo, "add", "docs.txt")
+        self._git(repo, "commit", "-q", "-m", "docs")
+        commit = self._sha(repo)
+        self._git(repo, "checkout", "-q", "base-ref")
+        (repo / "scripts" / "privacy-exceptions.json").write_bytes(_table(self._line_entry(repo, commit, "line", "docs.txt", keep)))
+        self._git(repo, "add", "scripts/privacy-exceptions.json")
+        self._git(repo, "commit", "-q", "-m", "table")
+        self._git(repo, "checkout", "-q", "feature")
+        # The base table exempts the first line only: the same literal on the second line is still a finding.
+        result = self._run_base_copy_for(repo, "feature", "base-ref")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("line 2", result.stdout)
+        self.assertNotIn("line 1 ", result.stdout)
+
+    def test_a_bootstrap_run_uses_the_candidate_table_once_and_says_so(self):
+        line = "see `this@" + REAL_DOMAIN + "` as a sample"
+        repo = self._repo({"a.txt": "base\n"})
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "docs.txt").write_text(line + "\n")
+        self._git(repo, "add", "docs.txt")
+        self._git(repo, "commit", "-q", "-m", "docs")
+        commit = self._sha(repo)
+        (repo / "scripts").mkdir(exist_ok=True)
+        (repo / "scripts" / "privacy-exceptions.json").write_bytes(_table(self._line_entry(repo, commit, "line", "docs.txt", line)))
+        self._git(repo, "add", "scripts/privacy-exceptions.json")
+        self._git(repo, "commit", "-q", "-m", "bootstrap table")
+        result = self._cli(repo)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("NOTICE bootstrap", result.stdout)
+
+    def test_a_table_entry_without_a_reviewed_note_fails_closed(self):
+        repo = self._base_with_authority(table=_table({"commit": "a" * 40, "location": "line", "path": "x",
+                                                       "line_sha256": "b" * 64, "note": ""}))
+        result = self._run_base_copy(repo)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+    def test_a_malformed_base_table_fails_closed_rather_than_being_ignored(self):
+        repo = self._base_with_authority(table=b"{not json")
+        result = self._run_base_copy(repo)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+    def test_a_change_to_the_enforcement_files_is_reported_by_name(self):
+        repo = self._base_with_authority(table=_table())
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "scripts" / "privacy-scan.py").write_bytes(_scanner_bytes() + b"\n# edit\n")
+        self._git(repo, "add", "scripts/privacy-scan.py")
+        self._git(repo, "commit", "-q", "-m", "change scanner")
+        result = self._run_base_copy(repo)
+        self.assertIn("NOTICE enforcement files change", result.stdout)
+        self.assertIn("scripts/privacy-scan.py", result.stdout)
+
+    def test_a_message_line_can_be_exempted_only_as_a_message(self):
+        line = "fix for this@" + REAL_DOMAIN
+        repo = self._base_with_authority()
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        (repo / "b.txt").write_text("x\n")
+        self._git(repo, "add", "b.txt")
+        self._git(repo, "commit", "-q", "-m", line)
+        commit = self._sha(repo)
+        self._git(repo, "checkout", "-q", "base-ref")
+        self._git(repo, "checkout", "-q", "-b", "table", "base-ref")
+        (repo / "scripts" / "privacy-exceptions.json").write_bytes(_table(self._line_entry(repo, commit, "message", "", line)))
+        self._git(repo, "add", "scripts/privacy-exceptions.json")
+        self._git(repo, "commit", "-q", "-m", "table")
+        self._git(repo, "checkout", "-q", "feature")
+        self._git(repo, "merge", "-q", "--no-edit", "table")
+        result = self._run_base_copy_for(repo, "feature", "table")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+
+class ExceptionTableTests(unittest.TestCase):
+    def test_entries_must_bind_a_full_commit_sha_a_line_digest_and_a_note(self):
+        good = {"commit": "a" * 40, "location": "line", "path": "x", "line_sha256": "b" * 64, "note": "reviewed"}
+        self.assertEqual({("a" * 40, "line", "x", "b" * 64)}, set(privacy_scan.load_exceptions(_table(good).decode())))
+        for broken in [dict(good, commit="a" * 12), dict(good, location="anywhere"), dict(good, line_sha256="zz"),
+                       dict(good, note=" ")]:
+            with self.subTest(broken=sorted(broken)):
+                with self.assertRaises(privacy_scan.ExceptionTableError):
+                    privacy_scan.load_exceptions(_table(broken).decode())
+
+    def test_an_unknown_version_fails_closed(self):
+        with self.assertRaises(privacy_scan.ExceptionTableError):
+            privacy_scan.load_exceptions('{"version": 2, "occurrences": []}')
 
 
 if __name__ == "__main__":

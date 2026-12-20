@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Flags personal data that a change newly introduces.
+"""Flags personal data that a change newly introduces, and the authority that decides what may be exempt.
 
-Scans what each commit in base..HEAD adds: its added lines (against its first parent) and its commit message.
-Intermediate commits are scanned, so data that is added and removed again in a later commit is still reported.
-Detects: e-mail addresses on non-reserved domains (raw, %40 or %2E encoded); booking references with a digit after a
-PNR or reference label; public share tokens (tvs_snap_ + 43 characters) without a synthetic marker.
-Not covered: deleted lines, binary files, coordinates and other values without a label, and letter-only references.
-Synthetic data uses reserved domains (example.com/.org/.net, *.example, *.test, *.invalid, localhost), booking references
-ABC/XYZ/TST/EXA/SYN/DEM followed by digits, and share tokens containing SYNTH, EXAMPLE or TEST.
-Repository metadata that looks personal but is not (platform noreply addresses) is built in. Verified historical
-placeholders are exempt only for the exact commit that contains them (SAMPLE_EXCEPTIONS); no file can add to them.
-Output never prints the detected value, only its location, kind and length.
-Exit: 0 clean, 1 findings, 2 base not resolvable, diff output not understood or allow file invalid,
-3 history incomplete (shallow boundary inside base..HEAD or no merge base fetched): fetch deeper, never a silent pass.
+Scans what each commit in base..HEAD adds: its commit message, author and committer identities, its added lines (against
+each parent, so merge resolutions are read wherever a merge sits), and the names of the files it touches. Intermediate
+commits are scanned, so data added and removed again later is still reported.
+
+Detects: e-mail addresses on non-reserved domains (raw, %40, %2E or other encoded forms; quoted local parts); booking
+references with a digit after a PNR or reference label; public share tokens (tvs_snap_ + 43 characters) without a
+synthetic marker. Not covered: coordinates and other values without a label, values in deleted lines and in binary files.
+
+Authority: the exception table (scripts/privacy-exceptions.json) and this scanner are read from the base branch, never
+from the candidate, so a branch cannot authorise its own data. The digest runs the base copy of this file. Exemptions are
+bound to one exact line: a commit, a location, a path and the SHA-256 of the line's text. A table entry stores no value.
+Bootstrap: while the base branch has no scanner, the candidate's table is used, and the run says so; that happens once,
+through a reviewed maintenance change.
+
+Output never prints a detected value or a file name, only the location, the kind and the value length.
+Exit: 0 clean, 1 findings, 2 error (base unresolvable, unexpected diff output, invalid exception table, undecodable
+input), 3 history incomplete (shallow boundary inside base..HEAD, or no merge base fetched): fetch deeper, never a pass.
 """
 import argparse
+import hashlib
 import html
+import json
 import os
 import re
 import subprocess
@@ -25,45 +32,13 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Repository metadata that is not personal data. Built in: no file in the repository can extend it.
+SCANNER_PATH = "scripts/privacy-scan.py"
+EXCEPTIONS_PATH = "scripts/privacy-exceptions.json"
+# Files that decide what is detected. A change to them is reported on every run: it takes effect after merge.
+ENFORCEMENT_PATHS = (SCANNER_PATH, EXCEPTIONS_PATH, "scripts/check-digest.sh", "scripts/tests/test_privacy_scan.py")
+# Repository metadata that looks personal but is not (platform noreply addresses) is built in.
 PLATFORM = re.compile(r"noreply@(?:anthropic\.com|github\.com)|\d+\+[\w.-]+@users\.noreply\.github\.com")
-# Historical placeholders already committed in this PR's own history. Each entry is bound to one full commit SHA and
-# one exact literal, so it covers only that occurrence: a new commit has a new SHA and gets no exception. A new sample
-# must use a reserved domain (for example example.com), which needs no entry at all.
-# Frozen, reviewed history: seven commits of this PR add these test tokens and Kotlin code samples. Keys are full SHAs.
-def _sample(local, domain, tick=""):
-    """An exact historical sample, built from parts so the table itself contains no address-shaped literal."""
-    return tick + local + "@" + domain
 
-
-def _validate_exceptions(table):
-    """Keys are full SHAs. An e-mail exception must be a Kotlin keyword sample: a personal address can never be in the table."""
-    for sha, literals in table.items():
-        if not re.fullmatch(r"[0-9a-f]{40}", sha):
-            raise ValueError("exception key is not a full commit SHA")
-        for literal in literals:
-            if "@" not in literal:
-                continue
-            local, domain = literal.lstrip("`").split("@", 1)
-            if local not in KOTLIN_QUALIFIERS or not IDENTIFIER_DOMAIN.fullmatch(domain):
-                raise ValueError("exception e-mail is not a Kotlin keyword sample")
-
-
-SAMPLE_EXCEPTIONS = {
-    "9b7b7f1153c9ba39b3918441b66501ea81fb2b39": frozenset({"4NX7QZ", "4nx7qz", "7K2QX9", "SYN42X"}),
-    "51ec3c5787e8f40000852a8307d31cf2c6adf987": frozenset({"4NX7Q", "4NX7QZ", "4NX7QZ9", "4nx7qz", "7K2QX9", "SYN7QK"}),
-    "0318d0e22e529ed6da1844caae23d57444e51ffc": frozenset({"1234567890", "4NX7Q", "4NX7QZ9", "SYN7QK",
-                                                            _sample("super", "Owner.bar")}),
-    "30b34a938aff112ec81d0ccba9220c978eec69e8": frozenset({"4NX7QZ", "7K2QX9", _sample("this", "gmail.com"),
-                                                            _sample("this", "gmail.com", "`")}),
-    "485379d634c5d10d98c8baeae3282be097272bb7": frozenset({_sample("this", "gmail.com")}),
-    "4bd7dca5cd5fa751c81e96a880c0ee9c3fd6899a": frozenset({_sample("return", "setOnClickListener.run"),
-                                                            _sample("this", "apply.foo")}),
-    "aee9f62aa6ba7af8efadfa2a5b9e3e6a46bcb503": frozenset({_sample("return", "setOnClickListener.run"),
-                                                            _sample("this", "apply.foo")}),
-    "ce3f4d716e2f9e10b9da6a5e7377203590bb30d9": frozenset({_sample("this", "gmail.com", "`")}),
-    "d3c85e42a104bbfc1dfbcafc55907019e4af7345": frozenset({_sample("this", "proton.me", "`")}),
-}
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 # A Kotlin label or class qualifier is an identifier path: no hyphen, no digit-first label. "Probe-Mail" is not one.
 IDENTIFIER_DOMAIN = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
@@ -122,7 +97,6 @@ def decode(text):
     raise UndecodableInput("a line is still changing after decoding; it cannot be scanned")
 
 
-_validate_exceptions(SAMPLE_EXCEPTIONS)
 
 
 KOTLIN_CALL = re.compile(r"\s*[({]")
@@ -143,8 +117,8 @@ def is_kotlin_qualifier(local, domain, following):
     return not real_tld and (camel or class_name)
 
 
-def scan_line(text, exempt=frozenset()):
-    """Return (kind, value) pairs found in one line. `exempt` holds exact addresses a verified commit may contain."""
+def scan_line(text):
+    """Return (kind, value) pairs found in one line. Exemptions are decided by the caller, per exact line."""
     if "\ufffd" in text:
         # Invalid UTF-8 was replaced on read: the bytes behind it are unknown, so the scan cannot pass.
         raise UndecodableInput("a line is not valid UTF-8; it cannot be scanned reliably")
@@ -155,24 +129,23 @@ def scan_line(text, exempt=frozenset()):
         local = match.group(1)
         if local.startswith('"'):
             # An address written inside a quoted local part is checked on its own, whatever the outer domain is.
-            found.extend(scan_line(local[1:-1], exempt))
+            found.extend(scan_line(local[1:-1]))
         if (is_kotlin_qualifier(local, match.group(2), text[match.end():]) or RESERVED_DOMAIN.search(match.group(2))
-                or PLATFORM.fullmatch(value) or value in exempt):
+                or PLATFORM.fullmatch(value)):
             continue
         found.append(("email", value))
     for match in PNR.finditer(text):
         value = match.group(1)
-        if not any(ch.isdigit() for ch in value) or SYNTHETIC_PNR.match(value) or value in exempt:
+        if not any(ch.isdigit() for ch in value) or SYNTHETIC_PNR.match(value):
             continue
         found.append(("booking-reference", value))
     for match in SHARE_TOKEN.finditer(text):
         value = match.group(0)
         body = value[len("tvs_snap_"):].upper()
-        if any(marker in body for marker in SYNTHETIC_TOKEN_MARKERS) or value in exempt:
+        if any(marker in body for marker in SYNTHETIC_TOKEN_MARKERS):
             continue
         found.append(("share-token", value))
     return found
-
 
 def added_lines(log_text):
     """Yield (commit, path, line_number, text) for added lines in `git log -p --unified=0` output.
@@ -210,6 +183,7 @@ def added_lines(log_text):
                 line_no = int(match.group(2))
 
 
+
 def git(repo, *args):
     return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=repo, capture_output=True, check=False)
 
@@ -223,6 +197,10 @@ def run(repo, *args):
 
 class IncompleteHistory(RuntimeError):
     """The fetched graph does not contain every commit of base..HEAD; the scan must not pass."""
+
+
+class ExceptionTableError(RuntimeError):
+    """The exception table is not in the expected form; it is never ignored silently."""
 
 
 def check_complete(repo, base):
@@ -239,37 +217,86 @@ def check_complete(repo, base):
         raise IncompleteHistory("history is incomplete for base..HEAD; fetch deeper before scanning")
 
 
-def scan_history(repo, base):
-    """Return (location, kind, value_length) for every finding in commit messages, added lines and file names of base..HEAD.
-    Each commit is checked only against its own SAMPLE_EXCEPTIONS entry."""
+LOCATIONS = ("message", "author", "line", "name")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+def site_key(commit, location, path, text):
+    """The identity of one exact line: its commit, where it sits and its text. No value is stored or printed."""
+    return (commit, location, path, hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest())
+
+
+def load_exceptions(text):
+    """Parse an exception table into the set of exact lines it allows. Every entry must be fully formed."""
+    try:
+        data = json.loads(text)
+    except ValueError as error:
+        raise ExceptionTableError("the exception table is not valid JSON") from error
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("occurrences"), list):
+        raise ExceptionTableError("the exception table has an unknown version or shape")
+    allowed = set()
+    for entry in data["occurrences"]:
+        if not isinstance(entry, dict):
+            raise ExceptionTableError("an exception entry is not an object")
+        commit, location, path = entry.get("commit"), entry.get("location"), entry.get("path")
+        digest, note = entry.get("line_sha256"), entry.get("note")
+        if not (isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)):
+            raise ExceptionTableError("an exception entry has no full commit SHA")
+        if location not in LOCATIONS or not isinstance(path, str):
+            raise ExceptionTableError("an exception entry has an unknown location")
+        if not (isinstance(digest, str) and HEX64.fullmatch(digest)):
+            raise ExceptionTableError("an exception entry has no line digest")
+        if not (isinstance(note, str) and note.strip()):
+            raise ExceptionTableError("an exception entry has no reviewed note")
+        allowed.add((commit, location, path, digest))
+    return frozenset(allowed)
+
+
+def authority(repo, base):
+    """Return (allowed lines, mode). Normal: the table comes from the base branch, so the candidate cannot change it.
+    Bootstrap: the base has no scanner yet, so the candidate's table is used once, and the run says so."""
+    if git(repo, "cat-file", "-e", f"{base}:{SCANNER_PATH}").returncode:
+        path = repo / EXCEPTIONS_PATH
+        text = path.read_text(encoding="utf-8") if path.exists() else '{"version": 1, "occurrences": []}'
+        return load_exceptions(text), "bootstrap"
+    if git(repo, "cat-file", "-e", f"{base}:{EXCEPTIONS_PATH}").returncode:
+        return frozenset(), "normal"
+    return load_exceptions(run(repo, "show", f"{base}:{EXCEPTIONS_PATH}")), "normal"
+
+
+def enforcement_changes(repo, base):
+    """The enforcement files this range changes. Only the fixed names are printed, never the names of other files."""
+    changed = set(run(repo, "diff", "--name-only", "--no-renames", f"{base}...HEAD").split("\n"))
+    return [path for path in ENFORCEMENT_PATHS if path in changed]
+
+
+def collect(repo, base):
+    """Every finding in base..HEAD as (site, where, kind, length). A site is (commit, location, path, text)."""
     check_complete(repo, base)
-    findings = []
+    found = []
     messages = run(repo, "log", "--format=%H%x00%B%x00", f"{base}..HEAD").split("\x00")
     for index in range(0, len(messages) - 1, 2):
         sha = messages[index].strip()
-        exempt = SAMPLE_EXCEPTIONS.get(sha, frozenset())
         for number, line in enumerate(messages[index + 1].split("\n"), 1):
-            for kind, value in scan_line(line, exempt):
-                findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
-    # Author and committer identities are metadata that is published with every commit.
+            for kind, value in scan_line(line):
+                found.append(((sha, "message", "", line), f"commit {sha[:12]} message:{number}", kind, len(value)))
+    # Author and committer identities are published with every commit.
     identities = run(repo, "log", "--format=COMMIT %H%n%an <%ae>%n%cn <%ce>", f"{base}..HEAD")
     commit = ""
     for line in identities.split("\n"):
         if line.startswith("COMMIT "):
             commit = line[len("COMMIT "):].strip()
             continue
-        for kind, value in scan_line(line, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
-            findings.append((f"commit {commit[:12]} author metadata", kind, len(value)))
-    # Every commit is diffed against each of its parents (-m), so a merge's conflict resolutions are read wherever the
-    # merge sits, including merges inside a side branch. Non-merge commits are diffed against their own parent.
+        for kind, value in scan_line(line):
+            found.append(((commit, "author", "", line), f"commit {commit[:12]} author metadata", kind, len(value)))
+    # Each commit is diffed against each parent (-m), so a merge's conflict resolutions are read wherever the merge sits.
     common = ("log", "--reverse", "-p", "--text", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
               "--format=COMMIT %H", f"{base}..HEAD")
     log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "-m")
     for commit, path, number, text in added_lines(log):
-        for kind, value in scan_line(text, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
-            # The path is not printed: it can carry the same value as the content.
-            findings.append((f"commit {commit[:12]} line {number}", kind, len(value)))
-    # File names are content too: a personal value in a path is reported.
+        for kind, value in scan_line(text):
+            found.append(((commit, "line", path, text), f"commit {commit[:12]} line {number}", kind, len(value)))
+    # File names are content too. The name is not printed: it can carry the same value as the content.
     names_common = ("log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
     names = run(repo, *names_common, "--no-merges") + run(repo, *names_common, "--merges", "-m")
     commit = None
@@ -277,16 +304,22 @@ def scan_history(repo, base):
         if line.startswith("COMMIT "):
             commit = line[len("COMMIT "):]
         elif line and commit:
-            for kind, value in scan_line(line, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
-                # The name itself carries the value, so only the commit and the fact of a match are reported.
-                findings.append((f"commit {commit[:12]} file name", kind, len(value)))
-    return findings
+            for kind, value in scan_line(line):
+                found.append(((commit, "name", "", line), f"commit {commit[:12]} file name", kind, len(value)))
+    return found
+
+
+def scan_history(repo, base, allowed=frozenset()):
+    """Return (location, kind, value_length) for every finding that no exception table line covers."""
+    return [(where, kind, length) for site, where, kind, length in collect(repo, base) if site_key(*site) not in allowed]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base", default=os.environ.get("CHECK_BASE") or "origin/main")
     parser.add_argument("--repo", default=str(ROOT), help=argparse.SUPPRESS)
+    parser.add_argument("--candidates", action="store_true",
+                        help="print each finding's exact line identity, to review as exception table entries")
     args = parser.parse_args(argv)
     repo = Path(args.repo)
     if git(repo, "rev-parse", "--verify", "--quiet", f"{args.base}^{{commit}}").returncode:
@@ -296,11 +329,25 @@ def main(argv=None):
         print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
         return 3
     try:
-        findings = scan_history(repo, args.base)
+        allowed, mode = authority(repo, args.base)
+        if mode == "bootstrap":
+            print("NOTICE bootstrap: the base has no privacy scanner; this candidate's exception table is used once. "
+                  "Maintenance review required.")
+        changed = enforcement_changes(repo, args.base)
+        if changed:
+            print("NOTICE enforcement files change in this range: " + ", ".join(changed) +
+                  ". They take effect after merge; review them as maintenance.")
+        if args.candidates:
+            for site, where, kind, length in collect(repo, args.base):
+                commit, location, path, _text = site
+                print(f"CANDIDATE commit={commit} location={location} path={path} "
+                      f"line_sha256={site_key(*site)[3]} kind={kind} length={length}")
+            return 0
+        findings = scan_history(repo, args.base, allowed)
     except IncompleteHistory as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 3
-    except RuntimeError as error:
+    except (RuntimeError, ValueError) as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 2
     for location, kind, length in findings:
