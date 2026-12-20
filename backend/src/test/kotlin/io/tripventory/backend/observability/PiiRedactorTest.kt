@@ -63,7 +63,7 @@ class PiiRedactorCoordinatePnrTest {
     fun leavesNonBookingWordsAndWrongLengthValuesAlone() {
         // Tokens of 5 to 10 characters are references; shorter or longer ones are left alone.
         assertEquals("PNR ABCD", PiiRedactor.redact("PNR ABCD"))
-        assertEquals("PNR ABCDEFGHIJKL", PiiRedactor.redact("PNR ABCDEFGHIJKL"))
+        assertEquals("PNR ABCDEFGHIJKLMNOP", PiiRedactor.redact("PNR ABCDEFGHIJKLMNOP"))
         assertEquals("PNR [redacted]", PiiRedactor.redact("PNR ABC1234"))
     }
 

@@ -88,14 +88,15 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
 
         /**
          * The query string is never logged. A matched route is logged by its template (for example /test/snap/{token}),
-         * which is code and carries no request value. An unmatched path goes through the same redactor as messages,
-         * because share tokens travel in paths. An escaped exception is logged as 500.
+         * which is code and carries no request value. An unmatched path is logged as [unmatched]. An escaped exception
+         * is logged as 500.
          */
         private fun logAccess(requestId: String, request: HttpServletRequest, status: Int, failure: Throwable?, started: Long) {
-            // A 404 has no application route: its best pattern is the catch-all "/**", so the raw path is logged instead.
+            // A 404 has no application route: its best pattern is the catch-all "/**". An unmatched path is not logged,
+            // because a denylist cannot recognise every value a client may put in it.
             val route = (request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE) as? String)
                 ?.takeIf { status != 404 }
-            val path = route ?: PiiRedactor.redactForLog(request.requestURI)
+            val path = route ?: "[unmatched]"
             val effectiveStatus = if (failure != null && status < 500) 500 else status
             val elapsedMs = (System.nanoTime() - started) / 1_000_000
             MDC.put(MDC_KEY, requestId)

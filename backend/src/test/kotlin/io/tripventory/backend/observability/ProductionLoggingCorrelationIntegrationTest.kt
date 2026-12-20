@@ -54,9 +54,10 @@ class ProductionLoggingCorrelationIntegrationTest {
         val requestId = UUID.randomUUID().toString()
         val response = get("/nope/" + "x".repeat(5000), requestId)
         assertEquals(404, response.statusCode())
-        // The cut removes the whole unbroken path, so the line keeps its method and marker, not the path.
+        // An unmatched path is never logged: the line carries the method, a marker and the status only.
         val line = lineFor(output, requestId, "GET ")
-        assertTrue(messageOf(line)!!.contains("[truncated] 404"), "long path must be logged with an explicit marker")
+        assertTrue(messageOf(line)!!.matches(Regex("GET \\[unmatched] 404 \\d+ms")), messageOf(line))
+        assertFalse(output.all.contains("xxxxxxxxxx"), "an unmatched path must not reach the log")
     }
 
     @Test

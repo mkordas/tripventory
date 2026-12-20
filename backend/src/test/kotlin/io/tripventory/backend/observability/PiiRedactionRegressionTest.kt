@@ -127,6 +127,11 @@ class PiiRedactionRegressionTest {
         "reference booking reference K7Q2MX end" to listOf("K7Q2MX"),
         "reservation reference 9KQ2MXPL end" to listOf("9KQ2MXPL"),
         "booking PNR K7Q2M9Z end" to listOf("K7Q2M9Z"),
+        "shared label lat/lon: 50.12, 19.93 end" to listOf("50.12", "19.93"),
+        "booking reference ABC-DEF12 end" to listOf("ABC-DEF12"),
+        "PNR: ABCDEFGHIJKL end" to listOf("ABCDEFGHIJKL"),
+        "booking         reference ABCDE12 end" to listOf("ABCDE12"),
+        "mail \"john doe\"@example.com end" to listOf("john doe"),
         "PNR%252DABC123 end" to listOf("ABC123"),
         // A PNR after a long separator run (collapsed to "_") is still redacted
         "trip" + " ".repeat(16) + "PNR ABC123 end" to listOf("ABC123"),

@@ -44,7 +44,7 @@ class RequestCorrelationAccessLineTest {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException::class.java) { filter.doFilter(request, MockHttpServletResponse(), chain) }
 
         assertEquals(1, access().size)
-        assertTrue(access().single().startsWith("GET /boom 500 "), access().single())
+        assertTrue(access().single().startsWith("GET [unmatched] 500 "), access().single())
     }
 
     @Test
@@ -62,7 +62,7 @@ class RequestCorrelationAccessLineTest {
         (request.asyncContext as MockAsyncContext).complete()
 
         assertEquals(1, access().size)
-        assertTrue(access().single().startsWith("GET /async 202 "), access().single())
+        assertTrue(access().single().startsWith("GET [unmatched] 202 "), access().single())
     }
 
     @Test
@@ -72,7 +72,7 @@ class RequestCorrelationAccessLineTest {
         filter.doFilter(request, MockHttpServletResponse(), FilterChain { _, _ -> })
 
         assertFalse(access().single().contains("secret-value"))
-        assertTrue(access().single().startsWith("GET /p 200 "))
+        assertTrue(access().single().startsWith("GET [unmatched] 200 "))
     }
 
     @Test
@@ -92,6 +92,6 @@ class RequestCorrelationAccessLineTest {
         filter.doFilter(request, response, chain)
 
         assertEquals(1, access().size)
-        assertTrue(access().single().startsWith("GET /race 200 "), access().single())
+        assertTrue(access().single().startsWith("GET [unmatched] 200 "), access().single())
     }
 }
