@@ -316,7 +316,7 @@ internal fun CountryMapPicker(
                                 return@forEach
                             }
                             val item = countryByKey[projected.countryKey]
-                            val isSelected = item?.geoEntityId == selected?.geoEntityId
+                            val isSelected = isAtlasTerritorySelected(item?.geoEntityId, selected?.geoEntityId)
                             val isVisited = item?.visited == true
                             val counted = isCounted(item)
                             val fill = when {
@@ -512,6 +512,9 @@ internal fun atlasRenderViewport(w: Float, h: Float, zoom: Float, panX: Float, p
         cy + (h + screenMargin - cy - panY) / zoom,
     )
 }
+internal fun isAtlasTerritorySelected(itemId: String?, selectedId: String?): Boolean =
+    selectedId != null && itemId == selectedId
+
 internal data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
 internal data class ProjectedAtlas(
     val globePath: Path,
