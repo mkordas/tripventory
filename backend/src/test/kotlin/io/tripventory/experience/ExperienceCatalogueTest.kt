@@ -1,6 +1,8 @@
 package io.tripventory.experience
 
+import io.tripventory.experience.api.ExperienceController
 import io.tripventory.experience.application.ExperienceCatalogue
+import io.tripventory.experience.application.ExperienceGuideService
 import io.tripventory.experience.application.requireUniqueExperienceCopyKeys
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -60,4 +62,20 @@ class ExperienceCatalogueTest {
         assertTrue(error.message.orEmpty().contains("'anchors'"))
         assertTrue(error.message.orEmpty().contains("'recent'"))
     }
+
+    @Test
+    fun `endpoint rechecks that a guide still belongs to an active attraction`() {
+        val id = CuratedSightCatalogLoader().allEntries.single { it.slug == "matterhorn" }.geoEntityId
+        val checked = mutableListOf<UUID>()
+        var active = true
+        val controller = ExperienceController(ExperienceGuideService(catalogue) { checked += it; active })
+        val published = controller.experience(id, "pl-PL")
+        assertEquals(200, published.statusCode.value())
+        assertEquals("HIGH", published.body?.weatherSensitivity)
+        active = false
+        assertEquals(204, controller.experience(id, "en").statusCode.value())
+        assertEquals(204, controller.experience(UUID(0L, 0L), "en").statusCode.value())
+        assertEquals(listOf(id, id), checked, "No database lookup is needed for an entity without guide data")
+    }
+
 }
