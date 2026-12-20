@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-intelligence": {
-      "owner": "dot-test-engineering-1797782847671",
-      "key": "new:defect-intelligence",
-      "operation": "test(logbook): target the intended flight in basemap regression",
-      "expectedHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "acquiredAt": "2026-12-20T16:07:29.525Z",
-      "leaseUntil": "2026-12-20T16:27:29.525Z"
-    }
-  }
+  "leases": {}
 }
