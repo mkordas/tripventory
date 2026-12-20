@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:538": {
-      "owner": "dot-logbook-missing-basemap-regression-1797775543120",
-      "key": "pr:538",
-      "operation": "logbook-missing-basemap-regression",
-      "expectedHead": "ff0063fdbea07b709e9523041d844e83efd8e8fe",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:05:44.933Z",
-      "leaseUntil": "2026-12-20T14:25:44.933Z"
-    }
-  }
+  "leases": {}
 }
