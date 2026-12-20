@@ -25,6 +25,35 @@ def kinds(text, rules=RULES):
     return [kind for kind, _ in privacy_scan.scan_line(text, rules)]
 
 
+class AtextTests(unittest.TestCase):
+    """The local part is the whole RFC 5322 atext run (with RFC 6531 letters). Sample literals match whole addresses only."""
+
+    # Every ASCII atext character plus the dot. Built from a string so the scanner's own patterns stay readable here.
+    ATEXT = "abcXYZ019!#$%&'*+-/=?^_`{|}~."
+    SAMPLE = "`?this@" + REAL_DOMAIN.replace(".", "\\.") + "\n"
+
+    def test_every_atext_character_before_a_sample_keyword_keeps_the_address_whole(self):
+        rules = privacy_scan.load_allow(self.SAMPLE)
+        # A backtick before "this" is the code-span delimiter of the sample form itself (`?this@domain), not a prefix.
+        for ch in self.ATEXT.replace("`", ""):
+            with self.subTest(prefix=ch):
+                self.assertEqual(["email"], kinds(ch + "this@" + REAL_DOMAIN, rules))
+
+    def test_every_atext_character_around_a_real_address_is_part_of_the_local_part(self):
+        for ch in self.ATEXT:
+            with self.subTest(prefix=ch):
+                self.assertEqual(["email"], kinds("x" + ch + "jan@" + REAL_DOMAIN))
+
+    def test_a_sample_literal_does_not_suppress_an_arbitrary_address(self):
+        rules = privacy_scan.load_allow(self.SAMPLE)
+        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN, rules))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2", rules))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + ".au", rules))
+
+    def test_a_non_alphabetic_tld_is_not_treated_as_a_kotlin_qualifier(self):
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2"))
+
+
 class EmailTests(unittest.TestCase):
     def test_reserved_domains_are_not_flagged(self):
         for address in ["person@example.com", "person@example.org", "person@example.net",

@@ -46,8 +46,11 @@ PNR_CONTEXT = (
     r"(?:PNR|(?:booking|confirmation|reservation|rezerwacji|record)" + SEPARATOR + r"+"
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
-# The local part is the whole RFC atext run, so a match never starts inside it: an atext prefix stays in the address.
-EMAIL = re.compile(r"(?<![\w.'!#$&*/=?^`{|}~+-])([\w.'!#$&*/=?^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
+# RFC 5322 atext (dot-atom) plus RFC 6531 Unicode letters and digits (\w). The class is complete, not a list of patches.
+ATEXT = r"[\w!#$%&'*+/=?^`{|}~.-]"
+# The local part is the whole atext run, so a match never starts inside it: an atext prefix stays in the address.
+# The domain must end at a label boundary, so "gmail.com2" is one domain and is not cut down to "gmail.com".
+EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + ATEXT + r"+)@((?:[\w-]+\.)+[A-Za-z][\w-]*)(?![\w-]|\.\w)")
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 # An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
 # does not end in one.
@@ -97,8 +100,8 @@ def scan_line(text, rules):
         value = match.group(0)
         # Kotlin qualifiers such as this@Class and super@Class are not addresses.
         # Kotlin label qualifiers (this@Class, return@label) are not addresses unless their "domain" ends in a common TLD.
-        qualifier = (match.group(1) in KOTLIN_QUALIFIERS
-                     and match.group(2).rsplit(".", 1)[-1].lower() not in COMMON_TLDS)
+        tld = match.group(2).rsplit(".", 1)[-1].lower()
+        qualifier = (match.group(1) in KOTLIN_QUALIFIERS and tld.isalpha() and tld not in COMMON_TLDS)
         if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
