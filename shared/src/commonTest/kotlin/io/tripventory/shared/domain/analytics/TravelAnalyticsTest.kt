@@ -1,0 +1,530 @@
+@file:OptIn(io.kotest.common.ExperimentalKotest::class)
+
+package io.tripventory.shared.domain.analytics
+
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.property.PropTestConfig
+import io.kotest.property.checkAll
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import io.tripventory.shared.domain.wrapped.WrappedSpan
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TravelAnalyticsTest : FunSpec({
+    test("a landing is new in every containing period and absent from 2023") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(countryEvidence("2024-03-04")),
+            continentsOf = mapOf("country" to setOf("EU")),
+        )
+
+        listOf(
+            AnalyticsPeriod.Year(2024),
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsPeriod.Range(LocalDate(2024, 3, 1), LocalDate(2024, 3, 31)),
+        ).forEach { period ->
+            val summary = TravelAnalytics.summarize(facts, period, today = LocalDate(2024, 6, 30))
+            assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).inPeriod)
+            assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).new)
+            assertEquals(1, summary.continents.inPeriod)
+            assertEquals(1, summary.continents.new)
+        }
+        val older = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2023), today = LocalDate(2024, 6, 30))
+        assertEquals(0, older.kind(AnalyticsKind.COUNTRY).inPeriod)
+    }
+
+    test("an earlier visit makes a later country revisited") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2023-05-01"),
+                countryEvidence("2024-03-04", id = "second"),
+            ),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2024, 6, 30))
+
+        assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).revisited)
+    }
+
+    test("undated evidence does not veto the first recorded dated visit") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(null, id = "undated"),
+                countryEvidence("2024-03-04"),
+            ),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2024, 6, 30))
+        val item = TravelAnalytics.items(facts, AnalyticsPeriod.Year(2024), AnalyticsKind.COUNTRY, AnalyticsStatus.NEW)
+            .single() as AnalyticsEntityItem
+
+        assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).new)
+        assertEquals(AnalyticsUnknownReason.UNDATED_SOURCE, item.unknownReason)
+    }
+
+    test("an independent crossing visit makes the first visit unknown") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(WrappedSpan(LocalDate(2024, 2, 20), LocalDate(2024, 3, 10)), id = "crossing"),
+                countryEvidence("2024-03-15", id = "inside"),
+            ),
+        )
+        val onlyCrossing = AnalyticsFacts(evidence = listOf(facts.evidence.first()))
+
+        val crossingSummary = TravelAnalytics.summarize(onlyCrossing, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+        val bothSummary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+
+        assertEquals(1, crossingSummary.kind(AnalyticsKind.COUNTRY).possible)
+        assertEquals(1, bothSummary.kind(AnalyticsKind.COUNTRY).firstUnknown)
+
+        val endCrossing = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2024-03-04", id = "inside"),
+                countryEvidence(
+                    WrappedSpan(LocalDate(2024, 3, 20), LocalDate(2024, 4, 10)),
+                    id = "end-crossing",
+                ),
+            ),
+        )
+        val endCrossingSummary = TravelAnalytics.summarize(
+            endCrossing,
+            AnalyticsPeriod.Month(2024, 3),
+            today = LocalDate(2024, 6, 30),
+        )
+        assertEquals(1, endCrossingSummary.kind(AnalyticsKind.COUNTRY).new)
+        assertEquals(0, endCrossingSummary.kind(AnalyticsKind.COUNTRY).firstUnknown)
+    }
+
+    test("a stop dated only by its trip crosses both years and a landing makes 2023 definite") {
+        val span = WrappedSpan(LocalDate(2023, 12, 28), LocalDate(2024, 1, 3))
+        val trip = AnalyticsFacts(evidence = listOf(countryEvidence(span, id = "trip")))
+        val withLanding = AnalyticsFacts(
+            evidence = listOf(
+                trip.evidence.single(),
+                countryEvidence("2023-12-28", id = "landing"),
+            ),
+        )
+
+        listOf(AnalyticsPeriod.Year(2023), AnalyticsPeriod.Year(2024)).forEach { period ->
+            val summary = TravelAnalytics.summarize(trip, period, today = LocalDate(2024, 6, 30))
+            assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).possible)
+        }
+        val range = TravelAnalytics.summarize(
+            trip,
+            AnalyticsPeriod.Range(LocalDate(2023, 12, 20), LocalDate(2024, 1, 10)),
+            today = LocalDate(2024, 6, 30),
+        )
+        assertEquals(1, range.kind(AnalyticsKind.COUNTRY).inPeriod)
+        val landing = TravelAnalytics.summarize(withLanding, AnalyticsPeriod.Year(2023), today = LocalDate(2024, 6, 30))
+        assertEquals(1, landing.kind(AnalyticsKind.COUNTRY).inPeriod)
+    }
+
+    test("year precision is inside its year and possible in each month") {
+        val span = WrappedSpan(LocalDate(2024, 1, 1), LocalDate(2024, 12, 31))
+        val facts = AnalyticsFacts(evidence = listOf(countryEvidence(span, exact = false)))
+
+        val year = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2024, 6, 30))
+        assertEquals(1, year.kind(AnalyticsKind.COUNTRY).inPeriod)
+        (1..12).forEach { month ->
+            val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, month), today = LocalDate(2024, 6, 30))
+            assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).possible)
+        }
+    }
+
+    test("flights and their endpoints belong to their local-date periods") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                airportEvidence("airport-1", "2023-12-31"),
+                airportEvidence("airport-2", "2024-01-01"),
+            ),
+            flights = listOf(flight("segment-1", "2023-12-31")),
+        )
+
+        val departing = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2023), today = LocalDate(2024, 6, 30))
+        val arriving = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2024, 6, 30))
+
+        assertEquals(1, departing.flights.count)
+        assertEquals(1, departing.kind(AnalyticsKind.AIRPORT).inPeriod)
+        assertEquals(1, arriving.kind(AnalyticsKind.AIRPORT).inPeriod)
+    }
+
+    test("coarse flights count in containing periods and stay possible in narrower ones") {
+        val month = WrappedSpan.month(2024, 3)
+        val year = WrappedSpan.year(2024)
+        val facts = AnalyticsFacts(
+            flights = listOf(
+                flight("date-only", "2024-03-04", AnalyticsDatePrecision.DATE_ONLY),
+                flight("month", month.start, AnalyticsDatePrecision.MONTH, span = month),
+                flight("year", year.start, AnalyticsDatePrecision.YEAR, span = year),
+            ),
+        )
+
+        val lifetime = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, today = LocalDate(2024, 6, 30))
+        val annual = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2024, 6, 30))
+        val march = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+
+        assertEquals(3, lifetime.flights.count)
+        assertEquals(3, annual.flights.count)
+        assertEquals(1, annual.flights.dateOnly)
+        assertEquals(1, annual.flights.monthOnly)
+        assertEquals(1, annual.flights.yearOnly)
+        assertEquals(2, march.flights.count)
+        assertEquals(1, march.flights.possible)
+        assertEquals(AnalyticsCoverageState.UNAVAILABLE, march.flights.minutesCoverage.state)
+        val mixed = TravelAnalytics.summarize(
+            facts.copy(flights = facts.flights + flight("timed", "2024-03-15")),
+            AnalyticsPeriod.Month(2024, 3),
+            today = LocalDate(2024, 6, 30),
+        )
+        assertEquals(AnalyticsCoverageState.PARTIAL, mixed.flights.minutesCoverage.state)
+        assertEquals(60L, mixed.flights.minutesInAir)
+    }
+
+    test("touching exact evidence and duplicated landings merge into one stay") {
+        val consecutive = (0..5).map { day ->
+            countryEvidence(LocalDate(2024, 3, 1).plusDays(day), id = "evidence-$day")
+        }
+        val facts = AnalyticsFacts(evidence = consecutive)
+        val item = TravelAnalytics.items(
+            facts,
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+
+        assertEquals(1, item.stays)
+        assertFalse(item.staysAtLeast)
+
+        val duplicated = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2024-03-01", id = "one"),
+                countryEvidence("2024-03-01", id = "two"),
+            ),
+        )
+        val duplicatedItem = TravelAnalytics.items(
+            duplicated,
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+        assertEquals(1, duplicatedItem.stays)
+    }
+
+    test("separate exact stays count and a coarse stay is a lower bound") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2024-03-01"),
+                countryEvidence("2024-07-01", id = "july"),
+            ),
+        )
+        val exact = TravelAnalytics.items(
+            facts,
+            AnalyticsPeriod.Year(2024),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+
+        val coarseFacts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(WrappedSpan.month(2024, 3), exact = false),
+            ),
+        )
+        val coarse = TravelAnalytics.items(
+            coarseFacts,
+            AnalyticsPeriod.Year(2024),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+
+        assertEquals(2, exact.stays)
+        assertEquals(1, coarse.stays)
+        assertTrue(coarse.staysAtLeast)
+
+        val longThenLater = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(WrappedSpan(LocalDate(2024, 3, 1), LocalDate(2024, 3, 10)), id = "long"),
+                countryEvidence("2024-03-20", id = "later"),
+            ),
+        )
+        val longThenLaterItem = TravelAnalytics.items(
+            longThenLater,
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+        assertEquals(2, longThenLaterItem.stays)
+    }
+
+    test("airport movements count one endpoint per segment") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                airportEvidence("airport", "2024-03-01", id = "landing"),
+                airportEvidence("airport", "2024-03-02", id = "takeoff"),
+            ),
+        )
+        val item = TravelAnalytics.items(
+            facts,
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsKind.AIRPORT,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+
+        assertEquals(2, item.movements)
+    }
+
+    test("possible duplicate flights still both count") {
+        val facts = AnalyticsFacts(
+            flights = listOf(
+                flight("segment-1", "2024-03-01", number = "LO123"),
+                flight("segment-2", "2024-03-01", number = "LO123"),
+            ),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+        val rows = TravelAnalytics.items(facts, AnalyticsPeriod.Month(2024, 3), AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL)
+
+        assertEquals(2, summary.flights.count)
+        assertEquals(1, summary.flights.possibleDuplicates)
+        assertEquals(2, rows.size)
+        assertEquals(AnalyticsKind.entries, summary.kinds.map { it.kind })
+        assertTrue(rows.all { (it as AnalyticsFlightItem).possibleDuplicate })
+
+        val coarse = AnalyticsFacts(
+            flights = listOf(
+                flight("coarse-1", "2024-03-01", AnalyticsDatePrecision.MONTH, number = "LO123", span = WrappedSpan.month(2024, 3)),
+                flight("coarse-2", "2024-03-01", AnalyticsDatePrecision.MONTH, number = "LO123", span = WrappedSpan.month(2024, 3)),
+            ),
+        )
+        val coarseSummary = TravelAnalytics.summarize(coarse, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+        assertEquals(0, coarseSummary.flights.possibleDuplicates)
+    }
+
+    test("records start is reported and 2023 starts the recorded history") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(null, id = "undated"),
+                countryEvidence("2023-03-04"),
+            ),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2023), today = LocalDate(2024, 6, 30))
+
+        assertEquals(LocalDate(2023, 3, 4), summary.recordsStart)
+        assertEquals(1, summary.kind(AnalyticsKind.COUNTRY).new)
+    }
+
+    test("year and month comparisons use the matching earlier period") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2023-02-01", entityId = "country-2023", id = "2023-country"),
+                airportEvidence("airport-2023", "2023-02-01"),
+                airportEvidence("second-airport-2023", "2023-02-02"),
+                countryEvidence("2024-02-01", entityId = "country-2024", id = "2024-country"),
+                airportEvidence("airport-2024", "2024-02-01"),
+            ),
+            flights = listOf(
+                flight("flight-2023", "2023-02-01"),
+                flight("late-flight-2023", "2023-11-01"),
+                flight("flight-2024", "2024-02-01"),
+                flight("extra-flight-2024", "2024-03-01"),
+                flight("future-flight-2024", "2024-08-01"),
+            ),
+        )
+
+        val year = TravelAnalytics.summarize(
+            facts,
+            AnalyticsPeriod.Year(2024),
+            compare = true,
+            today = LocalDate(2024, 6, 30),
+        )
+        val month = TravelAnalytics.summarize(
+            facts,
+            AnalyticsPeriod.Month(2024, 2),
+            compare = true,
+            today = LocalDate(2024, 6, 30),
+        )
+
+        assertEquals(WrappedSpan(LocalDate(2024, 1, 1), LocalDate(2024, 6, 30)), year.comparison?.from?.let { WrappedSpan(it.start, it.end) })
+        assertEquals(0, year.comparison?.countries)
+        assertEquals(0, year.comparison?.newCountries)
+        assertEquals(1, year.comparison?.flights)
+        assertEquals(-1, year.comparison?.newAirports)
+        assertEquals(LocalDate(2023, 2, 1), year.comparison?.earlierRecordsStart)
+        assertEquals(AnalyticsYear(2023, countries = 1, newCountries = 1, flights = 2), year.comparison?.earlierFullYear)
+        assertNull(month.comparison?.earlierFullYear)
+        assertEquals(0, month.comparison?.countries)
+        assertEquals(0, month.comparison?.flights)
+        assertEquals(-1, month.comparison?.newAirports)
+    }
+
+    test("a full earlier year can exist even before the earlier matching dates have records") {
+        val facts = AnalyticsFacts(flights = listOf(flight("late-earlier-flight", "2023-11-01")))
+        val comparison = TravelAnalytics.summarize(
+            facts, AnalyticsPeriod.Year(2024), compare = true, today = LocalDate(2024, 6, 30)
+        ).comparison
+        assertTrue(comparison?.noEarlierRecords == true)
+        assertNull(comparison?.earlierRecordsStart)
+        assertEquals(1, comparison?.earlierFullYear?.flights)
+    }
+
+    test("a comparison before the records start says no earlier records") {
+        val facts = AnalyticsFacts(evidence = listOf(countryEvidence("2024-02-01")))
+
+        val comparison = TravelAnalytics.summarize(
+            facts,
+            AnalyticsPeriod.Month(2024, 2),
+            compare = true,
+            today = LocalDate(2024, 6, 30),
+        ).comparison
+
+        assertTrue(comparison?.noEarlierRecords == true)
+        assertEquals(0, comparison?.countries)
+    }
+
+    test("range and lifetime have no comparison and through reports undated evidence separately") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2019-02-01"),
+                countryEvidence(null, id = "undated-for-dated-country"),
+                countryEvidence(null, entityId = "undated-country", id = "undated-only"),
+            ),
+            continentsOf = mapOf("country" to setOf("EU"), "undated-country" to setOf("AS")),
+        )
+
+        val range = TravelAnalytics.summarize(
+            facts,
+            AnalyticsPeriod.Range(LocalDate(2024, 1, 1), LocalDate(2024, 12, 31)),
+            compare = true,
+            today = LocalDate(2024, 6, 30),
+        )
+        val lifetime = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, compare = true, today = LocalDate(2024, 6, 30))
+        val through = TravelAnalytics.summarize(facts, AnalyticsPeriod.Through(2019), today = LocalDate(2024, 6, 30))
+
+        assertNull(range.comparison)
+        assertNull(lifetime.comparison)
+        assertEquals(1, through.kind(AnalyticsKind.COUNTRY).inPeriod)
+        assertEquals(1, through.kind(AnalyticsKind.COUNTRY).undatedOnly)
+        assertEquals(2, lifetime.continents.inPeriod)
+        assertEquals(1, through.continents.inPeriod)
+        val beforeRecords = TravelAnalytics.summarize(facts, AnalyticsPeriod.Through(2018), today = LocalDate(2024, 6, 30))
+        assertEquals(0, beforeRecords.kind(AnalyticsKind.COUNTRY).inPeriod)
+        assertEquals(1, beforeRecords.kind(AnalyticsKind.COUNTRY).undatedOnly)
+        assertEquals(0, beforeRecords.continents.inPeriod)
+    }
+
+    test("a new country does not make an already visited continent new") {
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2023-08-01", entityId = "poland", id = "earlier"),
+                countryEvidence("2024-04-04", entityId = "germany", id = "new-country"),
+                countryEvidence("2024-04-09", entityId = "turkey", id = "cross-continent-country"),
+            ),
+            continentsOf = mapOf("poland" to setOf("EU"), "germany" to setOf("EU"), "turkey" to setOf("EU", "AS")),
+        )
+        val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(2024), today = LocalDate(2025, 1, 1))
+        assertEquals(2, summary.kind(AnalyticsKind.COUNTRY).new)
+        assertEquals(2, summary.continents.inPeriod)
+        assertEquals(1, summary.continents.new)
+    }
+
+    test("count in period excludes possible entities for generated evidence") {
+        checkAll<Int, Int>(500, PropTestConfig(seed = 2026122001)) { insideSeed, crossingSeed ->
+            val facts = AnalyticsFacts(
+                evidence = buildList {
+                    repeat(insideSeed % 12 + 1) { index ->
+                        add(countryEvidence("2024-03-0${index % 9 + 1}", id = "inside-$index"))
+                    }
+                    if (crossingSeed % 2 == 0) {
+                        add(
+                            countryEvidence(
+                                WrappedSpan(LocalDate(2024, 2, 20), LocalDate(2024, 3, 10)),
+                                id = "crossing",
+                            ),
+                        )
+                    }
+                },
+            )
+            val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+            val kind = summary.kind(AnalyticsKind.COUNTRY)
+
+            assertEquals(kind.inPeriod, kind.new + kind.revisited + kind.firstUnknown)
+            assertTrue(kind.possible <= 1)
+        }
+    }
+})
+
+private fun AnalyticsSummary.kind(kind: AnalyticsKind): AnalyticsKindSummary =
+    kinds.single { it.kind == kind }
+
+private fun countryEvidence(
+    date: String?,
+    entityId: String = "country",
+    id: String = "source",
+    exact: Boolean = true,
+): AnalyticsEvidence = AnalyticsEvidence(
+    entityId = entityId,
+    kind = AnalyticsKind.COUNTRY,
+    span = date?.let(WrappedSpan::of),
+    exactDays = exact,
+    source = AnalyticsSource(AnalyticsKind.COUNTRY, id),
+)
+
+private fun countryEvidence(
+    span: WrappedSpan,
+    entityId: String = "country",
+    id: String = "source",
+    exact: Boolean = true,
+): AnalyticsEvidence = AnalyticsEvidence(
+    entityId = entityId,
+    kind = AnalyticsKind.COUNTRY,
+    span = span,
+    exactDays = exact,
+    source = AnalyticsSource(AnalyticsKind.COUNTRY, id),
+)
+
+private fun countryEvidence(
+    date: LocalDate,
+    entityId: String = "country",
+    id: String = "source",
+    exact: Boolean = true,
+): AnalyticsEvidence = countryEvidence(WrappedSpan.day(date), entityId, id, exact)
+
+private fun airportEvidence(
+    entityId: String,
+    date: String,
+    id: String = entityId,
+): AnalyticsEvidence = AnalyticsEvidence(
+    entityId = entityId,
+    kind = AnalyticsKind.AIRPORT,
+    span = WrappedSpan.of(date),
+    exactDays = true,
+    source = AnalyticsSource(AnalyticsKind.AIRPORT, id),
+)
+
+private fun flight(
+    segmentId: String,
+    date: String,
+    precision: AnalyticsDatePrecision = AnalyticsDatePrecision.EXACT_INSTANT,
+    number: String? = null,
+    span: WrappedSpan? = null,
+): AnalyticsFlight {
+    val day = LocalDate.parse(date)
+    return flight(segmentId, day, precision, number, span ?: WrappedSpan.day(day))
+}
+
+private fun flight(
+    segmentId: String,
+    date: LocalDate,
+    precision: AnalyticsDatePrecision = AnalyticsDatePrecision.EXACT_INSTANT,
+    number: String? = null,
+    span: WrappedSpan = WrappedSpan.day(date),
+): AnalyticsFlight = AnalyticsFlight(
+    segmentId = segmentId,
+    departureSpan = span,
+    datePrecision = precision,
+    originAirportId = "origin",
+    destinationAirportId = "destination",
+    distanceKm = 100,
+    airMinutes = if (precision == AnalyticsDatePrecision.EXACT_INSTANT) 60 else null,
+    flightNumber = number,
+)
+
+private fun LocalDate.plusDays(days: Int): LocalDate = plus(days, kotlinx.datetime.DateTimeUnit.DAY)
