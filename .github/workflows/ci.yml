@@ -191,7 +191,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Enough history for the PR's commits and their merge base with main; the scan fails closed if it is missing.
+          # The PR head itself, not the synthetic merge ref, so the scan sees the PR's commits. Enough history for them
+          # and their merge base with main; the scan fails closed if the merge base is missing.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 100
       - name: Fetch main for the privacy scan base
         run: git fetch --no-tags --depth=100 origin +refs/heads/main:refs/remotes/origin/main

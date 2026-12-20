@@ -14,10 +14,12 @@ Output never prints the detected value, only its location, kind and length.
 Exit: 0 clean, 1 findings, 2 base or history not resolvable or diff output not understood.
 """
 import argparse
+import html
 import os
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -34,7 +36,8 @@ PNR_CONTEXT = (
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
 EMAIL = re.compile(r"(?<![\w.+-])([\w.'!#$*^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
-PNR = re.compile(r"(?i)\b" + PNR_CONTEXT + r"(?:" + SEPARATOR + r"|" + LABEL + r"(?![A-Za-z0-9]))*([A-Za-z0-9]{5,8})(?![A-Za-z0-9])")
+KOTLIN_QUALIFIERS = {"this", "super"}
+PNR = re.compile(r"(?i)\b" + PNR_CONTEXT + r"(?:" + SEPARATOR + r"|" + LABEL + r"(?![A-Za-z0-9]))*([A-Za-z0-9]{5,12})(?![A-Za-z0-9])")
 SYNTHETIC_PNR = re.compile(r"(?i)^(?:ABC|XYZ|TST|EXA|SYN|DEM)\d+$")
 SHARE_TOKEN = re.compile(r"(?i)tvs_snap_[A-Za-z0-9_-]{43}")
 SYNTHETIC_TOKEN_MARKERS = ("SYNTH", "EXAMPLE", "TEST")
@@ -54,10 +57,17 @@ def is_allowed(value, rules):
     return any(rule.fullmatch(value) for rule in rules)
 
 
+ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
+UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
 def decode(text):
-    """Undo percent-encoding, including double encoding, so encoded forms are scanned like plain ones."""
+    """Undo encodings that hide e-mail or reference separators: percent (repeated), HTML entities, \\uXXXX escapes,
+    compatibility forms (fullwidth @ and colon) and zero-width characters."""
+    text = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text))
     for _ in range(3):
-        decoded = urllib.parse.unquote(text)
+        decoded = html.unescape(urllib.parse.unquote(text))
+        decoded = UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), decoded)
         if decoded == text:
             break
         text = decoded
@@ -70,7 +80,8 @@ def scan_line(text, rules):
     found = []
     for match in EMAIL.finditer(text):
         value = match.group(0)
-        if RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
+        # Kotlin qualifiers such as this@Class and super@Class are not addresses.
+        if match.group(1) in KOTLIN_QUALIFIERS or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
     for match in PNR.finditer(text):
@@ -143,15 +154,26 @@ def scan_history(repo, base, rules):
         for number, line in enumerate(messages[index + 1].split("\n"), 1):
             for kind, value in scan_line(line, rules):
                 findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
-    log = run(
-        repo, "log", "--reverse", "--first-parent", "-m", "-p", "--no-color", "--no-ext-diff", "--no-renames",
-        "--unified=0", "--format=COMMIT %H", f"{base}..HEAD",
-    )
+    # Every non-merge commit is diffed against its own parent, including commits reached through a merged branch;
+    # a merge commit is diffed against its first parent, which covers its conflict resolutions.
+    common = ("log", "--reverse", "-p", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
+              "--format=COMMIT %H", f"{base}..HEAD")
+    log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "--first-parent", "-m")
     for commit, path, number, text in added_lines(log):
         if path in SELF_EXEMPT:
             continue
         for kind, value in scan_line(text, rules):
             findings.append((f"commit {commit[:12]} {path}:{number}", kind, len(value)))
+    # File names are content too: a personal value in a path is reported.
+    names = run(repo, "log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
+    commit = None
+    for line in names.split("\n"):
+        if line.startswith("COMMIT "):
+            commit = line[len("COMMIT "):]
+        elif line and commit and line not in SELF_EXEMPT:
+            for kind, value in scan_line(line, rules):
+                # The name itself carries the value, so only the commit and the fact of a match are reported.
+                findings.append((f"commit {commit[:12]} file name", kind, len(value)))
     return findings
 
 

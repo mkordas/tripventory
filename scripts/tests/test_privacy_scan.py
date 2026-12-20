@@ -67,7 +67,8 @@ class BookingReferenceTests(unittest.TestCase):
                  "PNR „4NX7QZ”", "PNR «4NX7QZ»", "PNR ‘4NX7QZ’", "pnr reference 4nx7qz", "PNR.4NX7QZ",
                  "PNR,4NX7QZ", "PNR; 4NX7QZ", "PNR<4NX7QZ>", "PNR%7C4NX7QZ", "PNR%2C4NX7QZ",
                  "PNR\u200b4NX7QZ", "PNR–4NX7QZ", "booking reference 4NX7QZ", "confirmation code 7K2QX9",
-                 "PNR 4NX7Q", "PNR 4NX7QZ9", "PNR SYN7QK"]
+                 "PNR 4NX7Q", "PNR 4NX7QZ9", "PNR SYN7QK", "confirmation number 1234567890",
+                 "booking reference 1234567890"]
         for text in cases:
             with self.subTest(text=text):
                 self.assertEqual(["booking-reference"], kinds(text))
@@ -182,6 +183,44 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+
+    def test_a_value_added_and_removed_on_a_merged_side_branch_is_still_reported(self):
+        repo = pathlib.Path(tempfile.mkdtemp())
+        self._git(repo, "init", "-q", "-b", "main")
+        (repo / "a.txt").write_text("base\n")
+        self._git(repo, "add", "a.txt")
+        self._git(repo, "commit", "-q", "-m", "base")
+        self._git(repo, "branch", "-q", "base-ref")
+        self._git(repo, "checkout", "-q", "-b", "side")
+        (repo / "side.txt").write_text("jan@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "side.txt")
+        self._git(repo, "commit", "-q", "-m", "add")
+        (repo / "side.txt").write_text("clean\n")
+        self._git(repo, "add", "side.txt")
+        self._git(repo, "commit", "-q", "-m", "remove")
+        self._git(repo, "checkout", "-q", "main")
+        self._git(repo, "merge", "-q", "--no-ff", "-m", "merge side", "side")
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+
+    def test_a_personal_value_in_a_file_name_is_reported_without_printing_it(self):
+        repo = self._repo({"a.txt": "base\n"}, {"jan@" + REAL_DOMAIN + ".txt": "clean\n"})
+        result = self._cli(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("file name", result.stdout)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_encoded_and_compatibility_forms_of_addresses_are_flagged(self):
+        samples = ["jan\uff20" + REAL_DOMAIN,          # fullwidth commercial at
+                   "jan&#64;" + REAL_DOMAIN,            # HTML entity
+                   "jan\\u0040" + REAL_DOMAIN,          # JSON escape
+                   "jan\u200b@" + REAL_DOMAIN]          # zero-width character
+        for text in samples:
+            with self.subTest(text=text):
+                self.assertEqual(["email"], kinds(text))
+
+    def test_kotlin_qualifiers_are_not_addresses(self):
+        self.assertEqual([], kinds("return this@MainActivity.foo()"))
+        self.assertEqual([], kinds("super@Owner.bar"))
 
     def test_commit_messages_are_scanned(self):
         repo = self._repo({"a.txt": "base\n"}, {"__message__": "fix for jan@" + REAL_DOMAIN, "a.txt": "x\n"})
