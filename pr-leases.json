@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-quality-20261220-0400",
-      "key": "pr:529",
-      "operation": "do-not-return-pasted-booking-transcript",
-      "expectedHead": "64f8f698aeb19aa5e41cad0ed98262170b40d6f5",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T03:06:05.030Z",
-      "leaseUntil": "2026-12-20T03:26:05.030Z"
-    }
-  }
+  "leases": {}
 }
