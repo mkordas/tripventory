@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:512": {
-      "owner": "dot-deep-review-20261220-0532-512",
-      "key": "pr:512",
-      "operation": "fix-passport-departure-filter-proof",
-      "expectedHead": "76694c418f8a859454624c8ce9f261dbaec75b7a",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T05:32:20.738Z",
-      "leaseUntil": "2026-12-20T05:52:20.738Z"
-    }
-  }
+  "leases": {}
 }
