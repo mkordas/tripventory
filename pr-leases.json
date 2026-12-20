@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:582": {
-      "owner": "dot-logbook-cursor-cancellation-proof-1797775934543",
-      "key": "pr:582",
-      "operation": "logbook-cursor-cancellation-proof",
-      "expectedHead": "4c647226746cd642ff618c3529b38d0b6f258944",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:12:16.239Z",
-      "leaseUntil": "2026-12-20T14:32:16.239Z"
-    }
-  }
+  "leases": {}
 }
