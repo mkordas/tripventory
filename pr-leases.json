@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:505": {
+      "owner": "dot-experience-two-official-anchor-routes-1797766050925",
+      "key": "pr:505",
+      "operation": "experience-two-official-anchor-routes",
+      "expectedHead": "b9f5316dc508ab6d723df8280765638134ebbd65",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:27:32.552Z",
+      "leaseUntil": "2026-12-20T11:47:32.552Z"
+    }
+  }
 }
