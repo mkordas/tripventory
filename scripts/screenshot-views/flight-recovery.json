@@ -3,6 +3,7 @@
     ["flight-history-unavailable-wide", "desktop"],
     ["flight-history-partial-phone", "mobile"],
     ["flight-csv-retry-wide", "desktop"],
+    ["flight-support-copy-denied-wide", "desktop"],
     ["flight-ics-retry-phone", "mobile"],
     ["flight-stay-retry-phone", "mobile"]
   ],

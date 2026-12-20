@@ -186,6 +186,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             page.evaluate("() => { window.testSupportCopy.deny(); }")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
             assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
+            captureEvidence("flight-support-copy-denied-wide")
 
             copy.clickComposeInMainList()
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
