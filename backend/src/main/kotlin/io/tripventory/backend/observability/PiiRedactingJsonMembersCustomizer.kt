@@ -78,7 +78,7 @@ object PiiRedactor {
     // '/' is part of the local part, so "john/doe@domain" is never shown as "john/" plus an address. Logged request paths
     // do not reach this rule as raw text: a matched route is logged by its template (see RequestCorrelationFilter).
     private val EMAIL = Regex(
-        """(?<![\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-\x{80}-\x{10FFFF}])(?:"[^"\n]{1,64}"|[\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-\x{80}-\x{10FFFF}]+)(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}"""
+        """(?:"[^"\n]{1,64}"|(?<![\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-@\x{80}-\x{10FFFF}])[\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-@\x{80}-\x{10FFFF}]+)(?:@|%40)[\p{L}\p{N}._-]+\.\p{L}{2,}"""
     )
 
     // A percent escape that survives normalization is double-encoded text that is not decoded (for example %2541 or
@@ -101,17 +101,17 @@ object PiiRedactor {
 
     // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
-        """(?iu)((?<!\p{L})(?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?)(?!\p{L})""" +
+        """(?iu)((?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?|coord(?:inates?|s)?|gps|geo|współrzędne|wsp)(?!\p{L})""" +
             """(?:\.?$GAP(?:geograficzna|geogr)\.?|\.)?$GAP(?:[=:]|%3[Dd]|%3[Aa])?$GAP)$LABELLED_DECIMAL$DEGREES""" +
             """(?:$SEPARATOR$LABELLED_DECIMAL$DEGREES)?"""
     )
 
     // An explicitly labelled booking reference: "PNR", "booking reference" or "reservation reference" (optionally followed
-    // by label words and separators), then a 5 to 14 character token of letters, digits and hyphens. The lookbehind is not \b: "_" (the
+    // by label words and separators), then the whole token of letters, digits and hyphens (no length ceiling: the window bounds the input). The lookbehind is not \b: "_" (the
     // window's collapse character) is a word character and must not block a match.
     private val PNR = Regex(
         """(?i)((?<![\p{L}\p{N}])(?:PNR|(?:booking|reservation)$PNR_SEPARATOR{1,32}(?:reference|ref|code|locator|number)(?![\p{L}]))""" +
-            """$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9][A-Z0-9-]{3,12}[A-Z0-9](?![A-Za-z0-9])"""
+            """$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9][A-Z0-9-]{4,}(?![A-Za-z0-9-])"""
     )
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */

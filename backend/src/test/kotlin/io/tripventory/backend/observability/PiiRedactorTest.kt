@@ -61,9 +61,9 @@ class PiiRedactorCoordinatePnrTest {
 
     @Test
     fun leavesNonBookingWordsAndWrongLengthValuesAlone() {
-        // Tokens of 5 to 10 characters are references; shorter or longer ones are left alone.
+        // A token of 5 or more characters after a booking label is a reference, whatever its length; shorter ones are left alone.
         assertEquals("PNR ABCD", PiiRedactor.redact("PNR ABCD"))
-        assertEquals("PNR ABCDEFGHIJKLMNOP", PiiRedactor.redact("PNR ABCDEFGHIJKLMNOP"))
+        assertEquals("PNR [redacted]", PiiRedactor.redact("PNR ABCDEFGHIJKLMNOP"))
         assertEquals("PNR [redacted]", PiiRedactor.redact("PNR ABC1234"))
     }
 
