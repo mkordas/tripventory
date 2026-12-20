@@ -31,7 +31,7 @@ TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want action
 
 ## R0 production-readiness sprint (TV-1000, 2026-12-19)
 
-<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894 -->
+<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
 
 This marker extends the Explore sprint above (markers form one union). Goal: a production release meeting [PRODUCTION_READINESS.md](../product/PRODUCTION_READINESS.md); the R0 tickets are at the end of this file. Waves follow from `Depends:` and lanes, not from this list's order:
 
@@ -39,6 +39,7 @@ This marker extends the Explore sprint above (markers form one union). Goal: a p
 - **Wave 2 (after PR #344 merges; unblock by status file):** App.kt split TV-1001, Explore chrome TV-1022, seed re-scoring TV-1030–TV-1032, airport scores TV-1033; then Settings TV-1021, Overview TV-1023 and TV-894.
 - **Wave 3:** research and UI on the new stores (TV-1036, TV-1038, TV-1041, TV-1043), circles and links (TV-1051, TV-1052, TV-1055).
 - **Wave 4:** Live Odyssey TV-1053, live settings TV-1054, release qualification TV-1070.
+- **Independent High work:** TV-410 calibration proposal (TV-407 implemented); optional for R0, no rank enablement or approval implied. TV-408 remains the owner gate.
 
 Deferred tickets keep their text and IDs with a `Deferred:` reason; restoring one is a one-line status change. P2 and deferred work never blocks the release.
 
@@ -1743,9 +1744,9 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-410 - Calibrate the chosen twenty-stage Atlas Odyssey on real TP data
 **PLANNED** · High · M · P0 · Depends: TV-407 · Lanes: docs/rank-calibration, backend-achievements/rank
-- **Run:** arch · Needs: owner · Why: calibration on real TP data for an owner decision.
+- **Run:** arch · Why: reproducible calibration on real TP data; TV-408 owns the subsequent owner decision.
 - **Contract:** [OD-42](../architecture/OWNER_DECISIONS.md) and [rank proposal](../product/EXPLORER_RANK_PROPOSAL.md).
-- **Touch:** Reviewed calibration dossier and reproducible non-runtime fixtures; final twenty-stage table in rank proposal.
+- **Touch:** Reviewed calibration dossier and reproducible non-runtime fixtures; proposed twenty-stage table in rank proposal (not approved until TV-408).
 - **Spec:** Use real seeded canonical catalogue, existing resolver and trophy rules to model feasible histories, including non-flight travellers, early progression, bulk import and plausible top-rank witness. Preserve approved finale, calibrate all 19 promotion gaps, review seven locales, document fixture occupancy and uncertainty (not a user-population distribution); follow the complete calibration deliverable in the rank proposal. No private user data, new scoring or production flag.
 - **Accept:** Reproducible TP calculations against actual catalogue version; no unattainable or fabricated top-rank witness; exact proposed names and inclusive thresholds with examples and locale review; owner-ready table for TV-408.
 - **Verify:** Reproducible calibration command and rank/TP fixture checks.
@@ -3087,8 +3088,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1005 - Triage Dependabot alerts and patch the build classpath
 **PLANNED** · Med · S · P0 · Depends: none · Lanes: build/dependency-security
-- **Run:** ops · Needs: owner · Why: version changes need owner approval under AGENTS.md.
-- **Spec:** For the 13 open alerts (critical: freemarker, bcprov; high: guava, bcprov, jose4j, jdom2, ws×2), find the dependency path (`./gradlew buildEnvironment`, `dependencyInsight`; yarn lock for `ws`). Classify runtime vs build-only. Propose the smallest constraint or plugin bump per path; open the bump PR as draft and ask the owner.
+- **Run:** ops · Why: dependency triage and a proposed fix can start; protected version changes still need owner approval under AGENTS.md.
+- **Spec:** For the 13 open alerts (critical: freemarker, bcprov; high: guava, bcprov, jose4j, jdom2, ws×2), find the dependency path (`./gradlew buildEnvironment`, `dependencyInsight`; yarn lock for `ws`). Classify runtime vs build-only. Propose the smallest constraint or plugin bump per path in the draft PR and ask the owner before changing protected versions. Continue independent triage and evidence; keep the ticket incomplete until required approval and verification.
 - **Accept:** A table in the status file: alert, path, runtime exposure, fix, residual risk. No runtime-classpath critical/high alert remains open without an owner-accepted reason.
 - **Verify:** `./gradlew buildEnvironment`, `scripts/check.sh backend`, Dependabot alert list after merge.
 
@@ -3114,14 +3115,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1008 - Publish the data-source licence and attribution register
 **PLANNED** · Med · M · P0 · Depends: none · Lanes: docs/legal/data-sources, data/attributions
-- **Run:** research · Needs: web, owner · Why: licence facts need primary sources; UNESCO distribution needs an owner decision.
+- **Run:** research · Needs: web · Why: gather primary-source licence facts; unresolved UNESCO distribution approval remains a release blocker.
 - **Spec:** `docs/legal/DATA_SOURCES.md` and `composeApp/.../composeResources/files/legal/attributions.json`: every bundled or fetched source (Wikidata CC0, GeoNames CC BY 4.0, OurAirports, Open-Meteo CC BY 4.0, CARTO/OSM ODbL, UNESCO, Eurostat, national statistics, fonts) with licence, URL, required attribution text and where it is shown. Record the UNESCO ShareAlike/distribution question as an explicit owner decision.
 - **Accept:** Every source named in catalogue headers appears; data-doctor `UNESCO_LICENSE_REVIEW` has an owner-decided outcome or stays a named release blocker.
 - **Verify:** A script check that each catalogue header source maps to a register row.
 
 ### TV-1009 - Draft the privacy policy and terms for owner and legal review
 **PLANNED** · Med · S · P0 · Depends: none · Lanes: docs/legal/policies
-- **Run:** research · Needs: web, owner · Why: legal text must be reviewed by the owner; agents draft only.
+- **Run:** research · Needs: web · Why: agents prepare sourced legal drafts; owner/legal review remains required before completion or publication.
 - **Spec:** Draft `docs/legal/PRIVACY_POLICY.md` and `docs/legal/TERMS.md` from actual data flows (Google sign-in, PostGIS storage, optional Gemini parsing, Open-Meteo, CARTO tiles, share links, account deletion, analytics if TV-717 ships). Mark each claim with the code path that makes it true. Include the CARTO map-tile processing notice required by TV-888 evidence item E3.
 - **Accept:** No claim without a code reference; open questions listed for the owner; nothing published in the app until the owner approves.
 - **Verify:** Owner review recorded in the status file.

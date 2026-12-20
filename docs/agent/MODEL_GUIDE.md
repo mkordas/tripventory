@@ -44,7 +44,12 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 | `render` | The **environment** can produce current rendered UI: `scripts/screenshots.sh <PR>`, a CI capture or a running demo | A passing CI job or an old PR's images |
 | `docker` | Local Docker for Testcontainers/PostGIS | CI-only verification (then use CI and say so) |
 | `device` | Android emulator/device or macOS with Xcode | Web-only checks |
-| `owner` | Needs an owner decision, credential or approval to complete | Agent judgement |
+| `owner` | An owner decision, credential or participation needed **before meaningful agent work can proceed** | Agent judgement or a later review of an agent-produced proposal |
+
+A proposal, calibration, audit or draft that can be prepared without an owner decision should not require
+`owner` for dispatch. Record the later approval explicitly in its acceptance/release gate, or in the
+separate approval ticket. The agent may prepare evidence, but must keep unresolved approvals, authorizations
+and release gates pending; never change protected versions, identities or policies without required approval.
 
 `render` is screenshot **generation**; `vision` is visual **inspection**. A CI or registry ticket that only
 produces captures needs `render`. Any ticket whose acceptance depends on judging pixels (layout, hierarchy,
@@ -111,8 +116,8 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high | Claude Sonnet 5.5 · medium |
 | code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium | Claude Opus 5.5 · high |
-| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high | Claude Fable 5.2 · high |
-| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high | GPT-6.3 Astra · medium |
+| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high; Gemini 4 Neon · high | Claude Fable 5.2 · high |
+| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high | GPT-6.3 Astra · medium |
 | secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | (none: do not economise) | GPT-6.3 Astra · high |
 | research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high | Claude Sonnet 5.5 · medium |
@@ -132,7 +137,9 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
   results and runs in the same Codex client, so a launcher can escalate without new credentials. At 8 / 40 it is
   never a primary choice.
 - **Gemini 4 Hydrogen** is the cheapest model that can judge screenshots, so it leads `ui-lite` and is the
-  economical choice for `ui` and `art`. **Gemini 4 Neon** is the cross-family economical reviewer.
+  economical choice for `ui` and `art`. **Gemini 4 Neon** is the cross-family economical reviewer and an
+  alternative at high effort for architecture and design. Keep the existing primary choices and measure
+  outcomes before promoting Neon; vision and independent review requirements still apply.
   **Gemini 4 Carbon** costs as much as Claude Opus 5.5 with no evidence in this repository, so no profile uses
   it yet; it remains a valid claim label.
 - **Claude Sonnet 5.5** leads `ui`, `research` and `art`. Pinned Compose work against a design reference
