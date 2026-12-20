@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:557": {
+      "owner": "dot-interaction-verify-partial-passport-facts-1797784651812",
+      "key": "pr:557",
+      "operation": "interaction-verify-partial-passport-facts",
+      "expectedHead": "bc67e081f0a076bbd342428c67cd56bb8b3626fa",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:37:33.954Z",
+      "leaseUntil": "2026-12-20T16:57:33.954Z"
+    }
+  }
 }
