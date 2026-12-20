@@ -1,0 +1,20 @@
+{
+  "pr": 639,
+  "head": "898008bfcf3251c27ae2093ec644351f94826d36",
+  "revision": "898008bfcf3251c27ae2093ec644351f94826d36",
+  "spec": "memory-hunt-wide-dark, memory-hunt-phone-dark, country-card-summary-wide, country-card-summary-phone",
+  "views": [
+    "memory-hunt-wide-dark",
+    "memory-hunt-phone-dark",
+    "country-card-summary-wide",
+    "country-card-summary-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-card-summary-wide": "desktop",
+    "country-card-summary-phone": "mobile",
+    "memory-hunt-wide-dark": "desktop",
+    "memory-hunt-phone-dark": "mobile"
+  },
+  "key": "402b3b76b4118e29"
+}
