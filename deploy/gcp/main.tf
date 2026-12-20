@@ -178,14 +178,14 @@ resource "google_cloud_run_v2_service" "backend" {
   ingress             = "INGRESS_TRAFFIC_ALL"
   deletion_protection = true
 
-  scaling {
-    min_instance_count = var.min_instances
-    max_instance_count = var.max_instances
-  }
-
   template {
     service_account = google_service_account.backend_runtime.email
     timeout         = "${var.service_timeout_seconds}s"
+
+    scaling {
+      min_instance_count = var.min_instances
+      max_instance_count = var.max_instances
+    }
 
     containers {
       image = var.container_image
