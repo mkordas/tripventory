@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-ink-in-automatic-confirmation-without-manual-delete-1797777088638",
+      "key": "pr:522",
+      "operation": "ink-in-automatic-confirmation-without-manual-delete",
+      "expectedHead": "750a676334ad1ab5d39d886582e11d60dc8e336c",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:31:30.910Z",
+      "leaseUntil": "2026-12-20T14:51:30.910Z"
+    }
+  }
 }
