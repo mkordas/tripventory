@@ -1,0 +1,16 @@
+{
+  "pr": 564,
+  "head": "11650e46727bedeac0e81a1d67bcce1d4d953ef9",
+  "revision": "11650e46727bedeac0e81a1d67bcce1d4d953ef9",
+  "spec": "auto",
+  "views": [
+    "airport-card-wide",
+    "airport-card-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile"
+  },
+  "key": "9bd27e5efc26d97a"
+}
