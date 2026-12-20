@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "agent-productivity": {
+      "owner": "dot-test-engineering-1797763740653",
+      "key": "agent-productivity",
+      "operation": "fix(ci): surface JUnit assertions from split JVM jobs",
+      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "acquiredAt": "2026-12-20T10:49:02.319Z",
+      "leaseUntil": "2026-12-20T11:09:02.319Z"
+    }
+  }
 }
