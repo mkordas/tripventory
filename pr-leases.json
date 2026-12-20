@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:550": {
-      "owner": "dot-Reconcile exact Airport Passport PR summary-1797762278515",
-      "key": "pr:550",
-      "operation": "Reconcile exact Airport Passport PR summary",
-      "expectedHead": "d83dd8f43bf90a1939b36eeee4b86e2a8e4054e4",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:24:40.301Z",
-      "leaseUntil": "2026-12-20T10:44:40.301Z"
-    }
-  }
+  "leases": {}
 }
