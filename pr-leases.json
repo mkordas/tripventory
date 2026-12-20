@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:487": {
+      "owner": "dot:visual-0204-booking-hit-target",
+      "key": "pr:487",
+      "operation": "fix copy feedback layout movement",
+      "expectedHead": "294937bd7b2619ed3635580aaa0893e94b199352",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T01:05:11.715Z",
+      "leaseUntil": "2026-12-20T01:25:11.715Z"
+    }
+  }
 }
