@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "defect-intelligence": {
-      "owner": "dot-test-engineering-1797772169740",
-      "key": "defect-intelligence",
-      "operation": "docs(test): diagnose Compose input misses before retrying",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:09:31.579Z",
-      "leaseUntil": "2026-12-20T13:29:31.579Z"
-    }
-  }
+  "leases": {}
 }
