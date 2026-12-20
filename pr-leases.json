@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "shared-ci-recovery": {
+      "owner": "dot-test-engineering-1797754616821",
+      "key": "shared-ci-recovery",
+      "operation": "fix(flights): keep detail usable when the basemap asset is unavailable",
+      "expectedHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
+      "baseHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
+      "acquiredAt": "2026-12-20T08:16:58.636Z",
+      "leaseUntil": "2026-12-20T08:36:58.636Z"
+    }
+  }
 }
