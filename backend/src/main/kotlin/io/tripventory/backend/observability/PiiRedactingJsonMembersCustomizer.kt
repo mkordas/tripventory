@@ -39,10 +39,13 @@ object PiiRedactor {
     private const val REDACTED_BOOKING = "[redacted]"
 
     // Separators between values: plain punctuation, "+" and "/" (paths), and their percent-encoded forms.
-    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20|2[fF])|2[cC]|26|28|3[aAbB]|7[cC]|0[aA]|09)"""
-    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||:|\(|$ENCODED_SEPARATOR)+"""
+    // "%25" alone is a three-character token; "%25XX" with XX a separator escape is a five-character double-encoded one.
+    // Every alternative consumes only separator characters, so a value next to a separator is never swallowed.
+    private const val ENCODED_SEPARATOR =
+        """%(?:20|2[bBdDfF]|3[aAbBdD]|2[cC]|26|28|7[cC]|0[aA]|09|25(?:2[bBcCdDfF]|20|26|28|3[aA]|7[cC]|09|0[aA])?)"""
+    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||:|\(|_|-|$ENCODED_SEPARATOR)+"""
     private const val PNR_SEPARATOR =
-        """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[fF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
+        """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[dDfF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]|25(?:2[bBdDcCfF]|20|26|28|3[aA]|7[cC]|09|0[aA])?))"""
     private const val PNR_LABEL =
         """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja|referencja|rez|id|value)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
     /**
@@ -120,7 +123,9 @@ object PiiRedactor {
                 end += separatorWidth(input, end)
                 tokens++
             }
-            if (tokens >= SEPARATOR_RUN) out.append(' ') else out.append(input, index, end)
+            // "_" rather than a space: it is a separator for pairs and PNRs, and a local-part character for e-mail,
+            // so a long run inside an address still leaves one whole address for the e-mail rule.
+            if (tokens >= SEPARATOR_RUN) out.append('_') else out.append(input, index, end)
             index = end
         }
         val complete = index >= input.length && out.length <= MAX_INPUT

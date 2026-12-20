@@ -100,7 +100,17 @@ class PiiRedactionRegressionTest {
         "szerokość: 50.0755381" to listOf("50.0755381"),
         "Długość 14.4378001" to listOf("14.4378001"),
         "lat%3D50.0755381" to listOf("50.0755381"),
+        // Short pair separators that the window does not collapse: encoded and raw forms must still match
+        "trip 45.1234%2D12.5678 end" to listOf("45.1234", "12.5678"),
+        "trip 45.1234-12.5678 end" to listOf("45.1234", "12.5678"),
+        "trip 45.1234%3D12.5678 end" to listOf("45.1234", "12.5678"),
+        "trip 45.1234%252D12.5678 end" to listOf("45.1234", "12.5678"),
+        "trip 45.1234%252612.5678 end" to listOf("45.1234", "12.5678"),
+        // A long separator run inside an e-mail local part must not leave the local part or the domain visible
+        "mail synthetic" + "_".repeat(20) + "user@example.com end" to listOf("synthetic", "user@example.com"),
         // Booking references: label words, separators, brackets, quotes, Polish labels, no separator
+        "booking PNR%2DABC123 end" to listOf("ABC123"),
+        "PNR%252DABC123 end" to listOf("ABC123"),
         "PNR ABC123" to listOf("ABC123"),
         "PNR booking ABC123" to listOf("ABC123"),
         "PNR locator ABC123" to listOf("ABC123"),
