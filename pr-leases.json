@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:535": {
-      "owner": "dot-use guarded history revalidation in global sync-1797752222222",
-      "key": "pr:535",
-      "operation": "use guarded history revalidation in global sync",
-      "expectedHead": "febc0de5fb2f974a616e5f1297f53bc971b48dc1",
-      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
-      "acquiredAt": "2026-12-20T07:37:03.893Z",
-      "leaseUntil": "2026-12-20T07:57:03.893Z"
-    }
-  }
+  "leases": {}
 }
