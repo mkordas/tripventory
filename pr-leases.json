@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "visual-0434",
+      "key": "pr:522",
+      "operation": "Register specific phone and desktop first visit Ink-in evidence",
+      "expectedHead": "28855642177fa399ef42dedaeb2b622d2cf93966",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:34:29.725Z",
+      "leaseUntil": "2026-12-20T04:54:29.725Z"
+    }
+  }
 }
