@@ -1293,7 +1293,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     fun `an enplanement-only airport shows a labelled estimate and never a verified passenger total`() = withFailureArtifact {
-        // FMN has FAA boardings and no verified total: the demo seeds it only as an enplanement count.
+        // FMN has FAA boardings and no verified total. The reference fixture marks it unscheduled, so the commercial gate
+        // admits it only through those boardings, and the verified total stays absent.
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-airport-tools").clickCompose()
         page.locator("#flight-history-header").waitFor()
@@ -1309,6 +1310,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val explanationText = explanation.innerText()
         assertTrue(explanationText.contains("estimated passenger total"), "The rarity must say it rests on an estimate: $explanationText")
         assertTrue(explanationText.contains("not a verified count"), "The estimate must be labelled as unverified: $explanationText")
+        val badge = page.locator("#airport-rarity-estimated-FMN")
+        badge.waitFor()
+        assertTrue(badge.innerText().contains("Estimated"), "The tier pill must carry the estimate label: ${badge.innerText()}")
         assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
         assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
         explanation.scrollComposeIntoView()

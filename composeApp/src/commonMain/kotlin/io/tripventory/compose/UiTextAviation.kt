@@ -330,6 +330,7 @@ object UiTextAviation {
     const val AIRPORT_COLLECTOR_COUNTS = "airport.collector.counts"
     const val AIRPORT_RARITY_VAULTED = "airport.rarity.vaulted"
     const val AIRPORT_RARITY_EXPLAIN_PREFIX = "airport.rarity.explain."
+    const val AIRPORT_RARITY_ESTIMATED_BADGE = "airport.rarity.estimated_badge"
     const val AIRPORT_TRAIT_PREFIX = "airport.trait."
     const val OVERVIEW_STAT_RAREST_AIRPORT = "overview.stat_rarest_airport"
     const val QUALITY_INBOX_TITLE = "quality_inbox.title"

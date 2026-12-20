@@ -144,8 +144,15 @@ class LocalReferenceDataSeeder(
 @Order(21)
 class LocalReferenceEnplanementSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
     override fun run(args: ApplicationArguments) {
+        // OurAirports reports FMN as not scheduled, so the fixture must not look scheduled: the commercial gate under
+        // test only admits an unscheduled airport when verified boardings exist.
         jdbc.update(
-            """UPDATE airport_detail SET scheduled_service = FALSE, annual_enplanements = ?, enplanements_year = ?, enplanements_source = ?
+            "UPDATE airport_detail SET scheduled_service = FALSE WHERE current_iata_code = ? AND scheduled_service IS NULL",
+            "FMN"
+        )
+        // The reconciler normally supplies this count first; the write only fills the gap when it did not.
+        jdbc.update(
+            """UPDATE airport_detail SET annual_enplanements = ?, enplanements_year = ?, enplanements_source = ?
                WHERE current_iata_code = ? AND annual_passengers IS NULL AND annual_enplanements IS NULL""".trimIndent(),
             7643L, 2025, "https://example.invalid/tripventory-local-fixture/enplanements", "FMN"
         )
