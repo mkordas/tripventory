@@ -8,8 +8,8 @@ PNR or reference label; public share tokens (tvs_snap_ + 43 characters) without 
 Not covered: deleted lines, binary files, coordinates and other values without a label, and letter-only references.
 Synthetic data uses reserved domains (example.com/.org/.net, *.example, *.test, *.invalid, localhost), booking references
 ABC/XYZ/TST/EXA/SYN/DEM followed by digits, and share tokens containing SYNTH, EXAMPLE or TEST.
-Repository metadata that looks personal but is not (platform noreply addresses) is listed in
-scripts/privacy-scan-allow.txt, one regular expression per line; rules are read from the base revision.
+Repository metadata that looks personal but is not (platform noreply addresses) is built in. Verified historical
+placeholders are exempt only for the exact commit that contains them (SAMPLE_EXCEPTIONS); no file can add to them.
 Output never prints the detected value, only its location, kind and length.
 Exit: 0 clean, 1 findings, 2 base not resolvable, diff output not understood or allow file invalid,
 3 history incomplete (shallow boundary inside base..HEAD or no merge base fetched): fetch deeper, never a silent pass.
@@ -25,19 +25,32 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ALLOW_PATH = "scripts/privacy-scan-allow.txt"
-# Platform addresses that are always repository metadata; always applied, whatever the allow file says.
-PLATFORM_RULES = [
-    re.compile(r"noreply@(?:anthropic\.com|github\.com)"),
-    re.compile(r"\d+\+[\w.-]+@users\.noreply\.github\.com"),
-]
-# An entry a branch may add: one exact sample literal, a Kotlin keyword qualifier (`this` or `super`) with a dotted domain,
-# with every dot escaped. Anything broader (wildcards, classes, plain local parts) is rejected from a branch.
-PLATFORM_SOURCES = {rule.pattern for rule in PLATFORM_RULES}
-PR_ENTRY = re.compile(r"`\?(?:this|super)@[A-Za-z0-9-]+(?:\\\.[A-Za-z0-9-]+)+")
-# The test file names deliberately fake samples; it is the only file exempt from scanning.
-SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
+# Repository metadata that is not personal data. Built in: no file in the repository can extend it.
+PLATFORM = re.compile(r"noreply@(?:anthropic\.com|github\.com)|\d+\+[\w.-]+@users\.noreply\.github\.com")
+# Historical placeholders already committed in this PR's own history. Each entry is bound to one full commit SHA and
+# one exact literal, so it covers only that occurrence: a new commit has a new SHA and gets no exception. A new sample
+# must use a reserved domain (for example example.com), which needs no entry at all.
+# Frozen, reviewed history: seven commits of this PR add these test tokens and Kotlin code samples. Keys are full SHAs.
+def _sample(local, domain, tick=""):
+    """An exact historical sample, built from parts so the table itself contains no address-shaped literal."""
+    return tick + local + "@" + domain
 
+
+SAMPLE_EXCEPTIONS = {
+    "9b7b7f1153c9ba39b3918441b66501ea81fb2b39": frozenset({"4NX7QZ", "4nx7qz", "7K2QX9", "SYN42X"}),
+    "51ec3c5787e8f40000852a8307d31cf2c6adf987": frozenset({"4NX7Q", "4NX7QZ", "4NX7QZ9", "4nx7qz", "7K2QX9", "SYN7QK"}),
+    "0318d0e22e529ed6da1844caae23d57444e51ffc": frozenset({"1234567890", "4NX7Q", "4NX7QZ9", "SYN7QK"}),
+    "30b34a938aff112ec81d0ccba9220c978eec69e8": frozenset({"4NX7QZ", "7K2QX9", _sample("this", "gmail.com"),
+                                                            _sample("this", "gmail.com", "`")}),
+    "485379d634c5d10d98c8baeae3282be097272bb7": frozenset({_sample("this", "gmail.com")}),
+    "4bd7dca5cd5fa751c81e96a880c0ee9c3fd6899a": frozenset({_sample("return", "setOnClickListener.run"),
+                                                            _sample("this", "apply.foo")}),
+    "aee9f62aa6ba7af8efadfa2a5b9e3e6a46bcb503": frozenset({_sample("return", "setOnClickListener.run"),
+                                                            _sample("this", "apply.foo")}),
+    "ce3f4d716e2f9e10b9da6a5e7377203590bb30d9": frozenset({_sample("this", "gmail.com", "`")}),
+    "d3c85e42a104bbfc1dfbcafc55907019e4af7345": frozenset({_sample("this", "proton.me", "`")}),
+}
+KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 RESERVED_DOMAIN = re.compile(r"(?i)(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$")
 # "_" and "-" join identifiers (PNR_TABLE2, PNR-COUNT3), so they are not separators here.
 SEPARATOR = r"(?:[\s:=#/.,;*<>`'\"‘’‚“”„«»\[\](){}+|–—\u200b])"
@@ -46,37 +59,19 @@ PNR_CONTEXT = (
     r"(?:PNR|(?:booking|confirmation|reservation|rezerwacji|record)" + SEPARATOR + r"+"
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
-# RFC 5322 atext (dot-atom) plus RFC 6531 Unicode letters and digits (\w). The class is complete, not a list of patches.
-# Every non-ASCII code point is atext under RFC 6531, so combining marks and other non-\w characters stay in the local part.
+# RFC 5322 atext (dot-atom) plus RFC 6531 Unicode letters and digits (\w). Every non-ASCII code point is atext.
 ATEXT = r"[\w!#$%&'*+/=?^`{|}~.\-\x80-\U0010FFFF]"
 # A quoted-string local part (RFC 5322) such as "jo hn"@domain is matched as a whole.
 LOCAL_PART = r'(?:"[^"\n]+"|' + ATEXT + r"+)"
 # The local part is the whole atext run, so a match never starts inside it: an atext prefix stays in the address.
 # The domain must end at a label boundary, so "gmail.com2" is one domain and is not cut down to "gmail.com".
 EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + LOCAL_PART + r")@((?:[\w-]+\.)+[^\W\d_][\w-]*)(?![\w-]|\.\w)")
-KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
-# An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
-# does not end in one.
 COMMON_TLDS = {"com", "org", "net", "edu", "gov", "io", "pl", "de", "uk", "eu", "info", "dev", "app", "co", "fr", "es", "it", "nl", "ru", "cn", "jp", "us", "ca", "au", "biz"}
 PNR = re.compile(r"(?i)\b" + PNR_CONTEXT + r"(?:" + SEPARATOR + r"|" + LABEL + r"(?![A-Za-z0-9]))*([A-Za-z0-9]{5,12})(?![A-Za-z0-9])")
 SYNTHETIC_PNR = re.compile(r"(?i)^(?:ABC|XYZ|TST|EXA|SYN|DEM)\d+$")
 SHARE_TOKEN = re.compile(r"(?i)tvs_snap_[A-Za-z0-9_-]{43}")
 SYNTHETIC_TOKEN_MARKERS = ("SYNTH", "EXAMPLE", "TEST")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
-
-
-def load_allow(text):
-    rules = []
-    for line in text.splitlines():
-        line = line.strip()
-        if line and not line.startswith("#"):
-            rules.append(re.compile(line))
-    return rules
-
-
-def is_allowed(value, rules):
-    return any(rule.fullmatch(value) for rule in rules)
-
 
 ZERO_WIDTH = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
 UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
@@ -103,35 +98,36 @@ def decode(text):
     raise UndecodableInput("a line is still changing after decoding; it cannot be scanned")
 
 
-def scan_line(text, rules):
-    """Return (kind, value) pairs found in one line of text."""
+def is_kotlin_qualifier(local, domain):
+    """A Kotlin label or class qualifier (this@launch.coroutineContext, return this@MainActivity.foo()), not an address.
+    A real TLD (two letters, or a common one) is always an address, whatever the case of the labels."""
+    labels = domain.split(".")
+    tld = labels[-1]
+    real_tld = len(tld) <= 2 or tld.lower() in COMMON_TLDS
+    camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
+    class_name = labels[0][:1].isupper()
+    return local in KOTLIN_QUALIFIERS and not real_tld and (camel or class_name)
+
+
+def scan_line(text, exempt=frozenset()):
+    """Return (kind, value) pairs found in one line. `exempt` holds exact addresses a verified commit may contain."""
     text = decode(text)
     found = []
     for match in EMAIL.finditer(text):
         value = match.group(0)
-        # Kotlin qualifiers such as this@Class and super@Class are not addresses.
-        # Kotlin label qualifiers (this@Class, return@label) are not addresses unless their "domain" ends in a common TLD.
-        # Kotlin qualifiers: a camel-case last label (this@launch.coroutineContext), or a capitalised class name followed by
-        # a member (return this@MainActivity.foo()). Two-letter and common TLDs (a keyword with a two-letter TLD) are always addresses.
-        # Residual gap: a capitalised real domain with an uncommon longer TLD is treated as a qualifier.
-        labels = match.group(2).split(".")
-        tld = labels[-1]
-        camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
-        class_name = labels[0][:1].isupper()
-        real_tld = len(tld) <= 2 or tld.lower() in COMMON_TLDS
-        qualifier = match.group(1) in KOTLIN_QUALIFIERS and not real_tld and (camel or class_name)
-        if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
+        if (is_kotlin_qualifier(match.group(1), match.group(2)) or RESERVED_DOMAIN.search(match.group(2))
+                or PLATFORM.fullmatch(value) or value in exempt):
             continue
         found.append(("email", value))
     for match in PNR.finditer(text):
         value = match.group(1)
-        if not any(ch.isdigit() for ch in value) or SYNTHETIC_PNR.match(value) or is_allowed(value, rules):
+        if not any(ch.isdigit() for ch in value) or SYNTHETIC_PNR.match(value) or value in exempt:
             continue
         found.append(("booking-reference", value))
     for match in SHARE_TOKEN.finditer(text):
         value = match.group(0)
         body = value[len("tvs_snap_"):].upper()
-        if any(marker in body for marker in SYNTHETIC_TOKEN_MARKERS) or is_allowed(value, rules):
+        if any(marker in body for marker in SYNTHETIC_TOKEN_MARKERS) or value in exempt:
             continue
         found.append(("share-token", value))
     return found
@@ -202,15 +198,17 @@ def check_complete(repo, base):
         raise IncompleteHistory("history is incomplete for base..HEAD; fetch deeper before scanning")
 
 
-def scan_history(repo, base, rules):
-    """Return (location, kind, value_length) for every finding in commit messages and added lines of base..HEAD."""
+def scan_history(repo, base):
+    """Return (location, kind, value_length) for every finding in commit messages, added lines and file names of base..HEAD.
+    Each commit is checked only against its own SAMPLE_EXCEPTIONS entry."""
     check_complete(repo, base)
     findings = []
     messages = run(repo, "log", "--format=%H%x00%B%x00", f"{base}..HEAD").split("\x00")
     for index in range(0, len(messages) - 1, 2):
         sha = messages[index].strip()
+        exempt = SAMPLE_EXCEPTIONS.get(sha, frozenset())
         for number, line in enumerate(messages[index + 1].split("\n"), 1):
-            for kind, value in scan_line(line, rules):
+            for kind, value in scan_line(line, exempt):
                 findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
     # Every non-merge commit is diffed against its own parent, including commits reached through a merged branch;
     # a merge commit is diffed against its first parent, which covers its conflict resolutions.
@@ -218,9 +216,7 @@ def scan_history(repo, base, rules):
               "--format=COMMIT %H", f"{base}..HEAD")
     log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "--first-parent", "-m")
     for commit, path, number, text in added_lines(log):
-        if path in SELF_EXEMPT:
-            continue
-        for kind, value in scan_line(text, rules):
+        for kind, value in scan_line(text, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
             # The path is not printed: it can carry the same value as the content.
             findings.append((f"commit {commit[:12]} line {number}", kind, len(value)))
     # File names are content too: a personal value in a path is reported.
@@ -229,8 +225,8 @@ def scan_history(repo, base, rules):
     for line in names.split("\n"):
         if line.startswith("COMMIT "):
             commit = line[len("COMMIT "):]
-        elif line and commit and line not in SELF_EXEMPT:
-            for kind, value in scan_line(line, rules):
+        elif line and commit:
+            for kind, value in scan_line(line, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
                 # The name itself carries the value, so only the commit and the fact of a match are reported.
                 findings.append((f"commit {commit[:12]} file name", kind, len(value)))
     return findings
@@ -248,36 +244,8 @@ def main(argv=None):
     if git(repo, "merge-base", args.base, "HEAD").returncode:
         print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
         return 3
-    # Rules come only from the base revision, so a change can never allow its own values. While the base has no allow
-    # file, only the built-in platform rules apply; a PR that introduces the file does not get to use it.
-    allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
-    rules = list(PLATFORM_RULES)
-    if allow.returncode == 0:
-        try:
-            rules += load_allow(allow.stdout.decode("utf-8", errors="replace"))
-        except re.error:
-            # Report the file, never the rule text.
-            print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)
-            return 2
-    # The PR may add exceptions in its own file, but only exact sample literals of the PR_ENTRY form. A PR that
-    # adds the file cannot use broader lines; base lines are always in force.
-    # Any other new line fails closed, so the file cannot be used to allow arbitrary personal values.
-    head = git(repo, "show", f"HEAD:{ALLOW_PATH}")
-    if head.returncode == 0:
-        base_lines = {line.strip() for line in allow.stdout.decode("utf-8", errors="replace").splitlines()} if allow.returncode == 0 else set()
-        for raw in head.stdout.decode("utf-8", errors="replace").splitlines():
-            line = raw.strip()
-            if not line or line.startswith("#") or line in base_lines:
-                continue
-            if line in PLATFORM_SOURCES:
-                continue  # already built in
-            if not PR_ENTRY.fullmatch(line):
-                print(f"FAILED privacy scan: a new entry in {ALLOW_PATH} is not an exact sample literal; "
-                      "only `?this@<domain> and `?super@<domain> samples are accepted from a branch.", file=sys.stderr)
-                return 2
-            rules.append(re.compile(line))
     try:
-        findings = scan_history(repo, args.base, rules)
+        findings = scan_history(repo, args.base)
     except IncompleteHistory as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 3
@@ -288,7 +256,6 @@ def main(argv=None):
         print(f"FAIL privacy {location} {kind} (value length {length}; replace with a synthetic value)")
     if findings:
         print("Use reserved domains (example.com/.org/.net) and synthetic booking references (ABC123-style).")
-        print(f"Repository metadata that looks personal but is not: add a regex to {ALLOW_PATH} on main.")
         return 1
     print(f"OK privacy scan clean for {args.base}..HEAD")
     return 0

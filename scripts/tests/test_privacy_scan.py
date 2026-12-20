@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("privacy_scan", ROOT / "scripts" / "privacy-scan.py")
@@ -17,12 +18,11 @@ spec.loader.exec_module(privacy_scan)
 
 REAL_DOMAIN = "gm" + "ail.com"
 TOKEN_BODY = "Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
-ALLOW_TEXT = (ROOT / "scripts" / "privacy-scan-allow.txt").read_text(encoding="utf-8")
-RULES = []
+NO_EXEMPT = frozenset()
 
 
-def kinds(text, rules=RULES):
-    return [kind for kind, _ in privacy_scan.scan_line(text, rules)]
+def kinds(text, exempt=NO_EXEMPT):
+    return [kind for kind, _ in privacy_scan.scan_line(text, exempt)]
 
 
 class DecodingAndLocalPartRegressionTests(unittest.TestCase):
@@ -31,13 +31,13 @@ class DecodingAndLocalPartRegressionTests(unittest.TestCase):
 
     def test_a_non_ascii_combining_mark_stays_in_the_local_part(self):
         self.assertEqual([("email", "x\u0301jan@" + REAL_DOMAIN)],
-                         privacy_scan.scan_line("x\u0301jan@" + REAL_DOMAIN, RULES))
+                         privacy_scan.scan_line("x\u0301jan@" + REAL_DOMAIN))
 
     def test_rfc_sub_delimiters_stay_in_the_local_part(self):
         for ch in "&=?/":
             with self.subTest(ch=ch):
                 self.assertEqual([("email", "jan" + ch + "u@" + REAL_DOMAIN)],
-                                 privacy_scan.scan_line("jan" + ch + "u@" + REAL_DOMAIN, RULES))
+                                 privacy_scan.scan_line("jan" + ch + "u@" + REAL_DOMAIN))
 
     def test_decoding_that_never_settles_fails_closed(self):
         with self.assertRaises(privacy_scan.UndecodableInput):
@@ -66,14 +66,13 @@ class AtextTests(unittest.TestCase):
 
     # Every ASCII atext character plus the dot. Built from a string so the scanner's own patterns stay readable here.
     ATEXT = "abcXYZ019!#$%&'*+-/=?^_`{|}~."
-    SAMPLE = "`?this@" + REAL_DOMAIN.replace(".", "\\.") + "\n"
 
     def test_every_atext_character_before_a_sample_keyword_keeps_the_address_whole(self):
-        rules = privacy_scan.load_allow(self.SAMPLE)
+        exempt = frozenset({"this@" + REAL_DOMAIN})
         # A backtick before "this" is the code-span delimiter of the sample form itself (`?this@domain), not a prefix.
         for ch in self.ATEXT.replace("`", ""):
             with self.subTest(prefix=ch):
-                self.assertEqual(["email"], kinds(ch + "this@" + REAL_DOMAIN, rules))
+                self.assertEqual(["email"], kinds(ch + "this@" + REAL_DOMAIN, exempt))
 
     def test_every_atext_character_around_a_real_address_is_part_of_the_local_part(self):
         for ch in self.ATEXT:
@@ -81,10 +80,10 @@ class AtextTests(unittest.TestCase):
                 self.assertEqual(["email"], kinds("x" + ch + "jan@" + REAL_DOMAIN))
 
     def test_a_sample_literal_does_not_suppress_an_arbitrary_address(self):
-        rules = privacy_scan.load_allow(self.SAMPLE)
-        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN, rules))
-        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2", rules))
-        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + ".au", rules))
+        exempt = frozenset({"this@" + REAL_DOMAIN})
+        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN, exempt))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2", exempt))
+        self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + ".au", exempt))
 
     def test_a_non_alphabetic_tld_is_not_treated_as_a_kotlin_qualifier(self):
         self.assertEqual(["email"], kinds("this@" + REAL_DOMAIN + "2"))
@@ -114,11 +113,10 @@ class EmailTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(["email"], kinds(f"contact {text}"))
 
-    def test_platform_noreply_is_allowed_through_the_allow_list(self):
-        rules = privacy_scan.load_allow(ALLOW_TEXT)
-        self.assertEqual([], kinds("Co-Authored-By: Claude <noreply@anthropic.com>", rules))
-        self.assertEqual([], kinds("12345+user@users.noreply.github.com", rules))
-        self.assertEqual(["email"], kinds("noreply@" + REAL_DOMAIN, rules))
+    def test_platform_noreply_is_built_in(self):
+        self.assertEqual([], kinds("Co-Authored-By: Claude <noreply@anthropic.com>"))
+        self.assertEqual([], kinds("12345+user@users.noreply.github.com"))
+        self.assertEqual(["email"], kinds("noreply@" + REAL_DOMAIN))
 
 
 class BookingReferenceTests(unittest.TestCase):
@@ -237,7 +235,7 @@ class EndToEndTests(unittest.TestCase):
 
     def test_a_personal_address_added_by_a_commit_is_reported_with_location(self):
         repo = self._repo({"fixture.txt": ""}, {"fixture.txt": "contact jan@" + REAL_DOMAIN + "\n"})
-        findings = privacy_scan.scan_history(repo, "base-ref", RULES)
+        findings = privacy_scan.scan_history(repo, "base-ref")
         self.assertEqual(1, len(findings))
         location, kind, _ = findings[0]
         self.assertIn("line 1", location)
@@ -245,7 +243,7 @@ class EndToEndTests(unittest.TestCase):
 
     def test_an_intermediate_commit_is_scanned_even_if_a_later_commit_removes_the_value(self):
         repo = self._repo({"a.txt": "base\n"}, {"a.txt": "jan@" + REAL_DOMAIN + "\n"}, {"a.txt": "clean\n"})
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
 
@@ -265,7 +263,7 @@ class EndToEndTests(unittest.TestCase):
         self._git(repo, "commit", "-q", "-m", "remove")
         self._git(repo, "checkout", "-q", "main")
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge side", "side")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
 
     def test_a_personal_value_in_a_file_name_is_reported_without_printing_it(self):
         repo = self._repo({"a.txt": "base\n"}, {"jan@" + REAL_DOMAIN + ".txt": "clean\n"})
@@ -316,7 +314,7 @@ class EndToEndTests(unittest.TestCase):
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge inner", "inner")
         self._git(repo, "checkout", "-q", "main")
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge outer", "outer")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
 
     def test_a_value_introduced_only_by_a_merge_resolution_is_reported(self):
         repo = pathlib.Path(tempfile.mkdtemp())
@@ -336,7 +334,7 @@ class EndToEndTests(unittest.TestCase):
         (repo / "f.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
         self._git(repo, "add", "f.txt")
         self._git(repo, "commit", "-q", "-m", "resolve")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
 
     def test_a_personal_value_in_a_renamed_file_name_is_reported_without_printing_it(self):
         repo = self._repo({"a.txt": "base\n"}, {"plain.txt": "clean\n"})
@@ -404,68 +402,50 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
         self.assertIn("history is incomplete", result.stderr)
 
-    def test_an_invalid_allow_rule_fails_closed_without_printing_the_rule(self):
-        repo = self._repo({"scripts/privacy-scan-allow.txt": "(unclosed\n"}, {"a.txt": "clean\n"})
-        result = self._cli(repo)
-        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn("unclosed", result.stdout + result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
-
     def test_commit_messages_are_scanned(self):
         repo = self._repo({"a.txt": "base\n"}, {"__message__": "fix for jan@" + REAL_DOMAIN, "a.txt": "x\n"})
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
 
-    def test_allow_rules_come_from_the_base_so_a_branch_cannot_allow_its_own_values(self):
+    def test_a_branch_allow_file_is_ignored_so_it_cannot_hide_a_value(self):
         repo = self._repo(
-            {"scripts/privacy-scan-allow.txt": "# none\n"},
+            {"a.txt": "base\n"},
             {"scripts/privacy-scan-allow.txt": ".+@.+\n", "fixture.txt": "contact jan@" + REAL_DOMAIN + "\n"},
-        )
-        result = self._cli(repo)
-        # A branch may add only exact sample literals; a broad rule fails closed rather than allowing the value.
-        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
-
-    def test_a_branch_allow_file_with_a_broad_rule_hides_nothing(self):
-        # Self-allow hole: a PR that adds the allow file must not be able to allow its own personal value.
-        repo = self._repo(
-            {"a.txt": "base\n"},
-            {"notes.txt": "contact jan@" + REAL_DOMAIN + "\n",
-             "scripts/privacy-scan-allow.txt": ".+@.+\n"},
-        )
-        result = self._cli(repo)
-        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
-
-    def test_a_branch_may_add_an_exact_keyword_sample_literal(self):
-        # The sample literal is allowed; a real-looking address in the same commit is still reported.
-        repo = self._repo(
-            {"a.txt": "base\n"},
-            {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
-             "docs.txt": "see `this@gmail.com` as a sample\n"},
-        )
-        self.assertEqual(0, self._cli(repo).returncode)
-        repo = self._repo(
-            {"a.txt": "base\n"},
-            {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
-             "docs.txt": "contact jan@" + REAL_DOMAIN + "\n"},
         )
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
 
-    def test_an_atext_character_before_a_sample_literal_does_not_hide_a_real_address(self):
-        for prefix in ["jan&", "jan?", "jan=", "jan%26", "jan/"]:
-            repo = self._repo(
-                {"a.txt": "base\n"},
-                {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
-                 "docs.txt": "contact " + prefix + "this@gmail.com\n"},
-            )
-            self.assertEqual(1, self._cli(repo).returncode, prefix)
+    def test_a_new_commit_cannot_reuse_a_historical_placeholder(self):
+        repo = self._repo({"a.txt": "base\n"}, {"docs.txt": "see `this@" + REAL_DOMAIN + "` as a sample\n"})
+        self.assertEqual(1, self._cli(repo).returncode)
 
-    def test_a_branch_entry_that_is_not_an_exact_keyword_literal_fails_closed(self):
-        for entry in ["jan@gmail\\.com\n", "`?this@.+\n", "`?this@gmail\\.(?:com|org)\n"]:
-            repo = self._repo({"a.txt": "base\n"}, {"scripts/privacy-scan-allow.txt": entry})
-            self.assertEqual(2, self._cli(repo).returncode, entry)
+    def test_a_reserved_domain_sample_needs_no_exception(self):
+        repo = self._repo({"a.txt": "base\n"}, {"docs.txt": "see `this@example.com` as a sample\n"})
+        self.assertEqual(0, self._cli(repo).returncode)
+
+    def test_an_exception_covers_only_the_commit_and_literal_it_is_bound_to(self):
+        repo = pathlib.Path(tempfile.mkdtemp())
+        self._git(repo, "init", "-q", "-b", "main")
+        (repo / "a.txt").write_text("base\n")
+        self._git(repo, "add", "a.txt")
+        self._git(repo, "commit", "-q", "-m", "base")
+        self._git(repo, "checkout", "-q", "-b", "feature")
+        (repo / "docs.txt").write_text("see this@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "docs.txt")
+        self._git(repo, "commit", "-q", "-m", "sample")
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        (repo / "other.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "other.txt")
+        self._git(repo, "commit", "-q", "-m", "other")
+        exempt = {sha: frozenset({"this@" + REAL_DOMAIN})}
+        with mock.patch.dict(privacy_scan.SAMPLE_EXCEPTIONS, exempt, clear=True):
+            findings = privacy_scan.scan_history(repo, "main")
+        self.assertEqual(["email"], [kind for _, kind, _ in findings])
+        self.assertTrue(all("commit " + sha[:12] not in location for location, _, _ in findings))
+
+    def test_exception_table_is_bound_to_full_commit_shas(self):
+        for sha in privacy_scan.SAMPLE_EXCEPTIONS:
+            self.assertRegex(sha, r"^[0-9a-f]{40}$")
 
     def test_while_the_base_has_no_allow_file_platform_noreply_still_passes(self):
         repo = self._repo(

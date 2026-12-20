@@ -1,8 +1,0 @@
-# Platform and bot addresses that look like personal data but are repository metadata.
-# One regular expression per line, matched against the whole value.
-noreply@(?:anthropic\.com|github\.com)
-\d+\+[\w.-]+@users\.noreply\.github\.com
-# Kotlin-style sample text in an earlier commit of this PR (a placeholder, not a personal address).
-`?this@gmail\.com
-# Kotlin-style sample text in an earlier commit of this PR (a placeholder, not a personal address).
-`?this@proton\.me
