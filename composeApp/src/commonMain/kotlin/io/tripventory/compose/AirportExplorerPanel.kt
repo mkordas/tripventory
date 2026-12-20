@@ -108,7 +108,7 @@ fun AirportExplorerPanel(
             val airports = collector.catalogue.all()
             airports.firstOrNull { it.geoEntityId == id }?.let { entry ->
                 val counters = loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
-                val facts = airportPassportFacts(entry.iataCode, collector.flights).copy(counters = counters)
+                val facts = airportPassportFacts(entry.iataCode, collector.flights, collector.historyComplete).copy(counters = counters)
                 collectorView = AirportPassportData(entry, facts)
             }
         }
@@ -394,5 +394,6 @@ class AirportCollectorSources internal constructor(
     internal val catalogue: AirportOfflineCatalogue,
     internal val readCache: OfflineReadCache,
     internal val outbox: OfflineOutbox,
-    internal val flights: List<SavedFlightOption> = emptyList()
+    internal val flights: List<SavedFlightOption> = emptyList(),
+    internal val historyComplete: Boolean = true
 )

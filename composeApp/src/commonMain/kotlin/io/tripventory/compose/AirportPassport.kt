@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.domain.AirportVisitKind
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.airports.AirportCounters
@@ -48,9 +49,10 @@ internal data class AirportPassportData(
     val facts: AirportPassportFacts
 )
 
-internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>): AirportPassportFacts {
+internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>, historyComplete: Boolean = true): AirportPassportFacts {
     val code = iata.trim().uppercase()
     if (code.isEmpty()) return AirportPassportFacts()
+    val countedFlights = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
     fun origin(flight: SavedFlightOption) = flight.originIata?.uppercase() ?: flight.routeLabel.substringBefore(' ').uppercase()
     fun destination(flight: SavedFlightOption) = (
         flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" }
@@ -60,20 +62,20 @@ internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>
     fun date(value: String?) = value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     fun departureDate(flight: SavedFlightOption) = date(flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)
     fun arrivalDate(flight: SavedFlightOption) = date(flight.actualArrivalLocal ?: flight.scheduledArrivalLocal)
-    val selectedDates = flights.flatMap { flight ->
+    val selectedDates = countedFlights.flatMap { flight ->
         buildList {
             if (origin(flight) == code) departureDate(flight)?.let(::add)
             if (destination(flight) == code) arrivalDate(flight)?.let(::add)
         }
     }
     val firstVisitOn = selectedDates.minOrNull()
-    val allFirstDates = flights.flatMap { flight ->
+    val allFirstDates = countedFlights.flatMap { flight ->
         val airports = listOf(origin(flight), destination(flight)).filter { it.isNotBlank() }.distinct()
         val dates = listOfNotNull(departureDate(flight), arrivalDate(flight))
         airports.map { it to dates.minOrNull() }
     }.groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.filterNotNull().minOrNull() }
-    val hasUndatedFlight = flights.any { flight -> (departureDate(flight) ?: arrivalDate(flight)) == null }
-    val personalOrdinal = if (firstVisitOn == null || hasUndatedFlight) null else {
+    val hasUndatedFlight = countedFlights.any { flight -> (departureDate(flight) ?: arrivalDate(flight)) == null }
+    val personalOrdinal = if (!historyComplete || firstVisitOn == null || hasUndatedFlight) null else {
         allFirstDates.values.count { it != null && it < firstVisitOn } + 1
     }
     return AirportPassportFacts(
@@ -207,16 +209,22 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
     val iata = data.airport.iataCode
     val visits = listOfNotNull(
         counters.flownTakeoffs.takeIf { it > 0 }?.let {
-            AirportPassportVisit("takeoff", strings.text(UiTextAviation.AIRPORT_STAT_TAKEOFFS), it, iata?.let { code -> SavedFlightFilter(from = code) })
+            AirportPassportVisit("takeoff", strings.text(UiTextAviation.AIRPORT_STAT_TAKEOFFS), it, iata?.let { code ->
+                SavedFlightFilter(from = code, statuses = setOf("COMPLETED", "DIVERTED"))
+            })
         },
         counters.qualifyingStayLandings.takeIf { it > 0 }?.let {
-            AirportPassportVisit("stay", strings.text(UiTextAviation.AIRPORT_STAT_STAYS), it, iata?.let { code -> SavedFlightFilter(to = code) })
+            AirportPassportVisit("stay", strings.text(UiTextAviation.AIRPORT_STAT_STAYS), it, iata?.let { code ->
+                SavedFlightFilter(to = code, statuses = setOf("COMPLETED", "DIVERTED"), airportVisitKind = AirportVisitKind.STAY)
+            })
         },
         counters.transitLandings.takeIf { it > 0 }?.let {
-            AirportPassportVisit("transit", strings.text(UiTextAviation.AIRPORT_STAT_TRANSITS), it, iata?.let { code -> SavedFlightFilter(to = code) })
+            AirportPassportVisit("transit", strings.text(UiTextAviation.AIRPORT_STAT_TRANSITS), it, iata?.let { code ->
+                SavedFlightFilter(to = code, statuses = setOf("COMPLETED", "DIVERTED"), airportVisitKind = AirportVisitKind.TRANSIT)
+            })
         },
         counters.groundVisits.takeIf { it > 0 }?.let {
-            AirportPassportVisit("ground", strings.text(UiTextAviation.AIRPORT_STAT_GROUND), it, iata?.let { code -> SavedFlightFilter(airport = code) })
+            AirportPassportVisit("ground", strings.text(UiTextAviation.AIRPORT_STAT_GROUND), it, null)
         }
     )
     if (visits.isEmpty()) return
@@ -246,6 +254,7 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
 private fun AirportPassportStrip(profile: AirportProfileDto) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
+    if (airport.timeZoneId.isNullOrBlank() && (airport.latitude == null || airport.longitude == null)) return
     val weatherSource = rememberAirportWeatherSource()
     Card(
         shape = MaterialTheme.shapes.large,
@@ -256,7 +265,14 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
             if (airportPassportStripInline(maxWidth.value, LocalDensity.current.fontScale)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather")
+                        AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
+                            weather?.let {
+                                Text(
+                                    strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, it.temperatureC.toInt(), strings.text(it.conditionKey), it.windKmh.toInt()),
+                                    Modifier.testTag("airport-passport-weather")
+                                )
+                            }
+                        }
                     }
                     Column(Modifier.weight(1f)) {
                         AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
@@ -264,7 +280,14 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
                 }
             } else {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather")
+                    AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
+                        weather?.let {
+                            Text(
+                                strings.text(UiTextAviation.FLIGHTD_WEATHER_LINE, it.temperatureC.toInt(), strings.text(it.conditionKey), it.windKmh.toInt()),
+                                Modifier.testTag("airport-passport-weather")
+                            )
+                        }
+                    }
                     AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
                 }
             }

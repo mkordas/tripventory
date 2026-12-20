@@ -1,6 +1,8 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.domain.AirportVisitKind
+import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,16 +67,68 @@ class AirportProfileLayoutTest {
         assertEquals(null, facts.personalOrdinal)
     }
 
-    private fun flight(id: String, origin: String, destination: String, departure: String) = SavedFlightOption(
+    @Test
+    fun `planned and cancelled flights do not become airport visits`() {
+        val flights = listOf(
+            flight("f1", "WAW", "KRK", "2020-03-01T08:00", status = "PLANNED"),
+            flight("f2", "WAW", "KRK", "2021-03-01T08:00", status = "CANCELLED")
+        )
+        val facts = airportPassportFacts("KRK", flights)
+        assertEquals(null, facts.firstVisitOn)
+        assertEquals(null, facts.latestVisitOn)
+        assertEquals(null, facts.personalOrdinal)
+    }
+
+    @Test
+    fun `partial history suppresses the personal ordinal`() {
+        val flights = listOf(flight("f1", "WAW", "KRK", "2020-03-01T08:00"))
+        val facts = airportPassportFacts("KRK", flights, historyComplete = false)
+        assertEquals(LocalDate.parse("2020-03-01"), facts.firstVisitOn)
+        assertEquals(null, facts.personalOrdinal)
+    }
+
+    @Test
+    fun `visit-kind chips open only counted take-offs, stays and transits`() {
+        val flights = listOf(
+            flight("f1", "KRK", "FRA", "2020-03-01T08:00", departureInstant = "2020-03-01T08:00:00Z", arrivalInstant = "2020-03-01T09:00:00Z"),
+            flight("f2", "FRA", "KRK", "2020-03-01T10:00", departureInstant = "2020-03-01T10:00:00Z", arrivalInstant = "2020-03-01T12:00:00Z"),
+            flight("f3", "KRK", "WAW", "2020-03-01T14:00", departureInstant = "2020-03-01T14:00:00Z", arrivalInstant = "2020-03-01T15:00:00Z", status = "PLANNED")
+        )
+        val counted = setOf("COMPLETED", "DIVERTED")
+        assertEquals(
+            listOf("f1"),
+            SavedFlightFilter(to = "FRA", statuses = counted, airportVisitKind = AirportVisitKind.STAY).apply(flights).map { it.id }
+        )
+        assertEquals(
+            listOf("f2"),
+            SavedFlightFilter(to = "KRK", statuses = counted, airportVisitKind = AirportVisitKind.TRANSIT).apply(flights).map { it.id }
+        )
+        assertEquals(
+            listOf("f1"),
+            SavedFlightFilter(from = "KRK", statuses = counted).apply(flights).map { it.id }
+        )
+    }
+
+    private fun flight(
+        id: String,
+        origin: String,
+        destination: String,
+        departure: String,
+        status: String = "COMPLETED",
+        departureInstant: String? = null,
+        arrivalInstant: String? = null
+    ) = SavedFlightOption(
         id = id,
         flightNumber = id,
         routeLabel = "$origin → $destination",
-        status = "COMPLETED",
+        status = status,
         departureZone = "",
         arrivalZone = "",
         originIata = origin,
         destinationIata = destination,
         scheduledDepartureLocal = departure,
-        scheduledArrivalLocal = departure
+        scheduledArrivalLocal = departure,
+        scheduledDepartureInstant = departureInstant,
+        scheduledArrivalInstant = arrivalInstant
     )
 }

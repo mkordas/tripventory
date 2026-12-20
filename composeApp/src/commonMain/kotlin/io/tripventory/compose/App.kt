@@ -765,8 +765,16 @@ fun App(
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
                                 accountNamespace = accountNamespace,
-                                collector = remember(airportCatalogue, readCache, offlineOutbox, state.savedFlights) {
-                                    AirportCollectorSources(airportCatalogue, readCache, offlineOutbox, state.savedFlights)
+                                collector = remember(
+                                    airportCatalogue, readCache, offlineOutbox, state.savedFlights, state.flightHistoryAvailability
+                                ) {
+                                    AirportCollectorSources(
+                                        airportCatalogue,
+                                        readCache,
+                                        offlineOutbox,
+                                        state.savedFlights,
+                                        state.flightHistoryAvailability.hasKnownTotal
+                                    )
                                 },
                                 onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
                                 onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
