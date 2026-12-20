@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-restore-legacy-passenger-question-1797779548291",
-      "key": "pr:529",
-      "operation": "restore-legacy-passenger-question",
-      "expectedHead": "9e8556d4f614ce0d27845be6a3d36700e67c0f9c",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:12:30.010Z",
-      "leaseUntil": "2026-12-20T15:32:30.010Z"
-    }
-  }
+  "leases": {}
 }
