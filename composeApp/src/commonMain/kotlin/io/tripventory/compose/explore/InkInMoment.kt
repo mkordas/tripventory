@@ -64,7 +64,7 @@ internal data class InkInEvent(
     val visitId: String,
     val activityId: String,
     val postmarkDate: String,
-    val afterUndo: () -> Unit = {},
+    val afterUndo: (() -> Unit)? = null,
 )
 
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
@@ -221,7 +221,7 @@ internal fun enqueueInkInMoment(
     controller.enqueue(event)
 }
 
-/** Hook for automatic-visit receipts (TV-821). */
+/** Automatic receipts only offer Continue until automatic Undo/suppression is implemented (TV-824). */
 internal fun enqueueInkInFromAutomaticReceipt(
     controller: InkInMomentController?,
     entityType: String,
@@ -336,7 +336,8 @@ internal fun InkInMomentOverlay(
                         modifier = Modifier.testTag("ink-in-postcard"),
                         onClick = {},
                     )
-                    if (!controller.summaryMode) {
+                    val afterUndo = primary.afterUndo
+                    if (!controller.summaryMode && afterUndo != null) {
                         TextButton(
                             enabled = !controller.undoBusy && controller.animationDone,
                             onClick = {
@@ -346,7 +347,7 @@ internal fun InkInMomentOverlay(
                                     try {
                                         cancellableRunCatching { api.deleteVisit(primary.visitId) }
                                             .onSuccess {
-                                                primary.afterUndo()
+                                                afterUndo()
                                                 controller.dismiss()
                                                 cancellableRunCatching { exploreStore?.refresh() }
                                             }

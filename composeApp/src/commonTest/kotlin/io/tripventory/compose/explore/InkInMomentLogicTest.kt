@@ -85,4 +85,24 @@ class InkInMomentLogicTest {
         assertTrue(qualifiesForInkInMoment("ATTRACTION", priorInk = null, wasVisited = false))
         assertFalse(qualifiesForInkInMoment("ATTRACTION", priorInk = null, wasVisited = null))
     }
+
+    @Test
+    fun `automatic receipt has no manual Undo until the suppression workflow is wired`() {
+        val controller = InkInMomentController()
+        enqueueInkInFromAutomaticReceipt(
+            controller, "ATTRACTION", InkState.GHOST, "place", "Place", null, "PARK",
+            io.tripventory.shared.api.VisitEpisodeDto(
+                id = "visit", activityId = "activity", geoEntityId = "place", placeName = "Place",
+                precision = "UNKNOWN", source = "GPS", rowVersion = 1L,
+            ),
+            "Some time", "Today", { "Jan" }
+        )
+        controller.onAnimationComplete()
+        assertTrue(controller.visible)
+        assertFalse(controller.summaryMode)
+        assertTrue(controller.events.single().afterUndo == null)
+        controller.dismiss()
+        assertFalse(controller.visible)
+    }
+
 }
