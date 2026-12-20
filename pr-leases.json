@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:506": {
+      "owner": "deep-0502",
+      "key": "pr:506",
+      "operation": "Guarantee empty facts field on HTTP serializer without weakening fixture",
+      "expectedHead": "fa9455457113f031dadddfefb1c6a955f8f77fee",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T05:02:36.509Z",
+      "leaseUntil": "2026-12-20T05:22:36.509Z"
+    }
+  }
 }
