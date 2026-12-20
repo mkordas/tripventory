@@ -279,7 +279,10 @@ class ExploreStateStore(
     }
 
     /** Suspends new revision-bound reads until synchronization's authoritative refresh. */
-    suspend fun syncAndRefresh(expectedCatalogueEdition: String? = expectedEdition): SyncSummary {
+    suspend fun syncAndRefresh(
+        expectedCatalogueEdition: String? = expectedEdition,
+        refreshUnloaded: Boolean = true,
+    ): SyncSummary {
         mutex.withLock {
             syncingHistoryCount++
             invalidateHistoryLocked()
@@ -292,7 +295,9 @@ class ExploreStateStore(
                 invalidateHistoryLocked()
                 syncingHistoryCount--
                 invalidationHeld = false
-                refreshLocked(expectedCatalogueEdition)
+                if (refreshUnloaded || _snapshot.value.serverRevision != null) {
+                    refreshLocked(expectedCatalogueEdition)
+                }
             }
             return summary
         } finally {

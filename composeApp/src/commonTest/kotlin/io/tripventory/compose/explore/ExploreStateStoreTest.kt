@@ -292,6 +292,17 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `global sync does not load unopened Explore state`() = runTest {
+        val api = FakeExploreApi { error("Unopened Explore should not fetch state during global sync") }
+        val namespace = "history-global-sync"
+        val store = ExploreStateStore(namespace, api, OfflineReadCache(TestCacheStorage(), namespace), OfflineOutbox(MapSettingsFake(), namespace))
+
+        assertEquals(0, store.syncAndRefresh(refreshUnloaded = false).applied)
+        assertTrue(api.seenRevisions.isEmpty())
+        assertEquals(null, store.snapshot.value.historyRevision)
+    }
+
+    @Test
     fun `closed history retry is available only when refresh and history request have finished`() {
         assertTrue(canRetryHistory(refreshing = false, loading = false))
         assertFalse(canRetryHistory(refreshing = true, loading = false))
