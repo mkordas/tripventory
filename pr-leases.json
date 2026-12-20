@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering-explore-history": {
+      "owner": "dot-test-engineering-1797750992494",
+      "key": "new:test-engineering-explore-history",
+      "operation": "test(explore): stabilize history retry viewport",
+      "expectedHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T07:16:34.044Z",
+      "leaseUntil": "2026-12-20T07:36:34.044Z"
+    }
+  }
 }
