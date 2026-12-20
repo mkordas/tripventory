@@ -102,6 +102,7 @@ abstract class WebE2ESupport {
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
     protected val serverErrorResponses = mutableListOf<String>()
+    private val apiConflicts = ApiConflictDiagnostics()
     protected var allowExpectedConflictConsoleError = false
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
@@ -120,6 +121,7 @@ abstract class WebE2ESupport {
         consoleErrors.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
+        apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
         val hiDpi = "hidpi" in testInfo.tags
@@ -203,7 +205,10 @@ abstract class WebE2ESupport {
             // Read the live diagnostic lists only after all browser operations have completed.
             assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
             val unexpected = unexpectedConsoleErrors()
-            assertTrue(unexpected.isEmpty(), "Browser console errors: ${unexpected.joinToString(" | ")}")
+            assertTrue(
+                unexpected.isEmpty(),
+                "Browser console errors: ${unexpected.joinToString(" | ")}${apiConflicts.suffix()}",
+            )
             assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
             assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
             if (!evidence.retain(failed)) {
@@ -584,6 +589,7 @@ abstract class WebE2ESupport {
             }
         }
         targetPage.onResponse { response ->
+            if (response.status() == 409) apiConflicts.record(response.request().method(), response.url())
             if (response.url().contains("/api/") && response.status() >= 500) {
                 val detail = "${response.status()} ${response.request().method()} ${response.url()}"
                 serverErrorResponses += detail

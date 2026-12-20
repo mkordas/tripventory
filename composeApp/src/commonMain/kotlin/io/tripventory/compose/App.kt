@@ -277,10 +277,7 @@ fun App(
             scope = scope,
             strings = { latestStrings },
             airportFallback = { airportCatalogue.searchOptions(it) },
-            onOfflineSynced = {
-                val store = exploreStore
-                if (store.snapshot.value.serverRevision != null) store.refresh()
-            },
+            syncOffline = { exploreStore.syncAndRefresh(refreshUnloaded = false) },
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
@@ -761,7 +758,15 @@ fun App(
                                 onOpenRecordSource = ::navigate
                             )
                         }
-                        item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }, onOpenFlight = { navigate(AppRoute.FlightDetail(it)) }) }
+                        item {
+                            AirportExplorerPanel(
+                                activeAirportDirectoryApi,
+                                accountNamespace = accountNamespace,
+                                collector = rememberAirportCollectorSources(airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal),
+                                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
+                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
+                            )
+                        }
                     }
                     flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })

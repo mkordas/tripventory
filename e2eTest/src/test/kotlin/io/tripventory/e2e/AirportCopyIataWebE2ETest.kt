@@ -42,4 +42,20 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-copy-iata-wide")
         }
     }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `copy control stays readable in the airport passport on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#flight-history-header").waitFor()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        val copy = page.locator("#airport-copy-iata")
+        copy.scrollComposeInMainList()
+        assertThat(copy).hasText("Copy IATA code")
+        captureEvidence("airport-copy-iata-phone")
+    }
 }

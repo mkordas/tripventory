@@ -3214,8 +3214,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1021 - Make Settings a full-screen destination organized by user goals
 **PLANNED** · Med · M · P0 · Depends: TV-1001, TV-1002 · Lanes: compose-ui/settings, file/App.kt
 - **Run:** ui · Why: the layout is pinned by the defect register and judged on captures.
-- **Tier:** Med, because the defect register (D1, D2) pins the route, group order, two-pane breakpoint, rows and danger zone. An independent HIGH design verdict is still required.
-- **Contract:** [Design audit — Settings](../product/DESIGN_AUDIT_2026-12-19.md#settings), defects D1–D2; PRODUCT_PRINCIPLES §5; sole dark theme. Reuse the existing sections unchanged inside the new shell.
+- **Tier:** Med, because the defect register (D1, D2, D23) pins the route, group order, two-pane breakpoint, rows and danger zone. An independent HIGH design verdict is still required.
+- **Contract:** [Design audit — Settings](../product/DESIGN_AUDIT_2026-12-19.md#settings), defects D1–D2 and D23 (share-link button wrap); PRODUCT_PRINCIPLES §5; sole dark theme. Reuse the existing sections unchanged inside the new shell.
 - **Spec:**
   - **Route.** Replace the 560 dp `AlertDialog` with `#/settings`, opened from the `navigation-options` gear. Each group has a deep link, `#/settings/<group>`.
   - **Layout.** Phone is full screen with a top app bar and back. At 840 dp and wider it is two-pane: a 320 dp group list, and the selected group's content on the right.
