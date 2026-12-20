@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:593": {
+      "owner": "dot-recover-593-claim-body-1797772967899",
+      "key": "pr:593",
+      "operation": "recover-593-claim-body",
+      "expectedHead": "d8a0a15c14737dfdee0ed2c315552771be2e96e3",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:22:49.656Z",
+      "leaseUntil": "2026-12-20T13:42:49.656Z"
+    }
+  }
 }
