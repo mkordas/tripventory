@@ -921,12 +921,20 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     private fun recompute(base: ExploreUiState): ExploreUiState {
+        val previous = _uiState.value
         val cataloguePlaces = base.catalogue?.places
-        val validYear = if (base.timeMachineYear != null && cataloguePlaces != null) {
-            base.timeMachineYear.takeIf { it in io.tripventory.shared.explore.ExploreStats.eraYears(cataloguePlaces, base.stateSnapshot.state) }
-        } else base.timeMachineYear
+        val live = base.stateSnapshot.state
+        val unchangedHistory = base.catalogue === previous.catalogue && live === previous.stateSnapshot.state
+        val currentYear = base.timeMachineYear
+        val validYear = when {
+            currentYear == null || cataloguePlaces == null -> currentYear
+            unchangedHistory && currentYear == previous.timeMachineYear -> currentYear
+            else -> currentYear.takeIf { it in io.tripventory.shared.explore.ExploreStats.eraYears(cataloguePlaces, live) }
+        }
+        // Camera-only updates never invalidate an already validated historical projection.
         val historical = if (base.timeMachineActive && validYear != null) {
-            base.stateSnapshot.state.projectAt(LocalDate(validYear, 12, 31))
+            previous.historicalProjection?.takeIf { unchangedHistory && validYear == previous.timeMachineYear }
+                ?: live.projectAt(LocalDate(validYear, 12, 31))
         } else null
         val index = base.catalogue?.index ?: return base.copy(timeMachineYear = validYear, historicalProjection = historical)
         if (base.statusFilterPending) return base.copy(
@@ -954,7 +962,6 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
         // A refresh or a Been/Want action can change membership without changing the controls.
         // Panning alone must preserve selection, and must not run a global query.
-        val previous = _uiState.value
         val membershipChanged = previous.statusFilterPending || base.query.filter != previous.query.filter ||
             base.catalogue !== previous.catalogue || exploreState != previous.effectiveExploreState ||
             historical != previous.historicalProjection

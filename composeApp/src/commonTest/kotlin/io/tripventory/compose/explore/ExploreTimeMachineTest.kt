@@ -36,6 +36,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -185,6 +187,15 @@ class ExploreTimeMachineTest {
         assertEquals(InkState.INKED, at2021.effectiveExploreState.inkStateOf("p-2021"))
         assertEquals(InkState.GHOST, at2021.effectiveExploreState.inkStateOf("p-2025"))
         assertEquals(setOf("p-unk"), at2021.historicalProjection?.uncertainBeenPlaceIds)
+        val projection = assertNotNull(at2021.historicalProjection)
+        vm.onMapSettled(io.tripventory.shared.explore.GeoBounds.WORLD, 3)
+        assertSame(projection, vm.uiState.value.historicalProjection)
+        vm.onMapSettled(io.tripventory.shared.explore.GeoBounds.WORLD, 4)
+        assertSame(projection, vm.uiState.value.historicalProjection)
+        vm.setTimeMachineYear(2025)
+        val later = assertNotNull(vm.uiState.value.historicalProjection)
+        assertNotSame(projection, later)
+        assertEquals(InkState.INKED, vm.uiState.value.effectiveExploreState.inkStateOf("p-2025"))
 
         // Scrub back to All-Time (null year) restores full count while keeping Time Machine bar open.
         vm.setTimeMachineYear(null)
