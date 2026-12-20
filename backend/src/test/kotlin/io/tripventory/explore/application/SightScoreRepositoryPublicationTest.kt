@@ -4,6 +4,8 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -12,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.annotation.Transactional
 import org.testcontainers.junit.jupiter.Testcontainers
 
 @Testcontainers(disabledWithoutDocker = true)
@@ -26,6 +29,31 @@ class SightScoreRepositoryPublicationTest {
 
     @Autowired
     private lateinit var unescoCatalogue: UnescoCatalogLoader
+
+    @Autowired
+    private lateinit var editorialScores: EditorialCandidateScores
+
+    @Test
+    @Transactional
+    fun `missing catalogue identity keeps public rank but removes visit action`() {
+        val subject = ApprovedSightScoreSeeds.entries.single { it.researchId == "matterhorn" }
+        val binding = requireNotNull(subject.binding)
+        val geometry = CandidatePreviewCatalogue().snapshot
+        val before = editorialScores.official(geometry).single { it.subjectId == subject.subjectId }
+        assertTrue(before.canRecordVisit)
+        assertEquals(1, jdbc.update(
+            "DELETE FROM geo_entity_external_id WHERE source_code = ? AND external_id = ?",
+            binding.sourceCode, binding.externalId,
+        ))
+
+        val after = editorialScores.official(geometry).single { it.subjectId == subject.subjectId }
+        assertEquals(before.publishedScore.rank, after.publishedScore.rank)
+        assertEquals(before.publishedScore.score, after.publishedScore.score)
+        assertNull(after.canonicalEntityId)
+        assertNull(after.place.canonicalIdentity)
+        assertFalse(after.canRecordVisit)
+        assertTrue(editorialScores.forCanonicalEntities(listOf(binding.expectedId)).isEmpty())
+    }
 
     @Test
     fun `ranking view retains its original ordered projection`() {
