@@ -354,7 +354,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
 
-    def test_while_the_base_has_no_allow_file_only_built_in_platform_rules_apply(self):
+    def test_a_branch_allow_file_with_a_broad_rule_hides_nothing(self):
         # Self-allow hole: a PR that adds the allow file must not be able to allow its own personal value.
         repo = self._repo(
             {"a.txt": "base\n"},
@@ -381,6 +381,15 @@ class EndToEndTests(unittest.TestCase):
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_an_atext_character_before_a_sample_literal_does_not_hide_a_real_address(self):
+        for prefix in ["jan&", "jan?", "jan=", "jan%26", "jan/"]:
+            repo = self._repo(
+                {"a.txt": "base\n"},
+                {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
+                 "docs.txt": "contact " + prefix + "this@gmail.com\n"},
+            )
+            self.assertEqual(1, self._cli(repo).returncode, prefix)
 
     def test_a_branch_entry_that_is_not_an_exact_keyword_literal_fails_closed(self):
         for entry in ["jan@gmail\\.com\n", "`?this@.+\n", "`?this@gmail\\.(?:com|org)\n"]:

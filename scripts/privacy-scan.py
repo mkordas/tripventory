@@ -46,7 +46,8 @@ PNR_CONTEXT = (
     r"(?:PNR|(?:booking|confirmation|reservation|rezerwacji|record)" + SEPARATOR + r"+"
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
-EMAIL = re.compile(r"(?<![\w.+-])([\w.'!#$*^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
+# The local part is the whole RFC atext run, so a match never starts inside it: an atext prefix stays in the address.
+EMAIL = re.compile(r"(?<![\w.'!#$&*/=?^`{|}~+-])([\w.'!#$&*/=?^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 # An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
 # does not end in one.
@@ -237,11 +238,12 @@ def main(argv=None):
             # Report the file, never the rule text.
             print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)
             return 2
-    # The PR may add exceptions in its own file, but only exact sample literals of the PR_ENTRY form (see above).
+    # The PR may add exceptions in its own file, but only exact sample literals of the PR_ENTRY form. A PR that
+    # adds the file cannot use broader lines; base lines are always in force.
     # Any other new line fails closed, so the file cannot be used to allow arbitrary personal values.
     head = git(repo, "show", f"HEAD:{ALLOW_PATH}")
     if head.returncode == 0:
-        base_lines = set(allow.stdout.decode("utf-8", errors="replace").splitlines()) if allow.returncode == 0 else set()
+        base_lines = {line.strip() for line in allow.stdout.decode("utf-8", errors="replace").splitlines()} if allow.returncode == 0 else set()
         for raw in head.stdout.decode("utf-8", errors="replace").splitlines():
             line = raw.strip()
             if not line or line.startswith("#") or line in base_lines:
