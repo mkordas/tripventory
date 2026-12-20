@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:493": {
+      "owner": "dot-Bind route-split evidence to actual PR head-1797761657675",
+      "key": "pr:493",
+      "operation": "Bind route-split evidence to actual PR head",
+      "expectedHead": "5855e398105709f4ae26983357d843de6e4e2913",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T10:14:19.588Z",
+      "leaseUntil": "2026-12-20T10:34:19.588Z"
+    }
+  }
 }
