@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:489": {
-      "owner": "dot-fix-support-code-retry-test-label-1797756688863",
-      "key": "pr:489",
-      "operation": "fix-support-code-retry-test-label",
-      "expectedHead": "c74252d180fb696b978734729dd9567f652e497f",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:51:30.420Z",
-      "leaseUntil": "2026-12-20T09:11:30.420Z"
-    }
-  }
+  "leases": {}
 }
