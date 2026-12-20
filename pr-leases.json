@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-record-route-interaction-and-ink-in-order-1797777401891",
-      "key": "pr:581",
-      "operation": "record-route-interaction-and-ink-in-order",
-      "expectedHead": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:36:43.766Z",
-      "leaseUntil": "2026-12-20T14:56:43.766Z"
-    }
-  }
+  "leases": {}
 }
