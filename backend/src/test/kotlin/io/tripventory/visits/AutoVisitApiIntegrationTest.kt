@@ -168,6 +168,40 @@ class AutoVisitApiIntegrationTest {
     }
 
     @Test
+    fun `future receipts and future device seal times are not recorded`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val future = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID(), day = receiptDay.plusDays(4)))
+        assertEquals(400, future.statusCode(), future.body())
+        val sealedInFuture = receiptJson(epoch, 1, UUID.randomUUID()).replace(
+            Regex("(\"deviceCreatedAt\":\")[^\"]+"),
+        ) { match -> match.groupValues[1] + Instant.now().plusSeconds(86_400) }
+        val invalidSeal = call("POST", "/api/v1/visits", sealedInFuture)
+        assertEquals(400, invalidSeal.statusCode(), invalidSeal.body())
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*)::int FROM auto_visit_receipt WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
+    @Test
+    fun `revocation cancels an earlier receipt that was never synced but still permits existing replay`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val committed = receiptJson(epoch, 1, UUID.randomUUID(), day = receiptDay.minusDays(1))
+        assertEquals(201, call("POST", "/api/v1/visits", committed).statusCode())
+        val revoked = receiptDay.atStartOfDay(ZoneId.of(receiptZone)).plusHours(11).toInstant()
+        assertEquals(204, call(
+            "POST", "/api/v1/visits/auto/consent-epochs",
+            """{"epochId":"$epoch","epochRevision":1,"standingForeground":true,"revokedAt":"$revoked"}""",
+        ).statusCode())
+        // Remove the existing, different day's visit from the new-award path by checking its
+        // specific rejection reason. Replay itself must not create another record.
+        val queued = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID()))
+        assertEquals(409, queued.statusCode(), queued.body())
+        assertTrue(queued.body().contains("This automatic-visit consent epoch has been revoked."), queued.body())
+        assertEquals(201, call("POST", "/api/v1/visits", committed).statusCode())
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM auto_visit_receipt WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
+    @Test
     fun `an expired receipt is rejected`() {
         val epoch = UUID.randomUUID()
         registerConsent(epoch)

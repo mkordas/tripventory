@@ -78,6 +78,9 @@ class AutoVisitCommitService(
         require(receipt.profileVersion.isNotBlank()) { "profileVersion is required" }
         require(receipt.zoneId.isNotBlank()) { "zoneId is required" }
         require(!receipt.lastFixAt.isBefore(receipt.firstFixAt)) { "lastFixAt must not precede firstFixAt" }
+        require(!receipt.lastFixAt.isAfter(now) && !receipt.deviceCreatedAt.isAfter(now)) {
+            "Receipt fix times and deviceCreatedAt must not be in the future"
+        }
         require(receipt.worstAccuracyM > 0 && receipt.worstAccuracyM <= 200) { "worstAccuracyM is out of range" }
         require(Duration.between(receipt.lastFixAt, now) <= MAX_RECEIPT_AGE) {
             "Automatic visit receipts older than ${MAX_RECEIPT_AGE.toDays()} days cannot be awarded"
@@ -186,13 +189,10 @@ class AutoVisitCommitService(
     private fun validateConsentForInterval(epoch: ConsentEpochRow, receipt: GpsAutomaticReceipt) {
         val intervalStart = receipt.firstFixAt
         val intervalEnd = receipt.lastFixAt
-        epoch.revokedAt?.let { revoked ->
-            if (!receipt.deviceCreatedAt.isBefore(revoked)) {
-                throw ConflictException("Consent was revoked before this receipt could be awarded.")
-            }
-            if (!intervalEnd.isBefore(revoked)) {
-                throw ConflictException("Capture interval extends beyond revoked consent.")
-            }
+        // Explicit revocation cancels unsynced awards, unlike the normal end of Travel Mode.
+        // Already committed detection IDs are replayed before validation in VisitEpisodeService.
+        if (epoch.revokedAt != null) {
+            throw ConflictException("This automatic-visit consent epoch has been revoked.")
         }
         when (receipt.trigger) {
             GpsAutoVisitTrigger.FOREGROUND ->
