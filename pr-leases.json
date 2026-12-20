@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "workflow-vision-gate": {
-      "owner": "dot-test-engineering-1797766209616",
-      "key": "workflow-vision-gate",
-      "operation": "docs(workflow): require a product vision check for new work",
-      "expectedHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "acquiredAt": "2026-12-20T11:30:11.463Z",
-      "leaseUntil": "2026-12-20T11:50:11.463Z"
-    }
-  }
+  "leases": {}
 }
