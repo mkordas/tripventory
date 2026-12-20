@@ -43,11 +43,8 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - Check mergeable_state for the published revision. When explicitly repairing a dirty branch, fetch/merge origin/main (no rebase/force-push), preserve both intents and revalidate. CI: `scripts/wait-ci.sh <pr> --expect-head <pushed-sha> --once --summary-only` for /next; failures `scripts/ci-failures.sh <pr|run-id>`; never raw --watch. /next stops on pending evidence, a failed gate or dirty branch; no auto-retry or reselection. For explicitly requested repair, fix the root and rerun affected gates.
 
 ## Completion and verification
-- Local execution unavailable does not make implementation impossible. Write the code and tests, push, and verify in CI.
-- CI is a valid verification environment. Fix compilation and runtime failures from CI results.
 - Test fixture complexity is not a blocker. Use a fake, a standalone MockMvc setup or a small deterministic fixture.
 - PENDING is for a named external dependency only (a host, credential, owner decision or web capability the agent lacks). Unfinished work the agent can do is not PENDING. Track an external dependency in its backlog ticket with `Needs:`.
-- Waiting for CI does not stop independent work. Continue other acceptance criteria while a run is pending.
 - Passing tests do not satisfy missing functional acceptance criteria or an incomplete dataset. Keep the parent ticket open until its data exists. Do not reduce scope silently; record any acceptance change in the ticket.
 - Ticket status: IMPLEMENTED means no open items. The Backlog Doctor (`scripts/backlog-item.sh --doctor`) enforces this for `TV-NNN.md` status documents.
 
