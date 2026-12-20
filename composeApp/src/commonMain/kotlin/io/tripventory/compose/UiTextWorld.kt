@@ -383,6 +383,7 @@ object UiTextWorld {
     const val OVERVIEW_STATS_MISSING_AIRPORTS = "overview.stats_missing_airports"
     const val OVERVIEW_STATS_MISSING_TIMES = "overview.stats_missing_times"
     const val OVERVIEW_STATS_DURATION_HM = "overview.stats_duration_hm"
+    const val OVERVIEW_STATS_DURATION_M = "overview.stats_duration_m"
     const val OVERVIEW_STATS_DURATION_DH = "overview.stats_duration_dh"
     const val RAREST_TITLE = "rarest.title"
     const val RAREST_INTRO = "rarest.intro"

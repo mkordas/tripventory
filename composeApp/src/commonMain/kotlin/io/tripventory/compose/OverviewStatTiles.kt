@@ -239,6 +239,7 @@ private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
 }
 
 internal fun airTime(strings: UiStrings, minutes: Long): String {
+    if (minutes in 0L..59L) return strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_M, strings.integer(minutes))
     val hours = minutes / 60
     return if (hours >= 48) strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_DH, strings.integer(hours / 24), hours % 24)
     else strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)

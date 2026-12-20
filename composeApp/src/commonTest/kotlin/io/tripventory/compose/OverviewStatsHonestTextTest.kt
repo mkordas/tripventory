@@ -37,6 +37,19 @@ class OverviewStatsHonestTextTest {
     }
 
     @Test
+    fun `short flight times use minutes without zero hours`() {
+        val expected = mapOf("de" to "50 Min.", "en" to "50m", "es" to "50 min", "fr" to "50 min",
+            "it" to "50 min", "pl" to "50 min", "pt" to "50 min")
+        UiLanguages.supported.forEach { locale ->
+            assertEquals(expected.getValue(locale.code), airTime(UiStrings(locale), 50), locale.code)
+        }
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        assertEquals("0m", airTime(en, 0))
+        assertEquals("1h 0m", airTime(en, 60))
+        assertEquals("At least 50m", averageAirTimeCaption(en, 100, 2, StatisticsCoverage.fromInputs(1, 1)))
+    }
+
+    @Test
     fun `missing-input counts read naturally for one and many flights`() {
         val missingKeys = listOf(UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS, UiTextWorld.OVERVIEW_STATS_MISSING_TIMES)
         UiLanguages.supported.forEach { locale ->
