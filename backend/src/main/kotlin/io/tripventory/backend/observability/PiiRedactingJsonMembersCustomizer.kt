@@ -15,7 +15,7 @@ class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer
         members.applyingValueProcessor(
             JsonWriter.ValueProcessor.of(
                 String::class.java,
-                UnaryOperator<String?> { text -> PiiRedactor.redactForLog(requireNotNull(text)) }
+                UnaryOperator<String?> { text -> text?.let { PiiRedactor.redactForLog(it) } }
             )
                 .whenHasPath { path -> path.toUnescapedString() in REDACTED_PATHS }
         )
@@ -51,6 +51,7 @@ object PiiRedactor {
      */
     private const val MAX_INPUT = 1024
     private const val GUARD = 256
+    private const val SEPARATOR_RUN = 16
     private const val TRUNCATED = " [truncated]"
     private const val REDACTION_FAILED = "[redaction-failed]"
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
@@ -92,10 +93,50 @@ object PiiRedactor {
      * the stack or cost quadratic time), and the output of an overlong input always ends with [truncated].
      */
     fun redact(input: String): String {
-        if (input.length <= MAX_INPUT) return redactBounded(input)
-        val processed = redactBounded(input.substring(0, MAX_INPUT))
-        return processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
+        val window = window(input)
+        val processed = redactBounded(window.text)
+        return if (window.complete) processed else processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
     }
+
+    private class Window(val text: String, val complete: Boolean)
+
+    /**
+     * The first MAX_INPUT characters, after each run of SEPARATOR_RUN or more separator tokens is collapsed to one space.
+     * A coordinate pair or PNR gap made of separators therefore stays inside the window, so the cut cannot leave one value
+     * of a pair visible. Linear: the scan stops once the window is full.
+     */
+    private fun window(input: String): Window {
+        val out = StringBuilder(minOf(input.length, MAX_INPUT))
+        var index = 0
+        while (index < input.length && out.length < MAX_INPUT) {
+            if (separatorWidth(input, index) == 0) {
+                out.append(input[index])
+                index++
+                continue
+            }
+            var end = index
+            var tokens = 0
+            while (end < input.length && separatorWidth(input, end) > 0) {
+                end += separatorWidth(input, end)
+                tokens++
+            }
+            if (tokens >= SEPARATOR_RUN) out.append(' ') else out.append(input, index, end)
+            index = end
+        }
+        val complete = index >= input.length && out.length <= MAX_INPUT
+        if (out.length > MAX_INPUT) out.setLength(MAX_INPUT)
+        return Window(out.toString(), complete)
+    }
+
+    /** Width in characters of a separator token at [index] (raw or percent-encoded), or 0 if there is none. */
+    private fun separatorWidth(input: String, index: Int): Int {
+        val ch = input[index]
+        if (ch.isWhitespace() || ch == '\u00a0' || ch in ",;&+/|") return 1
+        if (ch == '%' && ENCODED_SEPARATORS.any { input.regionMatches(index, it, 0, 3, ignoreCase = true) }) return 3
+        return 0
+    }
+
+    private val ENCODED_SEPARATORS = listOf("%20", "%2C", "%2B", "%2F", "%7C", "%3B", "%09", "%0A")
 
     /**
      * Never throws, so a redaction failure cannot break request handling or the logging call. A failed line is replaced

@@ -34,7 +34,10 @@ class PiiRedactorBoundsTest {
             val result = PiiRedactor.redact(input)
             val millis = (System.nanoTime() - started) / 1_000_000
             assertTrue(result.length <= 1100, "bounded output for ${input.take(8)}")
-            assertTrue(result.endsWith("[truncated]"), "explicit marker for ${input.take(8)}")
+            // Separator runs collapse to one space, so only inputs that stay overlong after collapsing are marked.
+            if (input.startsWith("a") || input.startsWith("x/")) {
+                assertTrue(result.endsWith("[truncated]"), "explicit marker for ${input.take(8)}")
+            }
             assertTrue(millis < 2000, "redaction stays fast for ${input.take(8)} (took ${millis}ms)")
         }
     }
@@ -55,6 +58,17 @@ class PiiRedactorBoundsTest {
                     val window = secret.substring(start, start + 8)
                     assertFalse(result.contains(window), "offset $offset leaks window '$window'")
                 }
+            }
+        }
+    }
+
+    @Test
+    fun aCoordinatePairSeparatedByALongRunNeverLeavesOneValueVisible() {
+        val gaps = listOf(" ".repeat(400), ",".repeat(400), "%20".repeat(200), " ,".repeat(200), "%2C ".repeat(120))
+        for (gap in gaps) {
+            for (start in listOf(700, 740, 760)) {
+                val result = PiiRedactor.redactForLog("a".repeat(start) + " 52.2297" + gap + "21.0122")
+                assertFalse(result.contains("52.2297"), "single latitude leaks after gap ${gap.take(6)} at $start: $result")
             }
         }
     }
