@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "owner": "dot-integrate-confirmed-shared-ci-fix-1797756374776",
-      "key": "pr:499",
-      "operation": "integrate-confirmed-shared-ci-fix",
-      "expectedHead": "7dc182903e22a0fea833747db859d2c5e632c2b2",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:46:16.455Z",
-      "leaseUntil": "2026-12-20T09:06:16.455Z"
-    }
-  }
+  "leases": {}
 }
