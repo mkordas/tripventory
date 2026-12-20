@@ -461,8 +461,9 @@ internal fun ExploreMapScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // Keep search usable when the preview action is present beside the translated map controls.
-            val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
+            // Switch to the two-row layout before it squeezes the search editor out of the toolbar.
+            val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
             // A wrapped toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
             if (maxWidth >= wideToolbar * fontScale) {
