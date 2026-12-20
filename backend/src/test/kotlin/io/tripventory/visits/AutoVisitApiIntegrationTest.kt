@@ -1,0 +1,181 @@
+package io.tripventory.visits
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.application.VisitProfileCatalogLoader
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.context.annotation.Import
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+
+/** TV-821: GPS_AUTOMATIC visits commit coordinate-free receipts through the existing visit API. */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+@Import(AutoVisitFixtureConfiguration::class)
+class AutoVisitApiIntegrationTest {
+    @LocalServerPort private var port: Int = 0
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var visitProfiles: VisitProfileCatalogLoader
+    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val mapper = ObjectMapper()
+    private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    private val qualified = UUID.fromString("a0000000-0000-4000-8000-000000000001")
+
+    @BeforeEach
+    fun clean() {
+        jdbc.update("DELETE FROM auto_visit_receipt WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM geo_entity WHERE id = ?", qualified)
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT DO NOTHING", qualified)
+        jdbc.update(
+            "INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK') ON CONFLICT DO NOTHING",
+            qualified
+        )
+    }
+
+    private fun call(method: String, path: String, body: String? = null): HttpResponse<String> = client.send(
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path")).timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse.BodyHandlers.ofString()
+    )
+
+    private fun registerConsent(epochId: UUID = UUID.randomUUID(), revision: Long = 1L) {
+        assertEquals(204, call(
+            "POST", "/api/v1/visits/auto/consent-epochs",
+            """{"epochId":"$epochId","epochRevision":$revision,"standingForeground":true}"""
+        ).statusCode())
+    }
+
+    private fun receiptJson(
+        epochId: UUID,
+        revision: Long,
+        detectionId: UUID,
+        day: LocalDate = LocalDate.of(2025, 6, 1),
+        zone: String = "Europe/Paris",
+    ): String {
+        val bundle = visitProfiles.bundle.version
+        val start = day.atStartOfDay(ZoneId.of(zone)).plusHours(10).toInstant()
+        val end = start.plusSeconds(400)
+        val created = end.plusSeconds(5)
+        return """
+        {
+          "geoEntityId":"$qualified",
+          "precision":"EXACT_DAY",
+          "startsOn":"$day",
+          "endsOn":"$day",
+          "source":"GPS_AUTOMATIC",
+          "autoVisitReceipt":{
+            "profileVersion":"$bundle",
+            "consentEpochId":"$epochId",
+            "consentEpochRevision":$revision,
+            "firstFixAt":"$start",
+            "lastFixAt":"$end",
+            "localDate":"$day",
+            "zoneId":"$zone",
+            "independentFixCount":3,
+            "worstAccuracyM":20,
+            "trigger":"FOREGROUND",
+            "detectionId":"$detectionId",
+            "deviceCreatedAt":"$created"
+          }
+        }
+        """.trimIndent()
+    }
+
+    @Test
+    fun `automatic visit is idempotent by detectionId and manual visit wins`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val detection = UUID.randomUUID()
+        val first = call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection))
+        assertEquals(201, first.statusCode(), first.body())
+        val retry = call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection))
+        assertEquals(201, retry.statusCode())
+        assertEquals(mapper.readTree(first.body()).path("id"), mapper.readTree(retry.body()).path("id"))
+        assertEquals("GPS_AUTOMATIC", mapper.readTree(first.body()).path("source").asString())
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+
+        val manual = call("POST", "/api/v1/visits", """{"geoEntityId":"$qualified","precision":"UNKNOWN"}""")
+        assertEquals(201, manual.statusCode())
+        val blocked = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID()))
+        assertEquals(409, blocked.statusCode())
+    }
+
+    @Test
+    fun `manual visit before automatic blocks a later receipt`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$qualified","precision":"UNKNOWN"}""").statusCode())
+        assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID())).statusCode())
+    }
+
+    @Test
+    fun `revoked consent and reset epoch reject unsynced receipts`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val detection = UUID.randomUUID()
+        assertEquals(204, call(
+            "POST", "/api/v1/visits/auto/consent-epochs",
+            """{"epochId":"$epoch","epochRevision":1,"standingForeground":true,"revokedAt":"${Instant.now()}"}"""
+        ).statusCode())
+        assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection)).statusCode())
+
+        registerConsent(UUID.randomUUID(), 2L)
+        assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID())).statusCode())
+    }
+
+    @Test
+    fun `undo soft-delete records suppression and account erasure clears auto visit data`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val detection = UUID.randomUUID()
+        val created = call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection))
+        val id = mapper.readTree(created.body()).path("id").asString()
+        assertEquals(204, call("DELETE", "/api/v1/visits/$id").statusCode())
+        assertTrue(
+            jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM auto_visit_suppression WHERE user_id = ? AND geo_entity_id = ?)",
+                Boolean::class.java, demoUser, qualified
+            )!!
+        )
+        assertEquals(
+            409,
+            call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID())).statusCode()
+        )
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

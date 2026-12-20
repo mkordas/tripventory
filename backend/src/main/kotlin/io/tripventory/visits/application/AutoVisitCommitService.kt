@@ -1,0 +1,253 @@
+package io.tripventory.visits.application
+
+import io.tripventory.common.ConflictException
+import io.tripventory.common.NotFoundException
+import io.tripventory.geography.application.VisitProfileCatalogLoader
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.autovisit.VisitPlaceFacts
+import io.tripventory.visits.domain.GpsAutoVisitTrigger
+import io.tripventory.visits.domain.GpsAutomaticReceipt
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitSource
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
+
+data class AutoVisitConsentEpochCommand(
+    val epochId: UUID,
+    val epochRevision: Long,
+    val standingForeground: Boolean,
+    val backgroundStartedAt: Instant? = null,
+    val backgroundEndsAt: Instant? = null,
+    val revokedAt: Instant? = null,
+)
+
+@Service
+class AutoVisitCommitService(
+    private val jdbc: JdbcTemplate,
+    private val visitProfiles: VisitProfileCatalogLoader,
+) {
+    @Transactional
+    fun upsertConsentEpoch(userId: UUID, command: AutoVisitConsentEpochCommand) {
+        require(command.epochRevision > 0) { "epochRevision must be positive" }
+        if (command.backgroundStartedAt != null || command.backgroundEndsAt != null) {
+            val start = requireNotNull(command.backgroundStartedAt) { "background interval needs a start" }
+            val end = requireNotNull(command.backgroundEndsAt) { "background interval needs an end" }
+            require(!end.isBefore(start)) { "background interval end must not precede start" }
+        }
+        val current = latestEpochRevision(userId)
+        require(command.epochRevision >= current) { "Consent epoch revision cannot roll backward" }
+        jdbc.update(
+            """INSERT INTO auto_visit_consent_epoch(
+                   id, user_id, epoch_revision, standing_foreground,
+                   background_started_at, background_ends_at, revoked_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (user_id, epoch_revision) DO UPDATE SET
+                 standing_foreground = EXCLUDED.standing_foreground,
+                 background_started_at = EXCLUDED.background_started_at,
+                 background_ends_at = EXCLUDED.background_ends_at,
+                 revoked_at = EXCLUDED.revoked_at""".trimIndent(),
+            command.epochId, userId, command.epochRevision, command.standingForeground,
+            command.backgroundStartedAt, command.backgroundEndsAt, command.revokedAt
+        )
+    }
+
+    @Transactional
+    fun tombstoneDetection(userId: UUID, detectionId: UUID, epochRevision: Long) {
+        jdbc.update(
+            """INSERT INTO auto_visit_detection_tombstone(user_id, detection_id, epoch_revision)
+               VALUES (?, ?, ?)
+               ON CONFLICT (user_id, detection_id) DO UPDATE SET epoch_revision = EXCLUDED.epoch_revision""".trimIndent(),
+            userId, detectionId, epochRevision
+        )
+    }
+
+    fun validateReceipt(userId: UUID, geoEntityId: UUID, receipt: GpsAutomaticReceipt, now: Instant = Instant.now()) {
+        require(receipt.independentFixCount >= MIN_INDEPENDENT_FIXES) { "Receipt needs at least $MIN_INDEPENDENT_FIXES independent fixes" }
+        require(receipt.profileVersion.isNotBlank()) { "profileVersion is required" }
+        require(receipt.zoneId.isNotBlank()) { "zoneId is required" }
+        require(!receipt.lastFixAt.isBefore(receipt.firstFixAt)) { "lastFixAt must not precede firstFixAt" }
+        require(receipt.worstAccuracyM > 0 && receipt.worstAccuracyM <= 200) { "worstAccuracyM is out of range" }
+        require(Duration.between(receipt.lastFixAt, now) <= MAX_RECEIPT_AGE) {
+            "Automatic visit receipts older than ${MAX_RECEIPT_AGE.toDays()} days cannot be awarded"
+        }
+        require(receipt.localDate == receipt.firstFixAt.atZone(ZoneId.of(receipt.zoneId)).toLocalDate()) {
+            "localDate must match the first inside fix in zoneId"
+        }
+        if (tombstoned(userId, receipt.detectionId, receipt.consentEpochRevision)) {
+            throw ConflictException("This automatic detection was reset and cannot be accepted again.")
+        }
+        val latestRevision = latestEpochRevision(userId)
+        if (receipt.consentEpochRevision < latestRevision) {
+            throw ConflictException("Consent was reset; this receipt cannot be awarded.")
+        }
+        val epoch = consentEpoch(userId, receipt.consentEpochId, receipt.consentEpochRevision)
+            ?: throw ConflictException("Consent epoch is unknown or stale on this device.")
+        validateConsentForInterval(epoch, receipt)
+        validateProfile(geoEntityId, receipt)
+    }
+
+    @Transactional
+    fun persistReceipt(userId: UUID, visitEpisodeId: UUID, geoEntityId: UUID, receipt: GpsAutomaticReceipt) {
+        jdbc.update(
+            """INSERT INTO auto_visit_receipt(
+                   visit_episode_id, user_id, geo_entity_id, profile_version,
+                   consent_epoch_id, consent_epoch_revision, first_fix_at, last_fix_at,
+                   local_date, zone_id, independent_fix_count, worst_accuracy_m,
+                   trigger_kind, detection_id, device_created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+            visitEpisodeId, userId, geoEntityId, receipt.profileVersion,
+            receipt.consentEpochId, receipt.consentEpochRevision,
+            java.sql.Timestamp.from(receipt.firstFixAt), java.sql.Timestamp.from(receipt.lastFixAt),
+            receipt.localDate, receipt.zoneId, receipt.independentFixCount, receipt.worstAccuracyM,
+            receipt.trigger.name, receipt.detectionId, java.sql.Timestamp.from(receipt.deviceCreatedAt)
+        )
+    }
+
+    fun findVisitIdByDetection(userId: UUID, detectionId: UUID): UUID? = jdbc.query(
+        """SELECT visit_episode_id FROM auto_visit_receipt
+             WHERE user_id = ? AND detection_id = ?
+               AND EXISTS (
+                 SELECT 1 FROM visit_episode v JOIN activity a ON a.id = v.activity_id
+                  WHERE v.id = visit_episode_id AND v.user_id = ?
+                    AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
+        { rs, _ -> rs.getObject(1, UUID::class.java) }, userId, detectionId, userId
+    ).firstOrNull()
+
+    @Transactional
+    fun recordSuppression(userId: UUID, geoEntityId: UUID, reason: String, visitEpisodeId: UUID? = null) {
+        val next = (suppressionRevision(userId, geoEntityId) ?: 0L) + 1L
+        jdbc.update(
+            """INSERT INTO auto_visit_suppression(user_id, geo_entity_id, suppression_revision, reason, visit_episode_id, updated_at)
+               VALUES (?, ?, ?, ?, ?, now())
+               ON CONFLICT (user_id, geo_entity_id) DO UPDATE SET
+                 suppression_revision = EXCLUDED.suppression_revision,
+                 reason = EXCLUDED.reason,
+                 visit_episode_id = EXCLUDED.visit_episode_id,
+                 updated_at = now()""".trimIndent(),
+            userId, geoEntityId, next, reason, visitEpisodeId
+        )
+    }
+
+    fun suppressionBlocks(userId: UUID, geoEntityId: UUID): Boolean = suppressionRevision(userId, geoEntityId) != null
+
+    private fun suppressionRevision(userId: UUID, geoEntityId: UUID): Long? = jdbc.query(
+        "SELECT suppression_revision FROM auto_visit_suppression WHERE user_id = ? AND geo_entity_id = ?",
+        { rs, _ -> rs.getLong(1) }, userId, geoEntityId
+    ).firstOrNull()
+
+    private fun tombstoned(userId: UUID, detectionId: UUID, epochRevision: Long): Boolean {
+        val tomb = jdbc.query(
+            """SELECT epoch_revision FROM auto_visit_detection_tombstone
+                 WHERE user_id = ? AND detection_id = ?""".trimIndent(),
+            { rs, _ -> rs.getLong(1) }, userId, detectionId
+        ).firstOrNull() ?: return false
+        return epochRevision <= tomb
+    }
+
+    private fun latestEpochRevision(userId: UUID): Long = jdbc.query(
+        "SELECT COALESCE(MAX(epoch_revision), 0) FROM auto_visit_consent_epoch WHERE user_id = ?",
+        { rs, _ -> rs.getLong(1) }, userId
+    ).firstOrNull() ?: 0L
+
+    private data class ConsentEpochRow(
+        val standingForeground: Boolean,
+        val backgroundStartedAt: Instant?,
+        val backgroundEndsAt: Instant?,
+        val revokedAt: Instant?,
+    )
+
+    private fun consentEpoch(userId: UUID, epochId: UUID, revision: Long): ConsentEpochRow? = jdbc.query(
+        """SELECT standing_foreground, background_started_at, background_ends_at, revoked_at
+             FROM auto_visit_consent_epoch
+            WHERE user_id = ? AND id = ? AND epoch_revision = ?""".trimIndent(),
+        { rs, _ ->
+            ConsentEpochRow(
+                rs.getBoolean("standing_foreground"),
+                rs.getTimestamp("background_started_at")?.toInstant(),
+                rs.getTimestamp("background_ends_at")?.toInstant(),
+                rs.getTimestamp("revoked_at")?.toInstant(),
+            )
+        },
+        userId, epochId, revision
+    ).firstOrNull()
+
+    private fun validateConsentForInterval(epoch: ConsentEpochRow, receipt: GpsAutomaticReceipt) {
+        val intervalStart = receipt.firstFixAt
+        val intervalEnd = receipt.lastFixAt
+        epoch.revokedAt?.let { revoked ->
+            if (!receipt.deviceCreatedAt.isBefore(revoked)) {
+                throw ConflictException("Consent was revoked before this receipt could be awarded.")
+            }
+            if (!intervalEnd.isBefore(revoked)) {
+                throw ConflictException("Capture interval extends beyond revoked consent.")
+            }
+        }
+        when (receipt.trigger) {
+            GpsAutoVisitTrigger.FOREGROUND ->
+                if (!epoch.standingForeground) throw ConflictException("Foreground automatic visits are not enabled for this consent epoch.")
+            GpsAutoVisitTrigger.GEOFENCE -> {
+                val bgStart = epoch.backgroundStartedAt ?: throw ConflictException("Background Travel Mode is not active for this receipt.")
+                val bgEnd = epoch.backgroundEndsAt ?: throw ConflictException("Background Travel Mode is not active for this receipt.")
+                if (intervalStart.isBefore(bgStart) || intervalEnd.isAfter(bgEnd)) {
+                    throw ConflictException("Capture interval must lie entirely inside the background consent interval.")
+                }
+            }
+            GpsAutoVisitTrigger.TRIP_RECORDING -> { /* trip recording consent is modeled separately on device */ }
+        }
+    }
+
+    private fun validateProfile(geoEntityId: UUID, receipt: GpsAutomaticReceipt) {
+        val bundle = visitProfiles.bundle
+        require(receipt.profileVersion == bundle.version) { "profileVersion does not match the approved catalogue bundle" }
+        val facts = placeFacts(geoEntityId)
+        val resolved = bundle.resolve(facts)
+        if (resolved.mode != AutoVisitMode.AUTO) {
+            throw ConflictException("This place is not eligible for automatic visits under the reviewed profile.")
+        }
+        val dwellSeconds = resolved.dwellSeconds.toLong()
+        val dwell = Duration.between(receipt.firstFixAt, receipt.lastFixAt)
+        if (dwell < Duration.ofSeconds(dwellSeconds)) {
+            throw ConflictException("Receipt dwell is shorter than the reviewed profile requires.")
+        }
+        if (receipt.worstAccuracyM > resolved.maxAccuracyM) {
+            throw ConflictException("Receipt accuracy is worse than the reviewed profile allows.")
+        }
+    }
+
+    private fun placeFacts(geoEntityId: UUID): VisitPlaceFacts {
+        val lifecycle = jdbc.query(
+            "SELECT lifecycle_status FROM geo_entity WHERE id = ?",
+            { rs, _ -> rs.getString(1) }, geoEntityId
+        ).firstOrNull() ?: throw NotFoundException("Place was not found in the canonical catalogue")
+        val category = jdbc.query(
+            "SELECT category_code FROM place_detail WHERE geo_entity_id = ?",
+            { rs, _ -> rs.getString(1) }, geoEntityId
+        ).firstOrNull()
+        val countryCount = jdbc.queryForObject(
+            """SELECT COUNT(DISTINCT r.parent_geo_entity_id)::int
+                 FROM geo_entity_relationship r
+                 JOIN geo_entity e ON e.id = r.parent_geo_entity_id
+                WHERE r.child_geo_entity_id = ? AND e.entity_type = 'TERRITORIAL_UNIT'""",
+            Int::class.java, geoEntityId
+        ) ?: 1
+        val componentCount = 1
+        return VisitPlaceFacts(
+            geoEntityId = geoEntityId.toString(),
+            lifecycleStatus = lifecycle,
+            categoryCode = category,
+            unescoKind = null,
+            countryCount = countryCount.coerceAtLeast(1),
+            componentCount = componentCount.coerceAtLeast(1),
+        )
+    }
+
+    companion object {
+        val MAX_RECEIPT_AGE: Duration = Duration.ofDays(14)
+        const val MIN_INDEPENDENT_FIXES = 3
+    }
+}
