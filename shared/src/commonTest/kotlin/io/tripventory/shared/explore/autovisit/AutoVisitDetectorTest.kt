@@ -10,6 +10,7 @@ import io.tripventory.shared.explore.WantEpisode
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class AutoVisitDetectorTest {
@@ -320,7 +321,7 @@ class AutoVisitDetectorTest {
         assertEquals(autoId, plan.geofences.single().placeId)
         assertEquals(
             Geodesic.distanceMeters(here, nearby) - GeofencePlanner.MIN_GEOFENCE_RADIUS_M,
-            plan.rearm.radiusM,
+            assertNotNull(plan.rearm).radiusM,
         )
     }
 
