@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:516": {
+      "owner": "dot-deep-keep-gpx-policy-out-of-app-shell-1797782545794",
+      "key": "pr:516",
+      "operation": "deep-keep-gpx-policy-out-of-app-shell",
+      "expectedHead": "aa18fea9f9bb8fbca6282d520d1f35ee2e56631a",
+      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
+      "acquiredAt": "2026-12-20T16:02:27.610Z",
+      "leaseUntil": "2026-12-20T16:22:27.610Z"
+    }
+  }
 }
