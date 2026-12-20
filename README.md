@@ -104,9 +104,19 @@ tripventory/
 
 - JDK 21+
 - `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1; supports `GRADLE_DISTRIBUTION_MIRROR` and `GRADLE_DISTRIBUTION_URL`)
-- Docker Engine + Compose plugin for PostGIS
+- Docker Engine + Compose plugin for the manual PostGIS setup and local integration tests; not required for the local demo or lightweight checks
 - Android SDK 36 for Android builds
 - macOS + Xcode for iOS framework/app builds
+
+### Quick checks on a Mac without Docker
+
+For a lightweight check that runs neither Gradle nor the browser:
+
+```bash
+scripts/preflight.sh --summary-only --no-compile
+```
+
+With JDK 21, use `scripts/preflight.sh --summary-only --compile-only` for the low-memory backend and shared/Compose JVM compilation, without running tests. This is the ordinary macOS default outside CI; a launcher-managed CI-only session still leaves local Gradle disabled. Neither route replaces the required GitHub CI and visual checks.
 
 ## Try the web app with demo data (one command)
 
