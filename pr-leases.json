@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:500": {
-      "owner": "prod-0418",
-      "key": "pr:500",
-      "operation": "Point reviewers to current green exact CI and the two corrected contracts",
-      "expectedHead": "784e6a8c2d219ebcf6ba55f1b3fc126f9d94fe7d",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:17:24.525Z",
-      "leaseUntil": "2026-12-20T04:37:24.525Z"
-    }
-  }
+  "leases": {}
 }
