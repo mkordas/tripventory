@@ -869,6 +869,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
+        // The selected serial component leaves the viewport zoomed to one point.
+        // Clearing the facet does not move that camera. Reframe the same search
+        // before requiring a different, non-UNESCO entity inside the map list.
+        page.fillCompose("Search countries, cities, sights or airports", "")
+        page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
         assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
