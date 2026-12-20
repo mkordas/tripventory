@@ -14,8 +14,10 @@
 #                                              ticket as taken (open PR + remote branch). Exit 4 means unavailable: status,
 #                                              dependency, existing claim/branch, or busy write lane.
 #   scripts/backlog-item.sh --claim-direct TV-xxx [branch]
-#                                              Same claim, for clients without a pinned launcher. Unsupported
-#                                              optional model/effort provenance is withheld as unknown.
+#                                              Same claim, for clients without a pinned launcher. A ticket
+#                                              with a Run: line refuses (exit 4) a missing or unrecommended
+#                                              model, effort or capability; legacy tickets record unsupported
+#                                              provenance as unknown.
 #   scripts/backlog-item.sh --claim-metadata TV-xxx [--direct]   render provenance without claiming.
 # Claim metadata: TRIPVENTORY_CLAIM_{AGENT,MODEL,TIER,REASONING_EFFORT}.
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.
@@ -255,22 +257,26 @@ if cur:
 NEEDS = ("web", "vision", "render", "docker", "device", "owner")
 # Needs the model itself must satisfy; a client cannot add them to a text-only model.
 MODEL_NEEDS = ("vision",)
-EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
+EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "fixed")
 # Public claim labels. Every Claim ID in the model guide must appear here (the doctor checks it).
-CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi"}
+CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi", "grok-build", "chatgpt"}
 CLAIM_MODELS = {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
                 "gpt-6-luna", "gpt-5.6", "grok-4.7", "gemini-4-hydrogen", "gemini-4-neon",
                 "gemini-4-carbon", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5",
-                "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"}
-CLAIM_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
+                "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5",
+                "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-astra", "gemini-helium",
+                "gemini-3.8-flash", "gemini-4-argon", "grok-4.5", "grok-4.6", "composer-2.5",
+                "muse-ember-1.1", "muse-wonder-1.0"}
+CLAIM_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "fixed"}
 CLAIM_ALIASES = {
-    "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli"},
+    "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli", "grok": "grok-build"},
     "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
               "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
               "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
               "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2",
               "gemini-hydrogen": "gemini-4-hydrogen", "gemini-neon": "gemini-4-neon",
-              "gemini-carbon": "gemini-4-carbon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
+              "gemini-carbon": "gemini-4-carbon", "gemini-4-helium": "gemini-helium",
+              "muse-wonder": "muse-wonder-1.0", "gemini-argon": "gemini-4-argon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
               "gemini-4.0-neon": "gemini-4-neon", "gemini-4.0-carbon": "gemini-4-carbon"},
     "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
 }
@@ -319,7 +325,8 @@ def load_guide(path):
                  "efforts": {e.strip().lower() for e in efforts.split(",") if e.strip()}}
         if not vision.startswith(("yes", "no")):
             errors.append(f"model guide: {name} vision must start with yes or no")
-        if not model["efforts"] or not model["efforts"] <= set(EFFORTS):
+        if (not model["efforts"] or not model["efforts"] <= set(EFFORTS)
+                or ("fixed" in model["efforts"] and model["efforts"] != {"fixed"})):
             errors.append(f"model guide: {name} has unknown efforts {efforts}")
         if claim_id not in CLAIM_MODELS:
             errors.append(f"model guide: claim ID {claim_id} is missing from the claim allowlist")
@@ -339,8 +346,14 @@ def load_guide(path):
         if not requires <= set(NEEDS):
             errors.append(f"profile {name}: unknown requirement {cells[2]}")
         slots = []
-        for role, text in (("primary", f"{cells[3]} · {cells[4]}"), ("economical", cells[5]), ("fallback", cells[6])):
-            if text.startswith("("):
+        # Multiple economical choices keep the primary preference and escalation policy intact.
+        alternatives = cells[5].split(";")
+        if len(alternatives) > 1 and any(not a.strip() or a.strip().startswith("(") for a in alternatives):
+            errors.append(f"profile {name}: invalid economical alternatives")
+        recommendations = [("primary", f"{cells[3]} · {cells[4]}"),
+                           *(("economical", a.strip()) for a in alternatives), ("fallback", cells[6])]
+        for role, text in recommendations:
+            if role == "economical" and text.startswith("("):
                 continue  # Deliberately no slot, for example no economising on security work.
             model_name, _, effort = text.rpartition(" · ")
             model = models.get(model_name.lower())
@@ -352,6 +365,8 @@ def load_guide(path):
             for need in sorted(requires & set(MODEL_NEEDS)):
                 if not model.get(need):
                     errors.append(f"profile {name}: {role} {model['name']} lacks {need}")
+            if any(previous["id"] == model["id"] for _, previous, _ in slots):
+                errors.append(f"profile {name}: duplicate recommendation for {model['name']}")
             slots.append((role, model, effort.lower()))
         profiles[name] = {"requires": requires, "slots": slots, "primary": f"{cells[3]} · {cells[4]}",
                           "economical": cells[5], "fallback": cells[6]}
@@ -465,6 +480,20 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
+EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
+
+def effort_at_least(actual, floor):
+    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
+    if "fixed" in (actual, floor):
+        return actual == floor
+    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
+
+raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
+fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
+if raw_fixed_effort is not None and (not agent_models or
+        not any(fixed_effort in m["efforts"] for m in agent_models.values())):
+    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT; declare a supported actual effort and model.\n")
+    sys.exit(2)
 
 def caps_ok(it):
     return agent_caps is None or set(effective_needs(it)) <= agent_caps
@@ -474,11 +503,45 @@ def agent_slot(it):
     # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
     for role, model, effort in model_slots(it):
         if agent_models and role != "fallback" and model["id"] in agent_models:
+            if fixed_effort is not None:
+                if fixed_effort not in model["efforts"] or not effort_at_least(fixed_effort, effort):
+                    continue
+                return role, model, fixed_effort
             return role, model, effort
     return None
 
 def model_ok(it):
     return agent_models is None or agent_slot(it) is not None
+
+def claim_gate(it, claim_model, claim_effort):
+    """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if not it["run_lines"]:
+        return None
+    if not profile_ok(it):
+        return "invalid or unavailable Run: profile"
+    needs = set(effective_needs(it))
+    # A declaration that is missing is refused, never assumed: unset is not "can do everything".
+    if needs and agent_caps is None:
+        return f"needs {', '.join(sorted(needs))}; declare TRIPVENTORY_CAPS"
+    if not needs <= (agent_caps or set()):
+        return f"needs {', '.join(sorted(needs - (agent_caps or set())))} that TRIPVENTORY_CAPS does not declare"
+    model = (models or {}).get(claim_model) if claim_model != "unknown" else None
+    if model is None or model["id"] != claim_model:
+        return "declare TRIPVENTORY_CLAIM_MODEL as a Claim ID the ticket recommends"
+    for need in sorted(needs & set(MODEL_NEEDS)):
+        if not model.get(need):
+            return f"{model['name']} lacks {need}; generating screenshots is not inspecting them"
+    slots = [(m, e) for role, m, e in model_slots(it) if role != "fallback" and m["id"] == claim_model]
+    if not slots:
+        listed = ", ".join(f"{m['id']} {e}" for role, m, e in model_slots(it) if role != "fallback")
+        return f"{claim_model} is not recommended for a fresh claim (use {listed})"
+    if claim_effort == "unknown" or claim_effort not in model["efforts"]:
+        return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
+    if fixed_effort is not None and claim_effort != fixed_effort:
+        return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
+    if not any(effort_at_least(claim_effort, e) for _, e in slots):
+        return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
+    return None
 
 def profile_ok(it):
     return profiles is not None and bool(it["profile"]) and not it["run_errors"]
@@ -858,6 +921,11 @@ elif cmd == "--claim-metadata":
         # The dispatch declaration and the published provenance must describe the same run.
         sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")
         sys.exit(2)
+    problem = claim_gate(by_id[tid], metadata["model"], metadata["reasoning_effort"])
+    if problem:
+        # Same exit as an unavailable ticket: this agent must not claim it, and nothing was written.
+        sys.stderr.write(f"{tid}: {problem}; claim refused.\n")
+        sys.exit(4)
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
@@ -876,7 +944,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):
-        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS for a fresh claim; see its Run: line.\n")
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort for a fresh claim; see its Run: line.\n")
         sys.exit(4)
 elif cmd == "--run-model":
     # The model and effort a launcher must use: the first Run: slot it can launch.
@@ -886,7 +954,7 @@ elif cmd == "--run-model":
         sys.exit(2)
     slot = agent_slot(by_id[tid])
     if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
-        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS.\n")
+        sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")
 elif cmd == "--check-env":
@@ -909,7 +977,23 @@ elif cmd == "--release-ready":
     if tid not in by_id:
         sys.stderr.write(f"Unknown ticket {tid}\n")
         sys.exit(2)
-    gates = [d for d in by_id[tid]["release"] if not is_implemented(d)]
+    # Publication must honor the same hard dependency closure as the release graph.
+    # Integration-only links are not prerequisites. Follow release edges even when
+    # their parent is already IMPLEMENTED: a completion marker is not a waiver.
+    visited = {tid}
+    pending = list(by_id[tid]["depends"] + by_id[tid]["release"])
+    gates = []
+    while pending:
+        dep = pending.pop()
+        if dep in visited:
+            continue
+        visited.add(dep)
+        if not is_implemented(dep):
+            gates.append(dep)
+        entry = by_id.get(dep)
+        if entry:
+            pending.extend(entry["depends"] + entry["release"])
+    gates.sort()
     if gates:
         sys.stderr.write(f"{tid} release blocked by: {', '.join(gates)}\n")
         sys.exit(4)

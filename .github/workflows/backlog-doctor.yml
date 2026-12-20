@@ -14,5 +14,7 @@ jobs:
         run: bash scripts/test-backlog-item.sh
       - name: Owner decision consistency and regression tests
         run: python3 scripts/owner-decision-doctor.py --self-test
+      - name: Review policy consistency and regression tests
+        run: python3 -m unittest discover -s scripts/tests -p test_review_policy.py
       - name: Validate backlog graph
         run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor

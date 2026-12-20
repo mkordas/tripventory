@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read one ticket and its pinned repository references; never claim or implement."""
 import argparse
+import os
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
@@ -124,9 +125,16 @@ def main():
     args = parser.parse_args()
     if args.ticket and not re.fullmatch(r"TV-[0-9]+", args.ticket):
         parser.error("expected a TV-N ticket")
+    env = os.environ.copy()
+    if args.next:
+        if not env.get("TRIPVENTORY_MODELS"):
+            print("Declare TRIPVENTORY_MODELS with the actual Claim ID(s) before automatic selection; "
+                  "use --ticket for read-only inspection.", file=sys.stderr)
+            return 2
+        env.setdefault("TRIPVENTORY_CAPS", "none")
     command = ["--next", args.next] if args.next else [args.ticket]
     result = subprocess.run(["bash", "scripts/backlog-item.sh", *command], cwd=ROOT, text=True,
-                            stdout=subprocess.PIPE, check=False)
+                            stdout=subprocess.PIPE, check=False, env=env)
     if result.returncode:
         return result.returncode
     if not re.match(r"^### TV-[0-9]+ - ", result.stdout):
