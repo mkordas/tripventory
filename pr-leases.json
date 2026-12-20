@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:498": {
+      "owner": "dot-polish short flight time captions shown in reviewed artifact-1797752143562",
+      "key": "pr:498",
+      "operation": "polish short flight time captions shown in reviewed artifact",
+      "expectedHead": "b18917b84b626a2d9860c4ec8f55261bdc1c3b3d",
+      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
+      "acquiredAt": "2026-12-20T07:35:45.193Z",
+      "leaseUntil": "2026-12-20T07:55:45.193Z"
+    }
+  }
 }
