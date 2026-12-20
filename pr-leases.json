@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:580": {
+      "owner": "dot-interaction-verify-pin-map-separation-1797786451711",
+      "key": "pr:580",
+      "operation": "interaction-verify-pin-map-separation",
+      "expectedHead": "1649411513b319bb22822cf6245eab85b6481a23",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:07:33.529Z",
+      "leaseUntil": "2026-12-20T17:27:33.529Z"
+    }
+  }
 }
