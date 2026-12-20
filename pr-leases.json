@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-ink-popup-route-scope-1797745348300",
-      "key": "pr:522",
-      "operation": "ink-popup-route-scope",
-      "expectedHead": "171ae7add5e4b751fe4b249da2c963e0c13e44eb",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T05:42:29.945Z",
-      "leaseUntil": "2026-12-20T06:02:29.945Z"
-    }
-  }
+  "leases": {}
 }
