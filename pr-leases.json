@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:528": {
+      "owner": "dot-recovery-20261220-0353",
+      "key": "pr:528",
+      "operation": "doctor-explicit-pending-dependencies",
+      "expectedHead": "603d6b66be1b8b2e42d6753c86750bcad5e14271",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T02:54:21.635Z",
+      "leaseUntil": "2026-12-20T03:14:21.635Z"
+    }
+  }
 }
