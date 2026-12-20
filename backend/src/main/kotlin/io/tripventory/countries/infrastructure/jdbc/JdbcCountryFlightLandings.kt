@@ -5,7 +5,7 @@ import io.tripventory.countries.application.AirportContactRole
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
-import io.tripventory.countries.application.TimedFlightRead
+import io.tripventory.countries.application.OverviewFlightRead
 import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.LandingClass
@@ -140,15 +140,19 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 constituentName = destination.constituentName,
             )
         }
-        val timed = if (includeOverview) landed.mapNotNull { flight ->
-            val departure = flight.departure.at ?: return@mapNotNull null
-            val arrival = flight.arrival.at ?: return@mapNotNull null
-            val origin = airports[flight.departure.airportId]?.read ?: return@mapNotNull null
-            val destination = airports[flight.destinationId]?.read ?: return@mapNotNull null
-            TimedFlightRead(departure, arrival, origin, destination, flight.carrier, flight.scheduledDepartureDate)
+        val overviewFlights = if (includeOverview) landed.map { flight ->
+            OverviewFlightRead(
+                flight.departure.at,
+                flight.arrival.at,
+                flight.departure.date,
+                airports[flight.departure.airportId]?.read,
+                airports[flight.destinationId]?.read,
+                flight.carrier,
+                flight.scheduledDepartureDate
+            )
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
-        return CountryFlightOverview(landings, timed, footprintAirportIds, contacts)
+        return CountryFlightOverview(landings, overviewFlights, footprintAirportIds, contacts)
     }
 
     /**

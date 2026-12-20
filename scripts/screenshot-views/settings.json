@@ -1,0 +1,19 @@
+{
+  "checkpoints": [
+    ["settings-phone", "mobile"],
+    ["settings-wide", "desktop"],
+    ["settings-privacy-phone", "mobile"]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 200,
+      "order": 0,
+      "patterns": [
+        "*settings*",
+        "*privacysettings*",
+        "*accountdata*"
+      ]
+    }
+  ]
+}

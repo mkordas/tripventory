@@ -69,3 +69,7 @@ expect fun initializePlatformWebBaseUrl(url: String?)
 
 /** Browser-confirmed clipboard write; null means use the native Compose clipboard. */
 expect suspend fun platformCopyTextConfirmed(text: String): Boolean?
+
+/** Optional native writer that marks a private booking code as sensitive in the system clipboard. */
+@androidx.compose.runtime.Composable
+internal expect fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)?

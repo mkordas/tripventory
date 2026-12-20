@@ -499,6 +499,65 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `check-in copy sends only the selected value and keeps the booking code private`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+            page.setViewportSize(390, 844)
+            openSeededFlight("SCHEDULED")
+            page.locator("#flight-header-compact").waitFor()
+            val copyNumber = page.locator("#flight-detail-copy-number, #flight-detail-copy-number-focused")
+            copyNumber.waitFor()
+            assertEquals(0, page.locator("#flight-detail-copy-booking").count(), "No booking code must not offer a copy action")
+            copyNumber.clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+
+            page.locator("#flight-detail-booking-edit").clickCompose()
+            page.fillCompose("Booking code", "Q7X5Z9")
+            page.locator("#flight-detail-booking-save").clickCompose()
+            val copyBooking = page.locator("#flight-detail-copy-booking, #flight-detail-copy-booking-focused")
+            copyBooking.waitFor()
+            assertEquals(0, page.getByText("Q7X5Z9", Page.GetByTextOptions().setExact(true)).count())
+            assertEquals(0, page.locator("[aria-label*='Q7X5Z9']").count())
+            copyBooking.scrollComposeInMainList()
+            val editBooking = page.locator("#flight-detail-booking-edit")
+            val editX = checkNotNull(editBooking.boundingBox()).x
+            copyBooking.clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "Q7X5Z9" }
+            assertThat(copyBooking).hasAccessibleName("Copy booking code. Copied")
+            assertEquals(editX, checkNotNull(editBooking.boundingBox()).x, 1.0)
+            assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+            captureEvidence("flight-check-in-copy-phone")
+
+            page.setViewportSize(1440, 1000)
+            page.locator("#flight-header-wide").waitFor()
+            tabAndEnter("flight-detail-copy-number")
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+            captureEvidence("flight-check-in-copy-wide")
+
+            // A denied booking-code copy must never replace what is already in the clipboard.
+            page.evaluate("""
+                () => {
+                    window.__bookingCopyRejected = 0;
+                    Object.defineProperty(navigator.clipboard, 'writeText', {
+                        configurable: true,
+                        value: () => {
+                            window.__bookingCopyRejected++;
+                            return Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+                        }
+                    });
+                }
+            """.trimIndent())
+            copyBooking.clickComposeInMainList()
+            page.waitForFunction("() => window.__bookingCopyRejected === 1")
+            assertThat(copyBooking).hasAccessibleName("Copy booking code. Couldn’t copy")
+            assertEquals("LH1363", page.evaluate("() => navigator.clipboard.readText()"))
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `flight detail adapts across widths and keeps booking and corrected duration coherent`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
@@ -535,7 +594,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Booking code", "ABC123")
         page.locator("#flight-detail-booking-save").clickCompose()
         page.locator("#flight-detail-booking").waitFor()
-        page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(0, page.getByText("ABC123", Page.GetByTextOptions().setExact(true)).count(), "Saved booking code is not rendered outside the explicit editor")
+        page.locator("#flight-detail-copy-booking").waitFor()
 
         val edit = page.locator("#flight-actual-toggle")
         revealBelow(edit)
@@ -1272,23 +1332,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         krkResult.clickCompose()
 
         page.getByText("Kraków John Paul II International Airport").first().waitFor()
+        val passport = page.locator("#airport-passport")
+        passport.waitFor()
+        val detailsToggle = page.locator("#airport-passport-details-toggle")
+        detailsToggle.clickCompose()
         page.getByText("Europe/Warsaw").first().waitFor()
-        // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
-        // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
-        val weatherCardTitle = page.locator("#airport-weather-card")
-        page.mouse().move(720.0, 500.0)
-        repeat(12) {
-            if (weatherCardTitle.count() == 0) {
-                page.mouse().wheel(0.0, 500.0)
-                bestEffortCapture {
-                    page.waitForCondition(
-                        { weatherCardTitle.count() > 0 },
-                        Page.WaitForConditionOptions().setTimeout(400.0)
-                    )
-                }
-            }
-        }
-        weatherCardTitle.waitFor()
+        val strip = page.locator("#airport-passport-strip")
+        strip.scrollComposeInMainList()
+        strip.waitFor()
     }
     @Test
     @Tag("smoke")
@@ -1364,88 +1415,77 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(result, frame = false)
         result.clickComposeInMainList()
 
-        val weatherCard = page.locator("#airport-weather-card")
-        revealBelow(weatherCard)
-        page.locator("#airport-weather-temperature").waitFor()
-        page.getByText("4°C", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("12 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
-        assertEquals(0, weatherCard.getByText("KRK:").count())
-        assertEquals(0, weatherCard.getByText("Only this airport's public coordinates are sent to Open-Meteo.").count())
-        assertEquals(0, page.getByText("Live flight board is unavailable.", Page.GetByTextOptions().setExact(false)).count())
-        page.getByText("Current conditions at this airport", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.locator("#airport-weather-feels-like").waitFor()
-        page.locator("#airport-weather-gusts").waitFor()
-        page.locator("#airport-weather-humidity").waitFor()
-        page.getByText("Feels like 1°C", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Wind gusts 22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("84%", Page.GetByTextOptions().setExact(true)).waitFor()
-        val identity = page.locator("#airport-profile-identity")
-        identity.waitFor()
-        page.locator("#airport-profile-country-flag").waitFor()
-        val collector = page.locator("#airport-profile-collector")
-        collector.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        val passport = page.locator("#airport-passport")
+        passport.waitFor()
+        val header = page.locator("#airport-passport-header")
+        val visits = page.locator("#airport-passport-visits")
+        val strip = page.locator("#airport-passport-strip")
+        val left = page.locator("#airport-passport-left")
+        val content = page.locator("#airport-passport-content")
+        val right = page.locator("#airport-passport-right")
+        val details = page.locator("#airport-passport-details")
+        revealBelow(strip)
+        page.locator("#airport-passport-weather").waitFor()
+        page.locator("#airport-local-time").waitFor()
+        page.getByText("4°C", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("12 km/h", Page.GetByTextOptions().setExact(false)).waitFor()
+        visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        assertEquals(0, details.getByText("Europe/Warsaw").count())
+        assertEquals(0, details.getByText("Active", Locator.GetByTextOptions().setExact(true)).count())
+        val weatherPrivacy = details.locator("#airport-passport-weather-privacy")
+        assertEquals(0, weatherPrivacy.count())
         page.waitForCondition {
-            val collectorBounds = collector.boundingBox()
-            val airportBounds = identity.boundingBox()
-            val weatherBounds = weatherCard.boundingBox()
-            val temperature = page.locator("#airport-weather-temperature").boundingBox()
-            val feelsLike = page.locator("#airport-weather-feels-like").boundingBox()
-            val wind = page.locator("#airport-weather-wind").boundingBox()
-            val gusts = page.locator("#airport-weather-gusts").boundingBox()
-            val humidity = page.locator("#airport-weather-humidity").boundingBox()
-            airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
-                wind != null && gusts != null && humidity != null && collectorBounds != null &&
-                collectorBounds.y >= maxOf(airportBounds.y + airportBounds.height, weatherBounds.y + weatherBounds.height) - 1 &&
-                weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
-                kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
-                weatherBounds.width < airportBounds.width &&
-                kotlin.math.abs(weatherBounds.height - airportBounds.height) <= 2 &&
-                // This short seeded profile needs no tall, mostly empty desktop cards.
-                weatherBounds.height <= 290 &&
-                feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
-                humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            val leftBounds = left.boundingBox()
+            val contentBounds = content.boundingBox()
+            val detailsBounds = details.boundingBox()
+            headerBounds != null && visitBounds != null && stripBounds != null && leftBounds != null &&
+                contentBounds != null && detailsBounds != null && right.count() == 0 &&
+                kotlin.math.abs(leftBounds.width - contentBounds.width) <= 2 &&
+                kotlin.math.abs(headerBounds.x - visitBounds.x) <= 2 &&
+                kotlin.math.abs(visitBounds.x - stripBounds.x) <= 2 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
+                detailsBounds.y >= leftBounds.y + leftBounds.height - 1
         }
         captureEvidence("airport-card-wide")
-        captureEvidence("airport-weather-wide")
-        val details = page.locator("#airport-weather-details-toggle")
-        details.clickCompose()
-        page.getByText("Only this airport's public coordinates are sent to Open-Meteo.").waitFor()
-        details.clickCompose()
+        if (evidenceRequested("airport-weather-wide")) {
+            revealBelow(strip)
+            captureEvidence("airport-weather-wide")
+        }
+
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        weatherCard.scrollComposeIntoView()
-        val temperature = page.locator("#airport-weather-temperature")
-        val wind = page.locator("#airport-weather-wind")
-        temperature.waitFor()
-        wind.waitFor()
+        revealBelow(header)
         page.waitForCondition {
-            val left = temperature.boundingBox()
-            val right = wind.boundingBox()
-            left != null && right != null && right.x >= left.x + left.width - 1 &&
-                right.x - (left.x + left.width) <= 90 &&
-                kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            headerBounds != null && visitBounds != null && stripBounds != null &&
+                headerBounds.height / 844.0 <= 0.30 &&
+                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
+                kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
-        page.waitForCondition {
-            val airportBounds = identity.boundingBox()
-            val weatherBounds = weatherCard.boundingBox()
-            airportBounds != null && weatherBounds != null &&
-                weatherBounds.y >= airportBounds.y + airportBounds.height - 1 &&
-                kotlin.math.abs(weatherBounds.x - airportBounds.x) <= 2
-        }
-        page.locator("#airport-profile-country-flag").waitFor()
-        assertEquals(0, page.locator("#airport-weather-feels-like").count())
-        assertEquals(0, page.locator("#airport-weather-gusts").count())
-        assertEquals(0, page.locator("#airport-weather-humidity").count())
         captureEvidence("airport-card-phone")
-        captureEvidence("airport-weather-phone")
-        // A compact viewport forces the accessible stacked fallback without clipping.
-        page.setViewportSize(260, 844)
-        revealBelow(weatherCard)
-        page.waitForCondition {
-            val left = temperature.boundingBox()
-            val right = wind.boundingBox()
-            left != null && right != null && right.y >= left.y + left.height
+        if (evidenceRequested("airport-weather-phone")) {
+            revealBelow(strip)
+            captureEvidence("airport-weather-phone")
         }
+
+        val detailsToggle = page.locator("#airport-passport-details-toggle")
+        revealBelow(detailsToggle)
+        detailsToggle.clickCompose()
+        details.getByText("Europe/Warsaw").waitFor()
+        details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
+        details.getByText("Location: 50.078, 19.785", Locator.GetByTextOptions().setExact(true)).waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-passenger-statistics")).hasCount(1)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
+            .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
+        detailsToggle.clickCompose()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
+
         page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")
@@ -1485,5 +1525,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
             captureEvidence("airport-connections-phone")
         }
+
+        // Opening departures leaves the Passport, so check the connections above first.
+        page.setViewportSize(390, 844)
+        val takeoffChip = page.locator("#airport-passport-visit-takeoff")
+        revealBelow(takeoffChip)
+        takeoffChip.clickComposeInMainList()
+        val filteredFlights = page.locator("[id^='flight-item-']")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.getByText("Flights shown: 3 / 4", Page.GetByTextOptions().setExact(true))
+        ).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(filteredFlights).hasCount(3)
+        for (flightNumber in listOf("LO3001", "LO3003", "LO3004")) {
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                filteredFlights.filter(Locator.FilterOptions().setHasText(flightNumber))
+            ).isVisible()
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
+        ).hasCount(0)
     }
 }

@@ -32,6 +32,19 @@ Four separate concepts; do not infer one from another:
    its profile's `Requires`.
 4. **Profile**: the cheapest model and effort expected to deliver an accepted PR reliably.
 
+## Implementation versus review
+
+Reserve `vision` for implementers who must make decisions by inspecting images: visual
+direction, unresolved composition, original art or direct visual qualification. For pinned UI copy,
+conditions, data/DTO wiring, existing components, deterministic layout or tests, use `mech` or
+`code` when the contract and fixtures resolve the implementation. A non-vision implementer can
+produce a draft and arrange normal CI captures. Keep every applicable screenshot, interaction,
+accessibility and independent design verdict gate; a vision-capable reviewer inspects the actual
+tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
+Ready. `render` is separate and only required at selection when the implementation itself needs
+a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
+render capability. Privacy/security, owner, device and source-evidence requirements are unchanged.
+
 ## Capability vocabulary (`Needs:`)
 
 Every agent is assumed to have repository access, file editing, a terminal and CI. List only these extra
@@ -44,7 +57,12 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 | `render` | The **environment** can produce current rendered UI: `scripts/screenshots.sh <PR>`, a CI capture or a running demo | A passing CI job or an old PR's images |
 | `docker` | Local Docker for Testcontainers/PostGIS | CI-only verification (then use CI and say so) |
 | `device` | Android emulator/device or macOS with Xcode | Web-only checks |
-| `owner` | Needs an owner decision, credential or approval to complete | Agent judgement |
+| `owner` | An owner decision, credential or participation needed **before meaningful agent work can proceed** | Agent judgement or a later review of an agent-produced proposal |
+
+A proposal, calibration, audit or draft that can be prepared without an owner decision should not require
+`owner` for dispatch. Record the later approval explicitly in its acceptance/release gate, or in the
+separate approval ticket. The agent may prepare evidence, but must keep unresolved approvals, authorizations
+and release gates pending; never change protected versions, identities or policies without required approval.
 
 `render` is screenshot **generation**; `vision` is visual **inspection**. A CI or registry ticket that only
 produces captures needs `render`. Any ticket whose acceptance depends on judging pixels (layout, hierarchy,
@@ -60,15 +78,17 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   text-only GLM-5.3 route it removes `vision` even if inherited from a shared shell, before both selection and
   claim.
 - `TRIPVENTORY_MODELS`: comma list of the Claim IDs the agent can launch. Selection then returns only tickets
-  that recommend one of them as override, primary or economical choice. `vision` together with only text-only
+  that recommend one of them as override, primary or an economical choice. `vision` together with only text-only
   models is rejected, and so is a `TRIPVENTORY_CLAIM_MODEL` outside the list.
 - An invalid or missing profile or model table blocks automatic dispatch (exit 2) and claims (exit 4) until it
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
+- **Fixed effort:** `TRIPVENTORY_FIXED_EFFORT` optionally constrains dispatch and claim to the actual session effort.
+  Invalid or unsupported declarations fail closed. Use `fixed` only for a model whose client has no effort selector.
 - **Claim gate.** `--claim` and `--claim-direct` of a ticket with a `Run:` line need `TRIPVENTORY_CLAIM_MODEL`
   and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
   is refused (exit 4, nothing written) when:
   - a declaration is missing;
-  - the model is not the ticket's override, primary or economical choice;
+  - the model is not the ticket's override, primary or an economical choice;
   - the effort is unsupported by the model or below the recommended effort;
   - the model lacks `vision` for a vision ticket.
 
@@ -76,7 +96,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
 
 ## Models
 
-Prices are list USD per million input/output tokens, read on 2026-12-19 (see Sources). They change often:
+Prices are list USD per million input/output tokens, read on 2026-12-20 (see Sources). They change often:
 verify before large batches. Flat-rate subscriptions (OpenCode Go, ChatGPT, Claude plans) make marginal cost
 near zero until limits are hit; prefer them for long agentic runs. `Vision` records whether the model accepts
 and reasons over images; `no` also covers "not confirmed", so unconfirmed models never receive vision work.
@@ -87,74 +107,110 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 | Claude Haiku 5.5 | `claude-haiku-5-5` | yes | low, medium, high, xhigh, max | 0.10 / 0.50 | prompts up to 100K tokens (0.50 / 2.50 beyond) |
 | GPT-6 Luna | `gpt-6-luna` | yes | medium, high | 0.10 / 0.50 | included in OpenCode Go; weak vision ranking |
 | GLM-5.3 | `glm-5.3` | no | medium, high | 1.40 / 4.40 | text-only; included in OpenCode Go (USD 10/month); owner's `med` launcher |
-| Gemini 4 Hydrogen | `gemini-4-hydrogen` | yes | low, medium, high | 1.50 / 7.50 | cheapest multimodal coding model here |
-| GPT-6.2 Sol | `gpt-6.2-sol` | yes | low, medium, high, xhigh | 2 / 10 | ChatGPT plan through Codex; owner's `high` launcher |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen` | yes | low, medium, high, xhigh | 1.50 / 7.50 | Antigravity all plans |
+| GPT-6.2 Sol | `gpt-6.2-sol` | yes | low, medium, high, xhigh, max | 2 / 10 | ChatGPT plan through Codex; owner's `high` launcher |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` | yes | low, medium, high, xhigh, max | 2 / 10 | API default effort is high |
-| Grok 4.7 | `grok-4.7` | no | low, medium, high, xhigh | 2 / 6 | image input not confirmed; high token use per task reported |
-| Gemini 4 Neon | `gemini-4-neon` | yes | low, medium, high | 3 / 15 | between Hydrogen and Carbon |
+| Grok 4.7 | `grok-4.7` | yes | low, medium, high, xhigh | 2 / 6 | API image input confirmed; Build vision not assumed; Plus fixed medium |
+| Gemini 4 Neon | `gemini-4-neon` | yes | low, medium, high, xhigh | 3 / 15 | between Hydrogen and Carbon |
 | Gemini 4 Carbon | `gemini-4-carbon` | yes | low, medium, high | 4 / 20 | raised from 2 / 10 on 2026-12-01 |
 | Claude Opus 5.5 | `claude-opus-5-5` | yes | low, medium, high, xhigh, max | 4 / 20 | API default effort is medium |
-| GPT-6.3 Astra | `gpt-6.3-astra` | yes | low, medium, high, xhigh | 8 / 40 | 16 / 60 above 272K input; same price as 6.2 Astra |
-| GPT-6.2 Astra | `gpt-6.2-astra` | yes | low, medium, high, xhigh | 8 / 40 | superseded by GPT-6.3 Astra at the same price |
+| GPT-6.3 Astra | `gpt-6.3-astra` | yes | low, medium, high, xhigh, max | 8 / 40 | 16 / 60 above 272K input; same price as 6.2 Astra |
+| GPT-6.2 Astra | `gpt-6.2-astra` | yes | low, medium, high, xhigh, max | 8 / 40 | superseded by GPT-6.3 Astra at the same price |
 | Claude Fable 5.2 | `claude-fable-5-2` | yes | low, medium, high, xhigh, max | 8 / 40 | most capable widely released Claude |
+| Muse Ember 1.1 | `muse-ember-1.1` | yes | minimal, low, medium, high, xhigh, max | 0.07 / 0.35 | Grok Build third-party; promotional free period ended Dec 15 |
+| Composer 2.5 | `composer-2.5` | yes | fixed | 0.50 / 2.50 | Grok Build standard, no effort selector; Fast costs 3 / 15 |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | yes | low, medium, high | 0.75 / 3.75 | Grok Build third-party; Antigravity enterprise |
+| GPT-6.1 Terra | `gpt-6.1-terra` | yes | none, low, medium, high, xhigh, max | 1 / 5 | ChatGPT/Codex availability varies; screenshots and bounded fixes |
+| Gemini Helium | `gemini-helium` | yes | low, medium, high, xhigh | 1.50 / 7.50 | Antigravity all plans; efficient coding and subagents |
+| GPT-6 Sol | `gpt-6-sol` | yes | none, low, medium, high, xhigh, max | 2 / 10 | earlier Sol, only where still offered |
+| GPT-6.1 Sol | `gpt-6.1-sol` | yes | low, medium, high, xhigh, max | 2 / 10 | ChatGPT/Codex where offered |
+| Grok 4.5 | `grok-4.5` | no | low, medium, high | 2 / 6 | Grok Build included; use 4.7 if available |
+| Grok 4.6 | `grok-4.6` | no | low, medium, high, xhigh | 2 / 6 | Grok Build included; use 4.7 if available |
+| Gemini 4 Argon | `gemini-4-argon` | yes | minimal, low, medium, high | 4 / 20 | Grok Build paid third-party; Antigravity enterprise |
+| Muse Wonder | `muse-wonder-1.0` | yes | minimal, low, medium, high, xhigh, max | 4 / 20 | Grok Build third-party frontier |
+| GPT-6 Astra | `gpt-6-astra` | yes | low, medium, high, xhigh, max | 10 / 50 | older Astra; use 6.3 if offered |
 <!-- models:end -->
 
 ## Profiles
 
 `Requires` lists needs every model in the row must meet and every ticket of the profile inherits.
+Economical alternatives may be separated by semicolons; all are eligible for a fresh claim at their own listed effort. The primary and fallback remain single models.
 
 <!-- profiles:start -->
-| Profile | Use for | Requires | Primary | Effort | Economical alternative | Stronger fallback |
+| Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
 |---|---|---|---|---|---|---|
-| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium | GPT-6.2 Sol · medium |
-| ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high | Claude Sonnet 5.5 · medium |
-| code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
-| ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium | Claude Opus 5.5 · high |
-| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high | Claude Fable 5.2 · high |
-| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high | GPT-6.3 Astra · medium |
-| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | (none: do not economise) | GPT-6.3 Astra · high |
-| research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high | Claude Opus 5.5 · high |
-| verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high | Claude Sonnet 5.5 · medium |
-| art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high | Claude Opus 5.5 · high |
-| ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high | GPT-6.2 Sol · medium |
-| review | Independent review, UI included; use a different family from the implementer | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium | Claude Opus 5.5 · high |
+| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Muse Ember 1.1 · medium; Composer 2.5 · fixed; Gemini 3.8 Flash · medium; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · low; GPT-6.1 Sol · low; GPT-6 Sol · low | GPT-6.2 Sol · medium |
+| ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet 5.5 · medium |
+| code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
+| ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium | Claude Opus 5.5 · high |
+| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high | Claude Fable 5.2 · high |
+| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet 5.5 · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | GPT-6.3 Astra · medium |
+| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
+| research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high | Claude Opus 5.5 · high |
+| verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet 5.5 · medium |
+| art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
+| ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; Gemini Helium · high; Gemini 4 Hydrogen · high; GPT-6.1 Terra · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
+| review | Review, UI included; see AGENTS.md Independent review | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet 5.5 · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
 <!-- profiles:end -->
 
 ### Why these defaults
 
-- **GLM-5.3** is the owner's flat-rate `med` model with the most history here (13 recorded claims). It is
-  text-only, so it appears only in profiles without `vision`: `mech`, `code`, `ops`, and as the economical
-  choice for `arch` and `research`.
-- **GPT-6.2 Sol** (ChatGPT plan, vision) leads `arch`, `secure` and `review`. Use `medium`; `high` roughly
-  doubles reasoning tokens with little gain on well-specified tickets, so it is kept for security work.
-- **GPT-6.3 Astra** is the stronger fallback for `arch` and `secure`: it leads Sol on reported coding and vision
-  results and runs in the same Codex client, so a launcher can escalate without new credentials. At 8 / 40 it is
-  never a primary choice.
-- **Gemini 4 Hydrogen** is the cheapest model that can judge screenshots, so it leads `ui-lite` and is the
-  economical choice for `ui` and `art`. **Gemini 4 Neon** is the cross-family economical reviewer.
-  **Gemini 4 Carbon** costs as much as Claude Opus 5.5 with no evidence in this repository, so no profile uses
-  it yet; it remains a valid claim label.
-- **Claude Sonnet 5.5** leads `ui`, `research` and `art`. Pinned Compose work against a design reference
-  rewards reliable instruction-following more than the small price gap to Hydrogen.
-- **Claude Opus 5.5** owns premium design judgement and is the fallback after a failed cheaper visual
-  attempt. **Claude Fable 5.2** only resolves a design direction that Opus could not.
-- **Claude Haiku 5.5 / GPT-6 Luna** suit fully specified edits but are untested here; they are economical
-  alternatives only. Escalate on the first rejected review.
-- **Grok 4.7** has no confirmed image input and reportedly high token use per task; no profile uses it.
+- Preserve the existing primary and escalation slots; broad alternatives are conservative initial
+  recommendations, not measured parity. Cheap, bounded execution: Luna, Haiku, Ember, Composer,
+  Helium, Hydrogen, Terra and Flash. Use high effort on bounded coding when specified.
+- Grok Build's included Grok models qualify for text work; 4.7 is preferred over 4.5/4.6.
+  The API confirms 4.7 image input, but the Build model card does not confirm actual screenshot
+  inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
+- Sol, Sonnet, Neon and Carbon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
+  Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
+  Security alternatives are limited to strong models at high effort; the review mode rules in AGENTS.md Independent review still apply.
+- The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
+  the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
+  routers are not new routes: use the actual named model shown by the client.
+
+### Client cost and availability
+
+Availability is account- and plan-dependent; declare only models actually accessible in the selected client.
+ChatGPT/Codex: Luna, Terra, Sol and Astra (current or still available named versions).
+Claude Code: Haiku, Sonnet, Opus, Fable. Antigravity: Helium and Hydrogen on all plans; Neon/Carbon
+and Claude on eligible plans. Grok Build: prefer Composer and Grok's included pool; third-party models
+consume prepaid credits at list rates even with a subscription. Ember's free promotion has ended.
+Use standard speed, avoid Fast/Max context/paid overage unless explicitly authorized; no automatic paid
+model switches. A profile alternative may be more expensive at API list price but cheaper within an
+already-authorized subscription. Model eligibility is not spending authorization.
+
+Orchestrator/Auto are not model IDs. In Antigravity Orchestrator record the actual configured planner
+(model responsible for plan and final review) and its actual effort, disclose the configured executor
+in the PR. The planner owns unresolved judgement and verification; the executor only follows its pinned
+plan. Record in-session review as a self-review pass per AGENTS.md Independent review, and never invent unknown model provenance. For security
+work, use an explicitly eligible model for implementation as well as planning.
+Only declare vision if this session can actually inspect images. For Grok Build plans fixed at Medium,
+declare that effort before selecting; Composer has no adjustable effort and uses `fixed` (not
+`none`, which would misleadingly imply no reasoning).
 
 ### Launchers and `/next`
 
 A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
 one model pinned to the requested tier. Selection then returns only tickets whose Run line names that model
-as override, primary or economical choice. The launcher takes the effort from that slot with
+as override, primary or an economical choice. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
 ticket that recommends another model, and records the same model and effort in the claim. The stronger
 fallback slot is for escalating a ticket that is already claimed, never for a fresh claim. A `Med` ticket whose
 profile lists neither GLM-5.3 nor another model the launcher runs (for example `secure`, `ui`, `research`)
 is left to a direct client that runs a recommended model.
 
-A direct client follows the Run line: launch the primary model at its effort, or the economical alternative.
-If its own model is not listed for the ticket, it stops before claiming and reports the recommendation.
+A direct client declares its actual model and available capabilities before requesting a packet.
+Claude Code supports a repository-native `/next` skill and read-only `SessionStart`/`PostModelSwitch`
+metadata hooks (see [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)).
+The hooks report the configured model, not an attestation of the executor of every turn; the current
+Bash effort is available via `python3 -I scripts/claude-runtime.py --effort`. If the runtime metadata
+is missing, stale or not the actual executor, confirm using the native UI or stop. Other cloud clients
+use their actual runtime context or native model/effort UI. A separate local launcher is not required;
+all existing claim checks and native permission decisions still apply.
+For automatic selection, `TRIPVENTORY_MODELS` is required; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
+capabilities. The selector skips incompatible tickets in the requested tier in the same selection, never
+relaxing dependencies, lanes or capabilities. The claim still enforces the required effort. A named ticket that is incompatible must not be claimed.
+If no eligible ticket exists, stop; never retry an uncertain claim or switch tiers automatically.
 
 ### Cost per accepted PR, not per token
 
@@ -187,7 +243,7 @@ If its own model is not listed for the ticket, it stops before claiming and repo
   higher or its estimated cost per merged PR at least 25 % lower at an equal or better first-pass rate.
   Record the report in the PR that changes the table. There is no dashboard, store or scheduled job.
 
-### Sources (read 2026-12-19; third-party unless stated)
+### Sources (read 2026-12-20; third-party unless stated)
 
 - Claude models, prices and effort levels: Anthropic API reference bundled with Claude Code (cached
   2026-11-03) and <https://platform.claude.com/docs/en/about-claude/pricing>
@@ -205,3 +261,16 @@ If its own model is not listed for the ticket, it stops before claiming and repo
   <https://docs.z.ai/guides/vlm/glm-5.3-flash>; price: <https://openrouter.ai/z-ai/glm-5.3>
 - Grok 4.7: <https://docs.x.ai/docs/models/grok-4.7>, <https://www.eesel.ai/blog/grok-4-7-pricing>
 - OpenCode Go plan contents: <https://opencode.ai/console/go>, <https://www.bitdoze.com/opencode-go-plan/>
+
+- Current client availability and model/effort definitions (official, checked 2026-12-20):
+  <https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt>,
+  <https://developers.openai.com/api/docs/models>, <https://platform.claude.com/docs/en/models/overview>,
+  <https://antigravity.google/docs/models/>, <https://docs.cloud.google.com/gemini/platform/models/gemini/helium>,
+  <https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/>,
+  <https://docs.grok.com/build/agents-window/help/models-and-usage/available-models>,
+  <https://docs.grok.com/build/agents-window/models-and-pricing>,
+  <https://docs.grok.com/build/agents-window/models/cursor-composer-2-5>,
+  <https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-5>,
+  <https://docs.grok.com/developers/grok-4-7>,
+  <https://docs.grok.com/build/agents-window/models/muse-ember-1-1>,
+  <https://docs.grok.com/build/agents-window/models/muse-wonder>.

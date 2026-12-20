@@ -50,7 +50,7 @@ run_bl() {
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
-unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS
+unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
@@ -629,6 +629,12 @@ for broken in 's/| Model X | `gemini-4-hydrogen` | yes/| Model X | `gemini-4-hyd
   sed "$broken" "$tmp/guide.md" >"$tmp/broken.md"
   if MODEL_GUIDE_FILE="$tmp/broken.md" dispatch --doctor >"$tmp/err" 2>&1; then echo "accepted guide: $broken"; exit 1; fi
   grep -Eq 'profile ui|model guide' "$tmp/err"
+done
+# Every alternative is validated, and a fallback cannot be smuggled in as a fresh choice.
+for alternatives in 'Model X · medium; Model A · high' 'Model X · medium; Model C · high' \
+    'Model X · medium; Model X · medium' 'Model X · medium;' 'Model X · medium; Model Q · medium'; do
+  sed "s/Model X · medium | Model C · high/$alternatives | Model C · high/" "$tmp/guide.md" >"$tmp/bad-alternatives.md"
+  MODEL_GUIDE_FILE="$tmp/bad-alternatives.md" expect_rejected 2 --doctor
 done
 # Claim time: model, effort and capabilities must match the ticket. Missing declarations are refused, never assumed.
 { cat "$tmp/tickets.md"; printf '\n### TV-984 - Screen\n**PLANNED** · Low · XS · P0 · Depends: none · Lanes: ui/d\n- **Run:** ui · Why: screenshot judgement.\n'; } >"$BACKLOG_FILE"
