@@ -118,6 +118,8 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-time-machine-era-slider")).isVisible()
         assertThat(page.locator("#explore-time-machine-era-label")).containsText("2021")
         assertThat(page.locator("#explore-time-machine-summary")).containsText("1")
+        assertThat(page.locator("#explore-bulk-select")).hasCount(0)
+        assertThat(page.locator("#explore-bulk-bar")).hasCount(0)
         captureTimeMachine()
 
         // Scrub Time Machine slider back to All time and verify count restores to 2.
@@ -127,6 +129,9 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
 
         page.locator("#explore-time-machine-close").clickComposeInMainList()
         assertThat(bar).hasCount(0)
+        if (requireNotNull(page.viewportSize()).width >= 840) {
+            assertThat(page.locator("#explore-bulk-select")).isVisible()
+        }
     }
 
     @Test

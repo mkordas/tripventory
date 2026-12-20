@@ -202,6 +202,9 @@ internal fun ExploreMapScreen(
     val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
     actionSession.onBeen = onCheckIn
     actionSession.afterChange = refreshOfflineQueue
+    LaunchedEffect(uiState.timeMachineActive) {
+        if (uiState.timeMachineActive) actionSession.stopSelecting()
+    }
 
     var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
     var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
@@ -596,7 +599,8 @@ internal fun ExploreMapScreen(
             }
         }
 
-        CompositionLocalProvider(LocalExploreActions provides actionSession) {
+        // Don't expose live Want/Been actions on a historical map snapshot.
+        CompositionLocalProvider(LocalExploreActions provides actionSession.takeUnless { uiState.timeMachineActive }) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide) {
@@ -1039,7 +1043,9 @@ private fun ExploreInteractiveMapPane(
         ExplorePlacePreview(
             place = place,
             detail = previewDetail,
-            snapshot = uiState.stateSnapshot,
+            snapshot = if (uiState.timeMachineActive) {
+                uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
+            } else uiState.stateSnapshot,
             distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds),
             onRetryDetail = if (previewFailed) {
                 {
