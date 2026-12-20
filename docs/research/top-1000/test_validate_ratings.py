@@ -244,7 +244,11 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual([], manifest.chunks([]))
 
     def test_committed_manifest_and_batches_validate(self):
-        owner, _ = ratings.validate(ROOT)
+        owner, rows = ratings.validate(ROOT)
+        # Every delivered batch is complete; absent future files are allowed until ranking.
+        for path in (ROOT / "ratings").glob("*.tsv"):
+            if path.name != "manifest.tsv":
+                ratings.check_batch_coverage(owner, rows, path.stem)
         batches = {}
         for key, batch in owner.items():
             batches.setdefault(batch, []).append(key)

@@ -157,7 +157,7 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
   - exactly one valid manifest reseed target for each SEEDED shortlist row
   - one rubric version across all files
   Use `--batch attractions-02` (or the delivered batch name) to additionally require every manifest row owned by that batch. Missing other, not-yet-delivered batches do not fail this check.
-  The Top 1000 research workflow runs it through its unit tests.
+  The Top 1000 research workflow runs it through its unit tests, including complete coverage of every committed batch file.
 
 ### Consistent rankings while recalibration is underway
 
