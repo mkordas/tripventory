@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:542": {
+      "owner": "app542-2127-1797802134513",
+      "key": "pr:542",
+      "operation": "performance:atlas-culling-miter",
+      "expectedHead": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
+      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
+      "acquiredAt": "2026-12-20T21:28:55.352Z",
+      "leaseUntil": "2026-12-20T21:48:55.352Z"
+    }
+  }
 }
