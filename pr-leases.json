@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:589": {
-      "owner": "dot-absolute-rating-calibration-1797795839970",
-      "key": "pr:589",
-      "operation": "absolute-rating-calibration",
-      "expectedHead": "68c2dfbd19203dd51cbe2654801a1cf47a2054b9",
-      "baseHead": "e49bf4afff1bd1ca42175c786d5bfb1e23d5fb86",
-      "acquiredAt": "2026-12-20T19:44:01.661Z",
-      "leaseUntil": "2026-12-20T20:04:01.661Z"
-    }
-  }
+  "leases": {}
 }
