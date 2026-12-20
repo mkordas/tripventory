@@ -123,6 +123,28 @@ class RatingBatchTest(unittest.TestCase):
         self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Re-scored as seed:sight:alpha."))
         self.check()
 
+    def test_exact_reviewed_seed_aliases_cannot_be_rated_or_marked_unknown(self):
+        self.write("manifest", "batch\tplace_key\n" + "\n".join([
+            "attractions-01\tcandidate:alpha", "attractions-01\tcandidate:unesco-123",
+            "attractions-01\tcandidate:beta", "attractions-01\tcandidate:gamma",
+            "reseed-01\tseed:unesco:123", "reseed-01\tseed:curated:beta",
+        ]))
+        seeds = self.root / "approved.tsv"
+        seeds.write_text("place_key\tpreview_id_override\nunesco:123\talpha\ncurated:beta\t\n")
+        for key in ("candidate:alpha", "candidate:unesco-123", "candidate:beta"):
+            for status in ("RATED", "UNKNOWN"):
+                self.batch("attractions-01", row(key, status=status))
+                with self.assertRaisesRegex(ratings.RatingError, "exact reviewed identity must be SEEDED"):
+                    ratings.validate(self.root, seed_catalogue=seeds)
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="See seed:curated:beta."))
+        with self.assertRaisesRegex(ratings.RatingError, "exact reviewed identity must be SEEDED"):
+            ratings.validate(self.root, seed_catalogue=seeds)
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="See seed:unesco:123."),
+                   row("candidate:unesco-123", status="SEEDED", note="See seed:unesco:123."),
+                   row("candidate:beta", status="SEEDED", note="See seed:curated:beta."),
+                   row("candidate:gamma"))
+        ratings.validate(self.root, seed_catalogue=seeds)
+
     def test_rank_refuses_partial_coverage_then_ranks_with_ties(self):
         self.batch("attractions-01", row("candidate:alpha"),
                    row("candidate:beta", status="SEEDED", note="Re-scored as seed:sight:sagrada-familia."))

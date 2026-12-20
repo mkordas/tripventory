@@ -90,6 +90,40 @@ def load_manifest(path):
     return owner
 
 
+def load_known_seed_aliases(path, owner):
+    """Only explicit reviewed identities, never a fuzzy name or wider UNESCO property."""
+    aliases = {}
+    if not path.is_file():
+        return aliases
+    with path.open(encoding="utf-8", newline="") as file:
+        for seed in csv.DictReader(file, delimiter="\t"):
+            key = seed["place_key"]
+            target = f"seed:{key}"
+            if target not in owner:
+                continue
+            kind, slug = key.split(":", 1)
+            candidates = [seed.get("preview_id_override", "")]
+            if kind == "curated":
+                candidates.append(slug)
+            elif kind == "unesco":
+                candidates.append(f"unesco-{slug}")
+            for candidate in filter(None, candidates):
+                alias = f"candidate:{candidate}"
+                if alias not in owner:
+                    continue
+                if alias in aliases and aliases[alias] != target:
+                    raise RatingError(f"ambiguous explicit seed alias: {alias}")
+                aliases[alias] = target
+    return aliases
+
+
+def check_known_seed_alias(row, aliases):
+    target = aliases.get(row["place_key"])
+    if target and (row["status"] != "SEEDED" or
+                   SEED_KEY.findall(row["note"]) != [target]):
+        raise RatingError(f'{row["place_key"]}: exact reviewed identity must be SEEDED as {target}')
+
+
 def check_row(name, row, owner, anchor_ids, anchors):
     key, status = row["place_key"], row["status"]
     where = f"{name}: {key}"
@@ -178,10 +212,17 @@ def ranking(rows, owner, subject):
     return result
 
 
-def validate(root=ROOT):
+def validate(root=ROOT, seed_catalogue=None):
     anchor_ids, anchors = load_anchors(root / "rating-anchors-v04.tsv")
     owner = load_manifest(root / "ratings" / "manifest.tsv")
-    return owner, load_batches(root / "ratings", owner, anchor_ids, anchors)
+    rows = load_batches(root / "ratings", owner, anchor_ids, anchors)
+    if seed_catalogue is None and root == ROOT:
+        seed_catalogue = ROOT.parents[2] / "backend/src/main/resources/catalogue/approved-sight-score-seeds.tsv"
+    if seed_catalogue is not None:
+        aliases = load_known_seed_aliases(seed_catalogue, owner)
+        for row in rows:
+            check_known_seed_alias(row, aliases)
+    return owner, rows
 
 
 def main(argv=None):
