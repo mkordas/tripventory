@@ -622,17 +622,20 @@ def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
             pairs[stack.pop()] = i
     helpers = {}
     declarations = set()
+    declaration_counts = {}
     for i in range(start, end - 2):
         if tokens[i] != "fun" or tokens[i + 2] != "(" or i + 2 not in pairs:
             continue
         declarations.add(i + 1)
+        name = tokens[i + 1]
+        declaration_counts[name] = declaration_counts.get(name, 0) + 1
         j = pairs[i + 2] + 1
         if j < end and tokens[j] == ":":
             j += 1
             while j < end and tokens[j] not in ("{", "}", "=", "fun", "val", "var", "("):
                 j += 1
         if j < end and tokens[j] == "{" and j in pairs:
-            helpers[j] = (tokens[i + 1], pairs[j])
+            helpers[j] = (name, pairs[j])
     if not helpers:
         return set(checkpoint_offsets)
 
@@ -646,7 +649,9 @@ def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
     for i in range(start, end - 1):
         name = tokens[i]
         targets = by_name.get(name, ())
-        if i not in declarations and len(targets) == 1 and tokens[i + 1] in ("(", "{") and tokens[i - 1] != ".":
+        if i not in declarations and len(targets) == declaration_counts.get(name) == 1 and (
+            tokens[i + 1] in ("(", "{") and tokens[i - 1] != "."
+        ):
             edges.setdefault(scope(i), set()).add(targets[0])
     reachable, pending = {None}, [None]
     while pending:

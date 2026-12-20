@@ -104,6 +104,18 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("No scenario for flight-list-phone", result.stderr)
 
+    def test_expression_overload_does_not_reach_block_overload(self):
+        source = """
+            @Test fun currentPhoneFixture() {
+                fun helper() = Unit
+                fun helper(mode: Int) { captureEvidence("flight-list-phone") }
+                helper()
+            }
+        """
+        result = self.run_source("flight-list-phone", source, "--check-owners")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("No scenario for flight-list-phone", result.stderr)
+
     def test_expression_body_does_not_assign_sibling_capture(self):
         for member in ("private fun helper()", "val helper = run"):
             with self.subTest(member=member):
