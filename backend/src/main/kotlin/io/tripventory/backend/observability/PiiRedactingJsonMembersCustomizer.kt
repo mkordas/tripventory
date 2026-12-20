@@ -39,8 +39,12 @@ object PiiRedactor {
     private const val REDACTED_BOOKING = "[redacted]"
 
     // Separators between values: plain punctuation, "+" and "/" (paths), and their percent-encoded forms.
-    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20)|2[cC]|26)"""
+    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20)|2[cC]|26|3[bB]|7[cC])"""
     private const val SEPARATOR = """(?:\s|,|;|&|\+|/|\||$ENCODED_SEPARATOR)+"""
+    private const val PNR_SEPARATOR =
+        """(?:[\s:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
+    private const val PNR_LABEL =
+        """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
@@ -48,7 +52,7 @@ object PiiRedactor {
 
     /** Public share links and similar bearer-like tokens, raw or percent-encoded, with any case. */
     private val SHARE_TOKEN = Regex("""(?i)\b(?:tvs_snap|tvs|share|snap)(?:_|%5F)[A-Za-z0-9_%-]{20,}""")
-    private val BEARER = Regex("""(?i)\bBearer(?:\s+|:\s*)["']?[A-Za-z0-9._~+/=:%-]+["']?""")
+    private val BEARER = Regex("""(?i)\bBearer(?:\s+|:\s*|(?:%20|%3[Aa])+)["']?[A-Za-z0-9._~+/=:%-]+["']?""")
 
     // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.
     private val EMAIL = Regex("""[\p{L}\p{N}._%+'!#$*^`{|}~-]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}""")
@@ -59,23 +63,17 @@ object PiiRedactor {
     )
 
     // Decimal-comma pairs need four or more decimals, so "1,000 2,000" (thousands) is not touched.
-    private val DECIMAL_COMMA_PAIR = Regex(
-        """(?<![\d,])$DECIMAL_COMMA$DEGREES(?:\s*[;|]\s*|\s+|\s*,\s+)$DECIMAL_COMMA$DEGREES"""
-    )
+    private val DECIMAL_COMMA_PAIR = Regex("""(?<![\d,])$DECIMAL_COMMA$DEGREES$SEPARATOR$DECIMAL_COMMA$DEGREES""")
 
-    // A single latitude or longitude value with its own label (English and Polish), raw or percent-encoded.
+    // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
-        """(?iu)((?<![\p{L}])(?:lat|latitude|lon|lng|long|longitude|szerokość|długość)(?![\p{L}])\s*(?:[=:]|%3[Dd]|%3[Aa])?\s*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
+        """(?iu)((?<!\p{L})(?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?)(?!\p{L})""" +
+            """(?:\.?\s*(?:geograficzna|geogr)\.?|\.)?\s*(?:[=:]|%3[Dd]|%3[Aa])?\s*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
     )
 
-    // Booking references after "PNR": optional label word, any common separator (including brackets, quotes,
-    // guillemets, "_" and percent-encoded forms), then exactly six alphanumerics. "PNRABC123" is covered too.
-    private val PNR = Regex(
-        """(?i)(\bPNR(?:[\s:=#/.'"‘’“”„«»\[\](){}_+|-]|%(?:20|3[AaDd]|5[BbDd]|22|27|2[Bb]|5[Ff]))*""" +
-            """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is)""" +
-            """(?![A-Za-z0-9])(?:[\s:=#/.'"‘’“”„«»\[\](){}_+|-]|%(?:20|3[AaDd]|5[BbDd]|22|27|2[Bb]|5[Ff]))*)?)""" +
-            """[A-Z0-9]{6}(?![A-Za-z0-9])"""
-    )
+    // Booking references after "PNR" or a reference label: any run of label words and common separators (brackets,
+    // quotes, guillemets, "_", ",", ";", "<>", "|" and percent-encoded forms), then exactly six alphanumerics.
+    private val PNR = Regex("""(?i)(\bPNR$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9]{6}(?![A-Za-z0-9])""")
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
     private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")

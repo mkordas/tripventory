@@ -49,6 +49,20 @@ class ProductionLoggingCorrelationIntegrationTest {
 
     private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
 
+    @Test
+    fun authorizationAndLiveLinkHeaderValuesNeverReachTheLog(output: CapturedOutput) {
+        val requestId = UUID.randomUUID().toString()
+        val request = HttpRequest.newBuilder(URI.create("http://localhost:$port/test/echo?tag=headers"))
+            .header("X-Request-Id", requestId)
+            .header("Authorization", "Bearer HdrSecretAuthValue0123456789")
+            .header("Tripventory-Live-Link", "live-HdrSecretLinkValue0123456789")
+            .GET()
+            .build()
+        client.send(request, HttpResponse.BodyHandlers.ofString())
+        lineFor(output, requestId, "echo tag=headers ")
+        assertFalse(output.toString().contains("HdrSecret"), "header values must never be logged")
+    }
+
     private fun ecsLines(output: String): List<JsonNode> =
         output.lineSequence().filter { it.startsWith("{\"@timestamp\"") }.map { objectMapper.readTree(it) }.toList()
 
