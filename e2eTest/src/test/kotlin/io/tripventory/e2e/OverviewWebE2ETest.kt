@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -808,6 +809,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val undo = moment.locator("#ink-in-undo")
         assertThat(page.locator("#entity-visit").first()).isVisible()
         assertThat(undo).isEnabled()
+
+        // Reject the first real delete request; a failed Undo must keep the saved visit and controls.
+        var rejectFirstDelete = true
+        page.route("**/api/v1/visits/*") { route ->
+            if (route.request().method() == "DELETE" && rejectFirstDelete) {
+                rejectFirstDelete = false
+                route.fulfill(Route.FulfillOptions().setStatus(409).setContentType("application/json").setBody("{}"))
+            } else {
+                route.resume()
+            }
+        }
+        val denied = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().contains("/api/v1/visits/") && it.status() == 409 },
+        ) { undo.clickCompose() }
+        assertEquals(409, denied.status())
+        assertThat(moment.locator("#ink-in-undo-error")).isVisible()
+        assertThat(page.locator("#entity-visit").first()).isVisible()
+        assertThat(undo).isEnabled()
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+
+        // Retry reaches the real service, then prove the record is gone both now and after reload.
         undo.clickCompose()
         assertThat(moment).hasCount(0)
         assertThat(page.locator("#entity-no-visits")).isVisible()
