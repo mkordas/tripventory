@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:557": {
-      "owner": "dot-fix-atlas-colosseum-fixture-1797776348048",
-      "key": "pr:557",
-      "operation": "fix-atlas-colosseum-fixture",
-      "expectedHead": "c2387bb45de5f14cf08607e8440dfb5e544461d0",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:19:10.325Z",
-      "leaseUntil": "2026-12-20T14:39:10.325Z"
-    }
-  }
+  "leases": {}
 }
