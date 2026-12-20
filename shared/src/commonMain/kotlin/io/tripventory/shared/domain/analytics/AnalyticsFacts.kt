@@ -2,7 +2,7 @@ package io.tripventory.shared.domain.analytics
 
 import io.tripventory.shared.domain.wrapped.WrappedSpan
 
-enum class AnalyticsKind { COUNTRY, AIRPORT, CITY, UNESCO, SIGHT }
+enum class AnalyticsKind { COUNTRY, AIRPORT, CITY, UNESCO, SIGHT, FLIGHT }
 
 enum class AnalyticsDatePrecision {
     EXACT_INSTANT,

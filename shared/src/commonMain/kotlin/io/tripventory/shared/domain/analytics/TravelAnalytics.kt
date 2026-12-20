@@ -84,7 +84,7 @@ data class AnalyticsEntityItem(
     val stays: Int,
     val staysAtLeast: Boolean,
     val movements: Int?,
-    val firstDay: LocalDate?,
+    override val firstDay: LocalDate?,
     val lastDay: LocalDate?,
     val unknownReason: AnalyticsUnknownReason?,
     val sourceRef: AnalyticsSource?,
@@ -115,7 +115,7 @@ object TravelAnalytics {
         today: LocalDate,
     ): AnalyticsSummary {
         val range = effectiveRange(facts, period)
-        val kindSummaries = AnalyticsKind.entries.map { kind ->
+        val kindSummaries = AnalyticsKind.entries.filter { it != AnalyticsKind.FLIGHT }.map { kind ->
             kindSummary(facts, kind, period, range)
         }
         val flightSummary = flightSummary(facts, range)
@@ -275,6 +275,7 @@ object TravelAnalytics {
     private fun continentSummary(
         facts: AnalyticsFacts,
         range: WrappedRange?,
+        period: AnalyticsPeriod,
     ): AnalyticsContinents {
         val countries = facts.evidence
             .filter { it.kind == AnalyticsKind.COUNTRY }
@@ -462,7 +463,7 @@ object TravelAnalytics {
             crossing.isNotEmpty() -> crossing
             else -> evidence
         }
-        val datedSelected = selected.filterNotNullBy { it.span }
+        val datedSelected = selected.mapNotNull { it.span }
         val exactDays = inside.filter { it.exactDays }.mapNotNull { it.span }
         val coarse = inside.filter { it.span != null && !it.exactDays }
         val movements = if (kind == AnalyticsKind.AIRPORT) inside.size else null
@@ -473,8 +474,8 @@ object TravelAnalytics {
             stays = exactDayRuns(exactDays) + coarse.size,
             staysAtLeast = coarse.isNotEmpty(),
             movements = movements,
-            firstDay = datedSelected.minOfOrNull { it.span.start },
-            lastDay = datedSelected.maxOfOrNull { it.span.end },
+            firstDay = datedSelected.minOfOrNull { it.start },
+            lastDay = datedSelected.maxOfOrNull { it.end },
             unknownReason = when {
                 entityStatus == AnalyticsStatus.FIRST_UNKNOWN -> AnalyticsUnknownReason.CROSSES_START
                 entityStatus == AnalyticsStatus.NEW && evidence.any { it.span == null } ->
@@ -482,7 +483,8 @@ object TravelAnalytics {
                 else -> null
             },
             sourceRef = selected.minWithOrNull(
-                compareBy<AnalyticsEvidence> { it.span?.start ?: LocalDate.MAX }
+                compareBy<AnalyticsEvidence> { it.span == null }
+                    .thenBy { it.span?.start }
                     .thenBy { it.source.kind }
                     .thenBy { it.source.id },
             )?.source,
@@ -512,5 +514,3 @@ object TravelAnalytics {
     }
 }
 
-private fun <T : Any> List<T>.filterNotNullBy(selector: (T) -> WrappedSpan?): List<T> =
-    filter { selector(it) != null }

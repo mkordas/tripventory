@@ -277,6 +277,8 @@ class TravelAnalyticsTest : FunSpec({
 
         assertEquals(2, summary.flights.count)
         assertEquals(1, summary.flights.possibleDuplicates)
+        assertEquals(2, rows.size)
+        assertEquals(AnalyticsKind.entries.filter { it != AnalyticsKind.FLIGHT }, summary.kinds.map { it.kind })
         assertTrue(rows.all { (it as AnalyticsFlightItem).possibleDuplicate })
 
         val coarse = AnalyticsFacts(
