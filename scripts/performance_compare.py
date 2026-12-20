@@ -60,6 +60,8 @@ NON_BENCHMARK_FILES = frozenset({
     "scripts/test-backlog-item.sh",
     "scripts/next-local.zsh",
     "scripts/next-workflow.sh",
+    "scripts/preflight.py",
+    "scripts/tests/test_preflight.py",
     "scripts/tests/test_next_local.py",
 })
 # Comparator code and policy fixtures are validated by Python tests and the

@@ -11,7 +11,7 @@ Rules shared by everything below:
 
 ## Experience Intelligence
 
-Experience Intelligence is structured visit guidance for an attraction, keyed by its canonical attraction ID. It answers "when and how do I get the experience people come for?" Storage is a static TSV under `catalogue/experience/` of at most 512 KB (TV-1035).
+Experience Intelligence is structured visit guidance for an attraction, keyed by its canonical attraction ID. It answers "when and how do I get the experience people come for?" Storage is static TSV shards under `catalogue/experience/`, each at most 512 KB (TV-1035).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -29,16 +29,21 @@ Experience Intelligence is structured visit guidance for an attraction, keyed by
 | `photo_tip` | localized key, optional | One factual tip, e.g. the light direction |
 | `source`, `verified_on` | URL, date | One per non-empty field group |
 
-The twelve calibration anchors in the rating guide carry the first evidence. Research batches follow the Top Sights collection order (TV-1036, TV-1037). The UI is one collapsed "Plan your visit" section on place detail (TV-1038). It is hidden when no verified field exists.
+The twelve calibration anchors in the rating guide carry the first evidence. Research batches follow the Top Sights collection order in batches of 60:
+
+- 1–120: TV-1036, TV-1037
+- 121–480: TV-1080 to TV-1085
+
+Beyond 480, a new batch ticket is added only when the official ranking has more rated places than the covered range. The UI is one collapsed "Plan your visit" section on place detail (TV-1038). It is hidden when no verified field exists.
 
 ### Storage and API contract (TV-1035)
 
-- **Files.** `backend/src/main/resources/catalogue/experience/experience.tsv`, UTF-8, tab-separated, with this exact header:
+- **Files.** One shard per batch under `backend/src/main/resources/catalogue/experience/`: `anchors.tsv` from TV-1035, then one file per guide batch named after its lane (`top-001-060.tsv`, `top-061-120.tsv`, …). Each is UTF-8, tab-separated, with this exact header:
   `attraction_id	best_months	avoid_months	best_time_of_day	typical_duration_min	signature_experience	signature_conditions	weather_sensitivity	crowd_sensitivity	reservation	access	detour_worthiness	photo_tip	source	verified_on`
-  Localized keys resolve in `catalogue/experience-i18n/<locale>.properties` in all seven locales, read with `Utf8Properties.parseStrict`.
+  Localized keys resolve in `catalogue/experience-i18n/<shard>/<locale>.properties`, one directory per shard with its own `translation-state.tsv`, in all seven locales, read with `Utf8Properties.parseStrict`. A batch therefore writes only its own files, and parallel batch PRs never touch the same file.
 - **Grammar.** Month ranges are `m-m` or `m`, comma-separated, months 1–12. A wrap such as `11-2` is allowed, and ranges must not overlap. `typical_duration_min` is `a-b` with `0 < a ≤ b ≤ 1440`. Enum sets are `|`-separated, sorted and unique. `source` is one or more `https://` URLs separated by `|`. `verified_on` is an ISO date that is not in the future.
 - **Empty means unknown.** An empty cell is unknown and is never defaulted. A row needs `source` and `verified_on` as soon as any field is non-empty.
-- **Loader.** `ExperienceCatalogue` validates at startup. It fails the build test on an unknown `attraction_id` (not an ACTIVE attraction), a duplicate ID, a bad grammar or enum, a missing locale key, or a file over 512 KB.
+- **Loader.** `ExperienceCatalogue` validates at startup. It reads every shard in file-name order. It fails the build test on an unknown `attraction_id` (not an ACTIVE attraction), an ID in two shards (naming both files), a key defined in two shard directories, a bad grammar or enum, a missing locale key, or a file over 512 KB.
 - **API.** `GET /api/v1/places/{id}/experience` returns `ExperienceGuideDto`, or `204` when no verified field exists. Every field in the DTO is nullable. `sourceUrls` and `verifiedOn` are always present. The DTO lives in `shared/api/ExperienceApiModels.kt`. The endpoint is public catalogue data, so it needs no user scope.
 - **Staleness.** None for experience facts: seasons do not expire. A research batch re-verifies a row when its `verified_on` is more than 36 months old.
 
@@ -59,7 +64,7 @@ Every fact is tri-state (`YES`, `NO` or `UNKNOWN`) or a bounded value, each with
 
 ### Storage and API contract (TV-1040)
 
-- **File.** `backend/src/main/resources/catalogue/airport-knowledge/airport-knowledge.tsv` in long format, one fact per row, with this exact header:
+- **Files.** One shard per batch under `backend/src/main/resources/catalogue/airport-knowledge/` (`anchors.tsv` from TV-1040, then `top-001-050.tsv`, `top-051-100.tsv` and `top-101-200.tsv`), in long format, one fact per row, each with this exact header:
   `iata	fact	value	source	verified_on`
 - **Fact codes and value types:**
 
@@ -69,26 +74,38 @@ Every fact is tri-state (`YES`, `NO` or `UNKNOWN`) or a bounded value, each with
   | `MIN_CONNECTION_MIN` | integer 10–360 |
   | `AIRSIDE_LOUNGES` | integer 0–200 |
   | `CITY_RAIL_MIN` | integer 1–240 |
-  | `ARCHITECTURE`, `SIGNATURE_AMENITY` | localized key in `catalogue/airport-knowledge-i18n/<locale>.properties` |
+  | `ARCHITECTURE`, `SIGNATURE_AMENITY` | localized key in `catalogue/airport-knowledge-i18n/<shard>/<locale>.properties` |
 
 - **Unknown is a missing row.** `UNKNOWN` is never written: an absent row is the unknown state.
 - **Staleness at read time.** A fact whose `verified_on` is more than 24 months before the request date is returned as unknown, with `stale = true`. The clock is injected, so tests pin the date.
-- **Loader.** `AirportKnowledgeCatalogue` fails the build test on an IATA code that resolves to no ACTIVE airport, a duplicate `(iata, fact)`, a value outside its type, a missing locale key, or a file over 512 KB.
+- **Loader.** `AirportKnowledgeCatalogue` reads every shard in file-name order. It fails the build test on an IATA code that resolves to no ACTIVE airport, a duplicate `(iata, fact)` within or across shards, a value outside its type, a missing locale key, or a file over 512 KB.
 - **API.** `GET /api/v1/airports/{iata}/knowledge` returns `AirportKnowledgeDto(facts: List<AirportFactDto>)`. Each fact carries `code`, `value`, `sourceUrls`, `verifiedOn` and `stale`. The DTO lives in `shared/api/AirportKnowledgeApiModels.kt`.
 
 Sources are the airport operator, a civil-aviation authority or a government page. Agents enter them manually with a URL. OpenStreetMap-derived values need the ODbL handling recorded in the data-source register (TV-1008). Community contributions are deferred; there are no user edits in v1.
 
 ## Airport Passport
 
-The airport card becomes a passport page (TV-1043). Its sections:
+The airport card becomes a passport page (TV-1043). It fixes defect D13, so it is a release item. It uses only data that exists at release; later sections plug into fixed slots and stay hidden until their data exists.
 
-- **Stamp header:** code, name, rarity, first and latest visit.
-- **Your visits by kind:** take-off, landing, transit, stay. Kinds with zero count are hidden.
-- **Knowledge facts:** from the engine above.
-- **Compact strip:** weather and local time.
-- **Details disclosure:** time-zone ID and status.
+Sections, top to bottom:
 
-The personal ordinal ("your 12th airport") appears only when every earlier flight has a date.
+| Slot | Content | Ticket | Hidden when |
+|---|---|---|---|
+| 1. Stamp header | IATA code as the stamp, name, the rarity chip (existing `RarityTier` accent), first and latest visit date | TV-1043 | never |
+| 2. Your visits by kind | take-off, landing, transit and stay counts as explorable chips; a chip opens the matching flight list | TV-1043 | the kind's count is 0 |
+| 3. Airport score | the shared score profile, with "No. 3 of 181 rated airports" | TV-1097 | not rated: one line, "Not rated yet" |
+| 4. Crown Jewel | a badge with the member's cited reason | TV-1098 | not a member |
+| 5. Knowledge facts | grouped as in the knowledge table above, with the source date in a disclosure | TV-1049 | no fresh fact |
+| 6. Compact strip | weather and local time on one line | TV-1043 | the data is unavailable |
+| 7. Details disclosure | time-zone ID, lifecycle status and coordinates | TV-1043 | never (collapsed) |
+
+Layout rules:
+
+- **Phone (< 600 dp).** One column. The stamp header is at most 30 % of the first viewport at 390 × 844.
+- **Wide (≥ 840 dp).** Two columns: slots 1, 2 and 6 on the left, slots 3–5 on the right, and the details across the bottom.
+- **Reference.** It reuses the Logbook timeline cards and the Quick Capture action list (design audit "Reusable references"). There is one accent, the rarity colour of the airport. Cards sit on `surfaceContainerLow`.
+- **No ordinal by default.** The personal ordinal ("your 12th airport") appears only when every earlier flight has a date.
+- **Raw identifiers stay out of the main view.** Raw time-zone IDs and "Active" never appear outside the details disclosure.
 
 ## Airport scores (TV-1033)
 
@@ -98,6 +115,8 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 - **Ranking view.** `current_airport_score` ranks only ACTIVE `AIRPORT` entities. Airports never rank against attractions, and the attraction view is unchanged byte for byte.
 - **Seeds.** `catalogue/approved-airport-score-seeds.tsv` uses the attraction seed header with `place_key = airport:<IATA>`. The seed runner adopts rows exactly as TV-902 adopts attraction seeds.
 - **Read path.** `JdbcPublishedAirportScores` is read-only and returns `PublishedSightScore` (the shared DTO, reused) for airport entity cards.
+- **One published source.** As for attractions (TV-1092), `current_airport_score` ranks only `repository_managed IS TRUE` rows, and the seed runner deletes repository rows that left the seed file in the same transaction. Nothing outside the seed file is published.
+- **Publication.** TV-1096 writes the validated airport batches into the seed file in one commit, once every airport batch is complete. TV-1097 adds the score to the offline airport snapshot and the Airport Passport.
 
 ## Crown Jewels
 
@@ -116,3 +135,24 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 - Two members from the same metropolitan area need separate reasons.
 - No TP or rarity change follows from membership. Merging the curation PR is the owner's approval (TV-1044).
 - The candidate pool and its ratings come from the airport rating roadmap in the [rating guide](../research/top-1000/RATING_GUIDE.md#worldwide-rating-roadmap) (TV-1045 to TV-1047).
+- **Product integration (TV-1098).** The frozen edition is bundled as `composeResources/files/catalogue/airport-crown-jewels-1.tsv` (`iata`, `reason_kind`). It becomes `AirportWorldSet.CROWN_JEWELS`, whose members are the listed airports that resolve in the offline airport snapshot. Progress uses the existing `AirportWorldSets.progress`, so it works offline and needs no new endpoint. Reasons are localized keys `airport_crown_jewels.1.<IATA>`. The set appears with the other airport sets and as slot 4 of the Airport Passport.
+
+## Localized catalogue text
+
+Catalogue text written by research agents (experience keys, airport knowledge keys, Crown Jewels reasons and world-sight names) follows one pipeline, so the catalogue grows without ever retranslating what has not changed. `scripts/i18n/catalogue_i18n.py` (TV-1079) implements it.
+
+- **English is the source.** Researchers write only `en.properties`. The other six locales are generated from it.
+- **Translation state.** `translation-state.tsv` sits in each translation unit: a `<catalogue>-i18n/` directory, or `<catalogue>-i18n/<shard>/` for sharded catalogues. Its columns are `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT`, `HUMAN` (a person checked it) or `LEGACY` (present before this pipeline, provenance unknown), and `source_sha256` is the hash of the English text that was translated.
+- **Incremental updates.** `--plan` lists only the `(key, locale)` pairs that need work: the key is new, its English hash changed, or its locale row is missing. A changed English string re-translates that key alone. A deleted key is removed from every locale. Untouched keys are never re-translated, so a batch PR changes only its own keys.
+- **Who translates.** The agent of the batch ticket translates its own keys in the same PR, with no paid translation API. A text-only model may translate, but any of the checks below can fail the PR.
+- **Automated checks (`--check`, run by CI through `scripts/check-changed.sh` for changed i18n files):**
+  - all seven locales hold the same keys, and every value is non-empty
+  - `Utf8Properties.parseStrict` parses every file
+  - placeholders (`{0}`, `{name}`) match the English text exactly
+  - the length is between 0.5× and 2.0× the English length for texts over 20 characters, and within the field cap (signature texts 140 characters, names 80)
+  - every term in `docs/i18n/glossary.tsv` is applied: proper names stay as written, and fixed terms use their approved translation. The glossary changes only in TV-1079 or in a PR of its own, never in a batch PR, so parallel batches never edit it.
+  - no target text equals its English text when it has more than three words, unless the key is listed in its unit's `same-as-source.tsv`, which sits beside `translation-state.tsv`
+  - the characters fit the locale's script, so no Cyrillic or CJK appears in a Latin-script locale by accident
+  - every state row's hash matches the current English text
+- **Sampled review.** The independent reviewer, from a different model family than the translator, reads 5 % of the PR's translated keys per locale, with at least 10, and records the sample and any fixes in the status file. A failed sample sends the whole locale of that PR back.
+- **Gender-neutral and concise.** The [UX rules](../../AGENTS.md) apply: idiomatic, gender-neutral, with no calques.

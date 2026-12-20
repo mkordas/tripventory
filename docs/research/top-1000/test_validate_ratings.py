@@ -109,6 +109,43 @@ class RatingBatchTest(unittest.TestCase):
         with self.assertRaisesRegex(ratings.RatingError, "airport coverage incomplete"):
             ratings.ranking(rows, owner, "airport")
 
+    def seed_alias_fixture(self, seed_row=None, alias_target="seed:sight:old-bridge"):
+        """Two shortlist places, one of them an alias of a seed that only the reseed batch rates."""
+        self.write("manifest", "batch\tplace_key\n" + "\n".join([
+            "attractions-01\tcandidate:alpha", "attractions-01\tcandidate:beta",
+            "reseed-01\tseed:sight:old-bridge"]))
+        self.batch("attractions-01", row("candidate:alpha"),
+                   row("candidate:beta", status="SEEDED", note=f"Re-scored as {alias_target}."))
+        if seed_row is not None:
+            self.batch("reseed-01", seed_row)
+        return self.check()
+
+    def test_alias_of_an_unknown_seed_settles_coverage_and_neither_is_ranked(self):
+        owner, rows = self.seed_alias_fixture(row("seed:sight:old-bridge", status="UNKNOWN",
+                                                  note="No source describes a visit since the 2026 closure."))
+        ranked = [key for _, key, _ in ratings.ranking(rows, owner, "attraction")]
+        self.assertEqual(["candidate:alpha"], ranked)
+
+    def test_alias_of_a_rated_seed_ranks_the_seed_once(self):
+        owner, rows = self.seed_alias_fixture(row("seed:sight:old-bridge", values=("900", "800", "700", "600", "500")))
+        ranked = [key for _, key, _ in ratings.ranking(rows, owner, "attraction")]
+        self.assertEqual(["seed:sight:old-bridge", "candidate:alpha"], ranked)
+
+    def test_alias_still_blocks_until_its_seed_has_a_row(self):
+        owner, rows = self.seed_alias_fixture()
+        with self.assertRaisesRegex(ratings.RatingError, "1 without a row, 1 seeds without a re-score"):
+            ratings.ranking(rows, owner, "attraction")
+
+    def test_alias_of_a_seed_outside_the_manifest_never_settles(self):
+        owner, rows = self.seed_alias_fixture(row("seed:sight:old-bridge", status="UNKNOWN", note="No source."),
+                                              alias_target="seed:sight:not-in-manifest")
+        with self.assertRaisesRegex(ratings.RatingError, "0 without a row, 1 seeds without a re-score"):
+            ratings.ranking(rows, owner, "attraction")
+
+    def test_an_anchor_is_never_unknown(self):
+        self.batch("attractions-02", row("candidate:trevi-fountain", status="UNKNOWN", note="No source."))
+        self.fails("an anchor is always RATED")
+
     def test_exact_ties_share_a_rank(self):
         rows = [dict(zip(ratings.HEADER, line.split("\t"))) for line in (
             row("candidate:alpha"), row("candidate:beta"))]

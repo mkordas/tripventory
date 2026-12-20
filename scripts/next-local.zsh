@@ -3,7 +3,6 @@ emulate -L zsh
 unsetopt xtrace
 setopt ERR_EXIT PIPE_FAIL
 umask 077
-launcher="${0:A}"
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 repo="$HOME/GitHub/tripventory"
 base="$HOME/Library/Application Support/Tripventory CLI"
@@ -14,10 +13,10 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume med|high <katalog> | /quit'
+  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
-valid_tier() { [[ "$1" == med || "$1" == high ]]; }
+valid_tier() { [[ "$1" == low || "$1" == med || "$1" == high ]]; }
 # Keep interactive development lightweight by default. Local checks are an explicit opt-in.
 verify_mode="${TRIPVENTORY_VERIFY_MODE:-ci-only}"
 case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi być ci-only albo local.' ;; esac
@@ -28,7 +27,7 @@ export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # the ticket's Run: line only sets the effort for that model (docs/agent/MODEL_GUIDE.md).
 model_for() {
   case "$1" in
-    med) print -r -- glm-5.3 ;;
+    low|med) print -r -- glm-5.3 ;;
     high) print -r -- gpt-6.2-sol ;;
     *) return 2 ;;
   esac
@@ -57,6 +56,7 @@ if (( ! $# )); then
 fi
 cmd="${1-}"
 tier="${2-}"
+unset ticket fresh_claim
 case "$cmd:$#" in
   /quit:1) exit 0 ;;
   /check:1) ;;
@@ -64,10 +64,7 @@ case "$cmd:$#" in
     [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
     ;;
   /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
-  /claim:3)
-    valid_tier "$tier" || exit 2
-    [[ "$3" =~ '^TV-[0-9]+$' ]] || exit 2
-    ;;
+  /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
   *) usage; exit 2 ;;
 esac
 # A machine can download a render without the selected model being able to inspect it.
@@ -82,7 +79,10 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
 fi
 # Selection and claim see only tickets that recommend this tier's pinned model.
-if valid_tier "$tier"; then export TRIPVENTORY_MODELS="$(model_for "$tier")"; fi
+if valid_tier "$tier"; then
+  unset TRIPVENTORY_FIXED_EFFORT
+  export TRIPVENTORY_MODELS="$(model_for "$tier")"
+fi
 repo="${repo:A}"
 base="${base:A}"
 root="${root:A}"
@@ -128,32 +128,32 @@ mkdir -p -- "$root" "$coord"
 # zsystem flock opens an existing file; append mode creates without truncating.
 : >> "$coord/checkout.lock"
 : >> "$coord/claim.lock"
-if [[ "$cmd" == /claim ]]; then
+claim_pinned() {
   wd="$(pwd -P)"
-  [[ "$wd" == "$root/$tier-"* && "$(git rev-parse --show-toplevel)" == "$wd" ]] ||
+  [[ "$wd" == "$root/$tier-"* && "$(git rev-parse --show-toplevel)" == "$wd" && -z "$(git branch --show-current)" ]] ||
     die 'rezerwacja jest dozwolona tylko we właściwym osobnym katalogu.'
   [[ -z "$(git status --porcelain)" ]] || die 'katalog ma niezapisane zmiany; nie przełączam gałęzi.'
-  zsystem flock -t 45 -f claim_fd "$coord/claim.lock" || die 'inna sesja jeszcze sprawdza rezerwację; spróbuj ponownie.'
+  zsystem flock -t 45 -f claim_fd "$coord/claim.lock" || die 'inna sesja jeszcze sprawdza rezerwację; model nie został uruchomiony.'
   selection="$coord/${wd:t}"
-  [[ -f "$selection/ticket" && "$(<"$selection/ticket")" == "$3" ]] ||
+  [[ -f "$selection/ticket" && "$(<"$selection/ticket")" == "$ticket" ]] ||
     die 'ticket nie jest przypięty do tego uruchomienia /next.'
   [[ ! -e "$selection/claim-attempted" ]] || die 'ten przebieg już próbował zarezerwować zadanie.'
-  metadata="$(bash scripts/backlog-item.sh "$3")"
-  printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Med|High) · ' ||
+  metadata="$(bash scripts/backlog-item.sh "$ticket")"
+  printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Low|Med|High) · ' ||
     die 'ticket nie ma oczekiwanej metryki.'
-  if [[ "$tier" == med ]]; then label='Med'; else label='High'; fi
+  case "$tier" in low) label='Low' ;; med) label='Med' ;; *) label='High' ;; esac
   printf '%s\n' "$metadata" | grep -qE "^\*\*[A-Z_]+\*\* · $label · " ||
     die 'ticket należy do innego poziomu.'
   runtime="$selection/runtime"
   [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
     die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
-  expected_run="$(run_for "$tier" "$3")" || die 'linia Run: zadania nie wskazuje modelu tego launchera.'
+  expected_run="$(run_for "$tier" "$ticket")" || die 'linia Run: zadania nie wskazuje modelu tego launchera.'
   [[ "$(<"$runtime")" == "$expected_run" ]] ||
     die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
   # A sandbox denial before the claim starts must not consume the one attempt.
   git_dir="$(git rev-parse --absolute-git-dir)" || die 'nie udało się ustalić katalogu metadanych Git.'
   if ! probe="$(mktemp "$git_dir/.tripventory-claim-write.XXXXXXXX" 2>/dev/null)"; then
-    die 'brak zapisu w metadanych worktree Git. Nie zużyto próby; poproś o jednorazową zgodę na ten sam /claim.'
+    die 'brak zapisu w metadanych worktree Git. Nie zużyto próby; model nie został uruchomiony.'
   fi
   rm -- "$probe" || die 'nie udało się usunąć testowego pliku Git; nie zużyto próby.'
   # A writable directory does not prove that Git can open an existing FETCH_HEAD.
@@ -163,7 +163,7 @@ if [[ "$cmd" == /claim ]]; then
   if [[ -e "$fetch_head" || -L "$fetch_head" ]]; then
     if [[ ! -f "$fetch_head" || -L "$fetch_head" ]] ||
        ! (sysopen -w -o nofollow,nonblock -u fetch_probe_fd "$fetch_head") 2>/dev/null; then
-      die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; sprawdź blokadę przed tym samym /claim.'
+      die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; model nie został uruchomiony.'
     fi
   fi
   : > "$selection/claim-attempted"
@@ -172,19 +172,25 @@ if [[ "$cmd" == /claim ]]; then
     unset TRIPVENTORY_CLAIM_SESSION_ID
     export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
     export TRIPVENTORY_CLAIM_MODEL="${expected_run%% *}" TRIPVENTORY_CLAIM_REASONING_EFFORT="${expected_run##* }"
-    bash scripts/backlog-item.sh --claim "$3"
+    bash scripts/backlog-item.sh --claim "$ticket"
   ) || rc=$?
+  (( rc == 0 )) || exit "$rc"
+  branch="$(git branch --show-current)"
+  [[ "$branch" == "${ticket:l}-"* ]] || die 'claim nie potwierdził oczekiwanej gałęzi.'
+  print -r -- "$branch" > "$selection/claimed-branch"
   zsystem flock -u "$claim_fd"
-  exit "$rc"
-fi
+}
 file_mode() {
   if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
   else /usr/bin/stat -c %a -- "$1"; fi
 }
 check_go() {
+  local key
   [[ -d "${key_file:h}" && -O "${key_file:h}" && ! -L "${key_file:h}" && "$(file_mode "${key_file:h}")" == 700 ]] &&
   [[ -s "$key_file" && -O "$key_file" && ! -L "$key_file" && "$(file_mode "$key_file")" == 600 ]] ||
     die 'klucz Go nie jest gotowy. Uruchom codex-go --set-key.'
+  IFS= read -r key < "$key_file" || die 'nie można wczytać klucza Go.'
+  [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
   grep -Fqx 'model_provider = "opencode-go"' "$HOME/.codex/go.config.toml" &&
   grep -Fqx 'base_url = "https://opencode.ai/inference/go/openai/v1"' "$HOME/.codex/config.toml" ||
     die 'profil Go nie wskazuje na endpoint abonamentu.'
@@ -204,12 +210,14 @@ codex_go_med() {
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
 check_model_access() {
-  if [[ "$cmd" == /check || "$tier" == med ]]; then check_go; fi
+  if [[ "$cmd" == /check || "$tier" == (low|med) ]]; then check_go; fi
   if [[ "$cmd" == /check || "$tier" == high ]]; then check_native; fi
 }
+# Resume may finish one previously blocked, unattempted claim, so validate
+# the same GitHub identity and permissions on both entry points.
+[[ "$(gh api user --jq .login)" == mkordas ]] || die 'GitHub CLI nie działa jako mkordas.'
+[[ "$(gh api repos/mkordas/tripventory --jq .permissions.push)" == true ]] || die 'brak prawa do publikacji w Tripventory.'
 if [[ "$cmd" != /resume ]]; then
-  [[ "$(gh api user --jq .login)" == mkordas ]] || die 'GitHub CLI nie działa jako mkordas.'
-  [[ "$(gh api repos/mkordas/tripventory --jq .permissions.push)" == true ]] || die 'brak prawa do publikacji w Tripventory.'
   zsystem flock -t 45 -f checkout_fd "$coord/checkout.lock" || die 'nie można zająć blokady przygotowania checkoutu.'
   git -C "$repo" fetch --quiet origin main
   revision="$(git -C "$repo" rev-parse origin/main)"
@@ -217,7 +225,7 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW/MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
@@ -249,6 +257,7 @@ if [[ "$cmd" != /resume ]]; then
     die 'zadanie nie poleca modelu tego launchera; model nie został uruchomiony.'
   fi
   print -r -- "$ticket" > "$selection/ticket"
+  print -r -- "$run" > "$selection/runtime"
 else
   worktree="${3:A}"
   [[ "$worktree" == "$root/$tier-"* || ( "$tier" == high && "$worktree" == "$old_root/high-"* ) ]] ||
@@ -268,41 +277,133 @@ else
   fi
 fi
 cd "$worktree"
+selection="$coord/${worktree:t}"
+mkdir -p -- "$selection"
+[[ -d "$selection" && -O "$selection" && ! -L "$selection" ]] || die 'nieprawidłowy katalog koordynacyjny.'
+: >> "$selection/session.lock"
+zsystem flock -t 0 -f session_fd "$selection/session.lock" ||
+  die 'inna sesja już używa tego worktree; nie uruchamiam modelu.'
 printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
-printf 'Weryfikacja: %s\n' "$verify_mode"
+printf 'Weryfikacja: %s | approvals: never\n' "$verify_mode"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
 if [[ "$cmd" == /resume ]]; then
-  recorded="$coord/${worktree:t}/runtime"
+  selection="$coord/${worktree:t}"
+  recorded="$selection/runtime"
   if [[ -f "$recorded" && -O "$recorded" && ! -L "$recorded" ]]; then run="$(<"$recorded")"; else run="$(legacy_run_for "$tier")"; fi
+  if [[ -f "$selection/ticket" && -O "$selection/ticket" && ! -L "$selection/ticket" ]]; then
+    ticket="$(<"$selection/ticket")"
+    [[ "$ticket" =~ '^TV-[0-9]+$' ]] || die 'nieprawidłowy zapisany ticket.'
+  fi
 fi
 local_model="${run%% *}"
 local_effort="${run##* }"
 [[ "$local_model" == "$(model_for "$tier")" ]] || die 'zapisany model nie należy do tego launchera.'
 [[ "$local_effort" == (low|medium|high|xhigh) ]] || die 'zapisany wysiłek modelu jest nieprawidłowy.'
-args=(--no-alt-screen --sandbox workspace-write --ask-for-approval on-request --add-dir "$coord" -c "model_reasoning_effort=\"$local_effort\"")
-if [[ "$cmd" == /resume ]]; then
-  args+=(resume --last)
-else
-  prompt="Execute only $ticket ($tier). Read AGENTS.md and .agents/skills/next/SKILL.md. The launcher already selected it: read the bounded packet at ${(q)selection}/packet.md; do not run selection again. After validating scope, claim once with ${(q)launcher} /claim $tier $ticket (the /claim wrapper is mandatory). Request one-time approval for that exact command first; it needs to write shared Git worktree metadata. Stop on claim collision or uncertain claim result; apply AGENTS adaptive scope. After a successful claim, continue that branch without claiming again. Use an explicit push to the existing draft branch without -u. On the first Git metadata permission denial, stop before retrying or reading more; report the exact blocked action and request approval only for that action if needed. Continue from packet paths and bounded symbol/line ranges; no broad file dumps. Report selection, claim, tests, review and CI briefly in this interactive session. Do not merge."
-  if [[ "$verify_mode" == ci-only ]]; then
-    prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
-  fi
-  args+=("$prompt")
-fi
 check_model_access
+
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
 git_config_count="${GIT_CONFIG_COUNT:-0}"
-[[ "$git_config_count" == <0-999998> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
+[[ "$git_config_count" == <0-999997> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
 git_config_count=$(( 10#$git_config_count ))
 export "GIT_CONFIG_KEY_$git_config_count=maintenance.auto" "GIT_CONFIG_VALUE_$git_config_count=false"
 (( git_config_count += 1 ))
 export "GIT_CONFIG_KEY_$git_config_count=gc.auto" "GIT_CONFIG_VALUE_$git_config_count=0"
+(( git_config_count += 1 ))
+export "GIT_CONFIG_KEY_$git_config_count=gc.packRefs" "GIT_CONFIG_VALUE_$git_config_count=false"
 export GIT_CONFIG_COUNT=$(( git_config_count + 1 ))
-if [[ "$cmd" == /next ]]; then
-  print -r -- "$local_model $local_effort" > "$selection/runtime"
+
+# Use a session-local named permissions profile instead of --add-dir (which
+# Codex 0.179 rejects on resume). Never grant the shared repo or HOME write access.
+# Explicit Git data paths are required because :workspace protects .git.
+git_dir="$(git rev-parse --absolute-git-dir)"
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
+repo_common="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)"
+git_dir="${git_dir:A}"
+common="${common:A}"
+repo_common="${repo_common:A}"
+[[ "$common" == "$repo_common" && "$git_dir" == "$common/worktrees/"* && "$git_dir" != "$common" && "$(git remote get-url origin)" == "$repo_origin" ]] ||
+  die 'worktree nie należy do metadanych oczekiwanego repozytorium.'
+# Canonical paths and a TOML-safe quoted inline table (spaces/dots/quotes are legal in HOME).
+typeset -a git_write_paths=("$git_dir" "$common/objects" "$common/refs" "$common/logs")
+for git_path in "${git_write_paths[@]}"; do
+  [[ -d "$git_path" && "${git_path:A}" == "$git_path" ]] || die "nieprawidłowa ścieżka metadanych Git: $git_path"
+done
+# Git can still pack refs explicitly or via a hook. Grant only the two exact
+# shared ref-store paths, not the common directory or its config/hooks.
+typeset -a git_ref_files=("$common/packed-refs" "$common/packed-refs.lock")
+for git_path in "${git_ref_files[@]}"; do
+  [[ ! -L "$git_path" && ( ! -e "$git_path" || -f "$git_path" ) ]] ||
+    die "nieprawidłowy plik metadanych Git: $git_path"
+done
+permission_config="$(python3 - "${git_write_paths[@]}" "${git_ref_files[@]}" <<'PYTHON'
+import json
+import sys
+entries = ", ".join(json.dumps(path, ensure_ascii=False) + ' = "write"' for path in sys.argv[1:])
+print('permissions.tripventory-local = {extends = ":workspace", filesystem = {' + entries +
+      '}, network = {enabled = true}}')
+PYTHON
+)"
+permission_args=(-c 'default_permissions="tripventory-local"' -c "$permission_config")
+args=(--no-alt-screen --ask-for-approval never "${permission_args[@]}" -c "model_reasoning_effort=\"$local_effort\"")
+
+# Model-free probe of the *actual* Codex filesystem policy; never consume the
+# claim or start a model when the sandbox itself cannot write Git data.
+probe_args=(sandbox --permission-profile tripventory-local --include-managed-config "${permission_args[@]}")
+if [[ "$tier" == (low|med) ]]; then probe_args+=(--profile go); fi
+if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
+  set -e
+  for git_path in "$@"; do
+    probe="$(mktemp "$git_path/.tripventory-sandbox-write.XXXXXXXX")"
+    rm -- "$probe"
+  done
+' probe "${git_write_paths[@]}"; then
+  die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
-if [[ "$tier" == med ]]; then
+
+# On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
+# claimed exactly once. An attempted but unverified claim is never retried.
+branch="$(git branch --show-current)"
+if [[ -z "$branch" ]]; then
+  [[ -n "${ticket-}" && -f "$selection/packet.md" && ! -L "$selection/packet.md" &&
+     -f "$selection/runtime" && ! -L "$selection/runtime" &&
+     ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]] ||
+    die 'brak jednoznacznego, niewykorzystanego claimu do wznowienia.'
+  IFS= read -r heading < "$selection/packet.md" || die 'pusty pakiet zadania.'
+  [[ "$heading" == "### $ticket - "* ]] || die 'pakiet nie zgadza się z ticketem.'
+  claim_pinned
+  # The old conversation, if any, still instructs the agent to claim itself.
+  # Start a new conversation with the same pinned ticket and provider.
+  fresh_claim=1
+else
+  [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
+  if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
+  [[ -n "${ticket-}" && "$branch" == "${ticket:l}-"* ]] || die 'gałąź nie odpowiada przypiętemu ticketowi.'
+  if [[ -e "$selection/claimed-branch" ]]; then
+    [[ -f "$selection/claimed-branch" && ! -L "$selection/claimed-branch" &&
+       "$(<"$selection/claimed-branch")" == "$branch" ]] || die 'gałąź nie odpowiada zweryfikowanemu claimowi.'
+  fi
+  # Legacy or current resume: verify the existing open PR without mutating it.
+  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json state,headRefName,isCrossRepository --jq 'select(.state == "OPEN" and .isCrossRepository == false) | .headRefName')" == "$branch" ]] ||
+    die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
+fi
+
+prompt="Execute only $ticket ($tier). The launcher has already claimed this ticket on branch $branch and verified its existing PR; never select or claim again. Read AGENTS.md and .agents/skills/next/SKILL.md. Validate acceptance, dependencies and write scope before editing, stopping on uncertainty or unresolved decisions."
+if [[ -f "$selection/packet.md" ]]; then
+  prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
+fi
+prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
+if [[ "$verify_mode" == ci-only ]]; then
+  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
+fi
+if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
+  # --last is scoped to the current worktree; never use --all.
+  args+=(resume --last)
+  args+=("Current launcher instructions supersede any old claim or approval instructions. $prompt")
+else
+  args+=("$prompt")
+fi
+if [[ "$tier" == (low|med) ]]; then
   codex_go_med "${args[@]}"
 else
   codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"
