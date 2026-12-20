@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "project-improvements-20261220-2229",
+      "key": "new:project-improvements",
+      "operation": "create-draft:check-changed-incomplete-scan",
+      "expectedHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "baseHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "acquiredAt": "2026-12-20T22:30:26.784Z",
+      "leaseUntil": "2026-12-20T22:50:26.784Z"
+    }
+  }
 }
