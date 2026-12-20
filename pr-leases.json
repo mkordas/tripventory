@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:512": {
-      "owner": "dot-passport-empty-companion-column-1797747755341",
-      "key": "pr:512",
-      "operation": "passport-empty-companion-column",
-      "expectedHead": "c1d53921921ee7ce251da1484791bd718923c38e",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T06:22:36.980Z",
-      "leaseUntil": "2026-12-20T06:42:36.980Z"
-    }
-  }
+  "leases": {}
 }
