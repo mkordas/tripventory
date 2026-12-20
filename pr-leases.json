@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:579": {
-      "owner": "dot-capital-jdbc-nullable-compile-1797776118215",
-      "key": "pr:579",
-      "operation": "capital-jdbc-nullable-compile",
-      "expectedHead": "2b74ec329321103d2baf6cea147ba4b3b347d9d9",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:15:19.778Z",
-      "leaseUntil": "2026-12-20T14:35:19.778Z"
-    }
-  }
+  "leases": {}
 }
