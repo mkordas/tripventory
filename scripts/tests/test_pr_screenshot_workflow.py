@@ -24,6 +24,8 @@ if args[:2] == ["run", "download"]:
     names = [args[i + 1] for i, arg in enumerate(args) if arg == "--name"]
     root = Path(args[args.index("--dir") + 1])
     for name in names:
+        if name == state.get("missing_bundle_artifact"):
+            continue
         destination = root / name if len(names) > 1 else root
         destination.mkdir(parents=True, exist_ok=True)
         if name == "web-e2e-revision":
@@ -459,10 +461,16 @@ class ScreenshotWorkflowTest(unittest.TestCase):
 
     def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
         self.env.update(BUNDLE_RUN="123", REVISION=REV)
-        for bundle_revision, mode, succeeds in [("e" * 40, "production-v1", False),
-                                               (REV, "development-v1", False), (REV, "production-v1", True)]:
-            with self.subTest(bundle_revision=bundle_revision, mode=mode):
-                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode)
+        for bundle_revision, mode, missing_artifact, succeeds in [
+            ("e" * 40, "production-v1", None, False),
+            (REV, "development-v1", None, False),
+            (REV, "production-v1", "web-e2e-wasm-dist", False),
+            (REV, "production-v1", "web-e2e-backend-jar", False),
+            (REV, "production-v1", None, True),
+        ]:
+            with self.subTest(bundle_revision=bundle_revision, mode=mode, missing_artifact=missing_artifact):
+                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode,
+                                 missing_bundle_artifact=missing_artifact)
                 self.prepare({"action": "created"})
                 env_file = Path(self.env["GITHUB_ENV"])
                 env_file.unlink(missing_ok=True)
