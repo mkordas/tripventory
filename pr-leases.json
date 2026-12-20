@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-booking-scope-1797791761011",
-      "key": "pr:529",
-      "operation": "booking-scope",
-      "expectedHead": "3c97814d1db44f36e7ddaa743e4a1313a6535025",
-      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
-      "acquiredAt": "2026-12-20T18:36:03.074Z",
-      "leaseUntil": "2026-12-20T18:56:03.074Z"
-    }
-  }
+  "leases": {}
 }
