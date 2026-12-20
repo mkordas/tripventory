@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:586": {
-      "owner": "recovery-20261220-2123-1797801929150",
-      "key": "pr:586",
-      "operation": "recovery:screenshot-owner-mixed-overload",
-      "expectedHead": "89f3e9ebaa2e7d504cede7a01e47f956a9e1ab2c",
-      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "acquiredAt": "2026-12-20T21:25:31.604Z",
-      "leaseUntil": "2026-12-20T21:45:31.604Z"
-    }
-  }
+  "leases": {}
 }
