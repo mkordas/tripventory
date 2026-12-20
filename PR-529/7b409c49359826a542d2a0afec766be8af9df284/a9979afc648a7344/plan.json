@@ -1,7 +1,7 @@
 {
   "pr": 529,
-  "head": "f3156feddaa20c3f29ff5c4242c770e8b9d1a7ed",
-  "revision": "f3156feddaa20c3f29ff5c4242c770e8b9d1a7ed",
+  "head": "7b409c49359826a542d2a0afec766be8af9df284",
+  "revision": "7b409c49359826a542d2a0afec766be8af9df284",
   "spec": "auto",
   "views": [
     "quick-capture-wide",
@@ -25,10 +25,5 @@
     "quick-story-wide": "desktop",
     "quick-story-phone": "mobile"
   },
-  "merge": {
-    "revision": "c5ff109eae880abb1bb0425ef7fb018f738457c3",
-    "base": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-    "run": 50573935592
-  },
-  "key": "3ab1eda790f78bcb"
+  "key": "a9979afc648a7344"
 }
