@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "agent-productivity": {
-      "owner": "dot-test-engineering-1797772861488",
-      "key": "agent-productivity",
-      "operation": "fix(workflow): point PR body failures to verified claim metadata",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:21:03.136Z",
-      "leaseUntil": "2026-12-20T13:41:03.136Z"
-    }
-  }
+  "leases": {}
 }
