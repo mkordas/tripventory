@@ -7,7 +7,7 @@
 - type: `feat` `fix` `perf` `refactor` `test` `docs` `ci` `build` `style` `chore`
 - Scope is optional and lowercase (`flights`, `auth`, `e2e`, ...). Use `(TV-xxx)` for product work; repository maintenance without a ticket may omit it.
 - lowercase start, no period, max 72 chars; `!` after type for breaking changes
-- body only when the why is non-obvious; keep agent trailers (`Co-Authored-By`, `Claude-Session`)
+- Add a commit body when the reason is not obvious. Preserve permitted authorship trailers such as `Co-Authored-By`; never publish private provider session identifiers, URLs or credentials. Keep the separately required claim metadata block unchanged.
 
 Example: `feat(flights): add flight by flight number (TV-104)`
 
