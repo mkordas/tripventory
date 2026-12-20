@@ -122,14 +122,14 @@ WOW uses a genuinely attainable signature moment from a normal permitted visitor
 
 ### Owner calibration feedback
 
-The owner supports raising Sagrada Família and lowering Acropolis, and explicitly rejects lowering Škocjan Caves: its spectacular main underground chamber and canyon are a high-WOW reference. Compare caves on uniqueness separately; the existence of other great caves does not diminish visual impact. The following editorial targets guide reconciliation, not exact validator anchors until the five dimensions and evidence have been reconciled.
+The owner supports raising Sagrada Família and lowering Acropolis, and explicitly rejects lowering Škocjan Caves: its spectacular main underground chamber and canyon merit high WOW, but the owner subsequently clarified that the guided-only visit, brief time in the main chamber and reported photography prohibition materially reduce Visit. Verify these restrictions against current official sources. The owner rejects an excessively high overall score; a proposed profile is WOW 9.60, Unique 9.00, Story 9.00, Vibe 9.00, Visit 7.20 (weighted total 9.00). Compare caves on uniqueness separately; the existence of other great caves does not diminish visual impact. The following editorial targets guide reconciliation, not exact validator anchors until the five dimensions and evidence have been reconciled.
 
 | Attraction | Initial total | Proposed total |
 |---|---:|---:|
 | Victoria Falls | 9.40 | 9.55 |
 | Sagrada Família | 9.32 | 9.45 |
 | Matterhorn | 9.12 | 9.45 |
-| Škocjan Caves | 9.07 | 9.25 |
+| Škocjan Caves | 9.07 | 9.00 |
 | Acropolis | 9.22 | 8.85 |
 | Upper Antelope Canyon | 8.22 | 8.80 |
 | Jungfraujoch | 7.95 | 8.30 |
