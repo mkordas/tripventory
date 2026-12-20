@@ -44,7 +44,8 @@ class TravelTextParsingService(
         val extracted = try {
             if (bookingText) parser.extractBooking(text) else parser.extract(text, audio)
         } catch (error: TravelTextExtractionException) {
-            throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
+            val detail = error.message.takeUnless { bookingText }
+            throw ServiceUnavailableException(detail ?: "The travel text parser is unavailable")
         }
         var skipped = 0
         val skippedLabels = mutableListOf<String>()
@@ -54,8 +55,12 @@ class TravelTextParsingService(
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
         fun stage(details: ProposalDetails?, confidence: Double?, label: String, passengerNames: List<String> = emptyList()) {
             if (details == null) {
-                skippedLabels += label
-                log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
+                // A booking extractor's free-text fields may contain traveller names.
+                if (!bookingText) skippedLabels += label
+                log.debug("Proposal skipped: its place or date could not be verified")
+                skipped++
+                return
+            }
             if (details in alreadyStaged) return
             try {
                 val verdict = if (bookingText && details is FlightProposal) {
@@ -64,9 +69,12 @@ class TravelTextParsingService(
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 }, verdict)
                 alreadyStaged += details
             } catch (error: IllegalArgumentException) {
-                // Only the verifier's reason is logged, never the pasted text.
-                log.debug("Proposal skipped: {}", error.message)
-                skippedLabels += label
+                if (bookingText) {
+                    log.debug("Booking proposal skipped: verification rejected the details")
+                } else {
+                    log.debug("Proposal skipped: {}", error.message)
+                    skippedLabels += label
+                }
                 skipped++
             }
         }
