@@ -22,11 +22,12 @@ class AirportProfileLayoutTest {
 
     @Test
     fun `passport uses two columns only when scaled content fits`() {
-        assertFalse(airportPassportUsesTwoColumns(390f, 1f))
-        assertFalse(airportPassportUsesTwoColumns(839f, 1f))
-        assertTrue(airportPassportUsesTwoColumns(840f, 1f))
-        assertFalse(airportPassportUsesTwoColumns(1000f, 2f))
-        assertTrue(airportPassportUsesTwoColumns(1680f, 2f))
+        assertFalse(airportPassportUsesTwoColumns(390f, 1f, hasCompanionCards = true))
+        assertFalse(airportPassportUsesTwoColumns(839f, 1f, hasCompanionCards = true))
+        assertTrue(airportPassportUsesTwoColumns(840f, 1f, hasCompanionCards = true))
+        assertFalse(airportPassportUsesTwoColumns(1000f, 2f, hasCompanionCards = true))
+        assertTrue(airportPassportUsesTwoColumns(1680f, 2f, hasCompanionCards = true))
+        assertFalse(airportPassportUsesTwoColumns(1440f, 1f, hasCompanionCards = false))
     }
 
     @Test

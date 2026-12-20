@@ -85,8 +85,8 @@ internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>
     )
 }
 
-internal fun airportPassportUsesTwoColumns(widthDp: Float, fontScale: Float): Boolean =
-    widthDp / fontScale.coerceAtLeast(1f) >= 840f
+internal fun airportPassportUsesTwoColumns(widthDp: Float, fontScale: Float, hasCompanionCards: Boolean): Boolean =
+    hasCompanionCards && widthDp / fontScale.coerceAtLeast(1f) >= 840f
 
 internal fun airportPassportStripInline(widthDp: Float, fontScale: Float): Boolean =
     widthDp / fontScale.coerceAtLeast(1f) >= 320f
@@ -114,7 +114,8 @@ internal fun AirportPassport(
         modifier = Modifier.fillMaxWidth().testTag("airport-passport")
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(12.dp)) {
-            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale)
+            val hasCompanionCards = score != null || crownJewel != null || knowledge != null
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasCompanionCards)
             Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (wide) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -133,7 +134,10 @@ internal fun AirportPassport(
                         }
                     }
                 } else {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth().testTag("airport-passport-left"),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
                         AirportPassportHeader(profile, data)
                         AirportPassportVisits(data, onOpenFlights)
                         AirportPassportStrip(profile)

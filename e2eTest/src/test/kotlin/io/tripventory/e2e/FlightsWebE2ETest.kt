@@ -1361,6 +1361,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val visits = page.locator("#airport-passport-visits")
         val strip = page.locator("#airport-passport-strip")
         val left = page.locator("#airport-passport-left")
+        val content = page.locator("#airport-passport-content")
         val right = page.locator("#airport-passport-right")
         val details = page.locator("#airport-passport-details")
         revealBelow(strip)
@@ -1378,15 +1379,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val visitBounds = visits.boundingBox()
             val stripBounds = strip.boundingBox()
             val leftBounds = left.boundingBox()
-            val rightBounds = right.boundingBox()
+            val contentBounds = content.boundingBox()
             val detailsBounds = details.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null && leftBounds != null &&
-                rightBounds != null && detailsBounds != null &&
-                rightBounds.x >= leftBounds.x + leftBounds.width - 1 &&
+                contentBounds != null && detailsBounds != null && right.count() == 0 &&
+                kotlin.math.abs(leftBounds.width - contentBounds.width) <= 2 &&
                 kotlin.math.abs(headerBounds.x - visitBounds.x) <= 2 &&
                 kotlin.math.abs(visitBounds.x - stripBounds.x) <= 2 &&
                 stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
-                detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
+                detailsBounds.y >= leftBounds.y + leftBounds.height - 1
         }
         captureEvidence("airport-card-wide")
         if (evidenceRequested("airport-weather-wide")) {
