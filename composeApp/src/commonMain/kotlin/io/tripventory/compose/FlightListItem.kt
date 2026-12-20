@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.isoDayOfWeek
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 private val WEEKDAYS = listOf(UiTextWorld.WEEKDAY_MON, UiTextWorld.WEEKDAY_TUE, UiTextWorld.WEEKDAY_WED, UiTextWorld.WEEKDAY_THU, UiTextWorld.WEEKDAY_FRI, UiTextWorld.WEEKDAY_SAT, UiTextWorld.WEEKDAY_SUN)
 
@@ -41,6 +44,13 @@ internal fun flightDateHeader(strings: UiStrings, localDateTime: String?): Strin
     val date = strings.date(localDateTime.substringBefore('T'))
     val weekday = isoDayOfWeek(localDateTime)?.let { strings.text(WEEKDAYS[it - 1]) }
     return if (weekday == null) date else "$weekday, $date"
+}
+
+internal fun shouldShowFlightStatusPill(flight: SavedFlightOption, now: Instant): Boolean {
+    if (flight.dateOnly) return false
+    val departure = flight.scheduledDepartureInstant?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return false
+    val arrival = flight.scheduledArrivalInstant?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return false
+    return now >= departure && now <= arrival + 48.hours
 }
 
 /** The curved status label: ARRIVED, SCHEDULED, CANCELLED… */
@@ -89,7 +99,7 @@ internal fun FlightListItem(
                     flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) },
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold
                 )
-                FlightStatusPill(flight.status, strings)
+                if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
             }
             FlightFirstTimeMarks(flight, strings)
             if (flight.dateOnly) {

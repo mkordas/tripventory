@@ -71,7 +71,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         unavailable = false
         page.locator("#flight-history-retry").clickCompose()
         page.locator("#flight-history-availability").waitFor(hidden())
-        assertEquals("1", page.locator("#flight-history-total").textContent()?.trim())
+        assertEquals("1 flight", page.locator("#flight-history-total").textContent()?.trim())
         page.locator("[id^='flight-item-']").first().waitFor()
     }
 
@@ -96,7 +96,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         unavailable = false
         page.locator("#flight-history-retry").clickCompose()
         page.locator("#flight-history-empty").waitFor()
-        assertEquals("0", page.locator("#flight-history-total").textContent()?.trim())
+        assertEquals("0 flights", page.locator("#flight-history-total").textContent()?.trim())
     }
 
     @Test

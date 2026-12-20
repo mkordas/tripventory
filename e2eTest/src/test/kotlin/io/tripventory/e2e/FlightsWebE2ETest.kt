@@ -999,7 +999,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `confirmed empty history shows zero and add action`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-empty").waitFor()
-        assertEquals("0", page.locator("#flight-history-total").textContent().orEmpty().trim())
+        assertEquals("0 flights", page.locator("#flight-history-total").textContent().orEmpty().trim())
         assertEquals(0, page.locator("#flight-history-availability").count())
         page.locator("#open-flight-editor").waitFor()
     }
@@ -1061,7 +1061,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
 
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).count())
+        openSeededFlight(expectedStatus = "SCHEDULED", number = "TV1001")
         assertTrue(page.getByText("KRK", Page.GetByTextOptions().setExact(true)).count() > 0)
     }
 
@@ -1095,7 +1096,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("My flights").waitFor()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).count())
+        openSeededFlight(expectedStatus = "SCHEDULED", number = "TV1001")
     }
 
     @Test
@@ -1311,7 +1313,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // the actual saved flight count and a row before clicking, not just for the shell.
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#flight-history-total")
-        ).hasText("4")
+        ).hasText("4 flights")
         page.locator("[id^='flight-item-']").first().waitFor()
         page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")

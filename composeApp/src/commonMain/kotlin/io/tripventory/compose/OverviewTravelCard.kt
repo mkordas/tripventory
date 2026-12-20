@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -107,11 +108,15 @@ internal fun OverviewTravelCard(
     var showUnvisited by remember { mutableStateOf(false) }
     var rarestAirport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
+    var airportSetsLoading by remember(accountNamespace) { mutableStateOf(true) }
+    val catalogueRevision by catalogue.revision.collectAsState()
+    LaunchedEffect(catalogue, catalogueRevision, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
+        val catalogueLoaded = catalogue.isAvailable()
         val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
         rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
         airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.total > 0 }
+        airportSetsLoading = !catalogueLoaded
     }
     // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
     var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
@@ -346,7 +351,7 @@ internal fun OverviewTravelCard(
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
             AnimatedVisibility(visible = sectionPrefs.showActiveWorldSets, enter = bandEnter, exit = bandExit) {
-                OverviewActiveWorldSetsBand(airportSets)
+                OverviewActiveWorldSetsBand(airportSets, loading = airportSetsLoading)
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
             val showChart = current != null && sectionPrefs.showMonthlyChart && (current.monthly.isNotEmpty() || current.flights == 0)

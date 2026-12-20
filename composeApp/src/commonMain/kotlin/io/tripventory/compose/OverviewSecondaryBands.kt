@@ -171,6 +171,7 @@ internal fun OverviewSectionSwitches(
 @Composable
 internal fun OverviewActiveWorldSetsBand(
     sets: List<AirportSetProgress>,
+    loading: Boolean,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -192,7 +193,12 @@ internal fun OverviewActiveWorldSetsBand(
                 title = strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS)
             )
             if (sets.isEmpty()) {
-                BandCallout(strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY))
+                BandCallout(
+                    strings.text(
+                        if (loading) UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY
+                        else UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED
+                    )
+                )
             } else {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 520.dp) 2 else 1
