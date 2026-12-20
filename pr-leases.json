@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:553": {
+      "owner": "dot-Clarify the boundary of offline screenshot validation-1797763325929",
+      "key": "pr:553",
+      "operation": "Clarify the boundary of offline screenshot validation",
+      "expectedHead": "e4c588384aac784656e00104de8d4b7f16169ffa",
+      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "acquiredAt": "2026-12-20T10:42:08.127Z",
+      "leaseUntil": "2026-12-20T11:02:08.127Z"
+    }
+  }
 }
