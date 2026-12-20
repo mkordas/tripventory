@@ -177,7 +177,7 @@ if [[ $1 == sandbox ]]; then
   exec "$@"
 fi
 if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
-  printf 'git config %s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" >> "$EVENTS"
+  printf 'git config %s:%s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" "$(git config --get gc.packRefs)" >> "$EVENTS"
 fi
 printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
 """)
@@ -260,7 +260,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         common = self.repo / ".git"
         for path in (common / "worktrees" / worktree.name, common / "refs",
-                     common / "objects", common / "logs"):
+                     common / "objects", common / "logs", common / "packed-refs",
+                     common / "packed-refs.lock"):
             self.assertIn(f'"{path}" = "write"', model)
         self.assertNotIn(f'"{common}" = "write"', model)
         self.assertNotIn(f'"{self.repo}" = "write"', model)
@@ -379,7 +380,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
             GIT_CONFIG_KEY_1="maintenance.auto", GIT_CONFIG_VALUE_1="true",
         )
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("git config keep:false:0", self.events())
+        self.assertIn("git config keep:false:0:false", self.events())
 
     def test_interactive_git_normalizes_zero_padded_config_counts(self):
         for count, inherited, fixture in (
@@ -389,7 +390,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
             with self.subTest(count=count):
                 result = self.launch("/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertIn(f"git config {fixture}:false:0", self.events())
+                self.assertIn(f"git config {fixture}:false:0:false", self.events())
                 worktree, = self.root.iterdir()
                 self.git("worktree", "remove", str(worktree))
                 self.git("branch", "-D", "tv-27-example")
