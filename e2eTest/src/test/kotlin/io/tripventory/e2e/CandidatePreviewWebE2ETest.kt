@@ -68,7 +68,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, details.getByText("Log visit").count())
         assertEquals(0, details.getByText("Want").count())
         captureEvidence("candidate-preview-detail-phone")
-        page.locator("#candidate-preview-detail-close").clickCompose()
+        details.locator("#candidate-preview-detail-close").clickComposeInMainList()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
