@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "owner": "dot-Disambiguate exact basilica row after browser failure-1797761352713",
-      "key": "pr:499",
-      "operation": "Disambiguate exact basilica row after browser failure",
-      "expectedHead": "d5a6c70ba66b85fe3eefde1cbf12f68ddca12711",
-      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "acquiredAt": "2026-12-20T10:09:14.527Z",
-      "leaseUntil": "2026-12-20T10:29:14.527Z"
-    }
-  }
+  "leases": {}
 }
