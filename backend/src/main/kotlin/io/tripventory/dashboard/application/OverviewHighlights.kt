@@ -3,6 +3,7 @@ package io.tripventory.dashboard.application
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.shared.domain.StatisticsCoverage
@@ -91,15 +92,18 @@ internal object OverviewHighlights {
             }
             flight.carrier?.takeIf(String::isNotBlank)?.let { carrierCounts.merge(it, 1, Int::plus) }
 
-            if (flight.km > 0) {
+            val km = flight.km
+            if (km != null && km > 0.0) {
                 val previousLongest = longest
                 val previousShortest = shortest
-                if (previousLongest == null || flight.km > previousLongest.km ||
-                    (flight.km == previousLongest.km && flight.departureDate < previousLongest.departureDate)) {
+                val longestKm = previousLongest?.km
+                val shortestKm = previousShortest?.km
+                if (previousLongest == null || longestKm == null || km > longestKm ||
+                    (km == longestKm && flight.departureDate < previousLongest.departureDate)) {
                     longest = flight
                 }
-                if (previousShortest == null || flight.km < previousShortest.km ||
-                    (flight.km == previousShortest.km && flight.departureDate < previousShortest.departureDate)) {
+                if (previousShortest == null || shortestKm == null || km < shortestKm ||
+                    (km == shortestKm && flight.departureDate < previousShortest.departureDate)) {
                     shortest = flight
                 }
             }
@@ -123,6 +127,7 @@ internal object OverviewHighlights {
         counts.entries.minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             ?.let { OverviewTop(it.key, it.value) }
 
-    private fun FlownFlight.highlight() =
-        OverviewFlightHighlight(origin?.iata.orEmpty(), destination?.iata.orEmpty(), km!!, departureDate.toString())
+    private fun FlownFlight.highlight() = km?.let { knownKm ->
+        OverviewFlightHighlight(origin?.iata.orEmpty(), destination?.iata.orEmpty(), knownKm, departureDate.toString())
+    }
 }

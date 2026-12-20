@@ -95,16 +95,18 @@ class OverviewStatsService(
         val zone = zone(requestedTimeZone)
         val (countryOptions, flightOverview) = countries.overviewFlights(userId)
         val landings = flightOverview.landings
-        val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double>()
+        val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double?>()
         val flown = flightOverview.flights.asSequence().map { flight ->
             val origin = flight.origin
             val destination = flight.destination
             val km = if (origin != null && destination != null) {
-                routeDistances.getOrPut(origin.id to destination.id) {
-                    FlightDistanceCalculator.tryGreatCircleKm(
+                val route = origin.id to destination.id
+                if (!routeDistances.containsKey(route)) {
+                    routeDistances[route] = FlightDistanceCalculator.tryGreatCircleKm(
                         origin.latitude, origin.longitude, destination.latitude, destination.longitude
                     )
                 }
+                routeDistances[route]
             } else null
             FlownFlight(flight.departure, flight.arrival, flight.departureDate, origin, destination, km, flight.carrier, flight.scheduledDepartureDate)
         }

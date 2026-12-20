@@ -73,10 +73,14 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Icon(StatIcons.Public, contentDescription = null, tint = primary, modifier = Modifier.size(30.dp))
                 Text(
-                    strings.text(
-                        UiTextWorld.OVERVIEW_STATS_WORLD,
-                        honestPercentNumber(strings, stats.worldPercent, stats.worldPercentCoverage)
-                    ),
+                    if (stats.worldPercentCoverage.state == StatisticsCoverageState.UNKNOWN) {
+                        strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
+                    } else {
+                        strings.text(
+                            UiTextWorld.OVERVIEW_STATS_WORLD,
+                            honestPercentNumber(strings, stats.worldPercent, stats.worldPercentCoverage)
+                        )
+                    },
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("overview-stats-world")
@@ -264,5 +268,5 @@ internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: 
 }
 
 internal fun honestPercentValue(strings: UiStrings, percent: Double, coverage: StatisticsCoverage): String =
-    strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, honestPercentNumber(strings, percent, coverage))
-}
+    if (coverage.state == StatisticsCoverageState.UNKNOWN) strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
+    else strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, honestPercentNumber(strings, percent, coverage))
