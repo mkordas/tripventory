@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "app-performance": {
-      "owner": "dot-test-engineering-1797768001184",
-      "key": "app-performance",
-      "operation": "perf(explore): reuse the nearby catalogue filter (TV-827)",
-      "expectedHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:00:02.987Z",
-      "leaseUntil": "2026-12-20T12:20:02.987Z"
-    }
-  }
+  "leases": {}
 }
