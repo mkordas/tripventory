@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:592": {
+      "owner": "dot-fix-body-claim-592-1797772481857",
+      "key": "pr:592",
+      "operation": "fix-body-claim-592",
+      "expectedHead": "eb0fb999b2b6156816b099ea33d202fe2dd0facc",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:14:43.511Z",
+      "leaseUntil": "2026-12-20T13:34:43.511Z"
+    }
+  }
 }
