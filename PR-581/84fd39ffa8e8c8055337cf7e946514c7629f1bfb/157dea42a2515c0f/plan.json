@@ -1,0 +1,37 @@
+{
+  "pr": 581,
+  "head": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
+  "revision": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
+    "settings-phone",
+    "settings-wide",
+    "settings-privacy-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt"
+  ],
+  "viewports": {
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "settings-phone": "mobile",
+    "settings-wide": "desktop",
+    "settings-privacy-phone": "mobile"
+  },
+  "merge": {
+    "revision": "a7e205c08377e7b714f7e907dda0e46468e4d70a",
+    "base": "e1d59d42e4147024c91bac8f65555d130704faf2",
+    "run": 50625078171
+  },
+  "key": "157dea42a2515c0f"
+}
