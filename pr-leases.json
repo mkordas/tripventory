@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-test-engineering-1797781818527",
+      "key": "new:agent-productivity",
+      "operation": "fix(workflow): keep CI status compatible with older gh",
+      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:50:20.122Z",
+      "leaseUntil": "2026-12-20T16:10:20.122Z"
+    }
+  }
 }
