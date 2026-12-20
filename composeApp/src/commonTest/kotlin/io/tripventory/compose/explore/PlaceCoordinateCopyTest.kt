@@ -2,9 +2,22 @@ package io.tripventory.compose.explore
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PlaceCoordinateCopyTest {
+    @Test
+    fun onlyActiveAttractionsCanCopyCatalogueCoordinates() {
+        assertTrue(canCopyCatalogueCoordinate("ATTRACTION", "ACTIVE"))
+        for (entityType in listOf("CITY", "AIRPORT", "COUNTRY", "TERRITORY")) {
+            assertFalse(canCopyCatalogueCoordinate(entityType, "ACTIVE"), entityType)
+        }
+        for (status in listOf("DRAFT", "RETIRED", "ARCHIVED", null)) {
+            assertFalse(canCopyCatalogueCoordinate("ATTRACTION", status), status ?: "missing status")
+        }
+    }
+
     @Test
     fun formatsPortableDecimalDegrees() {
         assertEquals("41.890251, 12.492373", catalogueCoordinateText(41.8902512, 12.4923733))

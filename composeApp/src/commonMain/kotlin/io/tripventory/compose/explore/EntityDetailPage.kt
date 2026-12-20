@@ -276,7 +276,7 @@ internal fun EntityDetailPage(
                                                 val latitude = card.latitude
                                                 val longitude = card.longitude
                                                 if (latitude != null && longitude != null) {
-                                                    val canCopy = card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE"
+                                                    val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
                                                     FlowRow(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                     ) {

@@ -24,6 +24,9 @@ import io.tripventory.compose.platformCopyTextConfirmed
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
+internal fun canCopyCatalogueCoordinate(entityType: String, lifecycleStatus: String?): Boolean =
+    entityType == "ATTRACTION" && lifecycleStatus == "ACTIVE"
+
 internal fun catalogueCoordinateText(latitude: Double, longitude: Double): String? {
     if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
     return "${MapLinks.coordinate(latitude)}, ${MapLinks.coordinate(longitude)}"
