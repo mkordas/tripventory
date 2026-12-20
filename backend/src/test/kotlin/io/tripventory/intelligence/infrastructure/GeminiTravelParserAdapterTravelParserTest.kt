@@ -76,9 +76,17 @@ class GeminiTravelParserAdapterTravelParserTest {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andRespond(withSuccess(answer("""{"flights":[{"originIata":"WAW","destinationIata":"FRA","departureDate":"2024-05-01","passengerNames":["Łukasz Nowak","Maria Kowalska"]}],"transcript":"Synthetic pasted booking for Łukasz Nowak"}"""), MediaType.APPLICATION_JSON))
 
-        val parsed = adapter.extract("x")
+        val parsed = adapter.extractBooking("x")
         assertEquals(listOf("Łukasz Nowak", "Maria Kowalska"), parsed.flights.single().passengerNames)
         assertNull(parsed.transcript, "A text import must not echo the model transcript")
+    }
+
+    @Test
+    fun `ordinary notes do not ask for or return passenger names`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Do not extract or output passenger names")))
+            .andRespond(withSuccess(answer("""{"flights":[{"originIata":"WAW","destinationIata":"FRA","passengerNames":["Example Synthetic"]}]}"""), MediaType.APPLICATION_JSON))
+        assertTrue(adapter.extract("sample note").flights.single().passengerNames.isEmpty())
     }
 
     @Test

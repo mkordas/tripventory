@@ -70,9 +70,12 @@ data class StagedProposal(
     private val passengerFlow: Boolean
         get() = source == ProposalSource.BOOKING || details is FlightProposal
 
+    val bookingPassengerNameVerdict: NameMatchVerdict?
+        get() = passengerNameVerdict.takeIf { source == ProposalSource.BOOKING && details is FlightProposal }
+
     /** True when the user must answer before this proposal can be confirmed. */
     val needsPassengerNameConfirmation: Boolean
-        get() = passengerFlow && passengerNameVerdict != NameMatchVerdict.MATCH
+        get() = passengerFlow && bookingPassengerNameVerdict != NameMatchVerdict.MATCH
 }
 
 data class ProposalReview(

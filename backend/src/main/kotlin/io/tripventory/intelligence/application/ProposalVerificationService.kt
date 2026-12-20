@@ -69,7 +69,7 @@ class ProposalVerificationService(
         val passengerAccepted = when (passengerNameConfirmation) {
             PassengerNameConfirmation.MATCHES -> true
             PassengerNameConfirmation.DOES_NOT_MATCH -> false
-            null -> proposal.passengerNameVerdict == NameMatchVerdict.MATCH
+            null -> proposal.bookingPassengerNameVerdict == NameMatchVerdict.MATCH
         }
         if (needsPassengerAnswer && !passengerAccepted) {
             throw ConflictException("Confirm that the passenger name matches yours before adding this proposal")

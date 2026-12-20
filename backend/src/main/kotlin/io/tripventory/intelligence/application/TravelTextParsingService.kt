@@ -6,7 +6,6 @@ import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import io.tripventory.shared.domain.NameMatchPolicy
-import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
@@ -41,15 +40,16 @@ class TravelTextParsingService(
         throttle(userId)
         require(text.isNotBlank() || audio != null) { "Paste some text or record a short description first" }
         val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
+        val bookingText = source == ProposalSource.BOOKING && audio == null
         val extracted = try {
-            parser.extract(text, audio)
+            if (bookingText) parser.extractBooking(text) else parser.extract(text, audio)
         } catch (error: TravelTextExtractionException) {
             throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
         }
         var skipped = 0
         val skippedLabels = mutableListOf<String>()
         val staged = mutableListOf<ProposalReview>()
-        val profileFirstName = profiles.get(userId).firstName
+        val profileFirstName = if (bookingText && extracted.flights.isNotEmpty()) profiles.get(userId).firstName else null
         // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
         fun stage(details: ProposalDetails?, confidence: Double?, label: String, passengerNames: List<String> = emptyList()) {
@@ -58,7 +58,9 @@ class TravelTextParsingService(
                 log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
             if (details in alreadyStaged) return
             try {
-                val verdict = passengerNameVerdict(source, details, profileFirstName, passengerNames)
+                val verdict = if (bookingText && details is FlightProposal) {
+                    NameMatchPolicy.verdict(profileFirstName, passengerNames)
+                } else null
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 }, verdict)
                 alreadyStaged += details
             } catch (error: IllegalArgumentException) {
@@ -79,17 +81,6 @@ class TravelTextParsingService(
         }
         val transcript = extracted.transcript.takeIf { audio != null && source != ProposalSource.BOOKING }
         return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), transcript)
-    }
-
-    private fun passengerNameVerdict(
-        source: ProposalSource,
-        details: ProposalDetails,
-        profileFirstName: String?,
-        passengerNames: List<String>
-    ): NameMatchVerdict? {
-        if (source != ProposalSource.BOOKING && details !is FlightProposal) return null
-        val names = passengerNames.takeIf { details is FlightProposal } ?: emptyList()
-        return NameMatchPolicy.verdict(profileFirstName, names)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {

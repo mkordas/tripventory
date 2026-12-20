@@ -157,6 +157,17 @@ class ProposalVerificationIntegrationTest {
     }
 
     @Test
+    fun `a legacy match on a travel note cannot waive manual confirmation`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.TRAVEL_NOTE, 0.8, NameMatchVerdict.MATCH).proposal.id
+        assertTrue(service.listForReview(user).single().proposal.needsPassengerNameConfirmation)
+        assertFailsWith<ConflictException> {
+            transaction.execute { service.takeForConfirmation(user, id) }
+        }
+        assertEquals(0, activityCount(user))
+    }
+
+    @Test
     fun `staging persists only the passenger verdict not traveller names`() {
         jdbc.update("UPDATE app_user SET first_name = ?, first_name_source = 'USER' WHERE id = ?", "Łukasz", user)
         val flight = FlightProposal(origin, destination, date, date)

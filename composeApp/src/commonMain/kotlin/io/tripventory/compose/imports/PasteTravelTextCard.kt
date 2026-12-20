@@ -103,6 +103,7 @@ fun PasteTravelTextCard(
     var available by remember(api, availabilityKnown) { mutableStateOf(availabilityKnown) }
     var lookupAvailable by remember(api) { mutableStateOf(false) }
     var text by remember(api) { mutableStateOf("") }
+    var bookingText by remember(api) { mutableStateOf(false) }
     var showInfo by remember(api) { mutableStateOf(false) }
     var busy by remember(api) { mutableStateOf(false) }
     var proposals by remember(api) { mutableStateOf<List<StagedProposalDto>>(emptyList()) }
@@ -146,7 +147,7 @@ fun PasteTravelTextCard(
     }
 
     val canSubmit = !busy && !recording && text.isNotBlank() && text.length <= MAX_TEXT
-    fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true))
+    fun submit() = parse(ParseTravelTextRequestDto(text, optedIn = true, booking = bookingText))
     LaunchedEffect(api, availabilityKnown) {
         available = availabilityKnown || runCatching { api.travelParserAvailable() }.getOrDefault(false)
         lookupAvailable = available && runCatching { api.proposalFlightLookupAvailable() }.getOrDefault(false)
@@ -171,6 +172,13 @@ fun PasteTravelTextCard(
                 Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
             }
             Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_HINT else UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FilterChip(
+                selected = bookingText,
+                onClick = { bookingText = !bookingText },
+                enabled = !busy && !recording,
+                label = { Text(strings.text(UiTextDiscovery.PASTE_BOOKING_MODE)) },
+                modifier = Modifier.testTag("paste-travel-text-booking"),
+            )
             OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },

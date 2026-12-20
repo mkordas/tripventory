@@ -44,6 +44,7 @@ object UiTextDiscovery {
     const val CONTEXT_COUNTED = "discovery.context_counted"
     const val CONTEXT_TRANSIT = "discovery.context_transit"
     const val PASTE_TITLE = "discovery.paste_title"
+    const val PASTE_BOOKING_MODE = "discovery.paste_booking_mode"
     const val PASTE_HINT = "discovery.paste_hint"
     const val PASTE_TEXT_LABEL = "discovery.paste_text_label"
     const val PASTE_INFO = "discovery.paste_info"

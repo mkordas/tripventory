@@ -50,4 +50,7 @@ class TravelTextExtractionException(message: String, cause: Throwable? = null) :
 /** Stateless: implementations must not store, log or cache the pasted text or the provider response. */
 interface TravelTextExtractor {
     fun extract(text: String, audio: AudioClip? = null): ExtractedTravel
+
+    /** Explicitly opted-in booking text, never an audio clip or a note. */
+    fun extractBooking(text: String): ExtractedTravel = extract(text)
 }

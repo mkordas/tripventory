@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -58,6 +59,46 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         captureResponsiveEvidence("quick-story-wide", "quick-story-phone", input)
         page.locator("#quick-capture-back").clickCompose()
         assertThat(page.locator("#quick-capture-add-flight")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `paste sends booking mode only after explicit selection`() = withFailureArtifact {
+        val headers = mapOf(
+            "Access-Control-Allow-Origin" to "*",
+            "Access-Control-Allow-Methods" to "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers" to "authorization, content-type",
+        )
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setHeaders(headers)
+                .setContentType("application/json").setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        page.route("**/api/v1/proposals/travel-text") { route ->
+            if (route.request().method() == "OPTIONS") {
+                route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(headers))
+            } else {
+                route.fulfill(Route.FulfillOptions().setStatus(201).setHeaders(headers)
+                    .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#global-quick-capture").clickCompose()
+        val story = page.locator("#quick-capture-paste-text")
+        story.waitFor()
+        story.clickCompose()
+        page.fillCompose("Your travel story or booking", "Synthetic flight note", testTagOverride = "paste-travel-text-input")
+        val submit = page.locator("#paste-travel-text-submit")
+        val booking = page.locator("#paste-travel-text-booking")
+        fun submitAndRead(): String = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/proposals/travel-text") },
+            { submit.scrollComposeIntoView(); submit.clickCompose() },
+        ).request().postData().orEmpty()
+        val explicitBooking = Regex(""""booking"\s*:\s*true""")
+        org.junit.jupiter.api.Assertions.assertFalse(explicitBooking.containsMatchIn(submitAndRead()))
+        assertThat(booking).isEnabled()
+        booking.scrollComposeIntoView()
+        booking.clickCompose()
+        org.junit.jupiter.api.Assertions.assertTrue(explicitBooking.containsMatchIn(submitAndRead()))
     }
 
     @Test
