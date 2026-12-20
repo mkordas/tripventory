@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:516": {
+      "owner": "dot-verify-web-trips-current-hierarchy-1797779347755",
+      "key": "pr:516",
+      "operation": "verify-web-trips-current-hierarchy",
+      "expectedHead": "51bb1a0be7d9e86231fcd5eb5ca92cbe5d3c99c1",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:09:09.962Z",
+      "leaseUntil": "2026-12-20T15:29:09.962Z"
+    }
+  }
 }
