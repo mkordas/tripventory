@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:533": {
+      "owner": "dot-project-20261220-0429",
+      "key": "pr:533",
+      "operation": "fix exact required PR body heading",
+      "expectedHead": "2698fe337ff406487c4ccb7a4203f5032c5099f7",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:29:47.786Z",
+      "leaseUntil": "2026-12-20T03:49:47.786Z"
+    }
+  }
 }
