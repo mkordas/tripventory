@@ -44,6 +44,23 @@ class DecodingAndLocalPartRegressionTests(unittest.TestCase):
             privacy_scan.decode("%" + "25" * 70 + "40")
 
 
+class ReviewRound3Tests(unittest.TestCase):
+    def test_a_real_tld_of_any_case_is_an_address_not_a_qualifier(self):
+        for tld in ["Co", "Com"]:
+            with self.subTest(tld=tld):
+                self.assertEqual(["email"], kinds("this@" + "pro" + "be." + tld))
+
+    def test_encodings_introduced_by_a_later_pass_are_decoded(self):
+        self.assertEqual(["email"], kinds("john" + "%EF%BC%A0" + "pro" + "be." + "io"))
+        self.assertEqual(["email"], kinds("john@" + "pro" + "be%E2%80%8B" + "mail.io"))
+
+    def test_a_non_ascii_top_level_domain_is_an_address(self):
+        self.assertEqual(["email"], kinds("john@" + "pro" + "be." + "\u0440\u0444"))
+
+    def test_a_quoted_local_part_containing_at_is_an_address(self):
+        self.assertEqual(["email"], kinds('"a@b"@' + "pro" + "be." + "io"))
+
+
 class AtextTests(unittest.TestCase):
     """The local part is the whole RFC 5322 atext run (with RFC 6531 letters). Sample literals match whole addresses only."""
 

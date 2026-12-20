@@ -50,10 +50,10 @@ PNR_CONTEXT = (
 # Every non-ASCII code point is atext under RFC 6531, so combining marks and other non-\w characters stay in the local part.
 ATEXT = r"[\w!#$%&'*+/=?^`{|}~.\-\x80-\U0010FFFF]"
 # A quoted-string local part (RFC 5322) such as "jo hn"@domain is matched as a whole.
-LOCAL_PART = r'(?:"[^"\n@]+"|' + ATEXT + r"+)"
+LOCAL_PART = r'(?:"[^"\n]+"|' + ATEXT + r"+)"
 # The local part is the whole atext run, so a match never starts inside it: an atext prefix stays in the address.
 # The domain must end at a label boundary, so "gmail.com2" is one domain and is not cut down to "gmail.com".
-EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + LOCAL_PART + r")@((?:[\w-]+\.)+[A-Za-z][\w-]*)(?![\w-]|\.\w)")
+EMAIL = re.compile(r"(?<!" + ATEXT + r")(" + LOCAL_PART + r")@((?:[\w-]+\.)+[^\W\d_][\w-]*)(?![\w-]|\.\w)")
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
 # An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
 # does not end in one.
@@ -93,9 +93,9 @@ def decode(text):
     """Undo encodings that hide e-mail or reference separators: percent (repeated), HTML entities, \\uXXXX escapes,
     compatibility forms (fullwidth @ and colon) and zero-width characters. Repeats until the text is stable. Each pass
     shortens the text, so this ends; if it does not settle within MAX_DECODE_PASSES, the line fails closed."""
-    text = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text))
     for _ in range(MAX_DECODE_PASSES):
-        decoded = html.unescape(urllib.parse.unquote(text))
+        decoded = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text))
+        decoded = html.unescape(urllib.parse.unquote(decoded))
         decoded = UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), decoded)
         if decoded == text:
             return text
@@ -117,8 +117,9 @@ def scan_line(text, rules):
         labels = match.group(2).split(".")
         tld = labels[-1]
         camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
-        class_name = labels[0][:1].isupper() and len(tld) > 2 and tld.lower() not in COMMON_TLDS
-        qualifier = match.group(1) in KOTLIN_QUALIFIERS and (camel or class_name)
+        class_name = labels[0][:1].isupper()
+        real_tld = len(tld) <= 2 or tld.lower() in COMMON_TLDS
+        qualifier = match.group(1) in KOTLIN_QUALIFIERS and not real_tld and (camel or class_name)
         if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
