@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:594": {
+      "owner": "dot-restore-rating-claim-body-1797771810300",
+      "key": "pr:594",
+      "operation": "restore-rating-claim-body",
+      "expectedHead": "1f1872d21a54ddac9ed1b482b639eacb2ba114a9",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:03:33.123Z",
+      "leaseUntil": "2026-12-20T13:23:33.123Z"
+    }
+  }
 }
