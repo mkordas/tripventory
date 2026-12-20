@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:580": {
+      "owner": "dot-pin-coordinate-e2e-to-canonical-identity-1797779596667",
+      "key": "pr:580",
+      "operation": "pin-coordinate-e2e-to-canonical-identity",
+      "expectedHead": "9cfbf7838c4a5b1406a0cb7a6ead4cb3bacc3a84",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:13:18.346Z",
+      "leaseUntil": "2026-12-20T15:33:18.346Z"
+    }
+  }
 }
