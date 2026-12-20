@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:596": {
+      "owner": "dot-document-debounced-editor-real-ci-evidence-1797777459495",
+      "key": "pr:596",
+      "operation": "document-debounced-editor-real-ci-evidence",
+      "expectedHead": "41e6b69d4056600b7c7f8bdc449795872ccca2fc",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:37:41.097Z",
+      "leaseUntil": "2026-12-20T14:57:41.097Z"
+    }
+  }
 }
