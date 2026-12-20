@@ -24,9 +24,10 @@ internal fun AirportFactRecord.toDto(today: LocalDate): AirportFactDto {
 /** Loads the shards once from the classpath; a broken shard fails the first read, never a partial store. */
 @Component
 class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
-    private val loaded: AirportKnowledgeCatalogue by lazy { load() }
+    /** Loaded once. A failure is cached too, so a broken shard is not re-read on every request. */
+    private val loaded: Result<AirportKnowledgeCatalogue> by lazy { runCatching { load() } }
 
-    fun catalogue(): AirportKnowledgeCatalogue = loaded
+    fun catalogue(): AirportKnowledgeCatalogue = loaded.getOrThrow()
 
     private fun load(): AirportKnowledgeCatalogue = AirportKnowledgeCatalogue.loadShipped(
         read = ::classpathText,
@@ -38,13 +39,18 @@ class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
 
 }
 
+/** The read the HTTP layer depends on; the service implements it and tests substitute a fake. */
+interface AirportKnowledgeReader {
+    fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto
+}
+
 @Service
 class AirportKnowledgeService(
     private val airports: AirportCatalogService,
     private val source: AirportKnowledgeCatalogueSource,
-) {
+) : AirportKnowledgeReader {
     /** The facts of an airport as of [today]. An airport without recorded facts returns an empty list (all unknown). */
-    fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
+    override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
         val iata = requireNotNull(airports.requireByIataCode(identifier).iataCode)
         return AirportKnowledgeDto(source.catalogue().factsOf(iata).map { it.toDto(today) })
     }

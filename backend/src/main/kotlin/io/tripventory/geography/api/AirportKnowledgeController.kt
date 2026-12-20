@@ -1,6 +1,6 @@
 package io.tripventory.geography.api
 
-import io.tripventory.geography.application.AirportKnowledgeService
+import io.tripventory.geography.application.AirportKnowledgeReader
 import io.tripventory.shared.api.AirportKnowledgeDto
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -13,7 +13,7 @@ import java.time.LocalDate
 @RestController
 @RequestMapping("/api/v1/airports")
 class AirportKnowledgeController(
-    private val knowledge: AirportKnowledgeService,
+    private val knowledge: AirportKnowledgeReader,
     private val clock: Clock,
 ) {
     @GetMapping("/{iata}/knowledge")
