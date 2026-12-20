@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-visual-ink-in-exact-selection-1797746527140",
+      "key": "pr:522",
+      "operation": "visual-ink-in-exact-selection",
+      "expectedHead": "bfb23c962603686b77466e4a7b4b2f2323546779",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:02:08.959Z",
+      "leaseUntil": "2026-12-20T06:22:08.959Z"
+    }
+  }
 }
