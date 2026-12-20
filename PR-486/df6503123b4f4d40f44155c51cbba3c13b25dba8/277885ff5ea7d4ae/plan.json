@@ -1,0 +1,16 @@
+{
+  "pr": 486,
+  "head": "df6503123b4f4d40f44155c51cbba3c13b25dba8",
+  "revision": "df6503123b4f4d40f44155c51cbba3c13b25dba8",
+  "spec": "airport-copy-iata-wide, airport-copy-iata-phone",
+  "views": [
+    "airport-copy-iata-wide",
+    "airport-copy-iata-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-copy-iata-wide": "desktop",
+    "airport-copy-iata-phone": "mobile"
+  },
+  "key": "277885ff5ea7d4ae"
+}
