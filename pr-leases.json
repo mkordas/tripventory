@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "recovery-0353",
+      "key": "pr:490",
+      "operation": "Recover mobile candidate close by using existing scroll-aware pointer",
+      "expectedHead": "82fbd50a78a56b93b66a3b0c3b7317d2a75d0813",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:53:25.303Z",
+      "leaseUntil": "2026-12-20T04:13:25.303Z"
+    }
+  }
 }
