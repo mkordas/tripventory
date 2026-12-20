@@ -52,6 +52,12 @@ private const val MOON_DISTANCE_KM = 384_400.0
 
 internal class StatTileSpec(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val value: String, val caption: String?, val tag: String, val accent: Color)
 
+internal fun formatOverviewPercent(value: Double, strings: UiStrings): String = when {
+    value <= 0.0 -> strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, strings.decimal(0.0, 0))
+    value < 1.0 -> strings.text(UiTextWorld.OVERVIEW_STATS_LESS_THAN_ONE_PERCENT)
+    else -> strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, strings.decimal(value, 1))
+}
+
 /** The "world explored" banner: share of the world, countries visited of all counted, and a progress bar. */
 @Composable
 internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, modifier: Modifier = Modifier) {
@@ -71,7 +77,7 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Icon(StatIcons.Public, contentDescription = null, tint = primary, modifier = Modifier.size(30.dp))
                 Text(
-                    strings.text(UiTextWorld.OVERVIEW_STATS_WORLD, strings.decimal(stats.worldPercent, 1)),
+                    strings.text(UiTextWorld.OVERVIEW_STATS_WORLD, formatOverviewPercent(stats.worldPercent, strings)),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("overview-stats-world")
@@ -136,7 +142,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     if (stats.flights == 0) return tiles
     if (stats.distanceKm > 0.0) {
         tiles += StatTileSpec(StatIcons.Public, strings.text(UiTextWorld.OVERVIEW_STAT_AROUND_EARTH), strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(stats.distanceKm / EARTH_CIRCUMFERENCE_KM, 2)), null, "overview-stat-earth", teal)
-        tiles += StatTileSpec(StatIcons.DarkMode, strings.text(UiTextWorld.OVERVIEW_STAT_MOON), strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, strings.decimal(stats.distanceKm / MOON_DISTANCE_KM * 100.0, 1)), null, "overview-stat-moon", violet)
+        tiles += StatTileSpec(StatIcons.DarkMode, strings.text(UiTextWorld.OVERVIEW_STAT_MOON), formatOverviewPercent(stats.distanceKm / MOON_DISTANCE_KM * 100.0, strings), null, "overview-stat-moon", violet)
         tiles += StatTileSpec(
             StatIcons.Timeline, strings.text(UiTextWorld.OVERVIEW_STAT_AVERAGE),
             strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer((stats.distanceKm / stats.flights).roundToLong())),

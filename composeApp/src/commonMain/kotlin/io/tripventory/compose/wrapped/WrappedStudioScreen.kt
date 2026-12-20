@@ -275,7 +275,6 @@ internal fun WrappedStudioScreen(
                 Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
                 OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
             }
-            Text(strings.text(UiTextWrapped.KEYS_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
                 OutlinedTextField(
                     value = displayName, onValueChange = { displayName = limitWorldmarkName(it); message = null }, singleLine = true,
@@ -478,6 +477,9 @@ internal fun WrappedStudioScreen(
             }
 
             BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 760.dp) {
+                    Text(strings.text(UiTextWrapped.KEYS_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (maxWidth >= 760.dp && webBaseUrl != null && !rangeMode) {
                     Row(
                         Modifier.widthIn(max = 820.dp).fillMaxWidth(),
