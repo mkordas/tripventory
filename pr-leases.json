@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:580": {
-      "owner": "dot-interaction-attach-exact-verified-evidence-1797788266023",
-      "key": "pr:580",
-      "operation": "interaction-attach-exact-verified-evidence",
-      "expectedHead": "87700bfbaf7c4b5f06054450cc0b85c0165697c7",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:37:47.863Z",
-      "leaseUntil": "2026-12-20T17:57:47.863Z"
-    }
-  }
+  "leases": {}
 }
