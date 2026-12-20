@@ -1,11 +1,13 @@
 {
   "pr": 542,
-  "head": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
-  "revision": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
+  "head": "5ca53e773f931521454b90ed98dd72e1668e866d",
+  "revision": "5ca53e773f931521454b90ed98dd72e1668e866d",
   "spec": "auto",
   "views": [
     "overview-atlas-before-zoom-wide",
     "overview-atlas-after-zoom-wide",
+    "overview-atlas-before-zoom-phone",
+    "overview-atlas-after-zoom-phone",
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "overview-collected-emblem-wide-dark"
@@ -16,7 +18,9 @@
     "dark-only-overview-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
     "overview-atlas-before-zoom-wide": "desktop",
-    "overview-atlas-after-zoom-wide": "desktop"
+    "overview-atlas-after-zoom-wide": "desktop",
+    "overview-atlas-before-zoom-phone": "mobile",
+    "overview-atlas-after-zoom-phone": "mobile"
   },
-  "key": "08da6e78af032d4d"
+  "key": "60c07f2b0409aed7"
 }
