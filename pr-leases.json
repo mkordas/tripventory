@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-document-ink-in-manual-proof-and-auto-gap-1797749000985",
+      "key": "pr:522",
+      "operation": "document-ink-in-manual-proof-and-auto-gap",
+      "expectedHead": "9cd8d89566367231988a24a34d29417892d020fe",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:43:22.746Z",
+      "leaseUntil": "2026-12-20T07:03:22.746Z"
+    }
+  }
 }
