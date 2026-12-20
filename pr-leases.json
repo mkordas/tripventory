@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:dream-map-recovery": {
-      "owner": "dot:recovery-dream-map-0153",
-      "key": "new:dream-map-recovery",
-      "operation": "Repair exact red Dream Map baseline without changing product",
-      "expectedHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T00:56:22.654Z",
-      "leaseUntil": "2026-12-20T01:16:22.654Z"
-    }
-  }
+  "leases": {}
 }
