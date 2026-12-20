@@ -1272,23 +1272,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         krkResult.clickCompose()
 
         page.getByText("Kraków John Paul II International Airport").first().waitFor()
+        val passport = page.locator("#airport-passport")
+        passport.waitFor()
+        val detailsToggle = page.locator("#airport-passport-details-toggle")
+        detailsToggle.clickCompose()
         page.getByText("Europe/Warsaw").first().waitFor()
-        // The weather card sits below the fold; Compose only exposes off-screen semantics near the viewport.
-        // Assert the card itself because its content depends on live NOAA coverage and must not make CI nondeterministic.
-        val weatherCardTitle = page.locator("#airport-weather-card")
-        page.mouse().move(720.0, 500.0)
-        repeat(12) {
-            if (weatherCardTitle.count() == 0) {
-                page.mouse().wheel(0.0, 500.0)
-                bestEffortCapture {
-                    page.waitForCondition(
-                        { weatherCardTitle.count() > 0 },
-                        Page.WaitForConditionOptions().setTimeout(400.0)
-                    )
-                }
-            }
-        }
-        weatherCardTitle.waitFor()
+        val strip = page.locator("#airport-passport-strip")
+        strip.scrollComposeInMainList()
+        strip.waitFor()
     }
     @Test
     @Tag("smoke")
@@ -1364,88 +1355,70 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(result, frame = false)
         result.clickComposeInMainList()
 
-        val weatherCard = page.locator("#airport-weather-card")
-        revealBelow(weatherCard)
-        page.locator("#airport-weather-temperature").waitFor()
-        page.getByText("4°C", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("12 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
-        assertEquals(0, weatherCard.getByText("KRK:").count())
-        assertEquals(0, weatherCard.getByText("Only this airport's public coordinates are sent to Open-Meteo.").count())
-        assertEquals(0, page.getByText("Live flight board is unavailable.", Page.GetByTextOptions().setExact(false)).count())
-        page.getByText("Current conditions at this airport", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.locator("#airport-weather-feels-like").waitFor()
-        page.locator("#airport-weather-gusts").waitFor()
-        page.locator("#airport-weather-humidity").waitFor()
-        page.getByText("Feels like 1°C", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Wind gusts 22 km/h", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("84%", Page.GetByTextOptions().setExact(true)).waitFor()
-        val identity = page.locator("#airport-profile-identity")
-        identity.waitFor()
-        page.locator("#airport-profile-country-flag").waitFor()
-        val collector = page.locator("#airport-profile-collector")
-        collector.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        val passport = page.locator("#airport-passport")
+        passport.waitFor()
+        val header = page.locator("#airport-passport-header")
+        val visits = page.locator("#airport-passport-visits")
+        val strip = page.locator("#airport-passport-strip")
+        val left = page.locator("#airport-passport-left")
+        val right = page.locator("#airport-passport-right")
+        val details = page.locator("#airport-passport-details")
+        revealBelow(strip)
+        page.locator("#airport-passport-weather").waitFor()
+        page.locator("#airport-local-time").waitFor()
+        page.getByText("4°C", Page.GetByTextOptions().setExact(false)).waitFor()
+        page.getByText("12 km/h", Page.GetByTextOptions().setExact(false)).waitFor()
+        visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        assertEquals(0, details.getByText("Europe/Warsaw").count())
+        assertEquals(0, details.getByText("Active", Page.GetByTextOptions().setExact(true)).count())
         page.waitForCondition {
-            val collectorBounds = collector.boundingBox()
-            val airportBounds = identity.boundingBox()
-            val weatherBounds = weatherCard.boundingBox()
-            val temperature = page.locator("#airport-weather-temperature").boundingBox()
-            val feelsLike = page.locator("#airport-weather-feels-like").boundingBox()
-            val wind = page.locator("#airport-weather-wind").boundingBox()
-            val gusts = page.locator("#airport-weather-gusts").boundingBox()
-            val humidity = page.locator("#airport-weather-humidity").boundingBox()
-            airportBounds != null && weatherBounds != null && temperature != null && feelsLike != null &&
-                wind != null && gusts != null && humidity != null && collectorBounds != null &&
-                collectorBounds.y >= maxOf(airportBounds.y + airportBounds.height, weatherBounds.y + weatherBounds.height) - 1 &&
-                weatherBounds.x >= airportBounds.x + airportBounds.width - 1 &&
-                kotlin.math.abs(weatherBounds.y - airportBounds.y) <= 2 &&
-                weatherBounds.width < airportBounds.width &&
-                kotlin.math.abs(weatherBounds.height - airportBounds.height) <= 2 &&
-                // This short seeded profile needs no tall, mostly empty desktop cards.
-                weatherBounds.height <= 290 &&
-                feelsLike.y > temperature.y && wind.y > feelsLike.y && gusts.y > wind.y &&
-                humidity.x > wind.x && kotlin.math.abs(humidity.y - wind.y) <= 4
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            val leftBounds = left.boundingBox()
+            val rightBounds = right.boundingBox()
+            val detailsBounds = details.boundingBox()
+            headerBounds != null && visitBounds != null && stripBounds != null && leftBounds != null &&
+                rightBounds != null && detailsBounds != null &&
+                rightBounds.x >= leftBounds.x + leftBounds.width - 1 &&
+                kotlin.math.abs(headerBounds.x - visitBounds.x) <= 2 &&
+                kotlin.math.abs(visitBounds.x - stripBounds.x) <= 2 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
+                detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
         captureEvidence("airport-card-wide")
-        captureEvidence("airport-weather-wide")
-        val details = page.locator("#airport-weather-details-toggle")
-        details.clickCompose()
-        page.getByText("Only this airport's public coordinates are sent to Open-Meteo.").waitFor()
-        details.clickCompose()
+
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        weatherCard.scrollComposeIntoView()
-        val temperature = page.locator("#airport-weather-temperature")
-        val wind = page.locator("#airport-weather-wind")
-        temperature.waitFor()
-        wind.waitFor()
+        revealBelow(header)
         page.waitForCondition {
-            val left = temperature.boundingBox()
-            val right = wind.boundingBox()
-            left != null && right != null && right.x >= left.x + left.width - 1 &&
-                right.x - (left.x + left.width) <= 90 &&
-                kotlin.math.abs((left.y + left.height / 2) - (right.y + right.height / 2)) <= 32
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            headerBounds != null && visitBounds != null && stripBounds != null &&
+                headerBounds.height / 844.0 <= 0.30 &&
+                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
+                kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
-        page.waitForCondition {
-            val airportBounds = identity.boundingBox()
-            val weatherBounds = weatherCard.boundingBox()
-            airportBounds != null && weatherBounds != null &&
-                weatherBounds.y >= airportBounds.y + airportBounds.height - 1 &&
-                kotlin.math.abs(weatherBounds.x - airportBounds.x) <= 2
-        }
-        page.locator("#airport-profile-country-flag").waitFor()
-        assertEquals(0, page.locator("#airport-weather-feels-like").count())
-        assertEquals(0, page.locator("#airport-weather-gusts").count())
-        assertEquals(0, page.locator("#airport-weather-humidity").count())
         captureEvidence("airport-card-phone")
-        captureEvidence("airport-weather-phone")
-        // A compact viewport forces the accessible stacked fallback without clipping.
-        page.setViewportSize(260, 844)
-        revealBelow(weatherCard)
-        page.waitForCondition {
-            val left = temperature.boundingBox()
-            val right = wind.boundingBox()
-            left != null && right != null && right.y >= left.y + left.height
-        }
+
+        val detailsToggle = page.locator("#airport-passport-details-toggle")
+        revealBelow(detailsToggle)
+        detailsToggle.clickCompose()
+        details.getByText("Europe/Warsaw").waitFor()
+        details.getByText("Active", Page.GetByTextOptions().setExact(true)).waitFor()
+        details.getByText("50.0777, 19.7848").waitFor()
+        detailsToggle.clickCompose()
+
+        val takeoffChip = page.locator("#airport-passport-visit-takeoff")
+        revealBelow(takeoffChip)
+        takeoffChip.clickComposeInMainList()
+        page.locator("#flight-history-filter-count").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#flight-history-filter-count")
+        ).containsText("3 of 4")
+        page.locator("[id^='flight-item-']").first().waitFor()
         page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")

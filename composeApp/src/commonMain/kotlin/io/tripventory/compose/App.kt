@@ -761,7 +761,17 @@ fun App(
                                 onOpenRecordSource = ::navigate
                             )
                         }
-                        item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }, onOpenFlight = { navigate(AppRoute.FlightDetail(it)) }) }
+                        item {
+                            AirportExplorerPanel(
+                                activeAirportDirectoryApi,
+                                accountNamespace = accountNamespace,
+                                collector = remember(airportCatalogue, readCache, offlineOutbox, state.savedFlights) {
+                                    AirportCollectorSources(airportCatalogue, readCache, offlineOutbox, state.savedFlights)
+                                },
+                                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
+                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
+                            )
+                        }
                     }
                     flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })
