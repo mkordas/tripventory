@@ -120,6 +120,25 @@ Use these verbal anchors independently for each dimension; the weighted total is
 
 WOW uses a genuinely attainable signature moment from a normal permitted visitor perspective, not a drone-only composition, edited photograph, private access, or a once-in-a-lifetime coincidence. Seasonal phenomena may qualify when genuinely characteristic; their likelihood belongs only in Visit. Compare like-for-like scope and avoid rating an entire country, park or city against a single building without specifying the visitor experience. Do not count remoteness, personal fitness, fame, visitor counts, or rarity as merit or penalty. In particular remove remoteness as a rationale for Dholavira's Visit; assess only documented on-site delivery, structural access, quality and value. Reconsider all five dimensions of the existing anchors, including Acropolis WOW, Matterhorn uniqueness, Škocjan versus other caves, Antelope Canyon and Trevi, without assuming their previous totals are wrong or forcing an increase.
 
+### Owner calibration feedback
+
+The owner supports raising Sagrada Família and lowering Acropolis, and explicitly rejects lowering Škocjan Caves: its spectacular main underground chamber and canyon are a high-WOW reference. Compare caves on uniqueness separately; the existence of other great caves does not diminish visual impact. The following editorial targets guide reconciliation, not exact validator anchors until the five dimensions and evidence have been reconciled.
+
+| Attraction | Initial total | Proposed total |
+|---|---:|---:|
+| Victoria Falls | 9.40 | 9.55 |
+| Sagrada Família | 9.32 | 9.45 |
+| Matterhorn | 9.12 | 9.45 |
+| Škocjan Caves | 9.07 | 9.25 |
+| Acropolis | 9.22 | 8.85 |
+| Upper Antelope Canyon | 8.22 | 8.80 |
+| Jungfraujoch | 7.95 | 8.30 |
+| Trevi Fountain | 7.13 | 7.85 |
+| Dholavira | 7.84 | 7.10 |
+| Four Corners Monument | 4.30 | 4.30 |
+
+Only the explicitly named owner directions above are binding; other targets are editorial proposals. Keep these targets hidden during independent scoring. Never reverse-engineer dimension scores to hit a target total; explain material deviations during reconciliation.
+
 ### Bounded evidence and freeze
 
 1. Use agents with working web access for factual research and at least one vision-capable reviewer for visual comparisons. Record official sources first, representative visitor-perspective images where available, exact scope and comparable peers. Never fabricate sources or use image popularity as evidence. Lack of access is not a negative score.
