@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:506": {
-      "owner": "dot-reject-malformed-airport-source-urls-1797779635570",
-      "key": "pr:506",
-      "operation": "reject-malformed-airport-source-urls",
-      "expectedHead": "68ded27c9c20f8dd9c5b610764ae3c8768d9586a",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:13:57.317Z",
-      "leaseUntil": "2026-12-20T15:33:57.317Z"
-    }
-  }
+  "leases": {}
 }
