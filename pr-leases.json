@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "defect-prevention": {
+      "owner": "dot-test-engineering-1797764824896",
+      "key": "defect-prevention",
+      "operation": "docs(test): preserve seeded identities in browser fixtures",
+      "expectedHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:07:06.691Z",
+      "leaseUntil": "2026-12-20T11:27:06.691Z"
+    }
+  }
 }
