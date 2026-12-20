@@ -1292,6 +1292,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `an enplanement-only airport shows a labelled estimate and never a verified passenger total`() = withFailureArtifact {
         // FMN has FAA boardings and no verified total. The reference fixture marks it unscheduled, so the commercial gate
         // admits it only through those boardings, and the verified total stays absent.
