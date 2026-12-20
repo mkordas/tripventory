@@ -159,7 +159,7 @@ class AutoVisitDetector(
     fun updateContext(newState: ExploreState, newSuppressedPlaceIds: Set<String>) {
         state = newState
         suppressedPlaceIds = newSuppressedPlaceIds
-        windows.removeAll { entry ->
+        windows.entries.removeAll { entry ->
             entry.key in suppressedPlaceIds || state.project(entry.key).isBeen
         }
     }
