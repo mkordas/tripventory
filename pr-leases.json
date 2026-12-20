@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-gpx-wait-for-named-trip-save-1797777018731",
+      "key": "pr:517",
+      "operation": "gpx-wait-for-named-trip-save",
+      "expectedHead": "b37ecd987fd9b2eb0f8d2e01c05ba685cc24a9fd",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:30:20.732Z",
+      "leaseUntil": "2026-12-20T14:50:20.732Z"
+    }
+  }
 }
