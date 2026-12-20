@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:563": {
-      "owner": "dot-recover-data-source-register-1797769541394",
-      "key": "pr:563",
-      "operation": "recover-data-source-register",
-      "expectedHead": "966d14389d7ded2cfcd527bc102a23131c371cb3",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:25:43.101Z",
-      "leaseUntil": "2026-12-20T12:45:43.101Z"
-    }
-  }
+  "leases": {}
 }
