@@ -303,9 +303,9 @@ Achievements, points/rankings, AI Travel Intelligence, Travel Wrapped and Commun
 
 Achievements/badges, community/social features, Travel Wrapped, expense tracking, Gmail/booking-email ingestion and production GCP infrastructure have not been specified as implementable product slices. They are intentionally not presented as completed features.
 
-## Verification caveat
+## Verification
 
-This working environment has JDK 21 and some local static-check tooling, but it does not currently have a Gradle distribution, Docker daemon, Android SDK or Xcode. The latest Gradle bootstrap attempt tried both official distribution hosts but outbound DNS could not resolve either one. Repository tests and CI workflows are configured, but the pinned Gradle build, PostGIS integration suite, Wasm/Playwright matrix and native mobile builds have **not** been executed here. See `docs/implementation/BUILD_VERIFICATION.md` for the exact validation record.
+Local checks cover only the tools and platforms available on your machine. Use the GitHub checks for the exact revision to verify the configured build and test matrix. The [build verification notes](docs/implementation/BUILD_VERIFICATION.md) describe historical environments and are not the current CI status.
 
 
 ## Historical city entry: countries and distances
