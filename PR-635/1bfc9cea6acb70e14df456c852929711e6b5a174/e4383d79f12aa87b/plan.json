@@ -1,0 +1,16 @@
+{
+  "pr": 635,
+  "head": "1bfc9cea6acb70e14df456c852929711e6b5a174",
+  "revision": "1bfc9cea6acb70e14df456c852929711e6b5a174",
+  "spec": "explore-serial-components-wide-dark, explore-serial-components-phone-dark",
+  "views": [
+    "explore-serial-components-wide-dark",
+    "explore-serial-components-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-serial-components-wide-dark": "desktop",
+    "explore-serial-components-phone-dark": "mobile"
+  },
+  "key": "e4383d79f12aa87b"
+}
