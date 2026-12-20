@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
@@ -58,13 +59,24 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         seedVisit(ids[0], "2021-06-15")
         seedVisit(ids[1], "2024-09-20")
 
+        // The demo reset can retain version history even when it clears travel data.
+        // Use the canonical server revision, exactly as the production Want action does.
+        val state = client.send(
+            backendRequest("/api/v1/explore/state").timeout(Duration.ofSeconds(10)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, state.statusCode(), "Explore state must load before the Want fixture")
+        val revision = JsonParser.parseString(state.body()).asJsonObject.getAsJsonArray("places")
+            .map { it.asJsonObject }
+            .singleOrNull { it.get("geoEntityId").asString == ids[2] }
+            ?.get("intentRevision")?.asString ?: "0"
         val wantRes = client.send(
             backendRequest("/api/v1/explore/want/${ids[2]}")
                 .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .PUT(
                     HttpRequest.BodyPublishers.ofString(
-                        """{"operationId":"${UUID.randomUUID()}","expectedIntentRevision":"0","action":"SET","clientOccurredAt":"2025-01-10T12:00:00Z"}"""
+                        """{"operationId":"${UUID.randomUUID()}","expectedIntentRevision":"$revision","action":"SET","clientOccurredAt":"2025-01-10T12:00:00Z"}"""
                     )
                 )
                 .build(),
@@ -84,8 +96,8 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-ledger-header")).isVisible()
         assertThat(page.locator("#explore-ledger-era-slider")).isVisible()
         assertThat(page.locator("#explore-ledger-era-label")).hasText("All time")
-        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("\\b2 /"))
-        assertThat(page.locator("#explore-ledger-kpi-2")).containsText("1")
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)2 /"))
+        assertThat(page.locator("#explore-ledger-kpi-2")).containsText(Pattern.compile("(?<!\\d)1(?!\\d)"))
         assertThat(page.locator("#explore-ledger-rarest")).isVisible()
         assertThat(page.locator("#explore-ledger-longest-dream")).isVisible()
         assertThat(page.locator("#explore-ledger-rarity")).isVisible()
@@ -97,7 +109,7 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
         page.locator("#explore-ledger-era-slider").clickComposeInMainList(horizontalFraction = 0.05)
         assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
-        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("\\b1 /"))
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)1 /"))
 
         // Open on map carries the selected 2021 cutoff straight into Time Machine bar.
         page.locator("#explore-ledger-open-map").clickComposeInMainList()
