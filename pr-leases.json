@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:495": {
-      "owner": "dot-durably distinguish exact import confirmation retries-1797752759818",
-      "key": "pr:495",
-      "operation": "durably distinguish exact import confirmation retries",
-      "expectedHead": "f3ac98d66581b6686bc6bb47b8b753e7b347126d",
-      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
-      "acquiredAt": "2026-12-20T07:46:01.502Z",
-      "leaseUntil": "2026-12-20T08:06:01.502Z"
-    }
-  }
+  "leases": {}
 }
