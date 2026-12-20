@@ -1,0 +1,14 @@
+{
+  "pr": 577,
+  "head": "f7e72912e8d5f3f4c38f5b0616c2d5200a276f45",
+  "revision": "f7e72912e8d5f3f4c38f5b0616c2d5200a276f45",
+  "spec": "auto",
+  "views": [
+    "airport-directory-empty-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-directory-empty-phone": "mobile"
+  },
+  "key": "f1ff932a1bb6decb"
+}
