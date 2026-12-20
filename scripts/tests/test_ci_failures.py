@@ -120,6 +120,49 @@ else:
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
+        for xml in (
+            '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
+            '<invalid',
+        ):
+            with self.subTest(xml=xml):
+                self.jobs[1:] = [{"id": 407, "name": "Web E2E (chromium)", "status": "completed",
+                                  "conclusion": "failure", "started_at": STARTED,
+                                  "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]}]
+                archive = self.directory / "without-assertions.zip"
+                with zipfile.ZipFile(archive, "w") as out:
+                    out.writestr("build/TEST-map.xml", xml)
+                self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
+                    {"artifacts": [{"id": 8, "name": "web-e2e-chromium", "created_at": STARTED,
+                                    "size_in_bytes": archive.stat().st_size}]}]
+                self.responses["actions/artifacts/8/zip"] = {"file": str(archive)}
+                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
+                self.assertIn("No failed assertion extracted from web-e2e-chromium", result.stdout)
+                self.assertIn(f"/actions/runs/{RUN}/job/407", result.stdout)
+
+    def test_unavailable_artifact_paths_keep_exact_failed_job(self):
+        for case, reason in (
+            ("list unavailable", "Current JUnit artifacts could not be listed"),
+            ("artifact missing", "No usable current-attempt JUnit artifact"),
+            ("download unavailable", "Could not read current JUnit artifact"),
+        ):
+            with self.subTest(case=case):
+                self.jobs[1:] = [{"id": 408, "name": "Web E2E (chromium)", "status": "completed",
+                                  "conclusion": "failure", "started_at": STARTED,
+                                  "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]}]
+                endpoint = f"actions/runs/{RUN}/artifacts?per_page=100"
+                self.responses.pop(endpoint, None)
+                if case != "list unavailable":
+                    artifacts = [] if case == "artifact missing" else [
+                        {"id": 9, "name": "web-e2e-chromium", "created_at": STARTED, "size_in_bytes": 100}]
+                    self.responses[endpoint] = [{"artifacts": artifacts}]
+                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(reason, result.stdout)
+                self.assertIn(f"/actions/runs/{RUN}/job/408", result.stdout)
+
     def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
         result, calls = self.invoke(RUN, "--expect-head", BASE)
         self.assertEqual(result.returncode, 2)

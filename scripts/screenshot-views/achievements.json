@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    ["achievements-phone", "mobile"],
+    ["achievements-wide", "desktop"]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 160,
+      "order": 1,
+      "patterns": [
+        "*achievementsroot*",
+        "*achievements/*"
+      ]
+    }
+  ]
+}

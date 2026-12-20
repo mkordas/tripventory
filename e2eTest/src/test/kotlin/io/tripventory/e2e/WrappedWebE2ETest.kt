@@ -21,6 +21,33 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-phone")
+    }
+
+    private fun verifySingleAchievementsHeading() {
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/achievements") },
+            { page.navigate("$webBaseUrl/#/achievements") },
+        )
+        check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
+        page.locator("#achievements-page #achievements-tp").waitFor()
+        val main = page.locator("#main-scroll-list")
+        assertThat(main.locator("#achievements-page")).isVisible()
+        assertThat(main.getByText("Achievements", Locator.GetByTextOptions().setExact(true))).hasCount(1)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Cards shows a private catalogue score for the selected year only`() = withFailureArtifact {
         exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-wide") }
     }
