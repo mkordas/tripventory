@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:492": {
+      "owner": "dot:ci-fix-492-20261220",
+      "key": "pr:492",
+      "operation": "Restore KMP compilation for auto-visit context update",
+      "expectedHead": "10d90697690686637b324f3897774328bc29259f",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T00:43:05.879Z",
+      "leaseUntil": "2026-12-20T01:03:05.879Z"
+    }
+  }
 }
