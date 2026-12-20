@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot-test-engineering-1797769058313",
-      "key": "new:test-engineering",
-      "operation": "test(flights): verify Clear cancels the pending airport request",
-      "expectedHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:17:40.088Z",
-      "leaseUntil": "2026-12-20T12:37:40.088Z"
-    }
-  }
+  "leases": {}
 }
