@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "dot-visual-gpx-phone-keep-primary-action-visible-1797788111637",
-      "key": "pr:516",
-      "operation": "visual-gpx-phone-keep-primary-action-visible",
-      "expectedHead": "aa75c77c057106b9c0706f56d393eaad93e7e875",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:35:14.338Z",
-      "leaseUntil": "2026-12-20T17:55:14.338Z"
-    }
-  }
+  "leases": {}
 }
