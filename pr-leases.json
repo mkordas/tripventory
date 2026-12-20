@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:542": {
-      "owner": "dot-record-visual-atlas-comparison-1797766542319",
-      "key": "pr:542",
-      "operation": "record-visual-atlas-comparison",
-      "expectedHead": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
-      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "acquiredAt": "2026-12-20T11:35:44.063Z",
-      "leaseUntil": "2026-12-20T11:55:44.063Z"
-    }
-  }
+  "leases": {}
 }
