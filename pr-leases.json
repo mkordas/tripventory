@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-intelligence": {
-      "owner": "dot-test-engineering-1797770331011",
-      "key": "new:defect-intelligence",
-      "operation": "fix(dev): check screenshot capture owners before pushing",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:38:52.709Z",
-      "leaseUntil": "2026-12-20T12:58:52.709Z"
-    }
-  }
+  "leases": {}
 }
