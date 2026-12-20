@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "defect-prevention": {
-      "owner": "dot-test-engineering-1797763078706",
-      "key": "defect-prevention",
-      "operation": "docs(workflow): reconcile a push before retrying",
-      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:38:00.618Z",
-      "leaseUntil": "2026-12-20T10:58:00.618Z"
-    }
-  }
+  "leases": {}
 }
