@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-1797785288356",
+      "key": "new:test-engineering",
+      "operation": "test(trips): skip screenshot-only scrolling in GPX export smoke",
+      "expectedHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:48:10.059Z",
+      "leaseUntil": "2026-12-20T17:08:10.059Z"
+    }
+  }
 }
