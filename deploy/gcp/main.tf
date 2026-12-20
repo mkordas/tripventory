@@ -259,8 +259,8 @@ resource "google_cloud_run_v2_service" "backend" {
 
 resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
   location = google_cloud_run_v2_service.backend.location
-  service  = google_cloud_run_v2_service.backend.name
-  role     = "roles/cloudrun.invoker"
+  name     = google_cloud_run_v2_service.backend.name
+  role     = "roles/run.invoker"
   member   = "allUsers"
 }
 

@@ -11,7 +11,7 @@ bash scripts/test-gcp-iac.sh
 bash scripts/validate-gcp-iac.sh
 ```
 
-`sample.tfvars` contains non-secret dummy values. The plan uses `terraform plan -refresh=false`, a local provider download, no backend, no lock, and no credentials. It creates no state and never calls `terraform apply`.
+`sample.tfvars` contains non-secret dummy values. The workflow validates the real pinned provider schemas, then runs a local Terraform plan test with both providers mocked. It makes no cloud API calls, uses no account credentials, and provisions nothing. This checks configuration and the stated assertions only; a real provider plan is TV-275 work.
 
 ## Contract
 
