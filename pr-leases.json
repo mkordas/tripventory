@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:489": {
-      "owner": "dot-prove duplicate support-code copy is ignored while unresolved-1797752352287",
-      "key": "pr:489",
-      "operation": "prove duplicate support-code copy is ignored while unresolved",
-      "expectedHead": "1d4b37374f2e0b0a88a8cc290ab85967a7fd9786",
-      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
-      "acquiredAt": "2026-12-20T07:39:14.190Z",
-      "leaseUntil": "2026-12-20T07:59:14.190Z"
-    }
-  }
+  "leases": {}
 }
