@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:588": {
-      "owner": "dot-rating-review-1797789202737",
-      "key": "pr:588",
-      "operation": "rating-review",
-      "expectedHead": "bac62617789b1a081db0ab401a770d84a45b4e9a",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:53:24.506Z",
-      "leaseUntil": "2026-12-20T18:13:24.506Z"
-    }
-  }
+  "leases": {}
 }
