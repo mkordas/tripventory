@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:487": {
+      "owner": "dot:flight-copy-keyboard-20261220",
+      "key": "pr:487",
+      "operation": "Fix real keyboard focus in flight check-in copy",
+      "expectedHead": "64c797b78a3bbeb1263a5ca3f266e421b60ee8d5",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T00:37:56.739Z",
+      "leaseUntil": "2026-12-20T00:57:56.739Z"
+    }
+  }
 }
