@@ -75,28 +75,32 @@ def candidates_for_capital(country_code: str, capital: str, by_country: dict[str
     return matches
 
 
-def choose_candidate(capital: str, matches: list[dict]) -> tuple[dict | None, str, list[int]]:
-    if not matches:
-        return None, "unmatched", []
-    if len(matches) == 1:
-        return matches[0], "resolved", [matches[0]["geonameid"]]
-    ordered = sorted(matches, key=lambda row: row.get("population") or 0, reverse=True)
-    chosen = ordered[0]
-    ids = [row["geonameid"] for row in matches]
-    if (chosen.get("population") or 0) > (ordered[1].get("population") or 0):
-        return chosen, "population_tiebreak", ids
+def choose_candidate(matches: list[dict], existing_pin: int | None = None) -> tuple[dict | None, str, list[int]]:
+    by_id = {row["geonameid"]: row for row in matches}
+    ids = sorted(by_id)
+    if existing_pin is not None and existing_pin not in by_id:
+        return None, "pin_missing", ids
+    if not ids:
+        return None, "unmatched", ids
+    if len(ids) == 1:
+        return by_id[ids[0]], "resolved", ids
+    # Population is not a national-capital identity. Preserve only a pinned
+    # candidate that still matches the country/name criteria.
+    if existing_pin is not None:
+        return by_id[existing_pin], "pinned_candidate", ids
     return None, "ambiguous", ids
 
 
-def read_capital_rows(path: Path) -> list[tuple[str, str]]:
-    rows: list[tuple[str, str]] = []
+def read_capital_rows(path: Path) -> list[tuple[str, str, int | None]]:
+    rows: list[tuple[str, str, int | None]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split("\t")
         if parts[0].strip() == "iso3":
             continue
-        rows.append((parts[0].strip(), parts[1].strip()))
+        pin = parts[2].strip() if len(parts) == 3 else ""
+        rows.append((parts[0].strip(), parts[1].strip(), int(pin) if pin else None))
     return rows
 
 
@@ -134,7 +138,7 @@ def main() -> int:
     resolved: list[tuple[str, str, str]] = []
     review: list[dict[str, str]] = []
 
-    for iso3, capital in capital_rows:
+    for iso3, capital, existing_pin in capital_rows:
         iso2 = iso3_to_iso2.get(iso3)
         if not iso2:
             review.append(
@@ -150,7 +154,7 @@ def main() -> int:
             )
             continue
         matches = candidates_for_capital(iso2, capital, by_country)
-        chosen, status, candidate_ids = choose_candidate(capital, matches)
+        chosen, status, candidate_ids = choose_candidate(matches, existing_pin)
         if chosen is None:
             review.append(
                 {
@@ -173,7 +177,7 @@ def main() -> int:
                     "status": status,
                     "chosen_geoname_id": str(chosen["geonameid"]),
                     "candidate_geoname_ids": "|".join(str(i) for i in candidate_ids),
-                    "rule": "highest_population_among_name_matches",
+                    "rule": "committed_pin_present_in_candidate_set",
                     "snapshot": SNAPSHOT_NOTE,
                 }
             )
