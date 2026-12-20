@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:514": {
+      "owner": "dot-claim-provenance-reconcile-withheld-and-main-1797777668773",
+      "key": "pr:514",
+      "operation": "claim-provenance-reconcile-withheld-and-main",
+      "expectedHead": "de7d206789a55af7c11f990ff14e72d7d5f7f278",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:41:10.410Z",
+      "leaseUntil": "2026-12-20T15:01:10.410Z"
+    }
+  }
 }
