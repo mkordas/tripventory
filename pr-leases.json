@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:523": {
-      "owner": "ready-0447",
-      "key": "pr:523",
-      "operation": "Wait for real loaded Awards content before proving heading",
-      "expectedHead": "5465a4bfbc6f673d7297ccff6e97334ff90d51f0",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:47:01.489Z",
-      "leaseUntil": "2026-12-20T05:07:01.489Z"
-    }
-  }
+  "leases": {}
 }
