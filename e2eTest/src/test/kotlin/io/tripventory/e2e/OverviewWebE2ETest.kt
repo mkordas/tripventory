@@ -775,7 +775,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(site).containsText("UNESCO")
         val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
         assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
-        site.locator("#explore-place-open-$id").clickComposeInMainList()
+        // This is setup for two visit/country flows, not a second map-card pointer test.
+        // Start from the verified catalogue identity's public detail route.
+        page.navigate("$webBaseUrl/#/explore/$id")
+        assertThat(page.locator("#entity-name")).containsText("Colosseum")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
     }
 
