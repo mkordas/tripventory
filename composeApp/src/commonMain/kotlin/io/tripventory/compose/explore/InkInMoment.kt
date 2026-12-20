@@ -79,7 +79,8 @@ internal fun InkInMomentHost(
 ) {
     val controller = remember(accountNamespace, route) { InkInMomentController() }
     CompositionLocalProvider(LocalInkInMoment provides controller) {
-        content()
+        // Keep exactly one selection container for the app. Dialogs and the overlay stay outside it.
+        androidx.compose.foundation.text.selection.SelectionContainer(content = content)
         InkInMomentOverlay(controller = controller, api = api, exploreStore = exploreStore)
     }
 }

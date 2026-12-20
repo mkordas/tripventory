@@ -439,8 +439,6 @@ fun App(
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
-            // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
-            androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
@@ -1067,7 +1065,6 @@ fun App(
                         }
                     }
                 ) }
-            }
             }
         }
     }
