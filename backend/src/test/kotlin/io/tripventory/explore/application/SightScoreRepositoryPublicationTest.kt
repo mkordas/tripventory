@@ -95,6 +95,34 @@ class SightScoreRepositoryPublicationTest {
     }
 
     @Test
+    @Transactional
+    fun `a complete snapshot without canonical rows removes stale published repository scores only`() {
+        val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
+            .deterministicUuid("TRIPVENTORY_SIGHT:matterhorn")
+        assertEquals(1, jdbc.update(
+            "UPDATE sight_score SET repository_managed = FALSE WHERE geo_entity_id = ? AND repository_managed IS TRUE",
+            matterhorn,
+        ))
+        fun repoCount(): Int? = jdbc.queryForObject(
+            "SELECT count(*) FROM sight_score WHERE repository_managed IS TRUE", Int::class.java,
+        )
+
+        val before = requireNotNull(repoCount())
+        assertTrue(before > 0)
+        val unbound = ApprovedSightScoreSeeds.entries.first { it.binding == null }
+        scoreSeeder.publish(listOf(unbound), reconcileSnapshot = false)
+        assertEquals(before, repoCount())
+
+        scoreSeeder.publish(listOf(unbound), reconcileSnapshot = true)
+        assertEquals(0, repoCount())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java))
+        assertEquals(1, jdbc.queryForObject(
+            "SELECT count(*) FROM sight_score WHERE geo_entity_id = ? AND repository_managed IS FALSE",
+            Int::class.java, matterhorn,
+        ))
+    }
+
+    @Test
     fun `operator and legacy rows stay stored but not ranked`() {
         val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
             .deterministicUuid("TRIPVENTORY_SIGHT:matterhorn")

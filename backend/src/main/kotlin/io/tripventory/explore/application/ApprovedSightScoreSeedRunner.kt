@@ -26,7 +26,14 @@ class ApprovedSightScoreSeedRunner(
 
     internal fun publish(entries: List<ApprovedSightScoreSeeds.Entry>, reconcileSnapshot: Boolean = false) {
         val targets = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks, entries)
-        if (targets.isEmpty()) return
+        if (targets.isEmpty()) {
+            // A complete, valid snapshot may contain only non-canonical entries.
+            // A partial publication still has no authority to remove other scores.
+            if (reconcileSnapshot && jdbc.update("DELETE FROM sight_score WHERE repository_managed IS TRUE") > 0) {
+                placeSnapshots.invalidate()
+            }
+            return
+        }
         ensureNoBlockedSeeds(targets)
         val batch = targets.map { (item, binding, reconciledId) ->
             val score = item.score
