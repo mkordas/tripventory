@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "recovery-0423",
-      "key": "pr:490",
-      "operation": "Require real search input and assert the empty filtered list directly",
-      "expectedHead": "613e96865f4e630889a08f4818f55dd73a985bba",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:23:00.523Z",
-      "leaseUntil": "2026-12-20T04:43:00.523Z"
-    }
-  }
+  "leases": {}
 }
