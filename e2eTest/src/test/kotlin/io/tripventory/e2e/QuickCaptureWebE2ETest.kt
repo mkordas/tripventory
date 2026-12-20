@@ -110,7 +110,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(legacyCard.locator("#travel-proposal-passenger-unknown")).hasText("Is this trip yours?")
         assertThat(legacyCard.locator("#travel-proposal-passenger-yes")).isEnabled()
         val accept = otherCard.locator("#travel-proposal-passenger-yes")
-        val discard = otherCard.getByText("No, discard", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+        val discard = otherCard.getByText("No, discard", Locator.GetByTextOptions().setExact(true))
         assertThat(confirm).isEnabled()
         assertThat(accept).isEnabled()
         captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)
