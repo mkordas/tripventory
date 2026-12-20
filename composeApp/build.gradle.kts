@@ -67,6 +67,10 @@ kotlin {
             }
             binaries.executable()
         }
+        // TV-1005: pin the npm `ws` used by Kotlin/Wasm tooling to a patched release (Dependabot #1, #2).
+        rootProject.extensions.configure<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootExtension> {
+            resolution("ws", "8.23.0")
+        }
     }
 
     sourceSets {
