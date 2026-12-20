@@ -397,3 +397,14 @@ class AirportCollectorSources internal constructor(
     internal val flights: List<SavedFlightOption> = emptyList(),
     internal val historyComplete: Boolean = true
 )
+
+@Composable
+internal fun rememberAirportCollectorSources(
+    catalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    outbox: OfflineOutbox,
+    flights: List<SavedFlightOption>,
+    historyComplete: Boolean
+): AirportCollectorSources = remember(catalogue, readCache, outbox, flights, historyComplete) {
+    AirportCollectorSources(catalogue, readCache, outbox, flights, historyComplete)
+}
