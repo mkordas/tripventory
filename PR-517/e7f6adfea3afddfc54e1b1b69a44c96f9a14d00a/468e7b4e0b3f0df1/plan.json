@@ -1,9 +1,12 @@
 {
   "pr": 517,
-  "head": "96bdbfd75998c45b4478a80b179be34156cfe5b1",
-  "revision": "96bdbfd75998c45b4478a80b179be34156cfe5b1",
+  "head": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
+  "revision": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
   "spec": "auto",
   "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-collected-emblem-wide-dark",
     "flight-list-wide",
     "flight-list-phone",
     "flight-detail-wide-dark",
@@ -12,10 +15,7 @@
     "flight-detail-airport-details-wide-dark",
     "flight-detail-source-phone-dark",
     "flight-history-unavailable-wide",
-    "flight-history-partial-phone",
-    "flight-csv-retry-wide",
-    "flight-ics-retry-phone",
-    "flight-stay-retry-phone"
+    "flight-history-partial-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -37,11 +37,11 @@
     "flight-detail-source-phone-dark": "mobile",
     "flight-history-unavailable-wide": "desktop",
     "flight-history-partial-phone": "mobile",
-    "flight-csv-retry-wide": "desktop",
-    "flight-ics-retry-phone": "mobile",
-    "flight-stay-retry-phone": "mobile",
     "flight-list-wide": "desktop",
-    "flight-list-phone": "mobile"
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
   },
-  "key": "37d4ef6411cfe3db"
+  "key": "468e7b4e0b3f0df1"
 }
