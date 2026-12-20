@@ -22,7 +22,7 @@ The four inputs to `experience`:
 
 1. **Delivery:** the chance of getting the signature experience, given season, weather and light.
 2. **Structural access friction:** timed-entry sell-outs, queues, closures, heat closures and guided-only rules.
-3. **On-site quality:** paths, interpretation, time allowed.
+3. **On-site quality:** paths, interpretation, time allowed, freedom to explore and photography restrictions where material.
 4. **Value:** price relative to the experience.
 
 ### No double counting
@@ -56,7 +56,7 @@ The weighted formula and scale stay the same. The anchor table displays exact we
 
 On the scale, 10 is the world benchmark for that dimension, and few places reach it. The v0.3 seed has a median total of 8.57 and a maximum of 9.84, and its `atmosphere` never falls below 7.1 (mean 8.88). That pattern shows realistic experience was under-weighted, not that every famous place feels magical in practice.
 
-Before giving 9.5 or more in any dimension, name the comparable places and say why this one beats them.
+Before giving 9.5 or more in any dimension, name the comparable places and explain why this one beats or legitimately ties them.
 
 The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sources. Each row carries:
 
@@ -73,7 +73,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Škocjan Caves | attraction | 9.07 | 9.60 | Uniqueness inflation corrected against other great caves |
 | Upper Antelope Canyon | attraction | 8.22 | 9.33 | Comparable slot canyons nearby; guided-only and seasonal beams |
 | Jungfraujoch | attraction | 7.95 | 8.97 | A commercial high-alpine viewpoint with a high price and weather risk |
-| Dholavira | attraction | 7.84 | — | High significance with modest visual impact; remote |
+| Dholavira | attraction | 7.84 | — | High significance with modest visual impact |
 | Trevi Fountain | attraction | 7.13 | — | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | Low anchor: a marker, not an experience |
 | Singapore Changi | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
@@ -120,9 +120,46 @@ Use these verbal anchors independently for each dimension; the weighted total is
 
 WOW uses a genuinely attainable signature moment from a normal permitted visitor perspective, not a drone-only composition, edited photograph, private access, or a once-in-a-lifetime coincidence. Seasonal phenomena may qualify when genuinely characteristic; their likelihood belongs only in Visit. Compare like-for-like scope and avoid rating an entire country, park or city against a single building without specifying the visitor experience. Do not count remoteness, personal fitness, fame, visitor counts, or rarity as merit or penalty. In particular remove remoteness as a rationale for Dholavira's Visit; assess only documented on-site delivery, structural access, quality and value. Reconsider all five dimensions of the existing anchors, including Acropolis WOW, Matterhorn uniqueness, Škocjan versus other caves, Antelope Canyon and Trevi, without assuming their previous totals are wrong or forcing an increase.
 
+### Scale resolution and difficult cases
+
+WOW bands: 0–4.99 limited impact (0 means none); 5–5.99 ordinary; 6–6.99 pleasant; 7–7.99 striking; 8–8.49 impressive; 8.5–8.99 very impressive; 9–9.49 exceptional worldwide; 9.5–9.74 extraordinarily spectacular; 9.75–9.99 among Earth's most spectacular; 10 defensible world benchmark. Multiple places may earn 10; ties are valid. Normally judge each dimension in 0.1 increments; finer distinctions require explicit comparative evidence. Preserve existing storage precision and exact frozen anchor values; calculate totals deterministically to two decimals.
+
+| Case | Treatment |
+|---|---|
+| Scale, beauty, multisensory intensity | WOW; not fame or photographic popularity |
+| Comparable experiences | Unique; compare actual substitutes worldwide, not just nearby |
+| UNESCO designation | Evidence for Story, never an automatic bonus |
+| Authenticity, intrusive commercialization, crowd noise | Vibe, when they affect typical atmosphere |
+| Photography restrictions, guided-only rules, rushed viewing, limited exploration | Visit, proportional to actual impact; a good guide can improve delivery |
+| Queues, closures, weather-dependent delivery | Visit; do not reduce intrinsic WOW |
+| High price | Visit only if poor value relative to the experience |
+| Drone-only views, remote location, personal fitness | No bonus or penalty; use the permitted visitor perspective |
+
+Owner firsthand observations are useful editorial evidence of real visitor conditions; distinguish observation date and scope from current verified facts. Do not extrapolate personal preferences to all visitors or count a single impact twice.
+
+### Pairwise comparisons and blind validation
+
+Split the 60 reference candidates into 20 cross-category Golden Anchors and 40 category anchors during reconciliation. Select 20 additional disjoint holdout attractions across categories and score ranges before rating starts; avoid aliases and near-duplicate experiences. Holdout results are validation evidence, not published anchors. No new catalogue entities are required.
+
+For each dimension compare a candidate with relevant weaker/stronger peers (or justified ties or one-sided comparisons at endpoints). Include cross-category bridges for extremes. Record direction and reason before choosing a number; do not require all-pairs comparisons. Investigate contradictory comparisons and unsupported rank inversions; never force a strict order or normalize scores to a distribution.
+
+After reconciliation, qualify each materially distinct rating workflow/model configuration on the same held-out panel with reference scores and owner targets withheld from its scoring context. A separate reviewer computes metrics against reconciled holdout references. Initial pilot thresholds (not scientifically established):
+
+- Mean absolute total error ≤ 0.25.
+- Mean absolute error ≤ 0.40 for each dimension.
+- Absolute mean signed error ≤ 0.15 for the total and each dimension.
+- ≥ 90% agreement on preselected unambiguous pairwise orders; exclude reference ties and report denominator.
+- Every rated row has verified factual evidence; unknowns remain unknown.
+
+Freeze thresholds before the qualification run; any pilot-driven adjustment needs a documented rationale and a fresh holdout, never tuning to a failed test. Failed workflows must correct their approach and requalify on unseen cases before rating. Reuse qualification for unchanged workflows, not a costly full test for every batch; each batch retains the existing five-row independent spot check and includes cross-batch bridge comparisons. Keep holdout answers out of agent inputs (separate reviewer context; do not claim secrecy from agents with unrestricted repository access).
+
+### Final worldwide attraction audit
+
+Before atomic publication, independently review the deduplicated union of top 100 overall, top 30 per category, top 10 per represented continent, all totals above 9.5, all dimension scores of 10, and a reproducible stratified random sample of up to 150 remaining rated places. Inspect comparable peers, per-batch and per-dimension signed differences on common calibration cases, and material rank inversions. Category mix alone is not evidence of bias. Correct supported discrepancies in owning batch files, rerun validation and recheck affected rankings. No quotas, blanket normalization or forced geographic balance. Record scope, sample seed, findings, fixes and exact revision in the publication review.
+
 ### Owner calibration feedback
 
-The owner supports raising Sagrada Família and lowering Acropolis, and explicitly rejects lowering Škocjan Caves: its spectacular main underground chamber and canyon merit high WOW, but the owner subsequently clarified that the guided-only visit, brief time in the main chamber and reported photography prohibition materially reduce Visit. Verify these restrictions against current official sources. The owner rejects an excessively high overall score; a proposed profile is WOW 9.60, Unique 9.00, Story 9.00, Vibe 9.00, Visit 7.20 (weighted total 9.00). Compare caves on uniqueness separately; the existence of other great caves does not diminish visual impact. The following editorial targets guide reconciliation, not exact validator anchors until the five dimensions and evidence have been reconciled.
+The owner supports raising Sagrada Família and lowering Acropolis, and rejects an excessive reduction or increase for Škocjan Caves: its spectacular main underground chamber and canyon merit high WOW, but the owner subsequently clarified that the guided-only visit, brief time in the main chamber and reported photography prohibition materially reduce Visit. Verify these restrictions against current official sources. The owner rejects an excessively high overall score; a proposed profile is WOW 9.60, Unique 9.00, Story 9.00, Vibe 9.00, Visit 7.20 (weighted total 9.00). Compare caves on uniqueness separately; the existence of other great caves does not diminish visual impact. The following editorial targets guide reconciliation, not exact validator anchors until the five dimensions and evidence have been reconciled.
 
 | Attraction | Initial total | Proposed total |
 |---|---:|---:|
@@ -144,7 +181,7 @@ Only the explicitly named owner directions above are binding; other targets are 
 1. Use agents with working web access for factual research and at least one vision-capable reviewer for visual comparisons. Record official sources first, representative visitor-perspective images where available, exact scope and comparable peers. Never fabricate sources or use image popularity as evidence. Lack of access is not a negative score.
 2. Two independent rating passes over the same panel, using different model families where available, without seeing each other's numbers or existing anchor scores. Record five scores and concise evidence per candidate. Existing anchors are revealed only during reconciliation. Keep intermediate scores out of published seeds.
 3. Reconcile any dimension disagreement of 1.0 or more or total disagreement of 0.5 or more, and every proposed dimension score of 9.5 or more, with a named comparison and evidence. Resolve disagreements editorially, not by blind averaging. Review coverage of low/middle/high values in each dimension; do not force a distribution or invent low scores. If evidence is insufficient, replace the candidate or leave it out with a reason; never freeze an unsupported numeric anchor.
-4. Freeze the final attraction anchors in the existing TSV, recompute half-up totals, update the guide's anchor summary, and validate canonical/alias identity, source links, exact anchor enforcement and existing validator tests. Keep airport rows unchanged. Record the independent review and reconciliation evidence in the calibration PR. The merge of that PR is the sole approval; no separate owner confirmation.
+4. Complete the holdout qualification and freeze the final attraction anchors in the existing TSV, recompute half-up totals, update the guide's anchor summary, and validate canonical/alias identity, source links, exact anchor enforcement and existing validator tests. Keep airport rows unchanged. Record the independent review and reconciliation evidence in the calibration PR. The merge of that PR is the sole approval; no separate owner confirmation.
 5. Every subsequent attraction batch compares each rated row with relevant frozen peers, including a cross-category anchor when assigning an extreme score. Before atomic publication, audit cross-batch nearest peers and extreme values across all categories, resolving material inconsistencies rather than applying a blanket normalization. Existing five-row spot checks remain the minimum, not a substitute for this audit.
 
 ## Airports
@@ -172,7 +209,7 @@ These apply to TV-1030 onward:
 - One cited source per changed value, from official sources first. The source supports the facts; the number is editorial.
 - Record the anchor each changed row was compared with.
 - Unknown stays unknown: never extrapolate, and never fill a collection with provisional scores.
-- Leave intrinsic dimensions unchanged unless an anchor shows clear inflation, and explain any change.
+- Change existing intrinsic dimensions only when comparative evidence supports inflation or deflation, and explain any change.
 - The reviewer spot-checks five random rows per batch against the anchors and their sources.
 - A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
 
