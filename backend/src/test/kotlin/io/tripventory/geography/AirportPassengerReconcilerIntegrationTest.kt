@@ -83,7 +83,7 @@ class AirportPassengerReconcilerIntegrationTest {
         reconciler.reconcile()
         // Stale values stand in for a figure that was removed from the file.
         jdbc.update("UPDATE airport_detail SET annual_passengers = 999, passengers_year = 2020, passengers_source = 'stale' WHERE current_iata_code = 'FMN'")
-        jdbc.update("UPDATE airport_detail SET annual_enplanements = 1, enplanements_year = 2020, enplanements_source = 'stale' WHERE current_iata_code = 'ATL'")
+        jdbc.update("UPDATE airport_detail SET annual_enplanements = 1, enplanements_year = 2020, enplanements_source = 'https://example.test/stale' WHERE current_iata_code = 'ATL'")
         reconciler.reconcile()
         val fmn = row("FMN")
         assertNull(fmn["annual_passengers"], "TOTAL clear removes the stale total for FMN")
@@ -98,7 +98,8 @@ class AirportPassengerReconcilerIntegrationTest {
     fun `the schema refuses an enplanement count without its year and source`() {
         seedAirports()
         assertThrows<DataIntegrityViolationException> {
-            jdbc.update("UPDATE airport_detail SET annual_enplanements = 5 WHERE current_iata_code = 'FMN'")
+            // ATL carries no enplanement fields, so the count arrives without its year and source.
+            jdbc.update("UPDATE airport_detail SET annual_enplanements = 5 WHERE current_iata_code = 'ATL'")
         }
     }
 
