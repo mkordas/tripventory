@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:539": {
+      "owner": "dot-fix-required-pr-description-1797755637384",
+      "key": "pr:539",
+      "operation": "fix-required-pr-description",
+      "expectedHead": "4cb86765a8e2fd08adc13f2075eaaf034c822e1c",
+      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
+      "acquiredAt": "2026-12-20T08:33:59.051Z",
+      "leaseUntil": "2026-12-20T08:53:59.051Z"
+    }
+  }
 }
