@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-ink-in-app-size-budget-1797770768697",
-      "key": "pr:522",
-      "operation": "ink-in-app-size-budget",
-      "expectedHead": "06825fae32d79067412f51a90e9b67c93abc630c",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:46:10.448Z",
-      "leaseUntil": "2026-12-20T13:06:10.448Z"
-    }
-  }
+  "leases": {}
 }
