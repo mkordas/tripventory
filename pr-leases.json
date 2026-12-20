@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot-place-art-help-1797794956269",
-      "key": "new:project-improvements",
-      "operation": "trailing-place-art-help",
-      "expectedHead": "e49bf4afff1bd1ca42175c786d5bfb1e23d5fb86",
-      "baseHead": "e49bf4afff1bd1ca42175c786d5bfb1e23d5fb86",
-      "acquiredAt": "2026-12-20T19:29:17.741Z",
-      "leaseUntil": "2026-12-20T19:49:17.741Z"
-    }
-  }
+  "leases": {}
 }
