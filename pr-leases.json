@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:494": {
+      "owner": "dot-validate pinned Cloud Run IAM and statically plan with mocked providers-1797750741096",
+      "key": "pr:494",
+      "operation": "validate pinned Cloud Run IAM and statically plan with mocked providers",
+      "expectedHead": "02ba1cff29ddbf093020b05c80b015000bf9e922",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T07:12:22.763Z",
+      "leaseUntil": "2026-12-20T07:32:22.763Z"
+    }
+  }
 }
