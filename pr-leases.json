@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-prevent-repeat-visit-first-celebration-1797768193037",
+      "key": "pr:522",
+      "operation": "prevent-repeat-visit-first-celebration",
+      "expectedHead": "22ddbd7186db7ffc8c6b89bed76a735a3a0db56b",
+      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
+      "acquiredAt": "2026-12-20T12:03:14.859Z",
+      "leaseUntil": "2026-12-20T12:23:14.859Z"
+    }
+  }
 }
