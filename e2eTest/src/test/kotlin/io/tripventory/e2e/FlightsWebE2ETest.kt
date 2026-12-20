@@ -1428,11 +1428,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val takeoffChip = page.locator("#airport-passport-visit-takeoff")
         revealBelow(takeoffChip)
         takeoffChip.clickComposeInMainList()
-        page.locator("#flight-history-filter-count").waitFor()
+        val filteredFlights = page.locator("[id^='flight-item-']")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-            page.locator("#flight-history-filter-count")
-        ).containsText("3 of 4")
-        page.locator("[id^='flight-item-']").first().waitFor()
+            page.getByText("Flights shown: 3 / 4", Page.GetByTextOptions().setExact(true))
+        ).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(filteredFlights).hasCount(3)
+        for (flightNumber in listOf("LO3001", "LO3003", "LO3004")) {
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                filteredFlights.getByText(flightNumber, Locator.GetByTextOptions().setExact(true))
+            ).isVisible()
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            filteredFlights.getByText("LO3002", Locator.GetByTextOptions().setExact(true))
+        ).hasCount(0)
         page.setViewportSize(viewport.width, viewport.height)
 
         val connections = page.locator("#airport-connections")
