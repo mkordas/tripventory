@@ -225,6 +225,7 @@ if $need_owner_decision; then
   steps+=("python3 scripts/owner-decision-doctor.py --self-test")
 fi
 if $need_catalogue_i18n; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py")
   steps+=("python3 scripts/i18n/catalogue_i18n.py --check")
 fi
 if $need_approved_art; then
