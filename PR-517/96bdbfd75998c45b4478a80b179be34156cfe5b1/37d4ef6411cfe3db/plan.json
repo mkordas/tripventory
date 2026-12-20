@@ -1,7 +1,7 @@
 {
   "pr": 517,
-  "head": "ff9caf9ffe4420cd2725f47392c04972ff58b825",
-  "revision": "ff9caf9ffe4420cd2725f47392c04972ff58b825",
+  "head": "96bdbfd75998c45b4478a80b179be34156cfe5b1",
+  "revision": "96bdbfd75998c45b4478a80b179be34156cfe5b1",
   "spec": "auto",
   "views": [
     "flight-list-wide",
@@ -43,10 +43,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "merge": {
-    "revision": "c853a8b6ab4d0ee0df9f5f9356199799a4b33a9b",
-    "base": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-    "run": 50570731463
-  },
-  "key": "026350b5963c2c15"
+  "key": "37d4ef6411cfe3db"
 }
