@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:604": {
-      "owner": "dot-deep-partial-trip-date-copy-1797786150345",
-      "key": "pr:604",
-      "operation": "deep-partial-trip-date-copy",
-      "expectedHead": "8dcbaab6a2d284dabf977c6ccfe4efd7ec031e14",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T17:02:32.203Z",
-      "leaseUntil": "2026-12-20T17:22:32.203Z"
-    }
-  }
+  "leases": {}
 }
