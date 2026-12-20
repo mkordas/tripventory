@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot:test-0215-ledger-fixture",
-      "key": "pr:490",
-      "operation": "repair ledger fixture optimistic revision and counts",
-      "expectedHead": "e7967cf10cfcc0e44b391e4fa3a72ed53c096f06",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:16:50.770Z",
-      "leaseUntil": "2026-12-20T01:36:50.771Z"
-    }
-  }
+  "leases": {}
 }
