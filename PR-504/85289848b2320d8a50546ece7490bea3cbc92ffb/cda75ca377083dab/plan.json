@@ -1,0 +1,26 @@
+{
+  "pr": 504,
+  "head": "85289848b2320d8a50546ece7490bea3cbc92ffb",
+  "revision": "85289848b2320d8a50546ece7490bea3cbc92ffb",
+  "spec": "settings-phone, settings-wide, settings-privacy-phone, explore-filter-no-match-phone, overview-empty-phone, achievements-phone, achievements-wide",
+  "views": [
+    "settings-phone",
+    "settings-wide",
+    "settings-privacy-phone",
+    "explore-filter-no-match-phone",
+    "overview-empty-phone",
+    "achievements-phone",
+    "achievements-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "achievements-phone": "mobile",
+    "achievements-wide": "desktop",
+    "explore-filter-no-match-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "settings-phone": "mobile",
+    "settings-wide": "desktop",
+    "settings-privacy-phone": "mobile"
+  },
+  "key": "cda75ca377083dab"
+}
