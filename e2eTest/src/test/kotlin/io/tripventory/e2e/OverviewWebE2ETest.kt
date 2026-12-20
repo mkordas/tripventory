@@ -644,7 +644,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Open the settled result using its explicit detail affordance.
         val result = page.catalogueExploreResult("Colosseum")
         val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        result.exploreOpenButton(expectedSightId).clickCompose()
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
