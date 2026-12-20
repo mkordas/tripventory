@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:587": {
+      "owner": "dot-rating-second-pass-1797789579918",
+      "key": "pr:587",
+      "operation": "rating-second-pass",
+      "expectedHead": "60c8affbe10b6347dc15fe3f16499bd9af551362",
+      "baseHead": "7baf5978f4a55023824c46e30cb041ee4686a61c",
+      "acquiredAt": "2026-12-20T17:59:42.314Z",
+      "leaseUntil": "2026-12-20T18:19:42.314Z"
+    }
+  }
 }
