@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot:deep-0202-search-layout",
-      "key": "pr:490",
-      "operation": "fix TV-887 search toolbar width",
-      "expectedHead": "90d8bae614ee98c3f0a9794bf5fd283fb9544b14",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:03:55.441Z",
-      "leaseUntil": "2026-12-20T01:23:55.441Z"
-    }
-  }
+  "leases": {}
 }
