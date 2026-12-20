@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:500": {
-      "owner": "dot-deep-20261220-0432",
-      "key": "pr:500",
-      "operation": "separate-full-prior-year-from-ytd-comparison",
-      "expectedHead": "4d13436e3555939f0ee228c1c9c91178799b0abb",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T03:33:52.709Z",
-      "leaseUntil": "2026-12-20T03:53:52.709Z"
-    }
-  }
+  "leases": {}
 }
