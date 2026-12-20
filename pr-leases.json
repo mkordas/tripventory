@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:580": {
-      "owner": "dot-coordinate-view-digest-1797770025523",
-      "key": "pr:580",
-      "operation": "coordinate-view-digest",
-      "expectedHead": "77371ded2a3661d27b8168684299213a4d17090b",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:33:47.249Z",
-      "leaseUntil": "2026-12-20T12:53:47.249Z"
-    }
-  }
+  "leases": {}
 }
