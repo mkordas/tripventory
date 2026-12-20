@@ -35,7 +35,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
     }
 
     private fun verifySingleAchievementsHeading() {
-        page.navigate("$webBaseUrl/#/achievements")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/achievements") },
+            { page.navigate("$webBaseUrl/#/achievements") },
+        )
+        check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
+        page.locator("#achievements-page #achievements-tp").waitFor()
         val main = page.locator("#main-scroll-list")
         assertThat(main.locator("#achievements-page")).isVisible()
         assertThat(main.getByText("Achievements", Locator.GetByTextOptions().setExact(true))).hasCount(1)
