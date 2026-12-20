@@ -1,10 +1,13 @@
 package io.tripventory.experience
 
 import io.tripventory.experience.application.ExperienceCatalogue
+import io.tripventory.experience.application.requireUniqueExperienceCopyKeys
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -44,5 +47,17 @@ class ExperienceCatalogueTest {
         assertEquals("120-180", guide.typicalDurationMin)
         assertEquals(listOf("STEPS"), guide.access)
         assertNull(guide.reservation)
+    }
+    @Test
+    fun `locale copy keys cannot be shared across directories`() {
+        requireUniqueExperienceCopyKeys(mapOf("anchors" to setOf("signature.one"), "recent" to setOf("signature.two")))
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            requireUniqueExperienceCopyKeys(
+                linkedMapOf("anchors" to setOf("signature.shared"), "recent" to setOf("signature.shared"))
+            )
+        }
+        assertTrue(error.message.orEmpty().contains("'signature.shared'"))
+        assertTrue(error.message.orEmpty().contains("'anchors'"))
+        assertTrue(error.message.orEmpty().contains("'recent'"))
     }
 }

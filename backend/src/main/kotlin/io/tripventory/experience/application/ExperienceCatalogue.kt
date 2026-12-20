@@ -67,11 +67,13 @@ class ExperienceCatalogue(
         val records = ExperienceGuideParser.parse(shards)
         val byEntity = hashMapOf<UUID, Entry>()
         val keysByShard = records.values.groupBy({ it.shard }, { listOfNotNull(it.signatureExperienceKey, it.photoTipKey) })
+            .mapValues { (_, keys) -> keys.flatten().toSet() }
+        requireUniqueExperienceCopyKeys(keysByShard)
         val copy = shards.keys.associateWith { shard -> loadLocales(shard) }
 
         // Locale copy is checked per shard: every referenced key present in all seven locales, and no orphan keys.
         shards.keys.forEach { shard ->
-            val used = keysByShard[shard].orEmpty().flatten().toSet()
+            val used = keysByShard[shard].orEmpty()
             val locales = copy.getValue(shard)
             CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
                 val props = locales.getValue(lang)
@@ -111,5 +113,17 @@ class ExperienceCatalogue(
                 "Curated link '${link.slug}' for '$key' has no curated sight"
             }.geoEntityId
         } ?: UnescoCatalogLoader.entityId(ref)
+    }
+}
+
+internal fun requireUniqueExperienceCopyKeys(keysByShard: Map<String, Set<String>>) {
+    val shardByKey = mutableMapOf<String, String>()
+    keysByShard.forEach { (shard, keys) ->
+        keys.forEach { key ->
+            val previousShard = shardByKey.putIfAbsent(key, shard)
+            require(previousShard == null) {
+                "Experience copy key '$key' is defined in both '$previousShard' and '$shard'"
+            }
+        }
     }
 }
