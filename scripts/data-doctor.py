@@ -506,7 +506,9 @@ def audit(root, as_of):
     metrics["world_icons_target"] = target
 
     passengers = tsv(cat / "airport-passengers.tsv")
-    unique(passengers, lambda r: r["iata"], "PASSENGER_IATA")
+    unique(passengers, lambda r: (r["iata"], r["metric"]), "PASSENGER_IATA_METRIC")
+    record("PASSENGER_METRIC", all(r["metric"] in {"TOTAL_PASSENGERS", "ENPLANEMENTS"} for r in passengers),
+           "every passenger row names a known metric (total passengers or enplanements)")
     record("PASSENGER_BASEL_ALIASES", not any(r["iata"] in {"MLH", "EAP"} for r in passengers),
            "Basel-Mulhouse has one physical passenger count, keyed by BSL/LFSB")
     record("PASSENGER_EMPTY", bool(passengers), "Passenger snapshot is empty")
@@ -517,12 +519,15 @@ def audit(root, as_of):
     metrics["airport_passenger_records"] = len(passengers)
     metrics["airport_passenger_years"] = dict(collections.Counter(int(r["year"]) for r in passengers))
     stale = sum(int(r["year"]) < as_of.year - 3 for r in passengers)
-    very_low = sum(0 < int(r["passengers"]) <= 10 for r in passengers)
+    totals = [r for r in passengers if r["metric"] == "TOTAL_PASSENGERS"]
+    enplanements = [r for r in passengers if r["metric"] == "ENPLANEMENTS"]
+    very_low = sum(0 < int(r["passengers"]) <= 10 for r in totals)
+    metrics["airport_enplanement_records"] = len(enplanements)
     metrics["airport_passenger_documented_zero_rows"] = sum(int(r["passengers"]) == 0 for r in passengers)
     metrics["airport_passenger_stale"] = stale
     metrics["airport_passenger_at_most_ten"] = very_low
     record("PASSENGER_FRESHNESS", not stale, f"{stale} passenger figures are more than three calendar years old", review=True)
-    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive figures have at most ten annual passengers; verify metric and service", review=True)
+    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive total figures have at most ten annual passengers; verify metric and service", review=True)
     direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
     metrics["airport_passenger_direct_source_rows"] = direct_sources
     metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources

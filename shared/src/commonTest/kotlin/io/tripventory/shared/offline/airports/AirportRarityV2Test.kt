@@ -107,4 +107,43 @@ class AirportRarityV2Test {
         assertFalse(active.isVaulted)
         assertEquals(RarityTier.EPIC, active.tier)
     }
+
+    private fun enplanements(count: Long?, pax: Long? = null) =
+        AirportRarityInputs(lifecycleStatus = "ACTIVE", annualPassengers = pax, scheduledService = true, annualEnplanements = count)
+
+    @Test
+    fun `a verified total passenger count wins over enplanements and is not estimated`() {
+        val withBoth = AirportRarityV2.assess(enplanements(count = 1_000_000, pax = 100_000))
+        assertEquals(AirportRarityV2.assess(inputs(pax = 100_000)).tier, withBoth.tier)
+        assertFalse(withBoth.passengerFigureEstimated)
+    }
+
+    @Test
+    fun `enplanements alone give an explicit two-times estimate that is flagged as estimated`() {
+        // 60,000 boardings is about 120,000 passengers: the same tier as a verified 120,000 total, but flagged.
+        val estimate = AirportRarityV2.assess(enplanements(count = 60_000))
+        assertEquals(AirportRarityV2.assess(inputs(pax = 120_000)).tier, estimate.tier)
+        assertTrue(estimate.passengerFigureEstimated)
+    }
+
+    @Test
+    fun `the estimate never writes a total passenger figure`() {
+        val source = enplanements(count = 60_000)
+        AirportRarityV2.assess(source)
+        assertNull(source.annualPassengers)
+    }
+
+    @Test
+    fun `a reported zero enplanement count is a zero, not missing data`() {
+        val zero = AirportRarityV2.assess(enplanements(count = 0))
+        assertEquals(AirportRarityExplanation.ZERO_PASSENGERS, zero.explanationCode)
+        assertNull(zero.tier)
+    }
+
+    @Test
+    fun `missing passenger data and missing enplanements stay unknown and never estimated`() {
+        val unknown = AirportRarityV2.assess(enplanements(count = null))
+        assertEquals(AirportRarityExplanation.NO_PASSENGER_FIGURE, unknown.explanationCode)
+        assertFalse(unknown.passengerFigureEstimated)
+    }
 }

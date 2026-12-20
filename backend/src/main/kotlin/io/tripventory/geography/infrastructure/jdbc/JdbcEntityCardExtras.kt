@@ -127,13 +127,14 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
     /** AirportRarity v2 from the airport's own catalogue facts; null when it has no tier (general aviation, no figure, closed). */
     fun airportRarity(id: UUID, lifecycleStatus: String, language: String = "en"): CardRarity? {
         val inputs = jdbc.query(
-            """SELECT annual_passengers, scheduled_service, within_150km_major_hub, elevation_meters, shortest_commercial_runway_meters,
+            """SELECT annual_passengers, annual_enplanements, scheduled_service, within_150km_major_hub, elevation_meters, shortest_commercial_runway_meters,
                       unusual_surface_code, special_approach_code, vaulted_historic_tier
                  FROM airport_detail WHERE geo_entity_id = ?""".trimIndent(),
             { rs, _ ->
                 AirportRarityInputs(
                     lifecycleStatus = lifecycleStatus,
                     annualPassengers = rs.getObject("annual_passengers")?.let { (it as Number).toLong() },
+                    annualEnplanements = rs.getObject("annual_enplanements")?.let { (it as Number).toLong() },
                     scheduledService = rs.getObject("scheduled_service")?.let { rs.getBoolean("scheduled_service") },
                     within150kmMajorHub = rs.getObject("within_150km_major_hub")?.let { rs.getBoolean("within_150km_major_hub") },
                     elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
@@ -146,7 +147,10 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         ).firstOrNull() ?: return null
         val assessment = AirportRarityV2.assess(inputs)
         val tier = assessment.tier ?: return null
-        val passengers = inputs.annualPassengers?.let { "$it passengers a year" }
+        val passengers = when {
+            assessment.passengerFigureEstimated -> "about ${inputs.annualEnplanements?.times(2)} passengers a year (estimated from ${inputs.annualEnplanements} enplanements, not a verified total)"
+            else -> inputs.annualPassengers?.let { "$it passengers a year" }
+        }
         val because = when (assessment.explanationCode) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "closed commercial airport kept as a vaulted icon"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers, capped at Rare because a major hub is within 150 km"

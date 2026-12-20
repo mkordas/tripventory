@@ -40,7 +40,13 @@ internal object PolishRarityEvidence {
     }
 
     fun airport(inputs: AirportRarityInputs, explanation: AirportRarityExplanation): String {
-        val passengers = inputs.annualPassengers?.let { "pasażerowie rocznie: ${count(it)}" } ?: "brak danych o liczbie pasażerów"
+        val total = inputs.annualPassengers
+        val boardings = inputs.annualEnplanements
+        val passengers = when {
+            total != null -> "pasażerowie rocznie: ${count(total)}"
+            boardings != null -> "szacunek ${count(boardings * 2)} pasażerów rocznie na podstawie ${count(boardings)} odlotów (nie zweryfikowana liczba)"
+            else -> "brak danych o liczbie pasażerów"
+        }
         return when (explanation) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "zamknięte lotnisko komercyjne, które zachowuje historyczny poziom rzadkości"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers; rzadkość ograniczona do poziomu Rzadka przez duże lotnisko w promieniu 150 km"

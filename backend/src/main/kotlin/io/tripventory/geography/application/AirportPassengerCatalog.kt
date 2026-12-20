@@ -2,15 +2,28 @@ package io.tripventory.geography.application
 
 import java.time.LocalDate
 
-/** One curated annual passenger figure for an airport, keyed by IATA code. */
-data class AirportPassengerFigure(val iataCode: String, val passengers: Long, val year: Int, val source: String) {
+/**
+ * What a catalogue figure counts. Never mix them: [TOTAL_PASSENGERS] is arriving plus departing passengers;
+ * [ENPLANEMENTS] is departing passengers only (FAA boardings), roughly half the total (TV-1011).
+ */
+enum class PassengerMetric { TOTAL_PASSENGERS, ENPLANEMENTS }
+
+/** One curated annual figure for an airport, keyed by IATA code and counted with its [metric]. */
+data class AirportPassengerFigure(
+    val iataCode: String,
+    val passengers: Long,
+    val year: Int,
+    val source: String,
+    val metric: PassengerMetric = PassengerMetric.TOTAL_PASSENGERS,
+) {
     val eurostatIcao: String? get() = AirportPassengerCatalog.eurostatIcao(source, year)
     /** These source observations name a specific physical airport; never attach them to a code-only match. */
     val physicalIcao: String? get() = eurostatIcao ?: AirportPassengerCatalog.reviewedPhysicalIcao(iataCode, source)
 }
 
 /**
- * Parser for `catalogue/airport-passengers.tsv` (`iata<TAB>passengers<TAB>year<TAB>source`, header required).
+ * Parser for `catalogue/airport-passengers.tsv` (`iata<TAB>passengers<TAB>year<TAB>source<TAB>metric`, header required).
+ * Every row states its metric. An airport may have one row per metric; uniqueness is per (IATA, metric).
  * Invalid rows fail loudly: a silently skipped figure would change the ranking without anyone noticing.
  */
 object AirportPassengerCatalog {
@@ -49,15 +62,20 @@ object AirportPassengerCatalog {
         val lines = text.lineSequence().mapIndexed { i, line -> (i + 1) to line.trimEnd('\r') }
             .filter { it.second.isNotBlank() && !it.second.startsWith("#") }.toList() // keep the real file line numbers for messages
         if (lines.isEmpty()) return emptyList()
-        require(lines.first().second.split('\t') == listOf("iata", "passengers", "year", "source")) { "Unexpected airport-passengers.tsv header" }
-        val seen = mutableSetOf<String>()
+        require(lines.first().second.split('\t') == listOf("iata", "passengers", "year", "source", "metric")) { "Unexpected airport-passengers.tsv header" }
+        val seen = mutableSetOf<Pair<String, PassengerMetric>>()
         return lines.drop(1).map { (lineNo, line) ->
             val row = line.split('\t')
-            require(row.size == 4) { "airport-passengers.tsv row $lineNo: expected 4 columns" }
+            require(row.size == 5) { "airport-passengers.tsv row $lineNo: expected 5 columns" }
             val iata = row[0].trim().uppercase()
             require(Regex("[A-Z0-9]{3}").matches(iata)) { "airport-passengers.tsv row $lineNo: bad IATA code" }
             require(iata !in setOf("MLH", "EAP")) { "airport-passengers.tsv row $lineNo: Basel-Mulhouse aliases must use BSL" }
-            require(seen.add(iata)) { "airport-passengers.tsv row $lineNo: duplicate $iata" }
+            val metric = row[4].trim().let { name ->
+                requireNotNull(PassengerMetric.entries.firstOrNull { it.name == name }) {
+                    "airport-passengers.tsv row $lineNo: unknown metric '$name'"
+                }
+            }
+            require(seen.add(iata to metric)) { "airport-passengers.tsv row $lineNo: duplicate $iata $metric" }
             val passengers = row[1].trim().toLongOrNull()?.takeIf { it >= 0 }
                 ?: throw IllegalArgumentException("airport-passengers.tsv row $lineNo: bad passenger count")
             val year = row[2].trim().toIntOrNull()?.takeIf { it in 1990..2100 }
@@ -67,7 +85,11 @@ object AirportPassengerCatalog {
                 "airport-passengers.tsv row $lineNo: zero requires a direct source"
             }
             eurostatIcao(source, year) // Reject malformed source identity before any database reconciliation.
-            AirportPassengerFigure(iata, passengers, year, source)
+            // Eurostat reports total passengers; a boarding figure must never be attached to that source.
+            require(metric == PassengerMetric.TOTAL_PASSENGERS || eurostatIcao(source, year) == null) {
+                "airport-passengers.tsv row $lineNo: Eurostat sources report total passengers only"
+            }
+            AirportPassengerFigure(iata, passengers, year, source, metric)
         }
     }
 }

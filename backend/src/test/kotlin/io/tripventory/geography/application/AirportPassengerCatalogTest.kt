@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets
 import java.time.LocalDate
 
 class AirportPassengerCatalogTest {
-    private val header = "iata\tpassengers\tyear\tsource\n"
+    private val header = "iata\tpassengers\tyear\tsource\tmetric\n"
 
     @Test
     fun headerOnlyFileYieldsNoFigures() {
@@ -17,21 +17,21 @@ class AirportPassengerCatalogTest {
 
     @Test
     fun parsesValidRows() {
-        val rows = AirportPassengerCatalog.parse(header + "atl\t104000000\t2023\tsynthetic test\n")
+        val rows = AirportPassengerCatalog.parse(header + "atl\t104000000\t2023\tsynthetic test\tTOTAL_PASSENGERS\n")
         assertEquals(listOf(AirportPassengerFigure("ATL", 104_000_000, 2023, "synthetic test")), rows)
     }
 
     @Test
     fun rejectsBadRows() {
         listOf("AT\t1\t2023\ts", "ATL\t0\t2023\ts", "ATL\t-1\t2023\thttps://example.org", "ATL\tx\t2023\ts", "ATL\t5\t1800\ts", "ATL\t5\t2023\t", "ATL\t5\t2023")
-            .forEach { row -> assertThrows<IllegalArgumentException>(row) { AirportPassengerCatalog.parse(header + row + "\n") } }
-        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "ATL\t5\t2023\ts\nATL\t6\t2023\ts\n") }
+            .forEach { row -> assertThrows<IllegalArgumentException>(row) { AirportPassengerCatalog.parse(header + row + "\tTOTAL_PASSENGERS\n") } }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "ATL\t5\t2023\ts\tTOTAL_PASSENGERS\nATL\t6\t2023\ts\tTOTAL_PASSENGERS\n") }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse("code\tn\n") }
     }
 
     @Test
     fun errorsReportTheRealFileLineEvenWithCommentsAndBlanks() {
-        val text = "# source: synthetic\n\n" + header + "# note\nATL\t5\t2023\ts\nBAD\t0\t2023\ts\n"
+        val text = "# source: synthetic\n\n" + header + "# note\nATL\t5\t2023\ts\tTOTAL_PASSENGERS\nBAD\t0\t2023\ts\tTOTAL_PASSENGERS\n"
         val error = assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(text) }
         assertTrue(error.message!!.contains("row 6"), error.message)
     }
@@ -195,10 +195,10 @@ class AirportPassengerCatalogTest {
     @Test
     fun eurostatSourceMustRetainExactReportingAirportAndYear() {
         val source = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPT"
-        assertEquals("LPPT", AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source\n").single().eurostatIcao)
-        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2024\t$source\n") }
-        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source&rep_airp=PT_LPPR\n") }
-        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t${source.replace("PAS_CRD", "PAS_BRD")}\n") }
+        assertEquals("LPPT", AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source\tTOTAL_PASSENGERS\n").single().eurostatIcao)
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2024\t$source\tTOTAL_PASSENGERS\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$source&rep_airp=PT_LPPR\tTOTAL_PASSENGERS\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t${source.replace("PAS_CRD", "PAS_BRD")}\tTOTAL_PASSENGERS\n") }
     }
 
     @Test
@@ -226,10 +226,10 @@ class AirportPassengerCatalogTest {
     @Test
     fun documentedZeroIsARealObservationNotAnUnknownOrNegativeCount() {
         val source = "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master"
-        val row = AirportPassengerCatalog.parse(header + "LUG\t0\t2025\t$source\n").single()
+        val row = AirportPassengerCatalog.parse(header + "LUG\t0\t2025\t$source\tTOTAL_PASSENGERS\n").single()
         assertEquals(0L, row.passengers)
         assertEquals(2025, row.year)
-        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LUG\t0\t2025\twikidata\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LUG\t0\t2025\twikidata\tTOTAL_PASSENGERS\n") }
         val text = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!.readBytes().toString(StandardCharsets.UTF_8)
         assertEquals(row, AirportPassengerCatalog.parse(text).single { it.iataCode == "LUG" })
     }
@@ -246,7 +246,7 @@ class AirportPassengerCatalogTest {
         assertEquals(59_958_013L, rows.filter { it.source == "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master" }.sumOf { it.passengers })
         for (alias in listOf("MLH", "EAP")) {
             assertTrue(rows.none { it.iataCode == alias })
-            assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "$alias\t9600624\t2025\t${basel.source}\n") }
+            assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "$alias\t9600624\t2025\t${basel.source}\tTOTAL_PASSENGERS\n") }
         }
     }
 

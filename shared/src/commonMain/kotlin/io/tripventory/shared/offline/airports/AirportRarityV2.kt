@@ -30,6 +30,7 @@ enum class AirportRarityExplanation {
 /** Everything AirportRarity v2 reads. `null` always means unknown, which never demotes or promotes an airport. */
 data class AirportRarityInputs(
     val lifecycleStatus: String,
+    /** Verified total passengers. Never a boarding count. */
     val annualPassengers: Long? = null,
     val scheduledService: Boolean? = null,
     val within150kmMajorHub: Boolean? = null,
@@ -38,7 +39,9 @@ data class AirportRarityInputs(
     val shortestCommercialRunwayMeters: Int? = null,
     val unusualSurfaceCode: String? = null,
     val specialApproachCode: String? = null,
-    val vaultedHistoricTier: RarityTier? = null
+    val vaultedHistoricTier: RarityTier? = null,
+    /** FAA-style boardings (enplanements). Used only as an explicit 2x estimate when no total passenger figure exists. */
+    val annualEnplanements: Long? = null
 )
 
 /** [tier] is null when the airport has no rarity (not commercial, no figure, closed and not vaulted). */
@@ -46,7 +49,9 @@ data class AirportRarityAssessment(
     val tier: RarityTier?,
     val isVaulted: Boolean,
     val traits: Set<AviationTrait>,
-    val explanationCode: AirportRarityExplanation
+    val explanationCode: AirportRarityExplanation,
+    /** True when the passenger base is an estimate (2 x enplanements), never a verified total. */
+    val passengerFigureEstimated: Boolean = false
 )
 
 /**
@@ -60,6 +65,9 @@ object AirportRarityV2 {
     const val HIGH_ELEVATION_METERS = 2_400
     const val SHORT_RUNWAY_METERS = 1_000
     private val HUB_CAP = RarityTier.RARE
+
+    /** Each boarding is one passenger's departure; arrivals roughly match it, so the estimate is 2 x enplanements. */
+    const val ESTIMATED_PASSENGERS_PER_ENPLANEMENT = 2L
 
     fun traitsOf(inputs: AirportRarityInputs): Set<AviationTrait> = buildSet {
         if (inputs.elevationMeters != null && inputs.elevationMeters >= HIGH_ELEVATION_METERS) add(AviationTrait.HIGH_ELEVATION)
@@ -81,10 +89,13 @@ object AirportRarityV2 {
         if (inputs.scheduledService == false) {
             return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NOT_COMMERCIAL)
         }
-        if (inputs.annualPassengers == 0L) {
-            return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.ZERO_PASSENGERS)
+        // A verified total always wins. Otherwise an explicit estimate: total is about two passengers per boarding.
+        val estimated = inputs.annualPassengers == null && inputs.annualEnplanements != null
+        val passengers = inputs.annualPassengers ?: inputs.annualEnplanements?.let { it * ESTIMATED_PASSENGERS_PER_ENPLANEMENT }
+        if (passengers == 0L) {
+            return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.ZERO_PASSENGERS, estimated)
         }
-        val base = AirportRarity.of(inputs.annualPassengers)?.tier
+        val base = AirportRarity.of(passengers)?.tier
             ?: return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NO_PASSENGER_FIGURE)
 
         val capped = inputs.within150kmMajorHub == true && base > HUB_CAP
@@ -97,6 +108,6 @@ object AirportRarityV2 {
             promoted -> AirportRarityExplanation.EXTREMITY_PROMOTED
             else -> AirportRarityExplanation.PASSENGER_BASE
         }
-        return AirportRarityAssessment(tier, false, traits, code)
+        return AirportRarityAssessment(tier, false, traits, code, estimated)
     }
 }

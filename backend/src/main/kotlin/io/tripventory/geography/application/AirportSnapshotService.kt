@@ -50,6 +50,7 @@ class AirportSnapshotService(
             AirportRarityInputs(
                 lifecycleStatus = airport.lifecycleStatus,
                 annualPassengers = airport.annualPassengers,
+                annualEnplanements = airport.annualEnplanements,
                 scheduledService = airport.scheduledService,
                 within150kmMajorHub = airport.within150kmMajorHub,
                 elevationMeters = airport.elevationMeters,

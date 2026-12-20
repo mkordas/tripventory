@@ -1,0 +1,83 @@
+package io.tripventory.geography.application
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+
+/** Metric semantics, source precedence and missing data for airport passenger figures (TV-1011). */
+class AirportEnplanementCatalogTest {
+    private val header = "iata\tpassengers\tyear\tsource\tmetric\n"
+    private val faa = "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf"
+    private val shipped = javaClass.getResourceAsStream("/catalogue/airport-passengers.tsv")!!
+        .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        .let { AirportPassengerCatalog.parse(it) }
+
+    @Test
+    fun `every row must state its metric and an unknown metric fails`() {
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse("iata\tpassengers\tyear\tsource\n") }
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "EUF\t1\t2025\t$faa\tBOARDINGS\n") }
+    }
+
+    @Test
+    fun `an enplanement row keeps its original value, year, source and metric`() {
+        val row = AirportPassengerCatalog.parse(header + "EUF\t1\t2025\t$faa\tENPLANEMENTS\n").single()
+        assertEquals(AirportPassengerFigure("EUF", 1, 2025, faa, PassengerMetric.ENPLANEMENTS), row)
+    }
+
+    @Test
+    fun `one airport may carry a total and an enplanement count as separate figures`() {
+        val rows = AirportPassengerCatalog.parse(
+            header + "XYZ\t1000\t2025\thttps://example.org/total\tTOTAL_PASSENGERS\n" +
+                "XYZ\t400\t2025\t$faa\tENPLANEMENTS\n",
+        )
+        assertEquals(setOf(PassengerMetric.TOTAL_PASSENGERS, PassengerMetric.ENPLANEMENTS), rows.map { it.metric }.toSet())
+    }
+
+    @Test
+    fun `a duplicate of the same metric is rejected`() {
+        assertThrows<IllegalArgumentException> {
+            AirportPassengerCatalog.parse(
+                header + "XYZ\t1000\t2025\thttps://example.org/a\tTOTAL_PASSENGERS\n" +
+                    "XYZ\t1100\t2025\thttps://example.org/b\tTOTAL_PASSENGERS\n",
+            )
+        }
+    }
+
+    @Test
+    fun `a zero enplanement count requires a direct source like a zero total`() {
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "XYZ\t0\t2025\twikidata\tENPLANEMENTS\n") }
+        assertEquals(0L, AirportPassengerCatalog.parse(header + "XYZ\t0\t2025\t$faa\tENPLANEMENTS\n").single().passengers)
+    }
+
+    @Test
+    fun `Eurostat sources cannot carry an enplanement count`() {
+        val eurostat = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&" +
+            "schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPT"
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "LIS\t36083879\t2025\t$eurostat\tENPLANEMENTS\n") }
+    }
+
+    @Test
+    fun `shipped catalogue has an explicit metric on every row and exactly the reinstated FAA enplanements`() {
+        val enplanements = shipped.filter { it.metric == PassengerMetric.ENPLANEMENTS }
+        assertEquals(31, enplanements.size)
+        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every enplanement row is FAA CY2025")
+        // The 31 codes whose FAA CY2025 locid, city and airport name were checked against the FAA PDF.
+        assertEquals(
+            setOf(
+                "AST", "ATS", "AXV", "BGE", "BTL", "CKU", "DVN", "EKX", "EMT", "ANP", "BFK", "CNO", "FKN", "AXX", "BCE",
+                "BPI", "CBF", "DYL", "ADM", "AKO", "ARA", "CLS", "CNW", "CUB", "FMN", "CBE", "CHP", "CKM", "DNL", "EUF", "FFT",
+            ),
+            enplanements.map { it.iataCode }.toSet(),
+        )
+        assertEquals(7643L, enplanements.single { it.iataCode == "FMN" }.passengers)
+    }
+
+    @Test
+    fun `airports absent from the FAA table get no figure and no zero`() {
+        // Absence from the CY2025 table means no reported enplanements, not a verified zero and not a total.
+        listOf("CEY", "DGW", "ETB", "AHD", "CRT", "DAK", "EPA", "CLG", "COH", "BNW", "CIL").forEach { code ->
+            assertTrue(shipped.none { it.iataCode == code }, "$code must stay unknown")
+        }
+    }
+}
