@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:523": {
-      "owner": "dot-fix-20261220-0343",
-      "key": "pr:523",
-      "operation": "discover-literal-achievements-screenshots",
-      "expectedHead": "0292eeb24312a9e1e078ec143e53cc277dcf214c",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T02:45:07.674Z",
-      "leaseUntil": "2026-12-20T03:05:07.674Z"
-    }
-  }
+  "leases": {}
 }
