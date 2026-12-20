@@ -291,6 +291,7 @@ internal object OmniSearchEngine {
                         subtitle = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
                         category = OmniSearchCategory.AIRPORTS,
                         rarityTier = tier,
+                        rarityEstimated = airport.rarityExplanation.isEstimatedRarityExplanation(),
                         visited = airport.geoEntityId in visitedAirportIds,
                         emblem = CollectibleCategory.TRANSPORT_HUB
                     )
@@ -621,7 +622,7 @@ internal fun OmniSearchResultRow(
             )
         }
         item.rarityTier?.let { tier -> RarityBadge(tier) }
-        if (item.rarityEstimated) AirportEstimateLabel()
+        if (item.rarityEstimated && item.rarityTier != null) AirportEstimateLabel()
         if (item.visited) {
             Icon(
                 imageVector = Icons.Filled.Check,
