@@ -34,6 +34,16 @@ Each friction source lands in exactly one dimension:
 - **Weather, season or light that removes the signature moment** goes to `experience` only. `wow` scores the moment itself.
 - Intrinsic dimensions are **never** reduced for friction.
 
+### Calibrate the actual visit, not convenience or prestige
+
+- Score the signature view or sensory encounter in its own right. Photographic potential means the real composition, scale and setting visible to the visitor, not social-media popularity, drone-only angles or an edited promotional image.
+- A rewarding approach **inside the attraction's defined visitor experience** (a walk between viewpoints or a climb to a shrine) can contribute to WOW and Vibe through the views and emotional character. Do not reward danger, athletic difficulty or the journey to the region; do not deduct points simply because a visitor has to walk uphill.
+- Assess delivery, access, on-site quality and value independently. Ordinary timed entry, a dress code or reasonable queuing does not on its own turn an excellent visit into a mediocre one. A severe restriction on the time spent at the actual highlight, a photography prohibition, a replica instead of the original, or a normally inaccessible interior can materially reduce what the visitor receives. Do not rate an inaccessible component as though it were part of the ordinary visit.
+- The same queue cannot be a second atmosphere penalty unless there is separate evidence that the crowds also harm the on-site emotional character. Seasonal visibility belongs to Visit, never intrinsic WOW or Vibe solely because a bad-weather visit is possible.
+- A UNESCO inscription is evidence of significance, not automatic evidence of WOW or global uniqueness. Compare the exact visitor experience against similar experiences (palace to palace, cave to cave, observation deck to observation deck); a broader property or dispersed group is not evidence for the entire experience of a single component.
+- Use the existing same-subject anchors as numerical guardrails and cite comparable real places in the note when no close anchor exists. Do not compare an attraction with airport anchors, even as a proxy for an adventurous arrival. Maintain the existing anchors and formula in every batch; do not target a fixed distribution or promote every famous site.
+- Explain material dimension changes with concrete observable facts and the comparison, not a generic crowd/heat/remote-location note. If a claim or visit scope cannot be substantiated, leave it out or use UNKNOWN for insufficient evidence.
+
 ### Never scored
 
 These stay out of every dimension, as in v0.3:
@@ -104,9 +114,9 @@ Airports rank only against airports (TV-1033), and they feed the Crown Jewels ed
 These apply to TV-1030 onward:
 
 - One cited source per changed value, from official sources first. The source supports the facts; the number is editorial.
-- Record the anchor each changed row was compared with.
+- Record the same-subject anchor each changed row was compared with. For a distant anchor, explain the closer real-world comparator in the note; compare individual dimensions as well as the total.
 - Unknown stays unknown: never extrapolate, and never fill a collection with provisional scores.
-- Leave intrinsic dimensions unchanged unless an anchor shows clear inflation, and explain any change.
+- Preserve established, reviewed intrinsic values unless a concrete comparison shows clear inflation or underestimation. First-pass candidate corrections are not established scores: reassess all dimensions against the anchors and explain material changes in either direction.
 - The reviewer spot-checks five random rows per batch against the anchors and their sources.
 - A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
 

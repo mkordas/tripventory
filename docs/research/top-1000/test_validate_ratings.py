@@ -12,12 +12,13 @@ HEADER = "\t".join(ratings.HEADER)
 
 
 def row(key, status="RATED", values=("800", "700", "600", "500", "400"), total=None, subject=None,
-        rubric="v0.4", compared="acropolis", source="https://example.org/place", note="Reason."):
+        rubric="v0.4", compared=None, source="https://example.org/place", note="Reason."):
     if status == "RATED":
         total = ratings.display_total(values) if total is None else total
     else:
         values, total = ("",) * 5, ""
     subject = subject or ("airport" if key.startswith("airport:") else "attraction")
+    compared = compared if compared is not None else ("changi" if subject == "airport" else "acropolis")
     return "\t".join([key, subject, rubric, status, *values, total, compared, source, note])
 
 
@@ -73,6 +74,35 @@ class RatingBatchTest(unittest.TestCase):
     def test_compared_with_must_name_anchors(self):
         self.batch("attractions-01", row("candidate:alpha", compared="eiffel-tower"))
         self.fails("compared_with")
+
+    def test_comparators_cannot_mix_airports_and_attractions(self):
+        self.batch("attractions-01", row("candidate:alpha", compared="lukla"))
+        self.fails("attraction anchors only")
+        self.batch("attractions-01", row("candidate:alpha", compared="acropolis|changi"))
+        self.fails("attraction anchors only")
+        self.batch("attractions-01", row("candidate:alpha", compared="acropolis|sagrada-familia"))
+        self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "760", "820"),
+                                       compared="acropolis"))
+        self.fails("airport anchors only")
+        self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "760", "820"),
+                                       compared="changi|lukla"))
+        self.check()
+
+    def test_comparators_reject_empty_and_duplicate_entries(self):
+        for compared in ("acropolis|", "|acropolis", "acropolis||sagrada-familia"):
+            self.batch("attractions-01", row("candidate:alpha", compared=compared))
+            self.fails("compared_with")
+        self.batch("attractions-01", row("candidate:alpha", compared="acropolis|acropolis"))
+        self.fails("must not repeat anchors")
+
+    def test_intrinsic_and_visit_tradeoff_uses_canonical_weights(self):
+        # Identical intrinsic appeal: a better typical visit cannot lower the total.
+        strong = ("980", "960", "930", "880", "800")
+        restricted = (*strong[:3], "880", "500")
+        self.assertEqual("9.32", ratings.display_total(strong))
+        self.assertEqual("9.02", ratings.display_total(restricted))
+        # A crowding change of 100 points in Vibe has exactly a 0.15 total effect.
+        self.assertEqual("9.17", ratings.display_total((*strong[:3], "780", "800")))
 
     def test_one_rubric_and_frozen_ownership(self):
         self.batch("attractions-01", row("candidate:alpha"))

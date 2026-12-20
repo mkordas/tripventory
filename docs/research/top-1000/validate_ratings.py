@@ -69,7 +69,7 @@ def load_anchors(path):
         by_key[row["place_key"]] = values
         by_key[f"seed:{row['place_key']}"] = values
         by_key[f"candidate:{row['anchor']}"] = values
-    return {row["anchor"] for row in rows}, by_key
+    return {row["anchor"]: row["kind"].lower() for row in rows}, by_key
 
 
 def load_manifest(path):
@@ -115,9 +115,13 @@ def check_row(name, row, owner, anchor_ids, anchors):
         raise RatingError(f"{where}: scores are integers 0-1000")
     if row["total"] != display_total(values):
         raise RatingError(f"{where}: total {row['total']} should be {display_total(values)}")
-    compared = [item for item in row["compared_with"].split("|") if item]
+    compared = row["compared_with"].split("|")
     if not compared or any(item not in anchor_ids for item in compared):
         raise RatingError(f"{where}: compared_with must name rating anchors")
+    if any(anchor_ids[item] != subject for item in compared):
+        raise RatingError(f"{where}: compared_with must use {subject} anchors only")
+    if len(set(compared)) != len(compared):
+        raise RatingError(f"{where}: compared_with must not repeat anchors")
     sources = row["source"].split("|")
     if not row["source"] or any(not re.fullmatch(r"https://\S+", source) for source in sources):
         raise RatingError(f"{where}: sources are https URLs separated by |")
