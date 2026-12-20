@@ -28,6 +28,14 @@ run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
 
+run_case "catalogue locale properties run catalogue i18n check" \
+  "python3 scripts/i18n/catalogue_i18n.py --check" \
+  $'backend/src/main/resources/catalogue/achievements-i18n/pl.properties'
+
+run_case "catalogue i18n tool edits run its unittest" \
+  $'python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py\npython3 scripts/i18n/catalogue_i18n.py --check' \
+  $'scripts/i18n/catalogue_i18n.py'
+
 # Check each helper independently so a mixed path cannot hide an unintended route.
 for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.py; do
   run_case "Flyway digest local: $path" "scripts/check-digest.sh" "$path"
