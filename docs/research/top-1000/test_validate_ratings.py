@@ -55,6 +55,21 @@ class RatingBatchTest(unittest.TestCase):
         self.assertEqual("9.22", ratings.display_total(("950", "970", "995", "820", "720")))
         self.assertEqual("0.01", ratings.display_total(("0", "0", "0", "0", "5")))
 
+    def test_zero_and_pinnacle_are_not_missing_evidence(self):
+        self.batch("attractions-01",
+                   row("candidate:alpha", values=("0", "1000", "400", "500", "600")),
+                   row("candidate:beta", status="UNKNOWN", note="No feasible named visitor evidence."))
+        owner, rows = self.check()
+        rated, unknown = rows
+        self.assertEqual(("0", "1000", "4.65"), (rated["wow"], rated["uniqueness"], rated["total"]))
+        self.assertEqual(("", ""), (unknown["wow"], unknown["total"]))
+        self.assertEqual(["candidate:alpha"], [key for _, key, _ in ratings.ranking(
+            rows, {key: owner[key] for key in ("candidate:alpha", "candidate:beta")}, "attraction")])
+        invalid = row("candidate:alpha", status="UNKNOWN").split("\t")
+        invalid[4] = "0"
+        self.batch("attractions-01", "\t".join(invalid))
+        self.fails("UNKNOWN rows leave scores and total empty")
+
     def test_wrong_total_out_of_range_and_bad_source(self):
         self.batch("attractions-01", row("candidate:alpha", total="6.60"))
         self.fails("total 6.60 should be")

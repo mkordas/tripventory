@@ -83,7 +83,7 @@ The weighted formula and scale stay the same. The anchor table displays exact we
 
 On the scale, 10 is the world benchmark for that dimension, and few places reach it. The v0.3 seed has a median total of 8.57 and a maximum of 9.84, and its `atmosphere` never falls below 7.1 (mean 8.88). That pattern shows realistic experience was under-weighted, not that every famous place feels magical in practice.
 
-Before giving 9.5 or more in any dimension, name the comparable places and say why this one beats them.
+Before giving 9.5 or more in any dimension, name the comparable places and explain why this one stands alongside or exceeds them.
 
 The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sources. Each row carries:
 
@@ -109,6 +109,43 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
 
 Reuse the official exact subject ID when it exists (for example, `candidate:sagrada-familia` is the reviewed seed key for the basilica, not the serial Gaudí property). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
+
+### What each number means globally
+
+Read the anchors **per dimension**. A 5 is a solid result, 8 is a strong endorsement, 9 is world-class, and 10 denotes the finest known examples anywhere. For Story, "pinnacle" means scope and significance, never approval of what happened. Judge the overall display only after scoring the dimensions; a world benchmark in one dimension does not have to rank first overall.
+
+| Score | Meaning for the dimension being rated |
+|---:|---|
+| 10.0 | World pinnacle: one of Earth's strongest documented examples, not merely the best in this batch or a famous landmark. Ties at the pinnacle are valid. |
+| 9.5 | Extraordinary even among world-class peers; difficult to surpass. |
+| 9.0 | World-class on the evidence of the exact encounter or historical contribution. |
+| 8.5 | Outstanding; memorable even after extensive international travel. |
+| 8.0 | Clearly distinguished globally; a strong recommendation in this dimension. |
+| 7.5 | Excellent; a strong highlight of its destination. |
+| 7.0 | Very good, distinctive and rewarding. |
+| 6.0 | Good and worthwhile, without exceptional strength. |
+| 5.0 | Solid and reasonably rewarding, without special distinction. |
+| 4.0 | Modest but with meaningful appeal. |
+| 3.0 | Ordinary for this dimension; chiefly of local or specialist interest. |
+| 2.0 | Weak; only a little compelling value in this dimension. |
+| 1.0 | Minimal; nearly absent. |
+| 0.0 | Confirmed absence, where the dimension can actually be absent. Unknown evidence, an unverified closure, and an unresolved identity are not zero. |
+
+Use the scale continuously. Start with a defensible half-point band; refine only when evidence and the comparator justify it. The storage and weighted total still use existing rounding; a one-hundredth lead is not necessarily a meaningful quality difference. Do not assign new numbers to force a normal distribution or reserve a percentage for any band. A curated shortlist can naturally skew high. Below 4, document what little remains rather than using the basement as shorthand for a closure, unsafe travel, or a gap in research.
+
+#### Outside benchmarks (editorial comparison, not seeded rows)
+
+These examples are outside the attraction batches reviewed in #587–594. They explain dimension bands, not an all-dimension score sheet or a second published ranking. Where an example also exists in the catalogue, use its exact subject and cite the current matching entry; a legacy number is not a v0.4 score migration.
+
+| Dimension | World-class / pinnacle reference | Strong or middle reference | Lower contrast |
+|---|---|---|---|
+| WOW | **Argentine Iguazú, Devil's Throat: 10 benchmark.** The public walkway reaches the edge of a concentrated wall of water; scale, noise and spray do not depend on a drone or promotional image. **Yosemite Tunnel View: 9.5+** from one public overlook with El Capitan, Bridalveil Fall and Half Dome in the same composition. [Argentina parks](https://www.argentina.gob.ar/parquesnacionales/nea/parque-nacional-iguazu/actividades), [NPS Yosemite](https://www.nps.gov/places/000/tunnel-view.htm) | **The Iron Bridge, outdoors: 6–7.** Its arch, gorge and water compose a rewarding scene; being the first cast-iron bridge makes it important, not automatically a visual 9. [English Heritage](https://www.english-heritage.org.uk/visit/places/iron-bridge/history/) | **Manneken Pis street fountain: 3–4.** A small figure in a street corner. Its local symbolism and fame cannot add physical spectacle. [Brussels museums](https://musea.brussels/mobile/index.php/en/17-manneken-pis-uk) |
+| Unique | **Great Pyramid of Khufu: 10 benchmark.** The exact monumental stone pyramid and surviving internal arrangement have serious Egyptian peers, but their scale-and-survival combination remains a world reference. **Waitomo Glowworm Cave: 9–9.5**, a dark boat passage beneath bioluminescence; compare actual glowworm caves before invoking absolute singularity. [Egyptian Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/archaeological-sites/giza-plateau/), [Waitomo operator](https://www.waitomo.com/glowworms-and-caves) | **Museum of Broken Relationships, Zagreb: 7–8.** Donated objects with personal accounts form an unusually consistent concept; the model has travelling exhibitions and is not physically unrepeatable. [Museum](https://brokenships.com/visit/museum-details/zagreb) | A reliable arcaded shopping passage can still be **4–6** here when the same spatial experience is readily available in many cities. Compare its substance, not the name of its tenant or neighbourhood. |
+| Story | **Auschwitz I Memorial and Museum: 10 benchmark** for its role as preserved evidence and a site of memory within the wider historical record; do not score structures at Birkenau as if they were at Auschwitz I. **Iron Bridge: 9–9.5** for the material engineering precedent. [Memorial](https://www.auschwitz.org/en/visiting/plan-your-visit/), [English Heritage](https://www.english-heritage.org.uk/visit/places/iron-bridge/history/) | **Liberty Bell Center: 8–9** for the bell's change from a civic object into a durable symbol used by social movements. It is not a substitute for the wider Independence Hall story. [NPS](https://www.nps.gov/inde/learn/historyculture/stories-libertybell.htm) | **Manneken Pis street fountain: 5–6** for documented local folklore and changing costume traditions; differentiate the public replica from the original in the museum. [Brussels city museum](https://www.mannekenpis.brussels/en/the-ketje-in-all-his-guises) |
+| Vibe | **Fushimi Inari, Senbon Torii: 9–9.5.** The repeated gates, ascending route and living shrine form an enveloping sequence. An ordinary well-timed visit need not include solitude on the most popular lower stretch. [Shrine](https://inari.jp/en/map/spot_07/) | **New York High Line: 7–8** for the repeated shift between planting, elevated tracks and surrounding streets on a normal public walk. Not every section has the same exposure or feel. [NYCEDC](https://edc.nyc/project/high-line) | **Manneken Pis street fountain: 4–5** as a small live street stop, not the atmosphere of the wider historic squares. [Visit Brussels](https://www.visit.brussels/en/visitors/venue-details.Manneken-Pis.250486.html) |
+| Visit | **Argentine Iguazú public waterfall circuit: 9.5+** when the primary circuits are operating: ordinary access gives distinct upper, lower and Devil's Throat encounters at one's own pace. **Boulders, Foxy Beach boardwalk: about 8.5** for regular close observation of a living penguin colony without handling or relying on a separate boat trip. [Argentina parks](https://www.argentina.gob.ar/parquesnacionales/nea/parque-nacional-iguazu/actividades), [SANParks](https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony) | **Waitomo Glowworm Cave: 7–8** for a guided boat encounter that genuinely delivers its highlight, with managed pacing and an explicit photo restriction. Neither fact changes Unique. [Operator FAQ](https://www.waitomo.com/discover/more/frequently-asked-questions) | **Manneken Pis street fountain: 5–6.** The no-ticket stop delivers the exact subject dependably, but there is little visitor offer beyond the encounter. Nearby museums are separate. [Visit Brussels](https://www.visit.brussels/en/visitors/venue-details.Manneken-Pis.250486.html) |
+
+For a new score at 9.5+, name a world peer, not the best nearby analogue. At 10 document multiple credible peers, ordinary access if it affects the dimension, and the actual quality that makes this a benchmark. For a lower band choose a known ordinary or locally meaningful example, not a closed world-class site. Free entry is neither a Visit bonus by itself nor a penalty; a short visit can excel if it delivers a genuinely complete encounter. Apply a concrete limitation in Vibe **or** Visit according to what it does; the separate experience-modifiers lane owns structured operational metadata, not a second score adjustment. Travel effort, novelty from remoteness, and the reviewer's personal itinerary stay out of the formula.
 
 ## Airports
 
