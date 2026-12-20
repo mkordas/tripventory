@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot-Fix exact period boundaries on the Atlas Ledger-1797762931846",
-      "key": "pr:490",
-      "operation": "Fix exact period boundaries on the Atlas Ledger",
-      "expectedHead": "aa03686f5ed92e520cb34e3cfa31f6d525470ec6",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:35:33.585Z",
-      "leaseUntil": "2026-12-20T10:55:33.585Z"
-    }
-  }
+  "leases": {}
 }
