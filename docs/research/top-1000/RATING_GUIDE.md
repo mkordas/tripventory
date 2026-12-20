@@ -1,6 +1,6 @@
 # Tripventory rating guide v0.4: intrinsic appeal and realistic experience
 
-Status: v0.4 amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). **Merging the PR that adds this file is the owner's approval of v0.4 and its anchors.** There is no separate approval step or tooling. No worldwide rating batch starts before that merge. Attraction batches additionally require the expanded calibration freeze described below.
+Status: v0.4 amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). **Merging the PR that adds this file is the owner's approval of the v0.4 scoring contract and the initial anchors.** No worldwide rating batch starts before that merge. Attraction and reseed batches additionally require the reviewed, merged calibration freeze described below. The initial attraction anchors remain provisional reference points until that freeze; existing draft work must be revalidated against the final anchors before publication.
 
 TV-899 (the private 48-place calibration) is complete and is not repeated. This guide reuses the existing five-dimension architecture, so the schema does not change.
 
@@ -40,7 +40,7 @@ These stay out of every dimension, as in v0.3:
 
 - the distance or effort to reach the region
 - personal fitness, danger or thrill
-- rarity, TP, visitor counts as popularity
+- the catalogue's separate Rarity classification, TP, fame and visitor counts as measures of popularity; the worldwide scarcity of genuinely comparable visitor experiences is still scored in `uniqueness`
 - entrance fees, except as price relative to the experience inside `experience`
 
 ### Two read-time views, no new storage
@@ -50,15 +50,15 @@ The UI can derive two views at read time:
 - **Intrinsic** = (30·wow + 25·uniqueness + 20·significance) / 75
 - **Realistic** = (15·atmosphere + 10·experience) / 25
 
-The weighted formula and scale stay the same. The anchor table displays exact weighted totals rounded half-up to two decimal places. A v0.3 rank is not directly comparable to a v0.4 rank until the affected places have been recalibrated under the same definitions. Rarity and WOW stay independent; this guide never changes rarity.
+The weighted formula and scale stay the same. The anchor table displays exact weighted totals rounded half-up to two decimal places. A v0.3 rank is not directly comparable to a v0.4 rank until the affected places have been recalibrated under the same definitions. The catalogue's separate Rarity classification and WOW stay independent; this guide never changes that classification. The `uniqueness` dimension measures scarcity of comparable visitor experiences, not the catalogue label.
 
 ## Anti-inflation anchors
 
-On the scale, 10 is the world benchmark for that dimension, and few places reach it. The v0.3 seed has a median total of 8.57 and a maximum of 9.84, and its `atmosphere` never falls below 7.1 (mean 8.88). That pattern shows realistic experience was under-weighted, not that every famous place feels magical in practice.
+On the scale, 10 is the world benchmark for that dimension, and few places reach it. The v0.3 seed has a median total of 8.57 and a maximum of 9.84, and its `atmosphere` never falls below 7.1 (mean 8.88). That pattern shows realistic visiting conditions were inadequately reflected in the scores, not that every famous place feels magical in practice.
 
 Before giving 9.5 or more in any dimension, name the comparable places and explain why this one beats or legitimately ties them.
 
-The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sources. Each row carries:
+The [anchor set](rating-anchors-v04.tsv) supplies the initial reference points, each with sources. Airport anchors stay unchanged; the attraction values remain interim until the expanded calibration is frozen. Each row carries:
 
 - all five values and the computed total
 - the v0.3 values where a seed existed
@@ -118,7 +118,7 @@ Use these verbal anchors independently for each dimension; the weighted total is
 | Vibe | strongly degraded typical setting | neutral or mixed | engaging typical atmosphere | unusually powerful typical atmosphere | benchmark typical atmosphere |
 | Visit | major delivery/access/quality problems | mixed delivery and value | generally rewarding | exceptionally reliable and rewarding | benchmark realistic delivery |
 
-WOW uses a genuinely attainable signature moment from a normal permitted visitor perspective, not a drone-only composition, edited photograph, private access, or a once-in-a-lifetime coincidence. Seasonal phenomena may qualify when genuinely characteristic; their likelihood belongs only in Visit. Compare like-for-like scope and avoid rating an entire country, park or city against a single building without specifying the visitor experience. Do not count remoteness, personal fitness, fame, visitor counts, or rarity as merit or penalty. In particular remove remoteness as a rationale for Dholavira's Visit; assess only documented on-site delivery, structural access, quality and value. Reconsider all five dimensions of the existing anchors, including Acropolis WOW, Matterhorn uniqueness, Škocjan versus other caves, Antelope Canyon and Trevi, without assuming their previous totals are wrong or forcing an increase.
+WOW uses a genuinely attainable signature moment from a normal permitted visitor perspective, not a drone-only composition, edited photograph, private access, or a once-in-a-lifetime coincidence. Seasonal phenomena may qualify when genuinely characteristic; their likelihood belongs only in Visit. Compare like-for-like scope and avoid rating an entire country, park or city against a single building without specifying the visitor experience. Do not count remoteness, personal fitness, danger, fame, visitor counts, or the catalogue's separate Rarity classification as merit or penalty. In `uniqueness`, score the worldwide scarcity of genuinely comparable visitor experiences, not scarcity of access or remoteness alone. A rewarding feature on a permitted approach inside the defined attraction may contribute through its actual visual or sensory impact; difficulty itself does not score. In particular remove remoteness as a rationale for Dholavira's Visit; assess only documented on-site delivery, structural access, quality and value. Reconsider all five dimensions of the existing anchors, including Acropolis WOW, Matterhorn uniqueness, Škocjan versus other caves, Antelope Canyon and Trevi, without assuming their previous totals are wrong or forcing an increase.
 
 ### Scale resolution and difficult cases
 
@@ -207,11 +207,11 @@ Airports rank only against airports (TV-1033), and they feed the Crown Jewels ed
 These apply to TV-1030 onward:
 
 - One cited source per changed value, from official sources first. The source supports the facts; the number is editorial.
-- Record the anchor each changed row was compared with.
+- Record one or more distinct same-subject anchors each changed row was compared with: attraction anchors for attractions, airport anchors for airports. If the nearest official anchor is distant in type, explain a closer real-world comparator in the note; compare individual dimensions as well as the total.
 - Unknown stays unknown: never extrapolate, and never fill a collection with provisional scores.
-- Change existing intrinsic dimensions only when comparative evidence supports inflation or deflation, and explain any change.
+- Preserve established, reviewed intrinsic values unless comparative evidence supports inflation or deflation; explain any change. First-pass candidate corrections are not established scores: reassess all dimensions against the anchors and explain material changes in either direction.
 - The reviewer spot-checks five random rows per batch against the anchors and their sources.
-- A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
+- A row whose place is an anchor copies the applicable anchor's values exactly. The validator enforces this. Any existing draft attraction rows must be revalidated against the frozen attraction anchors before publication.
 
 ## Worldwide rating roadmap
 
