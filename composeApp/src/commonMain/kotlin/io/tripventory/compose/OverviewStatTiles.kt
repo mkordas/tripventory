@@ -45,8 +45,8 @@ import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.domain.CountryRarity
-import io.tripventory.shared.domain.StatisticCoverage
-import io.tripventory.shared.domain.StatisticCoverageState
+import io.tripventory.shared.domain.StatisticsCoverage
+import io.tripventory.shared.domain.StatisticsCoverageState
 import kotlin.math.roundToLong
 
 private const val EARTH_CIRCUMFERENCE_KM = 40_075.0
@@ -153,7 +153,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     )
     tiles += StatTileSpec(StatIcons.FlightTakeoff, strings.text(UiTextWorld.OVERVIEW_STATS_AIRLINES), strings.integer(stats.airlines.toLong()), null, "overview-stats-airlines", pink)
     if (stats.flights == 0) return tiles
-    if (stats.distanceCoverage.state != StatisticCoverageState.UNKNOWN && stats.distanceKm > 0.0) {
+    if (stats.distanceCoverage.state != StatisticsCoverageState.UNKNOWN && stats.distanceKm > 0.0) {
         tiles += StatTileSpec(
             StatIcons.Public,
             strings.text(UiTextWorld.OVERVIEW_STAT_AROUND_EARTH),
@@ -173,7 +173,10 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
         tiles += StatTileSpec(
             StatIcons.Timeline, strings.text(UiTextWorld.OVERVIEW_STAT_AVERAGE),
             honestStatisticValue(strings, stats.distanceCoverage, strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer((stats.distanceKm / stats.flights).roundToLong()))),
-            honestStatisticValue(strings, stats.timeInAirCoverage, airTime(strings, stats.minutesInAir / stats.flights)), "overview-stat-average", blue
+            listOfNotNull(
+                statisticMissingCaption(strings, stats.distanceCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS),
+                statisticMissingCaption(strings, stats.timeInAirCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_TIMES)
+            ).joinToString(" · "), "overview-stat-average", blue
         )
     }
     stats.longestFlight?.let { tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextWorld.OVERVIEW_STAT_LONGEST), it.route(), it.caption(strings), "overview-stat-longest", gold) }
@@ -236,22 +239,22 @@ internal fun airTime(strings: UiStrings, minutes: Long): String {
     else strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_HM, hours, minutes % 60)
 }
 
-internal fun honestStatisticValue(strings: UiStrings, coverage: StatisticCoverage, value: String): String =
+internal fun honestStatisticValue(strings: UiStrings, coverage: StatisticsCoverage, value: String): String =
     when (coverage.state) {
-        StatisticCoverageState.COMPLETE -> value
-        StatisticCoverageState.PARTIAL -> strings.text(UiTextWorld.OVERVIEW_STATS_AT_LEAST, value)
-        StatisticCoverageState.UNKNOWN -> strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
+        StatisticsCoverageState.COMPLETE -> value
+        StatisticsCoverageState.PARTIAL -> strings.text(UiTextWorld.OVERVIEW_STATS_AT_LEAST, value)
+        StatisticsCoverageState.UNKNOWN -> strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
     }
 
 internal fun statisticMissingCaption(
     strings: UiStrings,
-    coverage: StatisticCoverage,
+    coverage: StatisticsCoverage,
     missingKey: String
-): String? = if (coverage.state == StatisticCoverageState.PARTIAL) {
+): String? = if (coverage.state == StatisticsCoverageState.PARTIAL) {
     strings.text(missingKey, strings.integer(coverage.missingInputs.toLong()))
 } else null
 
-internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: StatisticCoverage): String {
+internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: StatisticsCoverage): String {
     val value = when {
         percent <= 0.0 -> strings.integer(0)
         percent < 1.0 -> strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT_BELOW_ONE)
@@ -260,6 +263,6 @@ internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: 
     return honestStatisticValue(strings, coverage, value)
 }
 
-internal fun honestPercentValue(strings: UiStrings, percent: Double, coverage: StatisticCoverage): String =
+internal fun honestPercentValue(strings: UiStrings, percent: Double, coverage: StatisticsCoverage): String =
     strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, honestPercentNumber(strings, percent, coverage))
 }

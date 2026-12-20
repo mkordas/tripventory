@@ -1,7 +1,6 @@
 package io.tripventory.compose
 
-import io.tripventory.shared.domain.StatisticCoverage
-import io.tripventory.shared.domain.StatisticCoverageState
+import io.tripventory.shared.domain.StatisticsCoverage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,8 +11,8 @@ class OverviewStatsHonestTextTest {
     fun `unknown values never render zero in every shipped locale`() {
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)
-            val distance = honestStatisticValue(strings, StatisticCoverage.fromInputs(0, 1), "0 km")
-            val time = honestStatisticValue(strings, StatisticCoverage.fromInputs(0, 2), "0h 0m")
+            val distance = honestStatisticValue(strings, StatisticsCoverage.fromInputs(0, 1), "0 km")
+            val time = honestStatisticValue(strings, StatisticsCoverage.fromInputs(0, 2), "0h 0m")
 
             assertFalse(distance.contains("0 km"), "${locale.code}: $distance")
             assertFalse(time.contains("0h 0m"), "${locale.code}: $time")
@@ -24,10 +23,10 @@ class OverviewStatsHonestTextTest {
     fun `partial values keep the lower bound and missing-input count in every shipped locale`() {
         UiLanguages.supported.forEach { locale ->
             val strings = UiStrings(locale)
-            val value = honestStatisticValue(strings, StatisticCoverage.fromInputs(1, 3), "12,400 km")
+            val value = honestStatisticValue(strings, StatisticsCoverage.fromInputs(1, 3), "12,400 km")
             val missing = statisticMissingCaption(
                 strings,
-                StatisticCoverage.fromInputs(1, 3),
+                StatisticsCoverage.fromInputs(1, 3),
                 UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS
             )
 
@@ -40,15 +39,15 @@ class OverviewStatsHonestTextTest {
     fun `percent precision follows the available evidence`() {
         val strings = UiStrings(UiLanguages.fromTag("en"))
 
-        assertEquals("0%", honestPercentValue(strings, 0.0, StatisticCoverage.COMPLETE))
-        assertEquals("<1%", honestPercentValue(strings, 0.4, StatisticCoverage.COMPLETE))
+        assertEquals("0%", honestPercentValue(strings, 0.0, StatisticsCoverage.COMPLETE))
+        assertEquals("<1%", honestPercentValue(strings, 0.4, StatisticsCoverage.COMPLETE))
         assertEquals(
             "At least <1%",
-            honestPercentValue(strings, 0.4, StatisticCoverage.fromInputs(1, 1))
+            honestPercentValue(strings, 0.4, StatisticsCoverage.fromInputs(1, 1))
         )
         assertEquals(
             "Unknown",
-            honestPercentValue(strings, 0.0, StatisticCoverage.fromInputs(0, 1))
+            honestPercentValue(strings, 0.0, StatisticsCoverage.fromInputs(0, 1))
         )
     }
 
@@ -58,7 +57,7 @@ class OverviewStatsHonestTextTest {
 
         assertEquals("At least <1% of the world visited", strings.text(
             UiTextWorld.OVERVIEW_STATS_WORLD,
-            honestPercentNumber(strings, 0.4, StatisticCoverage.fromInputs(1, 1))
+            honestPercentNumber(strings, 0.4, StatisticsCoverage.fromInputs(1, 1))
         ))
     }
 }

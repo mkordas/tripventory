@@ -5,8 +5,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import io.tripventory.countries.application.FlightAirportRead
-import io.tripventory.shared.domain.StatisticCoverage
-import io.tripventory.shared.domain.StatisticCoverageState
+import io.tripventory.shared.domain.StatisticsCoverage
+import io.tripventory.shared.domain.StatisticsCoverageState
 
 /** A flown (COMPLETED or DIVERTED) flight reduced to what the Overview figures need. */
 internal data class FlownFlight(
@@ -23,10 +23,10 @@ internal data class OverviewFlightSummary(
     val availableYears: Set<Int>,
     val flights: Int,
     val distanceKm: Double,
-    val distanceCoverage: StatisticCoverage,
+    val distanceCoverage: StatisticsCoverage,
     val airports: Int,
     val minutesInAir: Long,
-    val timeInAirCoverage: StatisticCoverage,
+    val timeInAirCoverage: StatisticsCoverage,
     val airlines: Int,
     val monthly: List<OverviewMonth>,
     val longestFlight: OverviewFlightHighlight?,
@@ -107,9 +107,9 @@ internal object OverviewHighlights {
 
         return OverviewFlightSummary(
             years, flightCount, distanceKm,
-            StatisticCoverage.fromInputs(knownDistances, missingDistances),
+            StatisticsCoverage.fromInputs(knownDistances, missingDistances),
             airportIds.size, minutesInAir,
-            StatisticCoverage.fromInputs(knownAirTimes, missingAirTimes), carrierCounts.size,
+            StatisticsCoverage.fromInputs(knownAirTimes, missingAirTimes), carrierCounts.size,
             monthlyCounts.indices.map { OverviewMonth(it + 1, monthlyCounts[it], monthlyDistances[it]) },
             longest?.highlight(),
             shortest?.highlight(),

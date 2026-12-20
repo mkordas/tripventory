@@ -9,7 +9,7 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryReasonsService
-import io.tripventory.shared.domain.StatisticCoverageState
+import io.tripventory.shared.domain.StatisticsCoverageState
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -105,14 +105,14 @@ class OverviewStatsIntegrationTest {
         val all = stats.stats(userId, "UTC", null, "en")
         assertEquals(2, all.flights)
         assertEquals(100L, all.minutesInAir)
-        assertEquals(StatisticCoverageState.PARTIAL, all.timeInAirCoverage.state)
+        assertEquals(StatisticsCoverageState.PARTIAL, all.timeInAirCoverage.state)
         assertEquals(1, all.timeInAirCoverage.missingInputs)
-        assertEquals(StatisticCoverageState.COMPLETE, all.distanceCoverage.state)
+        assertEquals(StatisticsCoverageState.COMPLETE, all.distanceCoverage.state)
 
         val june = stats.stats(userId, "UTC", 2021, "en")
         assertEquals(1, june.flights)
         assertEquals(0L, june.minutesInAir)
-        assertEquals(StatisticCoverageState.UNKNOWN, june.timeInAirCoverage.state)
+        assertEquals(StatisticsCoverageState.UNKNOWN, june.timeInAirCoverage.state)
         assertEquals(1, june.timeInAirCoverage.missingInputs)
     }
 

@@ -1,7 +1,7 @@
 package io.tripventory.dashboard.application
 
 import io.tripventory.countries.application.FlightAirportRead
-import io.tripventory.shared.domain.StatisticCoverageState
+import io.tripventory.shared.domain.StatisticsCoverageState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -88,10 +88,10 @@ class OverviewHighlightsTest {
         val summary = summarize(listOf(known, incomplete))
 
         assertEquals(1450.0, summary.distanceKm)
-        assertEquals(StatisticCoverageState.PARTIAL, summary.distanceCoverage.state)
+        assertEquals(StatisticsCoverageState.PARTIAL, summary.distanceCoverage.state)
         assertEquals(1, summary.distanceCoverage.missingInputs)
         assertEquals(60L, summary.minutesInAir)
-        assertEquals(StatisticCoverageState.PARTIAL, summary.timeInAirCoverage.state)
+        assertEquals(StatisticsCoverageState.PARTIAL, summary.timeInAirCoverage.state)
         assertEquals(1, summary.timeInAirCoverage.missingInputs)
     }
 
@@ -110,9 +110,9 @@ class OverviewHighlightsTest {
         val summary = summarize(listOf(incomplete))
 
         assertEquals(0.0, summary.distanceKm)
-        assertEquals(StatisticCoverageState.UNKNOWN, summary.distanceCoverage.state)
+        assertEquals(StatisticsCoverageState.UNKNOWN, summary.distanceCoverage.state)
         assertEquals(0L, summary.minutesInAir)
-        assertEquals(StatisticCoverageState.UNKNOWN, summary.timeInAirCoverage.state)
+        assertEquals(StatisticsCoverageState.UNKNOWN, summary.timeInAirCoverage.state)
     }
 
     @Test
@@ -133,7 +133,7 @@ class OverviewHighlightsTest {
         assertEquals(12, empty.monthly.size)
         assertNull(empty.topAirport)
         assertNull(empty.topAirline)
-        assertEquals(StatisticCoverageState.COMPLETE, empty.distanceCoverage.state)
-        assertEquals(StatisticCoverageState.COMPLETE, empty.timeInAirCoverage.state)
+        assertEquals(StatisticsCoverageState.COMPLETE, empty.distanceCoverage.state)
+        assertEquals(StatisticsCoverageState.COMPLETE, empty.timeInAirCoverage.state)
     }
 }
