@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:493": {
+      "owner": "dot:improve-route-host-0159",
+      "key": "pr:493",
+      "operation": "Repair compilation in split route host",
+      "expectedHead": "0bedc87c9c6a8839d079655b4e103f26514aa7ac",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T00:59:32.373Z",
+      "leaseUntil": "2026-12-20T01:19:32.373Z"
+    }
+  }
 }
