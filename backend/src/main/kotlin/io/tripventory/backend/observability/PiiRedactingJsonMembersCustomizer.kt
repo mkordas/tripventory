@@ -3,14 +3,13 @@ package io.tripventory.backend.observability
 import ch.qos.logback.classic.spi.ILoggingEvent
 import org.springframework.boot.json.JsonWriter
 import org.springframework.boot.logging.structured.StructuredLoggingJsonMembersCustomizer
-import org.springframework.stereotype.Component
 import java.util.function.UnaryOperator
 
 /**
  * Rewrites personal data out of structured (ECS) log output: message and exception text only.
+ * Registered in META-INF/spring.factories, which is how Spring Boot discovers logging customizers.
  * Request bodies and the `Authorization` / `Tripventory-Live-Link` headers are never logged, so they are not handled here.
  */
-@Component
 class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer<ILoggingEvent> {
     override fun customize(members: JsonWriter.Members<ILoggingEvent>) {
         members.applyingValueProcessor(
