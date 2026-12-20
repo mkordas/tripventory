@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:498": {
-      "owner": "dot-capture mixed precision air time in real overview-1797750370920",
-      "key": "pr:498",
-      "operation": "capture mixed precision air time in real overview",
-      "expectedHead": "b7b13efd621a748926ec7dec2634c467856e9a2c",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T07:06:12.798Z",
-      "leaseUntil": "2026-12-20T07:26:12.798Z"
-    }
-  }
+  "leases": {}
 }
