@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:575": {
+      "owner": "dot-clarify-airport-pool-lineage-1797775803208",
+      "key": "pr:575",
+      "operation": "clarify-airport-pool-lineage",
+      "expectedHead": "0ea4de7f87ec98c36a99aec0070f9a37b80b9e0e",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:10:04.828Z",
+      "leaseUntil": "2026-12-20T14:30:04.828Z"
+    }
+  }
 }
