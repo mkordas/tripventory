@@ -1136,6 +1136,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val expectedParent = checkNotNull(preview.getAttribute("id"))
         val parentId = expectedParent.removePrefix("explore-marker-preview-")
         assertTrue(point.id.startsWith("explore-component-$parentId-"))
+        val componentNumber = point.id.substringAfterLast('-').toInt() + 1
+        val componentLabel = checkNotNull(page.locator("[id='${point.id}']").getAttribute("aria-label"))
+        assertTrue(
+            componentLabel.startsWith("Sagrada") && componentLabel.endsWith("location $componentNumber of 7"),
+            "The screen reader must distinguish the selected component: $componentLabel",
+        )
         if (phone) {
             page.touchscreen().tap(point.x, point.y)
         } else {
