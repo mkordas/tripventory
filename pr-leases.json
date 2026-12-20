@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:576": {
-      "owner": "dot-preflight-fixture-byte-policy-1797770803481",
-      "key": "pr:576",
-      "operation": "preflight-fixture-byte-policy",
-      "expectedHead": "0056c19224ea55a735eb2eba69312fefc24ee5cd",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:46:45.961Z",
-      "leaseUntil": "2026-12-20T13:06:45.961Z"
-    }
-  }
+  "leases": {}
 }
