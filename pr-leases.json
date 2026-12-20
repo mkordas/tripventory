@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:639": {
+      "owner": "test-engineering-canonical-fixture-1797805014283",
+      "key": "pr:639",
+      "operation": "test-engineering-canonical-fixture",
+      "expectedHead": "898008bfcf3251c27ae2093ec644351f94826d36",
+      "baseHead": "1ff5377c5541eecf1a3529391a9cac2afdc5e28f",
+      "acquiredAt": "2026-12-20T22:16:56.421Z",
+      "leaseUntil": "2026-12-20T22:36:56.421Z"
+    }
+  }
 }
