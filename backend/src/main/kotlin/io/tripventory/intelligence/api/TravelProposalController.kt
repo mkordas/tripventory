@@ -47,7 +47,10 @@ class TravelProposalController(
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping("/travel-text/status")
-    fun status() = TravelParserStatusDto(parsing.isAvailable(), flightLookup.isAvailable())
+    fun status() = TravelParserStatusDto(
+        parsing.isAvailable() && !parsing.quotaLimited(),
+        flightLookup.isAvailable()
+    )
 
     @PostMapping("/travel-text")
     @ResponseStatus(HttpStatus.CREATED)
