@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot-share-atlas-period-boundary-placement-1797768505610",
-      "key": "pr:490",
-      "operation": "share-atlas-period-boundary-placement",
-      "expectedHead": "9fa238672e154f40b981d34b8ad6594a94c243d6",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:08:27.432Z",
-      "leaseUntil": "2026-12-20T12:28:27.432Z"
-    }
-  }
+  "leases": {}
 }
