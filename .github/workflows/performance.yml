@@ -88,7 +88,9 @@ jobs:
         if: steps.reuse.outputs.passed != 'true' && (steps.scope.outputs.selected == 'true' || steps.scope.outputs.calibrate == 'true')
         with:
           path: ~/.gradle/tripventory-distributions
-          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('candidate/gradle/wrapper/gradle-wrapper.properties', 'baseline/gradle/wrapper/gradle-wrapper.properties') }}
+          # Same key as the other workflows (ci.yml, pr-preview.yml), so the benchmark restores the distribution
+          # they already cache instead of downloading it cold. The baseline is covered when its wrapper matches.
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('candidate/gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
         if: steps.reuse.outputs.passed != 'true' && (steps.scope.outputs.selected == 'true' || steps.scope.outputs.calibrate == 'true')
       - name: Test comparison policy
