@@ -100,16 +100,20 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                 val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
                 iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
             }
-            val labelWidth = 56.dp * density.fontScale.coerceAtLeast(1f)
-            val minGap = with(density) { (labelWidth + 8.dp).toPx() }
-            val separated = flightEndpointLabelsFit(points.map { it.second }, with(density) { labelWidth.toPx() }, widthPx, minGap)
-            if (separated) points.forEach { (iata, point) ->
-                val x = with(density) { point.x.toDp() }
-                val y = with(density) { point.y.toDp() }
+            val fontScale = density.fontScale.coerceAtLeast(1f)
+            val labelWidth = 56.dp * fontScale
+            val positions = with(density) {
+                flightEndpointLabelPositions(
+                    points.map { it.second }, widthPx, heightPx, labelWidth.toPx(),
+                    (32.dp * fontScale).toPx(), 8.dp.toPx()
+                )
+            }
+            positions.forEachIndexed { index, position ->
+                val iata = points[index].first
                 Surface(
                     modifier = Modifier.offset(
-                        x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
-                        y = (y + 8.dp).coerceIn(0.dp, (height - 32.dp * density.fontScale.coerceAtLeast(1f)).coerceAtLeast(0.dp))
+                        x = with(density) { position.x.toDp() },
+                        y = with(density) { position.y.toDp() }
                     ).width(labelWidth).testTag("flight-map-label-$iata"),
                     shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
@@ -121,14 +125,34 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     } }
 }
 
-/** Route labels depend on actual projected endpoints, not on optional basemap geometry. */
-internal fun flightEndpointLabelsFit(
+/** Reject collisions after clamping, at the same positions used by the label overlays. */
+internal fun flightEndpointLabelPositions(
     points: List<Offset>,
-    labelWidthPx: Float,
     contentWidthPx: Float,
-    minGapPx: Float,
-): Boolean = points.size == 2 && labelWidthPx <= contentWidthPx / 2 &&
-    (abs(points[0].x - points[1].x) >= minGapPx || abs(points[0].y - points[1].y) >= minGapPx)
+    contentHeightPx: Float,
+    labelWidthPx: Float,
+    labelHeightPx: Float,
+    insetPx: Float
+): List<Offset> {
+    if (points.size != 2 || labelWidthPx > contentWidthPx / 2 || labelHeightPx > contentHeightPx) return emptyList()
+    val minEndpointGap = labelWidthPx + insetPx
+    if (abs(points[0].x - points[1].x) < minEndpointGap &&
+        abs(points[0].y - points[1].y) < minEndpointGap
+    ) return emptyList()
+
+    val positions = points.map { point ->
+        Offset(
+            (point.x - labelWidthPx / 2).coerceIn(0f, contentWidthPx - labelWidthPx),
+            (point.y + insetPx).coerceIn(0f, contentHeightPx - labelHeightPx)
+        )
+    }
+    val (first, second) = positions
+    return if (abs(first.x - second.x) >= labelWidthPx || abs(first.y - second.y) >= labelHeightPx) {
+        positions
+    } else {
+        emptyList()
+    }
+}
 
 /** A single segment has a known direction, unlike an aggregated bidirectional map.
  * Keep the departure outlined and the arrival solid; use a chevron following the actual projected arc.

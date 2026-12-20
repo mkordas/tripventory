@@ -15,11 +15,22 @@ class FlightRouteBasemapTest {
     fun `endpoint labels fit without basemap geometry and avoid collisions`() = runTest {
         assertTrue(loadFlightRouteBasemap { throw MissingResourceException("files/map/world_territories.bin") }.isEmpty())
         val endpoints = listOf(Offset(20f, 20f), Offset(150f, 20f))
-        assertTrue(flightEndpointLabelsFit(endpoints, 56f, 200f, 64f))
-        assertTrue(flightEndpointLabelsFit(listOf(Offset(20f, 20f), Offset(20f, 100f)), 56f, 200f, 64f))
-        assertFalse(flightEndpointLabelsFit(endpoints.take(1), 56f, 200f, 64f))
-        assertFalse(flightEndpointLabelsFit(endpoints, 56f, 100f, 64f))
-        assertFalse(flightEndpointLabelsFit(listOf(Offset(20f, 20f), Offset(55f, 45f)), 56f, 200f, 64f))
+        assertTrue(flightEndpointLabelPositions(endpoints, 200f, 200f, 56f, 32f, 8f).isNotEmpty())
+        assertTrue(flightEndpointLabelPositions(listOf(Offset(20f, 20f), Offset(20f, 100f)), 200f, 200f, 56f, 32f, 8f).isNotEmpty())
+        assertFalse(flightEndpointLabelPositions(endpoints.take(1), 200f, 200f, 56f, 32f, 8f).isNotEmpty())
+        assertFalse(flightEndpointLabelPositions(endpoints, 100f, 200f, 56f, 32f, 8f).isNotEmpty())
+        assertFalse(flightEndpointLabelPositions(listOf(Offset(20f, 20f), Offset(55f, 45f)), 200f, 200f, 56f, 32f, 8f).isNotEmpty())
+    }
+
+    @Test
+    fun `clamping at a card edge does not make the endpoint labels overlap`() {
+        val leftEdge = listOf(Offset(2f, 40f), Offset(70f, 40f))
+        val bottomEdge = listOf(Offset(100f, 176f), Offset(100f, 240f))
+        val acrossCard = listOf(Offset(2f, 40f), Offset(195f, 40f))
+        assertTrue(flightEndpointLabelPositions(leftEdge, 200f, 240f, 56f, 32f, 8f).isEmpty())
+        assertTrue(flightEndpointLabelPositions(bottomEdge, 200f, 240f, 56f, 32f, 8f).isEmpty())
+        val visible = flightEndpointLabelPositions(acrossCard, 200f, 240f, 56f, 32f, 8f)
+        assertTrue(visible == listOf(Offset(0f, 48f), Offset(144f, 48f)))
     }
 
     @Test
