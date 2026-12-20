@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:564": {
-      "owner": "fix-503-2143-1797803096929",
-      "key": "pr:564",
-      "operation": "rerun-confirmed-503",
-      "expectedHead": "11650e46727bedeac0e81a1d67bcce1d4d953ef9",
-      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "acquiredAt": "2026-12-20T21:44:59.048Z",
-      "leaseUntil": "2026-12-20T22:04:59.048Z"
-    }
-  }
+  "leases": {}
 }
