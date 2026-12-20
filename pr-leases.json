@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "dot-Align Atlas period evidence with existing date bounds-1797762905128",
+      "key": "pr:490",
+      "operation": "Align Atlas period evidence with existing date bounds",
+      "expectedHead": "aa03686f5ed92e520cb34e3cfa31f6d525470ec6",
+      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "acquiredAt": "2026-12-20T10:35:07.097Z",
+      "leaseUntil": "2026-12-20T10:55:07.097Z"
+    }
+  }
 }
