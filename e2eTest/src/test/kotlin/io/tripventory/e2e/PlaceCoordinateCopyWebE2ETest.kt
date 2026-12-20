@@ -27,6 +27,20 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("place-coordinate-copy-wide")
         verifyDeniedCopyCanBeRetried(exact)
+
+        val mapRequests = mutableListOf<String>()
+        context.route("https://www.google.com/maps/search/**") { route ->
+            mapRequests += route.request().url()
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setBody("Local map fixture"))
+        }
+        location.clickComposeInMainList()
+        page.waitForCondition { mapRequests.isNotEmpty() }
+        val url = java.net.URI.create(mapRequests.single())
+        assertEquals("www.google.com", url.host)
+        assertEquals("/maps/search/", url.path)
+        assertEquals(setOf("api=1", "query=${exact.replace(", ", ",")}"), url.query.split('&').toSet())
+        assertEquals(exact, page.evaluate("() => navigator.clipboard.readText()"),
+            "Opening the separate map target must not change the copied coordinates")
     }
 
     @Test
