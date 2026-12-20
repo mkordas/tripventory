@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:542": {
-      "owner": "dot-recover-atlas-perf-proof-publish-1797784170958",
-      "key": "pr:542",
-      "operation": "recover-atlas-perf-proof-publish",
-      "expectedHead": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
-      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
-      "acquiredAt": "2026-12-20T16:29:32.746Z",
-      "leaseUntil": "2026-12-20T16:49:32.746Z"
-    }
-  }
+  "leases": {}
 }
