@@ -630,8 +630,11 @@ def scenario_owners(root):
                     method, method_depth, in_body = None, None, False
                 if test_depth == depth and index + 2 < len(tokens):
                     name = tokens[index + 1]
-                    if name.startswith("\x60") and tokens[index + 2] == "(":
-                        method, method_depth, in_body = path.stem + "." + name[1:-1], depth, False
+                    if tokens[index + 2] == "(" and (
+                        name.startswith("\x60") or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name)
+                    ):
+                        label = name[1:-1] if name.startswith("\x60") else name
+                        method, method_depth, in_body = path.stem + "." + label, depth, False
                 if test_depth == depth:
                     test_depth = None
             elif (token in ("val", "var", "class", "object", "interface", "init") and method is not None

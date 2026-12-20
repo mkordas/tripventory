@@ -30,6 +30,12 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "flight-list-phone")
 
+    def test_regular_junit_method_has_an_owner(self):
+        source = '@Test fun ordinaryPhoneFixture() { captureEvidence("flight-list-phone") }'
+        result = self.run_source("flight-list-phone", source, "--check-owners")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "flight-list-phone")
+
     def test_dynamic_capture_rejected_without_changing_normal_field_behavior(self):
         capture = 'val view = "flight-list-phone"\ncaptureEvidence(view)'
         result = self.run_field("flight-list-phone", capture, "--check-owners")
