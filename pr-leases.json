@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "owner": "dot-exact-capital-identity-1797775718136",
+      "key": "pr:579",
+      "operation": "exact-capital-identity",
+      "expectedHead": "849244d1e0d7e7a1ce52cc630a95f1abe715db3e",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:08:40.370Z",
+      "leaseUntil": "2026-12-20T14:28:40.370Z"
+    }
+  }
 }
