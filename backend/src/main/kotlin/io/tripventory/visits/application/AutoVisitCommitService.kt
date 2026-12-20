@@ -3,6 +3,7 @@ package io.tripventory.visits.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.VisitProfileCatalogLoader
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.autovisit.VisitPlaceFacts
 import io.tripventory.visits.domain.GpsAutoVisitTrigger
@@ -30,6 +31,7 @@ data class AutoVisitConsentEpochCommand(
 class AutoVisitCommitService(
     private val jdbc: JdbcTemplate,
     private val visitProfiles: VisitProfileCatalogLoader,
+    private val unesco: UnescoCatalogLoader,
 ) {
     @Transactional
     fun upsertConsentEpoch(userId: UUID, command: AutoVisitConsentEpochCommand) {
@@ -226,32 +228,43 @@ class AutoVisitCommitService(
         }
     }
 
-    private fun placeFacts(geoEntityId: UUID): VisitPlaceFacts {
-        val lifecycle = jdbc.query(
-            "SELECT lifecycle_status FROM geo_entity WHERE id = ?",
-            { rs, _ -> rs.getString(1) }, geoEntityId
-        ).firstOrNull() ?: throw NotFoundException("Place was not found in the canonical catalogue")
-        val category = jdbc.query(
-            "SELECT category_code FROM place_detail WHERE geo_entity_id = ?",
-            { rs, _ -> rs.getString(1) }, geoEntityId
-        ).firstOrNull()
-        val countryCount = jdbc.queryForObject(
-            """SELECT COUNT(DISTINCT r.parent_geo_entity_id)::int
-                 FROM geo_entity_relationship r
-                 JOIN geo_entity e ON e.id = r.parent_geo_entity_id
-                WHERE r.child_geo_entity_id = ? AND e.entity_type = 'TERRITORIAL_UNIT'""",
-            Int::class.java, geoEntityId
-        ) ?: 1
-        val componentCount = 1
-        return VisitPlaceFacts(
-            geoEntityId = geoEntityId.toString(),
-            lifecycleStatus = lifecycle,
-            categoryCode = category,
-            unescoKind = null,
-            countryCount = countryCount.coerceAtLeast(1),
-            componentCount = componentCount.coerceAtLeast(1),
-        )
-    }
+    /** Same reviewed facts as the point's catalogue entry, read at commit time, never from client claims. */
+    private fun placeFacts(geoEntityId: UUID): VisitPlaceFacts = jdbc.query(
+        """SELECT e.lifecycle_status, pd.category_code, pd.unesco_ref,
+                  (SELECT COUNT(*)::int
+                     FROM geo_entity_geometry g
+                    WHERE g.geo_entity_id = e.id AND g.geometry_role = 'COMPONENT_POINT'
+                      AND g.source_code = 'UNESCO_WHC' AND NOT ST_IsEmpty(g.geom)) AS component_count,
+                  (SELECT COUNT(DISTINCT r.parent_geo_entity_id)::int
+                     FROM geo_entity_relationship r
+                     JOIN geo_entity country ON country.id = r.parent_geo_entity_id
+                     JOIN territorial_unit_detail tud ON tud.geo_entity_id = country.id
+                    WHERE r.child_geo_entity_id IN (
+                          e.id, (SELECT city_rel.parent_geo_entity_id
+                                   FROM geo_entity_relationship city_rel
+                                   JOIN geo_entity city ON city.id = city_rel.parent_geo_entity_id
+                                  WHERE city_rel.child_geo_entity_id = e.id
+                                    AND city_rel.relationship_type = 'WITHIN_CITY_BOUNDARY'
+                                    AND city.entity_type = 'CITY'
+                                  ORDER BY city_rel.parent_geo_entity_id LIMIT 1))
+                      AND country.entity_type = 'TERRITORIAL_UNIT'
+                      AND tud.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
+                      AND r.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')) AS country_count
+             FROM geo_entity e
+             LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+            WHERE e.id = ? AND e.entity_type = 'ATTRACTION'""".trimIndent(),
+        { rs, _ ->
+            VisitPlaceFacts(
+                geoEntityId = geoEntityId.toString(),
+                lifecycleStatus = rs.getString("lifecycle_status"),
+                categoryCode = rs.getString("category_code"),
+                unescoKind = rs.getString("unesco_ref")?.let { unesco.kindsByRef[it]?.name },
+                countryCount = rs.getInt("country_count"),
+                componentCount = rs.getInt("component_count"),
+            )
+        },
+        geoEntityId,
+    ).firstOrNull() ?: throw NotFoundException("Attraction was not found in the canonical catalogue")
 
     companion object {
         val MAX_RECEIPT_AGE: Duration = Duration.ofDays(14)

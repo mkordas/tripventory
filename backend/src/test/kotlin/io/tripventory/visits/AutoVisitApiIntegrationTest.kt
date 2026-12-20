@@ -144,6 +144,35 @@ class AutoVisitApiIntegrationTest {
     }
 
     @Test
+    fun `a second country through the canonical city makes a first automatic receipt ineligible`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val countries = jdbc.query(
+            """SELECT e.id FROM geo_entity e JOIN territorial_unit_detail td ON td.geo_entity_id = e.id
+                WHERE e.entity_type = 'TERRITORIAL_UNIT' AND td.unit_kind = 'SOVEREIGN_STATE'
+                ORDER BY e.id LIMIT 2""".trimIndent(),
+        ) { rs, _ -> rs.getObject(1, UUID::class.java) }
+        assertEquals(2, countries.size)
+        val city = UUID.randomUUID()
+        val relations = List(3) { UUID.randomUUID() }
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', 'Auto fixture city', 'ACTIVE')", city)
+        try {
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+                relations[0], countries[0], placeId)
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+                relations[1], countries[1], city)
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'WITHIN_CITY_BOUNDARY', 'TEST')",
+                relations[2], city, placeId)
+            val response = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID()))
+            assertEquals(409, response.statusCode(), response.body())
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*)::int FROM auto_visit_receipt WHERE user_id = ?", Int::class.java, demoUser))
+        } finally {
+            relations.forEach { jdbc.update("DELETE FROM geo_entity_relationship WHERE id = ?", it) }
+            jdbc.update("DELETE FROM geo_entity WHERE id = ?", city)
+        }
+    }
+
+    @Test
     fun `manual visit before automatic blocks a later receipt`() {
         val epoch = UUID.randomUUID()
         registerConsent(epoch)
