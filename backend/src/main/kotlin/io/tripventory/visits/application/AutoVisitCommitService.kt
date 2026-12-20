@@ -46,11 +46,13 @@ class AutoVisitCommitService(
                    id, user_id, epoch_revision, standing_foreground,
                    background_started_at, background_ends_at, revoked_at)
                VALUES (?, ?, ?, ?, ?, ?, ?)
-               ON CONFLICT (user_id, epoch_revision) DO UPDATE SET
+               ON CONFLICT (id) DO UPDATE SET
+                 epoch_revision = EXCLUDED.epoch_revision,
                  standing_foreground = EXCLUDED.standing_foreground,
                  background_started_at = EXCLUDED.background_started_at,
                  background_ends_at = EXCLUDED.background_ends_at,
-                 revoked_at = EXCLUDED.revoked_at""".trimIndent(),
+                 revoked_at = EXCLUDED.revoked_at
+               WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id""".trimIndent(),
             command.epochId, userId, command.epochRevision, command.standingForeground,
             command.backgroundStartedAt, command.backgroundEndsAt, command.revokedAt
         )
