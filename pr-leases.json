@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-experience-shard-ownership-1797768125807",
-      "key": "pr:505",
-      "operation": "experience-shard-ownership",
-      "expectedHead": "59497059c6f5335ddc1fd542a10c8fb6af6e2e4b",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:02:08.092Z",
-      "leaseUntil": "2026-12-20T12:22:08.092Z"
-    }
-  }
+  "leases": {}
 }
