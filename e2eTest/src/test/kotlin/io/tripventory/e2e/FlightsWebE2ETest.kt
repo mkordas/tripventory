@@ -1356,6 +1356,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#flight-airport-tools").clickComposeInMainList()
             val search = page.locator("#airport-search")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
+            // On the phone this field sits below the long Flights list. Frame the
+            // actual scroll container before the canvas input helper types the query.
+            search.scrollComposeInMainList()
             val response = page.waitForResponse(
                 { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                     it.url().substringAfter('?').split('&').contains("query=KFMN") },
