@@ -1,0 +1,16 @@
+{
+  "pr": 580,
+  "head": "9cfbf7838c4a5b1406a0cb7a6ead4cb3bacc3a84",
+  "revision": "9cfbf7838c4a5b1406a0cb7a6ead4cb3bacc3a84",
+  "spec": "place-coordinate-copy-phone, place-coordinate-copy-wide",
+  "views": [
+    "place-coordinate-copy-phone",
+    "place-coordinate-copy-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-coordinate-copy-phone": "mobile",
+    "place-coordinate-copy-wide": "desktop"
+  },
+  "key": "55827df63addacc1"
+}
