@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:567": {
+      "owner": "dot-align-contribution-trailers-with-claim-privacy-1797768209177",
+      "key": "pr:567",
+      "operation": "align-contribution-trailers-with-claim-privacy",
+      "expectedHead": "083935160605157e0dc00382d9c337bfab90b520",
+      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
+      "acquiredAt": "2026-12-20T12:03:31.108Z",
+      "leaseUntil": "2026-12-20T12:23:31.108Z"
+    }
+  }
 }
