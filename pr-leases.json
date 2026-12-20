@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "dot-atlas-time-machine-historical-viewport-read-only-1797777753247",
+      "key": "pr:490",
+      "operation": "atlas-time-machine-historical-viewport-read-only",
+      "expectedHead": "225698de1205ffe0f9296486890a939be827178c",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:42:35.103Z",
+      "leaseUntil": "2026-12-20T15:02:35.103Z"
+    }
+  }
 }
