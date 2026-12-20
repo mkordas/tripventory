@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -152,11 +153,11 @@ class PlaceSnapshotServiceTest {
 
         val repo = FakeRepository(
             cities = listOf(
-                CitySnapshotRow(parisGeo, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, hasGeoNamesId = true, listOf(france)),
-                CitySnapshotRow(parisFixture, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, hasGeoNamesId = false, listOf(france)),
-                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, hasGeoNamesId = false, listOf(poland)),
-                CitySnapshotRow(lodzId, "Łódź", "Łódź", "ACTIVE", 51.7592, 19.4560, 670_000, hasGeoNamesId = true, listOf(poland)),
-                CitySnapshotRow(smallTownId, "Radom", "Radom", "ACTIVE", 51.4027, 21.1471, 200_000, hasGeoNamesId = true, listOf(poland))
+                CitySnapshotRow(parisGeo, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = setOf(2988507L), listOf(france)),
+                CitySnapshotRow(parisFixture, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = emptySet(), listOf(france)),
+                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, geoNamesIds = emptySet(), listOf(poland)),
+                CitySnapshotRow(lodzId, "Łódź", "Łódź", "ACTIVE", 51.7592, 19.4560, 670_000, geoNamesIds = setOf(1L), listOf(poland)),
+                CitySnapshotRow(smallTownId, "Radom", "Radom", "ACTIVE", 51.4027, 21.1471, 200_000, geoNamesIds = setOf(1L), listOf(poland))
             )
         )
 
@@ -186,4 +187,24 @@ class PlaceSnapshotServiceTest {
         repo.cities = repo.cities.map { if (it.geoEntityId == lodzId) it.copy(population = 680_000) else it }
         assertNotEquals(versionBefore, service.snapshot().version)
     }
+
+    @Test
+    fun `capital classification requires the pinned identity in the correct country`() {
+        val pinned = UUID.randomUUID()
+        val homonym = UUID.randomUUID()
+        val wrongCountry = UUID.randomUUID()
+        val repo = FakeRepository(
+            cities = listOf(
+                CitySnapshotRow(pinned, "Mazovian capital", "Warszawa", "ACTIVE", 52.23, 21.01, 1_700_000, setOf(756135L), listOf(poland)),
+                CitySnapshotRow(homonym, "Warsaw", "Warsaw", "ACTIVE", 52.1, 21.1, 300, setOf(1L), listOf(poland)),
+                CitySnapshotRow(wrongCountry, "Warsaw", "Warsaw", "ACTIVE", 48.8, 2.3, 300, setOf(756135L), listOf(france))
+            )
+        )
+        val byId = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3)
+            .snapshot().places.associateBy { it.geoEntityId }
+        assertTrue("NATIONAL_CAPITALS" in byId.getValue(pinned).worldSetCodes)
+        assertFalse("NATIONAL_CAPITALS" in byId.getValue(homonym).worldSetCodes)
+        assertFalse("NATIONAL_CAPITALS" in byId.getValue(wrongCountry).worldSetCodes)
+    }
+
 }

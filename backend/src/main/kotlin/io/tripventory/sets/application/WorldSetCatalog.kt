@@ -20,6 +20,12 @@ data class WorldSetCatalog(
     val microstates: List<MicrostateEntry>,
     val labelsByLanguage: Map<String, Map<String, String>>
 ) {
+    private val capitalIdsByCountry = capitals.mapNotNull { entry -> entry.geonameId?.let { entry.iso3 to it } }.toMap()
+
+    /** Capital membership is a country-and-source identity match, independent of display names. */
+    fun isNationalCapital(countryIso3s: Collection<String>, geoNamesIds: Set<Long>): Boolean =
+        countryIso3s.any { iso3 -> capitalIdsByCountry[iso3]?.let(geoNamesIds::contains) == true }
+
     /** Every referential-integrity problem found; empty when the catalogue is consistent. */
     fun integrityErrors(territoryIso3: Set<String>): List<String> {
         val errors = mutableListOf<String>()

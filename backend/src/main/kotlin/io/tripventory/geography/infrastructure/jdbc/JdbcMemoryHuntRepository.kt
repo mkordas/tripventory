@@ -26,7 +26,7 @@ class JdbcMemoryHuntRepository(private val jdbc: JdbcTemplate, private val extra
             "SELECT EXISTS(SELECT 1 FROM territorial_unit_detail WHERE geo_entity_id = ? AND unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY'))",
             Boolean::class.java, id
         ) == true
-        "CITY" -> extras.isCuratedCity(canonicalName, ancestorCountries)
+        "CITY" -> extras.isCuratedCity(id, canonicalName, ancestorCountries)
         else -> false
     }
 
