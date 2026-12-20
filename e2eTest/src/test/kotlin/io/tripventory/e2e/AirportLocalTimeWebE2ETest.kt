@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import java.util.regex.Pattern
 import org.junit.jupiter.api.Tag
@@ -19,6 +20,34 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
     fun `airport profile shows the airport local clock on phone`() = withFailureArtifact {
         openAirportAndCheckClock()
         captureEvidence("airport-local-time-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `airport profile without a clock or weather omits the empty strip`() = withFailureArtifact {
+        var weatherRequested = false
+        page.route("**/api/v1/airports/KRK") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
+                """{"airport":{"geoEntityId":"airport:KRK","iataCode":"KRK","icaoCode":"EPKK",
+                    "name":"Kraków Airport","latitude":50.0777,"longitude":19.7848,"lifecycleStatus":"ACTIVE"}}"""
+            ))
+        }
+        page.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+            weatherRequested = true
+            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*")).setBody("""{"current":{}}"""))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        assertThat(page.locator("#airport-passport-header")).isVisible()
+        page.waitForCondition { weatherRequested }
+        assertThat(page.locator("#airport-passport-details-toggle")).isVisible()
+        assertThat(page.locator("#airport-passport-strip")).hasCount(0)
+        captureEvidence("airport-passport-no-weather-phone")
     }
 
     private fun openAirportAndCheckClock() {

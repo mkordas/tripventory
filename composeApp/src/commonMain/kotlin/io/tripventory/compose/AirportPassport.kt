@@ -36,6 +36,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.airports.AirportCounters
 import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 
 internal data class AirportPassportFacts(
     val counters: AirportCounters? = null,
@@ -260,35 +261,36 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
 private fun AirportPassportStrip(profile: AirportProfileDto) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
-    if (airport.timeZoneId.isNullOrBlank() && (airport.latitude == null || airport.longitude == null)) return
+    val hasClock = remember(airport.timeZoneId) {
+        airportLocalTime(Clock.System.now(), airport.timeZoneId) != null
+    }
+    if (!hasClock && (airport.latitude == null || airport.longitude == null)) return
     val weatherSource = rememberAirportWeatherSource()
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth().testTag("airport-passport-strip")
-    ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(14.dp)) {
-            if (airportPassportStripInline(maxWidth.value, LocalDensity.current.fontScale)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
-                            weather?.let {
-                                Text(airportPassportWeatherLine(it, strings).orEmpty(), Modifier.testTag("airport-passport-weather"))
-                            }
+    AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
+        val weatherLine = airportPassportWeatherLine(weather, strings)
+        if (!hasClock && weatherLine == null) return@AutoWeatherLine
+        Card(
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth().testTag("airport-passport-strip")
+        ) {
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(14.dp)) {
+                if (weatherLine != null && hasClock &&
+                    airportPassportStripInline(maxWidth.value, LocalDensity.current.fontScale)
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(weatherLine, Modifier.testTag("airport-passport-weather"))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
                         }
                     }
-                    Column(Modifier.weight(1f)) {
-                        AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
+                } else {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (weatherLine != null) Text(weatherLine, Modifier.testTag("airport-passport-weather"))
+                        if (hasClock) AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
                     }
-                }
-            } else {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AutoWeatherLine(strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude, weatherSource, strings, "airport-passport-weather") { weather, _ ->
-                        weather?.let {
-                            Text(airportPassportWeatherLine(it, strings).orEmpty(), Modifier.testTag("airport-passport-weather"))
-                        }
-                    }
-                    AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
                 }
             }
         }
