@@ -634,6 +634,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-duration").waitFor()
         page.getByText("2h 10m", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.locator("#flight-detail-booking").waitFor()
+        if (context.browser()?.browserType()?.name() == "chromium") {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val copyRoute = page.locator("#flight-detail-copy-route")
+            copyRoute.clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK → CDG" }
+            val routeResult = page.locator("#flight-detail-copy-route-result")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(routeResult).hasText("Route copied.")
+            captureResponsiveEvidence("flight-copy-route-wide", "flight-copy-route-phone", routeResult)
+        }
         // A longer non-English locale must still fit a normal phone route.
         page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
         page.setViewportSize(390, 844)

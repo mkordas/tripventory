@@ -822,6 +822,11 @@ private fun FlightActionsRow(
     val scope = rememberCoroutineScope()
     var notice by remember(flight.id) { mutableStateOf<String?>(null) }
     var shareText by remember(flight.id) { mutableStateOf<String?>(null) }
+    val routeCopy = listOf(origin, destination).takeIf { codes ->
+        codes.all { code -> code.length == 3 && code.all { it in 'A'..'Z' } }
+    }?.joinToString(" → ")
+    var routeCopyBusy by remember(flight.id, routeCopy) { mutableStateOf(false) }
+    var routeCopyResult by remember(flight.id, routeCopy) { mutableStateOf<Boolean?>(null) }
     val saveFile = rememberSaveTextFile()
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -839,6 +844,26 @@ private fun FlightActionsRow(
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilledTonalButton(onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.testTag("flight-detail-share"), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(strings.text(UiTextAviation.FLIGHTD_SHARE)) }
+        if (routeCopy != null) {
+            OutlinedButton(
+                enabled = !routeCopyBusy,
+                modifier = Modifier.testTag("flight-detail-copy-route"),
+                onClick = {
+                    if (!routeCopyBusy) {
+                        routeCopyBusy = true
+                        routeCopyResult = null
+                        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                routeCopyResult = platformCopyTextConfirmed(routeCopy)
+                                    ?: runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(routeCopy)); true }.getOrDefault(false)
+                            } finally {
+                                routeCopyBusy = false
+                            }
+                        }
+                    }
+                },
+            ) { Text(strings.text(UiTextAviation.FLIGHTD_COPY_ROUTE)) }
+        }
         OutlinedButton(onClick = {
             scope.launch {
                 val ics = if (flight.dateOnly) {
@@ -849,6 +874,13 @@ private fun FlightActionsRow(
                 else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
             }
         }, modifier = Modifier.testTag("flight-detail-calendar")) { Text(strings.text(UiTextAviation.FLIGHTD_CALENDAR)) }
+    }
+    routeCopyResult?.let { copied ->
+        Text(
+            strings.text(if (copied) UiTextAviation.FLIGHTD_ROUTE_COPIED else UiTextAviation.FLIGHTD_ROUTE_COPY_FAILED),
+            color = if (copied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("flight-detail-copy-route-result").semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
     TextButton(
         onClick = { confirmRemove = true },
