@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot-test-engineering-1797779037924",
-      "key": "new:app-performance",
-      "operation": "perf(trips): reuse saved trip grouping during edits",
-      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:03:59.632Z",
-      "leaseUntil": "2026-12-20T15:23:59.632Z"
-    }
-  }
+  "leases": {}
 }
