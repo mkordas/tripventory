@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot-request-exact-atlas-ledger-evidence-1797760947219",
-      "key": "pr:490",
-      "operation": "request-exact-atlas-ledger-evidence",
-      "expectedHead": "aa03686f5ed92e520cb34e3cfa31f6d525470ec6",
-      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "acquiredAt": "2026-12-20T10:02:29.091Z",
-      "leaseUntil": "2026-12-20T10:22:29.091Z"
-    }
-  }
+  "leases": {}
 }
