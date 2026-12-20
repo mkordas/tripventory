@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-test-engineering-1797783863317",
+      "key": "new:agent-productivity",
+      "operation": "fix(workflow): report a missing selector execute bit early",
+      "expectedHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:24:25.104Z",
+      "leaseUntil": "2026-12-20T16:44:25.104Z"
+    }
+  }
 }
