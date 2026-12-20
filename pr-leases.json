@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:498": {
+      "owner": "productivity-0348",
+      "key": "pr:498",
+      "operation": "replace obsolete claim placeholder with exact Overview acceptance",
+      "expectedHead": "4318b47fe48bf3d334c757fe948d826d5217e8aa",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:47:43.341Z",
+      "leaseUntil": "2026-12-20T04:07:43.341Z"
+    }
+  }
 }
