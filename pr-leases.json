@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:531": {
+      "owner": "dot-claim-metadata-rollover-compatibility-1797765516521",
+      "key": "pr:531",
+      "operation": "claim-metadata-rollover-compatibility",
+      "expectedHead": "f36307a15d87493195b73f3f3f369c7c9d79cabb",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:18:38.446Z",
+      "leaseUntil": "2026-12-20T11:38:38.446Z"
+    }
+  }
 }
