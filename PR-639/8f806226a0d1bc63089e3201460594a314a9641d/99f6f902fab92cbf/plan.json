@@ -1,7 +1,7 @@
 {
   "pr": 639,
-  "head": "898008bfcf3251c27ae2093ec644351f94826d36",
-  "revision": "898008bfcf3251c27ae2093ec644351f94826d36",
+  "head": "8f806226a0d1bc63089e3201460594a314a9641d",
+  "revision": "8f806226a0d1bc63089e3201460594a314a9641d",
   "spec": "memory-hunt-wide-dark, memory-hunt-phone-dark, country-card-summary-wide, country-card-summary-phone",
   "views": [
     "memory-hunt-wide-dark",
@@ -16,5 +16,5 @@
     "memory-hunt-wide-dark": "desktop",
     "memory-hunt-phone-dark": "mobile"
   },
-  "key": "402b3b76b4118e29"
+  "key": "99f6f902fab92cbf"
 }
