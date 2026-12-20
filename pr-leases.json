@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-fix-end-to-end-claim-metadata-fixture-1797756555213",
-      "key": "pr:505",
-      "operation": "fix-end-to-end-claim-metadata-fixture",
-      "expectedHead": "bde3d51143de1699bd8b354a13b20e18915b6191",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:49:17.443Z",
-      "leaseUntil": "2026-12-20T09:09:17.443Z"
-    }
-  }
+  "leases": {}
 }
