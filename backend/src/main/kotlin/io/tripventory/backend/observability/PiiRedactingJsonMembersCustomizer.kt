@@ -85,7 +85,7 @@ object PiiRedactor {
 
     // A lone three-decimal value left after a pair split ("1.000 50.0612,19.9372") is redacted too: the partner of a
     // coordinate must never remain visible on its own.
-    private val DECIMAL_SINGLE = Regex("""(?<![\d.])-?\d{1,3}\.\d{3,}(?!\d)""")
+    private val DECIMAL_SINGLE = Regex("""(?<!\d)-?\d{1,3}\.\d{3,}(?!\d)""")
 
     // Decimal pairs: separator, optional labels after either value, degree signs and compass letters.
     private val DECIMAL_PAIR = Regex(

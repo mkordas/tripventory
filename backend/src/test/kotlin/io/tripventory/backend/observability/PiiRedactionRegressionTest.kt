@@ -120,6 +120,7 @@ class PiiRedactionRegressionTest {
         "triple a%252540b.com end" to listOf("b.com"),
         "mail jan&u@example.com end" to listOf("jan&u"),
         "split 1.000 50.0612,19.9372 end" to listOf("19.9372"),
+        "dot split 50.0612 .19.9372 end" to listOf("19.9372"),
         "PNR%252DABC123 end" to listOf("ABC123"),
         // A PNR after a long separator run (collapsed to "_") is still redacted
         "trip" + " ".repeat(16) + "PNR ABC123 end" to listOf("ABC123"),
