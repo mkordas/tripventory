@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:494": {
-      "owner": "dot-fix-world-icons-handoff-test-1797756358410",
-      "key": "pr:494",
-      "operation": "fix-world-icons-handoff-test",
-      "expectedHead": "e532796e70e7cd8abde00d17d6135eebe5234520",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:46:00.131Z",
-      "leaseUntil": "2026-12-20T09:06:00.131Z"
-    }
-  }
+  "leases": {}
 }
