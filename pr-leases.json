@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "app-performance": {
-      "owner": "dot-test-engineering-1797762499836",
-      "key": "app-performance",
-      "operation": "perf(explore): score each Dream Map distance once",
-      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:28:21.374Z",
-      "leaseUntil": "2026-12-20T10:48:21.374Z"
-    }
-  }
+  "leases": {}
 }
