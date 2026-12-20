@@ -821,7 +821,7 @@ fun App(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-                            importActionPrimary = roadTripWebRecordingUiState(locationRecorder != null).importActionPrimary
+                            gpsAvailable = locationRecorder != null
                         )
                     }
                     item {

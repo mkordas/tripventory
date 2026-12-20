@@ -98,7 +98,7 @@ internal fun RoadTripGpxImportPanel(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenEntity: ((String) -> Unit)? = null,
-    importActionPrimary: Boolean = false
+    gpsAvailable: Boolean = true
 ) {
     val scope = rememberCoroutineScope()
     var fileName by remember { mutableStateOf<String?>(null) }
@@ -138,7 +138,7 @@ internal fun RoadTripGpxImportPanel(
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (importActionPrimary) {
+            if (roadTripWebRecordingUiState(gpsAvailable).importActionPrimary) {
                 Button(
                     enabled = !busy,
                     onClick = openFile,
