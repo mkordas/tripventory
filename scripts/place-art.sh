@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Help must work on a clean checkout, including CI-only Macs with no JVM cache.
+# Help at the end of a valid command stays local, even after other options.
+last_arg=""
+if [[ $# -gt 0 ]]; then
+  last_arg="${!#}"
+fi
 if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
-   [[ $# -eq 2 && ${1-} =~ ^(pack|validate|sheet|recognize)$ && ( ${2-} == --help || ${2-} == -h ) ]] ||
-   [[ $# -eq 3 && ${1-} == recognize && ${2-} =~ ^(prepare|record)$ && ( ${3-} == --help || ${3-} == -h ) ]]; then
+   [[ ( "$last_arg" == --help || "$last_arg" == -h ) && ${1-} =~ ^(pack|validate|sheet)$ ]] ||
+   [[ ( "$last_arg" == --help || "$last_arg" == -h ) && ${1-} == recognize && ( $# -eq 2 || ${2-} =~ ^(prepare|record)$ ) ]]; then
   cat <<'EOF'
 Usage: scripts/place-art.sh <subcommand> [options]
 
