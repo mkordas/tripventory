@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:495": {
+      "owner": "dot:quality-0211-import-confirmation",
+      "key": "pr:495",
+      "operation": "fix imported flight confirmation backend regressions",
+      "expectedHead": "d037a2d386fb640891a37c7a1491b282c1e5e2c7",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T01:12:38.524Z",
+      "leaseUntil": "2026-12-20T01:32:38.524Z"
+    }
+  }
 }
