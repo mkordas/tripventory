@@ -1,0 +1,38 @@
+{
+  "pr": 556,
+  "head": "8f243f40c5139c22391742c6272bcde03b41f1f0",
+  "revision": "8f243f40c5139c22391742c6272bcde03b41f1f0",
+  "spec": "auto",
+  "views": [
+    "explore-dream-map-phone",
+    "explore-dream-map-populated-wide",
+    "explore-dream-map-populated-phone",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "explore-dream-map-phone": "mobile",
+    "explore-dream-map-populated-wide": "desktop",
+    "explore-dream-map-populated-phone": "mobile",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile"
+  },
+  "key": "d681009d373c73c6"
+}
