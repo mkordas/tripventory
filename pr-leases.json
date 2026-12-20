@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:487": {
-      "owner": "dot-recover-check-in-copy-after-history-repair-1797755190922",
-      "key": "pr:487",
-      "operation": "recover-check-in-copy-after-history-repair",
-      "expectedHead": "143b01cb4f3c3d64768967297f2f9344761722b4",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:26:32.777Z",
-      "leaseUntil": "2026-12-20T08:46:32.777Z"
-    }
-  }
+  "leases": {}
 }
