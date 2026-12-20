@@ -1,7 +1,7 @@
 {
   "pr": 529,
-  "head": "8355b8b0e8efd90da14666049a3799d51ec4c863",
-  "revision": "8355b8b0e8efd90da14666049a3799d51ec4c863",
+  "head": "1f47c54bccbe70937f233b646e6fd284e7d17e10",
+  "revision": "1f47c54bccbe70937f233b646e6fd284e7d17e10",
   "spec": "auto",
   "views": [
     "quick-capture-wide",
@@ -10,7 +10,6 @@
     "quick-story-phone",
     "quick-story-passenger-match-wide",
     "quick-story-passenger-match-phone",
-    "quick-story-passenger-other-wide",
     "quick-story-passenger-other-phone"
   ],
   "unmapped": [
@@ -30,8 +29,7 @@
     "quick-story-phone": "mobile",
     "quick-story-passenger-match-wide": "desktop",
     "quick-story-passenger-match-phone": "mobile",
-    "quick-story-passenger-other-wide": "desktop",
     "quick-story-passenger-other-phone": "mobile"
   },
-  "key": "fc7f0c5903e73d83"
+  "key": "89ef611889836bcf"
 }
