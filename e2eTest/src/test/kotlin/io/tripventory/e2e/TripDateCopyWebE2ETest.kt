@@ -1,0 +1,56 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+class TripDateCopyWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `copy trip dates writes only the shown dates to the clipboard on a phone`() = withFailureArtifact {
+        checkCopy()
+        captureEvidence("trip-copy-dates-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `copy trip dates works on desktop and undated trips have no misleading action`() = withFailureArtifact {
+        val undatedId = checkCopy()
+        captureEvidence("trip-copy-dates-wide")
+        page.navigate("$webBaseUrl/#/trips/$undatedId")
+        assertThat(page.locator("#road-trip-detail-title")).hasText("Undated journey")
+        assertThat(page.locator("#trip-copy-dates")).hasCount(0)
+    }
+
+    private fun checkCopy(): String {
+        assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+        val datedId = "e70f9000-88d5-4db4-b613-6de332ea5f18"
+        val undatedId = "e70f9000-88d5-4db4-b613-6de332ea5f19"
+        fun trip(id: String, title: String, dates: String) =
+            """{"id":"$id","activityId":"$id","title":"$title","customTitle":true,"captureMode":"HISTORICAL","status":"COMPLETED","rowVersion":1,"createdAt":"2026-03-19T13:00:00Z","notes":"private notes"$dates}"""
+        val dates = ", \"startsOn\":\"2026-03-14\", \"endsOn\":\"2026-03-19\""
+        val json = """[
+            ${trip(datedId, "A private journey", dates)},
+            ${trip(undatedId, "Undated journey", "")}
+        ]"""
+        page.route("**/api/v1/road-trips") { route ->
+            if (route.request().method() == "GET") {
+                route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(json))
+            } else {
+                route.resume()
+            }
+        }
+        page.navigate("$webBaseUrl/#/trips/$datedId")
+        assertThat(page.locator("#road-trip-detail-title")).hasText("A private journey")
+        val copy = page.locator("#trip-copy-dates")
+        assertThat(copy).hasText("Copy trip dates")
+        copy.clickComposeInMainList()
+        page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "March 14, 2026 – March 19, 2026" }
+        assertThat(page.locator("#trip-copy-dates-result")).hasText("Trip dates copied.")
+        return undatedId
+    }
+}
