@@ -1435,11 +1435,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(filteredFlights).hasCount(3)
         for (flightNumber in listOf("LO3001", "LO3003", "LO3004")) {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-                filteredFlights.getByText(flightNumber, Locator.GetByTextOptions().setExact(true))
+                filteredFlights.filter(Locator.FilterOptions().setHasText(flightNumber))
             ).isVisible()
         }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-            filteredFlights.getByText("LO3002", Locator.GetByTextOptions().setExact(true))
+            filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
         ).hasCount(0)
         page.setViewportSize(viewport.width, viewport.height)
 
