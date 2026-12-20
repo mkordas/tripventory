@@ -1,6 +1,6 @@
 # Tripventory rating guide v0.4: intrinsic appeal and realistic experience
 
-Status: v0.4 amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). **Merging the PR that adds this file is the owner's approval of v0.4 and its anchors.** There is no separate approval step or tooling. No worldwide rating batch starts before that merge.
+Status: v0.4 amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). **Merging the PR that adds this file is the owner's approval of v0.4 and its anchors.** There is no separate approval step or tooling. No worldwide rating batch starts before that merge. Attraction batches additionally require the expanded calibration freeze described below.
 
 TV-899 (the private 48-place calibration) is complete and is not repeated. This guide reuses the existing five-dimension architecture, so the schema does not change.
 
@@ -81,6 +81,53 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 
 Reuse the official exact subject ID when it exists (for example, `sight:sagrada-familia` refers only to the basilica). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
 
+## Attraction calibration before worldwide dispatch
+
+The existing ten attraction anchors are the initial calibration, not sufficient evidence of global consistency. Before starting any new attraction rating batch (including reseeds), complete the bounded calibration below in a single reviewed PR. If work already exists, preserve it but revalidate its scores against the final anchors before publication. Do not repeat TV-899 or change the five weights, schema, airport anchors or airport scope.
+
+### Candidate reference panel (60 attractions, including the ten existing anchors)
+
+These are comparison candidates, not approved scores or new catalogue entities. Resolve exact existing identities and visitor experiences before scoring; do not substitute a whole region for a specific sight. Replace a candidate only with a documented equivalent when identity or evidence is inadequate.
+
+| Family | Reference candidates |
+|---|---|
+| Waterfalls and ice | Victoria Falls; Iguazú Falls; Niagara Falls; Perito Moreno Glacier; Jökulsárlón glacier lagoon |
+| Mountains and viewpoints | Matterhorn (view, not summit); Jungfraujoch; Torres del Paine (Base Torres viewpoint); Grand Canyon (South Rim); Mount Fuji (standard Lake Kawaguchi view) |
+| Caves and rock | Škocjan Caves; Upper Antelope Canyon; Sơn Đoòng; Waitomo Glowworm Caves; Zhangjiajie (Yuanjiajie sandstone pillars) |
+| Deserts and geology | Salar de Uyuni; Sossusvlei (Deadvlei); Wadi Rum; Bromo (standard sunrise viewpoint); Yellowstone (Grand Prismatic Spring) |
+| Marine and wildlife | Great Barrier Reef (standard reef excursion); Palau Jellyfish Lake; Galápagos (Tortuga Bay); Serengeti (standard game drive); Boulders Beach penguin colony |
+| Landscapes and gardens | Banaue rice terraces (standard viewpoint); Ilulissat Icefjord (shore viewpoint); Plitvice Lakes; Keukenhof; Singapore Botanic Gardens |
+| Monumental architecture | Sagrada Família; Taj Mahal; Sheikh Zayed Grand Mosque; Sydney Opera House; Burj Khalifa (public observation deck) |
+| Archaeology | Acropolis; Dholavira; Petra (Treasury and standard approach); Machu Picchu (standard citadel circuit); Angkor Wat (main temple) |
+| Heritage and significance | Auschwitz-Birkenau memorial; Hiroshima Peace Memorial; Robben Island; Independence Hall; Great Zimbabwe |
+| Urban icons | Trevi Fountain; Eiffel Tower; Colosseum; Charles Bridge; Times Square |
+| Castles and built heritage | Neuschwanstein; Himeji Castle; Dubrovnik city walls; Mont-Saint-Michel; Lalibela rock-hewn churches |
+| Lower and ordinary contrasts | Four Corners Monument; Manneken Pis; Plymouth Rock; Blarney Stone; Hollywood Walk of Fame |
+
+The panel intentionally contains comparable rivals, low-impact icons and historically important places with very different visual impact. Memorials are scored for respectful emotional and historical impact, never entertainment or spectacle of suffering. Do not assume a candidate belongs to a particular score band based on fame or this grouping.
+
+### Dimension-specific calibration
+
+Use these verbal anchors independently for each dimension; the weighted total is an output, never a target.
+
+| Dimension | Around 3 | Around 5 | Around 7 | Around 9 | 10 |
+|---|---|---|---|---|---|
+| WOW | limited sensory impact | pleasant but ordinary | striking | exceptional worldwide | defensible world benchmark |
+| Unique | many close substitutes | familiar type | distinctive combination | very few genuine peers | virtually unmatched experience |
+| Story | limited documented importance | local importance | substantial regional or wider importance | exceptional global importance | world-defining significance |
+| Vibe | strongly degraded typical setting | neutral or mixed | engaging typical atmosphere | unusually powerful typical atmosphere | benchmark typical atmosphere |
+| Visit | major delivery/access/quality problems | mixed delivery and value | generally rewarding | exceptionally reliable and rewarding | benchmark realistic delivery |
+
+WOW uses a genuinely attainable signature moment from a normal permitted visitor perspective, not a drone-only composition, edited photograph, private access, or a once-in-a-lifetime coincidence. Seasonal phenomena may qualify when genuinely characteristic; their likelihood belongs only in Visit. Compare like-for-like scope and avoid rating an entire country, park or city against a single building without specifying the visitor experience. Do not count remoteness, personal fitness, fame, visitor counts, or rarity as merit or penalty. In particular remove remoteness as a rationale for Dholavira's Visit; assess only documented on-site delivery, structural access, quality and value. Reconsider all five dimensions of the existing anchors, including Acropolis WOW, Matterhorn uniqueness, Škocjan versus other caves, Antelope Canyon and Trevi, without assuming their previous totals are wrong or forcing an increase.
+
+### Bounded evidence and freeze
+
+1. Use agents with working web access for factual research and at least one vision-capable reviewer for visual comparisons. Record official sources first, representative visitor-perspective images where available, exact scope and comparable peers. Never fabricate sources or use image popularity as evidence. Lack of access is not a negative score.
+2. Two independent rating passes over the same panel, using different model families where available, without seeing each other's numbers or existing anchor scores. Record five scores and concise evidence per candidate. Existing anchors are revealed only during reconciliation. Keep intermediate scores out of published seeds.
+3. Reconcile any dimension disagreement of 1.0 or more or total disagreement of 0.5 or more, and every proposed dimension score of 9.5 or more, with a named comparison and evidence. Resolve disagreements editorially, not by blind averaging. Review coverage of low/middle/high values in each dimension; do not force a distribution or invent low scores. If evidence is insufficient, replace the candidate or leave it out with a reason; never freeze an unsupported numeric anchor.
+4. Freeze the final attraction anchors in the existing TSV, recompute half-up totals, update the guide's anchor summary, and validate canonical/alias identity, source links, exact anchor enforcement and existing validator tests. Keep airport rows unchanged. Record the independent review and reconciliation evidence in the calibration PR. The merge of that PR is the sole approval; no separate owner confirmation.
+5. Every subsequent attraction batch compares each rated row with relevant frozen peers, including a cross-category anchor when assigning an extreme score. Before atomic publication, audit cross-batch nearest peers and extreme values across all categories, resolving material inconsistencies rather than applying a blanket normalization. Existing five-row spot checks remain the minimum, not a substitute for this audit.
+
 ## Airports
 
 Airports use the same five keys, read for an airport:
@@ -112,7 +159,7 @@ These apply to TV-1030 onward:
 
 ## Worldwide rating roadmap
 
-Merging this guide is the only approval. The batch tickets below depend on TV-1000 and become dispatchable on that merge. TV-1030 to TV-1032 also depend on implemented TV-902 (PR #344), which supplies their seed file; TV-1033 depends on its score schema. Closing #344 without merging the implementation does not satisfy either dependency.
+Merging this guide approves the rubric. The batch tickets below depend on TV-1000; attraction and reseed batches additionally require the merged expanded attraction calibration PR described above. Airport dispatch is unchanged. TV-1030 to TV-1032 also depend on implemented TV-902 (PR #344), which supplies their seed file; TV-1033 depends on its score schema. Closing #344 without merging the implementation does not satisfy either dependency.
 
 ### Scope
 
