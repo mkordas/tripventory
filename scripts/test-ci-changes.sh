@@ -22,7 +22,10 @@ run_case "E2E metrics fixture only" "false false false false false" "scripts/tes
 run_case "E2E metrics fixture with Android" "true false true false false" $'scripts/tests/test_e2e_run_metrics.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "E2E metrics fixture with iOS and browser" "true true false true true" $'scripts/tests/test_e2e_run_metrics.py\nshared/src/iosMain/kotlin/Platform.kt\ne2eTest/src/test/kotlin/A.kt'
 run_case "E2E metrics fixture with unrecognized neighboring script" "true true true true false" $'scripts/tests/test_e2e_run_metrics.py\nscripts/e2e-run-metrics-experimental.py'
-run_case "E2E metrics production implementation" "true true true true false" "scripts/e2e-run-metrics.py"
+run_case "E2E metrics launcher uses Web only" "false true false false false" "scripts/e2e-run-metrics.py"
+run_case "E2E metrics launcher plus its isolated fixture still uses Web only" "false true false false false" $'scripts/e2e-run-metrics.py\nscripts/tests/test_e2e_run_metrics.py'
+run_case "E2E metrics launcher does not suppress iOS or Android product checks" "true true true true false" $'scripts/e2e-run-metrics.py\niosApp/App.swift\nandroidApp/src/main/AndroidManifest.xml'
+run_case "E2E metrics launcher does not exempt unknown adjacent tooling" "true true true true false" $'scripts/e2e-run-metrics.py\nscripts/unknown-e2e-runner.py'
 run_case "unrecognized neighboring metrics fixture" "true false false false false" "scripts/tests/test_e2e_run_metrics_experimental.py"
 run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
 run_case "release graph fixture only uses required digest" "false false false false false" "scripts/tests/test_release_graph.py"
