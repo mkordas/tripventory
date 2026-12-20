@@ -1,6 +1,9 @@
 -- Publish only repository-managed editorial scores in the official ranking.
 CREATE OR REPLACE VIEW current_sight_score AS
-SELECT s.*,
+-- Match V902's existing view column order. V902_1 appended repository_managed to
+-- the table, so s.* would insert it before score_rank and break CREATE OR REPLACE.
+SELECT s.geo_entity_id, s.wow, s.uniqueness, s.significance, s.atmosphere, s.experience,
+       s.rationale, s.source, s.reviewed_on, s.review_reference, s.weighted_total,
        rank() OVER (ORDER BY s.weighted_total DESC) AS score_rank,
        row_number() OVER (ORDER BY s.weighted_total DESC, s.geo_entity_id) AS score_ordinal,
        count(*) OVER () AS ranked_count

@@ -24,6 +24,26 @@ class SightScoreRepositoryPublicationTest {
     private lateinit var scoreSeeder: ApprovedSightScoreSeedRunner
 
     @Test
+    fun `ranking view retains its original ordered projection`() {
+        val columns = jdbc.queryForList(
+            """
+            SELECT column_name FROM information_schema.columns
+            WHERE table_schema = current_schema() AND table_name = 'current_sight_score'
+            ORDER BY ordinal_position
+            """.trimIndent(),
+            String::class.java,
+        )
+        assertEquals(
+            listOf(
+                "geo_entity_id", "wow", "uniqueness", "significance", "atmosphere", "experience",
+                "rationale", "source", "reviewed_on", "review_reference", "weighted_total",
+                "score_rank", "score_ordinal", "ranked_count",
+            ),
+            columns,
+        )
+    }
+
+    @Test
     fun `ranked count matches published repository rows only`() {
         val rankedCount = jdbc.queryForObject("SELECT ranked_count FROM current_sight_score LIMIT 1", Int::class.java)
         val repositoryRows = jdbc.queryForObject(
