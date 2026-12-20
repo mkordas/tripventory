@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot-test-engineering-1797769471919",
-      "key": "new:continuous-feature-delivery",
-      "operation": "feat(explore): copy public attraction coordinates (TV-1144)",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:24:33.848Z",
-      "leaseUntil": "2026-12-20T12:44:33.848Z"
-    }
-  }
+  "leases": {}
 }
