@@ -222,6 +222,9 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual([], kinds("return this@MainActivity.foo()"))
         self.assertEqual(["email"], kinds("write to this@gmail.com"))
         self.assertEqual([], kinds("super@Owner.bar"))
+        self.assertEqual([], kinds("this@launch.coroutineContext"))
+        self.assertEqual([], kinds("return@setOnClickListener.run { x() }"))
+        self.assertEqual([], kinds("this@apply.foo()"))
 
     def test_a_value_added_and_removed_on_a_nested_merge_is_still_reported(self):
         repo = pathlib.Path(tempfile.mkdtemp())
@@ -301,6 +304,13 @@ class EndToEndTests(unittest.TestCase):
                        cwd=clone, check=True, capture_output=True)
         result = self._cli(clone, base="origin/main")
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+    def test_an_invalid_allow_rule_fails_closed_without_printing_the_rule(self):
+        repo = self._repo({"scripts/privacy-scan-allow.txt": "(unclosed\n"}, {"a.txt": "clean\n"})
+        result = self._cli(repo)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn("unclosed", result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_commit_messages_are_scanned(self):
         repo = self._repo({"a.txt": "base\n"}, {"__message__": "fix for jan@" + REAL_DOMAIN, "a.txt": "x\n"})

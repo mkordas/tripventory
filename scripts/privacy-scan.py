@@ -37,7 +37,10 @@ PNR_CONTEXT = (
     r"(?:reference|ref|code|locator|number|numer|kod))"
 )
 EMAIL = re.compile(r"(?<![\w.+-])([\w.'!#$*^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
-KOTLIN_QUALIFIERS = {"this", "super"}
+KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
+# An address whose domain ends in one of these is treated as real; a qualifier label such as this@launch.coroutineContext
+# does not end in one.
+COMMON_TLDS = {"com", "org", "net", "edu", "gov", "io", "pl", "de", "uk", "eu", "info", "dev", "app", "co", "fr", "es", "it", "nl", "ru", "cn", "jp", "us", "ca", "au", "biz"}
 PNR = re.compile(r"(?i)\b" + PNR_CONTEXT + r"(?:" + SEPARATOR + r"|" + LABEL + r"(?![A-Za-z0-9]))*([A-Za-z0-9]{5,12})(?![A-Za-z0-9])")
 SYNTHETIC_PNR = re.compile(r"(?i)^(?:ABC|XYZ|TST|EXA|SYN|DEM)\d+$")
 SHARE_TOKEN = re.compile(r"(?i)tvs_snap_[A-Za-z0-9_-]{43}")
@@ -82,8 +85,9 @@ def scan_line(text, rules):
     for match in EMAIL.finditer(text):
         value = match.group(0)
         # Kotlin qualifiers such as this@Class and super@Class are not addresses.
-        # Kotlin qualifiers (this@Class) have a capitalised class name after "@"; "this@gmail.com" is still flagged.
-        qualifier = match.group(1) in KOTLIN_QUALIFIERS and match.group(2)[:1].isupper()
+        # Kotlin label qualifiers (this@Class, return@label) are not addresses unless their "domain" ends in a common TLD.
+        qualifier = (match.group(1) in KOTLIN_QUALIFIERS
+                     and match.group(2).rsplit(".", 1)[-1].lower() not in COMMON_TLDS)
         if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
@@ -213,7 +217,12 @@ def main(argv=None):
     allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
     if allow.returncode:
         allow = git(repo, "show", f"HEAD:{ALLOW_PATH}")
-    rules = load_allow(allow.stdout.decode("utf-8", errors="replace") if allow.returncode == 0 else "")
+    try:
+        rules = load_allow(allow.stdout.decode("utf-8", errors="replace") if allow.returncode == 0 else "")
+    except re.error:
+        # Report the file, never the rule text.
+        print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)
+        return 2
     try:
         findings = scan_history(repo, args.base, rules)
     except RuntimeError as error:
