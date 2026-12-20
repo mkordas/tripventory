@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "dot-record-partial-trip-date-proof-1797787958860",
+      "key": "pr:604",
+      "operation": "record-partial-trip-date-proof",
+      "expectedHead": "fbe7b2dcc79b484360d2562d56eccd64d108bf43",
+      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "acquiredAt": "2026-12-20T17:32:41.014Z",
+      "leaseUntil": "2026-12-20T17:52:41.014Z"
+    }
+  }
 }
