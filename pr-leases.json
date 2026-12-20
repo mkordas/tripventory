@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:506": {
+      "owner": "polish-0441",
+      "key": "pr:506",
+      "operation": "Seed real SIN identity in isolated local PostGIS integration fixture",
+      "expectedHead": "f9c1c0a5be8b91a7be220410ef0a5729c606ac51",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:42:40.350Z",
+      "leaseUntil": "2026-12-20T05:02:40.350Z"
+    }
+  }
 }
