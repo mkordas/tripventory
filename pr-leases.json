@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:591": {
+      "owner": "dot-rating-realistic-visit-1797790194706",
+      "key": "pr:591",
+      "operation": "rating-realistic-visit",
+      "expectedHead": "9199768fc453fd29e480864a2fbe439402f65e5e",
+      "baseHead": "7baf5978f4a55023824c46e30cb041ee4686a61c",
+      "acquiredAt": "2026-12-20T18:09:56.505Z",
+      "leaseUntil": "2026-12-20T18:29:56.505Z"
+    }
+  }
 }
