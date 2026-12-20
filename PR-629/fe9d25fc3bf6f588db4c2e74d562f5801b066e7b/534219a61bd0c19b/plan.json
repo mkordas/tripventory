@@ -1,0 +1,14 @@
+{
+  "pr": 629,
+  "head": "fe9d25fc3bf6f588db4c2e74d562f5801b066e7b",
+  "revision": "fe9d25fc3bf6f588db4c2e74d562f5801b066e7b",
+  "spec": "approved-iguazu-photo-detail",
+  "views": [
+    "approved-iguazu-photo-detail"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "approved-iguazu-photo-detail": "desktop"
+  },
+  "key": "534219a61bd0c19b"
+}
