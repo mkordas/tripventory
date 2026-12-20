@@ -42,6 +42,15 @@ class AirportKnowledgeIntegrationTest {
     }
 
     @Test
+    fun `a lowercase code resolves like its upper-case airport and a malformed code is rejected`() {
+        assertEquals(
+            knowledge.knowledge("SIN", LocalDate.of(2026, 12, 20)).facts.map { it.code },
+            knowledge.knowledge("sin", LocalDate.of(2026, 12, 20)).facts.map { it.code },
+        )
+        assertThrows(IllegalArgumentException::class.java) { knowledge.knowledge("1", LocalDate.of(2026, 12, 20)) }
+    }
+
+    @Test
     fun `an unknown airport code is not found`() {
         assertThrows(NotFoundException::class.java) { knowledge.knowledge("ZZZ", LocalDate.of(2026, 12, 20)) }
     }

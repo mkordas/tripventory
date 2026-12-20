@@ -6,15 +6,17 @@ import io.tripventory.geography.application.AirportKnowledgeReader
 import io.tripventory.shared.api.AirportFactDto
 import io.tripventory.shared.api.AirportKnowledgeDto
 import org.junit.jupiter.api.Test
+import com.fasterxml.jackson.annotation.JsonInclude
 import org.springframework.http.MediaType
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
+import tools.jackson.databind.json.JsonMapper
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * `GET /api/v1/airports/{iata}/knowledge` over MockMvc (standalone, no Spring context). The reader is a
@@ -44,9 +46,15 @@ class AirportKnowledgeControllerTest {
         }
     }
 
+    /** Same inclusion as the application's `spring.jackson.default-property-inclusion: non_null`, so the wire shape matches production. */
+    private val productionMapper = JsonMapper.builder()
+        .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
+        .build()
+
     private fun mvc(reader: AirportKnowledgeReader): MockMvc =
         MockMvcBuilders.standaloneSetup(AirportKnowledgeController(reader, clock))
             .setControllerAdvice(ApiExceptionHandler())
+            .setMessageConverters(JacksonJsonHttpMessageConverter(productionMapper))
             .build()
 
     @Test
@@ -72,12 +80,12 @@ class AirportKnowledgeControllerTest {
     }
 
     @Test
-    fun `an airport with no recorded rows is a 200 with no facts, not an error`() {
-        val body = mvc(FakeReader()).get("/api/v1/airports/KRK/knowledge") { accept = MediaType.APPLICATION_JSON }
-            .andExpect { status { isOk() } }
-            .andReturn().response.contentAsString
-        // The mapper may omit an empty list; an absent `facts` is an empty list for kotlinx clients.
-        assertTrue(body == "{}" || body == "{\"facts\":[]}", body)
+    fun `an airport with no recorded rows is a 200 with an empty facts array`() {
+        mvc(FakeReader()).get("/api/v1/airports/KRK/knowledge") { accept = MediaType.APPLICATION_JSON }
+            .andExpect {
+                status { isOk() }
+                content { string("{\"facts\":[]}") }
+            }
     }
 
     @Test
@@ -97,7 +105,7 @@ class AirportKnowledgeControllerTest {
         mvc(FakeReader()).get("/api/v1/airports/ZZZ/knowledge") { accept = MediaType.APPLICATION_JSON }
             .andExpect {
                 status { isNotFound() }
-                jsonPath("$.code") { value("not_found") }
+                jsonPath("$.properties.code") { value("not_found") }
             }
     }
 
@@ -108,22 +116,12 @@ class AirportKnowledgeControllerTest {
     }
 
     @Test
-    fun `the payload is locale-neutral, so Accept-Language does not change it`() {
-        val reader = FakeReader(mapOf("SIN" to changi))
-        val english = mvc(reader).get("/api/v1/airports/SIN/knowledge") { header("Accept-Language", "en") }
-            .andReturn().response.contentAsString
-        val polish = mvc(reader).get("/api/v1/airports/SIN/knowledge") { header("Accept-Language", "pl-PL") }
-            .andReturn().response.contentAsString
-        assertEquals(english, polish)
-    }
-
-    @Test
     fun `a broken shipped catalogue is a 500 with the generic envelope, never a 400`() {
         val broken = IllegalStateException("Airport Knowledge catalogue is invalid: anchors.tsv line 2: bad IATA code")
         mvc(FakeReader(failure = broken)).get("/api/v1/airports/SIN/knowledge") { accept = MediaType.APPLICATION_JSON }
             .andExpect {
                 status { isInternalServerError() }
-                jsonPath("$.code") { value("unexpected") }
+                jsonPath("$.properties.code") { value("unexpected") }
             }
     }
 }

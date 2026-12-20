@@ -35,6 +35,12 @@ data class AirportFactRecord(
     val verifiedOn: LocalDate,
 )
 
+/**
+ * A packaged-content failure: a missing or invalid shipped file. Immutable for the life of the build, so it is safe to
+ * cache. Runtime errors (for example a database failure during the ACTIVE check) are not this type and are never cached.
+ */
+class AirportKnowledgeContentException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
 /** One TSV shard, named by its file name without the `.tsv` extension. */
 data class AirportKnowledgeShard(val name: String, val text: String)
 
@@ -126,11 +132,12 @@ class AirportKnowledgeCatalogue private constructor(
         }
 
         /**
-         * Loads the shipped shards through [read] (resource path to text, null when absent). Every failure is an
-         * IllegalStateException: a broken shipped file is a server fault, not a client error.
+         * Loads the shipped shards through [read] (resource path to text, null when absent). A broken shipped file fails
+         * with [AirportKnowledgeContentException] (a server fault). Any other exception, such as a database error from
+         * [isActiveIata], propagates unchanged.
          */
         fun loadShipped(read: (String) -> String?, isActiveIata: (String) -> Boolean): AirportKnowledgeCatalogue = try {
-            fun text(path: String): String = checkNotNull(read(path)) { "Missing $path" }
+            fun text(path: String): String = read(path) ?: throw AirportKnowledgeContentException("Missing $path")
             val keysByShard = SHIPPED_SHARDS.associateWith { shard ->
                 requireLocaleParity(
                     shard,
@@ -145,7 +152,7 @@ class AirportKnowledgeCatalogue private constructor(
                 hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
             )
         } catch (e: IllegalArgumentException) {
-            throw IllegalStateException("Airport Knowledge catalogue is invalid: ${e.message}", e)
+            throw AirportKnowledgeContentException("Airport Knowledge catalogue is invalid: ${e.message}", e)
         }
 
         /** Locale files of one shard must carry the same key set; returns that set. */

@@ -21,18 +21,42 @@ internal fun AirportFactRecord.toDto(today: LocalDate): AirportFactDto {
     )
 }
 
-/** Loads the shards once from the classpath; a broken shard fails the first read, never a partial store. */
+/**
+ * Caches the loaded catalogue for the life of the process. A packaged-content failure is cached too (it cannot change
+ * without a new build). Any other failure, such as a database error, is not cached, so the next request retries.
+ */
+internal class ShippedCatalogueCache(private val load: () -> AirportKnowledgeCatalogue) {
+    private val lock = Any()
+    private var loaded: AirportKnowledgeCatalogue? = null
+    private var contentFailure: AirportKnowledgeContentException? = null
+
+    fun get(): AirportKnowledgeCatalogue = synchronized(lock) {
+        val cached = loaded
+        if (cached != null) return cached
+        val failed = contentFailure
+        if (failed != null) throw failed
+        try {
+            val fresh = load()
+            loaded = fresh
+            fresh
+        } catch (e: AirportKnowledgeContentException) {
+            contentFailure = e
+            throw e
+        }
+    }
+}
+
+/** Loads the shipped catalogue from the classpath, once per successful load. */
 @Component
 class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
-    /** Loaded once. A failure is cached too, so a broken shard is not re-read on every request. */
-    private val loaded: Result<AirportKnowledgeCatalogue> by lazy { runCatching { load() } }
+    private val cache = ShippedCatalogueCache {
+        AirportKnowledgeCatalogue.loadShipped(
+            read = ::classpathText,
+            isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
+        )
+    }
 
-    fun catalogue(): AirportKnowledgeCatalogue = loaded.getOrThrow()
-
-    private fun load(): AirportKnowledgeCatalogue = AirportKnowledgeCatalogue.loadShipped(
-        read = ::classpathText,
-        isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
-    )
+    fun catalogue(): AirportKnowledgeCatalogue = cache.get()
 
     private fun classpathText(path: String): String? =
         AirportKnowledgeCatalogueSource::class.java.classLoader.getResourceAsStream(path)?.use { String(it.readBytes(), Charsets.UTF_8) }

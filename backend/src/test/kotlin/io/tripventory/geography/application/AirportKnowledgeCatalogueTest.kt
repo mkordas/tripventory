@@ -270,4 +270,79 @@ class AirportKnowledgeCatalogueTest {
         assertEquals("YES", dto.value)
         assertEquals("OPEN_24H", dto.code)
     }
+
+    @Test
+    fun `a missing TSV shard fails the shipped load as a content failure`() {
+        val read: (String) -> String? = { path -> if (path.endsWith("top-101-200.tsv")) null else classpath(path) }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
+    @Test
+    fun `a missing en properties file fails the parity check as a content failure`() {
+        val read: (String) -> String? = { path -> if (path.endsWith("anchors/en.properties")) null else classpath(path) }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
+    @Test
+    fun `a malformed locale entry fails strict properties parsing as a content failure`() {
+        val read: (String) -> String? = { path ->
+            if (path.endsWith("anchors/pl.properties")) "# ok\nthis line has no separator\n" else classpath(path)
+        }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { true }) }
+    }
+
+    @Test
+    fun `an airport that is not ACTIVE fails the shipped load as a content failure`() {
+        val read: (String) -> String? = { path ->
+            if (path.endsWith("catalogue/airport-knowledge/anchors.tsv")) {
+                "$header\n" + row("SIN", "OPEN_24H", "YES", "https://a.example", "2026-06-01") + "\n"
+            } else classpath(path)
+        }
+        assertFailsWith<AirportKnowledgeContentException> { AirportKnowledgeCatalogue.loadShipped(read, { false }) }
+    }
+
+    @Test
+    fun `a runtime failure from the ACTIVE check is not a content failure, so it is not cached`() {
+        val failure = assertFailsWith<RuntimeException> {
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { throw RuntimeException("database unavailable") })
+        }
+        assertFalse(failure is AirportKnowledgeContentException)
+    }
+
+    @Test
+    fun `a successful load is cached and not re-read`() {
+        var loads = 0
+        val cache = ShippedCatalogueCache {
+            loads++
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" })
+        }
+        val first = cache.get()
+        assertTrue(first === cache.get())
+        assertEquals(1, loads)
+    }
+
+    @Test
+    fun `a content failure is cached and not re-read`() {
+        var loads = 0
+        val cache = ShippedCatalogueCache {
+            loads++
+            throw AirportKnowledgeContentException("broken packaged shard")
+        }
+        assertFailsWith<AirportKnowledgeContentException> { cache.get() }
+        assertFailsWith<AirportKnowledgeContentException> { cache.get() }
+        assertEquals(1, loads)
+    }
+
+    @Test
+    fun `a transient failure is not cached, so a later request recovers`() {
+        var loads = 0
+        val cache = ShippedCatalogueCache {
+            loads++
+            if (loads == 1) throw RuntimeException("database unavailable")
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" })
+        }
+        assertFailsWith<RuntimeException> { cache.get() }
+        assertEquals(2, cache.get().factsOf("SIN").size)
+        assertEquals(2, loads)
+    }
 }
