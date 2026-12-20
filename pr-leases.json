@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:493": {
-      "owner": "dot-polish-20261220-0341",
-      "key": "pr:493",
-      "operation": "update stale PR description only",
-      "expectedHead": "30a53e989c8de785ab91fdddf4df447cd6e6e0cd",
-      "acquiredAt": "2026-12-20T02:40:52.974Z",
-      "leaseUntil": "2026-12-20T03:00:52.974Z"
-    }
-  }
+  "leases": {}
 }
