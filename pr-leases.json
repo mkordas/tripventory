@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:530": {
-      "owner": "deep-0432",
-      "key": "pr:530",
-      "operation": "Add collection coverage and exact independent result to already-Ready test-only PR",
-      "expectedHead": "d9d842b1a43701f8fb859b5879bc43eb5d3fffd4",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:32:46.693Z",
-      "leaseUntil": "2026-12-20T04:52:46.693Z"
-    }
-  }
+  "leases": {}
 }
