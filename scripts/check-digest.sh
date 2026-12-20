@@ -4,17 +4,37 @@
 # 2. No duplicate Flyway migration numeric versions (including segmented versions) exist in backend/src/main/resources/db/migration/.
 # 3. scripts/backlog-item.sh passes its parallel-routing self-test.
 set -eu
+case "${1:-}" in
+  "") [[ $# -eq 0 ]] || exit 2 ;;
+  --context-only) [[ $# -eq 1 ]] || exit 2 ;;
+  -h|--help)
+    printf 'Usage: %s [--context-only]\n' "${0##*/}"
+    exit 0
+    ;;
+  *)
+    printf 'Usage: %s [--context-only]\n' "${0##*/}" >&2
+    exit 2
+    ;;
+esac
 root="$(cd "$(dirname "$0")/.." && pwd)"
 backlog="$root/docs/implementation/NEXT_BACKLOG.md"
 digest="$root/docs/agent/CONTEXT_DIGEST.md"
 
 max="$(grep -oE '^### TV-[0-9]+' "$backlog" | sed 's/^### //' | sort -t- -k2 -n | tail -1)"
-if grep -qE "${max}([^0-9]|$)" "$digest"; then
+if [[ -z "$max" ]]; then
+  echo "FAILED docs/implementation/NEXT_BACKLOG.md has no ticket headings." >&2
+  exit 1
+fi
+if grep -qE "(^|[^[:alnum:]-])${max}([^[:alnum:]-]|$)" "$digest"; then
   echo "OK digest mentions $max"
 else
   echo "FAILED docs/agent/CONTEXT_DIGEST.md is stale: backlog goes up to $max." >&2
+  echo "Add a short, accurate reference to $max in the epic index; then rerun: bash scripts/check-digest.sh --context-only" >&2
   exit 1
 fi
+
+# Fast editor check only; the default and every CI invocation still run all integrity suites.
+if [[ "${1:-}" == "--context-only" ]]; then exit 0; fi
 
 python3 "$root/scripts/check-flyway-versions.py" "$root/backend/src/main/resources/db/migration"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_flyway_versions.py

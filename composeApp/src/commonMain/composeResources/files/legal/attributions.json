@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.wikidata.org/",
+      "attribution": "Wikidata contributors",
+      "shownIn": [
+        "README (indirect via catalogue provenance)",
+        "Airport passenger row provenance when passengers_source is wikidata-p3872-*"
+      ]
+    },
+    {
+      "id": "geonames",
+      "name": "GeoNames",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://www.geonames.org/",
+      "attribution": "GeoNames",
+      "shownIn": [
+        "composeApp i18n app.geo_credit (footer)",
+        "README GeoNames attribution section",
+        "docs/data/GEONAMES.md"
+      ]
+    },
+    {
+      "id": "ourairports",
+      "name": "OurAirports",
+      "license": "Public Domain",
+      "licenseUrl": "https://ourairports.com/data/",
+      "sourceUrl": "https://ourairports.com/data/",
+      "attribution": "OurAirports (David Megginson)",
+      "shownIn": [
+        "Airport catalogue imported at demo/startup (no in-app footer yet)",
+        "docs/data/AIRPORT_INTELLIGENCE_SOURCES.md"
+      ]
+    },
+    {
+      "id": "open_meteo",
+      "name": "Open-Meteo",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://open-meteo.com/",
+      "attribution": "Open-Meteo",
+      "shownIn": [
+        "composeApp i18n airport.weather_privacy",
+        "composeApp i18n flightd.weather_note"
+      ]
+    },
+    {
+      "id": "carto_osm",
+      "name": "CARTO Basemaps / OpenStreetMap",
+      "license": "CARTO Basemaps Terms; OSM ODbL 1.0 (underlying data)",
+      "licenseUrl": "https://carto.com/legal/basemaps",
+      "sourceUrl": "https://carto.com/basemaps/",
+      "attribution": "© OpenStreetMap contributors, © CARTO",
+      "shownIn": [
+        "Explore map on-screen attribution (explore-map-attribution) when OSM/CARTO tiles are shown",
+        "docs/architecture/EXPLORE_MAP_DECISION.md"
+      ]
+    },
+    {
+      "id": "unesco_datahub",
+      "name": "UNESCO DataHub (whc001)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://data.unesco.org/explore/assets/whc001/",
+      "attribution": "UNESCO World Heritage Centre via UNESCO DataHub",
+      "shownIn": [
+        "Bundled UNESCO catalogue (sets/unesco-*)",
+        "UNESCO property labels in Explore and collections"
+      ]
+    },
+    {
+      "id": "unesco_cc",
+      "name": "Unesco.cc",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://www.unesco.cc/",
+      "attribution": "Unesco.cc (enrichment fields only)",
+      "shownIn": [
+        "UNESCO catalogue enrichment (geographic and Italian-name fields); see sets/unesco-source.properties"
+      ]
+    },
+    {
+      "id": "eurostat",
+      "name": "Eurostat",
+      "license": "Eurostat reuse policy (acknowledge source)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/hub/eurostat-visualisation-tools/data-reuse-guidelines",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "attribution": "Source: Eurostat",
+      "shownIn": [
+        "composeApp i18n airport.eurostat_attribution when passenger provenance is Eurostat",
+        "airport-passengers.tsv rows citing ec.europa.eu/eurostat"
+      ]
+    },
+    {
+      "id": "national_statistics",
+      "name": "National aviation statistics",
+      "license": "Varies by publisher (operator, regulator or national statistics office)",
+      "licenseUrl": "https://github.com/mkordas/tripventory/blob/main/docs/legal/DATA_SOURCES.md#national_statistics",
+      "sourceUrl": "https://github.com/mkordas/tripventory/blob/main/docs/legal/DATA_SOURCES.md#national_statistics",
+      "attribution": "Per-row source URL in airport-passengers.tsv",
+      "shownIn": [
+        "Airport profile passenger provenance link when passengers_source is a direct report URL",
+        "composeApp i18n airport.passenger_data_source"
+      ]
+    },
+    {
+      "id": "iso_3166_country_lists",
+      "name": "ISO 3166-1 and UN membership references",
+      "license": "ISO and UN list terms (reference only; Tripventory adds curated travel definitions)",
+      "licenseUrl": "https://www.iso.org/iso-3166-country-codes.html",
+      "sourceUrl": "https://www.iso.org/obp/ui/",
+      "attribution": "ISO 3166-1; United Nations member and observer lists",
+      "shownIn": [
+        "country-classifications.properties header",
+        "Country definition settings (bundled catalogue, not third-party branding)"
+      ]
+    },
+    {
+      "id": "natural_earth",
+      "name": "Natural Earth",
+      "license": "Public Domain",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "sourceUrl": "https://www.naturalearthdata.com/",
+      "attribution": "Natural Earth",
+      "shownIn": [
+        "README visited-countries map note",
+        "Offline simplified political boundaries in the country map"
+      ]
+    },
+    {
+      "id": "inter_font",
+      "name": "Inter typeface",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://rsms.me/inter/",
+      "attribution": "Inter font by Rasmus Andersson",
+      "shownIn": [
+        "Bundled UI typography (Compose)",
+        "docs/legal/INTER_FONT_LICENSE.txt"
+      ]
+    },
+    {
+      "id": "aci_world",
+      "name": "Airports Council International (ACI) World",
+      "license": "Terms for the cited publication not yet verified; attribution is not reuse clearance",
+      "sourceUrl": "https://aci.aero/resources/data-center/",
+      "attribution": "Airports Council International (ACI) World",
+      "shownIn": [
+        "airport-passengers.tsv source header; keep the individual row provenance when shown"
+      ]
+    }
+  ],
+  "releaseBlockers": [
+    {
+      "id": "unesco_sharealike_distribution",
+      "status": "PENDING_OWNER_DECISION",
+      "summary": "The bundled UNESCO whc001 snapshot and derived catalogue are CC BY-SA 4.0. Tripventory must record an explicit owner decision on ShareAlike compliance for redistribution in the freemium/commercial app before release.",
+      "dataDoctorCode": "UNESCO_LICENSE_REVIEW",
+      "ownerDecisionRef": "OD-57 (residual data-rights acceptance is not third-party licence clearance)"
+    }
+  ]
+}
