@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:489": {
+      "owner": "dot-capture verified support-code clipboard denial state-1797761054417",
+      "key": "pr:489",
+      "operation": "capture verified support-code clipboard denial state",
+      "expectedHead": "7454c4260a07a346b67c96f6fd96fd7c2fae9c85",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T10:04:16.369Z",
+      "leaseUntil": "2026-12-20T10:24:16.369Z"
+    }
+  }
 }
