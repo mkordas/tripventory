@@ -208,7 +208,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("collections-related-unesco-phone")
         }
-        heritageDetails.locator("[id^=related-unesco-done-]").clickCompose(bottomInset = 112.0)
+        // Opening the disclosure can still reposition the mobile list after its semantics appear.
+        // Settle the real scrolling viewport before sending the single pointer action.
+        heritageDetails.locator("[id^=related-unesco-done-]").clickComposeInMainList()
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
