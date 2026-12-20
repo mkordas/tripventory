@@ -39,8 +39,8 @@ object PiiRedactor {
     private const val REDACTED_BOOKING = "[redacted]"
 
     // Separators between values: plain punctuation, "+" and "/" (paths), and their percent-encoded forms.
-    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20|2[fF])|2[cC]|26|3[aAbB]|7[cC]|0[aA]|09)"""
-    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||$ENCODED_SEPARATOR)+"""
+    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20|2[fF])|2[cC]|26|28|3[aAbB]|7[cC]|0[aA]|09)"""
+    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||:|\(|$ENCODED_SEPARATOR)+"""
     private const val PNR_SEPARATOR =
         """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[fF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
     private const val PNR_LABEL =
@@ -128,15 +128,26 @@ object PiiRedactor {
         return Window(out.toString(), complete)
     }
 
-    /** Width in characters of a separator token at [index] (raw or percent-encoded), or 0 if there is none. */
+    /**
+     * Width of a separator token at [index], or 0. Any character that is not a letter or digit is a separator, and a
+     * percent-escape "%XX" is one token: so every form the regexes can use between values is also collapsed by the window.
+     */
     private fun separatorWidth(input: String, index: Int): Int {
         val ch = input[index]
-        if (ch.isWhitespace() || ch == '\u00a0' || ch in ",;&+/|") return 1
-        if (ch == '%' && ENCODED_SEPARATORS.any { input.regionMatches(index, it, 0, 3, ignoreCase = true) }) return 3
-        return 0
+        if (ch == '%' && hexPairAt(input, index + 1)) {
+            // "%25XX" with XX a separator escape is a double-encoded separator: one token. Any other "%25" is three
+            // characters, so content after it (such as the partner value's digits) is never consumed.
+            return if (input.regionMatches(index, "%25", 0, 3, ignoreCase = true) && hexPairAt(input, index + 3) &&
+                input.substring(index + 3, index + 5).uppercase() in DOUBLE_ENCODED_SEPARATORS
+            ) 5 else 3
+        }
+        return if (ch.isLetterOrDigit()) 0 else 1
     }
 
-    private val ENCODED_SEPARATORS = listOf("%20", "%2C", "%2B", "%2F", "%7C", "%3B", "%09", "%0A")
+    private val DOUBLE_ENCODED_SEPARATORS = setOf("2C", "20", "2B", "2F", "26", "3A", "28", "2D", "3D", "7C", "3B", "09", "0A")
+
+    private fun hexPairAt(input: String, index: Int): Boolean =
+        index + 1 < input.length && Character.digit(input[index], 16) >= 0 && Character.digit(input[index + 1], 16) >= 0
 
     /**
      * Never throws, so a redaction failure cannot break request handling or the logging call. A failed line is replaced

@@ -64,7 +64,11 @@ class PiiRedactorBoundsTest {
 
     @Test
     fun aCoordinatePairSeparatedByALongRunNeverLeavesOneValueVisible() {
-        val gaps = listOf(" ".repeat(400), ",".repeat(400), "%20".repeat(200), " ,".repeat(200), "%2C ".repeat(120))
+        val gaps = listOf(
+            " ".repeat(400), ",".repeat(400), "%20".repeat(200), " ,".repeat(200), "%2C ".repeat(120),
+            "%26".repeat(200), "%3A".repeat(200), "%25".repeat(200), "%28".repeat(200), "%252C".repeat(120),
+            "%3D".repeat(200), "%2D".repeat(200), "(".repeat(400), ":".repeat(400),
+        )
         for (gap in gaps) {
             for (start in listOf(700, 740, 760)) {
                 val result = PiiRedactor.redactForLog("a".repeat(start) + " 52.2297" + gap + "21.0122")
