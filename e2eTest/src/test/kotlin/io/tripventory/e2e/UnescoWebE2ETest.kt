@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import java.net.http.HttpResponse
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
@@ -26,22 +28,29 @@ class UnescoWebE2ETest : WebE2ESupport() {
             assertTrue(response.ok(), "Dream Map must save $action before leaving the place")
         }
 
+        // Use the real seeded catalogue for the two inputs. The collection drawer is
+        // exercised separately and can reflow during return navigation.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        check(catalogue.statusCode() == 200) { "Cannot read the seeded real sights catalogue" }
+        val sites = JsonParser.parseString(catalogue.body()).asJsonArray.map { it.asJsonObject }
+
         fun saveWant(name: String): String {
-            page.navigate("$webBaseUrl/#/explore/collections")
-            val toggle = page.locator("#world-set-toggle-unesco-sights")
-            val member = page.locator("[id^='world-set-member-unesco-sights-']")
-                .filter(Locator.FilterOptions().setHasText(name))
-            toggle.scrollComposeInMainList()
-            if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList()
-            assertThat(member).hasCount(1)
-            assertThat(member).hasAttribute("id", Pattern.compile(".*-published"))
-            member.clickComposeInMainList()
+            val matches = sites.filter { row ->
+                row.get("name")?.asString == name && row.get("geoEntityId")?.isJsonPrimitive == true
+            }
+            check(matches.size == 1) { "Expected exactly one canonical $name; found ${matches.size}" }
+            val canonicalId = matches.single().get("geoEntityId").asString
+            page.navigate("$webBaseUrl/#/explore/$canonicalId")
             assertThat(page.locator("#entity-name")).hasText(name)
             val want = page.locator("#entity-page [id^='explore-want-']").filter(
                 Locator.FilterOptions().setHasText(Pattern.compile("^Want$")),
             )
             assertThat(want).hasCount(1)
             val id = checkNotNull(want.getAttribute("id")).removePrefix("explore-want-")
+            check(id == canonicalId) { "Want action does not match the canonical fixture" }
             awaitWantWrite(id, "SET") { want.clickComposeInMainList() }
             assertThat(page.locator("#explore-want-$id")).hasAccessibleName(Pattern.compile("Clear Want.*"))
             return id
@@ -358,7 +367,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickCompose()
+        page.locator("#collection-new-toggle").clickComposeInMainList()
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
         page.locator("#collection-create").clickCompose()

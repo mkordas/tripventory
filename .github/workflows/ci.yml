@@ -448,21 +448,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Select and verify Xcode 27.2 toolchain
+        id: ios-toolchain
         run: |
           sudo xcode-select --switch /Applications/Xcode_27.2.app
-          xcodebuild -version
+          selected="$(xcodebuild -version)"
+          printf '%s\n' "$selected"
           xcrun simctl list runtimes
-          xcodebuild -version | grep -q "^Xcode 27.2$"
+          grep -qx "Xcode 27.2" <<< "$selected"
+          build="$(sed -n 's/^Build version \([A-Za-z0-9][A-Za-z0-9]*\)$/\1/p' <<< "$selected")"
+          [[ "$build" =~ ^[A-Za-z0-9]+$ ]]
+          printf 'version=27.2-%s\n' "$build" >> "$GITHUB_OUTPUT"
       - name: Cache prebuilt iOS ComposeApp framework
         id: ios-framework-cache
-        # Exact-match only: when shared + composeApp + Gradle inputs are unchanged, skip Java/Gradle/konan
-        # cache restores and the Kotlin/Native link step completely.
+        # Exact match across simulator production inputs. Android, JVM, Web and test sources
+        # cannot feed the iosSimOnly framework. Unrecognized source sets remain in the key.
         uses: actions/cache@v5
         with:
           path: |
             composeApp/build/xcode-frameworks
             composeApp/build/compose-resources-cache
-          key: ${{ runner.os }}-ios-framework-v1-${{ hashFiles('shared/src/**', 'composeApp/src/**', 'gradle/libs.versions.toml', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ios-framework-v2-${{ steps.ios-toolchain.outputs.version }}-${{ hashFiles('shared/src/**', 'composeApp/src/**', '!shared/src/androidMain/**', '!shared/src/jvmMain/**', '!shared/src/wasmJsMain/**', '!shared/src/commonTest/**', '!shared/src/jvmTest/**', '!composeApp/src/androidMain/**', '!composeApp/src/jvmMain/**', '!composeApp/src/wasmJsMain/**', '!composeApp/src/commonTest/**', '!composeApp/src/jvmTest/**', 'gradle/**', 'gradlew', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties', 'buildSrc/**', 'build-logic/**', 'scripts/run-ios-xcode-tests.sh') }}
       - name: Cache SwiftPM source packages
         uses: actions/cache@v5
         with:
