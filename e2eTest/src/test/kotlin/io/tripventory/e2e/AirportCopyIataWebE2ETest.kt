@@ -24,7 +24,19 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
 
             val copy = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Copy IATA code").setExact(true))
             assertThat(copy).isVisible()
+            page.evaluate("() => navigator.clipboard.writeText('unchanged')")
+            page.evaluate("""
+                () => Object.defineProperty(navigator.clipboard, 'writeText', {
+                    configurable: true,
+                    value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                })
+            """.trimIndent())
             copy.clickComposeInMainList()
+            val retry = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Couldn’t copy IATA code").setExact(true))
+            assertThat(retry).isVisible()
+            assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
+            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            retry.clickComposeInMainList()
             assertThat(page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("IATA code copied").setExact(true))).isVisible()
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
             captureEvidence("airport-copy-iata-wide")
