@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:516": {
+      "owner": "dot-preserve-coverage-aware-main-zero-state-1797780196973",
+      "key": "pr:516",
+      "operation": "preserve-coverage-aware-main-zero-state",
+      "expectedHead": "11ddaf24f94318c08cf57d6be875abdb60e354a2",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:23:18.849Z",
+      "leaseUntil": "2026-12-20T15:43:18.849Z"
+    }
+  }
 }
