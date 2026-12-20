@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:594": {
+      "owner": "dot-review-batch-mixed-site-scope-594-1797771790783",
+      "key": "pr:594",
+      "operation": "review-batch-mixed-site-scope-594",
+      "expectedHead": "19f9769612073c11cdf1472cd20ef946bab8e56a",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:03:13.731Z",
+      "leaseUntil": "2026-12-20T13:23:13.731Z"
+    }
+  }
 }
