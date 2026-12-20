@@ -95,7 +95,7 @@ class LocalReferenceDataSeeder(
             AirportSeed("30000000-0000-4000-8000-000000000002", "FRA", "EDDF", "Frankfurt Airport", "20000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000002", 50.0379, 8.5622, "Europe/Berlin"),
             AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris"),
             // Enplanement-only fixture: FAA boardings are set by LocalReferenceEnplanementSeeder, with no passenger total.
-            AirportSeed("30000000-0000-4000-8000-000000000004", "FMN", "KFMN", "Four Corners Regional Airport", "20000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000004", 36.7412, -108.2300, "America/Denver")
+            AirportSeed("30000000-0000-4000-8000-000000000005", "FMN", "KFMN", "Four Corners Regional Airport", "20000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000004", 36.7412, -108.2300, "America/Denver")
         )
         airports.forEach { airport ->
             // The local demo's one-time OurAirports import may already own this IATA code under its own id (airport_detail
