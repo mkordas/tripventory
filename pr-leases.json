@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-1797788813939",
+      "key": "new:test-engineering",
+      "operation": "test(e2e): skip evidence-only layout in recovery smoke",
+      "expectedHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "acquiredAt": "2026-12-20T17:46:55.425Z",
+      "leaseUntil": "2026-12-20T18:06:55.425Z"
+    }
+  }
 }
