@@ -73,7 +73,19 @@ object PiiRedactor {
 
     // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.
     // The lookbehind starts a match only at the beginning of a local-part run, so a long run is scanned once, not per character.
-    private val EMAIL = Regex("""(?<![\p{L}\p{N}._%+'!#$*^`{|}~-])[\p{L}\p{N}._%+'!#$*^`{|}~-]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}""")
+    // '/' is left out: in a logged path it separates segments, and the address after it still starts a local part.
+    private val EMAIL = Regex(
+        """(?<![\p{L}\p{N}!#$%&'*+=?^_`{|}~.\-\x{80}-\x{10FFFF}])[\p{L}\p{N}!#$%&'*+=?^_`{|}~.\-\x{80}-\x{10FFFF}]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}"""
+    )
+
+    // A percent escape that survives normalization is double-encoded text that is not decoded (for example %2541 or
+    // %252E). Its value cannot be matched reliably, so the whole line is replaced rather than risking a partial value.
+    private val SURVIVING_ESCAPE = Regex("%[0-9A-Fa-f]{2}")
+    private const val REDACTED_ENCODED_LINE = "[redacted-encoded-line]"
+
+    // A lone three-decimal value left after a pair split ("1.000 50.0612,19.9372") is redacted too: the partner of a
+    // coordinate must never remain visible on its own.
+    private val DECIMAL_SINGLE = Regex("""(?<![\d.])-?\d{1,3}\.\d{3,}(?!\d)""")
 
     // Decimal pairs: separator, optional labels after either value, degree signs and compass letters.
     private val DECIMAL_PAIR = Regex(
@@ -103,7 +115,9 @@ object PiiRedactor {
      */
     fun redact(input: String): String {
         val rawComplete = input.length <= MAX_RAW
-        val window = window(normalize(if (rawComplete) input else input.substring(0, MAX_RAW)))
+        val normalized = normalize(if (rawComplete) input else input.substring(0, MAX_RAW))
+        if (SURVIVING_ESCAPE.containsMatchIn(normalized)) return REDACTED_ENCODED_LINE
+        val window = window(normalized)
         val processed = redactBounded(window.text)
         val complete = rawComplete && window.complete
         return if (complete) processed else processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
@@ -196,6 +210,7 @@ object PiiRedactor {
         result = EMAIL.replace(result, REDACTED_EMAIL)
         result = DECIMAL_PAIR.replace(result, REDACTED_COORDINATES)
         result = DECIMAL_COMMA_PAIR.replace(result, REDACTED_COORDINATES)
+        result = DECIMAL_SINGLE.replace(result, REDACTED_COORDINATES)
         result = LABELLED_COORDINATE.replace(result) { match -> match.groupValues[1] + REDACTED_COORDINATES }
         result = PNR.replace(result) { match -> match.groupValues[1] + REDACTED_BOOKING }
         result = BASE64URL_43.replace(result) { match ->

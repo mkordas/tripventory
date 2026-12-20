@@ -114,6 +114,12 @@ class PiiRedactionRegressionTest {
         "mail synthetic" + "_".repeat(20) + "user@example.com end" to listOf("synthetic", "user@example.com"),
         // Booking references: label words, separators, brackets, quotes, Polish labels, no separator
         "booking PNR%2DABC123 end" to listOf("ABC123"),
+        "pair 50%252E0612%252C19%252E9372 end" to listOf("0612", "9372"),
+        "booking PNR%2541BC123 end" to listOf("BC123"),
+        "mail user%2540example%252Ecom end" to listOf("example"),
+        "triple a%252540b.com end" to listOf("b.com"),
+        "mail jan&u@example.com end" to listOf("jan&u"),
+        "split 1.000 50.0612,19.9372 end" to listOf("19.9372"),
         "PNR%252DABC123 end" to listOf("ABC123"),
         // A PNR after a long separator run (collapsed to "_") is still redacted
         "trip" + " ".repeat(16) + "PNR ABC123 end" to listOf("ABC123"),
