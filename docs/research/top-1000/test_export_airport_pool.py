@@ -1,5 +1,6 @@
 """TV-1045: airport pool export filters and sort order."""
 import json
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
@@ -27,6 +28,21 @@ class ExportAirportPoolTest(unittest.TestCase):
         }], exported_on=date(2026, 12, 20))
         self.assertIn("2026-12-20", text)
         self.assertTrue(text.endswith("\n"))
+
+
+    def test_bad_snapshot_cannot_be_read_as_an_empty_pool(self):
+        for snapshot in ({"airports": None}, {"airports": {}}, {"airports": [42]}):
+            with self.subTest(snapshot=snapshot), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "snapshot.json"
+                path.write_text(json.dumps(snapshot), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "airports"):
+                    pool.load_snapshot(path)
+
+    def test_tsv_rejects_fields_that_break_row_boundaries(self):
+        row = pool.pool_rows(json.loads(FIXTURE.read_text(encoding="utf-8")))[0]
+        for name in ("Runway\tTwo", "Runway\nTwo", "Runway\rTwo"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "tab or line break"):
+                pool.render_tsv([{**row, "name": name}])
 
 
 if __name__ == "__main__":
