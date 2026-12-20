@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:project-improvements": {
-      "owner": "dot-test-engineering-1797771634068",
-      "key": "new:project-improvements",
-      "operation": "feat(tooling): audit rated retired place scopes",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:00:35.907Z",
-      "leaseUntil": "2026-12-20T13:20:35.907Z"
-    },
     "pr:588": {
       "owner": "dot-remove-whole-area-scores-588-1797771641792",
       "key": "pr:588",
