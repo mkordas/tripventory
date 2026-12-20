@@ -70,6 +70,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         )
         val matchedId = "00000000-0000-4000-8000-000000000001"
         val otherId = "00000000-0000-4000-8000-000000000002"
+        val legacyId = "00000000-0000-4000-8000-000000000003"
         page.route("**/api/v1/proposals/travel-text/status") { route ->
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
                 .setContentType("application/json").setHeaders(headers)
@@ -85,7 +86,10 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                        "passengerNameVerdict":"MATCH"},
                       {"id":"$otherId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
                        "placeLabels":["FRA","CDG"],"startsOn":"2025-11-03","flightNumber":"LH1050",
-                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":"OTHER_NAME"}
+                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":"OTHER_NAME"},
+                      {"id":"$legacyId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["WAW","MAD"],"startsOn":"2025-11-04","flightNumber":"LO433",
+                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":null}
                     ]
                 """.trimIndent()))
         }
@@ -101,8 +105,12 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(matched).hasText("Booked for you")
         assertThat(other).hasText("This booking is in another name. Is this trip yours?")
         val confirm = page.locator("#travel-proposal-confirm")
-        val accept = page.locator("#travel-proposal-passenger-yes")
-        val discard = page.getByText("No, discard", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+        val otherCard = page.locator("#travel-proposal-$otherId")
+        val legacyCard = page.locator("#travel-proposal-$legacyId")
+        assertThat(legacyCard.locator("#travel-proposal-passenger-unknown")).hasText("Is this trip yours?")
+        assertThat(legacyCard.locator("#travel-proposal-passenger-yes")).isEnabled()
+        val accept = otherCard.locator("#travel-proposal-passenger-yes")
+        val discard = otherCard.getByText("No, discard", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
         assertThat(confirm).isEnabled()
         assertThat(accept).isEnabled()
         captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)

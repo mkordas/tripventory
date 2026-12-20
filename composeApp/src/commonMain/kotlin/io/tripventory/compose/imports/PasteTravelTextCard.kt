@@ -397,7 +397,7 @@ private fun ProposalReviewCard(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.testTag("travel-proposal-passenger-other")
                 )
-                "NO_NAME" -> if (proposal.needsPassengerNameConfirmation) {
+                null, "NO_NAME" -> if (proposal.needsPassengerNameConfirmation) {
                     Text(
                         strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_UNKNOWN),
                         style = MaterialTheme.typography.bodySmall,
