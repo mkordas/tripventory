@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-remove-decorative-session-footer-1797765391537",
+      "key": "pr:522",
+      "operation": "remove-decorative-session-footer",
+      "expectedHead": "22ddbd7186db7ffc8c6b89bed76a735a3a0db56b",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:16:33.247Z",
+      "leaseUntil": "2026-12-20T11:36:33.247Z"
+    }
+  }
 }
