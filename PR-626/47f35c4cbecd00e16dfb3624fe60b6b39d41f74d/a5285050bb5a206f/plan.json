@@ -1,0 +1,20 @@
+{
+  "pr": 626,
+  "head": "47f35c4cbecd00e16dfb3624fe60b6b39d41f74d",
+  "revision": "47f35c4cbecd00e16dfb3624fe60b6b39d41f74d",
+  "spec": "trash-expired-restore-phone, lost-to-time-error-phone, lost-to-time-error-wide, lost-to-time-recovered-wide",
+  "views": [
+    "trash-expired-restore-phone",
+    "lost-to-time-error-phone",
+    "lost-to-time-error-wide",
+    "lost-to-time-recovered-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "lost-to-time-error-phone": "mobile",
+    "lost-to-time-error-wide": "desktop",
+    "lost-to-time-recovered-wide": "desktop",
+    "trash-expired-restore-phone": "mobile"
+  },
+  "key": "a5285050bb5a206f"
+}
