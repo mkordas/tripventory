@@ -49,6 +49,18 @@ Each friction source lands in exactly one dimension:
 - Use the existing same-subject anchors as numerical guardrails and cite comparable real places in the note when no close anchor exists. Do not compare an attraction with airport anchors, even as a proxy for an adventurous arrival. Maintain the existing anchors and formula in every batch; do not target a fixed distribution or promote every famous site.
 - Explain material dimension changes with concrete observable facts and the comparison, not a generic crowd/heat/remote-location note. If a claim or visit scope cannot be substantiated, leave it out or use UNKNOWN for insufficient evidence.
 
+### Editorial calibration for standout experiences
+
+Write down the one scene, spatial encounter or sequence the visitor actually gets. Compare it with a strong same-type peer and with a more ordinary example. Then score the five dimensions separately, before looking at the weighted total. Their jobs differ:
+
+- **WOW:** the direct visual, spatial, auditory or sensory impact. Reward scale, composition and a real vantage point; do not reward recognition, generic beauty, someone else’s access or an edited image.
+- **Unique:** whether a comparably good substitute exists with the same combination of elements. A gorge-integrated sanctuary may beat a grander city church here without being more important.
+- **Story:** what this site can substantiate historically, culturally, scientifically or naturally. A monument can change a city without being world-defining; a modest-looking site can tell a world-class story.
+- **Vibe:** what it feels like to stay, not what the photograph looks like. Give credit for sustained reveals, sound, atmosphere or room for reflection where the visit actually provides them. Do not assume solitude, cleanliness or quiet from the subject category.
+- **Visit:** what named, publicly available access delivers, how long the main moment lasts, whether interpretation or free pacing improves it, and value for what is included. This is not a second WOW score.
+
+Use the same comparison both ways: a large photogenic dune can score above a celebrated building on WOW without catching it on Story, and an iconic tower does not automatically beat a cliffside sanctuary for Unique or Vibe. If the scene requires a private track, a rare event, dangerous access or an unavailable interior, take it out of the rated encounter. Prefer unchanged scores to small speculative changes. Numerical values are editorial judgments; operating and on-site claims require evidence.
+
 ### Never scored
 
 These stay out of every dimension, as in v0.3:
