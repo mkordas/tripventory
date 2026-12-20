@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.annotation.Import
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
@@ -31,7 +30,6 @@ import java.util.UUID
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
-@Import(AutoVisitFixtureConfiguration::class)
 class AutoVisitApiIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
@@ -47,6 +45,11 @@ class AutoVisitApiIntegrationTest {
 
     @BeforeEach
     fun clean() {
+        jdbc.update("DELETE FROM auto_visit_receipt WHERE geo_entity_id = ?", placeId)
+        jdbc.update("DELETE FROM auto_visit_suppression WHERE geo_entity_id = ?", placeId)
+        jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE geo_entity_id = ?)", placeId)
+        jdbc.update("DELETE FROM visit_episode WHERE geo_entity_id = ?", placeId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ? AND activity_type = 'VISIT'", demoUser)
         jdbc.update("DELETE FROM auto_visit_receipt WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", demoUser)
@@ -192,6 +195,7 @@ class AutoVisitApiIntegrationTest {
             registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+            registry.add("tripventory.visit-profiles.root") { "autovisit-fixture/catalogue" }
         }
     }
 }
