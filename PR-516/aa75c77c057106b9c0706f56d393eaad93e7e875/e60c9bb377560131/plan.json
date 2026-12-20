@@ -1,7 +1,7 @@
 {
   "pr": 516,
-  "head": "60c6a3df7a4267a71f063e77021800fabe5c16d6",
-  "revision": "60c6a3df7a4267a71f063e77021800fabe5c16d6",
+  "head": "aa75c77c057106b9c0706f56d393eaad93e7e875",
+  "revision": "aa75c77c057106b9c0706f56d393eaad93e7e875",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -10,12 +10,12 @@
     "overview-collected-emblem-wide-dark",
     "flight-list-wide",
     "flight-list-phone",
+    "road-trip-web-gpx-choice-wide",
+    "road-trip-web-gpx-choice-phone",
     "trips-wide",
     "trips-phone",
     "wrapped-studio-cards-wide",
-    "wrapped-studio-share-only-me-wide",
-    "wrapped-studio-share-prepared-phone",
-    "wrapped-studio-share-copy-confirmation-phone"
+    "wrapped-studio-share-only-me-wide"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -36,12 +36,12 @@
     "dark-only-overview-phone": "mobile",
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
+    "road-trip-web-gpx-choice-wide": "desktop",
+    "road-trip-web-gpx-choice-phone": "mobile",
     "trips-wide": "desktop",
     "trips-phone": "mobile",
     "wrapped-studio-cards-wide": "desktop",
-    "wrapped-studio-share-only-me-wide": "desktop",
-    "wrapped-studio-share-prepared-phone": "mobile",
-    "wrapped-studio-share-copy-confirmation-phone": "mobile"
+    "wrapped-studio-share-only-me-wide": "desktop"
   },
-  "key": "62e8237fe7f7b315"
+  "key": "e60c9bb377560131"
 }
