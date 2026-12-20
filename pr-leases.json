@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:586": {
+      "owner": "dot-fix-junit-capture-owner-contract-1797787059261",
+      "key": "pr:586",
+      "operation": "fix-junit-capture-owner-contract",
+      "expectedHead": "517ad7178c01829d812c87c3e4d542e3ad567c75",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:17:41.559Z",
+      "leaseUntil": "2026-12-20T17:37:41.559Z"
+    }
+  }
 }
