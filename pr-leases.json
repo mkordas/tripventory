@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:489": {
+      "owner": "dot-Restore screenshot budget while preserving exact denial capture-1797761510755",
+      "key": "pr:489",
+      "operation": "Restore screenshot budget while preserving exact denial capture",
+      "expectedHead": "59cf7dcd4aa3951ae8e5b9d1e4626f2d9e0633b1",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T10:11:52.610Z",
+      "leaseUntil": "2026-12-20T10:31:52.610Z"
+    }
+  }
 }
