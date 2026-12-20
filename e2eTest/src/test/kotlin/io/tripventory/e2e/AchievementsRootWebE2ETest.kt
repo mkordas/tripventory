@@ -30,5 +30,6 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val root = page.locator("#achievements-page")
         root.locator("#achievements-tp").waitFor()
         assertThat(root.locator("#wrapped-open")).isVisible()
+        assertThat(root).containsText("Trophy Points")
     }
 }

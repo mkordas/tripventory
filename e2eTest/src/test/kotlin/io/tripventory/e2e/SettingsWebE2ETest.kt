@@ -14,7 +14,9 @@ class SettingsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-options").clickCompose()
         val privacy = page.locator("#privacy-settings-section")
         assertThat(page.locator("#open-trash")).isVisible()
+        assertThat(page.locator("#open-trash")).containsText("Trash")
         assertThat(privacy).isVisible()
+        assertThat(privacy).containsText("Only me")
         captureEvidence("settings-phone")
         privacy.scrollComposeIntoView()
         assertThat(privacy).isVisible()
@@ -27,6 +29,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#navigation-options").clickCompose()
         assertThat(page.locator("#open-trash")).isVisible()
+        assertThat(page.locator("#open-trash")).containsText("Trash")
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         captureEvidence("settings-wide")
     }
