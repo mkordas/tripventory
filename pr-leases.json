@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:574": {
-      "owner": "dot-record-verified-exact-test-evidence-1797777347974",
-      "key": "pr:574",
-      "operation": "record-verified-exact-test-evidence",
-      "expectedHead": "2293fc17488201e62634da24a17e89d5f824c3e4",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:35:49.603Z",
-      "leaseUntil": "2026-12-20T14:55:49.603Z"
-    }
-  }
+  "leases": {}
 }
