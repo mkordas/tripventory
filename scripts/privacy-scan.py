@@ -1,49 +1,49 @@
 #!/usr/bin/env python3
-"""Flags personal data that a change newly introduces (added diff lines only).
+"""Flags personal data that a change newly introduces.
 
-Detects, in added lines of `base...HEAD`:
-- e-mail addresses on non-reserved domains, including percent-encoded "@" (%40);
-- PNR booking references that contain a digit and are not synthetic;
-- public share tokens (tvs_snap_ + 43 characters) that are not marked synthetic.
-
-Synthetic data uses reserved domains (example.com/.org/.net, *.example, *.test, *.invalid, localhost),
-booking references starting with ABC, XYZ, TST, EXA, SYN or DEM, and share tokens containing SYNTH, EXAMPLE or TEST.
+Scans what each commit in base..HEAD adds: its added lines (against its first parent) and its commit message.
+Intermediate commits are scanned, so data that is added and removed again in a later commit is still reported.
+Detects: e-mail addresses on non-reserved domains (raw, %40 or %2E encoded); booking references with a digit after a
+PNR or reference label; public share tokens (tvs_snap_ + 43 characters) without a synthetic marker.
+Not covered: deleted lines, binary files, coordinates and other values without a label, and letter-only references.
+Synthetic data uses reserved domains (example.com/.org/.net, *.example, *.test, *.invalid, localhost), booking references
+ABC/XYZ/TST/EXA/SYN/DEM followed by digits, and share tokens containing SYNTH, EXAMPLE or TEST.
 Repository metadata that looks personal but is not (platform noreply addresses) is listed in
-scripts/privacy-scan-allow.txt, one regular expression per line, matched against the whole value.
-
-Output never prints the detected value, only its kind, location and length. Exit: 0 clean, 1 findings, 2 base not resolvable.
+scripts/privacy-scan-allow.txt, one regular expression per line; rules are read from the base revision.
+Output never prints the detected value, only its location, kind and length.
+Exit: 0 clean, 1 findings, 2 base or history not resolvable or diff output not understood.
 """
 import argparse
 import os
 import re
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ALLOW_FILE = ROOT / "scripts" / "privacy-scan-allow.txt"
-# The scanner and its tests contain deliberate sample values; they are exempt from scanning.
-SELF_EXEMPT = {"scripts/privacy-scan.py", "scripts/privacy-scan-allow.txt", "scripts/tests/test_privacy_scan.py"}
+ALLOW_PATH = "scripts/privacy-scan-allow.txt"
+# The test file names deliberately fake samples; it is the only file exempt from scanning.
+SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
 
 RESERVED_DOMAIN = re.compile(r"(?i)(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$")
-SEPARATOR = r"(?:[\s:=#/.'\"\[\](){}_+|«»„“”‘’-]|%(?:20|3[ad]|5[bd]|22|27|2b|5f))"
-EMAIL = re.compile(r"(?<![\w.%+-])([\w.%+'!#$*^`{|}~-]+)(?:@|%40)((?:[\w-]+\.)+[A-Za-z]{2,})")
-PNR = re.compile(
-    r"(?i)\bPNR" + SEPARATOR + r"*"
-    r"(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is)(?![A-Za-z0-9])"
-    + SEPARATOR + r"*)?"
-    r"([A-Za-z0-9]{6})(?![A-Za-z0-9])"
+SEPARATOR = r"(?:[\s:=#/.,;*<>`'\"‘’‚“”„«»\[\](){}_+|\-–—\u200b])"
+LABEL = r"(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja)"
+PNR_CONTEXT = (
+    r"(?:PNR|(?:booking|confirmation|reservation|rezerwacji|record)" + SEPARATOR + r"+"
+    r"(?:reference|ref|code|locator|number|numer|kod))"
 )
-SYNTHETIC_PNR = re.compile(r"(?i)^(ABC|XYZ|TST|EXA|SYN|DEM)[A-Z0-9]{3}$")
-SHARE_TOKEN = re.compile(r"tvs_snap_[A-Za-z0-9_-]{43}")
+EMAIL = re.compile(r"(?<![\w.+-])([\w.'!#$*^`{|}~+-]+)@((?:[\w-]+\.)+[A-Za-z]{2,})")
+PNR = re.compile(r"(?i)\b" + PNR_CONTEXT + r"(?:" + SEPARATOR + r"|" + LABEL + r"(?![A-Za-z0-9]))*([A-Za-z0-9]{5,8})(?![A-Za-z0-9])")
+SYNTHETIC_PNR = re.compile(r"(?i)^(?:ABC|XYZ|TST|EXA|SYN|DEM)\d+$")
+SHARE_TOKEN = re.compile(r"(?i)tvs_snap_[A-Za-z0-9_-]{43}")
 SYNTHETIC_TOKEN_MARKERS = ("SYNTH", "EXAMPLE", "TEST")
+HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
-def load_allow(path=ALLOW_FILE):
-    if not path.exists():
-        return []
+def load_allow(text):
     rules = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
             rules.append(re.compile(line))
@@ -54,13 +54,23 @@ def is_allowed(value, rules):
     return any(rule.fullmatch(value) for rule in rules)
 
 
+def decode(text):
+    """Undo percent-encoding, including double encoding, so encoded forms are scanned like plain ones."""
+    for _ in range(3):
+        decoded = urllib.parse.unquote(text)
+        if decoded == text:
+            break
+        text = decoded
+    return text
+
+
 def scan_line(text, rules):
-    """Return (kind, value) pairs found in one added line."""
+    """Return (kind, value) pairs found in one line of text."""
+    text = decode(text)
     found = []
     for match in EMAIL.finditer(text):
         value = match.group(0)
-        domain = match.group(2)
-        if RESERVED_DOMAIN.search(domain) or is_allowed(value, rules):
+        if RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
     for match in PNR.finditer(text):
@@ -70,42 +80,78 @@ def scan_line(text, rules):
         found.append(("booking-reference", value))
     for match in SHARE_TOKEN.finditer(text):
         value = match.group(0)
-        body = value[len("tvs_snap_"):]
+        body = value[len("tvs_snap_"):].upper()
         if any(marker in body for marker in SYNTHETIC_TOKEN_MARKERS) or is_allowed(value, rules):
             continue
         found.append(("share-token", value))
     return found
 
 
-def added_lines(diff_text):
-    """Yield (path, line_number, text) for every added line in a unified diff with zero context."""
-    path = None
-    new_line = 0
-    for raw in diff_text.splitlines():
-        if raw.startswith("+++ "):
-            path = raw[6:] if raw.startswith("+++ b/") else None
-        elif raw.startswith("@@"):
-            new_line = int(raw.split("+", 1)[1].split(" ", 1)[0].split(",")[0])
-        elif raw.startswith("+") and path is not None:
-            yield path, new_line, raw[1:]
-            new_line += 1
+def added_lines(log_text):
+    """Yield (commit, path, line_number, text) for added lines in `git log -p --unified=0` output.
+
+    Hunk line counts decide what is content, so an added line such as "++ b/x" or "+++ b/x" is never read as a header.
+    Output that does not match the counts raises, so a partly parsed diff is never reported as clean.
+    """
+    commit = path = None
+    old_left = new_left = line_no = 0
+    for raw in log_text.split("\n"):
+        if old_left or new_left:
+            if raw.startswith("+"):
+                new_left -= 1
+                yield commit, path or "(unknown path)", line_no, raw[1:]
+                line_no += 1
+                continue
+            if raw.startswith("-"):
+                old_left -= 1
+                continue
+            if raw.startswith("\\"):
+                continue
+            raise RuntimeError("unexpected diff output; refusing to report a partial scan")
+        if raw.startswith("COMMIT "):
+            commit, path = raw[len("COMMIT "):], None
+        elif raw.startswith("diff --git "):
+            path = None
+        elif raw.startswith("+++ "):
+            name = raw[len("+++ "):].rstrip("\t")  # git appends a tab to names that contain spaces
+            path = None if name == "/dev/null" else (name[2:] if name.startswith("b/") else name)
+        else:
+            match = HUNK.match(raw)
+            if match:
+                old_left = int(match.group(1) or 1)
+                new_left = int(match.group(3) or 1)
+                line_no = int(match.group(2))
 
 
-def git(*args, repo=ROOT):
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=False)
+def git(repo, *args):
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=repo, capture_output=True, check=False)
 
 
-def scan_range(base, head="HEAD", rules=None, repo=ROOT):
-    rules = load_allow() if rules is None else rules
-    diff = git("diff", "--unified=0", "--no-color", "--no-ext-diff", f"{base}...{head}", repo=repo)
-    if diff.returncode:
-        raise RuntimeError(diff.stderr.strip() or "git diff failed")
+def run(repo, *args):
+    result = git(repo, *args)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode("utf-8", errors="replace").strip() or f"git {args[0]} failed")
+    return result.stdout.decode("utf-8", errors="replace")
+
+
+def scan_history(repo, base, rules):
+    """Return (location, kind, value_length) for every finding in commit messages and added lines of base..HEAD."""
     findings = []
-    for path, line, text in added_lines(diff.stdout):
+    messages = run(repo, "log", "--format=%H%x00%B%x00", f"{base}..HEAD").split("\x00")
+    for index in range(0, len(messages) - 1, 2):
+        sha = messages[index].strip()
+        for number, line in enumerate(messages[index + 1].split("\n"), 1):
+            for kind, value in scan_line(line, rules):
+                findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
+    log = run(
+        repo, "log", "--reverse", "--first-parent", "-m", "-p", "--no-color", "--no-ext-diff", "--no-renames",
+        "--unified=0", "--format=COMMIT %H", f"{base}..HEAD",
+    )
+    for commit, path, number, text in added_lines(log):
         if path in SELF_EXEMPT:
             continue
         for kind, value in scan_line(text, rules):
-            findings.append((path, line, kind, len(value)))
+            findings.append((f"commit {commit[:12]} {path}:{number}", kind, len(value)))
     return findings
 
 
@@ -115,21 +161,30 @@ def main(argv=None):
     parser.add_argument("--repo", default=str(ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     repo = Path(args.repo)
-    if git("rev-parse", "--verify", "--quiet", f"{args.base}^{{commit}}", repo=repo).returncode:
-        print(f"FAILED privacy scan: base {args.base} is not resolvable; fetch full history.", file=sys.stderr)
+    if git(repo, "rev-parse", "--verify", "--quiet", f"{args.base}^{{commit}}").returncode:
+        print(f"FAILED privacy scan: base {args.base} is not resolvable; fetch it.", file=sys.stderr)
         return 2
+    if git(repo, "merge-base", args.base, "HEAD").returncode:
+        print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
+        return 2
+    # Rules come from the base, so a change cannot allow its own values. Only while the base has no allow file
+    # (the first introduction) is HEAD's file used; reviewers see that file in the diff.
+    allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
+    if allow.returncode:
+        allow = git(repo, "show", f"HEAD:{ALLOW_PATH}")
+    rules = load_allow(allow.stdout.decode("utf-8", errors="replace") if allow.returncode == 0 else "")
     try:
-        findings = scan_range(args.base, repo=repo)
+        findings = scan_history(repo, args.base, rules)
     except RuntimeError as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 2
-    for path, line, kind, length in findings:
-        print(f"FAIL privacy {path}:{line} {kind} (value length {length}; replace with a synthetic value)")
+    for location, kind, length in findings:
+        print(f"FAIL privacy {location} {kind} (value length {length}; replace with a synthetic value)")
     if findings:
         print("Use reserved domains (example.com/.org/.net) and synthetic booking references (ABC123-style).")
-        print("Repository metadata that looks personal but is not: add a regex to scripts/privacy-scan-allow.txt.")
+        print(f"Repository metadata that looks personal but is not: add a regex to {ALLOW_PATH} on main.")
         return 1
-    print(f"OK privacy scan clean for {args.base}...HEAD")
+    print(f"OK privacy scan clean for {args.base}..HEAD")
     return 0
 
 

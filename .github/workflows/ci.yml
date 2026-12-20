@@ -191,8 +191,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # The privacy scan diffs against origin/main, so it needs full history.
-          fetch-depth: 0
+          # Enough history for the PR's commits and their merge base with main; the scan fails closed if it is missing.
+          fetch-depth: 100
+      - name: Fetch main for the privacy scan base
+        run: git fetch --no-tags --depth=100 origin +refs/heads/main:refs/remotes/origin/main
       - name: Verify agent context digest is current
         run: bash scripts/check-digest.sh
 
