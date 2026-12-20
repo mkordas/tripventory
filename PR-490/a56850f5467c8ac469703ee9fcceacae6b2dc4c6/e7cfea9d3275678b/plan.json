@@ -1,7 +1,7 @@
 {
   "pr": 490,
-  "head": "1a302d4b6ae444671cbefa5734c2ee711b865415",
-  "revision": "1a302d4b6ae444671cbefa5734c2ee711b865415",
+  "head": "a56850f5467c8ac469703ee9fcceacae6b2dc4c6",
+  "revision": "a56850f5467c8ac469703ee9fcceacae6b2dc4c6",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -42,5 +42,5 @@
     "dark-only-overview-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop"
   },
-  "key": "15502067ef30e25a"
+  "key": "e7cfea9d3275678b"
 }
