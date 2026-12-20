@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-metrics-wrapper-web-only": {
+      "owner": "dot-test-engineering-1797776904644",
+      "key": "new:ci-metrics-wrapper-web-only",
+      "operation": "perf(ci): route the E2E metrics launcher to Web verification only",
+      "expectedHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:28:26.478Z",
+      "leaseUntil": "2026-12-20T14:48:26.478Z"
+    }
+  }
 }
