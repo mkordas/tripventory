@@ -1,12 +1,14 @@
 {
   "pr": 498,
-  "head": "b7b13efd621a748926ec7dec2634c467856e9a2c",
-  "revision": "b7b13efd621a748926ec7dec2634c467856e9a2c",
+  "head": "b18917b84b626a2d9860c4ec8f55261bdc1c3b3d",
+  "revision": "b18917b84b626a2d9860c4ec8f55261bdc1c3b3d",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
     "dark-only-overview-phone",
-    "overview-collected-emblem-wide-dark"
+    "overview-collected-emblem-wide-dark",
+    "overview-air-time-partial-wide",
+    "overview-air-time-partial-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -21,7 +23,9 @@
   "viewports": {
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile",
-    "overview-collected-emblem-wide-dark": "desktop"
+    "overview-collected-emblem-wide-dark": "desktop",
+    "overview-air-time-partial-wide": "desktop",
+    "overview-air-time-partial-phone": "mobile"
   },
-  "key": "3e03aa4bce92babc"
+  "key": "26de66e9641ee95a"
 }
