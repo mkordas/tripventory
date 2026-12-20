@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:wrapped-privacy-scene-details": {
-      "owner": "dot-test-engineering-1797776273125",
-      "key": "new:wrapped-privacy-scene-details",
-      "operation": "test(wrapped): keep scene details open between privacy checks",
-      "expectedHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:17:54.638Z",
-      "leaseUntil": "2026-12-20T14:37:54.638Z"
-    }
-  }
+  "leases": {}
 }
