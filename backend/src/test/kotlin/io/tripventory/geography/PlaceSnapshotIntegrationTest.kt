@@ -67,7 +67,9 @@ class PlaceSnapshotIntegrationTest {
                 "UPDATE sight_score SET rationale = 'operator change', repository_managed = FALSE WHERE geo_entity_id = ?",
                 matterhorn,
             )
-            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            }
             assertEquals("operator change", rationale())
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
                 Int::class.java, matterhorn))
@@ -135,7 +137,9 @@ class PlaceSnapshotIntegrationTest {
             val manual = scoreB.copy(rationale = "Operator override")
             jdbc.update("UPDATE sight_score SET rationale = ?, repository_managed = FALSE WHERE geo_entity_id = ?",
                 manual.rationale, id)
-            scoreSeeder.publish(listOf(seed))
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.publish(listOf(seed))
+            }
             assertPublished(manual, false, visible = false)
 
             // An old preview's direct SQL edit must be protected even without an origin marker.

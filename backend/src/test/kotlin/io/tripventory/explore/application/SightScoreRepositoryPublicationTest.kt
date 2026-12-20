@@ -54,6 +54,14 @@ class SightScoreRepositoryPublicationTest {
     }
 
     @Test
+    fun `publishing a subset leaves unrelated repository scores in storage and ranking`() {
+        val before = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
+        assertTrue(before!! >= 300)
+        scoreSeeder.publish(ApprovedSightScoreSeeds.entries.take(1))
+        assertEquals(before, jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java))
+    }
+
+    @Test
     fun `operator and legacy rows stay stored but not ranked`() {
         val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
             .deterministicUuid("TRIPVENTORY_SIGHT:matterhorn")
@@ -65,7 +73,9 @@ class SightScoreRepositoryPublicationTest {
                 "UPDATE sight_score SET rationale = 'operator-only', repository_managed = FALSE WHERE geo_entity_id = ?",
                 matterhorn,
             )
-            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            }
             assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM sight_score WHERE geo_entity_id = ?",
                 Int::class.java, matterhorn))
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",

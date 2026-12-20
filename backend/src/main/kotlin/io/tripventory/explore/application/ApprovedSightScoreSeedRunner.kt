@@ -21,10 +21,10 @@ class ApprovedSightScoreSeedRunner(
 ) : ApplicationRunner {
     @Transactional
     override fun run(args: ApplicationArguments) {
-        publish(ApprovedSightScoreSeeds.entries)
+        publish(ApprovedSightScoreSeeds.entries, reconcileSnapshot = true)
     }
 
-    internal fun publish(entries: List<ApprovedSightScoreSeeds.Entry>) {
+    internal fun publish(entries: List<ApprovedSightScoreSeeds.Entry>, reconcileSnapshot: Boolean = false) {
         val targets = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks, entries)
         if (targets.isEmpty()) return
         ensureNoBlockedSeeds(targets)
@@ -70,15 +70,18 @@ class ApprovedSightScoreSeedRunner(
             """.trimIndent(),
             batch,
         )
-        val retainedIds = resolvePublishedEntityIds(targets)
-        val removed = jdbc.update(
-            """
-            DELETE FROM sight_score
-            WHERE repository_managed IS TRUE
-              AND NOT (geo_entity_id = ANY(?))
-            """.trimIndent(),
-            retainedIds.toTypedArray(),
-        )
+        // A partial publication updates only its entries. Only the complete startup seed is an authoritative snapshot.
+        val removed = if (reconcileSnapshot) {
+            val retainedIds = resolvePublishedEntityIds(targets)
+            jdbc.update(
+                """
+                DELETE FROM sight_score
+                WHERE repository_managed IS TRUE
+                  AND NOT (geo_entity_id = ANY(?))
+                """.trimIndent(),
+                retainedIds.toTypedArray(),
+            )
+        } else 0
         if (counts.any { it != 0 } || removed > 0) placeSnapshots.invalidate()
     }
 
