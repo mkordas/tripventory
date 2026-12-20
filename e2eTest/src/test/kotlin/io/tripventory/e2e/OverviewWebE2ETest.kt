@@ -773,7 +773,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         val moment = page.locator("#ink-in-moment")
         val continueButton = moment.locator("#ink-in-continue")
+        val art = moment.locator("#ink-in-art-tile")
+        fun artworkCentered(): Boolean {
+            val card = moment.boundingBox() ?: return false
+            val tile = art.boundingBox() ?: return false
+            return kotlin.math.abs(card.x + card.width / 2.0 - tile.x - tile.width / 2.0) <= 2.0
+        }
         assertThat(moment).isVisible()
+        assertThat(art).isVisible()
+        page.waitForCondition { artworkCentered() }
         assertThat(continueButton).isEnabled()
         assertThat(moment.locator("#ink-in-postcard")).isDisabled()
         val wideCard = checkNotNull(moment.boundingBox())
@@ -788,7 +796,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val action = continueButton.boundingBox()
             card != null && action != null && card.x >= 0 && card.y >= 0 &&
                 card.x + card.width <= viewport.width + 1 &&
-                action.y + action.height <= viewport.height + 1 && continueButton.isEnabled()
+                action.y + action.height <= viewport.height + 1 && continueButton.isEnabled() && artworkCentered()
         }
         captureEvidence("ink-in-first-visit-phone")
         continueButton.clickCompose()

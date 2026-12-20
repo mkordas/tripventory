@@ -7,7 +7,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -304,17 +305,29 @@ internal fun InkInMomentOverlay(
                         }
                     }
                 } else {
-                    Text(
-                        strings.text(UiTextWorld.EXPLORE_INK_IN_TITLE, primary.placeName),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    SingleInkInAnimation(
-                        event = primary,
-                        systemReduced = systemReduced,
-                        onComplete = controller::onAnimationComplete,
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            strings.text(UiTextWorld.EXPLORE_INK_IN_TITLE, primary.placeName),
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        SingleInkInAnimation(
+                            event = primary,
+                            systemReduced = systemReduced,
+                            onComplete = controller::onAnimationComplete,
+                        )
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
                     ActionPill(
                         text = strings.text(UiTextWorld.EXPLORE_INK_IN_POSTCARD),
                         icon = StatIcons.Landscape,
@@ -346,7 +359,7 @@ internal fun InkInMomentOverlay(
                             modifier = Modifier.testTag("ink-in-undo"),
                         ) { Text(strings.text(UiTextWorld.EXPLORE_INK_IN_UNDO)) }
                     }
-                    TextButton(
+                    FilledTonalButton(
                         enabled = !controller.undoBusy && controller.animationDone,
                         onClick = controller::dismiss,
                         modifier = Modifier.testTag("ink-in-continue"),
@@ -400,7 +413,11 @@ private fun InkInArtTile(
     val category = CollectibleCategory.fromPlaceCode(event.categoryCode)
     val postmark = if (showPostmark) Postmark(event.placeName, event.postmarkDate) else null
     val artState = if (progress < 0.05f && !reducedMotion) InkState.GHOST else InkState.INKED
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+        modifier = Modifier.testTag("ink-in-art-tile"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         PlaceArt(
             artKey = event.artKey,
             category = category,
