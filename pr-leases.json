@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-fix-single-phone-literal-owner-1797786841628",
-      "key": "pr:529",
-      "operation": "fix-single-phone-literal-owner",
-      "expectedHead": "c9ffb92b8bb4c955943e29c9a25d35ce354f17c1",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T17:14:03.400Z",
-      "leaseUntil": "2026-12-20T17:34:03.400Z"
-    }
-  }
+  "leases": {}
 }
