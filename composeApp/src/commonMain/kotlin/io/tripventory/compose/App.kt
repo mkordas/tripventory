@@ -277,10 +277,7 @@ fun App(
             scope = scope,
             strings = { latestStrings },
             airportFallback = { airportCatalogue.searchOptions(it) },
-            onOfflineSynced = {
-                val store = exploreStore
-                if (store.snapshot.value.serverRevision != null) store.refresh()
-            },
+            syncOffline = { exploreStore.syncAndRefresh(refreshUnloaded = false) },
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
