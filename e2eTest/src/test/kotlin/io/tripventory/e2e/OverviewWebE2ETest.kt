@@ -772,7 +772,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-mark-visited").clickComposeInMainList()
-        page.locator("#checkin-confirm").clickComposeInMainList()
+        // The curated Matterhorn is transboundary. Record the real Swiss side rather
+        // than bypassing the required choice merely to produce the art capture.
+        val swissSide = page.locator("[id^='checkin-side-']").filter(Locator.FilterOptions().setHasText("Switzerland"))
+        assertThat(swissSide).hasCount(1)
+        swissSide.clickComposeInMainList()
+        val saveVisit = page.locator("#checkin-confirm")
+        assertThat(saveVisit).isEnabled()
+        saveVisit.clickComposeInMainList()
 
         val moment = page.locator("#ink-in-moment")
         val continueButton = moment.locator("#ink-in-continue")
