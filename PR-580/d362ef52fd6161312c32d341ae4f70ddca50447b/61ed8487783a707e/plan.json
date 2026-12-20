@@ -1,7 +1,7 @@
 {
   "pr": 580,
-  "head": "9cfbf7838c4a5b1406a0cb7a6ead4cb3bacc3a84",
-  "revision": "9cfbf7838c4a5b1406a0cb7a6ead4cb3bacc3a84",
+  "head": "d362ef52fd6161312c32d341ae4f70ddca50447b",
+  "revision": "d362ef52fd6161312c32d341ae4f70ddca50447b",
   "spec": "place-coordinate-copy-phone, place-coordinate-copy-wide",
   "views": [
     "place-coordinate-copy-phone",
@@ -12,5 +12,5 @@
     "place-coordinate-copy-phone": "mobile",
     "place-coordinate-copy-wide": "desktop"
   },
-  "key": "55827df63addacc1"
+  "key": "61ed8487783a707e"
 }
