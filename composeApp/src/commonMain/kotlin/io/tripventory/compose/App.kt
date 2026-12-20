@@ -420,19 +420,10 @@ fun App(
 
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
-    var airportCatalogueRefreshPending by remember(
-        airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames
-    ) { mutableStateOf(needsOfflineCatalogue) }
-    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
-        try {
-            if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
-                airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
-            }
-        } finally {
-            airportCatalogueRefreshPending = false
-        }
-    }
+    val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
+        airportCatalogue, accountNamespace, previewScoped, needsOfflineCatalogue,
+        selectedDestination == AppDestination.FLIGHTS
+    )
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
         if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
