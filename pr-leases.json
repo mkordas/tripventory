@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:490": {
-      "owner": "dot-deep-20261220-0202-pr490",
-      "key": "pr:490",
-      "operation": "center targets in Explore browser tests",
-      "expectedHead": "1a302d4b6ae444671cbefa5734c2ee711b865415",
-      "baseHead": "fd7d0cab100e8a49db4d27b2770921db0327949e",
-      "acquiredAt": "2026-12-20T02:02:48.319Z",
-      "leaseUntil": "2026-12-20T02:22:48.319Z"
-    }
-  }
+  "leases": {}
 }
