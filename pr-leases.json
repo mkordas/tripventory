@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "dot-reuse-era-projection-for-map-gestures-1797779705549",
+      "key": "pr:490",
+      "operation": "reuse-era-projection-for-map-gestures",
+      "expectedHead": "dd62e914f17624c9d5a9defc9d5340bcaf3e7b99",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:15:07.394Z",
+      "leaseUntil": "2026-12-20T15:35:07.394Z"
+    }
+  }
 }
