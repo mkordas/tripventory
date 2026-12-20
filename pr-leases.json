@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "agent-productivity": {
-      "owner": "dot-test-engineering-1797761910914",
-      "key": "agent-productivity",
-      "operation": "docs(visual): check screenshot request budgets before pushing",
-      "expectedHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
-      "acquiredAt": "2026-12-20T10:18:32.511Z",
-      "leaseUntil": "2026-12-20T10:38:32.511Z"
-    }
-  }
+  "leases": {}
 }
