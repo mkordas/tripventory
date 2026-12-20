@@ -587,19 +587,21 @@ def names_external_dependency(line, ticket_id):
     # This is a syntax check, not validation of the existence or availability of a link.
     # A markdown link counts as its target: [label](url) -> url.
     line = re.sub(r"\[[^\]]*\]\(\s*(\S+?)(?:\s+\"[^\"]*\")?\s*\)", r"\1", line)
-    own_status_url = re.compile(
-        rf"^https?://(?:www\.)?github\.com/mkordas/tripventory/(?:blob|tree)/\S+?/docs/implementation/status/{re.escape(ticket_id)}\.md(?:[?#]\S*)?$",
+    # This repository's status document for the ticket, or its anchor in NEXT_BACKLOG.md.
+    own_url = re.compile(
+        rf"^https?://(?:www\.)?github\.com/mkordas/tripventory/(?:blob|tree)/\S+?"
+        rf"(?:/{re.escape(ticket_id)}\.md|/NEXT_BACKLOG\.md#{re.escape(ticket_id.lower())})(?:[?#]\S*)?$",
         re.IGNORECASE,
     )
     for match in STATUS_EXTERNAL.finditer(line):
         value = (match.group(1) or match.group()).strip("<>")
-        # Compare the bare identifier: markdown wrapping and trailing punctuation are not part of it.
-        bare = re.sub(r"[^A-Za-z0-9-]", "", value).strip("-")
+        # Compare the bare identifier: markup, trailing punctuation, a .md suffix and leading zeros are not part of it.
+        bare = re.sub(r"[^A-Za-z0-9-]", "", re.sub(r"\.md$", "", value, flags=re.IGNORECASE)).strip("-")
         if not bare:
             continue
-        if bare.upper() == ticket_id:
+        if re.sub(r"-0+(?=\d)", "-", bare.upper()) == ticket_id:
             continue
-        if value.lower().startswith(("https://", "http://")) and own_status_url.search(value.rstrip(")]`*_.,;:'\">")):
+        if value.lower().startswith(("https://", "http://")) and own_url.search(value.rstrip(")]`*_.,;:'\">")):
             continue
         return True
     return False
