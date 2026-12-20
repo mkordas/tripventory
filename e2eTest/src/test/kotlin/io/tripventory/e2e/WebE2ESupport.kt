@@ -296,9 +296,13 @@ abstract class WebE2ESupport {
      * list gutter, not the interactive map in the middle of the canvas. Wait for
      * settled coordinates and deliver one real pointer click; never retry a toggle.
      */
-    protected fun Locator.clickComposeInMainList(horizontalFraction: Double = 0.5) {
+    protected fun Locator.clickComposeInMainList(
+        horizontalFraction: Double = 0.5,
+        browserBottomInset: Double = 0.0,
+    ) {
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
-        val target = settleInMainList(horizontalFraction)
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -311,6 +315,7 @@ abstract class WebE2ESupport {
     private fun Locator.settleInMainList(
         horizontalFraction: Double = 0.5,
         verticalInset: Double = 8.0,
+        browserBottomInset: Double = 0.0,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -331,7 +336,11 @@ abstract class WebE2ESupport {
             val target = boundingBox()
             if (viewport != null && target != null) {
                 val top = viewport.y + verticalInset
-                val bottom = viewport.y + viewport.height - verticalInset
+                val listBottom = viewport.y + viewport.height - verticalInset
+                // Keep mobile chrome clear without adding a matching inset at the top of the list.
+                val bottom = if (browserBottomInset > 0) {
+                    minOf(listBottom, requireNotNull(page().viewportSize()).height - browserBottomInset)
+                } else listBottom
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=$target, list=$viewport"
                 if (target.width > 0 && target.height > 0 &&
