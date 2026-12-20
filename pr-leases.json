@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:542": {
-      "owner": "dot-fix-unmatched-territory-highlight-1797755899008",
-      "key": "pr:542",
-      "operation": "fix-unmatched-territory-highlight",
-      "expectedHead": "ea06a33ab7dac0993b0bb1c1ed9f877e91a8af79",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:38:20.672Z",
-      "leaseUntil": "2026-12-20T08:58:20.672Z"
-    }
-  }
+  "leases": {}
 }
