@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:507": {
-      "owner": "dot-request-log-async-cycle-followthrough-1797777527679",
-      "key": "pr:507",
-      "operation": "request-log-async-cycle-followthrough",
-      "expectedHead": "64caeff604d5d7f4ff301bef35f11669c3c09caf",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:38:49.289Z",
-      "leaseUntil": "2026-12-20T14:58:49.289Z"
-    }
-  }
+  "leases": {}
 }
