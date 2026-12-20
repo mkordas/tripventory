@@ -1,0 +1,21 @@
+{
+  "pr": 523,
+  "head": "96956ea6ef66ae6cd7e4d26c55461cffa6ebf4fd",
+  "revision": "96956ea6ef66ae6cd7e4d26c55461cffa6ebf4fd",
+  "spec": "awards-heading",
+  "views": [
+    "awards-heading-wide",
+    "awards-heading-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "awards-heading-wide": "desktop",
+    "awards-heading-phone": "mobile"
+  },
+  "merge": {
+    "revision": "2c445078fa22b41e081ca93761ba6e28039ebc09",
+    "base": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+    "run": 50582518141
+  },
+  "key": "09cdc98908d97e84"
+}
