@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:567": {
-      "owner": "dot-clarify-existing-claim-path-in-vision-review-1797767400053",
-      "key": "pr:567",
-      "operation": "clarify-existing-claim-path-in-vision-review",
-      "expectedHead": "cbb7b96113a08a4da60a66d2ddca065abb5fe75d",
-      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
-      "acquiredAt": "2026-12-20T11:50:02.314Z",
-      "leaseUntil": "2026-12-20T12:10:02.314Z"
-    }
-  }
+  "leases": {}
 }
