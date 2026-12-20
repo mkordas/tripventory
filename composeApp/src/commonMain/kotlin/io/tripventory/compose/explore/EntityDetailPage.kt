@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -275,6 +276,7 @@ internal fun EntityDetailPage(
                                                 val latitude = card.latitude
                                                 val longitude = card.longitude
                                                 if (latitude != null && longitude != null) {
+                                                    val canCopy = card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE"
                                                     FlowRow(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                     ) {
@@ -282,6 +284,7 @@ internal fun EntityDetailPage(
                                                         Row(
                                                             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
                                                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                                .then(if (canCopy) Modifier.heightIn(min = 48.dp) else Modifier)
                                                                 .padding(vertical = 4.dp).testTag("entity-location")
                                                         ) {
                                                             Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -290,7 +293,7 @@ internal fun EntityDetailPage(
                                                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
                                                             )
                                                         }
-                                                        if (card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE") {
+                                                        if (canCopy) {
                                                             PlaceCoordinateCopy(card.id, latitude, longitude)
                                                         }
                                                     }

@@ -15,6 +15,16 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `copy a catalogue pin from the desktop place card`() = withFailureArtifact {
         verifyCopy()
+        val location = page.locator("#entity-location")
+        val copy = page.locator("#entity-coordinate-copy")
+        page.waitForCondition {
+            val locationBounds = location.boundingBox()
+            val copyBounds = copy.boundingBox()
+            locationBounds != null && copyBounds != null &&
+                locationBounds.x + locationBounds.width <= copyBounds.x + 1.0 &&
+                kotlin.math.abs(locationBounds.y + locationBounds.height / 2 -
+                    copyBounds.y - copyBounds.height / 2) <= 2.0
+        }
         captureEvidence("place-coordinate-copy-wide")
         verifyDeniedCopyCanBeRetried()
     }
