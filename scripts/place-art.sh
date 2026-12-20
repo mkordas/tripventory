@@ -2,13 +2,28 @@
 set -euo pipefail
 
 # Help at the end of a valid command stays local, even after other options.
-last_arg=""
-if [[ $# -gt 0 ]]; then
-  last_arg="${!#}"
-fi
+trailing_help=false
+needs_value=false
+remaining=$#
+for argument in "$@"; do
+  remaining=$((remaining - 1))
+  if [[ "$needs_value" == true ]]; then
+    needs_value=false
+    continue
+  fi
+  case "$argument" in
+    --src|--out|--max-chunk-bytes|--shard|--art-root|--art-key|--seed|--key|--answers|--item|--choice|--reviewer|--author|--date)
+      # Match the value-taking options consumed by PlaceArtCliMain.kt.
+      needs_value=true
+      ;;
+    --help|-h)
+      if [[ "$remaining" -eq 0 ]]; then trailing_help=true; fi
+      ;;
+  esac
+done
 if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
-   [[ ( "$last_arg" == --help || "$last_arg" == -h ) && ${1-} =~ ^(pack|validate|sheet)$ ]] ||
-   [[ ( "$last_arg" == --help || "$last_arg" == -h ) && ${1-} == recognize && ( $# -eq 2 || ${2-} =~ ^(prepare|record)$ ) ]]; then
+   [[ "$trailing_help" == true && ${1-} =~ ^(pack|validate|sheet)$ ]] ||
+   [[ "$trailing_help" == true && ${1-} == recognize && ( $# -eq 2 || ${2-} =~ ^(prepare|record)$ ) ]]; then
   cat <<'EOF'
 Usage: scripts/place-art.sh <subcommand> [options]
 

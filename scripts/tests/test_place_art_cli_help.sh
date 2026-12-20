@@ -18,6 +18,22 @@ usage validate --shard golden -h
 usage sheet --shard golden --out /tmp/ignored.svg --help
 usage recognize prepare --shard golden --help
 usage recognize record --key answer.json -h
+usage pack --out --src -h
+
+# A flag looking like help can be an actual path/argument value. It is not help.
+for command_case in pack sheet record; do
+  case "$command_case" in
+    pack) arguments=(pack --out --help) ;;
+    sheet) arguments=(sheet --shard golden --out -h) ;;
+    record) arguments=(recognize record --key --help) ;;
+  esac
+  output=""
+  if output="$(bash "$root/scripts/place-art.sh" "${arguments[@]}" 2>&1)"; then
+    echo "option value was incorrectly interpreted as help: $command_case" >&2
+    exit 1
+  fi
+  [[ "$output" == "Place art rendering/validation runs in CI or on a cloud runner (CI-only mode)." ]]
+done
 
 # Invalid subcommands must not be hidden, and real jobs still respect ci-only.
 if bash "$root/scripts/place-art.sh" recognize typo --help >/dev/null 2>&1; then
