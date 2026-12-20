@@ -1,0 +1,16 @@
+{
+  "pr": 622,
+  "head": "c22680845687d36bc9a870518f4666f095562be6",
+  "revision": "c22680845687d36bc9a870518f4666f095562be6",
+  "spec": "flight-copy-route-wide, flight-copy-route-phone",
+  "views": [
+    "flight-copy-route-wide",
+    "flight-copy-route-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-copy-route-wide": "desktop",
+    "flight-copy-route-phone": "mobile"
+  },
+  "key": "e6f52ae17db822a4"
+}
