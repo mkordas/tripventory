@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:513": {
+      "owner": "dot-polish-current-receipt-evidence-1797781307507",
+      "key": "pr:513",
+      "operation": "polish-current-receipt-evidence",
+      "expectedHead": "85379cd6b2be3941a78d772608feb9dede315f5e",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:41:49.216Z",
+      "leaseUntil": "2026-12-20T16:01:49.216Z"
+    }
+  }
 }
