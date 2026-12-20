@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:486": {
-      "owner": "dot-pin-visual-evidence-to-actual-state-1797780875923",
-      "key": "pr:486",
-      "operation": "pin-visual-evidence-to-actual-state",
-      "expectedHead": "e3e8fa065c6d0a39ecb62e1d295de0599d8d552d",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:34:37.742Z",
-      "leaseUntil": "2026-12-20T15:54:37.742Z"
-    }
-  }
+  "leases": {}
 }
