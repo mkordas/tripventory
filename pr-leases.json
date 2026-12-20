@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-target-rarest-finds-visual-proof-1797770162442",
+      "key": "pr:517",
+      "operation": "target-rarest-finds-visual-proof",
+      "expectedHead": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:36:04.087Z",
+      "leaseUntil": "2026-12-20T12:56:04.087Z"
+    }
+  }
 }
