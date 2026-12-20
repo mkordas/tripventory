@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-fix-and-verify-design-audit-evidence-1797781517436",
+      "key": "pr:517",
+      "operation": "fix-and-verify-design-audit-evidence",
+      "expectedHead": "58f79241c03d0d97d89400b24740856899e09d97",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:45:19.157Z",
+      "leaseUntil": "2026-12-20T16:05:19.157Z"
+    }
+  }
 }
