@@ -33,6 +33,7 @@ PLATFORM_RULES = [
 ]
 # An entry a branch may add: one exact sample literal, a Kotlin keyword qualifier (`this` or `super`) with a dotted domain,
 # with every dot escaped. Anything broader (wildcards, classes, plain local parts) is rejected from a branch.
+PLATFORM_SOURCES = {rule.pattern for rule in PLATFORM_RULES}
 PR_ENTRY = re.compile(r"`\?(?:this|super)@[A-Za-z0-9-]+(?:\\\.[A-Za-z0-9-]+)+")
 # The test file names deliberately fake samples; it is the only file exempt from scanning.
 SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
@@ -245,6 +246,8 @@ def main(argv=None):
             line = raw.strip()
             if not line or line.startswith("#") or line in base_lines:
                 continue
+            if line in PLATFORM_SOURCES:
+                continue  # already built in
             if not PR_ENTRY.fullmatch(line):
                 print(f"FAILED privacy scan: a new entry in {ALLOW_PATH} is not an exact sample literal; "
                       "only `?this@<domain> and `?super@<domain> samples are accepted from a branch.", file=sys.stderr)
