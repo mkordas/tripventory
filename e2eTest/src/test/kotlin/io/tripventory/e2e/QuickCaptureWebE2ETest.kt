@@ -62,6 +62,64 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `story sheet distinguishes matched passenger and discards another booking`() = withFailureArtifact {
+        val headers = mapOf(
+            "Access-Control-Allow-Origin" to "*",
+            "Access-Control-Allow-Methods" to "GET, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers" to "authorization, content-type",
+        )
+        val matchedId = "00000000-0000-4000-8000-000000000001"
+        val otherId = "00000000-0000-4000-8000-000000000002"
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setHeaders(headers)
+                .setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        page.route("**/api/v1/proposals") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setHeaders(headers)
+                .setBody("""
+                    [
+                      {"id":"$matchedId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["KRK","FRA"],"startsOn":"2025-11-01","flightNumber":"LH1363",
+                       "passengerNameVerdict":"MATCH"},
+                      {"id":"$otherId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["FRA","CDG"],"startsOn":"2025-11-03","flightNumber":"LH1050",
+                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":"OTHER_NAME"}
+                    ]
+                """.trimIndent()))
+        }
+        page.route("**/api/v1/proposals/$otherId") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
+        }
+
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-paste-text").clickCompose()
+        val matched = page.locator("#travel-proposal-passenger-match")
+        val other = page.locator("#travel-proposal-passenger-other")
+        assertThat(matched).hasText("Booked for you")
+        assertThat(other).hasText("This booking is in another name. Is this trip yours?")
+        val confirm = page.locator("#travel-proposal-confirm")
+        val accept = page.locator("#travel-proposal-passenger-yes")
+        val discard = page.getByText("No, discard", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+        assertThat(confirm).isEnabled()
+        assertThat(accept).isEnabled()
+        captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)
+        captureResponsiveEvidence("quick-story-passenger-other-wide", "quick-story-passenger-other-phone", discard)
+
+        discard.scrollComposeIntoView()
+        val response = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().endsWith("/api/v1/proposals/$otherId") },
+            { discard.clickCompose() },
+        )
+        org.junit.jupiter.api.Assertions.assertEquals(204, response.status())
+        assertThat(other).isHidden()
+        assertThat(matched).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")

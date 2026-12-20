@@ -1,0 +1,21 @@
+{
+  "checkpoints": [
+    [
+      "quick-story-passenger-match-wide",
+      "desktop"
+    ],
+    [
+      "quick-story-passenger-match-phone",
+      "mobile"
+    ],
+    [
+      "quick-story-passenger-other-wide",
+      "desktop"
+    ],
+    [
+      "quick-story-passenger-other-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}
