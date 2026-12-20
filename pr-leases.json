@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-prove-ink-in-undo-rejection-and-retry-1797749197181",
-      "key": "pr:522",
-      "operation": "prove-ink-in-undo-rejection-and-retry",
-      "expectedHead": "1dec14488edd178d28962c2a32fb2f6ad1ff271b",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T06:46:39.071Z",
-      "leaseUntil": "2026-12-20T07:06:39.071Z"
-    }
-  }
+  "leases": {}
 }
