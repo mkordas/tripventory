@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "dot-test-engineering-1797778630731",
-      "key": "new:continuous-feature-delivery",
-      "operation": "feat(trips): copy trip dates without itinerary details (TV-1155)",
-      "expectedHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:57:12.432Z",
-      "leaseUntil": "2026-12-20T15:17:12.432Z"
-    }
-  }
+  "leases": {}
 }
