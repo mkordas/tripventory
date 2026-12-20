@@ -22,6 +22,10 @@ From repo root apply AGENTS.md once; use CONTEXT_DIGEST only for lookup. Follow 
 
 Report PR/head, gates, one actionable blocker if present, and what remains pending.
 
+## Direct cloud sessions
+
+No separate launcher is required. Claude Code's repository hooks report its configured model at session start/resume and on supported model switches; read the actual current effort with `python3 -I scripts/claude-runtime.py --effort`. Use that metadata only if it matches the model executing this turn; older clients, unsupported hooks, per-turn fallback or unknown effort may require confirmation from the native model/effort UI. Other cloud clients use their actual runtime metadata or native UI, not the client brand or an orchestrator label. Never set or change provider runtime variables. Declare only capabilities the current environment can actually demonstrate: a supported render path, actual image judgement for vision, available web tools, permitted Docker/device access, or an explicit owner decision. Unknown capabilities are absent. Do not invent model/effort, infer availability from installed tools alone, or default to the ticket's recommendation. If a native permission check refuses an action, stop and report it; use only the client's supported permission/approval flow if offered. Do not retry via another command, hook, launcher, or tool. No metadata declaration is an authorization.
+
 ## Portable entry points
 
 On cloud or Linux, prefer `bash scripts/next-workflow.sh plan <tier>` for step 1 and `bash scripts/next-workflow.sh ci <pr> <pushed-sha>` for step 5. They delegate to the same packet and CI tools. The CI command already diagnoses a confirmed red result, so do not repeat it or separately run a second diagnosis. The existing claim remains a separate, authorised action.

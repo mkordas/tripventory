@@ -32,6 +32,19 @@ Four separate concepts; do not infer one from another:
    its profile's `Requires`.
 4. **Profile**: the cheapest model and effort expected to deliver an accepted PR reliably.
 
+## Implementation versus review
+
+Reserve `vision` for implementers who must make decisions by inspecting images: visual
+direction, unresolved composition, original art or direct visual qualification. For pinned UI copy,
+conditions, data/DTO wiring, existing components, deterministic layout or tests, use `mech` or
+`code` when the contract and fixtures resolve the implementation. A non-vision implementer can
+produce a draft and arrange normal CI captures. Keep every applicable screenshot, interaction,
+accessibility and independent design verdict gate; a vision-capable reviewer inspects the actual
+tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
+Ready. `render` is separate and only required at selection when the implementation itself needs
+a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
+render capability. Privacy/security, owner, device and source-evidence requirements are unchanged.
+
 ## Capability vocabulary (`Needs:`)
 
 Every agent is assumed to have repository access, file editing, a terminal and CI. List only these extra
@@ -187,6 +200,13 @@ profile lists neither GLM-5.3 nor another model the launcher runs (for example `
 is left to a direct client that runs a recommended model.
 
 A direct client declares its actual model and available capabilities before requesting a packet.
+Claude Code supports a repository-native `/next` skill and read-only `SessionStart`/`PostModelSwitch`
+metadata hooks (see [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)).
+The hooks report the configured model, not an attestation of the executor of every turn; the current
+Bash effort is available via `python3 -I scripts/claude-runtime.py --effort`. If the runtime metadata
+is missing, stale or not the actual executor, confirm using the native UI or stop. Other cloud clients
+use their actual runtime context or native model/effort UI. A separate local launcher is not required;
+all existing claim checks and native permission decisions still apply.
 For automatic selection, `TRIPVENTORY_MODELS` is required; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
 capabilities. The selector skips incompatible tickets in the requested tier in the same selection, never
 relaxing dependencies, lanes or capabilities. The claim still enforces the required effort. A named ticket that is incompatible must not be claimed.
