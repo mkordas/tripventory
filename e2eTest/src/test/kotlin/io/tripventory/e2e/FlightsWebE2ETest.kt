@@ -1387,6 +1387,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
         captureEvidence("airport-card-wide")
+        if (evidenceRequested("airport-weather-wide")) {
+            revealBelow(strip)
+            captureEvidence("airport-weather-wide")
+        }
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
@@ -1402,6 +1406,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
         captureEvidence("airport-card-phone")
+        if (evidenceRequested("airport-weather-phone")) {
+            revealBelow(strip)
+            captureEvidence("airport-weather-phone")
+        }
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")
         revealBelow(detailsToggle)
