@@ -14,7 +14,7 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `copy a catalogue pin from the desktop place card`() = withFailureArtifact {
-        verifyCopy()
+        val exact = verifyCopy()
         val location = page.locator("#entity-location")
         val copy = page.locator("#entity-coordinate-copy")
         page.waitForCondition {
@@ -26,7 +26,7 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
                     copyBounds.y - copyBounds.height / 2) <= 2.0
         }
         captureEvidence("place-coordinate-copy-wide")
-        verifyDeniedCopyCanBeRetried()
+        verifyDeniedCopyCanBeRetried(exact)
     }
 
     @Test
@@ -37,15 +37,18 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         captureEvidence("place-coordinate-copy-phone")
     }
 
-    private fun verifyCopy() {
+    private fun verifyCopy(): String {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val row = page.locator("#explore-place-list [id^='explore-result-']")
+        // The landmark preview and visit-capable UNESCO card have different identities.
+        val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        val detail = row.locator("[id^='explore-place-open-']").first()
+        assertThat(row).hasCount(1)
+        assertThat(row).containsText("UNESCO")
+        val detail = row.locator("[id^='explore-place-open-']")
         detail.waitFor()
         val id = UUID.fromString(checkNotNull(detail.getAttribute("id")).removePrefix("explore-place-open-"))
         val response = page.waitForResponse(
@@ -66,9 +69,10 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-coordinate-copy-result")).hasText("Coordinates copied")
         assertThat(page.locator("#entity-location")).isVisible()
         assertEquals(exact, page.evaluate("() => navigator.clipboard.readText()"), "Copy the exact loaded pin, not a nearby or rounded point")
+        return exact
     }
 
-    private fun verifyDeniedCopyCanBeRetried() {
+    private fun verifyDeniedCopyCanBeRetried(exact: String) {
         val copy = page.locator("#entity-coordinate-copy")
         val result = page.locator("#entity-coordinate-copy-result")
         val sentinel = "previous clipboard contents"
@@ -88,7 +92,7 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         }
         copy.clickComposeInMainList()
         assertThat(result).hasText("Coordinates copied")
-        assertTrue(page.evaluate("() => navigator.clipboard.readText()") != sentinel)
+        assertEquals(exact, page.evaluate("() => navigator.clipboard.readText()"))
     }
 
 }
