@@ -20,7 +20,12 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             page.locator("#flight-history-header").waitFor()
             page.locator("#airport-search").scrollComposeInMainList()
             page.fillCompose("Search airports", "EPKK")
-            page.locator("#airport-result-KRK").clickComposeInMainList()
+            val profile = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
+                { page.locator("#airport-result-KRK").clickComposeInMainList() },
+            )
+            kotlin.test.assertTrue(profile.ok(), "Airport profile must load successfully for the IATA result")
+            assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
 
             val copy = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Copy IATA code").setExact(true))
             assertThat(copy).isVisible()
