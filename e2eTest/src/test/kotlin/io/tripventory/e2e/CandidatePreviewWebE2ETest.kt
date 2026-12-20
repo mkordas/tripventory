@@ -255,11 +255,16 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
-        page.locator("#explore-omni-search").scrollComposeInMainList()
-        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        fun searchWithCanvasInput(query: String) {
+            // The input mirrored in the accessibility tree can be hidden even though the canvas field is usable.
+            page.locator("#explore-omni-search").clickComposeInMainList()
+            page.keyboard().press("ControlOrMeta+A")
+            page.keyboard().insertText(query)
+        }
+        searchWithCanvasInput("Acropolis")
         page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
-        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
+        searchWithCanvasInput("Technik Museum Sinsheim")
         val empty = page.locator("#explore-empty-search-everywhere")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
