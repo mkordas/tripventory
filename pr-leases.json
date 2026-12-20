@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:586": {
+      "owner": "dot-require-executable-screenshot-owner-1797779614773",
+      "key": "pr:586",
+      "operation": "require-executable-screenshot-owner",
+      "expectedHead": "d88679b4e01c3a653449a5f05947d39ac2667dd3",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:13:36.465Z",
+      "leaseUntil": "2026-12-20T15:33:36.465Z"
+    }
+  }
 }
