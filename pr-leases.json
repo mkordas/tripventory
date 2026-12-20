@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:explore-history-revision": {
+      "owner": "dot-test-engineering-1797752056008",
+      "key": "new:explore-history-revision",
+      "operation": "fix(explore): revalidate history after Want sync",
+      "expectedHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
+      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
+      "acquiredAt": "2026-12-20T07:34:17.609Z",
+      "leaseUntil": "2026-12-20T07:54:17.609Z"
+    }
+  }
 }
