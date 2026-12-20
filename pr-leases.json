@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:486": {
+      "owner": "dot-interaction-20261220-0207-pr486",
+      "key": "pr:486",
+      "operation": "cover airport clipboard denial and retry",
+      "expectedHead": "b3c90601a6afb9efb43782c8db44f1640445691d",
+      "baseHead": "fd7d0cab100e8a49db4d27b2770921db0327949e",
+      "acquiredAt": "2026-12-20T02:07:15.464Z",
+      "leaseUntil": "2026-12-20T02:27:15.464Z"
+    }
+  }
 }
