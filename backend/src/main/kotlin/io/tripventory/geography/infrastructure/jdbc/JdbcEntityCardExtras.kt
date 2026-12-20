@@ -119,7 +119,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         val geoNamesIds = jdbc.queryForList(
             "SELECT external_id FROM geo_entity_external_id WHERE geo_entity_id = ? AND source_code = 'GEONAMES'",
             String::class.java, id
-        ).mapNotNull(String::toLongOrNull).toSet()
+        ).mapNotNull { it?.toLongOrNull() }.toSet()
         return catalog.isNationalCapital(iso3, geoNamesIds) to
             catalog.topCities.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
     }
