@@ -63,6 +63,7 @@ class FlightCsvImportIntegrationTest {
         jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
     }
@@ -439,8 +440,8 @@ class FlightCsvImportIntegrationTest {
     fun `selected confirmation rejects duplicates foreign rows date-only rows cancelled rows and the row cap`() {
         val csv = listOf(
             header,
-            "LO901,KRK,FRA,2025-11-01T08:00,Europe/Warsaw,+02:00,2025-11-01T09:40,Europe/Berlin,+02:00",
-            "LO902,FRA,CDG,2025-11-02T08:00,Europe/Berlin,+02:00,2025-11-02T09:30,Europe/Paris,+02:00"
+            "LO901,KRK,FRA,2025-11-01T08:00,Europe/Warsaw,+01:00,2025-11-01T09:40,Europe/Berlin,+01:00",
+            "LO902,FRA,CDG,2025-11-02T08:00,Europe/Berlin,+01:00,2025-11-02T09:30,Europe/Paris,+01:00"
         ).joinToString("\n")
         val batchId = imports.commit(userId, imports.preview(userId, csv).batchId).batchId
         val rows = committedRows(batchId)
@@ -461,7 +462,7 @@ class FlightCsvImportIntegrationTest {
 
         val foreignCsv = listOf(
             header,
-            "LO903,CDG,KRK,2025-11-03T08:00,Europe/Paris,+02:00,2025-11-03T10:30,Europe/Warsaw,+02:00"
+            "LO903,CDG,KRK,2025-11-03T08:00,Europe/Paris,+01:00,2025-11-03T10:30,Europe/Warsaw,+01:00"
         ).joinToString("\n")
         val foreignBatch = imports.commit(userId, imports.preview(userId, foreignCsv).batchId).batchId
         val foreignRow = committedRows(foreignBatch).first()
