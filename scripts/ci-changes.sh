@@ -43,6 +43,7 @@ while IFS= read -r f; do
     # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
+    scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
