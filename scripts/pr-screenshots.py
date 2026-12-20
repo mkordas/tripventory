@@ -549,7 +549,14 @@ def scenario_owners(root):
     owners = {}
     for path in sorted(root.glob("*WebE2ETest.kt")):
         method = None
+        in_block_comment = False
         for line in path.read_text().splitlines():
+            candidate = line.lstrip()
+            if in_block_comment or candidate.startswith("/*"):
+                in_block_comment = "*/" not in candidate
+                continue
+            if candidate.startswith("//"):
+                continue
             match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
             if match:
                 method = path.stem + "." + match[1]

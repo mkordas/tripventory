@@ -35,6 +35,16 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
         self.assertIn("No scenario for flight-list-phone", result.stderr)
         self.assertEqual(self.run_field("flight-list-phone", capture).returncode, 0)
 
+    def test_commented_capture_is_not_a_valid_owner(self):
+        for capture in (
+            '// captureEvidence("flight-list-phone")',
+            '/*\n * captureEvidence("flight-list-phone")\n */',
+        ):
+            with self.subTest(capture=capture):
+                result = self.run_field("flight-list-phone", capture, "--check-owners")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("No scenario for flight-list-phone", result.stderr)
+
     def test_auto_cannot_look_like_a_successful_owner_check(self):
         result = self.run_field("auto", "", "--check-owners")
         self.assertNotEqual(result.returncode, 0)
