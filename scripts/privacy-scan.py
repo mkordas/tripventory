@@ -26,6 +26,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOW_PATH = "scripts/privacy-scan-allow.txt"
+# Platform addresses that are always repository metadata; used only while the base has no allow file.
+PLATFORM_RULES = [
+    re.compile(r"noreply@(?:anthropic\.com|github\.com)"),
+    re.compile(r"\d+\+[\w.-]+@users\.noreply\.github\.com"),
+]
 # The test file names deliberately fake samples; it is the only file exempt from scanning.
 SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
 
@@ -217,13 +222,14 @@ def main(argv=None):
     if git(repo, "merge-base", args.base, "HEAD").returncode:
         print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
         return 3
-    # Rules come from the base, so a change cannot allow its own values. Only while the base has no allow file
-    # (the first introduction) is HEAD's file used; reviewers see that file in the diff.
+    # Rules come only from the base revision, so a change can never allow its own values. While the base has no allow
+    # file, only the built-in platform rules apply; a PR that introduces the file does not get to use it.
     allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
-    if allow.returncode:
-        allow = git(repo, "show", f"HEAD:{ALLOW_PATH}")
     try:
-        rules = load_allow(allow.stdout.decode("utf-8", errors="replace") if allow.returncode == 0 else "")
+        if allow.returncode:
+            rules = list(PLATFORM_RULES)
+        else:
+            rules = load_allow(allow.stdout.decode("utf-8", errors="replace"))
     except re.error:
         # Report the file, never the rule text.
         print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)

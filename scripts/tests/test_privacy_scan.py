@@ -306,6 +306,33 @@ class EndToEndTests(unittest.TestCase):
         result = self._cli(clone, base="origin/main")
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
 
+    def test_a_shallow_boundary_inside_the_range_exits_3_even_when_the_merge_base_is_present(self):
+        # Exercises check_complete, not the missing-merge-base branch: main is fetched deep enough for the merge base.
+        src = pathlib.Path(tempfile.mkdtemp())
+        self._git(src, "init", "-q", "-b", "main")
+        (src / "m.txt").write_text("m1\n")
+        self._git(src, "add", "m.txt")
+        self._git(src, "commit", "-q", "-m", "m1")
+        self._git(src, "checkout", "-q", "-b", "pr")
+        for index in range(2, 7):
+            (src / "p.txt").write_text(f"p{index}\n")
+            self._git(src, "add", "p.txt")
+            self._git(src, "commit", "-q", "-m", f"p{index}")
+        self._git(src, "checkout", "-q", "main")
+        (src / "m.txt").write_text("m2\n")
+        self._git(src, "commit", "-q", "-am", "m2")
+        # The PR head merges main, so the merge base (m2) is reachable through the second parent and is fetched.
+        self._git(src, "checkout", "-q", "pr")
+        self._git(src, "merge", "-q", "--no-edit", "main")
+        clone = pathlib.Path(tempfile.mkdtemp()) / "clone"
+        subprocess.run(["git", "clone", "-q", "--no-local", "--depth", "2", "--branch", "pr", f"file://{src}", str(clone)],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "fetch", "-q", "--depth", "10", "origin", "+refs/heads/main:refs/remotes/origin/main"],
+                       cwd=clone, check=True, capture_output=True)
+        result = self._cli(clone, base="origin/main")
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+        self.assertIn("history is incomplete", result.stderr)
+
     def test_an_invalid_allow_rule_fails_closed_without_printing_the_rule(self):
         repo = self._repo({"scripts/privacy-scan-allow.txt": "(unclosed\n"}, {"a.txt": "clean\n"})
         result = self._cli(repo)
@@ -325,11 +352,21 @@ class EndToEndTests(unittest.TestCase):
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
 
-    def test_first_introduction_of_the_allow_file_uses_head_so_platform_noreply_passes(self):
+    def test_while_the_base_has_no_allow_file_only_built_in_platform_rules_apply(self):
+        # Self-allow hole: a PR that adds the allow file must not be able to allow its own personal value.
         repo = self._repo(
             {"a.txt": "base\n"},
-            {"__message__": "Co-Authored-By: Claude <noreply@anthropic.com>",
-             "scripts/privacy-scan-allow.txt": "noreply@(?:anthropic\\.com|github\\.com)\n"},
+            {"notes.txt": "contact jan@" + REAL_DOMAIN + "\n",
+             "scripts/privacy-scan-allow.txt": ".+@.+\n"},
+        )
+        result = self._cli(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_while_the_base_has_no_allow_file_platform_noreply_still_passes(self):
+        repo = self._repo(
+            {"a.txt": "base\n"},
+            {"__message__": "Co-Authored-By: Claude <noreply@anthropic.com>"},
         )
         result = self._cli(repo)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
