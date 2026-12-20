@@ -29,20 +29,34 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
 
             val copy = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Copy IATA code").setExact(true))
             assertThat(copy).isVisible()
+            val result = page.locator("#airport-copy-iata-result")
+            copy.clickComposeInMainList()
+            assertThat(result).hasText("IATA code copied")
+            assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
+
             page.evaluate("() => navigator.clipboard.writeText('unchanged')")
             page.evaluate("""
                 () => Object.defineProperty(navigator.clipboard, 'writeText', {
                     configurable: true,
-                    value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                    value: () => new Promise((_, reject) => {
+                        window.rejectIataClipboard = () => reject(new DOMException('Denied', 'NotAllowedError'));
+                    })
                 })
             """.trimIndent())
+            try {
+                copy.clickComposeInMainList()
+                assertThat(copy).isDisabled()
+                assertThat(copy).hasText("Copy IATA code")
+                assertThat(result).hasCount(0)
+                page.evaluate("() => window.rejectIataClipboard()")
+                assertThat(result).hasText("Couldn’t copy IATA code")
+                assertThat(copy).isEnabled()
+                assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
+            } finally {
+                page.evaluate("() => { window.rejectIataClipboard?.(); delete window.rejectIataClipboard; delete navigator.clipboard.writeText; }")
+            }
             copy.clickComposeInMainList()
-            val retry = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Couldn’t copy IATA code").setExact(true))
-            assertThat(retry).isVisible()
-            assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
-            page.evaluate("() => { delete navigator.clipboard.writeText; }")
-            retry.clickComposeInMainList()
-            assertThat(page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("IATA code copied").setExact(true))).isVisible()
+            assertThat(result).hasText("IATA code copied")
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
             captureEvidence("airport-copy-iata-wide")
         }
