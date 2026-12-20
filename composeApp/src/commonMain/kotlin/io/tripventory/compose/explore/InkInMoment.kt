@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -62,6 +63,21 @@ internal data class InkInEvent(
 )
 
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
+
+/** Keep the account-scoped queue and its popup under the same themed content parent. */
+@Composable
+internal fun InkInMomentHost(
+    accountNamespace: String,
+    api: TravelDataApi,
+    exploreStore: ExploreStateStore,
+    content: @Composable () -> Unit,
+) {
+    val controller = remember(accountNamespace) { InkInMomentController() }
+    CompositionLocalProvider(LocalInkInMoment provides controller) {
+        content()
+        InkInMomentOverlay(controller = controller, api = api, exploreStore = exploreStore)
+    }
+}
 
 /** In-memory queue for ink-in celebration moments; never restored across reloads. */
 internal class InkInMomentController {

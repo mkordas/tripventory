@@ -268,7 +268,6 @@ fun App(
     val exploreStore = remember(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync) {
         io.tripventory.compose.explore.ExploreStateStore(accountNamespace, activeTravelDataApi, readCache, offlineOutbox, offlineSync)
     }
-    val inkInMoment = remember(accountNamespace) { io.tripventory.compose.explore.InkInMomentController() }
     val controller = remember(accountNamespace, activeFlightApi, offlineSync, scope, exploreStore) {
         AppSessionController(
             flightApi = activeFlightApi,
@@ -436,13 +435,10 @@ fun App(
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
-    CompositionLocalProvider(
-        LocalUiStrings provides uiStrings,
-        LocalOfflineCopyStatus provides offlineCopyStatus,
-        io.tripventory.compose.explore.LocalInkInMoment provides inkInMoment,
-    ) {
+    CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            io.tripventory.compose.explore.InkInMomentHost(accountNamespace, activeTravelDataApi, exploreStore) {
             // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
             androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -1072,11 +1068,7 @@ fun App(
                     }
                 ) }
             }
-            io.tripventory.compose.explore.InkInMomentOverlay(
-                controller = inkInMoment,
-                api = activeTravelDataApi,
-                exploreStore = exploreStore,
-            )
+            }
         }
     }
     }
