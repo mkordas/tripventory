@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-quality-verify-ink-batch-execution-1797784552562",
-      "key": "pr:522",
-      "operation": "quality-verify-ink-batch-execution",
-      "expectedHead": "3b93ecde590d5ef0bb1d8bc7149eb02093acc6b4",
-      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
-      "acquiredAt": "2026-12-20T16:35:54.428Z",
-      "leaseUntil": "2026-12-20T16:55:54.428Z"
-    }
-  }
+  "leases": {}
 }
