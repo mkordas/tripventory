@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:500": {
-      "owner": "dot-recovery-20261220-0153-pr500",
-      "key": "pr:500",
-      "operation": "repair undated analytics fixture",
-      "expectedHead": "b632272e2796d9ea4a6652a35c4df30ff0e07f4e",
-      "baseHead": "fd7d0cab100e8a49db4d27b2770921db0327949e",
-      "acquiredAt": "2026-12-20T01:54:26.995Z",
-      "leaseUntil": "2026-12-20T02:14:26.995Z"
-    }
-  }
+  "leases": {}
 }
