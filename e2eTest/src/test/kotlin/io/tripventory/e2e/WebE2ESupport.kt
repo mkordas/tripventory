@@ -333,7 +333,8 @@ abstract class WebE2ESupport {
                 val top = viewport.y + verticalInset
                 val bottom = viewport.y + viewport.height - verticalInset
                 val clickX = target.x + target.width * horizontalFraction
-                lastBounds = "target=$target, list=$viewport"
+                lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
+                    "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
                 if (target.width > 0 && target.height > 0 &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
