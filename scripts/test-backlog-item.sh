@@ -723,6 +723,14 @@ rm -f "$rules/status/TV-207.md"
 printf '# TV-208\n\n**Status:** PENDING (Needs: web)\n' >"$rules/status/TV-208.md"
 expect_rules 0
 rm -f "$rules/status/TV-208.md"
+printf '# TV-209\n\n**Status:** PENDING: TV-209\n' >"$rules/status/TV-209.md"
+expect_rules 2
+grep -q "TV-209: line 3: PENDING without a named external dependency" "$rules/out" || { echo "FAIL self-reference accepted"; exit 1; }
+printf '# TV-209\n\n**Status:** PENDING (Needs: TV-209)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: TV-209 awaits TV-208\n' >"$rules/status/TV-209.md"
+expect_rules 0
+rm -f "$rules/status/TV-209.md"
 printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
 expect_rules 2
 rm -f "$rules/status/TV-205.md"

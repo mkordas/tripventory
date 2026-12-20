@@ -579,11 +579,11 @@ STATUS_OPEN_SECTION = re.compile(r"^##\s+(Open|Blockers|Not entered|Missing)\b",
 STATUS_PENDING = re.compile(r"^\s*(?:[-*+]\s+|\*\*Status:\*\*\s*)?PENDING\b")
 STATUS_EXTERNAL = re.compile(
     r"\b(?:OD|TV)-\d+\b|\bhttps?://[^\s]+|"
-    r"\b(?:needs|host|credential|owner decision|capability)\s*:\s*\S",
+    r"\b(?:needs|host|credential|owner decision|capability)\s*:\s*([^\s),;]+)",
     re.IGNORECASE,
 )
 
-def status_problems(text):
+def status_problems(text, ticket_id):
     """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
     status = re.search(r"^\*\*Status:\*\*\s*(\S+)", text, re.M)
     if not status:
@@ -604,7 +604,10 @@ def status_problems(text):
             if STATUS_OPEN_SECTION.match(heading) and any(line.strip() for line in body):
                 problems.append(f"IMPLEMENTED but '{heading[3:]}' lists open items")
     for number, line in enumerate(text.splitlines(), start=1):
-        if STATUS_PENDING.match(line) and not STATUS_EXTERNAL.search(line):
+        if not STATUS_PENDING.match(line):
+            continue
+        if not any((match.group(1) or match.group()).upper() != ticket_id
+                   for match in STATUS_EXTERNAL.finditer(line)):
             problems.append(f"line {number}: PENDING without a named external dependency")
     return problems
 
@@ -828,7 +831,7 @@ def doctor():
         for name in sorted(os.listdir(status_dir)):
             if re.fullmatch(r"TV-\d+\.md", name):
                 with open(os.path.join(status_dir, name), encoding="utf-8") as handle:
-                    for problem in status_problems(handle.read()):
+                    for problem in status_problems(handle.read(), name[:-3]):
                         errors.append(f"{name[:-3]}: {problem}")
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
