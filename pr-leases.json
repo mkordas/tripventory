@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:631": {
-      "owner": "dot-deep-review-place-art-option-values-1797795143878",
-      "key": "pr:631",
-      "operation": "deep-review-place-art-option-values",
-      "expectedHead": "125a4cc73a12f880921b8030b727e9ca6aee17db",
-      "baseHead": "e49bf4afff1bd1ca42175c786d5bfb1e23d5fb86",
-      "acquiredAt": "2026-12-20T19:32:25.630Z",
-      "leaseUntil": "2026-12-20T19:52:25.630Z"
-    }
-  }
+  "leases": {}
 }
