@@ -1,0 +1,71 @@
+package io.tripventory.explore.application
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+class SightScoreRepositoryPublicationTest {
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    @Autowired
+    private lateinit var scoreSeeder: ApprovedSightScoreSeedRunner
+
+    @Test
+    fun `ranked count matches published repository rows only`() {
+        val rankedCount = jdbc.queryForObject("SELECT ranked_count FROM current_sight_score LIMIT 1", Int::class.java)
+        val repositoryRows = jdbc.queryForObject(
+            "SELECT count(*) FROM sight_score WHERE repository_managed IS TRUE", Int::class.java,
+        )
+        assertEquals(repositoryRows, rankedCount)
+        assertTrue(rankedCount!! >= 300)
+    }
+
+    @Test
+    fun `operator and legacy rows stay stored but not ranked`() {
+        val matterhorn = io.tripventory.sights.application.CuratedSightCatalogLoader
+            .deterministicUuid("TRIPVENTORY_SIGHT:matterhorn")
+        val original = jdbc.queryForObject(
+            "SELECT rationale FROM sight_score WHERE geo_entity_id = ?", String::class.java, matterhorn,
+        )
+        try {
+            jdbc.update(
+                "UPDATE sight_score SET rationale = 'operator-only', repository_managed = FALSE WHERE geo_entity_id = ?",
+                matterhorn,
+            )
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM sight_score WHERE geo_entity_id = ?",
+                Int::class.java, matterhorn))
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
+                Int::class.java, matterhorn))
+        } finally {
+            jdbc.update(
+                "UPDATE sight_score SET rationale = ?, repository_managed = TRUE WHERE geo_entity_id = ?",
+                original, matterhorn,
+            )
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun jdbc(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

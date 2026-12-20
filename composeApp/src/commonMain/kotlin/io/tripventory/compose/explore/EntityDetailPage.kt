@@ -385,15 +385,15 @@ internal fun EntityDetailPage(
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
-                (officialScore ?: card.publishedScore?.takeUnless { it.officialRank })?.let { published ->
+                (officialScore ?: card.publishedScore)?.let { published ->
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
                         SightScoreProfile(
                             score = published.score,
-                            heading = if (published.officialRank) strings.text(
+                            heading = strings.text(
                                 UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
-                            ) else null,
+                            ),
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }

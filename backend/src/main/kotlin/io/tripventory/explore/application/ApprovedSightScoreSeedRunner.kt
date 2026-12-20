@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.sql.Date
+import java.util.UUID
 
 /** Publish repository-managed rows after curated and UNESCO catalogue sync, without overwriting operator edits. */
 @Service
@@ -24,7 +25,10 @@ class ApprovedSightScoreSeedRunner(
     }
 
     internal fun publish(entries: List<ApprovedSightScoreSeeds.Entry>) {
-        val batch = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks, entries).map { (item, binding, reconciledId) ->
+        val targets = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks, entries)
+        if (targets.isEmpty()) return
+        ensureNoBlockedSeeds(targets)
+        val batch = targets.map { (item, binding, reconciledId) ->
             val score = item.score
             arrayOf<Any>(
                 score.wow, score.uniqueness, score.significance, score.atmosphere, score.experience, score.rationale,
@@ -32,7 +36,6 @@ class ApprovedSightScoreSeedRunner(
                 binding.sourceCode, binding.externalId, binding.expectedId, reconciledId ?: binding.expectedId,
             )
         }
-        if (batch.isEmpty()) return
         val counts = jdbc.batchUpdate(
             """
             INSERT INTO sight_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
@@ -67,6 +70,77 @@ class ApprovedSightScoreSeedRunner(
             """.trimIndent(),
             batch,
         )
-        if (counts.any { it != 0 }) placeSnapshots.invalidate()
+        val retainedIds = resolvePublishedEntityIds(targets)
+        val removed = jdbc.update(
+            """
+            DELETE FROM sight_score
+            WHERE repository_managed IS TRUE
+              AND NOT (geo_entity_id = ANY(?))
+            """.trimIndent(),
+            retainedIds.toTypedArray(),
+        )
+        if (counts.any { it != 0 } || removed > 0) placeSnapshots.invalidate()
+    }
+
+    private fun resolvePublishedEntityIds(targets: List<ApprovedSightScoreSeeds.PublicationTarget>): List<UUID> {
+        if (targets.isEmpty()) return emptyList()
+        return jdbc.query(
+            """
+            SELECT DISTINCT e.id
+            FROM unnest(?::text[], ?::text[], ?::uuid[], ?::uuid[])
+                AS target(source_code, external_id, expected_id, reconciled_id)
+            JOIN geo_entity_external_id x ON x.source_code = target.source_code AND x.external_id = target.external_id
+                AND x.geo_entity_id IN (target.expected_id, target.reconciled_id)
+            JOIN geo_entity e ON e.id = x.geo_entity_id
+            WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
+            """.trimIndent(),
+            { rs, _ -> rs.getObject("id", UUID::class.java) },
+            targets.map { it.binding.sourceCode }.toTypedArray(),
+            targets.map { it.binding.externalId }.toTypedArray(),
+            targets.map { it.binding.expectedId }.toTypedArray(),
+            targets.map { it.reconciledId ?: it.binding.expectedId }.toTypedArray(),
+        )
+    }
+
+    private fun ensureNoBlockedSeeds(targets: List<ApprovedSightScoreSeeds.PublicationTarget>) {
+        val blocked = jdbc.query(
+            """
+            SELECT target.place_key
+            FROM unnest(?::text[], ?::text[], ?::text[], ?::uuid[], ?::uuid[], ?::int[], ?::int[], ?::int[],
+                         ?::int[], ?::int[], ?::text[], ?::text[], ?::date[], ?::text[])
+                AS target(place_key, source_code, external_id, expected_id, reconciled_id,
+                          wow, uniqueness, significance, atmosphere, experience, rationale, source,
+                          reviewed_on, review_reference)
+            JOIN geo_entity_external_id x ON x.source_code = target.source_code AND x.external_id = target.external_id
+                AND x.geo_entity_id IN (target.expected_id, target.reconciled_id)
+            JOIN sight_score s ON s.geo_entity_id = x.geo_entity_id
+            WHERE s.repository_managed IS FALSE
+               OR (s.repository_managed IS NULL AND
+                   (s.wow, s.uniqueness, s.significance, s.atmosphere, s.experience,
+                    s.rationale, s.source, s.reviewed_on, s.review_reference)
+                    IS DISTINCT FROM
+                   (target.wow, target.uniqueness, target.significance, target.atmosphere, target.experience,
+                    target.rationale, target.source, target.reviewed_on, target.review_reference))
+            ORDER BY target.place_key
+            """.trimIndent(),
+            { rs, _ -> rs.getString("place_key") },
+            targets.map { it.entry.subjectId }.toTypedArray(),
+            targets.map { it.binding.sourceCode }.toTypedArray(),
+            targets.map { it.binding.externalId }.toTypedArray(),
+            targets.map { it.binding.expectedId }.toTypedArray(),
+            targets.map { it.reconciledId ?: it.binding.expectedId }.toTypedArray(),
+            targets.map { it.entry.score.wow }.toTypedArray(),
+            targets.map { it.entry.score.uniqueness }.toTypedArray(),
+            targets.map { it.entry.score.significance }.toTypedArray(),
+            targets.map { it.entry.score.atmosphere }.toTypedArray(),
+            targets.map { it.entry.score.experience }.toTypedArray(),
+            targets.map { it.entry.score.rationale }.toTypedArray(),
+            targets.map { it.entry.score.source }.toTypedArray(),
+            targets.map { Date.valueOf(ApprovedSightScoreSeeds.REVIEWED_ON) }.toTypedArray(),
+            targets.map { ApprovedSightScoreSeeds.REVIEW_REFERENCE }.toTypedArray(),
+        )
+        if (blocked.isNotEmpty()) {
+            error("Seed sight scores blocked by stored operator or legacy rows: ${blocked.joinToString(", ")}")
+        }
     }
 }
