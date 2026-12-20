@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:513": {
-      "owner": "dot-deep-verify-eight-postgis-receipt-cases-1797784352539",
-      "key": "pr:513",
-      "operation": "deep-verify-eight-postgis-receipt-cases",
-      "expectedHead": "85379cd6b2be3941a78d772608feb9dede315f5e",
-      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
-      "acquiredAt": "2026-12-20T16:32:34.277Z",
-      "leaseUntil": "2026-12-20T16:52:34.277Z"
-    }
-  }
+  "leases": {}
 }
