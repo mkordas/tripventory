@@ -186,8 +186,10 @@ class AirportKnowledgeCatalogueTest {
 
     @Test
     fun `rejects a source that is not a URL`() {
-        assertFailsWith<IllegalArgumentException> {
-            parse("$header\n" + row("SIN", "OPEN_24H", "YES", "Changi website", "2026-06-01") + "\n")
+        listOf("Changi website", "https://?q=1", "https://user@a.example", "https://a.example:bad").forEach { source ->
+            assertFailsWith<IllegalArgumentException> {
+                parse("$header\n" + row("SIN", "OPEN_24H", "YES", source, "2026-06-01") + "\n")
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package io.tripventory.geography.application
 
 import io.tripventory.shared.resources.Utf8Properties
+import java.net.URI
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -61,7 +62,8 @@ class AirportKnowledgeCatalogue private constructor(
 
         private val IATA = Regex("[A-Z0-9]{3}")
         private val LOCALIZED_KEY = Regex("[A-Za-z0-9._-]+")
-        private val SOURCE_URL = Regex("https://\\S+")
+        private fun validSource(source: String): Boolean = runCatching { URI(source) }
+            .getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() && it.rawUserInfo == null } == true
         private val PLAIN_INTEGER = Regex("0|[1-9][0-9]*")
 
         val SHIPPED_SHARDS = listOf("anchors", "top-001-050", "top-051-100", "top-101-200")
@@ -99,7 +101,7 @@ class AirportKnowledgeCatalogue private constructor(
                         "$where: unknown fact '$factName'"
                     }
                     validateValue(code, value, shard.name, hasLocalizedKey, where)
-                    require(SOURCE_URL.matches(source)) { "$where: source must be an https URL" }
+                    require(validSource(source)) { "$where: source must be an https URL with a host and without user info" }
                     val verifiedOn = try {
                         LocalDate.parse(verified)
                     } catch (e: DateTimeParseException) {
