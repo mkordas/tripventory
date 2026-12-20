@@ -255,6 +255,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
+        page.locator("#explore-omni-search").scrollComposeInMainList()
         page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
         page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
