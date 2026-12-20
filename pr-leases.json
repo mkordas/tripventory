@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:509": {
-      "owner": "dot-airport-profile-ready-response-1797785726235",
-      "key": "pr:509",
-      "operation": "airport-profile-ready-response",
-      "expectedHead": "e6d4bcec8245905f6a8502e674e32a00cdb90902",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T16:55:28.161Z",
-      "leaseUntil": "2026-12-20T17:15:28.161Z"
-    }
-  }
+  "leases": {}
 }
