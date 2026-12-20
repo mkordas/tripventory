@@ -3892,6 +3892,20 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); each loader failure in the contract has a negative test; `204` for a place without data; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*Experience*'`; `scripts/check.sh shared '*Experience*'`.
 
+### TV-1142 - Seed web-verified experience facts for the remaining TV-1035 anchors
+**PLANNED** · Low · M · P2 · Depends: TV-1035 · Lanes: backend-places/experience
+- **Run:** code · Needs: web · Why: each anchor needs a fetched official page; facts that a page does not state stay empty.
+- **Spec:** For each existing canonical attraction — `trevi-fountain`, `unesco-404` (Acropolis), `unesco-1645` (Dholavira), `unesco-390` (Škocjan Caves), `unesco-509` (Victoria Falls) and `unesco-320` (Sagrada Família) — add a row to `catalogue/experience/anchors.tsv` only for facts stated on a fetched https page. `verified_on` is the access date. Leave every other field empty. Sources blocked from the TV-1035 session (`whc.unesco.org` bot challenge, `romaturismo.it`, `victoriafalls.com`, `sagradafamilia.org`) must be read from a web-capable session. Do not substitute a different geographic identity.
+- **Accept:** each seeded row cites a fetched https URL; no invented facts; the endpoint returns 200 for seeded attractions and 204 for the others.
+- **Verify:** `scripts/check.sh backend '*Experience*'`.
+
+### TV-1143 - Approve canonical entities for the remaining TV-1035 anchors
+**PLANNED** · Low · S · P2 · Depends: none · Lanes: catalogue/sets
+- **Run:** code · Needs: owner · Why: adding a canonical GeoEntity changes identity, which needs owner approval.
+- **Spec:** Owner decision needed for each candidate: Jungfraujoch (no canonical entity; the curated `jungfrau` is the summit and is not the same identity), Four Corners Monument (no canonical entity) and Upper Antelope Canyon (no curated set entry). Do not map a missing identity to a broader or neighbouring entity. Once approved, add the sourced entity through the existing curated lifecycle.
+- **Accept:** owner approval recorded for each identity; no duplicate or substituted entity.
+- **Verify:** `scripts/check.sh backend '*Curated*'`.
+
 ### TV-1079 - Add the incremental catalogue translation tool and its checks
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: scripts/i18n, docs/i18n
 - **Run:** code · Why: a deterministic script and checks pinned by the localized catalogue text contract.
