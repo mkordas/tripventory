@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:593": {
-      "owner": "dot-rating-second-pass-1797789671697",
-      "key": "pr:593",
-      "operation": "rating-second-pass",
-      "expectedHead": "7360fa4f455e9537b9fbad10f743bc9b06be4585",
-      "baseHead": "7baf5978f4a55023824c46e30cb041ee4686a61c",
-      "acquiredAt": "2026-12-20T18:01:13.581Z",
-      "leaseUntil": "2026-12-20T18:21:13.581Z"
-    }
-  }
+  "leases": {}
 }
