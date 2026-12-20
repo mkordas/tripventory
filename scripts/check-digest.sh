@@ -36,6 +36,11 @@ fi
 # Fast editor check only; the default and every CI invocation still run all integrity suites.
 if [[ "${1:-}" == "--context-only" ]]; then exit 0; fi
 
+if [[ ! -x "$root/scripts/ci-changes.sh" ]]; then
+  printf '%s\n' 'FAILED scripts/ci-changes.sh is not executable. Restore mode 100755 before rerunning CI.' >&2
+  exit 1
+fi
+
 python3 "$root/scripts/check-flyway-versions.py" "$root/backend/src/main/resources/db/migration"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_flyway_versions.py
 
