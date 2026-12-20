@@ -93,14 +93,23 @@ def choose_candidate(matches: list[dict], existing_pin: int | None = None) -> tu
 
 def read_capital_rows(path: Path) -> list[tuple[str, str, int | None]]:
     rows: list[tuple[str, str, int | None]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.startswith("#"):
-            continue
+    lines = (
+        (number, line)
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if line.strip() and not line.startswith("#")
+    )
+    _, header = next(lines, (0, ""))
+    if header not in {"iso3\tcapital", "iso3\tcapital\tgeoname_id"}:
+        raise ValueError(f"{path}: invalid national capitals header")
+    width = header.count("\t") + 1
+    for number, line in lines:
         parts = line.split("\t")
-        if parts[0].strip() == "iso3":
-            continue
-        pin = parts[2].strip() if len(parts) == 3 else ""
-        rows.append((parts[0].strip(), parts[1].strip(), int(pin) if pin else None))
+        if len(parts) != width:
+            raise ValueError(f"{path}:{number}: expected {width} columns")
+        pin = parts[2].strip() if width == 3 else None
+        if pin is not None and not re.fullmatch(r"[1-9][0-9]*", pin):
+            raise ValueError(f"{path}:{number}: invalid pinned GeoNames id")
+        rows.append((parts[0].strip(), parts[1].strip(), int(pin) if pin is not None else None))
     return rows
 
 

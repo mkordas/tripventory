@@ -25,6 +25,26 @@ class CapitalPinResolverTest(unittest.TestCase):
             path.write_text("iso3\tcapital\tgeoname_id\nCRI\tSan José\t3621849\n", encoding="utf-8")
             self.assertEqual([("CRI", "San José", 3621849)], METHODS["read_capital_rows"](path))
 
+    def test_bad_layout_does_not_erase_a_previously_pinned_id(self):
+        for text in (
+            "CRI\tSan José\t3621849\n",
+            "iso3\tgeoname_id\tcapital\nCRI\tSan José\t3621849\n",
+            "iso3\tcapital\tgeoname_id\nCRI\tSan José\t3621849\textra\n",
+            "iso3\tcapital\tgeoname_id\nCRI\tSan José\n",
+            "iso3\tcapital\tgeoname_id\nCRI\tSan José\t03621849\n",
+        ):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as work:
+                path = pathlib.Path(work) / "capitals.tsv"
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    METHODS["read_capital_rows"](path)
+
+    def test_documented_legacy_two_column_header_still_bootstraps(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "capitals.tsv"
+            path.write_text("# legacy\niso3\tcapital\nCRI\tSan José\n", encoding="utf-8")
+            self.assertEqual([("CRI", "San José", None)], METHODS["read_capital_rows"](path))
+
 
 if __name__ == "__main__":
     unittest.main()

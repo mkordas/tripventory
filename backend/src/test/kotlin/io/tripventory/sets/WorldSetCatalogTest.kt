@@ -106,6 +106,15 @@ class WorldSetCatalogTest {
         }
     }
 
+    @Test
+    fun `capitals parser cannot silently use a data row or reordered columns as the header`() {
+        val row = "POL\tWarsaw\t756135"
+        for (invalid in listOf(row, "iso3\tgeoname_id\tcapital\n$row")) {
+            assertThrows<IllegalArgumentException> { WorldSetCatalogLoader.parseCapitalsTsv(invalid) }
+        }
+        assertEquals(756135L, WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\r\n$row").single().geonameId)
+    }
+
     private fun territoryIso3(): Set<String> {
         val text = javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")!!
             .use { String(it.readBytes(), Charsets.UTF_8) }

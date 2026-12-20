@@ -97,19 +97,26 @@ class WorldSetCatalogLoader {
         private const val MicrostatesResource = "catalogue/sets/microstates.json"
 
         /** Parses `iso3<TAB>capital<TAB>geoname_id` for national capitals. */
-        fun parseCapitalsTsv(text: String): List<WorldSetEntry> =
-            text.lineSequence()
+        fun parseCapitalsTsv(text: String): List<WorldSetEntry> {
+            val lines = text.lineSequence()
                 .map { it.trimEnd('\r') }
                 .filter { it.isNotBlank() && !it.startsWith("#") }
-                .drop(1)
-                .map { line ->
+                .iterator()
+            require(lines.hasNext() && lines.next() == "iso3\tcapital\tgeoname_id") {
+                "Expected national capitals TSV header: iso3, capital, geoname_id"
+            }
+            return lines.asSequence().map { line ->
                     val parts = line.split('\t')
                     require(parts.size == 3) { "Expected 3 tab-separated columns: '$line'" }
-                    val geonameId = parts[2].trim().toLongOrNull()
-                    require(geonameId != null && geonameId > 0) { "Invalid GeoNames id on '$line'" }
+                    val rawId = parts[2].trim()
+                    val geonameId = rawId.toLongOrNull()
+                    require(geonameId != null && geonameId > 0 && geonameId.toString() == rawId) {
+                        "Invalid GeoNames id on '$line'"
+                    }
                     WorldSetEntry(iso3 = parts[0].trim(), name = parts[1].trim(), geonameId = geonameId)
                 }
                 .toList()
+        }
 
         /** Parses a `iso3<TAB>name` table; `#` comments, blank lines and the `iso3` header are skipped. */
         fun parseTsv(text: String): List<WorldSetEntry> =
