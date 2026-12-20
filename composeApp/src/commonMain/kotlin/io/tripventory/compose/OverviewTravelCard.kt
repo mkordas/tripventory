@@ -107,7 +107,7 @@ internal fun OverviewTravelCard(
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
-    var rarestAirport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    var rarestAirport by remember(catalogue, accountNamespace) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
     var airportSetsProjectionReady by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }

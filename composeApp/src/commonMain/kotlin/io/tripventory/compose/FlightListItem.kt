@@ -50,7 +50,7 @@ internal fun shouldShowFlightStatusPill(flight: SavedFlightOption, now: Instant)
     if (flight.dateOnly) return false
     val departure = flight.scheduledDepartureInstant?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return false
     val arrival = flight.scheduledArrivalInstant?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return false
-    return now >= departure && now <= arrival + 48.hours
+    return arrival >= departure && now >= departure && now <= arrival + 48.hours
 }
 
 /** The curved status label: ARRIVED, SCHEDULED, CANCELLED… */

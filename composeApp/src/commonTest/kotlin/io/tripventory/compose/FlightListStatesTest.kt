@@ -58,7 +58,9 @@ class FlightListStatesTest {
 
     @Test
     fun `live status pill appears only inside the 48 hour window`() {
-        assertTrue(shouldShowFlightStatusPill(flight(), arrival + 47.hours + 59.minutes))
+        assertTrue(shouldShowFlightStatusPill(flight(), arrival + 48.hours))
+        val reversed = flight().copy(scheduledArrivalInstant = (departure - 1.minutes).toString())
+        assertFalse(shouldShowFlightStatusPill(reversed, departure))
         assertFalse(shouldShowFlightStatusPill(flight(), arrival + 48.hours + 1.minutes))
         assertFalse(shouldShowFlightStatusPill(flight(), departure - 1.minutes))
         assertFalse(shouldShowFlightStatusPill(flight("DEPARTED"), arrival + 48.hours + 1.minutes))
