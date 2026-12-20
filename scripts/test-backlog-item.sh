@@ -737,3 +737,24 @@ rm -f "$rules/status/TV-205.md"
 printf '**Status:** IMPLEMENTED\n\n## Open\n- not a ticket document\n' >"$rules/status/README.md"
 expect_rules 0
 echo "status rule tests passed"
+# A delivery prerequisite opens the research lanes; incomplete lane coverage does not reopen it.
+cat >>"$rules/backlog.md" <<'EOT'
+### TV-210 - Airport research fixture
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-fixture
+- **Run:** verify · Needs: web · Why: needs official sources.
+### TV-211 - Later airport research fixture
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-later
+- **Run:** verify · Needs: web · Why: needs official sources.
+EOT
+research_ready() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS=web \
+    bash "$root/scripts/backlog-item.sh" --ready low
+}
+printf '**Status:** IN_PROGRESS\n' >"$rules/status/TV-200.md"
+[[ "$(research_ready)" != *TV-210* ]] || { echo "FAIL research opened before foundation"; exit 1; }
+printf '**Status:** IMPLEMENTED\n' >"$rules/status/TV-200.md"
+ready="$(research_ready)"
+[[ "$ready" == *TV-210* && "$ready" == *TV-211* ]] || { echo "FAIL research not ready after foundation"; exit 1; }
+printf '**Status:** IN_PROGRESS\n' >"$rules/status/TV-211.md"
+[[ "$(research_ready)" == *TV-210* ]] || { echo "FAIL unfinished sibling blocked research"; exit 1; }
+echo "airport research dependency tests passed"
