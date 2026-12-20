@@ -436,20 +436,21 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
         // Frame only requested screenshots; the real pointer controls settle themselves.
         val frameMapEvidence = evidenceRequested("wrapped-studio-video-map-wide")
-        if (frameMapEvidence) page.locator("#motion-preview").scrollComposeIntoView()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
         if (frameMapEvidence) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            page.locator("#motion-details-toggle").clickComposeInMainList()
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-map-wide")
         }
+        // Details are scoped to one story, not one scene. Ordinary smoke runs can
+        // read the next scene without closing and reopening the same panel.
         page.locator("#motion-scene-next").clickComposeInMainList()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
+        if (frameMapEvidence) page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
-        val frameFlagsEvidence = evidenceRequested("wrapped-studio-video-flags-wide")
-        if (frameFlagsEvidence) page.locator("#motion-preview").scrollComposeIntoView()
-        page.locator("#motion-details-toggle").clickComposeInMainList()
-        if (frameFlagsEvidence) {
+        if (evidenceRequested("wrapped-studio-video-flags-wide")) {
+            page.locator("#motion-preview").scrollComposeIntoView()
+            page.locator("#motion-details-toggle").clickComposeInMainList()
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-flags-wide")
         }

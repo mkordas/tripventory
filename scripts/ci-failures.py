@@ -36,6 +36,7 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#discovery-sight-card",
     "#flight-origin-focus-ready",
     "#motion-keyboard",
+    "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
 PLAYWRIGHT_ID_WAIT = re.compile(

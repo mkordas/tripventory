@@ -251,6 +251,22 @@ else:
         self.assertEqual(len(result.stdout.splitlines()), 3)
         self.assertFalse(calls)
 
+    def test_logbook_quick_capture_timeout_uses_the_reviewed_static_control_id(self):
+        (self.directory / "TEST-logbook.xml").write_text(
+            """<testsuite>
+               <testcase classname="io.tripventory.e2e.LogbookWebE2ETest" name="quick capture after Back">
+                 <failure type="com.microsoft.playwright.TimeoutError">
+                   - waiting for locator('#quick-capture-add-flight-private') to be attached
+                   - waiting for locator('#quick-capture-add-flight') to be visible
+                 </failure>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("waiting for #quick-capture-add-flight to be visible", result.stdout)
+        self.assertNotIn("add-flight-private", result.stdout)
+        self.assertFalse(calls)
+
     def test_timeout_without_reviewed_selector_only_reports_its_own_kotlin_call_site(self):
         (self.directory / "TEST-explore.xml").write_text(
             """<testsuite>
