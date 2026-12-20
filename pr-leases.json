@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "owner": "dot-backlog-TV1015-delivery-scope-1797773968463",
+      "key": "pr:579",
+      "operation": "backlog-TV1015-delivery-scope",
+      "expectedHead": "849244d1e0d7e7a1ce52cc630a95f1abe715db3e",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:39:30.201Z",
+      "leaseUntil": "2026-12-20T13:59:30.201Z"
+    }
+  }
 }
