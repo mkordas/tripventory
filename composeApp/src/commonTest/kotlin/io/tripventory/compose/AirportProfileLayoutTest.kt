@@ -98,16 +98,29 @@ class AirportProfileLayoutTest {
         val counted = setOf("COMPLETED", "DIVERTED")
         assertEquals(
             listOf("f1"),
-            SavedFlightFilter(to = "FRA", statuses = counted, airportVisitKind = AirportVisitKind.STAY).apply(flights).map { it.id }
+            SavedFlightFilter(to = "FRA", statuses = counted, airportVisitKind = AirportVisitKind.TRANSIT).apply(flights).map { it.id }
         )
         assertEquals(
             listOf("f2"),
-            SavedFlightFilter(to = "KRK", statuses = counted, airportVisitKind = AirportVisitKind.TRANSIT).apply(flights).map { it.id }
+            SavedFlightFilter(to = "KRK", statuses = counted, airportVisitKind = AirportVisitKind.STAY).apply(flights).map { it.id }
         )
         assertEquals(
             listOf("f1"),
             SavedFlightFilter(from = "KRK", statuses = counted).apply(flights).map { it.id }
         )
+    }
+
+    @Test
+    fun `transit finds later completed departure after an earlier departure from the same airport`() {
+        val flights = listOf(
+            flight("early", "KRK", "FRA", "2020-03-01T08:00", departureInstant = "2020-03-01T08:00:00Z"),
+            flight("landing", "FRA", "KRK", "2020-03-01T10:00", departureInstant = "2020-03-01T10:00:00Z", arrivalInstant = "2020-03-01T12:00:00Z"),
+            flight("onward", "KRK", "WAW", "2020-03-01T14:00", departureInstant = "2020-03-01T14:00:00Z")
+        )
+        val filter = SavedFlightFilter(to = "KRK", airportVisitKind = AirportVisitKind.TRANSIT)
+        assertEquals(listOf("landing"), filter.apply(flights).map { it.id })
+        val tooLate = flights.last().copy(scheduledDepartureInstant = "2020-03-01T18:00:00Z")
+        assertEquals(emptyList(), filter.apply(flights.dropLast(1) + tooLate).map { it.id })
     }
 
     @Test

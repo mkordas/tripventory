@@ -1,5 +1,7 @@
 package io.tripventory.shared.domain
 
+import io.tripventory.shared.domain.SavedFlightFilter.Companion.fromIata
+import io.tripventory.shared.domain.SavedFlightFilter.Companion.toIata
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
@@ -79,7 +81,7 @@ data class SavedFlightFilter(
 
 private const val AIRPORT_TRANSIT_THRESHOLD_MILLIS = 6 * 60 * 60 * 1000L
 
-private fun airportNextDepartures(flights: List<SavedFlightOption>): Map<String, Long> =
+private fun airportNextDepartures(flights: List<SavedFlightOption>): Map<String, List<Long>> =
     flights.asSequence()
         .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
         .flatMap { flight ->
@@ -87,17 +89,22 @@ private fun airportNextDepartures(flights: List<SavedFlightOption>): Map<String,
             val millis = flight.departureMillis()
             if (airport.isBlank() || millis == null) emptySequence() else sequenceOf(airport to millis)
         }
-        .groupingBy { it.first }
-        .fold(Long.MAX_VALUE) { _, next, entry -> minOf(next, entry.second) }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, departures) -> departures.sorted() }
 
-private fun airportVisitKinds(flight: SavedFlightOption, nextDepartures: Map<String, Long>): Set<AirportVisitKind> {
+private fun airportVisitKinds(flight: SavedFlightOption, nextDepartures: Map<String, List<Long>>): Set<AirportVisitKind> {
     if (flight.status != "COMPLETED" && flight.status != "DIVERTED") return emptySet()
     val kinds = mutableSetOf<AirportVisitKind>()
     if (flight.fromIata().isNotBlank()) kinds += AirportVisitKind.TAKEOFF
     val arrivalAirport = flight.toIata()
     if (arrivalAirport.isBlank()) return kinds
     val arrivalMillis = flight.arrivalMillis()
-    val nextDeparture = nextDepartures[arrivalAirport]?.takeIf { it >= (arrivalMillis ?: Long.MIN_VALUE) }
+    val nextDeparture = arrivalMillis?.let { arrival ->
+        nextDepartures[arrivalAirport]?.let { times ->
+            val match = times.binarySearch(arrival)
+            times.getOrNull(if (match >= 0) match else -match - 1)
+        }
+    }
     kinds += if (arrivalMillis != null && nextDeparture != null &&
         nextDeparture - arrivalMillis < AIRPORT_TRANSIT_THRESHOLD_MILLIS
     ) AirportVisitKind.TRANSIT else AirportVisitKind.STAY
