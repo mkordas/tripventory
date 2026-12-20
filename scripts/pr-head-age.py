@@ -93,10 +93,11 @@ def commit_clock(repo, sha, *, allow_remote=True, deadline=None):
     return parse_time(data["commit"]["committer"]["date"])
 
 
-def inventory(pages, now, minutes, lookup):
+def pull_rows(pages, *, exact_base=False):
     if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
         raise ValueError("unexpected pull request pages")
     rows = {}
+    known_bases = {}
     for page in pages:
         for pr in page:
             number = pr["number"]
@@ -105,10 +106,29 @@ def inventory(pages, now, minutes, lookup):
             row = (pr["head"]["sha"], pr["base"]["ref"], pr["draft"])
             if not isinstance(row[1], str) or not row[1].strip() or type(row[2]) is not bool:
                 raise ValueError("invalid PR base or draft metadata")
+            if exact_base:
+                base_sha = pr["base"]["sha"]
+                if not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in (row[0], base_sha)):
+                    raise ValueError("invalid PR head or base SHA")
+                if known_bases.setdefault(row[1], base_sha) != base_sha:
+                    raise ValueError("base changed during enumeration")
+                row += (base_sha,)
             if number in rows and rows[number] != row:
                 raise ValueError("pull request changed during enumeration")
             rows[number] = row
+    return rows
 
+
+def roster(pages):
+    rows = pull_rows(pages, exact_base=True)
+    return {"total": len(rows), "prs": [
+        dict(number=n, head=head, base=base, draft=draft, base_sha=base_sha)
+        for n, (head, base, draft, base_sha) in sorted(rows.items())
+    ]}
+
+
+def inventory(pages, now, minutes, lookup):
+    rows = pull_rows(pages)
     known = {}
     overdue, unknown = [], []
     remote_unavailable = False
@@ -152,6 +172,7 @@ def main(argv=None):
     cli.add_argument("--repo", default="mkordas/tripventory", help="explicit GitHub owner/repository")
     cli.add_argument("--minutes", type=int, default=40, help="include commits at least this old (not time since push)")
     cli.add_argument("--timeout", type=int, default=120, help="total subprocess time budget in seconds")
+    cli.add_argument("--roster-only", action="store_true", help="list exact HEAD/base pairs and drafts without commit lookups")
     args = cli.parse_args(argv)
     if not REPO.fullmatch(args.repo) or args.minutes < 0 or args.timeout <= 0 or {".", ".."}.intersection(args.repo.split("/")):
         cli.error("expected a GitHub owner/repository, nonnegative threshold and positive timeout")
@@ -159,14 +180,17 @@ def main(argv=None):
         deadline = time.monotonic() + args.timeout
         pages = gh(f"repos/{args.repo}/pulls?state=open&per_page=100", paginated=True,
                    timeout=min(30, args.timeout))
-        now = utc_now()
-        result = inventory(pages, now, args.minutes,
-                           lambda sha, allow_remote: commit_clock(args.repo, sha, allow_remote=allow_remote, deadline=deadline))
+        if args.roster_only:
+            result = roster(pages)
+        else:
+            now = utc_now()
+            result = inventory(pages, now, args.minutes,
+                               lambda sha, allow_remote: commit_clock(args.repo, sha, allow_remote=allow_remote, deadline=deadline))
     except (GitHubUnavailable, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         print("PR head-age inventory unavailable; do not treat this as an empty queue.", file=sys.stderr)
         return 2
     print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
-    return 2 if result["unknown"] else 0
+    return 2 if result.get("unknown") else 0
 
 
 if __name__ == "__main__":

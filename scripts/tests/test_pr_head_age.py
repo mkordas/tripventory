@@ -23,6 +23,29 @@ def pr(number, sha, *, draft=False):
 
 
 class PullRequestHeadAgeTest(unittest.TestCase):
+    def test_roster_only_uses_one_paged_read_and_skips_commit_reads(self):
+        main = MODULE["main"]
+        first, second = pr(9, A, draft=True), pr(1, B)
+        first["base"]["sha"] = second["base"]["sha"] = C
+        stdout = StringIO()
+        with patch.dict(main.__globals__, {
+                "gh": lambda *_args, **_kw: [[first], [second]],
+                "commit_clock": lambda *_args, **_kw: self.fail("unexpected commit lookup"),
+        }), redirect_stdout(stdout):
+            self.assertEqual(main(["--roster-only"]), 0)
+        self.assertEqual(json.loads(stdout.getvalue()), {"total": 2, "prs": [
+            {"number": 1, "head": B, "base": "main", "draft": False, "base_sha": C},
+            {"number": 9, "head": A, "base": "main", "draft": True, "base_sha": C},
+        ]})
+
+    def test_roster_rejects_missing_or_moving_base(self):
+        first, second = pr(1, A), pr(2, B)
+        with self.assertRaises(KeyError):
+            MODULE["roster"]([[first]])
+        first["base"]["sha"], second["base"]["sha"] = B, C
+        with self.assertRaisesRegex(ValueError, "base changed"):
+            MODULE["roster"]([[first], [second]])
+
     def test_concatenated_rest_pages_use_only_supported_cli_flags(self):
         gh = MODULE["gh"]
         proc = subprocess.CompletedProcess("gh", 0, ' [{"number":1}][{"number":2}]\n [] ', "")
