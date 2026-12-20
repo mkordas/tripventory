@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:566": {
-      "owner": "dot-fix-and-verify-follow-on-contract-1797781491745",
-      "key": "pr:566",
-      "operation": "fix-and-verify-follow-on-contract",
-      "expectedHead": "8c74026c5dfe4c906907b7f3cda27a9c005d9919",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:44:54.672Z",
-      "leaseUntil": "2026-12-20T16:04:54.672Z"
-    }
-  }
+  "leases": {}
 }
