@@ -47,15 +47,22 @@ class AutoVisitApiIntegrationTest {
     fun clean() {
         jdbc.update("DELETE FROM auto_visit_receipt WHERE geo_entity_id = ?", placeId)
         jdbc.update("DELETE FROM auto_visit_suppression WHERE geo_entity_id = ?", placeId)
-        jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE geo_entity_id = ?)", placeId)
+        jdbc.update(
+            "DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE geo_entity_id = ?)",
+            placeId,
+        )
         jdbc.update("DELETE FROM visit_episode WHERE geo_entity_id = ?", placeId)
-        jdbc.update("DELETE FROM activity WHERE user_id = ? AND activity_type = 'VISIT'", demoUser)
+        jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_receipt WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", demoUser)
-        jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)", demoUser)
+        jdbc.update(
+            "DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)",
+            demoUser,
+        )
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
         jdbc.update(
             "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'",
