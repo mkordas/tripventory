@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:487": {
-      "owner": "dot:flight-copy-label-20261220",
-      "key": "pr:487",
-      "operation": "Clarify copy booking CTA and settle real pointer layout",
-      "expectedHead": "ed58e800a52da95b2e62af3a892d54368349def4",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T00:51:24.654Z",
-      "leaseUntil": "2026-12-20T01:11:24.654Z"
-    }
-  }
+  "leases": {}
 }
