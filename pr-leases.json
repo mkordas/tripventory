@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:605": {
+      "owner": "dot-app-perf-test-same-size-edit-1797787687993",
+      "key": "pr:605",
+      "operation": "app-perf-test-same-size-edit",
+      "expectedHead": "da5f02ed530281fa5a5e7764cdb1681af78dd296",
+      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "acquiredAt": "2026-12-20T17:28:09.929Z",
+      "leaseUntil": "2026-12-20T17:48:09.929Z"
+    }
+  }
 }
