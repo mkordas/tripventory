@@ -1,0 +1,16 @@
+{
+  "pr": 523,
+  "head": "23ec94c44ed5c5c0f5450113eb7a66386e202e06",
+  "revision": "23ec94c44ed5c5c0f5450113eb7a66386e202e06",
+  "spec": "awards-heading",
+  "views": [
+    "awards-heading-wide",
+    "awards-heading-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "awards-heading-wide": "desktop",
+    "awards-heading-phone": "mobile"
+  },
+  "key": "a881bd0a0b784b06"
+}
