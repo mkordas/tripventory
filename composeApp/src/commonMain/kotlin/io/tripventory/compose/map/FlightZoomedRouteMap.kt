@@ -94,34 +94,41 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     }
                 }
             }
-            if (allRings.isNotEmpty()) {
-                // Place labels next to the real projected endpoints; never fabricate a location.
-                // Very short/overlapping routes keep their dots and omit the labels.
-                val points = map.airports.map { (iata, coordinate) ->
-                    val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
-                    iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
-                }
-                val labelWidth = 56.dp * density.fontScale.coerceAtLeast(1f)
-                val minGap = with(density) { (labelWidth + 8.dp).toPx() }
-                val separated = points.size == 2 && labelWidth <= contentWidth / 2 && (abs(points[0].second.x - points[1].second.x) >= minGap || abs(points[0].second.y - points[1].second.y) >= minGap)
-                if (separated) points.forEach { (iata, point) ->
-                    val x = with(density) { point.x.toDp() }
-                    val y = with(density) { point.y.toDp() }
-                    Surface(
-                        modifier = Modifier.offset(
-                            x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
-                            y = (y + 8.dp).coerceIn(0.dp, (height - 32.dp * density.fontScale.coerceAtLeast(1f)).coerceAtLeast(0.dp))
-                        ).width(labelWidth).testTag("flight-map-label-$iata"),
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
-                    ) {
-                        Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
+            // Place labels next to the real projected endpoints; never fabricate a location.
+            // Very short/overlapping routes keep their dots and omit the labels.
+            val points = map.airports.map { (iata, coordinate) ->
+                val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
+                iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
+            }
+            val labelWidth = 56.dp * density.fontScale.coerceAtLeast(1f)
+            val minGap = with(density) { (labelWidth + 8.dp).toPx() }
+            val separated = flightEndpointLabelsFit(points.map { it.second }, with(density) { labelWidth.toPx() }, widthPx, minGap)
+            if (separated) points.forEach { (iata, point) ->
+                val x = with(density) { point.x.toDp() }
+                val y = with(density) { point.y.toDp() }
+                Surface(
+                    modifier = Modifier.offset(
+                        x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
+                        y = (y + 8.dp).coerceIn(0.dp, (height - 32.dp * density.fontScale.coerceAtLeast(1f)).coerceAtLeast(0.dp))
+                    ).width(labelWidth).testTag("flight-map-label-$iata"),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                ) {
+                    Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }
     } }
 }
+
+/** Route labels depend on actual projected endpoints, not on optional basemap geometry. */
+internal fun flightEndpointLabelsFit(
+    points: List<Offset>,
+    labelWidthPx: Float,
+    contentWidthPx: Float,
+    minGapPx: Float,
+): Boolean = points.size == 2 && labelWidthPx <= contentWidthPx / 2 &&
+    (abs(points[0].x - points[1].x) >= minGapPx || abs(points[0].y - points[1].y) >= minGapPx)
 
 /** A single segment has a known direction, unlike an aggregated bidirectional map.
  * Keep the departure outlined and the arrival solid; use a chevron following the actual projected arc.
