@@ -1,4 +1,68 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:587": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:587",
+      "operation": "rating-calibration",
+      "expectedHead": "1636e67a8030895d67efd4a11271c0cb4dd898b3",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:588": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:588",
+      "operation": "rating-calibration",
+      "expectedHead": "9f101c55297523a9bd1183f2eceb06538aad8316",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:589": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:589",
+      "operation": "rating-calibration",
+      "expectedHead": "45e75b25d738a9dfd7de90de0b9ee8a50158d5b8",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:591": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:591",
+      "operation": "rating-calibration",
+      "expectedHead": "993868741eabd9ea8fa0579bbd090dba2baa4a7d",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:592": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:592",
+      "operation": "rating-calibration",
+      "expectedHead": "8f5b2d1a190429d153c43491daecf04751c7fcee",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:593": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:593",
+      "operation": "rating-calibration",
+      "expectedHead": "d136c0352b428b0bd492d2eb70090781bec536d7",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    },
+    "pr:594": {
+      "owner": "dot-r5-1797792437117",
+      "key": "pr:594",
+      "operation": "rating-calibration",
+      "expectedHead": "efee06e5a0bb61ab2ba1ea54269371e9eec18452",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T18:47:25.548Z",
+      "leaseUntil": "2026-12-20T19:07:25.548Z"
+    }
+  }
 }
