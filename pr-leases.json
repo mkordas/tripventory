@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:494": {
+      "owner": "dot-repair pinned Cloud Run scaling schema-1797749742084",
+      "key": "pr:494",
+      "operation": "repair pinned Cloud Run scaling schema",
+      "expectedHead": "3f4abf510a78684d79850a9107d573128bb2e9ed",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:55:44.021Z",
+      "leaseUntil": "2026-12-20T07:15:44.021Z"
+    }
+  }
 }
