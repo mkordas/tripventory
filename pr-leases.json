@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:528": {
+      "owner": "dot-prove-airport-research-capability-and-self-url-1797748405120",
+      "key": "pr:528",
+      "operation": "prove-airport-research-capability-and-self-url",
+      "expectedHead": "0c6e94534227f90352e563403613aacdc652f097",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:33:27.010Z",
+      "leaseUntil": "2026-12-20T06:53:27.010Z"
+    }
+  }
 }
