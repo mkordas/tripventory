@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:572": {
-      "owner": "dot-visual-settings-dialog-clip-1797772099003",
-      "key": "pr:572",
-      "operation": "visual-settings-dialog-clip",
-      "expectedHead": "7c5bb25418a5cc5f129c9a45fba66c9c2a190530",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:08:20.691Z",
-      "leaseUntil": "2026-12-20T13:28:20.691Z"
-    }
-  }
+  "leases": {}
 }
