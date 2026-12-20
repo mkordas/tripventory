@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:523": {
+      "owner": "dot-fix-requested-explore-ci-1797755727430",
+      "key": "pr:523",
+      "operation": "fix-requested-explore-ci",
+      "expectedHead": "96956ea6ef66ae6cd7e4d26c55461cffa6ebf4fd",
+      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
+      "acquiredAt": "2026-12-20T08:35:30.160Z",
+      "leaseUntil": "2026-12-20T08:55:30.160Z"
+    }
+  }
 }
