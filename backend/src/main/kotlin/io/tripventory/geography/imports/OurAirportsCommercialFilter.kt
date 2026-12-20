@@ -1,8 +1,10 @@
 package io.tripventory.geography.imports
 
 import io.tripventory.imports.domain.Rfc4180Parser
+import io.tripventory.geography.application.AirportPassengerCatalog
 import io.tripventory.geography.application.AirportVaultCatalog
 import io.tripventory.geography.application.HistoricalIataCodeCatalog
+import io.tripventory.geography.application.PassengerMetric
 
 /**
  * Keeps the commercial and scheduled-service airports of an OurAirports `airports.csv` and drops everything else
@@ -31,6 +33,22 @@ object OurAirportsCommercialFilter {
     internal fun isFormerCivilReference(ident: String, type: String, scheduledService: String): Boolean =
         type.equals("small_airport", true) && scheduledService.equals("no", true) && ident.uppercase() in formerCivilIdents
 
+    /** IATA codes with a verified commercial enplanement count (FAA CY reporting year), from the reviewed catalogue. */
+    private val verifiedEnplanementIata by lazy {
+        AirportPassengerCatalog.parse(read("airport-passengers.tsv"))
+            .filter { it.metric == PassengerMetric.ENPLANEMENTS }
+            .map { it.iataCode.uppercase() }
+            .toSet()
+    }
+
+    /**
+     * A small airport that OurAirports leaves unscheduled still counts as commercial when a reviewed source records
+     * verified commercial enplanements for its IATA code. The code must be unique in the whole CSV, so admitting the row
+     * cannot strip the IATA code from an existing airport in the importer's duplicate check.
+     */
+    internal fun hasVerifiedCommercialTraffic(type: String, iata: String, iataUniqueInCsv: Boolean): Boolean =
+        type.equals("small_airport", true) && iataUniqueInCsv && iata.uppercase() in verifiedEnplanementIata
+
     fun commercialAirportsCsv(csv: String): String {
         val records = Rfc4180Parser.parse(csv)
         require(records.isNotEmpty()) { "Airport CSV is empty" }
@@ -40,13 +58,19 @@ object OurAirportsCommercialFilter {
         val gpsIndex = header.indexOf("gps_code")
         val typeIndex = header.indexOf("type")
         val scheduledIndex = header.indexOf("scheduled_service")
+        val iataIndex = header.indexOf("iata_code")
         require(typeIndex >= 0 && scheduledIndex >= 0) { "Airport CSV is missing the type or scheduled_service column" }
+        val iataCounts = if (iataIndex < 0) emptyMap() else records.drop(1)
+            .mapNotNull { it.values.getOrNull(iataIndex)?.trim()?.uppercase()?.takeIf(String::isNotEmpty) }
+            .groupingBy { it }.eachCount()
 
         val out = StringBuilder()
         out.append(records.first().values.toCsvLine())
         records.drop(1).forEach { row ->
             val type = row.values.getOrNull(typeIndex)?.trim()?.lowercase().orEmpty()
             val scheduled = row.values.getOrNull(scheduledIndex)?.trim()?.equals("yes", ignoreCase = true) == true
+            val iata = row.values.getOrNull(iataIndex)?.trim()?.uppercase().orEmpty()
+            val verifiedTraffic = hasVerifiedCommercialTraffic(type, iata, iataCounts[iata] == 1)
             val historic = type == "closed" && historicAirports.any { (ident, name) ->
                 (ident != null && (ident.equals(row.values.getOrNull(identIndex)?.trim(), true) ||
                     ident.equals(row.values.getOrNull(gpsIndex)?.trim(), true))) ||
@@ -57,7 +81,7 @@ object OurAirportsCommercialFilter {
                 type,
                 row.values.getOrNull(scheduledIndex)?.trim().orEmpty()
             )
-            val keep = historic || formerCivil || type in commercialTypes || (scheduled && type == "small_airport")
+            val keep = historic || formerCivil || type in commercialTypes || (scheduled && type == "small_airport") || verifiedTraffic
             if (keep) out.append(row.values.toCsvLine())
         }
         require(out.count { it == '\n' } > 1) { "No commercial or scheduled-service airports found in the airport CSV (is the file complete?)" }
