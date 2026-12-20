@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:580": {
+      "owner": "dot-polish-copy-only-active-attraction-contract-1797785004941",
+      "key": "pr:580",
+      "operation": "polish-copy-only-active-attraction-contract",
+      "expectedHead": "d362ef52fd6161312c32d341ae4f70ddca50447b",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:43:26.679Z",
+      "leaseUntil": "2026-12-20T17:03:26.679Z"
+    }
+  }
 }
