@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "dot-interaction-record-exact-clipboard-pending-retry-1797782904633",
+      "key": "pr:604",
+      "operation": "interaction-record-exact-clipboard-pending-retry",
+      "expectedHead": "8dcbaab6a2d284dabf977c6ccfe4efd7ec031e14",
+      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
+      "acquiredAt": "2026-12-20T16:08:26.590Z",
+      "leaseUntil": "2026-12-20T16:28:26.590Z"
+    }
+  }
 }
