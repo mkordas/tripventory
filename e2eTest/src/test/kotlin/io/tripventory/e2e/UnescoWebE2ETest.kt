@@ -638,6 +638,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Explore shows a nearby place after a one-shot browser location grant`() = withFailureArtifact {
         org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium")
+        // Other smoke cases deliberately mark the Taj Mahal visited. This scenario starts unvisited.
+        resetDemoTravelData()
         page.setViewportSize(1440, 1000)
         // Public fixture near the Taj Mahal; do not use the test runner's or owner's location.
         context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
