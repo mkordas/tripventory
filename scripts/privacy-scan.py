@@ -26,11 +26,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOW_PATH = "scripts/privacy-scan-allow.txt"
-# Platform addresses that are always repository metadata; used only while the base has no allow file.
+# Platform addresses that are always repository metadata; always applied, whatever the allow file says.
 PLATFORM_RULES = [
     re.compile(r"noreply@(?:anthropic\.com|github\.com)"),
     re.compile(r"\d+\+[\w.-]+@users\.noreply\.github\.com"),
 ]
+# An entry a branch may add: one exact sample literal, a Kotlin keyword qualifier (`this` or `super`) with a dotted domain,
+# with every dot escaped. Anything broader (wildcards, classes, plain local parts) is rejected from a branch.
+PR_ENTRY = re.compile(r"`\?(?:this|super)@[A-Za-z0-9-]+(?:\\\.[A-Za-z0-9-]+)+")
 # The test file names deliberately fake samples; it is the only file exempt from scanning.
 SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
 
@@ -225,15 +228,28 @@ def main(argv=None):
     # Rules come only from the base revision, so a change can never allow its own values. While the base has no allow
     # file, only the built-in platform rules apply; a PR that introduces the file does not get to use it.
     allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
-    try:
-        if allow.returncode:
-            rules = list(PLATFORM_RULES)
-        else:
-            rules = load_allow(allow.stdout.decode("utf-8", errors="replace"))
-    except re.error:
-        # Report the file, never the rule text.
-        print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)
-        return 2
+    rules = list(PLATFORM_RULES)
+    if allow.returncode == 0:
+        try:
+            rules += load_allow(allow.stdout.decode("utf-8", errors="replace"))
+        except re.error:
+            # Report the file, never the rule text.
+            print(f"FAILED privacy scan: an invalid rule in {ALLOW_PATH} on the base; fix it there.", file=sys.stderr)
+            return 2
+    # The PR may add exceptions in its own file, but only exact sample literals of the PR_ENTRY form (see above).
+    # Any other new line fails closed, so the file cannot be used to allow arbitrary personal values.
+    head = git(repo, "show", f"HEAD:{ALLOW_PATH}")
+    if head.returncode == 0:
+        base_lines = set(allow.stdout.decode("utf-8", errors="replace").splitlines()) if allow.returncode == 0 else set()
+        for raw in head.stdout.decode("utf-8", errors="replace").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or line in base_lines:
+                continue
+            if not PR_ENTRY.fullmatch(line):
+                print(f"FAILED privacy scan: a new entry in {ALLOW_PATH} is not an exact sample literal; "
+                      "only `?this@<domain> and `?super@<domain> samples are accepted from a branch.", file=sys.stderr)
+                return 2
+            rules.append(re.compile(line))
     try:
         findings = scan_history(repo, args.base, rules)
     except IncompleteHistory as error:

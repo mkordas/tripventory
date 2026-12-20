@@ -350,7 +350,9 @@ class EndToEndTests(unittest.TestCase):
             {"scripts/privacy-scan-allow.txt": ".+@.+\n", "fixture.txt": "contact jan@" + REAL_DOMAIN + "\n"},
         )
         result = self._cli(repo)
-        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        # A branch may add only exact sample literals; a broad rule fails closed rather than allowing the value.
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
 
     def test_while_the_base_has_no_allow_file_only_built_in_platform_rules_apply(self):
         # Self-allow hole: a PR that adds the allow file must not be able to allow its own personal value.
@@ -360,8 +362,30 @@ class EndToEndTests(unittest.TestCase):
              "scripts/privacy-scan-allow.txt": ".+@.+\n"},
         )
         result = self._cli(repo)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_a_branch_may_add_an_exact_keyword_sample_literal(self):
+        # The sample literal is allowed; a real-looking address in the same commit is still reported.
+        repo = self._repo(
+            {"a.txt": "base\n"},
+            {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
+             "docs.txt": "see `this@gmail.com` as a sample\n"},
+        )
+        self.assertEqual(0, self._cli(repo).returncode)
+        repo = self._repo(
+            {"a.txt": "base\n"},
+            {"scripts/privacy-scan-allow.txt": "`?this@gmail\\.com\n",
+             "docs.txt": "contact jan@" + REAL_DOMAIN + "\n"},
+        )
+        result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_a_branch_entry_that_is_not_an_exact_keyword_literal_fails_closed(self):
+        for entry in ["jan@gmail\\.com\n", "`?this@.+\n", "`?this@gmail\\.(?:com|org)\n"]:
+            repo = self._repo({"a.txt": "base\n"}, {"scripts/privacy-scan-allow.txt": entry})
+            self.assertEqual(2, self._cli(repo).returncode, entry)
 
     def test_while_the_base_has_no_allow_file_platform_noreply_still_passes(self):
         repo = self._repo(
