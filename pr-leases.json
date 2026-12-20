@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:579": {
-      "owner": "dot-record-capital-runtime-acceptance-1797771440975",
-      "key": "pr:579",
-      "operation": "record-capital-runtime-acceptance",
-      "expectedHead": "74990c3451f8f579624c9e1ac517ca52b5612425",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:57:22.686Z",
-      "leaseUntil": "2026-12-20T13:17:22.686Z"
-    }
-  }
+  "leases": {}
 }
