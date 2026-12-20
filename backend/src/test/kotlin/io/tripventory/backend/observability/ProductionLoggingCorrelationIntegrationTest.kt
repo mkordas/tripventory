@@ -117,6 +117,7 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         assertEquals(requestId, lineFor(output, requestId, "GET /test/fail 500 ")["requestId"].asText())
         assertEquals(requestId, lineFor(output, requestId, "Unhandled API error")["requestId"].asText())
+        assertEquals(1, ecsOutput(output).count { it["requestId"]?.asText() == requestId && messageOf(it)?.startsWith("GET ") == true }, "exactly one access line per request")
         assertFalse(output.all.contains("secret-query-value"), "query string must never be logged")
     }
 
@@ -131,6 +132,20 @@ class ProductionLoggingCorrelationIntegrationTest {
         val access = lineFor(output, requestId, "GET /test/snap/")
         assertTrue(Regex("GET /test/snap/\\[redacted-token] 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
         assertFalse(output.all.contains(token), "share token leaked into the log")
+    }
+
+    @Test
+    fun personalDataInThePathNeverReachesTheAccessLine(output: CapturedOutput) {
+        val requestId = UUID.randomUUID().toString()
+
+        val response = get("/test/snap/john%40example.com+50.0755381%2C14.4378001+PNR%20ABC123", requestId)
+
+        assertEquals(200, response.statusCode())
+        val access = lineFor(output, requestId, "GET /test/snap/")
+        assertTrue(messageOf(access)!!.contains("[redacted-email]"), messageOf(access))
+        listOf("john%40example.com", "50.0755381", "14.4378001", "ABC123").forEach { secret ->
+            assertFalse(output.all.contains(secret), "leaked $secret into the log")
+        }
     }
 
     @Test

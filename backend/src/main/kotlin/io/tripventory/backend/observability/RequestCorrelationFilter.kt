@@ -44,7 +44,11 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         } finally {
             if (request.dispatcherType == DispatcherType.REQUEST) {
                 if (request.isAsyncStarted) {
-                    request.asyncContext.addListener(AccessLogListener(requestId, response, started))
+                    // The async context can complete before this line runs; then no listener can fire, so log now.
+                    val attached = runCatching { request.asyncContext.addListener(AccessLogListener(requestId, response, started)) }
+                    if (attached.isFailure) {
+                        logAccess(requestId, request, response.status, failure, started)
+                    }
                 } else {
                     logAccess(requestId, request, response.status, failure, started)
                 }

@@ -27,40 +27,67 @@ class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer
     }
 }
 
-/** Pure text redaction, shared by the JSON customizer, the access line and the tests. */
+/**
+ * Pure text redaction, shared by the JSON customizer, the access line and the tests.
+ * Patterns cover raw and percent-encoded forms, because request paths are logged raw.
+ * Rules are applied in order; each one replaces only what it matches.
+ */
 object PiiRedactor {
     private const val REDACTED_EMAIL = "[redacted-email]"
     private const val REDACTED_TOKEN = "[redacted-token]"
     private const val REDACTED_COORDINATES = "[redacted-coordinates]"
+    private const val REDACTED_BOOKING = "[redacted]"
 
-    /** Public share links use this prefix; percent-encoded forms in a path are covered too. */
-    private val SHARE_TOKEN = Regex("""tvs(?:_|%5[Ff])snap(?:_|%5[Ff])[A-Za-z0-9_%-]+""")
-    private val BEARER = Regex("""(?i)\bBearer\s+["']?[A-Za-z0-9._~+/=:-]+["']?""")
+    // Separators between values: plain punctuation, "+" and "/" (paths), and their percent-encoded forms.
+    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20)|2[cC]|26)"""
+    private const val SEPARATOR = """(?:\s|,|;|&|\+|/|\||$ENCODED_SEPARATOR)+"""
+    private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
+    private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
+    private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
+    private const val DECIMAL_COMMA = """-?\d{1,3},\d{4,}"""
 
-    // Unicode letters and digits: the app is bilingual PL/EN, so local parts such as "michał.kowalski" must not leak.
-    private val EMAIL = Regex("""[\p{L}\p{N}._%+'!#$*^`{|}~-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}""")
+    /** Public share links and similar bearer-like tokens, raw or percent-encoded, with any case. */
+    private val SHARE_TOKEN = Regex("""(?i)\b(?:tvs_snap|tvs|share|snap)(?:_|%5F)[A-Za-z0-9_%-]{20,}""")
+    private val BEARER = Regex("""(?i)\bBearer(?:\s+|:\s*)["']?[A-Za-z0-9._~+/=:%-]+["']?""")
 
-    // Two decimal coordinates joined by comma, semicolon, ampersand, space, encoded comma or space, with optional
-    // labels ("lat", "lon=", "lon:"), degree signs and compass letters.
-    private val COORDINATE = """-?\d{1,3}\.\d{3,}(?:\s*°)?(?:\s*[NSEW]\b)?"""
-    private val COORDINATES = Regex(
-        """(?<![\d.])$COORDINATE(?:(?:\s|,|;|&|%(?:25)?2[cC]|%26|%20)+(?:[A-Za-z]{1,12}\s*[=:]?\s*)?$COORDINATE)"""
+    // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.
+    private val EMAIL = Regex("""[\p{L}\p{N}._%+'!#$*^`{|}~-]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}""")
+
+    // Decimal pairs: separator, optional labels after either value, degree signs and compass letters.
+    private val DECIMAL_PAIR = Regex(
+        """(?<![\d.])$DECIMAL$DEGREES(?:\s*(?<![\p{L}])[A-Za-z]{1,12}(?![\p{L}]))?$SEPARATOR$LABEL?$DECIMAL$DEGREES"""
     )
 
-    // Booking references after "PNR", with an optional label word and common separators, including quotes and brackets.
+    // Decimal-comma pairs need four or more decimals, so "1,000 2,000" (thousands) is not touched.
+    private val DECIMAL_COMMA_PAIR = Regex(
+        """(?<![\d,])$DECIMAL_COMMA$DEGREES(?:\s*[;|]\s*|\s+|\s*,\s+)$DECIMAL_COMMA$DEGREES"""
+    )
+
+    // A single latitude or longitude value with its own label (English and Polish), raw or percent-encoded.
+    private val LABELLED_COORDINATE = Regex(
+        """(?iu)((?<![\p{L}])(?:lat|latitude|lon|lng|long|longitude|szerokość|długość)(?![\p{L}])\s*(?:[=:]|%3[Dd]|%3[Aa])?\s*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
+    )
+
+    // Booking references after "PNR": optional label word, any common separator (including brackets, quotes,
+    // guillemets, "_" and percent-encoded forms), then exactly six alphanumerics. "PNRABC123" is covered too.
     private val PNR = Regex(
-        """(?i)(\bPNR\b(?:[\s:=#/.'"‘’“”(-]*(?:reference|code|number|ref|no|nr)\b)?[\s:=#/.'"‘’“”(-]*)[A-Z0-9]{6}\b"""
+        """(?i)(\bPNR(?:[\s:=#/.'"‘’“”„«»\[\](){}_+|-]|%(?:20|3[AaDd]|5[BbDd]|22|27|2[Bb]|5[Ff]))*""" +
+            """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is)""" +
+            """(?![A-Za-z0-9])(?:[\s:=#/.'"‘’“”„«»\[\](){}_+|-]|%(?:20|3[AaDd]|5[BbDd]|22|27|2[Bb]|5[Ff]))*)?)""" +
+            """[A-Z0-9]{6}(?![A-Za-z0-9])"""
     )
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
-    private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])""")
+    private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")
 
     fun redact(text: String): String {
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)
         result = BEARER.replace(result, "Bearer [redacted]")
         result = EMAIL.replace(result, REDACTED_EMAIL)
-        result = COORDINATES.replace(result, REDACTED_COORDINATES)
-        result = PNR.replace(result) { match -> match.groupValues[1] + "[redacted]" }
+        result = DECIMAL_PAIR.replace(result, REDACTED_COORDINATES)
+        result = DECIMAL_COMMA_PAIR.replace(result, REDACTED_COORDINATES)
+        result = LABELLED_COORDINATE.replace(result) { match -> match.groupValues[1] + REDACTED_COORDINATES }
+        result = PNR.replace(result) { match -> match.groupValues[1] + REDACTED_BOOKING }
         result = BASE64URL_43.replace(result) { match ->
             val value = match.value
             if (value.any { it.isUpperCase() } && value.any { it.isLowerCase() } && value.any { it.isDigit() }) {

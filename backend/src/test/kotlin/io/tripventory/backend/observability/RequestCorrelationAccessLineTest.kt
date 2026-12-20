@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.mock.web.MockAsyncContext
+import jakarta.servlet.AsyncListener
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 
@@ -72,5 +73,25 @@ class RequestCorrelationAccessLineTest {
 
         assertFalse(access().single().contains("secret-value"))
         assertTrue(access().single().startsWith("GET /p 200 "))
+    }
+
+    @Test
+    fun asyncContextCompletedBeforeListenerAttachLogsImmediately() {
+        val request = MockHttpServletRequest("GET", "/race").apply { isAsyncSupported = true }
+        val response = MockHttpServletResponse()
+        val completed = object : MockAsyncContext(request, response) {
+            override fun addListener(listener: AsyncListener) {
+                throw IllegalStateException("already completed")
+            }
+        }
+        val chain = FilterChain { req, _ ->
+            (req as MockHttpServletRequest).setAsyncContext(completed)
+            req.setAsyncStarted(true)
+        }
+
+        filter.doFilter(request, response, chain)
+
+        assertEquals(1, access().size)
+        assertTrue(access().single().startsWith("GET /race 200 "), access().single())
     }
 }

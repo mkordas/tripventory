@@ -1,0 +1,127 @@
+package io.tripventory.backend.observability
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.stream.Stream
+
+/**
+ * Adversarial regression table for the redactor. Each row is raw text plus the secret fragments that must not survive.
+ * Synthetic data only: example domains, synthetic booking references, and a made-up share token.
+ */
+class PiiRedactionRegressionTest {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("io.tripventory.backend.observability.PiiRedactionRegressionTest#leakCases")
+    fun leakingFormsAreRedacted(input: String, secrets: List<String>) {
+        val output = PiiRedactor.redact(input)
+        secrets.forEach { secret -> assertFalse(output.contains(secret), "leaked '$secret' in '$output' (input: $input)") }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = [
+        "3f1c2a9e-8b7d-4e6f-9a0b-1c2d3e4f5a6b",
+        "io.tripventory.visits.VisitRepository.kt:42",
+        "at io.tripventory.visits.VisitRepository.load(VisitRepository.kt:42)",
+        "latitude is required",
+        "1.5 2.25",
+        "1,000 2,000",
+        "version 2.4.1",
+        "GET /api/v1/trips/3f1c2a9e-8b7d-4e6f-9a0b-1c2d3e4f5a6b 200"
+    ])
+    fun ordinaryTextIsKept(input: String) {
+        assertEquals(input, PiiRedactor.redact(input))
+    }
+
+    @Test
+    fun redactionIsStableUnderConcurrentUse() {
+        val inputs = leakCases().map { it.get()[0] as String }.toList()
+        val expected = inputs.map(PiiRedactor::redact)
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val results = (1..8).map { pool.submit(Callable { inputs.map(PiiRedactor::redact) }) }.map { it.get() }
+            results.forEach { assertEquals(expected, it) }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    companion object {
+    private const val TOKEN = "Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
+
+    @JvmStatic
+    fun leakCases(): Stream<Arguments> = listOf(
+        // E-mail: plain, percent-encoded "@" in paths, Unicode and unusual local parts
+        "contact jan.kowalski@example.org" to listOf("jan.kowalski@example.org"),
+        "GET /u/john%40example.com/trips" to listOf("john%40example.com"),
+        "Jan.Kowalski+tag@Example.COM" to listOf("Jan.Kowalski", "Example.COM"),
+        "o'brien@example.com" to listOf("o'brien"),
+        "michał.kowalski@przykład.pl" to listOf("michał.kowalski"),
+        // Bearer tokens
+        "Bearer abc.def.ghi" to listOf("abc.def.ghi"),
+        "bearer:abc.def" to listOf("abc.def"),
+        "Bearer \"abc.def.ghi\"" to listOf("abc.def.ghi"),
+        "Bearer abc%2Bdef" to listOf("abc%2Bdef"),
+        // Share tokens: prefixes, cases, separators and percent-encoded underscores
+        "tvs_snap_$TOKEN" to listOf(TOKEN),
+        "/s/tvs%5Fsnap%5F$TOKEN" to listOf(TOKEN),
+        "share_$TOKEN" to listOf(TOKEN),
+        "snap_$TOKEN" to listOf(TOKEN),
+        "TVS_SNAP_$TOKEN" to listOf(TOKEN),
+        "key=$TOKEN" to listOf(TOKEN),
+        // Decimal pairs: comma, semicolon, ampersand, space, plus, path, encoded forms, labels, degrees
+        "50.0755381,14.4378001" to listOf("50.0755381", "14.4378001"),
+        "50.0755381 14.4378001" to listOf("50.0755381", "14.4378001"),
+        "50.0755381+14.4378001" to listOf("50.0755381", "14.4378001"),
+        "/map/50.0755381/14.4378001" to listOf("50.0755381", "14.4378001"),
+        "lat=48.8566&lon=2.3522" to listOf("48.8566", "2.3522"),
+        "lat: 50.0755381, lon: 14.4378001" to listOf("50.0755381", "14.4378001"),
+        "lat 48.8566 lon 2.3522" to listOf("48.8566", "2.3522"),
+        "50.0755381 lat, 14.4378001 lon" to listOf("50.0755381", "14.4378001"),
+        "48.8566°N, 2.3522°E" to listOf("48.8566", "2.3522"),
+        "48.8566°n, 2.3522°e" to listOf("48.8566", "2.3522"),
+        "48.85661%2C2.35222" to listOf("48.85661", "2.35222"),
+        "48.85661%2c2.35222" to listOf("48.85661", "2.35222"),
+        "48.85661%252C2.35222" to listOf("48.85661", "2.35222"),
+        "48.85661%2C%202.35222" to listOf("48.85661", "2.35222"),
+        "lat%3D50.0755381" to listOf("50.0755381"),
+        // Decimal-comma pairs (four or more decimals)
+        "50,0755 14,4378" to listOf("50,0755", "14,4378"),
+        "50,0755; 14,4378" to listOf("50,0755", "14,4378"),
+        "50,0755, 14,4378" to listOf("50,0755", "14,4378"),
+        // Individually labelled values, English and Polish
+        "latitude=50.0755381" to listOf("50.0755381"),
+        "longitude: 14.4378001" to listOf("14.4378001"),
+        "szerokość: 50.0755381" to listOf("50.0755381"),
+        "Długość 14.4378001" to listOf("14.4378001"),
+        "lat%3D50.0755381" to listOf("50.0755381"),
+        // Booking references: label words, separators, brackets, quotes, Polish labels, no separator
+        "PNR ABC123" to listOf("ABC123"),
+        "PNR booking ABC123" to listOf("ABC123"),
+        "PNR locator ABC123" to listOf("ABC123"),
+        "PNR confirmation: ABC123" to listOf("ABC123"),
+        "PNR reference XYZ789" to listOf("XYZ789"),
+        "pnr ref ABC123" to listOf("ABC123"),
+        "PNR code ABC123" to listOf("ABC123"),
+        "PNR kod ABC123" to listOf("ABC123"),
+        "PNR numer: ABC123" to listOf("ABC123"),
+        "PNR is ABC123" to listOf("ABC123"),
+        "PNR [ABC123]" to listOf("ABC123"),
+        "PNR:[ABC123]" to listOf("ABC123"),
+        "PNR „ABC123”" to listOf("ABC123"),
+        "PNR «ABC123»" to listOf("ABC123"),
+        "PNR_ABC123" to listOf("ABC123"),
+        "PNRABC123" to listOf("ABC123"),
+        "PNR.ABC123" to listOf("ABC123"),
+        "PNR%3AABC123" to listOf("ABC123"),
+        "PNR(ABC123)" to listOf("ABC123"),
+        "PNR ‘ABC123’" to listOf("ABC123"),
+        "PNR/ABC123" to listOf("ABC123")
+    ).map { (input, secrets) -> Arguments.of(input, secrets) }.stream()
+}
+}
