@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:513": {
-      "owner": "dot-enforce-auto-visit-time-and-revocation-1797779532710",
-      "key": "pr:513",
-      "operation": "enforce-auto-visit-time-and-revocation",
-      "expectedHead": "3bc096d9ebb30e25d4bfc49d94749bd54a294321",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:12:14.553Z",
-      "leaseUntil": "2026-12-20T15:32:14.553Z"
-    }
-  }
+  "leases": {}
 }
