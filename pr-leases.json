@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "dot-test-engineering-1797784885246",
-      "key": "new:backlog-readiness",
-      "operation": "docs(backlog): record merged date-only flight evidence",
-      "expectedHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
-      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
-      "acquiredAt": "2026-12-20T16:41:26.845Z",
-      "leaseUntil": "2026-12-20T17:01:26.845Z"
-    }
-  }
+  "leases": {}
 }
