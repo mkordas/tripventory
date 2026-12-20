@@ -21,6 +21,20 @@ class ExportAirportPoolTest(unittest.TestCase):
         excluded = {a["iataCode"] for a in snapshot["airports"]} - set(iatas)
         self.assertEqual({"COM", "VLT", "CLS", "NOT", "NON"}, excluded)
 
+    def test_duplicate_eligible_codes_cannot_add_two_rows_for_one_airport(self):
+        snapshot = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        eligible = next(a for a in snapshot["airports"] if a["iataCode"] == "MYT")
+        snapshot["airports"].append({**eligible, "name": "Duplicate airport entry"})
+        with self.assertRaisesRegex(ValueError, "duplicate eligible airport IATA code: MYT"):
+            pool.pool_rows(snapshot)
+
+    def test_noncanonical_eligible_iata_is_rejected(self):
+        snapshot = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        eligible = next(a for a in snapshot["airports"] if a["iataCode"] == "MYT")
+        for value in (None, "myt", "MY12"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "three-letter airport IATA"):
+                pool.pool_rows({"airports": [{**eligible, "iataCode": value}]})
+
     def test_render_header_contains_date(self):
         text = pool.render_tsv([{
             "iata": "AAA", "name": "A", "country": "X", "passengers": "1",

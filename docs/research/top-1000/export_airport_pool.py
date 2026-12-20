@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -20,6 +21,7 @@ def _traits(airport: dict) -> list[str]:
 
 def pool_rows(snapshot: dict) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
+    seen_iata: set[str] = set()
     for airport in snapshot.get("airports") or []:
         tier = airport.get("rarityTier")
         if tier not in POOL_TIERS:
@@ -31,9 +33,15 @@ def pool_rows(snapshot: dict) -> list[dict[str, str]]:
         traits = _traits(airport)
         if not traits:
             continue
+        iata = airport.get("iataCode")
+        if not isinstance(iata, str) or not re.fullmatch(r"[A-Z]{3}", iata):
+            raise ValueError(f"expected a canonical three-letter airport IATA code: {iata!r}")
+        if iata in seen_iata:
+            raise ValueError(f"duplicate eligible airport IATA code: {iata}")
+        seen_iata.add(iata)
         pax = airport.get("annualPassengers")
         rows.append({
-            "iata": airport["iataCode"],
+            "iata": iata,
             "name": airport["name"],
             "country": airport.get("countryName") or "",
             "passengers": "" if pax is None else str(pax),
