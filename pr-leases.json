@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:529": {
+      "owner": "dot-compile-scoped-passenger-test-1797780936350",
+      "key": "pr:529",
+      "operation": "compile-scoped-passenger-test",
+      "expectedHead": "620fa80426836d1c8164863b4ae06a5f96d15691",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:35:38.397Z",
+      "leaseUntil": "2026-12-20T15:55:38.397Z"
+    }
+  }
 }
