@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:640": {
+      "owner": "deep-2232-check-changed-1797805933511",
+      "key": "pr:640",
+      "operation": "deep-2232-check-changed",
+      "expectedHead": "ff18ecbbdea0fbd133095b18391c9fb640fb1ea0",
+      "baseHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "acquiredAt": "2026-12-20T22:32:15.656Z",
+      "leaseUntil": "2026-12-20T22:52:15.656Z"
+    }
+  }
 }
