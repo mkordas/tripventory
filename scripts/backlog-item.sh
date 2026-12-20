@@ -596,7 +596,8 @@ def names_external_dependency(line, ticket_id):
         re.IGNORECASE,
     )
     for match in STATUS_EXTERNAL.finditer(line):
-        value = (match.group(1) or match.group()).strip("<>")
+        # Markup around the value (autolink brackets, emphasis, code spans) is not part of the reference.
+        value = (match.group(1) or match.group()).strip("<>*_`")
         # Compare the bare identifier: markup, trailing punctuation, a .md suffix and leading zeros are not part of it.
         bare = re.sub(r"[^A-Za-z0-9-]", "", re.sub(r"\.md$", "", value, flags=re.IGNORECASE)).strip("-")
         if not bare:
