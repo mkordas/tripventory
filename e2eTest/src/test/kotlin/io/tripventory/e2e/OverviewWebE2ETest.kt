@@ -792,6 +792,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-visit").first()).isVisible()
     }
 
+    @Test
+    @Tag("smoke")
+    fun `undoing the first ink removes the visit from the same detail page and after reload`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        openCollectedCountryFixtureSight()
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+
+        val moment = page.locator("#ink-in-moment")
+        val undo = moment.locator("#ink-in-undo")
+        assertThat(page.locator("#entity-visit").first()).isVisible()
+        assertThat(undo).isEnabled()
+        undo.clickCompose()
+        assertThat(moment).hasCount(0)
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(0)
+
+        page.reload()
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+    }
+
     private fun continueInkInMoment() {
         val moment = page.locator("#ink-in-moment")
         val button = moment.locator("#ink-in-continue")

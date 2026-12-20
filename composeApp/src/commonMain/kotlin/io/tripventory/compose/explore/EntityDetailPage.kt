@@ -373,6 +373,7 @@ internal fun EntityDetailPage(
                                                         dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
                                                         priorInk = priorInk,
                                                         wasVisited = wasVisited,
+                                                        afterUndo = { notice = null; reload++; onChanged() },
                                                         undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
                                                         todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
                                                         monthName = strings::shortMonthName,

@@ -41,6 +41,7 @@ import androidx.compose.ui.window.PopupProperties
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
@@ -61,6 +62,7 @@ internal data class InkInEvent(
     val visitId: String,
     val activityId: String,
     val postmarkDate: String,
+    val afterUndo: () -> Unit = {},
 )
 
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
@@ -186,6 +188,7 @@ internal fun enqueueInkInMoment(
     undatedLabel: String,
     todayLabel: String,
     monthName: (Int) -> String,
+    afterUndo: () -> Unit = {},
 ) {
     if (controller == null) return
     val qualifies = when {
@@ -202,6 +205,7 @@ internal fun enqueueInkInMoment(
         visitId = visit.id,
         activityId = visit.activityId,
         postmarkDate = inkInPostmarkDate(dates, undatedLabel, todayLabel, monthName),
+        afterUndo = afterUndo,
     )
     controller.enqueue(event)
 }
@@ -250,6 +254,7 @@ internal fun InkInMomentOverlay(
         snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
     }
     val primary = controller.events.firstOrNull() ?: return
+    var undoFailed by remember(primary.visitId) { mutableStateOf(false) }
     val announcement = when {
         controller.summaryMode -> strings.text(UiTextWorld.EXPLORE_INK_IN_SUMMARY_TITLE, controller.events.size.toLong())
         else -> strings.text(UiTextWorld.EXPLORE_INK_IN_ANNOUNCED, primary.placeName)
@@ -313,12 +318,15 @@ internal fun InkInMomentOverlay(
                             onClick = {
                                 scope.launch {
                                     controller.markUndoBusy(true)
+                                    undoFailed = false
                                     try {
-                                        runCatching { api.deleteVisit(primary.visitId) }
+                                        cancellableRunCatching { api.deleteVisit(primary.visitId) }
                                             .onSuccess {
-                                                cancellableRunCatching { exploreStore?.refresh() }
+                                                primary.afterUndo()
                                                 controller.dismiss()
+                                                cancellableRunCatching { exploreStore?.refresh() }
                                             }
+                                            .onFailure { undoFailed = true }
                                     } finally {
                                         controller.markUndoBusy(false)
                                     }
@@ -332,6 +340,13 @@ internal fun InkInMomentOverlay(
                         onClick = controller::dismiss,
                         modifier = Modifier.testTag("ink-in-continue"),
                     ) { Text(strings.text(UiTextWorld.EXPLORE_INK_IN_CONTINUE)) }
+                }
+                if (undoFailed) {
+                    Text(
+                        strings.text(UiTextVisitEdit.DELETE_FAILED),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("ink-in-undo-error").semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
             }
         }

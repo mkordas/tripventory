@@ -233,6 +233,12 @@ internal fun MemoryHuntSection(
                                                 visit = visit,
                                                 dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
                                                 wasVisited = false,
+                                                afterUndo = {
+                                                    state = state.copy(confirmed = state.confirmed - id)
+                                                    notice = null
+                                                    if (open) loadPage(first = true)
+                                                    onChanged()
+                                                },
                                                 undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
                                                 todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
                                                 monthName = strings::shortMonthName,
