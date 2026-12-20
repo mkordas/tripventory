@@ -574,6 +574,34 @@ def run_expansion(it):
             "; this agent: none of its models is recommended"
     return text + ")*"
 
+STATUS_OPEN_SECTION = re.compile(r"^##\s+(Open|Blockers|Not entered|Missing)\b", re.IGNORECASE)
+STATUS_EXTERNAL = re.compile(r"external|dependency|owner|\bOD-\d+", re.IGNORECASE)
+
+def status_problems(text):
+    """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
+    status = re.search(r"^\*\*Status:\*\*\s*(\S+)", text, re.M)
+    if not status:
+        return ["missing **Status:** line"]
+    problems = []
+    if status.group(1).upper().startswith("IMPLEMENTED"):
+        sections, heading, body = [], None, []
+        for line in text.splitlines():
+            if line.startswith("## "):
+                if heading is not None:
+                    sections.append((heading, body))
+                heading, body = line, []
+            elif heading is not None:
+                body.append(line)
+        if heading is not None:
+            sections.append((heading, body))
+        for heading, body in sections:
+            if STATUS_OPEN_SECTION.match(heading) and any(line.strip() for line in body):
+                problems.append(f"IMPLEMENTED but '{heading[3:]}' lists open items")
+    for number, line in enumerate(text.splitlines(), start=1):
+        if "PENDING" in line and not STATUS_EXTERNAL.search(line):
+            problems.append(f"line {number}: PENDING without a named external dependency")
+    return problems
+
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
     if not os.path.isfile(p):
@@ -790,6 +818,12 @@ def doctor():
         visited.add(tid)
     for tid in by_id:
         visit(tid)
+    if os.path.isdir(status_dir):
+        for name in sorted(os.listdir(status_dir)):
+            if re.fullmatch(r"TV-\d+\.md", name):
+                with open(os.path.join(status_dir, name), encoding="utf-8") as handle:
+                    for problem in status_problems(handle.read()):
+                        errors.append(f"{name[:-3]}: {problem}")
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
         return 2

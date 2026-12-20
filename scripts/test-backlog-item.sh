@@ -682,3 +682,40 @@ printf 'Execution profile tests passed\n'
 )
 bash "$root/scripts/test-claim-integration.sh"
 echo "OK backlog-item self-test passed"
+
+# Ticket status documents follow the completion rules (AGENTS.md "Completion and verification"); the doctor enforces
+# them for TV-NNN.md only, with its own fixture so the rules are tested in isolation.
+rules="$tmp/status-rules"
+mkdir -p "$rules/status"
+cat >"$rules/backlog.md" <<'EOF2'
+### TV-200 - Rules fixture
+**PLANNED** · Low · XS · Depends: none · Lanes: rules-fixture
+- **Run:** code · Why: fixture.
+EOF2
+doctor_rules() { BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" bash "$root/scripts/backlog-item.sh" --doctor; }
+expect_rules() {
+  local want="$1" got=0
+  if doctor_rules >"$rules/out" 2>&1; then got=0; else got=$?; fi
+  [ "$got" = "$want" ] || { echo "FAIL status rules expected $want got $got:"; cat "$rules/out"; exit 1; }
+}
+rm -f "$rules/status"/*
+expect_rules 0
+printf '# TV-201\n\n**Status:** IMPLEMENTED\n\n## Data coverage\n- two rows entered\n' >"$rules/status/TV-201.md"
+expect_rules 0
+printf '# TV-202\n\n**Status:** IMPLEMENTED\n\n## Open\n- rows still to enter\n' >"$rules/status/TV-202.md"
+expect_rules 2
+grep -q "TV-202: IMPLEMENTED but 'Open' lists open items" "$rules/out" || { echo "FAIL missing open-items message"; exit 1; }
+rm -f "$rules/status/TV-202.md"
+printf '# TV-203\n\n**Status:** IN_PROGRESS\n\nPENDING tests\n' >"$rules/status/TV-203.md"
+expect_rules 2
+grep -q "TV-203: line 5: PENDING without a named external dependency" "$rules/out" || { echo "FAIL missing PENDING message"; exit 1; }
+rm -f "$rules/status/TV-203.md"
+printf '# TV-204\n\n**Status:** IN_PROGRESS\n\nPENDING: owner decision OD-13 review\n' >"$rules/status/TV-204.md"
+expect_rules 0
+rm -f "$rules/status/TV-204.md"
+printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
+expect_rules 2
+rm -f "$rules/status/TV-205.md"
+printf '**Status:** IMPLEMENTED\n\n## Open\n- not a ticket document\n' >"$rules/status/README.md"
+expect_rules 0
+echo "status rule tests passed"
