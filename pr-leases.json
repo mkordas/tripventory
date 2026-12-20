@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot-test-engineering-1797769806597",
-      "key": "new:app-performance",
-      "operation": "perf(trips): reuse GPS map path across gestures (TV-254)",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:30:08.352Z",
-      "leaseUntil": "2026-12-20T12:50:08.352Z"
-    }
-  }
+  "leases": {}
 }
