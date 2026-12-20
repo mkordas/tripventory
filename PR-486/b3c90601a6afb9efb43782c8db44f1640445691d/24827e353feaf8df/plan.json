@@ -1,7 +1,7 @@
 {
   "pr": 486,
-  "head": "b30051610a3312a03c2021b2e8d85dc20df5bf24",
-  "revision": "b30051610a3312a03c2021b2e8d85dc20df5bf24",
+  "head": "b3c90601a6afb9efb43782c8db44f1640445691d",
+  "revision": "b3c90601a6afb9efb43782c8db44f1640445691d",
   "spec": "auto",
   "views": [
     "airport-copy-iata-wide",
@@ -23,5 +23,5 @@
     "airport-card-phone": "mobile",
     "airport-copy-iata-wide": "desktop"
   },
-  "key": "52e2fa91e75a5239"
+  "key": "24827e353feaf8df"
 }
