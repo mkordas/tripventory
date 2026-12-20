@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:577": {
-      "owner": "dot-airport-cancel-current-main-after-shared-clipboard-1797776622260",
-      "key": "pr:577",
-      "operation": "airport-cancel-current-main-after-shared-clipboard",
-      "expectedHead": "32fddc836d098d966558eb8a98a6bfbbe97deb55",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:23:44.025Z",
-      "leaseUntil": "2026-12-20T14:43:44.025Z"
-    }
-  }
+  "leases": {}
 }
