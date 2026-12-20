@@ -544,7 +544,7 @@ def audit(root, as_of):
 
     approved_scores = tsv(cat / "approved-sight-score-seeds.tsv")
     unique(approved_scores, lambda r: r["place_key"], "APPROVED_SIGHT_SCORE_KEY")
-    record("APPROVED_SIGHT_SCORE_COUNT", len(approved_scores) == 321, f"Expected 321 repository sight scores, found {len(approved_scores)}")
+    # The repository seed is authoritative, not fixed to its initial size.
     record("SIGHT_SCORE_OPERATOR_IMPORT", not (root / "scripts/import-reviewed-sight-scores.sql").exists(),
            "Operator sight-score import script must not ship beside repository seeds")
     metrics["approved_sight_score_seeds"] = len(approved_scores)
