@@ -11,7 +11,8 @@ ABC/XYZ/TST/EXA/SYN/DEM followed by digits, and share tokens containing SYNTH, E
 Repository metadata that looks personal but is not (platform noreply addresses) is listed in
 scripts/privacy-scan-allow.txt, one regular expression per line; rules are read from the base revision.
 Output never prints the detected value, only its location, kind and length.
-Exit: 0 clean, 1 findings, 2 base or history not resolvable or diff output not understood.
+Exit: 0 clean, 1 findings, 2 base not resolvable, diff output not understood or allow file invalid,
+3 history incomplete (shallow boundary inside base..HEAD or no merge base fetched): fetch deeper, never a silent pass.
 """
 import argparse
 import html
@@ -152,6 +153,10 @@ def run(repo, *args):
     return result.stdout.decode("utf-8", errors="replace")
 
 
+class IncompleteHistory(RuntimeError):
+    """The fetched graph does not contain every commit of base..HEAD; the scan must not pass."""
+
+
 def check_complete(repo, base):
     """Fail closed on a shallow clone whose boundary lies inside base..HEAD: commits beyond it would go unseen."""
     shallow = git(repo, "rev-parse", "--git-path", "shallow")
@@ -163,7 +168,7 @@ def check_complete(repo, base):
         return
     boundary = set(path.read_text(encoding="utf-8").split())
     if boundary & set(run(repo, "rev-list", f"{base}..HEAD").split()):
-        raise RuntimeError("history is incomplete for base..HEAD; fetch deeper before scanning")
+        raise IncompleteHistory("history is incomplete for base..HEAD; fetch deeper before scanning")
 
 
 def scan_history(repo, base, rules):
@@ -211,7 +216,7 @@ def main(argv=None):
         return 2
     if git(repo, "merge-base", args.base, "HEAD").returncode:
         print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
-        return 2
+        return 3
     # Rules come from the base, so a change cannot allow its own values. Only while the base has no allow file
     # (the first introduction) is HEAD's file used; reviewers see that file in the diff.
     allow = git(repo, "show", f"{args.base}:{ALLOW_PATH}")
@@ -225,6 +230,9 @@ def main(argv=None):
         return 2
     try:
         findings = scan_history(repo, args.base, rules)
+    except IncompleteHistory as error:
+        print(f"FAILED privacy scan: {error}", file=sys.stderr)
+        return 3
     except RuntimeError as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 2

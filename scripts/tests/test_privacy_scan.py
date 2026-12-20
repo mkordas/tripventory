@@ -284,6 +284,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
 
     def test_a_shallow_clone_whose_boundary_is_inside_the_range_fails_closed(self):
+        # Exit 3 (history incomplete) is distinct from 2 (base or diff unusable) so callers can deepen and retry.
         src = pathlib.Path(tempfile.mkdtemp())
         self._git(src, "init", "-q", "-b", "main")
         (src / "m.txt").write_text("m1\n")
@@ -303,7 +304,7 @@ class EndToEndTests(unittest.TestCase):
         subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "+refs/heads/main:refs/remotes/origin/main"],
                        cwd=clone, check=True, capture_output=True)
         result = self._cli(clone, base="origin/main")
-        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
 
     def test_an_invalid_allow_rule_fails_closed_without_printing_the_rule(self):
         repo = self._repo({"scripts/privacy-scan-allow.txt": "(unclosed\n"}, {"a.txt": "clean\n"})

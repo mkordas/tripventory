@@ -35,4 +35,22 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py
 
 python3 -m unittest discover -s "$root/scripts/tests" -p test_privacy_scan.py
-python3 "$root/scripts/privacy-scan.py" --base "${CHECK_BASE:-origin/main}"
+
+# Scan the PR's commits. Exit 3 means the fetched graph is incomplete: deepen in bounded steps, then fail explicitly.
+# No full-history checkout: each step adds at most 100 commits to the shallow boundaries.
+deepen_attempts=0
+while :; do
+  status=0
+  python3 "$root/scripts/privacy-scan.py" --base "${CHECK_BASE:-origin/main}" || status=$?
+  if [ "$status" -ne 3 ]; then
+    exit "$status"
+  fi
+  if [ "$deepen_attempts" -ge 4 ]; then
+    echo "FAILED privacy scan: history still incomplete after $deepen_attempts deepen steps." >&2
+    exit 3
+  fi
+  deepen_attempts=$((deepen_attempts + 1))
+  echo "privacy scan needs more history; deepening (step $deepen_attempts of 4)"
+  git -C "$root" fetch --no-tags --quiet --deepen=100 origin +refs/heads/main:refs/remotes/origin/main
+  git -C "$root" fetch --no-tags --quiet --deepen=100 origin "$(git -C "$root" rev-parse HEAD)" || true
+done
