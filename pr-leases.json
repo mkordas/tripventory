@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:logbook-safe-ci-selector": {
-      "owner": "dot-test-engineering-1797776513960",
-      "key": "new:logbook-safe-ci-selector",
-      "operation": "fix(ci): name the static Quick Capture target in failure summaries",
-      "expectedHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:21:55.552Z",
-      "leaseUntil": "2026-12-20T14:41:55.552Z"
-    }
-  }
+  "leases": {}
 }
