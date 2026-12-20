@@ -613,7 +613,10 @@ def main():
     cmd.add_argument("--revision")
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
-    cmd.add_argument("--syntax-only", action="store_true")
+    field_mode = cmd.add_mutually_exclusive_group()
+    field_mode.add_argument("--syntax-only", action="store_true")
+    field_mode.add_argument("--check-owners", action="store_true", help="verify explicit views have literal JUnit capture owners in this checkout")
+    cmd.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
@@ -631,7 +634,12 @@ def main():
     elif args.action == "field":
         value = field(args.body.read_text())
         if not args.syntax_only:
-            select(value, [])
+            views, _ = select(value, [])
+            if args.check_owners:
+                if value in ("", "auto"):
+                    raise ValueError("Check capture owners with an explicit Screenshots: request, not auto.")
+                if views:
+                    scenario_filters(args.root, views)
         print(value)
     elif args.action == "head-plan":
         plan = head_plan(args.repo, args.pr, args.head)

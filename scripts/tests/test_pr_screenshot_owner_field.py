@@ -1,0 +1,45 @@
+"""Require literal capture calls before pushing a new explicit screenshot request."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "pr-screenshots.py"
+
+
+class ScreenshotOwnerFieldTest(unittest.TestCase):
+    def run_field(self, spec, capture, *flags):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "ExampleWebE2ETest.kt").write_text(
+                "fun `current phone fixture`() {\n" + capture + "\n}\n", encoding="utf-8"
+            )
+            body = root / "body.md"
+            body.write_text(f"Screenshots: {spec}\n", encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(SCRIPT), "field", "--body", str(body), "--root", str(root), *flags],
+                capture_output=True, text=True, check=False,
+            )
+
+    def test_literal_owner_passes(self):
+        result = self.run_field("flight-list-phone", 'captureEvidence("flight-list-phone")', "--check-owners")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "flight-list-phone")
+
+    def test_dynamic_capture_rejected_without_changing_normal_field_behavior(self):
+        capture = 'val view = "flight-list-phone"\ncaptureEvidence(view)'
+        result = self.run_field("flight-list-phone", capture, "--check-owners")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No scenario for flight-list-phone", result.stderr)
+        self.assertEqual(self.run_field("flight-list-phone", capture).returncode, 0)
+
+    def test_auto_cannot_look_like_a_successful_owner_check(self):
+        result = self.run_field("auto", "", "--check-owners")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("explicit Screenshots", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
