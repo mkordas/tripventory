@@ -1347,36 +1347,55 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `an enplanement-only airport shows a labelled estimate and never a verified passenger total`() = withFailureArtifact {
         // FMN has FAA boardings and no verified total. The reference fixture marks it unscheduled, so the commercial gate
         // admits it only through those boardings, and the verified total stays absent.
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
-        page.locator("#flight-history-header").waitFor()
-        page.fillCompose("Search airports", "KFMN")
+        fun showEstimate() {
+            page.navigate("$webBaseUrl/#/flights")
+            page.locator("#flight-airport-tools").clickCompose()
+            page.locator("#flight-history-header").waitFor()
+            page.fillCompose("Search airports", "KFMN")
 
-        val fmnResult = page.locator("#airport-result-FMN")
-        fmnResult.waitFor()
-        fmnResult.clickCompose()
+            val fmnResult = page.locator("#airport-result-FMN")
+            fmnResult.waitFor()
+            fmnResult.clickCompose()
 
-        val passportHeader = page.locator("#airport-passport-header")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
-        val details = page.locator("#airport-passport-details-toggle")
-        details.clickComposeInMainList()
+            val passportHeader = page.locator("#airport-passport-header")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
+            page.locator("#airport-passport-details-toggle").clickComposeInMainList()
+        }
+
         val explanation = page.locator("#airport-rarity-explanation-FMN")
-        explanation.waitFor()
-        val explanationText = explanation.innerText()
-        assertTrue(explanationText.contains("estimated passenger total"), "The rarity must say it rests on an estimate: $explanationText")
-        assertTrue(explanationText.contains("not a verified count"), "The estimate must be labelled as unverified: $explanationText")
         val badge = page.locator("#airport-rarity-estimated-FMN")
-        badge.waitFor()
-        assertTrue(badge.innerText().contains("Estimated"), "The tier pill must carry the estimate label: ${badge.innerText()}")
-        assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
-        assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
-        explanation.scrollComposeIntoView()
-        captureEvidence("airport-estimate-wide")
-        page.setViewportSize(390, 844)
-        explanation.waitFor()
-        // After shrinking to phone width, fit the full explanation above sticky app chrome.
-        explanation.scrollComposeInMainList(verticalInset = 88.0)
-        captureEvidence("airport-estimate-phone")
+        fun verifyEstimateDisclosure() {
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+                .containsText("estimated passenger total")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+                .containsText("not a verified count")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(badge).containsText("Estimated")
+            assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
+            assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
+        }
+        val wideEvidence = evidenceRequested("airport-estimate-wide")
+        if (wideEvidence) {
+            showEstimate()
+            verifyEstimateDisclosure()
+            explanation.scrollComposeIntoView()
+            captureEvidence("airport-estimate-wide")
+        }
+
+        if (!wideEvidence || evidenceRequested("airport-estimate-phone")) {
+            // Enter the ordinary phone layout from scratch rather than carrying a desktop scroll anchor over.
+            page.setViewportSize(390, 844)
+            showEstimate()
+            verifyEstimateDisclosure()
+            explanation.scrollComposeInMainList(verticalInset = 88.0)
+            page.waitForCondition {
+                val text = explanation.boundingBox() ?: return@waitForCondition false
+                val label = badge.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#navigation-flights").boundingBox() ?: return@waitForCondition false
+                text.y >= 0 && label.y >= 0 && text.y + text.height <= nav.y - 16 &&
+                    label.y + label.height <= nav.y - 16
+            }
+            captureEvidence("airport-estimate-phone", stable = true)
+        }
     }
 
     @Test
