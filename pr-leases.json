@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:512": {
+      "owner": "dot-deep-20261220-0232-pr512",
+      "key": "pr:512",
+      "operation": "preserve airport weather evidence compatibility",
+      "expectedHead": "44cf253bf6d11fa2d71c55e2025828278614cac7",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T02:31:33.967Z",
+      "leaseUntil": "2026-12-20T02:51:33.967Z"
+    }
+  }
 }
