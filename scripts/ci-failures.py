@@ -183,18 +183,23 @@ def analyze(repo, run, jobs):
         lines.append("  No jobs reported; there is no test evidence.")
     if not relevant:
         return lines
+    job_urls = {
+        name: f"https://github.com/{repo}/actions/runs/{run['id']}/job/{job_id}"
+        for name, (_, job_id) in relevant.items()
+    }
     try:
         pages = gh(repo, f"actions/runs/{run['id']}/artifacts?per_page=100", paginate=True)
     except (ValueError, subprocess.SubprocessError):
-        return lines + ["Current JUnit artifacts could not be listed."]
+        lines.append("  Current JUnit artifacts could not be listed.")
+        lines.extend(f"  Inspect {name} job: {url}" for name, url in job_urls.items())
+        return lines
     artifacts = [entry for page in pages for entry in page["artifacts"] if not entry.get("expired")
                  and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]][0]
                  and 0 < (entry.get("size_in_bytes") or 0) <= MAX_ARCHIVE]
     newest = {}
     for entry in sorted(artifacts, key=lambda a: (a["created_at"], a["id"])):
         newest[entry["name"]] = entry
-    for name, (_, job_id) in relevant.items():
-        job_url = f"https://github.com/{repo}/actions/runs/{run['id']}/job/{job_id}"
+    for name, job_url in job_urls.items():
         artifact = newest.get(name)
         if not artifact:
             lines.append(f"  No usable current-attempt JUnit artifact for {name}. Inspect job: {job_url}")

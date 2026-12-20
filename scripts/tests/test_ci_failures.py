@@ -142,6 +142,27 @@ else:
                 self.assertIn("No failed assertion extracted from web-e2e-chromium", result.stdout)
                 self.assertIn(f"/actions/runs/{RUN}/job/407", result.stdout)
 
+    def test_unavailable_artifact_paths_keep_exact_failed_job(self):
+        for case, reason in (
+            ("list unavailable", "Current JUnit artifacts could not be listed"),
+            ("artifact missing", "No usable current-attempt JUnit artifact"),
+            ("download unavailable", "Could not read current JUnit artifact"),
+        ):
+            with self.subTest(case=case):
+                self.jobs[1:] = [{"id": 408, "name": "Web E2E (chromium)", "status": "completed",
+                                  "conclusion": "failure", "started_at": STARTED,
+                                  "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]}]
+                endpoint = f"actions/runs/{RUN}/artifacts?per_page=100"
+                self.responses.pop(endpoint, None)
+                if case != "list unavailable":
+                    artifacts = [] if case == "artifact missing" else [
+                        {"id": 9, "name": "web-e2e-chromium", "created_at": STARTED, "size_in_bytes": 100}]
+                    self.responses[endpoint] = [{"artifacts": artifacts}]
+                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(reason, result.stdout)
+                self.assertIn(f"/actions/runs/{RUN}/job/408", result.stdout)
+
     def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
         result, calls = self.invoke(RUN, "--expect-head", BASE)
         self.assertEqual(result.returncode, 2)
