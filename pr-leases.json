@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:486": {
-      "owner": "dot:ci-fix-486-20261220",
-      "key": "pr:486",
-      "operation": "Stabilize Airport IATA real-copy regression",
-      "expectedHead": "b30051610a3312a03c2021b2e8d85dc20df5bf24",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T00:43:19.426Z",
-      "leaseUntil": "2026-12-20T01:03:19.426Z"
-    }
-  }
+  "leases": {}
 }
