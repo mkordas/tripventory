@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-interaction-20261220-0407",
-      "key": "pr:529",
-      "operation": "explicit-negative-passenger-confirmation",
-      "expectedHead": "ecdcb66300acf0233bed30bca4231ad4c9a8b9ef",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T03:07:47.426Z",
-      "leaseUntil": "2026-12-20T03:27:47.426Z"
-    }
-  }
+  "leases": {}
 }
