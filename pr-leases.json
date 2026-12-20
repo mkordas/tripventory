@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-fix-real-phone-entry-to-airport-tools-1797779940978",
+      "key": "pr:509",
+      "operation": "fix-real-phone-entry-to-airport-tools",
+      "expectedHead": "fe410b2da16f45d8176ce0f2a102ab35b1960f2c",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:19:02.752Z",
+      "leaseUntil": "2026-12-20T15:39:02.752Z"
+    }
+  }
 }
