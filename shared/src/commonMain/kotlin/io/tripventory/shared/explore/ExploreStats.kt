@@ -400,16 +400,16 @@ object ExploreStats {
             )
 
     private fun isDefinitelyWithin(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Boolean {
-        if (!ev.active || ev.precision == EvidencePrecision.UNKNOWN) return false
-        val lower = ev.startDate ?: return false
-        val upper = ev.endDate ?: lower
+        if (!ev.active) return false
+        val lower = ev.earliestKnownDate ?: return false
+        val upper = ev.latestKnownDate ?: return false
         return lower >= from && upper <= to
     }
 
     private fun isDefinitelyOutside(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Boolean {
-        if (!ev.active || ev.precision == EvidencePrecision.UNKNOWN) return false
-        val lower = ev.startDate ?: return false
-        val upper = ev.endDate ?: lower
+        if (!ev.active) return false
+        val lower = ev.earliestKnownDate ?: return false
+        val upper = ev.latestKnownDate ?: return false
         return upper < from || lower > to
     }
 

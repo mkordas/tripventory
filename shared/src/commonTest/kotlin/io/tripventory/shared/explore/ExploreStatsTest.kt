@@ -286,6 +286,23 @@ class ExploreStatsTest : FunSpec({
         assertEquals(ledger2024.fulfilledDreams.map { it.episodeId }, period2024.fulfilledDreams.map { it.episodeId })
     }
 
+    test("period summary agrees with historical projection when exact day is recorded only as end date") {
+        val places = listOf(place("last-bound"), place("before"), place("undated"))
+        val state = ExploreState(
+            evidencesByPlace = mapOf(
+                "last-bound" to listOf(PlaceEvidence("e-l", "last-bound", EvidencePrecision.EXACT_DAY, endDate = LocalDate(2024, 12, 31))),
+                "before" to listOf(PlaceEvidence("e-b", "before", EvidencePrecision.EXACT_DAY, endDate = LocalDate(2023, 12, 31))),
+                "undated" to listOf(PlaceEvidence("e-u", "undated", EvidencePrecision.UNKNOWN, endDate = LocalDate(2024, 5, 1))),
+            ),
+        )
+
+        val period = ExploreStats.periodSummary(places, state, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31))
+        assertEquals(setOf("last-bound"), period.visitedPlaceIds)
+        assertEquals(setOf("last-bound"), period.newlyInkedPlaceIds)
+        assertEquals(setOf("undated"), period.uncertainPlaceIds)
+        assertEquals(2, ExploreStats.snapshot(places, state, throughYear = 2024).inkedCount)
+    }
+
     test("footprint-only place stays in uncertain bucket and future explicit link blocks earlier auto fulfilment") {
         val pFootprint = place("fp")
         val pLinked = place("linked")
