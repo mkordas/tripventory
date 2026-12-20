@@ -30,10 +30,13 @@ class FlightAchievementMembershipTest {
         within150kmMajorHub = hub, vaultedHistoricTier = vaulted, annualEnplanements = enplanements,
     )
 
-    private fun membership(facts: List<CompletedFlightFact>): FlightAchievementMembership {
+    private fun membership(facts: List<CompletedFlightFact>): FlightAchievementMembership =
+        membershipOver(listOf(small, big, closed, estimated, superseded), facts)
+
+    private fun membershipOver(airports: List<Airport>, facts: List<CompletedFlightFact>): FlightAchievementMembership {
         val catalog = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(AirportCatalog::class.java)) { _, method, args ->
             // Airports are looked up by touched ID; the full snapshot listing must never be read (TV-330).
-            if (method.name == "findByIds") listOf(small, big, closed, estimated, superseded).filter { it.geoEntityId in (args!![0] as Set<*>) }
+            if (method.name == "findByIds") airports.filter { it.geoEntityId in (args!![0] as Set<*>) }
             else error("unexpected ${method.name}")
         } as AirportCatalog
         return FlightAchievementMembership({ facts }, AirportSnapshotService(catalog), AircraftTypeService())
@@ -131,5 +134,37 @@ class FlightAchievementMembershipTest {
             TpScoreCalculator.score(repeated.tpEntities, emptyList()).entityTp,
         )
         assertEquals(once.collected, repeated.collected)
+    }
+
+    @Test
+    fun `a verified total with more traffic than the estimate revokes the credit it no longer justifies`() {
+        val flights = listOf(CompletedFlightFact(estimated.geoEntityId, small.geoEntityId, null))
+        val estimatedTier = AirportSnapshotService.assess(estimated).tier
+        assertTrue(AirportSnapshotService.assess(estimated).passengerFigureEstimated)
+        val before = membershipOver(listOf(estimated, small, big), flights).resolve(userId)
+        assertTrue(estimated.geoEntityId.toString() in before.collected.getValue("AIRPORTS_RARE_OR_BETTER"))
+        assertEquals(estimatedTier, before.tpEntities.single { it.id == estimated.geoEntityId.toString() }.tier)
+
+        val verifiedBusier = estimated.copy(annualPassengers = 40_000_000)
+        val after = membershipOver(listOf(verifiedBusier, small, big), flights).resolve(userId)
+        assertFalse(estimated.geoEntityId.toString() in after.collected.getValue("AIRPORTS_RARE_OR_BETTER"))
+        assertEquals(RarityTier.COMMON, after.tpEntities.single { it.id == estimated.geoEntityId.toString() }.tier)
+        assertTrue(after.tpEntities.single { it.id == estimated.geoEntityId.toString() }.tier < estimatedTier!!)
+    }
+
+    @Test
+    fun `a verified total with less traffic than the estimate raises the tier and grants the credit it now justifies`() {
+        val commonEstimate = airport("ECM", passengers = null, hub = false, enplanements = 20_000_000)
+        val flights = listOf(CompletedFlightFact(commonEstimate.geoEntityId, small.geoEntityId, null))
+        val before = membershipOver(listOf(commonEstimate, small), flights).resolve(userId)
+        assertFalse(commonEstimate.geoEntityId.toString() in before.collected.getValue("AIRPORTS_RARE_OR_BETTER"))
+        assertEquals(RarityTier.COMMON, before.tpEntities.single { it.id == commonEstimate.geoEntityId.toString() }.tier)
+
+        val verifiedQuieter = commonEstimate.copy(annualPassengers = 100_000)
+        val after = membershipOver(listOf(verifiedQuieter, small), flights).resolve(userId)
+        val tier = after.tpEntities.single { it.id == commonEstimate.geoEntityId.toString() }.tier
+        assertEquals(AirportSnapshotService.assess(verifiedQuieter).tier, tier)
+        assertTrue(tier > RarityTier.COMMON)
+        assertTrue(commonEstimate.geoEntityId.toString() in after.collected.getValue("AIRPORTS_RARE_OR_BETTER"))
     }
 }
