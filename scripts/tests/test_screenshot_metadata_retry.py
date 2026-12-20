@@ -13,7 +13,7 @@ import json
 import os
 from pathlib import Path
 import sys
-if sys.argv[1:] != ["api", "repos/owner/repo/pulls/42"]:
+if sys.argv[1:] != ["api", "--method", "GET", "repos/owner/repo/pulls/42"]:
     raise SystemExit("unexpected github call")
 counter = Path(os.environ["CALLS"])
 wanted = json.loads(os.environ["STATUSES"])
@@ -55,10 +55,12 @@ class ScreenshotMetadataRetryTest(unittest.TestCase):
             return result, int(calls.read_text()), output.read_text() if output.exists() else ""
 
     def test_temporary_metadata_failure_recovers(self):
-        result, calls, output = self.run_case([503, 502, 200])
-        self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual(3, calls)
-        self.assertIn("needed=true", output)
+        for status in (502, 503, 504):
+            with self.subTest(status=status):
+                result, calls, output = self.run_case([status, 200])
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(2, calls)
+                self.assertIn("needed=true", output)
 
     def test_forbidden_and_exhausted_requests_fail_closed(self):
         for statuses in ([403], [503, 503, 503]):

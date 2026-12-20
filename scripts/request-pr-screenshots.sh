@@ -10,7 +10,7 @@ output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 read_github() {
   local attempt rc
   for attempt in 1 2 3; do
-    if gh api "$@" > "$work/github-read.out" 2> "$work/github-read.err"; then
+    if gh api --method GET "$@" > "$work/github-read.out" 2> "$work/github-read.err"; then
       cat "$work/github-read.out"
       return 0
     else
