@@ -1,7 +1,7 @@
 {
   "pr": 504,
-  "head": "85289848b2320d8a50546ece7490bea3cbc92ffb",
-  "revision": "85289848b2320d8a50546ece7490bea3cbc92ffb",
+  "head": "f3fe08e4e10d032e586e37ea606938236acfd024",
+  "revision": "f3fe08e4e10d032e586e37ea606938236acfd024",
   "spec": "settings-phone, settings-wide, settings-privacy-phone, explore-filter-no-match-phone, overview-empty-phone, achievements-phone, achievements-wide",
   "views": [
     "settings-phone",
@@ -22,5 +22,5 @@
     "settings-wide": "desktop",
     "settings-privacy-phone": "mobile"
   },
-  "key": "cda75ca377083dab"
+  "key": "f3bbf11ed40a17e6"
 }
