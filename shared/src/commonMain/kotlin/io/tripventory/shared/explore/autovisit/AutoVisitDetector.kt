@@ -37,6 +37,7 @@ class AutoVisitDetector(
         val forcedSuggest: Boolean,
         val startedAtEpochMs: Long,
         val lastAtEpochMs: Long,
+        val previousInsideAtEpochMs: Long?,
         val insideFixCount: Int,
     ) {
         val overlapsWith: (CandidateWindow) -> Boolean = { other ->
@@ -46,6 +47,8 @@ class AutoVisitDetector(
     }
 
     private val windows = LinkedHashMap<String, CandidateWindow>()
+    // IDs only. Gaps, missing candidates and uncertain fixes do not prove an exit.
+    private val emittedOccupancies = mutableSetOf<String>()
     private var state = initialState
     private var suppressedPlaceIds = initialSuppressedPlaceIds
     private var lastReferenceFix: LocationFix? = null
@@ -74,6 +77,12 @@ class AutoVisitDetector(
         }
 
         lastReferenceFix = fix
+        emittedOccupancies.removeAll { placeId ->
+            val profile = profiles(placeId) ?: return@removeAll false
+            val zones = profile.visitZones + profile.suggestionZones
+            profile.problems().isEmpty() && zones.isNotEmpty() &&
+                zones.all { VisitGeometry.discDisjoint(it, fix.point, fix.accuracyM) }
+        }
         val retained = retainWindowsWithinFixGap(fix)
         windows.clear()
         windows.putAll(retained)
@@ -91,7 +100,11 @@ class AutoVisitDetector(
                 existing.profileVersion == profile.version &&
                 existing.compatibleWith == compatibleWith
             ) {
-                existing.copy(lastAtEpochMs = fix.sampleEpochMs, insideFixCount = existing.insideFixCount + 1)
+                existing.copy(
+                    lastAtEpochMs = fix.sampleEpochMs,
+                    previousInsideAtEpochMs = existing.lastAtEpochMs,
+                    insideFixCount = existing.insideFixCount + 1,
+                )
             } else {
                 CandidateWindow(
                     placeId = placeId,
@@ -102,6 +115,7 @@ class AutoVisitDetector(
                     forcedSuggest = false,
                     startedAtEpochMs = fix.sampleEpochMs,
                     lastAtEpochMs = fix.sampleEpochMs,
+                    previousInsideAtEpochMs = null,
                     insideFixCount = 1,
                 )
             }
@@ -113,12 +127,13 @@ class AutoVisitDetector(
         val detections = mutableListOf<Detection>()
         for (placeId in windows.keys.sorted()) {
             val window = windows.getValue(placeId)
+            // Keep occupied windows for overlap checks, but emit at most once until a valid exit.
+            if (placeId in emittedOccupancies || emittedOccupancies.size >= MAX_CANDIDATE_IDS) continue
             if (window.mode == AutoVisitMode.SUGGEST || window.forcedSuggest) {
-                if (window.insideFixCount >= 2 &&
-                    window.lastAtEpochMs - window.startedAtEpochMs <= SUGGESTION_WINDOW_MS
-                ) {
+                val previousInside = window.previousInsideAtEpochMs
+                if (previousInside != null && window.lastAtEpochMs - previousInside <= SUGGESTION_WINDOW_MS) {
                     detections += Detection.Suggest(placeId)
-                    windows.remove(placeId)
+                    emittedOccupancies += placeId
                 }
             } else if (
                 window.insideFixCount >= 3 &&
@@ -134,7 +149,7 @@ class AutoVisitDetector(
                         insideFixCount = window.insideFixCount,
                     ),
                 )
-                windows.remove(placeId)
+                emittedOccupancies += placeId
             }
         }
         return detections
@@ -143,6 +158,7 @@ class AutoVisitDetector(
     /** Clears in-memory evidence for stop, consent revocation, account switch, or restart. */
     fun reset() {
         windows.clear()
+        emittedOccupancies.clear()
         lastReferenceFix = null
     }
 

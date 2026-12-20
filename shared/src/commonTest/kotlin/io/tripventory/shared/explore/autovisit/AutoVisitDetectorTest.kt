@@ -452,4 +452,34 @@ class AutoVisitDetectorTest {
         componentPoints = emptyList(),
         autoVisit = mode,
     )
+
+    @Test
+    fun `one uninterrupted occupancy emits once even when candidate hints disappear`() {
+        val d = detector(suggestProfile())
+        val ids = setOf(suggestId)
+        assertTrue(d.onFix(fix(0, candidates = ids)).isEmpty())
+        assertEquals(listOf(Detection.Suggest(suggestId)), d.onFix(fix(60_000, candidates = ids)))
+        assertTrue(d.onFix(fix(120_000, candidates = emptySet())).isEmpty())
+        assertTrue(d.onFix(fix(180_000, candidates = ids)).isEmpty())
+        assertTrue(d.onFix(fix(240_000, candidates = ids)).isEmpty())
+        // A valid fix wholly outside the zone re-arms, even after the host drops its hint.
+        assertTrue(d.onFix(fix(300_000, lat = 52.002, candidates = emptySet())).isEmpty())
+        assertTrue(d.onFix(fix(360_000, candidates = ids)).isEmpty())
+        assertEquals(listOf(Detection.Suggest(suggestId)), d.onFix(fix(420_000, candidates = ids)))
+        d.reset()
+        assertTrue(d.onFix(fix(480_000, candidates = ids)).isEmpty())
+        assertEquals(listOf(Detection.Suggest(suggestId)), d.onFix(fix(540_000, candidates = ids)))
+    }
+
+    @Test
+    fun `late incompatible overlap suggests using the recent inside pair`() {
+        val profiles = listOf(autoProfile(), autoProfile(otherId)).associateBy { it.geoEntityId }
+        val d = AutoVisitDetector(profiles::get)
+        assertTrue(d.onFix(fix(0)).isEmpty())
+        assertTrue(d.onFix(fix(100_000)).isEmpty())
+        val both = setOf(autoId, otherId)
+        assertEquals(listOf(Detection.Suggest(autoId)), d.onFix(fix(150_000, candidates = both)))
+        assertEquals(listOf(Detection.Suggest(otherId)), d.onFix(fix(210_000, candidates = both)))
+        assertTrue(d.onFix(fix(270_000, candidates = both)).isEmpty())
+    }
 }
