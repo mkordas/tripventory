@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:493": {
+      "owner": "dot:workflow-fix-493-20261220",
+      "key": "pr:493",
+      "operation": "Fix stale TV-701 packet anchor after App route split",
+      "expectedHead": "b5db057133ab768932c075e81cafbba043454cea",
+      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
+      "acquiredAt": "2026-12-20T00:49:40.853Z",
+      "leaseUntil": "2026-12-20T01:09:40.853Z"
+    }
+  }
 }
