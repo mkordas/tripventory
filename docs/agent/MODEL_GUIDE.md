@@ -150,7 +150,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet 5.5 · medium |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
 | ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; Gemini Helium · high; Gemini 4 Hydrogen · high; GPT-6.1 Terra · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
-| review | Independent review, UI included; use a different family from the implementer | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet 5.5 · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
+| review | Review, UI included; see AGENTS.md Independent review | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet 5.5 · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
 <!-- profiles:end -->
 
 ### Why these defaults
@@ -161,9 +161,9 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 - Grok Build's included Grok models qualify for text work; 4.7 is preferred over 4.5/4.6.
   The API confirms 4.7 image input, but the Build model card does not confirm actual screenshot
   inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
-- Sol, Sonnet, Neon and Carbon cover architecture, complex UI and independent review as appropriate.
+- Sol, Sonnet, Neon and Carbon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  Security alternatives are limited to strong models at high effort; independent review still applies.
+  Security alternatives are limited to strong models at high effort; the review mode rules in AGENTS.md Independent review still apply.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
@@ -182,7 +182,7 @@ already-authorized subscription. Model eligibility is not spending authorization
 Orchestrator/Auto are not model IDs. In Antigravity Orchestrator record the actual configured planner
 (model responsible for plan and final review) and its actual effort, disclose the configured executor
 in the PR. The planner owns unresolved judgement and verification; the executor only follows its pinned
-plan. Never treat that in-session review as independent, or invent unknown model provenance. For security
+plan. Record in-session review as a self-review pass per AGENTS.md Independent review, and never invent unknown model provenance. For security
 work, use an explicitly eligible model for implementation as well as planning.
 Only declare vision if this session can actually inspect images. For Grok Build plans fixed at Medium,
 declare that effort before selecting; Composer has no adjustable effort and uses `fixed` (not
