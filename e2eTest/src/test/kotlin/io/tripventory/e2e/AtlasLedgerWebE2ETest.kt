@@ -89,7 +89,14 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
     private fun verifyLedgerAndTimeMachineFlow(
         captureLedger: () -> Unit,
         captureTimeMachine: () -> Unit,
+        useTouch: Boolean = false,
     ) {
+        fun activate(id: String, horizontalFraction: Double = 0.5) {
+            val control = page.locator("#$id")
+            if (useTouch) control.tapComposeInMainList(horizontalFraction)
+            else control.clickComposeInMainList(horizontalFraction)
+        }
+
         seedLedgerFixtures()
         page.navigate("$webBaseUrl/#/explore/ledger")
         assertThat(page.locator("#explore-ledger-screen")).isVisible()
@@ -107,12 +114,12 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         captureLedger()
 
         // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
-        page.locator("#explore-ledger-era-slider").clickComposeInMainList(horizontalFraction = 0.05)
+        activate("explore-ledger-era-slider", 0.05)
         assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
         assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)1 /"))
 
         // Open on map carries the selected 2021 cutoff straight into Time Machine bar.
-        page.locator("#explore-ledger-open-map").clickComposeInMainList()
+        activate("explore-ledger-open-map")
         val bar = page.locator("#explore-time-machine-bar")
         assertThat(bar).isVisible()
         assertThat(page.locator("#explore-time-machine-era-slider")).isVisible()
@@ -123,11 +130,11 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         captureTimeMachine()
 
         // Scrub Time Machine slider back to All time and verify count restores to 2.
-        page.locator("#explore-time-machine-era-slider").clickComposeInMainList(horizontalFraction = 0.95)
+        activate("explore-time-machine-era-slider", 0.95)
         assertThat(page.locator("#explore-time-machine-era-label")).hasText("All time")
         assertThat(page.locator("#explore-time-machine-summary")).containsText("2")
 
-        page.locator("#explore-time-machine-close").clickComposeInMainList()
+        activate("explore-time-machine-close")
         assertThat(bar).hasCount(0)
         if (requireNotNull(page.viewportSize()).width >= 840) {
             assertThat(page.locator("#explore-bulk-select")).isVisible()
@@ -146,10 +153,12 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `atlas ledger and time machine work cleanly on seeded phone viewport`() = withFailureArtifact {
         verifyLedgerAndTimeMachineFlow(
             captureLedger = { captureEvidence("explore-ledger-phone") },
             captureTimeMachine = { captureEvidence("explore-time-machine-phone") },
+            useTouch = true,
         )
     }
 }
