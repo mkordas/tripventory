@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-1797781634295",
+      "key": "new:test-engineering",
+      "operation": "test(trips): skip redundant scrolling in map handoff smoke",
+      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:47:15.982Z",
+      "leaseUntil": "2026-12-20T16:07:15.982Z"
+    }
+  }
 }
