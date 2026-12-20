@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:557": {
-      "owner": "dot-frame-mobile-passport-empty-weather-1797767686790",
-      "key": "pr:557",
-      "operation": "frame-mobile-passport-empty-weather",
-      "expectedHead": "921494235dae49c28afe335852cf7339b8d65312",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T11:54:48.538Z",
-      "leaseUntil": "2026-12-20T12:14:48.538Z"
-    }
-  }
+  "leases": {}
 }
