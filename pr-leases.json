@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:489": {
+      "owner": "dot-polish-support-copy-feedback-1797754535546",
+      "key": "pr:489",
+      "operation": "polish-support-copy-feedback",
+      "expectedHead": "a7a9c878bf618b6dd364b2db4711a6fae8861786",
+      "baseHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
+      "acquiredAt": "2026-12-20T08:15:37.737Z",
+      "leaseUntil": "2026-12-20T08:35:37.737Z"
+    }
+  }
 }
