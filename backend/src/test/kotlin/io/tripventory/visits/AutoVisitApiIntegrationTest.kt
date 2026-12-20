@@ -41,7 +41,9 @@ class AutoVisitApiIntegrationTest {
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
     /** Fixture profile id from autovisit-fixture; never delete the geo row (FKs from catalogue tests). */
     private val qualified = UUID.fromString("a0000000-0000-4000-8000-000000000001")
-    private lateinit var placeId: UUID
+    private val placeId = qualified
+    private val receiptZone = "Europe/Paris"
+    private val receiptDay = LocalDate.now(ZoneId.of(receiptZone)).minusDays(2)
 
     @BeforeEach
     fun clean() {
@@ -52,7 +54,6 @@ class AutoVisitApiIntegrationTest {
         jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)", demoUser)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
-        placeId = qualified
         jdbc.update(
             "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'",
             placeId
@@ -81,8 +82,8 @@ class AutoVisitApiIntegrationTest {
         epochId: UUID,
         revision: Long,
         detectionId: UUID,
-        day: LocalDate = LocalDate.of(2025, 6, 1),
-        zone: String = "Europe/Paris",
+        day: LocalDate = receiptDay,
+        zone: String = receiptZone,
     ): String {
         val bundle = visitProfiles.bundle.version
         val start = day.atStartOfDay(ZoneId.of(zone)).plusHours(10).toInstant()
@@ -140,13 +141,14 @@ class AutoVisitApiIntegrationTest {
     }
 
     @Test
-    fun `revoked consent and reset epoch reject unsynced receipts`() {
+    fun `revocation during capture and reset epoch reject unsynced receipts`() {
         val epoch = UUID.randomUUID()
         registerConsent(epoch)
         val detection = UUID.randomUUID()
+        val revokedDuringCapture = receiptDay.atStartOfDay(ZoneId.of(receiptZone)).plusHours(10).plusMinutes(5).toInstant()
         assertEquals(204, call(
             "POST", "/api/v1/visits/auto/consent-epochs",
-            """{"epochId":"$epoch","epochRevision":1,"standingForeground":true,"revokedAt":"${Instant.now()}"}"""
+            """{"epochId":"$epoch","epochRevision":1,"standingForeground":true,"revokedAt":"$revokedDuringCapture"}"""
         ).statusCode())
         assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection)).statusCode())
 
@@ -155,7 +157,15 @@ class AutoVisitApiIntegrationTest {
     }
 
     @Test
-    fun `undo soft-delete records suppression and account erasure clears auto visit data`() {
+    fun `an expired receipt is rejected`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val response = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID(), day = receiptDay.minusDays(30)))
+        assertEquals(400, response.statusCode(), response.body())
+    }
+
+    @Test
+    fun `undo soft-delete records suppression`() {
         val epoch = UUID.randomUUID()
         registerConsent(epoch)
         val detection = UUID.randomUUID()
