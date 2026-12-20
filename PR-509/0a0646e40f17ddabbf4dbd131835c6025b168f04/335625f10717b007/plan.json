@@ -1,7 +1,7 @@
 {
   "pr": 509,
-  "head": "e3e410642172c5916efabfa07ef30793bc65dd23",
-  "revision": "e3e410642172c5916efabfa07ef30793bc65dd23",
+  "head": "0a0646e40f17ddabbf4dbd131835c6025b168f04",
+  "revision": "0a0646e40f17ddabbf4dbd131835c6025b168f04",
   "spec": "airport-estimate-wide, airport-estimate-phone, airport-card-wide, airport-card-phone, rarest-airport-expanded-phone",
   "views": [
     "airport-estimate-wide",
@@ -18,10 +18,5 @@
     "airport-estimate-phone": "mobile",
     "rarest-airport-expanded-phone": "mobile"
   },
-  "merge": {
-    "revision": "0976fb4d839eabac36c3f9925c9c29bc6c6dadce",
-    "base": "e1d59d42e4147024c91bac8f65555d130704faf2",
-    "run": 50627306385
-  },
-  "key": "f0063942fad9f15a"
+  "key": "335625f10717b007"
 }
