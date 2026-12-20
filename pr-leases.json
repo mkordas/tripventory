@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:529": {
+      "owner": "recover-booking-output-privacy-1797803683311",
+      "key": "pr:529",
+      "operation": "recover-booking-output-privacy",
+      "expectedHead": "8c3ef675ebd2c9881ce967bfe481ae2497d5378a",
+      "baseHead": "1ff5377c5541eecf1a3529391a9cac2afdc5e28f",
+      "acquiredAt": "2026-12-20T21:54:45.314Z",
+      "leaseUntil": "2026-12-20T22:14:45.314Z"
+    }
+  }
 }
