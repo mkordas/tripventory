@@ -1,2 +1,4 @@
 attraction_id	best_months	avoid_months	best_time_of_day	typical_duration_min	signature_experience	signature_conditions	weather_sensitivity	crowd_sensitivity	reservation	access	detour_worthiness	photo_tip	source	verified_on
 matterhorn						CLEAR_SKY	HIGH						https://www.zermatt.ch/en/matterhorn	2026-12-20
+sagrada-familia									REQUIRED				https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-20
+unesco-390				120-180						STEPS			https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-20

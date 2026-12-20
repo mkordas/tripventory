@@ -28,4 +28,21 @@ class ExperienceCatalogueTest {
         assertNull(guide.bestMonths)
         assertNull(guide.reservation)
     }
+    @Test
+    fun `the basilica guide requires the timed ticket without giving the whole serial property a guide`() {
+        val id = CuratedSightCatalogLoader().allEntries.single { it.slug == "sagrada-familia" }.geoEntityId
+        val guide = requireNotNull(catalogue.guideFor(id, "en"))
+        assertEquals("REQUIRED", guide.reservation)
+        assertEquals(listOf("https://sagradafamilia.org/en/sagrada-familia-ticket"), guide.sourceUrls)
+        assertNull(guide.typicalDurationMin)
+        assertNull(catalogue.guideFor(UnescoCatalogLoader.entityId("320"), "en"))
+    }
+    @Test
+    fun `the caves guide publishes the standard route duration and steps`() {
+        val id = CuratedSightCatalogLoader().allEntries.single { it.slug == "skocjan-caves" }.geoEntityId
+        val guide = requireNotNull(catalogue.guideFor(id, "en"))
+        assertEquals("120-180", guide.typicalDurationMin)
+        assertEquals(listOf("STEPS"), guide.access)
+        assertNull(guide.reservation)
+    }
 }
