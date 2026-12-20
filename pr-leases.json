@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-unblock-existing-app-router-split-1797787796839",
-      "key": "pr:581",
-      "operation": "unblock-existing-app-router-split",
-      "expectedHead": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
-      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
-      "acquiredAt": "2026-12-20T17:29:58.386Z",
-      "leaseUntil": "2026-12-20T17:49:58.386Z"
-    }
-  }
+  "leases": {}
 }
