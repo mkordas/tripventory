@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:583": {
+      "owner": "dot-gps-map-real-antimeridian-evidence-1797777986976",
+      "key": "pr:583",
+      "operation": "gps-map-real-antimeridian-evidence",
+      "expectedHead": "9a408d6deff472d561899ed5cdb237175b93c885",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:46:28.727Z",
+      "leaseUntil": "2026-12-20T15:06:28.727Z"
+    }
+  }
 }
