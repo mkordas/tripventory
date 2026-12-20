@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-backlog-record-tv1001-lineage-1797770436958",
-      "key": "pr:581",
-      "operation": "backlog-record-tv1001-lineage",
-      "expectedHead": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:40:38.616Z",
-      "leaseUntil": "2026-12-20T13:00:38.616Z"
-    }
-  }
+  "leases": {}
 }
