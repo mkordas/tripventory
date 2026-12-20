@@ -11,6 +11,8 @@
   ],
   "paths": [
     "e2eTest/src/**/FlightsWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/**/AirportRarityUi.kt",
+    "composeApp/src/commonMain/kotlin/**/AirportExplorerPanel.kt",
     "composeApp/src/commonMain/composeResources/files/i18n/*.properties"
   ]
 }

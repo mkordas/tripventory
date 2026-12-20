@@ -72,7 +72,11 @@ object LocalDemoData {
 
     /** IATA code to its FAA-style boardings and reporting year, for demo airports with no verified passenger total. */
     fun demoEnplanements(text: String = resource("demo-airport-enplanements.tsv")): Map<String, Pair<Long, Int>> =
-        rows(text, 3).associate { it[0] to (it[1].toLong() to it[2].toInt()) }
+        rows(text, 3).mapNotNull { c ->
+            val count = c[1].toLongOrNull() ?: return@mapNotNull null
+            val year = c[2].toIntOrNull() ?: return@mapNotNull null
+            c[0] to (count to year)
+        }.toMap()
 
     /** IATA code to the airport's own reference point; never substitute a city centre. */
     fun airportCoordinates(text: String = resource("demo-airport-coordinates.tsv")): Map<String, Pair<Double, Double>> =

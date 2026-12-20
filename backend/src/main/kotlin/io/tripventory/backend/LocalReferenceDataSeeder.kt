@@ -29,7 +29,8 @@ class LocalReferenceDataSeeder(
         val countries = listOf(
             CountrySeed("10000000-0000-4000-8000-000000000001", "Poland", "PL", "POL", 52.0, 19.0),
             CountrySeed("10000000-0000-4000-8000-000000000002", "Germany", "DE", "DEU", 51.0, 10.0),
-            CountrySeed("10000000-0000-4000-8000-000000000003", "France", "FR", "FRA", 46.0, 2.0)
+            CountrySeed("10000000-0000-4000-8000-000000000003", "France", "FR", "FRA", 46.0, 2.0),
+            CountrySeed("10000000-0000-4000-8000-000000000004", "United States", "US", "USA", 39.8, -98.6)
         )
         val countryIds = HashMap<String, UUID>() // fixture id -> id actually in the database
         countries.forEach { country ->
@@ -65,7 +66,8 @@ class LocalReferenceDataSeeder(
         val cities = listOf(
             CitySeed("20000000-0000-4000-8000-000000000001", "Kraków", 50.0647, 19.9445, 779000),
             CitySeed("20000000-0000-4000-8000-000000000002", "Frankfurt", 50.1109, 8.6821, 773000),
-            CitySeed("20000000-0000-4000-8000-000000000003", "Paris", 48.8566, 2.3522, 2100000)
+            CitySeed("20000000-0000-4000-8000-000000000003", "Paris", 48.8566, 2.3522, 2100000),
+            CitySeed("20000000-0000-4000-8000-000000000004", "Farmington", 36.7281, -108.2187, 45000)
         )
         cities.forEach { city ->
             val id = UUID.fromString(city.id)
@@ -91,7 +93,9 @@ class LocalReferenceDataSeeder(
         val airports = listOf(
             AirportSeed("30000000-0000-4000-8000-000000000001", "KRK", "EPKK", "Kraków John Paul II International Airport", "20000000-0000-4000-8000-000000000001", "10000000-0000-4000-8000-000000000001", 50.0777, 19.7848, "Europe/Warsaw"),
             AirportSeed("30000000-0000-4000-8000-000000000002", "FRA", "EDDF", "Frankfurt Airport", "20000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000002", 50.0379, 8.5622, "Europe/Berlin"),
-            AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris")
+            AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris"),
+            // Enplanement-only fixture: FAA boardings are set by LocalReferenceEnplanementSeeder, with no passenger total.
+            AirportSeed("30000000-0000-4000-8000-000000000004", "FMN", "KFMN", "Four Corners Regional Airport", "20000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000004", 36.7412, -108.2300, "America/Denver")
         )
         airports.forEach { airport ->
             // The local demo's one-time OurAirports import may already own this IATA code under its own id (airport_detail
@@ -129,6 +133,23 @@ class LocalReferenceDataSeeder(
         val id: String, val iata: String, val icao: String, val name: String,
         val cityId: String, val countryId: String, val lat: Double, val lon: Double, val timeZoneId: String
     )
+}
+
+/**
+ * Gives the enplanement-only fixture airport its FAA CY2025 boarding count. Runs after the shipped-catalogue reconciler
+ * (order 20), which clears enplanement counts for airports it does not own. No passenger total is written.
+ */
+@Component
+@Profile("local")
+@Order(21)
+class LocalReferenceEnplanementSeeder(private val jdbc: JdbcTemplate) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) {
+        jdbc.update(
+            """UPDATE airport_detail SET scheduled_service = FALSE, annual_enplanements = ?, enplanements_year = ?, enplanements_source = ?
+               WHERE current_iata_code = ? AND annual_passengers IS NULL AND annual_enplanements IS NULL""".trimIndent(),
+            7643L, 2025, "https://example.invalid/tripventory-local-fixture/enplanements", "FMN"
+        )
+    }
 }
 
 /** Seed the fictional browser fixture after AirportFacetSeeder (order 30) reconciles the real manifest. */

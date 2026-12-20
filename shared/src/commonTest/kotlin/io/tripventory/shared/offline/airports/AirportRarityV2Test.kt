@@ -137,6 +137,9 @@ class AirportRarityV2Test {
         // No enplanement figure: the unscheduled field stays general aviation.
         assertEquals(AirportRarityExplanation.NOT_COMMERCIAL,
             AirportRarityV2.assess(unscheduled.copy(annualEnplanements = null)).explanationCode)
+        // A reported zero boarding count is not evidence of commercial service.
+        assertEquals(AirportRarityExplanation.NOT_COMMERCIAL,
+            AirportRarityV2.assess(unscheduled.copy(annualEnplanements = 0)).explanationCode)
     }
 
     @Test

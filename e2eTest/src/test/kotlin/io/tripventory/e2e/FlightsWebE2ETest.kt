@@ -1311,9 +1311,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(explanationText.contains("not a verified count"), "The estimate must be labelled as unverified: $explanationText")
         assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
         assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
+        explanation.scrollComposeIntoView()
         captureEvidence("airport-estimate-wide")
         page.setViewportSize(390, 844)
         explanation.waitFor()
+        explanation.scrollComposeIntoView()
         captureEvidence("airport-estimate-phone")
     }
 
