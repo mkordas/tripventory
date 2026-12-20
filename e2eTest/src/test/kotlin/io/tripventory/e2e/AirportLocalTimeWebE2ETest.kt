@@ -27,17 +27,7 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `airport profile without a clock or weather omits the empty strip`() = withFailureArtifact {
         var weatherRequested = false
-        page.route("**/api/v1/airports/KRK") { route ->
-            // Preserve the real response's canonical ID, coordinates and follow-on API calls.
-            // Change only the time-zone field this edge case needs to exercise.
-            val response = route.fetch()
-            check(response.ok()) { "The real airport fixture must load before removing its time zone" }
-            val profile = response.text()
-            val krakowZone = Regex("(\"timeZoneId\"\\s*:\\s*)\"Europe/Warsaw\"")
-            check(krakowZone.findAll(profile).count() == 1) { "Expected exactly one Kraków time zone" }
-            val noZone = krakowZone.replace(profile) { match -> match.groupValues[1] + "null" }
-            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(noZone))
-        }
+        hideKrakowTimeZone()
         page.route("https://api.open-meteo.com/v1/forecast?**") { route ->
             weatherRequested = true
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
@@ -65,6 +55,41 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
         }
         assertThat(page.locator("#airport-passport-strip")).hasCount(0)
         captureEvidence("airport-passport-no-weather-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `airport profile without a clock shows verified weather on its own`() = withFailureArtifact {
+        hideKrakowTimeZone()
+        page.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        val weather = page.locator("#airport-passport-weather")
+        assertThat(weather).containsText("12")
+        assertThat(page.locator("#airport-passport-strip")).isVisible()
+        assertThat(page.locator("#airport-local-time")).hasCount(0)
+    }
+
+    private fun hideKrakowTimeZone() {
+        page.route("**/api/v1/airports/KRK") { route ->
+            // Preserve the real response's canonical ID, coordinates and follow-on API calls.
+            // Change only the time-zone field this edge case needs to exercise.
+            val response = route.fetch()
+            check(response.ok()) { "The real airport fixture must load before removing its time zone" }
+            val profile = response.text()
+            val krakowZone = Regex("(\"timeZoneId\"\\s*:\\s*)\"Europe/Warsaw\"")
+            check(krakowZone.findAll(profile).count() == 1) { "Expected exactly one Kraków time zone" }
+            val noZone = krakowZone.replace(profile) { match -> match.groupValues[1] + "null" }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(noZone))
+        }
     }
 
     private fun openAirportAndCheckClock() {
