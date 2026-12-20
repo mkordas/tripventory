@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-recovery-pin-proven-shared-logbook-fix-1797784000920",
+      "key": "pr:509",
+      "operation": "recovery-pin-proven-shared-logbook-fix",
+      "expectedHead": "3bae91ab908f87dc434da56f90310cbceac99e1f",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:26:42.695Z",
+      "leaseUntil": "2026-12-20T16:46:42.695Z"
+    }
+  }
 }
