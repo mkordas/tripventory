@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "dot-test-engineering-1797781170023",
+      "key": "new:backlog-readiness",
+      "operation": "docs(explore): record merged filter evidence (TV-810)",
+      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:39:31.622Z",
+      "leaseUntil": "2026-12-20T15:59:31.622Z"
+    }
+  }
 }
