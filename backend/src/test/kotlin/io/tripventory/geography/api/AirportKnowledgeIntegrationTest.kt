@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -19,6 +21,7 @@ import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
@@ -32,7 +35,8 @@ import java.util.UUID
  * for a known airport without rows. The HTTP check goes through the real MVC dispatch and the application's Jackson
  * configuration, so the empty list is serialized as `{"facts":[]}`. This runs under the `local` profile, whose security
  * chain permits all requests, so authentication is not exercised here; the production security chain is covered by
- * ProductionOidcSecurityIntegrationTest.
+ * ProductionOidcSecurityIntegrationTest. KRK is absent from the shipped facts; its no-facts case also depends on
+ * LocalReferenceDataSeeder, which seeds KRK under the local profile.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
@@ -45,15 +49,16 @@ class AirportKnowledgeIntegrationTest {
 
     @BeforeEach
     fun ensureChangiInLocalAirportCatalogue() {
-        // The small local profile does not seed every airport from the shipped facts catalogue.
+        // The local profile's reference seed does not include SIN, so it is added only when absent. Both inserts are
+        // idempotent, so a partial earlier run cannot leave a primary-key conflict behind.
         if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SIN'", Int::class.java) == 0) {
             val id = UUID.fromString("929942cf-89e2-459b-91dd-bf647b6bdc2c")
             jdbc.update(
-                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE')",
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE') ON CONFLICT (id) DO NOTHING",
                 id, "Singapore Changi Airport",
             )
             jdbc.update(
-                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, timezone_id) VALUES (?, 'SIN', 'WSSS', 'Asia/Singapore')",
+                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, timezone_id) VALUES (?, 'SIN', 'WSSS', 'Asia/Singapore') ON CONFLICT (geo_entity_id) DO NOTHING",
                 id,
             )
         }
@@ -77,6 +82,17 @@ class AirportKnowledgeIntegrationTest {
     }
 
     @Test
+    fun `the production HTTP stack returns the verified Changi facts, not stale, with their official source`() {
+        mockMvc.perform(get("/api/v1/airports/SIN/knowledge"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("\"code\":\"CITY_RAIL_LINK\"")))
+            .andExpect(content().string(containsString("\"code\":\"PAY_PER_USE_LOUNGE\"")))
+            .andExpect(content().string(containsString("\"value\":\"YES\"")))
+            .andExpect(content().string(not(containsString("\"stale\":true"))))
+            .andExpect(content().string(containsString("https://www.changiairport.com/")))
+    }
+
+    @Test
     fun `verified Changi rows load against the database and are not stale`() {
         val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 20)).facts
         assertEquals(setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK"), facts.map { it.code }.toSet())
@@ -95,6 +111,13 @@ class AirportKnowledgeIntegrationTest {
     @Test
     fun `an unknown airport code is not found`() {
         assertThrows(NotFoundException::class.java) { knowledge.knowledge("ZZZ", LocalDate.of(2026, 12, 20)) }
+    }
+
+    @Test
+    fun `an unknown airport code over HTTP is 404 with the not_found problem code`() {
+        mockMvc.perform(get("/api/v1/airports/ZZZ/knowledge"))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.properties.code").value("not_found"))
     }
 
     companion object {
