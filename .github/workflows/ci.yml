@@ -190,6 +190,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The privacy scan diffs against origin/main, so it needs full history.
+          fetch-depth: 0
       - name: Verify agent context digest is current
         run: bash scripts/check-digest.sh
 

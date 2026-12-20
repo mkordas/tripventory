@@ -1,0 +1,4 @@
+# Platform and bot addresses that look like personal data but are repository metadata.
+# One regular expression per line, matched against the whole value.
+noreply@(?:anthropic\.com|github\.com)
+\d+\+[\w.-]+@users\.noreply\.github\.com
