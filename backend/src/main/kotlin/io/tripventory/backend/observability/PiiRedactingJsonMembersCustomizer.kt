@@ -1,0 +1,60 @@
+package io.tripventory.backend.observability
+
+import ch.qos.logback.classic.spi.ILoggingEvent
+import org.springframework.boot.json.JsonWriter
+import org.springframework.boot.logging.structured.StructuredLoggingJsonMembersCustomizer
+import org.springframework.stereotype.Component
+import java.util.function.UnaryOperator
+
+/**
+ * Rewrites personal data out of structured (ECS) log output: message and exception text only.
+ * Request bodies and the `Authorization` / `Tripventory-Live-Link` headers are never logged, so they are not handled here.
+ */
+@Component
+class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer<ILoggingEvent> {
+    override fun customize(members: JsonWriter.Members<ILoggingEvent>) {
+        members.applyingValueProcessor(
+            JsonWriter.ValueProcessor.of(
+                String::class.java,
+                UnaryOperator<String?> { text -> PiiRedactor.redact(requireNotNull(text)) }
+            )
+                .whenHasPath { path -> path.toUnescapedString() in REDACTED_PATHS }
+        )
+    }
+
+    companion object {
+        /** ECS fields that carry free text: the log message and the exception message and stack trace. */
+        val REDACTED_PATHS: Set<String> = setOf("message", "error.message", "error.stack_trace")
+    }
+}
+
+/** Pure text redaction, shared by the JSON customizer and its tests. */
+object PiiRedactor {
+    private const val REDACTED_EMAIL = "[redacted-email]"
+    private const val REDACTED_TOKEN = "[redacted-token]"
+    private const val REDACTED_COORDINATES = "[redacted-coordinates]"
+
+    private val BEARER = Regex("(?i)\\bBearer\\s+[A-Za-z0-9._~+/=-]+")
+    private val EMAIL = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+    private val COORDINATES = Regex("-?\\d{1,3}\\.\\d{3,}\\s*,\\s*-?\\d{1,3}\\.\\d{3,}")
+    private val PNR = Regex("(?i)(\\bPNR\\b[\\s:=#-]*)[A-Z0-9]{6}\\b")
+
+    /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
+    private val BASE64URL_43 = Regex("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")
+
+    fun redact(text: String): String {
+        var result = BEARER.replace(text, "Bearer [redacted]")
+        result = EMAIL.replace(result, REDACTED_EMAIL)
+        result = COORDINATES.replace(result, REDACTED_COORDINATES)
+        result = PNR.replace(result) { match -> match.groupValues[1] + "[redacted]" }
+        result = BASE64URL_43.replace(result) { match ->
+            val value = match.value
+            if (value.any { it.isUpperCase() } && value.any { it.isLowerCase() } && value.any { it.isDigit() }) {
+                REDACTED_TOKEN
+            } else {
+                value
+            }
+        }
+        return result
+    }
+}
