@@ -11,12 +11,13 @@ SCRIPT = Path(__file__).resolve().parents[1] / "pr-screenshots.py"
 
 class ScreenshotOwnerFieldTest(unittest.TestCase):
     def run_field(self, spec, capture, *flags, annotated=True):
+        source = ("@Test\n" if annotated else "") + "fun `current phone fixture`() {\n" + capture + "\n}\n"
+        return self.run_source(spec, source, *flags)
+
+    def run_source(self, spec, source, *flags):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
-            (root / "ExampleWebE2ETest.kt").write_text(
-                ("@Test\n" if annotated else "") + "fun `current phone fixture`() {\n" + capture + "\n}\n",
-                encoding="utf-8",
-            )
+            (root / "ExampleWebE2ETest.kt").write_text(source, encoding="utf-8")
             body = root / "body.md"
             body.write_text(f"Screenshots: {spec}\n", encoding="utf-8")
             return subprocess.run(
@@ -56,6 +57,16 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
                                 'private fun helper() {\n    captureEvidence("flight-list-phone")',
                                 "--check-owners")
         self.assertIn("No scenario for flight-list-phone", result.stderr)
+
+    def test_expression_body_does_not_assign_sibling_capture(self):
+        for member in ("private fun helper()", "val helper = run"):
+            with self.subTest(member=member):
+                # The closing brace ends the sibling, not the expression-only test.
+                source = f"@Test fun `does not capture`() = Unit\n{member} {{\n"
+                result = self.run_source("flight-list-phone",
+                                         source + 'captureEvidence("flight-list-phone")\n}\n',
+                                         "--check-owners")
+                self.assertIn("No scenario for flight-list-phone", result.stderr)
 
     def test_inline_comment_or_string_is_not_executable_capture(self):
         for capture in (

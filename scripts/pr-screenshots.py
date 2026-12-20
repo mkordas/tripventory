@@ -625,12 +625,18 @@ def scenario_owners(root):
                 if end < len(tokens) and tokens[end] == "Test":
                     test_depth = depth
             elif token == "fun":
+                # A sibling declaration cannot open the body of a previous expression-only test.
+                if method is not None and depth == method_depth:
+                    method, method_depth, in_body = None, None, False
                 if test_depth == depth and index + 2 < len(tokens):
                     name = tokens[index + 1]
                     if name.startswith("\x60") and tokens[index + 2] == "(":
                         method, method_depth, in_body = path.stem + "." + name[1:-1], depth, False
                 if test_depth == depth:
                     test_depth = None
+            elif (token in ("val", "var", "class", "object", "interface", "init") and method is not None
+                  and not in_body and depth == method_depth):
+                method, method_depth = None, None
             elif token == "{":
                 if method is not None and depth == method_depth:
                     in_body = True
