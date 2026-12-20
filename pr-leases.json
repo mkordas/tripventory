@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:521": {
+      "owner": "dot-fix-20261220-0413",
+      "key": "pr:521",
+      "operation": "preserve-ranking-view-column-order",
+      "expectedHead": "13eef6a67b29f3dbcbc7697814301fab34137732",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:14:06.782Z",
+      "leaseUntil": "2026-12-20T03:34:06.782Z"
+    }
+  }
 }
