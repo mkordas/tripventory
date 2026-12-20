@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:592": {
+      "owner": "dot-visit-calibration-1797799110825",
+      "key": "pr:592",
+      "operation": "visit-calibration",
+      "expectedHead": "c8d3f7dd5c7229a003b04d6138b84835f792e0a7",
+      "baseHead": "335a587f31bb3b1c5c0376251a97d72267fdc471",
+      "acquiredAt": "2026-12-20T20:38:32.624Z",
+      "leaseUntil": "2026-12-20T20:58:32.624Z"
+    }
+  }
 }
