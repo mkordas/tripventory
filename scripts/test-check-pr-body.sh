@@ -61,6 +61,12 @@ save_status "IN_PROGRESS (claimed 2026-12-17)" "$claim_block"
 git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
 claim_sha="$(git -C "$repo" rev-parse HEAD)"
 case_history "initial structured claim" 0 "$preamble$claim_block" "$fixture_base"
+case_history "missing body metadata gives a safe source hint" 1 "$preamble" "$fixture_base"
+if ! grep -Fq "copy only the '## Claim metadata' block from docs/implementation/status/TV-392.md at the PR head" "$t/output" ||
+   grep -Eq 'tv-claim-[0-9a-f]{32}|^- (agent|model|tier):' "$t/output"; then
+  echo "FAIL claim hint must identify its verified source without revealing values"
+  fail=1
+fi
 case_history "missing body metadata" 1 "$preamble" "$fixture_base"
 case_history "changed body metadata" 1 "$preamble${claim_block/example/other}" "$fixture_base"
 case_history "duplicate body metadata" 1 "$preamble$claim_block"$'\n\n'"$claim_block" "$fixture_base"

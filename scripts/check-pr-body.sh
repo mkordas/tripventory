@@ -99,7 +99,12 @@ def validate():
         return
     path, expected = source
     require_block(git("show", f"{head}:{path}"), expected, "Current ticket status")
-    require_block(submitted, expected, "PR body")
+    try:
+        require_block(submitted, expected, "PR body")
+    except ValueError as exc:
+        # The status block was already checked against the first-parent claim.
+        # Name the verified source without printing any metadata values.
+        raise ValueError(f"{exc}; copy only the '{HEADING}' block from {path} at the PR head") from None
 
 
 try:
