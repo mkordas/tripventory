@@ -160,6 +160,18 @@ internal fun qualifiesForInkInMoment(entityType: String, priorInk: ExploreInkSta
 internal fun qualifiesForInkInMoment(entityType: String, wasVisited: Boolean): Boolean =
     entityType == "ATTRACTION" && !wasVisited
 
+internal fun qualifiesForInkInMoment(
+    entityType: String,
+    priorInk: ExploreInkState?,
+    wasVisited: Boolean?,
+): Boolean = when {
+    // A loaded detail card can know about earlier visits before the Atlas projection refreshes.
+    wasVisited == true -> false
+    priorInk != null -> qualifiesForInkInMoment(entityType, priorInk)
+    wasVisited == false -> qualifiesForInkInMoment(entityType, wasVisited = false)
+    else -> false
+}
+
 internal fun inkInPostmarkDate(
     dates: CheckInDates,
     undatedLabel: String,
@@ -192,11 +204,7 @@ internal fun enqueueInkInMoment(
     afterUndo: () -> Unit = {},
 ) {
     if (controller == null) return
-    val qualifies = when {
-        priorInk != null -> qualifiesForInkInMoment(entityType, priorInk)
-        wasVisited != null -> qualifiesForInkInMoment(entityType, wasVisited)
-        else -> false
-    }
+    val qualifies = qualifiesForInkInMoment(entityType, priorInk, wasVisited)
     if (!qualifies) return
     val event = InkInEvent(
         placeId = placeId,

@@ -76,4 +76,13 @@ class InkInMomentLogicTest {
         assertFalse(controller.animationDone)
         assertEquals(listOf("b"), controller.events.map { it.placeId })
     }
+    @Test
+    fun `a recorded visit vetoes celebration even when one projection is stale`() {
+        assertFalse(qualifiesForInkInMoment("ATTRACTION", InkState.GHOST, wasVisited = true))
+        assertFalse(qualifiesForInkInMoment("ATTRACTION", InkState.WANT, wasVisited = true))
+        assertFalse(qualifiesForInkInMoment("ATTRACTION", InkState.INKED, wasVisited = false))
+        assertTrue(qualifiesForInkInMoment("ATTRACTION", InkState.GHOST, wasVisited = false))
+        assertTrue(qualifiesForInkInMoment("ATTRACTION", priorInk = null, wasVisited = false))
+        assertFalse(qualifiesForInkInMoment("ATTRACTION", priorInk = null, wasVisited = null))
+    }
 }
