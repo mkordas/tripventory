@@ -301,11 +301,13 @@ check_model_access
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
 git_config_count="${GIT_CONFIG_COUNT:-0}"
-[[ "$git_config_count" == <0-999998> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
+[[ "$git_config_count" == <0-999997> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
 git_config_count=$(( 10#$git_config_count ))
 export "GIT_CONFIG_KEY_$git_config_count=maintenance.auto" "GIT_CONFIG_VALUE_$git_config_count=false"
 (( git_config_count += 1 ))
 export "GIT_CONFIG_KEY_$git_config_count=gc.auto" "GIT_CONFIG_VALUE_$git_config_count=0"
+(( git_config_count += 1 ))
+export "GIT_CONFIG_KEY_$git_config_count=gc.packRefs" "GIT_CONFIG_VALUE_$git_config_count=false"
 export GIT_CONFIG_COUNT=$(( git_config_count + 1 ))
 
 # Use a session-local named permissions profile instead of --add-dir (which
@@ -324,7 +326,14 @@ typeset -a git_write_paths=("$git_dir" "$common/objects" "$common/refs" "$common
 for git_path in "${git_write_paths[@]}"; do
   [[ -d "$git_path" && "${git_path:A}" == "$git_path" ]] || die "nieprawidłowa ścieżka metadanych Git: $git_path"
 done
-permission_config="$(python3 - "${git_write_paths[@]}" <<'PYTHON'
+# Git can still pack refs explicitly or via a hook. Grant only the two exact
+# shared ref-store paths, not the common directory or its config/hooks.
+typeset -a git_ref_files=("$common/packed-refs" "$common/packed-refs.lock")
+for git_path in "${git_ref_files[@]}"; do
+  [[ ! -L "$git_path" && ( ! -e "$git_path" || -f "$git_path" ) ]] ||
+    die "nieprawidłowy plik metadanych Git: $git_path"
+done
+permission_config="$(python3 - "${git_write_paths[@]}" "${git_ref_files[@]}" <<'PYTHON'
 import json
 import sys
 entries = ", ".join(json.dumps(path, ensure_ascii=False) + ' = "write"' for path in sys.argv[1:])
