@@ -13,12 +13,14 @@ Paths are case-insensitive repository-relative globs; only Compose and E2E paths
 
 ### Adding a view without breaking the image budget
 
-A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the full request used by the PR (not just the new checkpoint) from the proposed checkout:
+A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the complete explicit `Screenshots:` request (not just the new checkpoint) from the proposed checkout:
 
 ```bash
 python3 scripts/pr-screenshots.py field --body /path/to/pr-body.md
 python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
 ```
+
+The local `field` command has no changed-path list, so it cannot validate an `auto` selection's count or coverage. For `auto`, check the PR's published view manifest and its coverage warning for the exact revision.
 
 If a standard combination already uses all 12 slots, keep its existing coverage and put the new state in a separate group without path rules. Request the exact checkpoint together with only the other views needed for that review. The new manifest still participates in auto selection while it is being introduced; use an explicit request if that combined automatic selection would exceed the budget.
 
