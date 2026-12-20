@@ -32,6 +32,19 @@ Four separate concepts; do not infer one from another:
    its profile's `Requires`.
 4. **Profile**: the cheapest model and effort expected to deliver an accepted PR reliably.
 
+## Implementation versus review
+
+Reserve `vision` for implementers who must make decisions by inspecting images: visual
+direction, unresolved composition, original art or direct visual qualification. For pinned UI copy,
+conditions, data/DTO wiring, existing components, deterministic layout or tests, use `mech` or
+`code` when the contract and fixtures resolve the implementation. A non-vision implementer can
+produce a draft and arrange normal CI captures. Keep every applicable screenshot, interaction,
+accessibility and independent design verdict gate; a vision-capable reviewer inspects the actual
+tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
+Ready. `render` is separate and only required at selection when the implementation itself needs
+a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
+render capability. Privacy/security, owner, device and source-evidence requirements are unchanged.
+
 ## Capability vocabulary (`Needs:`)
 
 Every agent is assumed to have repository access, file editing, a terminal and CI. List only these extra
