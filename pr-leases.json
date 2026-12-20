@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot-project-20261220-0359",
+      "key": "new:project-improvements",
+      "operation": "README no-Docker preflight",
+      "expectedHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:00:40.984Z",
+      "leaseUntil": "2026-12-20T03:20:40.984Z"
+    }
+  }
 }
