@@ -365,7 +365,7 @@ internal fun OverviewTravelCard(
 }
 
 private fun statsKey(year: Int?, through: Int? = null) =
-    if (through != null) "overview_stats_through_$through" else "overview_stats_${year ?: "all"}"
+    if (through != null) "overview_stats_v2_through_$through" else "overview_stats_v2_${year ?: "all"}"
 
 private fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =
     readCache.save(statsKey(year, through), OverviewStatsDto.serializer(), stats)

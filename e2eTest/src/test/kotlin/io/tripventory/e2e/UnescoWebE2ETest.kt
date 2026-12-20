@@ -367,7 +367,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickCompose()
+        page.locator("#collection-new-toggle").clickComposeInMainList()
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
         page.locator("#collection-create").clickCompose()
