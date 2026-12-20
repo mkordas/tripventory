@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "dot-test-engineering-1797779197117",
-      "key": "new:project-improvements",
-      "operation": "chore(workflow): add a quick backlog context check",
-      "expectedHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:06:38.865Z",
-      "leaseUntil": "2026-12-20T15:26:38.865Z"
-    }
-  }
+  "leases": {}
 }
