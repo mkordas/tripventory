@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:492": {
-      "owner": "dot:workflow-fix-492-20261220",
-      "key": "pr:492",
-      "operation": "Fix rearm null check in Kotlin regression",
-      "expectedHead": "f18e64916f19d821b4e5a2bc9b078708178fdb4e",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T00:49:53.108Z",
-      "leaseUntil": "2026-12-20T01:09:53.108Z"
-    }
-  }
+  "leases": {}
 }
