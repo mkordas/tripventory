@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:512": {
-      "owner": "dot-passport-flight-row-semantics-1797745380953",
-      "key": "pr:512",
-      "operation": "passport-flight-row-semantics",
-      "expectedHead": "9c20d7ded8ed02bbb4a6e7d328892e65c89f3e59",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T05:43:02.602Z",
-      "leaseUntil": "2026-12-20T06:03:02.602Z"
-    }
-  }
+  "leases": {}
 }
