@@ -1,0 +1,18 @@
+{
+  "pr": 582,
+  "head": "c8083fd08fde0869d38a09d2e8f4888ef45de649",
+  "revision": "c8083fd08fde0869d38a09d2e8f4888ef45de649",
+  "spec": "auto",
+  "views": [
+    "logbook-wide-dark",
+    "logbook-phone-dark",
+    "logbook-error-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "logbook-wide-dark": "desktop",
+    "logbook-phone-dark": "mobile",
+    "logbook-error-phone-dark": "mobile"
+  },
+  "key": "6b79ee556b2f3c3b"
+}
