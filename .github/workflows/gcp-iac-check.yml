@@ -1,0 +1,37 @@
+name: GCP IaC checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/gcp-iac-check.yml'
+      - 'deploy/gcp/**'
+      - 'scripts/generate-gcp-cost-dossier.py'
+      - 'scripts/validate-gcp-iac.sh'
+      - 'scripts/test-gcp-iac.sh'
+      - 'docs/implementation/status/TV-714.md'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gcp-iac-check.yml'
+      - 'deploy/gcp/**'
+      - 'scripts/generate-gcp-cost-dossier.py'
+      - 'scripts/validate-gcp-iac.sh'
+      - 'scripts/test-gcp-iac.sh'
+      - 'docs/implementation/status/TV-714.md'
+
+permissions:
+  contents: read
+
+jobs:
+  gcp-iac-check:
+    name: Credential-free IaC validation and cost model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify fail-closed IaC contract
+        run: bash scripts/test-gcp-iac.sh
+      - name: Validate and plan with dummy values
+        run: bash scripts/validate-gcp-iac.sh

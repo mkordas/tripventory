@@ -104,6 +104,9 @@ run_case "dependency snapshot mixed with native" "true false true true false" $'
 run_case "neighboring dependency workflow fails safe" "true true true true false" ".github/workflows/gradle-dependency-update.yml"
 run_case "workflow-lint selector only" "false false false false false" $'scripts/ci-workflow-lint-needed.sh'
 run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "GCP IaC workflow only" "false false false false false" ".github/workflows/gcp-iac-check.yml"
+run_case "GCP IaC scripts only" "false false false false false" $'scripts/validate-gcp-iac.sh\nscripts/test-gcp-iac.sh\nscripts/generate-gcp-cost-dossier.py'
+run_case "GCP IaC scripts plus Android" "true false true false true" $'scripts/validate-gcp-iac.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
 run_case "head age fixtures only" "false false false false false" "scripts/tests/test_pr_head_age.py"
 run_case "head age with iOS" "true false false true false" $'scripts/pr-head-age.py\nshared/src/iosMain/kotlin/A.kt'
