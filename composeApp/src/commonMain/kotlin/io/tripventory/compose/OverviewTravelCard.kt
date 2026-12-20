@@ -77,6 +77,7 @@ internal fun OverviewTravelCard(
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
     refreshKey: Any? = null,
+    airportCatalogueRefreshPending: Boolean = false,
     /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
     countryPrefsVersion: Int = 0,
     /** Called after a quick change of the country definition made from a country card, so other screens refresh too. */
@@ -108,15 +109,16 @@ internal fun OverviewTravelCard(
     var showUnvisited by remember { mutableStateOf(false) }
     var rarestAirport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
-    var airportSetsLoading by remember(accountNamespace) { mutableStateOf(true) }
+    var airportSetsProjectionReady by remember(catalogue, accountNamespace) { mutableStateOf(false) }
+    var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     val catalogueRevision by catalogue.revision.collectAsState()
-    LaunchedEffect(catalogue, catalogueRevision, readCache, outbox, refreshKey) {
+    LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
-        val catalogueLoaded = catalogue.isAvailable()
         val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
         rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
         airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.total > 0 }
-        airportSetsLoading = !catalogueLoaded
+        airportCatalogueAvailable = airports.isNotEmpty()
+        airportSetsProjectionReady = true
     }
     // Rarity tiers switched on in the flag legend; they narrow the flags, the map and its flight lines together.
     var activeTiers by remember(accountNamespace) { mutableStateOf(emptySet<CountryRarity>()) }
@@ -351,7 +353,12 @@ internal fun OverviewTravelCard(
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
             AnimatedVisibility(visible = sectionPrefs.showActiveWorldSets, enter = bandEnter, exit = bandExit) {
-                OverviewActiveWorldSetsBand(airportSets, loading = airportSetsLoading)
+                OverviewActiveWorldSetsBand(
+                    airportSets,
+                    emptyCopyKey = overviewWorldSetsEmptyKey(
+                        airportSetsProjectionReady, airportCatalogueRefreshPending, airportCatalogueAvailable
+                    )
+                )
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
             val showChart = current != null && sectionPrefs.showMonthlyChart && (current.monthly.isNotEmpty() || current.flights == 0)

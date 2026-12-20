@@ -421,9 +421,16 @@ fun App(
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
+    var airportCatalogueRefreshPending by remember(
+        airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames
+    ) { mutableStateOf(needsOfflineCatalogue) }
     LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
-        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
-            airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
+        try {
+            if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
+                airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
+            }
+        } finally {
+            airportCatalogueRefreshPending = false
         }
     }
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
@@ -607,6 +614,7 @@ fun App(
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },

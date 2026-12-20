@@ -25,6 +25,15 @@ class FlightListStatesTest {
     )
 
     @Test
+    fun `world sets only show loading while awaiting projection or refresh`() {
+        assertEquals(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY, overviewWorldSetsEmptyKey(false, false, false))
+        assertEquals(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY, overviewWorldSetsEmptyKey(true, true, false))
+        assertEquals(UiTextAviation.MF_NO_CATALOGUE, overviewWorldSetsEmptyKey(true, false, false))
+        assertEquals(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED, overviewWorldSetsEmptyKey(true, false, true))
+        assertEquals(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED, overviewWorldSetsEmptyKey(true, true, true))
+    }
+
+    @Test
     fun `flight hero count carries localized plural nouns`() {
         listOf(
             "en" to "3 flights",

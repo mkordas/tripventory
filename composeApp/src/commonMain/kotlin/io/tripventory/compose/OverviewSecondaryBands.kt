@@ -167,11 +167,19 @@ internal fun OverviewSectionSwitches(
     }
 }
 
+internal fun overviewWorldSetsEmptyKey(projectionReady: Boolean, refreshPending: Boolean, available: Boolean): String =
+    when {
+        !projectionReady -> UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY
+        available -> UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED
+        refreshPending -> UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY
+        else -> UiTextAviation.MF_NO_CATALOGUE
+    }
+
 /** Secondary Overview band showing progress across curated Airport World Sets. */
 @Composable
 internal fun OverviewActiveWorldSetsBand(
     sets: List<AirportSetProgress>,
-    loading: Boolean,
+    emptyCopyKey: String,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -193,12 +201,7 @@ internal fun OverviewActiveWorldSetsBand(
                 title = strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS)
             )
             if (sets.isEmpty()) {
-                BandCallout(
-                    strings.text(
-                        if (loading) UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY
-                        else UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED
-                    )
-                )
+                BandCallout(strings.text(emptyCopyKey))
             } else {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 520.dp) 2 else 1
