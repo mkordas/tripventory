@@ -111,6 +111,8 @@ class PiiRedactionRegressionTest {
         // Booking references: label words, separators, brackets, quotes, Polish labels, no separator
         "booking PNR%2DABC123 end" to listOf("ABC123"),
         "PNR%252DABC123 end" to listOf("ABC123"),
+        // A PNR after a long separator run (collapsed to "_") is still redacted
+        "trip" + " ".repeat(16) + "PNR ABC123 end" to listOf("ABC123"),
         "PNR ABC123" to listOf("ABC123"),
         "PNR booking ABC123" to listOf("ABC123"),
         "PNR locator ABC123" to listOf("ABC123"),

@@ -86,7 +86,8 @@ object PiiRedactor {
 
     // Booking references after "PNR" or a reference label: any run of label words and common separators (brackets,
     // quotes, guillemets, "_", ",", ";", "<>", "|" and percent-encoded forms), then exactly six alphanumerics.
-    private val PNR = Regex("""(?i)(\bPNR$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9]{6}(?![A-Za-z0-9])""")
+    // The lookbehind is not \b: "_" (the window's collapse character) is a word character and must not block a match.
+    private val PNR = Regex("""(?i)((?<![\p{L}\p{N}])PNR$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9]{6}(?![A-Za-z0-9])""")
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
     private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")
