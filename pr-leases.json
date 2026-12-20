@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-intelligence": {
+      "owner": "dot-test-engineering-1797784774412",
+      "key": "new:defect-intelligence",
+      "operation": "fix(ci): retry the screenshot publisher read-only guard once",
+      "expectedHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:39:36.255Z",
+      "leaseUntil": "2026-12-20T16:59:36.255Z"
+    }
+  }
 }
