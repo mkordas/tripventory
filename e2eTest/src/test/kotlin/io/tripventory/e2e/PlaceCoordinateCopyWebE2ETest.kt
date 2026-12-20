@@ -5,7 +5,10 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 import java.util.UUID
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 
 class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
     @Test
@@ -13,6 +16,7 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
     fun `copy a catalogue pin from the desktop place card`() = withFailureArtifact {
         verifyCopy()
         captureEvidence("place-coordinate-copy-wide")
+        verifyDeniedCopyCanBeRetried()
     }
 
     @Test
@@ -34,17 +38,47 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         val detail = row.locator("[id^='explore-place-open-']").first()
         detail.waitFor()
         val id = UUID.fromString(checkNotNull(detail.getAttribute("id")).removePrefix("explore-place-open-"))
-        detail.clickComposeInMainList()
+        val response = page.waitForResponse(
+            { it.url().endsWith("/api/v1/entities/$id") && it.request().method() == "GET" },
+            { detail.clickComposeInMainList() }
+        )
+        assertTrue(response.ok(), "The exact selected attraction card must load")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
 
-        val copy = page.locator("#entity-coordinate-copy")
-        copy.clickComposeInMainList()
+        val coordinates = page.evaluate(
+            "raw => { const p = JSON.parse(raw); return [p.latitude, p.longitude]; }", response.text()
+        ) as List<*>
+        val exact = coordinates.joinToString(", ") {
+            val value = (it as Number).toDouble()
+            BigDecimal.valueOf(kotlin.math.round(value * 1_000_000) / 1_000_000).stripTrailingZeros().toPlainString()
+        }
+        page.locator("#entity-coordinate-copy").clickComposeInMainList()
         assertThat(page.locator("#entity-coordinate-copy-result")).hasText("Coordinates copied")
         assertThat(page.locator("#entity-location")).isVisible()
-        page.waitForCondition {
-            val value = page.evaluate("() => navigator.clipboard.readText()") as String
-            val point = value.split(", ").mapNotNull { it.toDoubleOrNull() }
-            point.size == 2 && point[0] in 41.88..41.90 && point[1] in 12.48..12.51
-        }
+        assertEquals(exact, page.evaluate("() => navigator.clipboard.readText()"), "Copy the exact loaded pin, not a nearby or rounded point")
     }
+
+    private fun verifyDeniedCopyCanBeRetried() {
+        val copy = page.locator("#entity-coordinate-copy")
+        val result = page.locator("#entity-coordinate-copy-result")
+        val sentinel = "previous clipboard contents"
+        page.evaluate("value => navigator.clipboard.writeText(value)", sentinel)
+        page.evaluate("""
+            () => Object.defineProperty(navigator.clipboard, 'writeText', {
+                configurable: true,
+                value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+            })
+        """.trimIndent())
+        try {
+            copy.clickComposeInMainList()
+            assertThat(result).hasText("Couldn’t copy coordinates")
+            assertEquals(sentinel, page.evaluate("() => navigator.clipboard.readText()"))
+        } finally {
+            page.evaluate("() => delete navigator.clipboard.writeText")
+        }
+        copy.clickComposeInMainList()
+        assertThat(result).hasText("Coordinates copied")
+        assertTrue(page.evaluate("() => navigator.clipboard.readText()") != sentinel)
+    }
+
 }
