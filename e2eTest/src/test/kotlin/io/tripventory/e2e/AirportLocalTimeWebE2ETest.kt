@@ -50,7 +50,19 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
         page.locator("#airport-result-KRK").clickComposeInMainList()
         assertThat(page.locator("#airport-passport-header")).isVisible()
         page.waitForCondition { weatherRequested }
-        assertThat(page.locator("#airport-passport-details-toggle")).isVisible()
+        val header = page.locator("#airport-passport-header")
+        val details = page.locator("#airport-passport-details-toggle")
+        assertThat(details).isVisible()
+        details.scrollComposeInMainList()
+        // The absence assertion alone could capture the search field while the
+        // actual Passport is below the phone's input and navigation dock.
+        val viewport = checkNotNull(page.viewportSize())
+        page.waitForCondition {
+            val top = header.boundingBox()
+            val bottom = details.boundingBox()
+            top != null && bottom != null && top.y >= 0.0 &&
+                bottom.y + bottom.height <= viewport.height - 80.0
+        }
         assertThat(page.locator("#airport-passport-strip")).hasCount(0)
         captureEvidence("airport-passport-no-weather-phone")
     }
