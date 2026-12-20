@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:512": {
+      "owner": "dot-defect-20261220-0436",
+      "key": "pr:512",
+      "operation": "extract-passport-binding-under-file-guard",
+      "expectedHead": "1258f88841828eb1205493ab59a122152d520ce0",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:36:54.813Z",
+      "leaseUntil": "2026-12-20T03:56:54.813Z"
+    }
+  }
 }
