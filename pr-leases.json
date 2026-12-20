@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:639": {
+      "owner": "deep-20261220-2232-639-description",
+      "key": "pr:639",
+      "operation": "update-pr-description",
+      "expectedHead": "8f806226a0d1bc63089e3201460594a314a9641d",
+      "baseHead": "1b45d7a57553db6545688b5c213b4dc853cb1893",
+      "acquiredAt": "2026-12-20T22:32:48.958Z",
+      "leaseUntil": "2026-12-20T22:52:48.958Z"
+    }
+  }
 }
