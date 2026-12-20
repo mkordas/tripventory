@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:494": {
+      "owner": "dot-gcp-dry-run-format-and-fail-closed-guard-1797749402080",
+      "key": "pr:494",
+      "operation": "gcp-dry-run-format-and-fail-closed-guard",
+      "expectedHead": "df97fec8afaad492fa226d4c708284d07997191b",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T06:50:03.729Z",
+      "leaseUntil": "2026-12-20T07:10:03.729Z"
+    }
+  }
 }
