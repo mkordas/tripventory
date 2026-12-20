@@ -1,13 +1,19 @@
 package io.tripventory.shared.api
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /**
  * `GET /api/v1/airports/{iata}/knowledge` (TV-1040): structured airport facts. An absent fact is unknown, so it is not listed.
  * `facts` is always present: an airport with no recorded facts returns an empty array (`{"facts":[]}`).
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class AirportKnowledgeDto(val facts: List<AirportFactDto> = emptyList())
+data class AirportKnowledgeDto(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
+    val facts: List<AirportFactDto> = emptyList(),
+)
 
 /**
  * One airport fact. [value] is `YES`/`NO`, an integer as text, or a localized key for text facts.
