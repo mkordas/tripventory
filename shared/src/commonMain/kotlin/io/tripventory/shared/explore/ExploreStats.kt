@@ -335,6 +335,8 @@ object ExploreStats {
             val activeEvidences = activeEvidencesFor(state, place.id)
             val inside = activeEvidences.filter { isDefinitelyWithin(it, from, to) }
             val hasUncertain = activeEvidences.any { isUncertainForPeriod(it, from, to) }
+            val hasUnplacedFootprint = place.id in state.footprintBeenIds &&
+                (rawEvidences == null || (state.isPartial && activeEvidences.isEmpty()))
 
             if (inside.isNotEmpty()) {
                 visitedIds.add(place.id)
@@ -343,7 +345,7 @@ object ExploreStats {
                 if (!wasBeenBefore && !wasUncertainBefore) {
                     newlyInkedIds.add(place.id)
                 }
-            } else if (hasUncertain || (rawEvidences == null && place.id in state.footprintBeenIds)) {
+            } else if (hasUncertain || hasUnplacedFootprint) {
                 uncertainIds.add(place.id)
             }
 

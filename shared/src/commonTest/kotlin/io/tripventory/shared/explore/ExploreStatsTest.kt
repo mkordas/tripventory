@@ -286,6 +286,25 @@ class ExploreStatsTest : FunSpec({
         assertEquals(ledger2024.fulfilledDreams.map { it.episodeId }, period2024.fulfilledDreams.map { it.episodeId })
     }
 
+    test("partial footprint with an empty evidence list stays uncertain in the period") {
+        val place = place("partial")
+        val partial = ExploreState(
+            footprintBeenIds = setOf(place.id),
+            evidencesByPlace = mapOf(place.id to emptyList()),
+            isPartial = true,
+        )
+        val from = LocalDate(2024, 1, 1)
+        val to = LocalDate(2024, 12, 31)
+
+        val summary = ExploreStats.periodSummary(listOf(place), partial, from, to)
+        assertEquals(setOf(place.id), partial.projectAt(to).uncertainBeenPlaceIds)
+        assertEquals(setOf(place.id), summary.uncertainPlaceIds)
+        assertTrue(summary.visitedPlaceIds.isEmpty())
+        assertTrue(summary.newlyInkedPlaceIds.isEmpty())
+        val complete = ExploreStats.periodSummary(listOf(place), partial.copy(isPartial = false), from, to)
+        assertTrue(complete.uncertainPlaceIds.isEmpty())
+    }
+
     test("period summary agrees with historical projection when exact day is recorded only as end date") {
         val places = listOf(place("last-bound"), place("before"), place("undated"))
         val state = ExploreState(
