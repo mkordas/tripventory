@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-polish-airport-phone-scroll-container-1797786785751",
+      "key": "pr:509",
+      "operation": "polish-airport-phone-scroll-container",
+      "expectedHead": "f7b4d030262cd950b8e8ec3fe1fc1fa88be80f75",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:13:07.437Z",
+      "leaseUntil": "2026-12-20T17:33:07.437Z"
+    }
+  }
 }
