@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-experience-guide-active-identity-on-read-1797777603794",
-      "key": "pr:505",
-      "operation": "experience-guide-active-identity-on-read",
-      "expectedHead": "5eb4472b8caf8408f87dbddd4bf75eddc1ac410a",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:40:05.830Z",
-      "leaseUntil": "2026-12-20T15:00:05.830Z"
-    }
-  }
+  "leases": {}
 }
