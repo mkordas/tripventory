@@ -1290,6 +1290,33 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         weatherCardTitle.waitFor()
     }
+
+    @Test
+    fun `an enplanement-only airport shows a labelled estimate and never a verified passenger total`() = withFailureArtifact {
+        // FMN has FAA boardings and no verified total: the demo seeds it only as an enplanement count.
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickCompose()
+        page.locator("#flight-history-header").waitFor()
+        page.fillCompose("Search airports", "KFMN")
+
+        val fmnResult = page.locator("#airport-result-FMN")
+        fmnResult.waitFor()
+        fmnResult.clickCompose()
+
+        page.getByText("Four Corners Regional Airport").first().waitFor()
+        val explanation = page.locator("#airport-rarity-explanation-FMN")
+        explanation.waitFor()
+        val explanationText = explanation.innerText()
+        assertTrue(explanationText.contains("estimated passenger total"), "The rarity must say it rests on an estimate: $explanationText")
+        assertTrue(explanationText.contains("not a verified count"), "The estimate must be labelled as unverified: $explanationText")
+        assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
+        assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
+        captureEvidence("airport-estimate-wide")
+        page.setViewportSize(390, 844)
+        explanation.waitFor()
+        captureEvidence("airport-estimate-phone")
+    }
+
     @Test
     @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {

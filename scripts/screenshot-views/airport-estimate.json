@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "airport-estimate-wide",
+      "desktop"
+    ],
+    [
+      "airport-estimate-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/**/FlightsWebE2ETest.kt",
+    "composeApp/src/commonMain/composeResources/files/i18n/*.properties"
+  ]
+}

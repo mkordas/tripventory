@@ -94,7 +94,9 @@ object AirportRarityV2 {
                 AirportRarityAssessment(null, false, traits, AirportRarityExplanation.CLOSED_NOT_VAULTED)
             }
         }
-        if (inputs.scheduledService == false) {
+        // A verified commercial enplanement count is itself evidence of commercial service, even when OurAirports
+        // leaves scheduled_service=no. Without one, an unscheduled field stays general aviation.
+        if (inputs.scheduledService == false && inputs.annualEnplanements == null) {
             return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.NOT_COMMERCIAL)
         }
         // A verified total always wins. Otherwise an explicit estimate: total is about two passengers per boarding.

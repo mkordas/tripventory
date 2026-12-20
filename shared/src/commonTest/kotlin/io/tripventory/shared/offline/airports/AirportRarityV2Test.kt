@@ -127,6 +127,19 @@ class AirportRarityV2Test {
     }
 
     @Test
+    fun `verified enplanements prove commercial service for an airport OurAirports marks unscheduled`() {
+        // The FAA commercial-service count outranks OurAirports' scheduled_service=no flag; the tier is still an estimate.
+        val unscheduled = enplanements(count = 60_000).copy(scheduledService = false)
+        val estimate = AirportRarityV2.assess(unscheduled)
+        assertEquals(AirportRarityV2.assess(inputs(pax = 120_000)).tier, estimate.tier)
+        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, estimate.explanationCode)
+        assertTrue(estimate.passengerFigureEstimated)
+        // No enplanement figure: the unscheduled field stays general aviation.
+        assertEquals(AirportRarityExplanation.NOT_COMMERCIAL,
+            AirportRarityV2.assess(unscheduled.copy(annualEnplanements = null)).explanationCode)
+    }
+
+    @Test
     fun `an estimate keeps its disclosure and any hub cap or extremity promotion`() {
         // The estimate is never hidden: cap and promotion reasons are kept in the estimate's own codes.
         val base = enplanements(count = 2_500)
