@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-quality-large-ink-batch-fixture-1797782358612",
-      "key": "pr:522",
-      "operation": "quality-large-ink-batch-fixture",
-      "expectedHead": "3b83b1811fee02c9e503dfe1d5aff721c29d33ce",
-      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "acquiredAt": "2026-12-20T15:59:20.586Z",
-      "leaseUntil": "2026-12-20T16:19:20.586Z"
-    }
-  }
+  "leases": {}
 }
