@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:521": {
-      "owner": "dot-prove active catalogue binding for official rank visit actions-1797750247973",
-      "key": "pr:521",
-      "operation": "prove active catalogue binding for official rank visit actions",
-      "expectedHead": "b1f58e82e5bba576c4cdd63ea9a81b7724260180",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T07:04:09.965Z",
-      "leaseUntil": "2026-12-20T07:24:09.965Z"
-    }
-  }
+  "leases": {}
 }
