@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-visual-remove-duplicate-passenger-wide-1797786307177",
-      "key": "pr:529",
-      "operation": "visual-remove-duplicate-passenger-wide",
-      "expectedHead": "8355b8b0e8efd90da14666049a3799d51ec4c863",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T17:05:09.055Z",
-      "leaseUntil": "2026-12-20T17:25:09.055Z"
-    }
-  }
+  "leases": {}
 }
