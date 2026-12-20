@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "backlog-readiness": {
+      "owner": "dot-test-engineering-1797761411202",
+      "key": "backlog-readiness",
+      "operation": "docs(visits): record merged detector verification",
+      "expectedHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "baseHead": "bfed7e1260134c7e44388aff4e4ce3885a6cfa95",
+      "acquiredAt": "2026-12-20T10:10:12.916Z",
+      "leaseUntil": "2026-12-20T10:30:12.916Z"
+    }
+  }
 }
