@@ -386,7 +386,16 @@ def audit(root, as_of):
     metrics["microstate_enclave_entries"] = len(microstates)
     record("TOP_CITY_COUNT", len(top_cities) == 250, f"Expected 250, got {len(top_cities)}")
     record("CITY_COUNTRY", all(r["iso3"] in iso3 for r in capitals + top_cities), "Unknown ISO3 in city sets")
-    record("CITY_IDENTITY", False, "Resolve all 445 city-set rows against the pinned GeoNames snapshot; names are not identities", review=True)
+    capital_ids = {r["iso3"]: r.get("geoname_id", "").strip() for r in capitals}
+    review_rows = tsv(cat / "sets/city-identity-review.tsv") if (cat / "sets/city-identity-review.tsv").exists() else []
+    reviewed = {r["iso3"] for r in review_rows if r.get("chosen_geoname_id", "").strip()}
+    missing_ids = [r["iso3"] for r in capitals if not capital_ids.get(r["iso3"]) and r["iso3"] not in reviewed]
+    record("CAPITAL_GEONAMES_ID", not missing_ids,
+           f"{len(missing_ids)} capitals without GeoNames id or review entry" if missing_ids else "195/195 capitals resolved")
+    metrics["capitals_with_geoname_id"] = sum(1 for r in capitals if capital_ids.get(r["iso3"]))
+    metrics["capital_identity_review_rows"] = len(review_rows)
+    record("CITY_IDENTITY", False,
+           "Resolve remaining 250 top-city rows against the pinned GeoNames snapshot; names are not identities", review=True)
 
     manifest = document(cat / "sets/manifest.json")["sets"]
     unique(manifest, lambda r: r["code"], "SET_CODE")

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component
 import tools.jackson.module.kotlin.jacksonObjectMapper
 
 /** One row of a world set: an ISO 3166-1 alpha-3 country code plus the English place name. */
-data class WorldSetEntry(val iso3: String, val name: String)
+data class WorldSetEntry(val iso3: String, val name: String, val geonameId: Long? = null)
 
 enum class MicrostateKind { MICROSTATE, ENCLAVE, MICROSTATE_ENCLAVE }
 
@@ -35,7 +35,12 @@ data class WorldSetCatalog(
         topCities.groupBy { it.iso3 to it.name }.filterValues { it.size > 1 }.keys.forEach {
             errors += "Duplicate top city ${it.second} in ${it.first}"
         }
-        (capitals + topCities).forEach { entry ->
+        capitals.forEach { entry ->
+            if (entry.iso3 !in territoryIso3) errors += "Unknown country ${entry.iso3} for '${entry.name}'"
+            if (entry.name.isBlank()) errors += "Blank name for ${entry.iso3}"
+            if (entry.geonameId == null || entry.geonameId <= 0) errors += "Missing GeoNames id for capital ${entry.iso3}"
+        }
+        topCities.forEach { entry ->
             if (entry.iso3 !in territoryIso3) errors += "Unknown country ${entry.iso3} for '${entry.name}'"
             if (entry.name.isBlank()) errors += "Blank name for ${entry.iso3}"
         }
@@ -87,6 +92,21 @@ class WorldSetCatalogLoader {
         private const val TopCitiesResource = "catalogue/sets/top-cities.tsv"
         private const val MicrostatesResource = "catalogue/sets/microstates.json"
 
+        /** Parses `iso3<TAB>capital<TAB>geoname_id` for national capitals. */
+        fun parseCapitalsTsv(text: String): List<WorldSetEntry> =
+            text.lineSequence()
+                .map { it.trimEnd('\r') }
+                .filter { it.isNotBlank() && !it.startsWith("#") }
+                .drop(1)
+                .map { line ->
+                    val parts = line.split('\t')
+                    require(parts.size == 3) { "Expected 3 tab-separated columns: '$line'" }
+                    val geonameId = parts[2].trim().toLongOrNull()
+                    require(geonameId != null && geonameId > 0) { "Invalid GeoNames id on '$line'" }
+                    WorldSetEntry(iso3 = parts[0].trim(), name = parts[1].trim(), geonameId = geonameId)
+                }
+                .toList()
+
         /** Parses a `iso3<TAB>name` table; `#` comments, blank lines and the `iso3` header are skipped. */
         fun parseTsv(text: String): List<WorldSetEntry> =
             text.lineSequence()
@@ -125,7 +145,7 @@ class WorldSetCatalogLoader {
 
     fun load(): WorldSetCatalog {
         val built = WorldSetCatalog(
-            capitals = parseTsv(readResource(CapitalsResource)),
+            capitals = parseCapitalsTsv(readResource(CapitalsResource)),
             topCities = parseTsv(readResource(TopCitiesResource)),
             microstates = parseMicrostates(readResource(MicrostatesResource)),
             labelsByLanguage = SUPPORTED_LOCALES.associateWith { lang ->

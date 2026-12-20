@@ -87,7 +87,12 @@ data class PlaceSnapshot(val version: String, val places: List<PlaceSnapshotReco
 
 interface PlaceSnapshotRepository {
     fun loadWorldSetAttractions(): List<AttractionSnapshotRow>
-    fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int): List<CitySnapshotRow>
+    fun loadCuratedAndTopCities(
+        curatedIso3: Set<String>,
+        curatedLowerNames: Set<String>,
+        curatedGeoNamesIds: Set<Long>,
+        maxCities: Int
+    ): List<CitySnapshotRow>
 }
 
 @Service
@@ -124,9 +129,10 @@ class PlaceSnapshotService(
         val curatedEntries = catalog.capitals + catalog.topCities
         val curatedIso3 = curatedEntries.mapTo(HashSet()) { it.iso3 }
         val curatedLowerNames = curatedEntries.mapTo(HashSet()) { it.name.lowercase() }
+        val curatedGeoNamesIds = catalog.capitals.mapNotNullTo(HashSet()) { it.geonameId }
 
         val attractions = repository.loadWorldSetAttractions().map(::toAttractionRecord)
-        val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, maxCities)
+        val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, curatedGeoNamesIds, maxCities)
         val cities = buildCityRecords(deduplicateShadowedCities(rawCities), capitalKeys, topCityKeys)
 
         val places = (attractions + cities).sortedWith(

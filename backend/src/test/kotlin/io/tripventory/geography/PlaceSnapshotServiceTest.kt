@@ -28,7 +28,12 @@ class PlaceSnapshotServiceTest {
         var cities: List<CitySnapshotRow> = emptyList()
     ) : PlaceSnapshotRepository {
         override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> = attractions
-        override fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int): List<CitySnapshotRow> = cities
+        override fun loadCuratedAndTopCities(
+            curatedIso3: Set<String>,
+            curatedLowerNames: Set<String>,
+            curatedGeoNamesIds: Set<Long>,
+            maxCities: Int
+        ): List<CitySnapshotRow> = cities
     }
 
     @Test

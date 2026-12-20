@@ -88,6 +88,13 @@ class WorldSetCatalogTest {
         }
     }
 
+    @Test
+    fun `capitals tsv parser requires geoname id column`() {
+        assertThrows<IllegalArgumentException> {
+            WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\nPOL\tWarsaw\n")
+        }
+    }
+
     private fun territoryIso3(): Set<String> {
         val text = javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")!!
             .use { String(it.readBytes(), Charsets.UTF_8) }

@@ -44,7 +44,12 @@ class PlaceSnapshotAutoVisitTest {
     private fun service(rows: List<AttractionSnapshotRow>, loader: VisitProfileCatalogLoader) = PlaceSnapshotService(
         object : PlaceSnapshotRepository {
             override fun loadWorldSetAttractions() = rows
-            override fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int) =
+            override fun loadCuratedAndTopCities(
+                curatedIso3: Set<String>,
+                curatedLowerNames: Set<String>,
+                curatedGeoNamesIds: Set<Long>,
+                maxCities: Int
+            ) =
                 emptyList<CitySnapshotRow>()
         },
         WorldSetCatalogLoader(),
