@@ -14,6 +14,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -26,7 +30,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 /**
@@ -36,12 +42,21 @@ import java.util.UUID
  * configuration, so the empty list is serialized as `{"facts":[]}`. This runs under the `local` profile, whose security
  * chain permits all requests, so authentication is not exercised here; the production security chain is covered by
  * ProductionOidcSecurityIntegrationTest. KRK is absent from the shipped facts; its no-facts case also depends on
- * LocalReferenceDataSeeder, which seeds KRK under the local profile.
+ * LocalReferenceDataSeeder, which seeds KRK under the local profile. The HTTP request date comes from a fixed Clock
+ * (2026-12-20), so SIN freshness does not depend on the calendar date.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")
+@Import(AirportKnowledgeIntegrationTest.FixedClock::class)
 class AirportKnowledgeIntegrationTest {
+    @TestConfiguration(proxyBeanMethods = false)
+    class FixedClock {
+        @Bean
+        @Primary
+        fun fixedClock(): Clock = Clock.fixed(LocalDate.of(2026, 12, 20).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    }
+
     @Autowired private lateinit var source: AirportKnowledgeCatalogueSource
     @Autowired private lateinit var knowledge: AirportKnowledgeService
     @Autowired private lateinit var context: WebApplicationContext

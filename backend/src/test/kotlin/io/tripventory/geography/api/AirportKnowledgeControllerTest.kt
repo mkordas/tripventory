@@ -48,15 +48,19 @@ class AirportKnowledgeControllerTest {
         }
     }
 
-    /** Same setting as `spring.jackson.default-property-inclusion: non_null` in application.yml (a copy, not the auto-configured bean). */
-    private val productionMapper = JsonMapper.builder()
-        .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
-        .build()
+    /**
+     * Spring's own converter, built from a [JsonMapper.Builder] the way the application's converter is: that constructor
+     * registers the ProblemDetail mixin, which flattens the problem properties to the top level (what clients read).
+     * Non-null inclusion mirrors `spring.jackson.default-property-inclusion: non_null` in application.yml.
+     */
+    private val converter = JacksonJsonHttpMessageConverter(
+        JsonMapper.builder().changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) },
+    )
 
     private fun mvc(reader: AirportKnowledgeReader): MockMvc =
         MockMvcBuilders.standaloneSetup(AirportKnowledgeController(reader, clock))
             .setControllerAdvice(ApiExceptionHandler())
-            .setMessageConverters(JacksonJsonHttpMessageConverter(productionMapper))
+            .setMessageConverters(converter)
             .build()
 
     @Test
@@ -107,7 +111,9 @@ class AirportKnowledgeControllerTest {
         mvc(FakeReader()).get("/api/v1/airports/ZZZ/knowledge") { accept = MediaType.APPLICATION_JSON }
             .andExpect {
                 status { isNotFound() }
-                jsonPath("$.properties.code") { value("not_found") }
+                jsonPath("$.code") { value("not_found") }
+                jsonPath("$.status") { value(404) }
+                jsonPath("$.properties") { doesNotExist() }
             }
     }
 
@@ -123,7 +129,9 @@ class AirportKnowledgeControllerTest {
         mvc(FakeReader(failure = broken)).get("/api/v1/airports/SIN/knowledge") { accept = MediaType.APPLICATION_JSON }
             .andExpect {
                 status { isInternalServerError() }
-                jsonPath("$.properties.code") { value("unexpected") }
+                jsonPath("$.code") { value("unexpected") }
+                jsonPath("$.status") { value(500) }
+                jsonPath("$.properties") { doesNotExist() }
             }
     }
 }
