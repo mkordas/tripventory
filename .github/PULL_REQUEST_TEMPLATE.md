@@ -9,7 +9,7 @@
 <!-- Scope + canonical owners reused where relevant; mention intentional departures. -->
 
 ## Tests and quality evidence
-<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Independent design verdict per TEST_STRATEGY (separate from technical). Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
+<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Visual review mode, tested SHA and design verdict per AGENTS.md Independent review (separate from technical). Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
 
 ## Limitations / follow-ups
 <!-- Required unverified gates block approval; cite tracked out-of-scope work. -->
