@@ -26,7 +26,7 @@ class CopyZeroStateUiFormattingTest {
             assertFalse(summary.contains("known km"), "Expected no false known-distance copy for ${language.code}")
         }
         assertEquals("3 countries · Distance unknown", roadTripTravelStatsSummary(3, 0.0, english))
-        assertEquals("3 countries · 12 km", roadTripTravelStatsSummary(3, 12.0, english))
+        assertEquals("3 countries · 12 known km", roadTripTravelStatsSummary(3, 12.0, english))
     }
 
     @Test
