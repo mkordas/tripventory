@@ -79,12 +79,12 @@ if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117 --direct; then 
 if TRIPVENTORY_CLAIM_AGENT=not-a-client run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_SESSION_ID=private-session run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
 metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' run_bl "" --claim-metadata TV-117 --direct)"
-[[ "$metadata" == *'- model: `claude-sonnet-4-6`'* ]]
+[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *claude-sonnet-4-6* ]]
 
 # Normalize only known public labels; client markers never identify a model.
 metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' \
   TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-117)"
-[[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `claude-sonnet-4-6`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
+[[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `withheld`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
 session=12345678-1234-1234-1234-123456789abc
 metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `unknown`'* && "$metadata" != *"$session"* ]]
@@ -552,7 +552,7 @@ if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; ex
 # Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
 metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982)"
-[[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
+[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *claude-opus-5-5* ]]
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \

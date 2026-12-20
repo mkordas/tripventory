@@ -64,9 +64,17 @@ def block(text):
     return result
 
 
-def require_block(text, expected, location):
-    if block(text) != expected:
+def redact(lines):
+    # Published provenance never names the routed model; the historical claim commit may.
+    return tuple("- model: `withheld`" if line.startswith("- model: `") else line for line in lines)
+
+
+def require_block(text, expected, location, published=True):
+    actual = block(text)
+    if actual is None or redact(actual) != redact(expected):
         raise ValueError(f"{location} does not match the original Claim metadata")
+    if published and actual[2] != "- model: `withheld`":
+        raise ValueError(f"{location} names the routed model")
 
 
 def validate():
@@ -90,7 +98,7 @@ def validate():
         initial = git("show", f"{commit}:{path}")
         if not re.search(r"^\*\*Status:\*\* IN_PROGRESS \(claimed \d{4}-\d{2}-\d{2}\)$", initial, re.M):
             raise ValueError("provenance-bearing commit lacks its initial IN_PROGRESS marker")
-        require_block(initial, message_block, "Initial ticket status")
+        require_block(initial, message_block, "Initial ticket status", published=False)
         source = path, message_block
     submitted = Path(BODY).read_text(encoding="utf-8")
     if source is None:

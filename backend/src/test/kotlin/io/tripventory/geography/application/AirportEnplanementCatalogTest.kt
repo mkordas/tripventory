@@ -80,4 +80,13 @@ class AirportEnplanementCatalogTest {
             assertTrue(shipped.none { it.iataCode == code }, "$code must stay unknown")
         }
     }
+
+    @Test
+    fun `a removed airport stays eligible for a later verified figure from any authoritative source`() {
+        // Removal is a data decision for the current file, not a block: a future verified total is accepted.
+        val later = "https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202612.pdf#page=1"
+        val figures = AirportPassengerCatalog.parse(header + "CEY\t12345\t2026\t$later\tTOTAL_PASSENGERS\n")
+        assertEquals(listOf("CEY"), figures.map { it.iataCode })
+        assertEquals(PassengerMetric.TOTAL_PASSENGERS, figures.single().metric)
+    }
 }
