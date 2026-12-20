@@ -6,7 +6,7 @@ TV-899 (the private 48-place calibration) is complete and is not repeated. This 
 
 ## What changes from v0.3
 
-v0.3 kept every form of friction (ticket wait, access, visitor numbers) out of the score and let crowding touch only Vibe. The owner's 2026-12-19 brief asks for **intrinsic appeal separated from realistic experience**. A traveller needs to know both how extraordinary a place is and how a typical visit actually goes.
+v0.3 kept every form of friction (ticket wait, access, visitor numbers) out of the score and let crowding touch only Vibe. The owner's 2026-12-19 brief asks for **intrinsic appeal separated from realistic experience**. A traveller needs to know both how extraordinary a place is and how a well-planned, realistically achievable visit goes.
 
 v0.4 keeps the keys, weights, scale and storage. It changes only what `atmosphere` and `experience` measure.
 
@@ -15,14 +15,14 @@ v0.4 keeps the keys, weights, scale and storage. It changes only what `atmospher
 | `wow` (WOW) | 30 % | Visual and multisensory impact of the place at its signature moment. Not photo popularity. | Yes |
 | `uniqueness` (Unique) | 25 % | Scarcity of genuinely comparable experiences worldwide | Yes |
 | `significance` (Story) | 20 % | Natural, scientific, cultural or historical importance | Yes |
-| `atmosphere` (Vibe) | 15 % | Emotional character **in typical visiting conditions**, including how typical crowding changes the feel | Realistic |
-| `experience` (proposed display "Visit", was "Adventure") | 10 % | **How a typical visit actually goes.** The four inputs are listed below. | Realistic |
+| `atmosphere` (Vibe) | 15 % | Emotional character **in typical visiting conditions**, including how the conditions in a realistic good visit change the feel | Realistic |
+| `experience` (proposed display "Visit", was "Adventure") | 10 % | **What a well-planned, feasible visit actually delivers.** The four inputs are listed below. | Realistic |
 
 The four inputs to `experience`:
 
-1. **Delivery:** the chance of getting the signature experience, given season, weather and light.
-2. **Structural access friction:** timed-entry sell-outs, queues, closures, heat closures and guided-only rules.
-3. **On-site quality:** paths, interpretation, time allowed.
+1. **Delivery:** the signature experience actually included and normally available in a feasible visit. Count real constraints, not ordinary weather variability.
+2. **Structural access:** real opening conditions, avoidable versus unavoidable queues, what the chosen ticket includes, and whether a guide helps or restricts the visit.
+3. **On-site quality:** upkeep, usable paths, interpretation, freedom to explore and usable time at the highlight.
 4. **Value:** price relative to the experience.
 
 ### No double counting
@@ -31,15 +31,20 @@ Each friction source lands in exactly one dimension:
 
 - **Crowding that changes the feel** (noise, jostling, no quiet moment) goes to `atmosphere`.
 - **Crowding that blocks access** (sell-outs, queues, caps) goes to `experience`.
-- **Weather, season or light that removes the signature moment** goes to `experience` only. `wow` scores the moment itself.
+- **Normal weather risk** is planning context, not a deduction. A recurring access constraint, such as boat landings routinely cancelled by the operator, affects `experience` only when it materially limits the feasible visit. Do not rely on rare weather, exclusive light or one-off events for WOW.
 - Intrinsic dimensions are **never** reduced for friction.
 
-### Calibrate the actual visit, not convenience or prestige
+### Calibrate the optimal, realistic visit
+
+- Set an achievable baseline first: exact place, ordinary bookable entry, and a sensible time, open season or route that a typical traveller can actually choose. Do not average in a predictably bad arrival, rely on an exceptional empty slot, or assume VIP access, a rare event or a perfect day.
+- Credit what makes the visit better: useful guidance or independent pacing, clean and well-kept facilities, quiet, room for personal space or reflection, and a price that buys substantial access. Note the opposite only when supported. Classify experienced noise, visible litter or lack of privacy in **Vibe**; classify unusable facilities, restricted pacing or inadequate interpretation in **Visit**. Do not deduct the same concrete problem twice.
+- Consider the paid option that is genuinely worth choosing, not automatically the cheapest or the most expensive. Explain what the visitor receives at that price. An included guide may add interpretation and unlock access, or shorten time, inhibit photography or interfere with independent exploration. Say which is true, not just that a guide is mandatory.
+- A short verified stop at the main sight matters more than a short tour elsewhere. Permanently, currently or routinely inaccessible highlights cannot raise any score. If a substantial accessible alternative exists, name and score that exact encounter; if no defensible visit remains, leave it unrated rather than awarding points for the inaccessible experience. Put dated access status separately in the explanation.
 
 - Score the signature view or sensory encounter in its own right. Photographic potential means the real composition, scale and setting visible to the visitor, not social-media popularity, drone-only angles or an edited promotional image.
 - A rewarding approach **inside the attraction's defined visitor experience** (a walk between viewpoints or a climb to a shrine) can contribute to WOW and Vibe through the views and emotional character. Do not reward danger, athletic difficulty or the journey to the region; do not deduct points simply because a visitor has to walk uphill.
 - Assess delivery, access, on-site quality and value independently. Ordinary timed entry, a dress code or reasonable queuing does not on its own turn an excellent visit into a mediocre one. A severe restriction on the time spent at the actual highlight, a photography prohibition, a replica instead of the original, or a normally inaccessible interior can materially reduce what the visitor receives. Do not rate an inaccessible component as though it were part of the ordinary visit.
-- The same queue cannot be a second atmosphere penalty unless separate evidence shows crowding changes the on-site atmosphere. Distinguish total tour length from time in front of the highlight; do not infer a stop duration from a route duration. Compare comparable limits on independent viewing and photography, not a blanket penalty for guides. Ordinary weather variability or a dated closure goes in planning information, not the durable score. A documented, recurring limitation that materially changes the normal experience can affect Visit, not intrinsic WOW.
+- The same queue cannot be a second atmosphere penalty unless separate evidence shows crowding changes the on-site atmosphere. Distinguish total tour length from time in front of the highlight; do not infer a stop duration from a route duration. Compare comparable limits on independent viewing and photography, not a blanket penalty for guides. Ordinary weather variability goes in planning information; an actually closed or routinely omitted highlight cannot be credited. A documented, recurring access limitation that materially changes the feasible visit can affect Visit.
 - A UNESCO inscription is evidence of significance, not automatic evidence of WOW or global uniqueness. Compare the exact visitor experience against similar experiences (palace to palace, cave to cave, observation deck to observation deck); a broader property or dispersed group is not evidence for the entire experience of a single component.
 - Use the existing same-subject anchors as numerical guardrails and cite comparable real places in the note when no close anchor exists. Do not compare an attraction with airport anchors, even as a proxy for an adventurous arrival. Maintain the existing anchors and formula in every batch; do not target a fixed distribution or promote every famous site.
 - Explain material dimension changes with concrete observable facts and the comparison, not a generic crowd/heat/remote-location note. If a claim or visit scope cannot be substantiated, leave it out or use UNKNOWN for insufficient evidence.
@@ -76,18 +81,20 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 
 | Anchor | Kind | v0.4 total | v0.3 total | Teaches |
 |---|---|---:|---:|---|
-| Victoria Falls | attraction | 9.40 | 9.57 | World-benchmark nature; seasonal delivery lowers Visit, not WOW |
+| Victoria Falls | attraction | 9.40 | 9.57 | World-benchmark nature; select a feasible season and actually operating viewpoints |
 | Sagrada Família | attraction | 9.32 | 9.55 | Managed timed entry still delivers; midday crowds lower Vibe |
 | Acropolis | attraction | 9.22 | 9.54 | Significance benchmark; caps and heat closures lower Visit |
-| Matterhorn | attraction | 9.12 | 9.33 | The signature view is weather-dependent; allow several days |
+| Matterhorn | attraction | 9.12 | 9.33 | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
 | Škocjan Caves | attraction | 9.07 | 9.60 | Uniqueness inflation corrected against other great caves |
-| Upper Antelope Canyon | attraction | 8.22 | 9.33 | Comparable slot canyons nearby; guided-only and seasonal beams |
-| Jungfraujoch | attraction | 7.95 | 8.97 | A commercial high-alpine viewpoint with a high price and weather risk |
+| Upper Antelope Canyon | attraction | 8.22 | 9.33 | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
+| Jungfraujoch | attraction | 7.95 | 8.97 | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
 | Dholavira | attraction | 7.84 | — | High significance with modest visual impact; remote |
 | Trevi Fountain | attraction | 7.13 | — | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | Low anchor: a marker, not an experience |
 | Singapore Changi | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
-| Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; weather makes Visit unreliable |
+| Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
+
+Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
 
 Reuse the official exact subject ID when it exists (for example, `candidate:sagrada-familia` is the reviewed seed key for the basilica, not the serial Gaudí property). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
 
