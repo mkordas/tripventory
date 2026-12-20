@@ -1,0 +1,24 @@
+{
+  "pr": 516,
+  "head": "09f9bcc920b4019e2ef4c3c5ba691b309252fca3",
+  "revision": "09f9bcc920b4019e2ef4c3c5ba691b309252fca3",
+  "spec": "collections-phone, wrapped-studio-cards-phone, wrapped-studio-cards-wide, dark-only-overview-phone, road-trip-web-gpx-choice-phone, trips-phone",
+  "views": [
+    "collections-phone",
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-cards-wide",
+    "dark-only-overview-phone",
+    "road-trip-web-gpx-choice-phone",
+    "trips-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-phone": "mobile",
+    "dark-only-overview-phone": "mobile",
+    "road-trip-web-gpx-choice-phone": "mobile",
+    "trips-phone": "mobile",
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "a7439bb565541bfe"
+}
