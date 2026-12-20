@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-merged-evidence-batch": {
+      "owner": "dot-test-engineering-1797788329555",
+      "key": "new:backlog-merged-evidence-batch",
+      "operation": "docs(backlog): record merged Dream Map and Explore lens evidence",
+      "expectedHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "acquiredAt": "2026-12-20T17:38:51.478Z",
+      "leaseUntil": "2026-12-20T17:58:51.478Z"
+    }
+  }
 }
