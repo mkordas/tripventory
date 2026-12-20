@@ -1,7 +1,7 @@
 {
   "pr": 529,
-  "head": "8c3ef675ebd2c9881ce967bfe481ae2497d5378a",
-  "revision": "8c3ef675ebd2c9881ce967bfe481ae2497d5378a",
+  "head": "2e8685d1f871acba4bbdb19947e44a4e6dcea1f8",
+  "revision": "2e8685d1f871acba4bbdb19947e44a4e6dcea1f8",
   "spec": "auto",
   "views": [
     "quick-capture-wide",
@@ -31,5 +31,5 @@
     "quick-story-passenger-match-phone": "mobile",
     "quick-story-passenger-other-phone": "mobile"
   },
-  "key": "454319c93f9f3eee"
+  "key": "02a3970c79d60857"
 }
