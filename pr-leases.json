@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:575": {
+      "owner": "dot-pool-unique-airport-ids-1797774112918",
+      "key": "pr:575",
+      "operation": "pool-unique-airport-ids",
+      "expectedHead": "7807a0ae0a03d828806df86e6a6e7870a483ba66",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:41:54.654Z",
+      "leaseUntil": "2026-12-20T14:01:54.654Z"
+    }
+  }
 }
