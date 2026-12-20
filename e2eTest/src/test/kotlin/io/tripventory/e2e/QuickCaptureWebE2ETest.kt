@@ -115,7 +115,20 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(accept).isEnabled()
         captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)
         // The desktop frame above contains both verdicts. Only the phone needs a second frame.
-        captureResponsiveEvidence(null, "quick-story-passenger-other-phone", discard)
+        if (evidenceRequested("quick-story-passenger-other-phone")) {
+            val viewport = requireNotNull(page.viewportSize())
+            val before = otherCard.boundingBox()?.width
+            page.setViewportSize(390, 844)
+            page.waitForCondition { (otherCard.boundingBox()?.width ?: Double.MAX_VALUE) <= 390.0 }
+            discard.scrollComposeIntoView()
+            captureEvidence("quick-story-passenger-other-phone")
+            page.setViewportSize(viewport.width, viewport.height)
+            if (before != null && viewport.width != 390) {
+                page.waitForCondition {
+                    otherCard.boundingBox()?.width?.let { kotlin.math.abs(it - before) < 1.0 } == true
+                }
+            }
+        }
 
         discard.scrollComposeIntoView()
         val response = page.waitForResponse(

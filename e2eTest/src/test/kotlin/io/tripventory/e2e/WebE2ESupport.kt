@@ -687,8 +687,8 @@ abstract class WebE2ESupport {
         }
     }
 
-    protected fun captureResponsiveEvidence(wide: String?, phone: String, ready: Locator) {
-        if (wide != null && evidenceRequested(wide)) {
+    protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
+        if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
             captureEvidence(wide)
         }
