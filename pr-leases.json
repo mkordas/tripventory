@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-1797758344092",
+      "key": "new:test-engineering",
+      "operation": "test(achievements): reuse the flight facts Spring context",
+      "expectedHead": "f1992d03e85e264ef59f7f0f86e61a5ca7ffe429",
+      "baseHead": "f1992d03e85e264ef59f7f0f86e61a5ca7ffe429",
+      "acquiredAt": "2026-12-20T09:19:05.769Z",
+      "leaseUntil": "2026-12-20T09:39:05.769Z"
+    }
+  }
 }
