@@ -39,12 +39,14 @@ object PiiRedactor {
     private const val REDACTED_BOOKING = "[redacted]"
 
     // Separators between values: plain punctuation, "+" and "/" (paths), and their percent-encoded forms.
-    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20)|2[cC]|26|3[bB]|7[cC])"""
-    private const val SEPARATOR = """(?:\s|,|;|&|\+|/|\||$ENCODED_SEPARATOR)+"""
+    private const val ENCODED_SEPARATOR = """%(?:20|2[bBfF]|25(?:2[cC]|20|2[fF])|2[cC]|26|3[aAbB]|7[cC]|0[aA]|09)"""
+    private const val SEPARATOR = """(?:\s|\u00a0|,|;|&|\+|/|\||$ENCODED_SEPARATOR)+"""
     private const val PNR_SEPARATOR =
-        """(?:[\s:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
+        """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[fF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
     private const val PNR_LABEL =
-        """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
+        """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja|referencja|rez|id|value)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
+    /** Longer input is cut at a delimiter before redaction: keeps the regexes fast and their stacks shallow. */
+    private const val MAX_INPUT = 1024
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
@@ -78,7 +80,19 @@ object PiiRedactor {
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
     private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")
 
-    fun redact(text: String): String {
+    /**
+     * Cuts overlong text at its last delimiter inside MAX_INPUT, so no token straddles the cut; text with no delimiter
+     * in range is replaced whole. Without this, the regexes overflow the stack or run quadratically on long input.
+     */
+    private fun bound(text: String): String {
+        if (text.length <= MAX_INPUT) return text
+        val head = text.substring(0, MAX_INPUT)
+        val cut = head.indexOfLast { it.isWhitespace() || it in "/?&,;=" }
+        return if (cut > 0) head.substring(0, cut) + " [truncated]" else "[redacted-overlong]"
+    }
+
+    fun redact(input: String): String {
+        val text = bound(input)
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)
         result = BEARER.replace(result, "Bearer [redacted]")
         result = EMAIL.replace(result, REDACTED_EMAIL)

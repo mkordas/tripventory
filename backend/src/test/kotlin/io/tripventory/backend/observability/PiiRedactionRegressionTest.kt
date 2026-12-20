@@ -142,7 +142,21 @@ class PiiRedactionRegressionTest {
         "szerokość geograficzna: 52.2297" to listOf("52.2297"),
         "długość geograficzna 21.0122" to listOf("21.0122"),
         "szer. geogr. 52.2297" to listOf("52.2297"),
-        "Dł. 21.0122" to listOf("21.0122")
+        "Dł. 21.0122" to listOf("21.0122"),
+        "PNR%2FABC123" to listOf("ABC123"),
+        "PNR%23ABC123" to listOf("ABC123"),
+        "PNR%0AABC123" to listOf("ABC123"),
+        "PNR%09ABC123" to listOf("ABC123"),
+        "PNR\u00a0ABC123" to listOf("ABC123"),
+        "PNR id ABC123" to listOf("ABC123"),
+        "PNR value ABC123" to listOf("ABC123"),
+        "PNR referencja ABC123" to listOf("ABC123"),
+        "PNR nr rez ABC123" to listOf("ABC123"),
+        "PNR rez. ABC123" to listOf("ABC123"),
+        "52.2297%3A21.0122" to listOf("52.2297", "21.0122"),
+        "52.2297%0A21.0122" to listOf("52.2297", "21.0122"),
+        "52.2297%252F21.0122" to listOf("52.2297", "21.0122"),
+        "52,2297\u00a021,0122" to listOf("52,2297", "21,0122")
     ).map { (input, secrets) -> Arguments.of(input, secrets) }.stream()
 }
 }
