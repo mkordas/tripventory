@@ -50,6 +50,15 @@ class ProductionLoggingCorrelationIntegrationTest {
     private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
 
     @Test
+    fun aVeryLongPathIsAnsweredNormallyAndItsLogLineIsExplicitlyTruncated(output: CapturedOutput) {
+        val requestId = UUID.randomUUID().toString()
+        val response = get("/nope/" + "x".repeat(5000), requestId)
+        assertEquals(404, response.statusCode())
+        val line = lineFor(output, requestId, "GET /nope/")
+        assertTrue(messageOf(line)!!.contains("[truncated] 404"), "long path must be logged with an explicit marker")
+    }
+
+    @Test
     fun authorizationAndLiveLinkHeaderValuesNeverReachTheLog(output: CapturedOutput) {
         val requestId = UUID.randomUUID().toString()
         val request = HttpRequest.newBuilder(URI.create("http://localhost:$port/test/echo?tag=headers"))

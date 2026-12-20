@@ -90,7 +90,7 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
          * share tokens travel in paths (e.g. public snapshot links). An escaped exception is logged as 500.
          */
         private fun logAccess(requestId: String, request: HttpServletRequest, status: Int, failure: Throwable?, started: Long) {
-            val path = PiiRedactor.redact(request.requestURI)
+            val path = PiiRedactor.redactForLog(request.requestURI)
             val effectiveStatus = if (failure != null && status < 500) 500 else status
             val elapsedMs = (System.nanoTime() - started) / 1_000_000
             MDC.put(MDC_KEY, requestId)

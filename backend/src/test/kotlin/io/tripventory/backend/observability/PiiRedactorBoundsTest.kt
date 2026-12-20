@@ -1,10 +1,23 @@
 package io.tripventory.backend.observability
 
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.util.concurrent.Executors
 
-/** Long or repetitive input is bounded before the regexes run: no stack overflow, no quadratic cost on the log path. */
+/**
+ * Long, repetitive and boundary-crossing input: redaction stays bounded and fast, overlong output is explicitly marked,
+ * and no window of a secret survives near the 1024-character cut.
+ */
 class PiiRedactorBoundsTest {
+    private val secrets = listOf(
+        "tvs_snap_Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7",
+        "jan.kowalski@gmail.com",
+        "PNR 4NX7QZ",
+        "52.2297,21.0122",
+    )
+
     @Test
     fun overlongAndRepetitiveInputIsBoundedWithoutOverflowingTheStack() {
         val inputs = listOf(
@@ -20,15 +33,47 @@ class PiiRedactorBoundsTest {
             val result = PiiRedactor.redact(input)
             val millis = (System.nanoTime() - started) / 1_000_000
             assertTrue(result.length <= 1100, "bounded output for ${input.take(8)}")
+            assertTrue(result.endsWith("[truncated]"), "explicit marker for ${input.take(8)}")
             assertTrue(millis < 2000, "redaction stays fast for ${input.take(8)} (took ${millis}ms)")
         }
     }
 
     @Test
-    fun aTokenStraddlingTheCutIsRemovedNotHalfKept() {
-        val token = "Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
-        val input = "a".repeat(1000) + " " + token + "x".repeat(200)
-        val result = PiiRedactor.redact(input)
-        assertTrue(!result.contains(token.take(20)), "no partial token survives: $result")
+    fun inputWithinTheLimitIsRedactedWithoutTruncationMarker() {
+        assertEquals("plain text", PiiRedactor.redact("plain text"))
+        assertFalse(PiiRedactor.redact("PNR 4NX7QZ").contains("truncated"))
+    }
+
+    @Test
+    fun secretsStraddlingTheBoundaryNeverShowAnyWindowOfTheValue() {
+        for (secret in secrets) {
+            for (offset in 900..1100) {
+                val input = "a".repeat(offset) + " " + secret + " " + "b".repeat(300)
+                val result = PiiRedactor.redactForLog(input)
+                for (start in 0..secret.length - 8) {
+                    val window = secret.substring(start, start + 8)
+                    assertFalse(result.contains(window), "offset $offset leaks window '$window'")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun concurrentRedactionOfBoundaryInputsDoesNotLeakOrFail() {
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val futures = (0 until 64).map { index ->
+                pool.submit<String> {
+                    PiiRedactor.redactForLog("a".repeat(100 + index) + " PNR 4NX7QZ " + "b".repeat(1000))
+                }
+            }
+            for (future in futures) {
+                val result = future.get()
+                assertFalse(result.contains("4NX7QZ"), "leaked booking reference")
+                assertTrue(result.endsWith("[truncated]"))
+            }
+        } finally {
+            pool.shutdown()
+        }
     }
 }

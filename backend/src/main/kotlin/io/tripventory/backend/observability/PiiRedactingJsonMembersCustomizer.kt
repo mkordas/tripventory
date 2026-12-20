@@ -15,7 +15,7 @@ class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer
         members.applyingValueProcessor(
             JsonWriter.ValueProcessor.of(
                 String::class.java,
-                UnaryOperator<String?> { text -> PiiRedactor.redact(requireNotNull(text)) }
+                UnaryOperator<String?> { text -> PiiRedactor.redactForLog(requireNotNull(text)) }
             )
                 .whenHasPath { path -> path.toUnescapedString() in REDACTED_PATHS }
         )
@@ -45,8 +45,14 @@ object PiiRedactor {
         """(?:[\s\u00a0:=#/.,;*<>`'"‘’‚“”„«»\[\](){}_+|-]|%(?:20|2[cC]|2[fF]|23|0[aA]|09|3[AaDdBb]|5[BbDd]|22|27|2[Bb]|5[Ff]|7[Cc]))"""
     private const val PNR_LABEL =
         """(?:(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja|referencja|rez|id|value)(?![A-Za-z0-9])$PNR_SEPARATOR*)"""
-    /** Longer input is cut at a delimiter before redaction: keeps the regexes fast and their stacks shallow. */
+    /**
+     * Input beyond MAX_INPUT is not redacted at all; the first MAX_INPUT characters are, and the last GUARD characters
+     * of that redacted output are dropped. A value starting in the dropped tail is therefore never shown in part.
+     */
     private const val MAX_INPUT = 1024
+    private const val GUARD = 256
+    private const val TRUNCATED = " [truncated]"
+    private const val REDACTION_FAILED = "[redaction-failed]"
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
@@ -81,18 +87,28 @@ object PiiRedactor {
     private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")
 
     /**
-     * Cuts overlong text at its last delimiter inside MAX_INPUT, so no token straddles the cut; text with no delimiter
-     * in range is replaced whole. Without this, the regexes overflow the stack or run quadratically on long input.
+     * Redacts text for a log line. Overlong input is bounded before any regex runs (so repetitive input cannot overflow
+     * the stack or cost quadratic time), and the output of an overlong input always ends with [truncated].
      */
-    private fun bound(text: String): String {
-        if (text.length <= MAX_INPUT) return text
-        val head = text.substring(0, MAX_INPUT)
-        val cut = head.indexOfLast { it.isWhitespace() || it in "/?&,;=" }
-        return if (cut > 0) head.substring(0, cut) + " [truncated]" else "[redacted-overlong]"
+    fun redact(input: String): String {
+        if (input.length <= MAX_INPUT) return redactBounded(input)
+        val processed = redactBounded(input.substring(0, MAX_INPUT))
+        return processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
     }
 
-    fun redact(input: String): String {
-        val text = bound(input)
+    /**
+     * Never throws, so a redaction failure cannot break request handling or the logging call. A failed line is replaced
+     * by a marker: nothing of the unredacted text is written.
+     */
+    fun redactForLog(input: String): String = try {
+        redact(input)
+    } catch (failure: RuntimeException) {
+        REDACTION_FAILED
+    } catch (failure: StackOverflowError) {
+        REDACTION_FAILED
+    }
+
+    private fun redactBounded(text: String): String {
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)
         result = BEARER.replace(result, "Bearer [redacted]")
         result = EMAIL.replace(result, REDACTED_EMAIL)
