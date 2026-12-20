@@ -489,10 +489,14 @@ class PlaceSnapshotIntegrationTest {
             assertEquals(200, response.statusCode(), response.body())
             val places = mapper.readTree(response.body())["places"]
             val actual = places.single { it["geoEntityId"].asString() == pinned.toString() }
-            assertEquals(listOf("NATIONAL_CAPITALS"), actual["worldSetCodes"].map { it.asString() })
+            fun worldSetCodes(place: tools.jackson.databind.JsonNode): List<String> {
+                val codes = place["worldSetCodes"]
+                return (0 until codes.size()).map { index -> codes[index].asString() }
+            }
+            assertEquals(listOf("NATIONAL_CAPITALS"), worldSetCodes(actual))
             assertFalse(places.any { place ->
                 place["geoEntityId"].asString() == homonym.toString() &&
-                    place["worldSetCodes"].any { it.asString() == "NATIONAL_CAPITALS" }
+                    "NATIONAL_CAPITALS" in worldSetCodes(place)
             })
             assertTrue(entityCardExtras.cityRarity(pinned, alias, listOf(country))?.because?.contains("national capital") == true)
             assertNull(entityCardExtras.cityRarity(homonym, sameName, listOf(country)))
