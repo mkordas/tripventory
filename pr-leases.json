@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:572": {
-      "owner": "dot-settings-real-control-intent-1797770398047",
-      "key": "pr:572",
-      "operation": "settings-real-control-intent",
-      "expectedHead": "278c55a08a9562285410fab951761a40236c5253",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:39:59.775Z",
-      "leaseUntil": "2026-12-20T12:59:59.775Z"
-    }
-  }
+  "leases": {}
 }
