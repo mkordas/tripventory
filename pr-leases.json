@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:product-excellence": {
+      "owner": "dot-product-a11y-1797800460714",
+      "key": "new:product-excellence",
+      "operation": "open-explore-component-screenreader-position",
+      "expectedHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "baseHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "acquiredAt": "2026-12-20T21:01:03.617Z",
+      "leaseUntil": "2026-12-20T21:21:03.617Z"
+    }
+  }
 }
