@@ -49,9 +49,8 @@ class CatalogueI18nFixtureTest(unittest.TestCase):
         catalogue_i18n.bootstrap_unit(self.unit)
 
     def _agent_state(self, key: str, english: str):
-        catalogue_i18n._write_tsv(
-            self.unit / catalogue_i18n.STATE_FILE,
-            list(catalogue_i18n.STATE_COLUMNS),
+        catalogue_i18n.write_state(
+            self.unit,
             [
                 {
                     "key": key,
@@ -114,9 +113,8 @@ class CatalogueI18nFixtureTest(unittest.TestCase):
             "# Keys allowed to match English verbatim in non-English locales.\n",
             encoding="utf-8",
         )
-        catalogue_i18n._write_tsv(
-            self.unit / catalogue_i18n.STATE_FILE,
-            list(catalogue_i18n.STATE_COLUMNS),
+        catalogue_i18n.write_state(
+            self.unit,
             [
                 {
                     "key": "para",

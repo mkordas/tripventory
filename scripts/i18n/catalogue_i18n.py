@@ -18,6 +18,7 @@ LOCALES = ("en", "pl", "de", "es", "fr", "it", "pt")
 TARGET_LOCALES = LOCALES[1:]
 STATE_COLUMNS = ("key", "locale", "source_sha256", "method", "checked_on")
 STATE_FILE = "translation-state.tsv"
+STATE_PART_BYTES = 480_000
 SAME_AS_SOURCE_FILE = "same-as-source.tsv"
 CYRILLIC = re.compile(r"[\u0400-\u04FF]")
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -169,18 +170,55 @@ def read_locale_map(unit: Path, locale: str) -> dict[str, str]:
     return parse_strict_properties(path.read_text(encoding="utf-8"))
 
 
+def state_part_paths(unit: Path) -> list[Path]:
+    parts = [unit / STATE_FILE, *sorted(unit.glob("translation-state.[0-9][0-9].tsv"))]
+    return [path for path in parts if path.is_file()]
+
+
 def load_state(unit: Path) -> dict[tuple[str, str], dict[str, str]]:
-    path = unit / STATE_FILE
-    if not path.is_file():
+    paths = state_part_paths(unit)
+    if not paths:
         return {}
-    rows = _read_tsv(path)
     state: dict[tuple[str, str], dict[str, str]] = {}
-    for row in rows:
-        pair = (row["key"], row["locale"])
-        if pair in state:
-            raise CatalogueI18nError(f"{path}: duplicate state for {pair}")
-        state[pair] = row
+    for path in paths:
+        for row in _read_tsv(path):
+            pair = (row["key"], row["locale"])
+            if pair in state:
+                raise CatalogueI18nError(f"{path}: duplicate state for {pair}")
+            state[pair] = row
     return state
+
+
+def write_state(unit: Path, rows: list[dict[str, str]]) -> None:
+    """Write translation state, splitting across parts to stay under the static-data size guardrail."""
+    unit.mkdir(parents=True, exist_ok=True)
+    for stale in unit.glob("translation-state.[0-9][0-9].tsv"):
+        stale.unlink()
+    ordered = [row for row in rows]
+    if not ordered:
+        (unit / STATE_FILE).write_text(
+            "\t".join(STATE_COLUMNS) + "\n",
+            encoding="utf-8",
+        )
+        return
+
+    chunks: list[list[dict[str, str]]] = []
+    current: list[dict[str, str]] = []
+    current_size = len("\t".join(STATE_COLUMNS)) + 1
+    for row in ordered:
+        row_size = len("\t".join(row.get(name, "") for name in STATE_COLUMNS)) + 1
+        if current and current_size + row_size > STATE_PART_BYTES:
+            chunks.append(current)
+            current = []
+            current_size = len("\t".join(STATE_COLUMNS)) + 1
+        current.append(row)
+        current_size += row_size
+    if current:
+        chunks.append(current)
+
+    for index, chunk in enumerate(chunks):
+        path = unit / STATE_FILE if index == 0 else unit / f"translation-state.{index + 1:02d}.tsv"
+        _write_tsv(path, list(STATE_COLUMNS), chunk)
 
 
 def load_same_as_source(unit: Path) -> set[str]:
@@ -276,7 +314,7 @@ def bootstrap_unit(unit: Path) -> None:
             target = read_locale_map(unit, locale).get(key, "")
             if target == value and word_count(value) > 3:
                 same_as_source.add(key)
-    _write_tsv(unit / STATE_FILE, list(STATE_COLUMNS), rows)
+    write_state(unit, rows)
     same_path = unit / SAME_AS_SOURCE_FILE
     lines = ["# Keys allowed to match English verbatim in non-English locales."]
     lines.extend(sorted(same_as_source))
@@ -319,7 +357,7 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
 
     _write_locale_files(unit, locale_maps)
     state_rows = [state[pair] for pair in sorted(state)]
-    _write_tsv(unit / STATE_FILE, list(STATE_COLUMNS), state_rows)
+    write_state(unit, state_rows)
 
 
 def _write_locale_files(unit: Path, locale_maps: dict[str, dict[str, str]]) -> None:
