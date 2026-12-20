@@ -57,14 +57,19 @@ def render_tsv(rows: list[dict[str, str]], *, exported_on: date | None = None) -
         "\t".join(HEADER),
     ]
     for row in rows:
-        lines.append("\t".join(row[col] for col in HEADER))
+        fields = [row[col] for col in HEADER]
+        if any(c in value for value in fields for c in "\t\r\n"):
+            raise ValueError(f"airport {row['iata']!r} contains a tab or line break")
+        lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
 
 
 def load_snapshot(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or "airports" not in data:
+    if not isinstance(data, dict) or not isinstance(data.get("airports"), list):
         raise ValueError("snapshot root must be an object with an airports array")
+    if any(not isinstance(airport, dict) for airport in data["airports"]):
+        raise ValueError("snapshot airports must be objects")
     return data
 
 
