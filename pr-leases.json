@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "dot-polish-copy-dates-busy-1797781349247",
+      "key": "pr:604",
+      "operation": "polish-copy-dates-busy",
+      "expectedHead": "0dc4c227a175ae4836c478cbf259f73864514f89",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:42:30.875Z",
+      "leaseUntil": "2026-12-20T16:02:30.875Z"
+    }
+  }
 }
