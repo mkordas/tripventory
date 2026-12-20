@@ -19,8 +19,12 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         response: HttpServletResponse,
         filterChain: FilterChain
     ) {
-        val supplied = request.getHeader(HEADER)
-        val requestId = supplied?.takeIf(UUID_PATTERN::matches) ?: UUID.randomUUID().toString()
+        // Error dispatches (e.g. forwards to /error) reuse the id of the original request, so their log lines still correlate.
+        val requestId = (request.getAttribute(ATTRIBUTE) as? String) ?: run {
+            val supplied = request.getHeader(HEADER)
+            supplied?.takeIf(UUID_PATTERN::matches) ?: UUID.randomUUID().toString()
+        }
+        request.setAttribute(ATTRIBUTE, requestId)
         response.setHeader(HEADER, requestId)
         MDC.put(MDC_KEY, requestId)
         try {
@@ -30,9 +34,13 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         }
     }
 
+    // Default skips ERROR dispatches, which would leave error-page log lines without a request id.
+    override fun shouldNotFilterErrorDispatch(): Boolean = false
+
     companion object {
         const val HEADER = "X-Request-Id"
         const val MDC_KEY = "requestId"
+        private const val ATTRIBUTE = "io.tripventory.requestId"
         private val UUID_PATTERN = Regex("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
     }
 }

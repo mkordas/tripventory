@@ -33,10 +33,12 @@ object PiiRedactor {
     private const val REDACTED_TOKEN = "[redacted-token]"
     private const val REDACTED_COORDINATES = "[redacted-coordinates]"
 
-    private val BEARER = Regex("(?i)\\bBearer\\s+[A-Za-z0-9._~+/=-]+")
-    private val EMAIL = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+    private val BEARER = Regex("(?i)\\bBearer\\s+[\"']?[A-Za-z0-9._~+/=-]+[\"']?")
+    // Unicode letters and digits: the app is bilingual PL/EN, so local parts such as "michał.kowalski" must not leak.
+    private val EMAIL = Regex("[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}.-]+\\.\\p{L}{2,}")
     private val COORDINATES = Regex("-?\\d{1,3}\\.\\d{3,}\\s*,\\s*-?\\d{1,3}\\.\\d{3,}")
-    private val PNR = Regex("(?i)(\\bPNR\\b[\\s:=#-]*)[A-Z0-9]{6}\\b")
+    // Booking references after "PNR", with an optional "code" word and common separators (: = # / - quotes).
+    private val PNR = Regex("(?i)(\\bPNR\\b(?:\\s+code)?[\\s:=#/'\"-]*)[A-Z0-9]{6}\\b")
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
     private val BASE64URL_43 = Regex("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")
