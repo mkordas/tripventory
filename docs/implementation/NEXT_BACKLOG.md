@@ -14,6 +14,7 @@ Next unblocked work: positive CARTO evidence → map layer and style → protect
 - **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
 - **1-call dispatch:** Run `scripts/backlog-item.sh --next <low|med|high>` (or `--ready` / `--wave`). Low = work whose files, contracts, edge cases and acceptance are pinned, so the cheapest capable model can finish it without a design decision: data corrections, deterministic UI fixes, loaders and endpoints inside a written contract, refactors, imports, localization, CI and tests. Med = ordinary features within established contracts that still need local judgement. High = cross-module contracts, difficult algorithms, data correctness, security/privacy, migrations with semantic risk, or architectural decisions. Tier is reasoning/risk, not ticket size, priority, or model. Each actionable ticket names its model, effort and hard prerequisites with `- **Run:** <profile> · Needs: … · Why: …`, expanded from the [model guide](../agent/MODEL_GUIDE.md); automatic dispatch skips tickets without one, and `TRIPVENTORY_CAPS` hides tickets an agent cannot complete. Keep the same acceptance and CI gates at all tiers. Default `/next` is Med; an explicit tier never falls back to another. Escalate a misclassified ticket explicitly before coding rather than guessing; keep approval gates intact. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
 - **Cost-aware planning (backlog authors):** Minimize implementation + context + review + rework cost. Merge compatible work or pin decisions, interfaces and fixtures to lower tiers; reserve stronger reasoning for unresolved design, creativity and risk. Reference existing contracts. Never weaken quality or gates.
+- **Implementation vs visual review:** Use `mech`/`code` for pinned copy, state, DTO, existing-component wiring and deterministic layout or E2E work, even when it touches Compose. `Needs: vision` is for work where the implementing model must judge images/design to make decisions (new visual direction, artwork, layout/hierarchy exploration, actual visual qualification). Standard CI captures and an independent vision-capable reviewer are sufficient for pinned implementation; require the same registered views, interactions, applicable sizes and design verdict on the exact tested revision. The implementer records visual evidence as PENDING and leaves the PR draft if it cannot inspect it; no merge or readiness until applicable review passes. `render` stays a separate requirement only when the implementation itself needs a render path (including CI). Never infer either capability.
 - **Execution reuse:** Batch independently ready work/reviews; reuse evidence only for matching scope, version and valid conditions. Preserve separate claims, verification, approvals, release gates and lanes. Never block on optional peers or self-certify a required independent review; leave the PR unmerged if review is unavailable. Keep ticket-specific guidance in tickets; apply the UI quality gate in AGENTS.md.
 - **Zero-conflict parallel PRs (no artificial size cap; see AGENTS.md):** Branch kebab-case (never push to `main`); commit & PR title `<type>(<scope>): <imperative summary> (TV-2xx)` (`<= 72` chars). Record completion & test notes **only** in `docs/implementation/status/TV-2xx.md` (and any dedicated `docs/api/*.md`); **do not edit** `NEXT_BACKLOG.md`, `IMPLEMENTATION_STATUS.md`, `TEST_STRATEGY.md`, or `CONTEXT_DIGEST.md` in routine feature PRs. Name new Flyway migrations `V<ticket>__<slug>.sql` (e.g., `V211__...`; `out-of-order` is enabled so parallel branches never collide).
 - **File & static-data guardrails:** Keep every product `.kt` file **`< 48 KB`** (`./gradlew -q verifyStaticDataPolicy` warns `> 52 KB`, fails `> 64 KB`); split into new feature `.kt` files rather than growing hot files. Zero datasets/i18n/polygons in `.kt` or Flyway `V*__.sql` ([STATIC_DATA_STORAGE.md](../architecture/STATIC_DATA_STORAGE.md)): use `Utf8Properties.parseStrict` for `.properties` (update all 7 UI locales `en,pl,de,es,fr,it,pt` atomically under logical section anchors, not all at EOF; never branch on `language == "pl"`), `.tsv`/`.json` (`< 512 KB`) in `backend/src/main/resources/catalogue/`, binary/vectors in `composeResources`, and reproducible scripts for large open datasets. Modify [libs.versions.toml](../../gradle/libs.versions.toml) only for the exact dependencies qualified under OD-38/47/49/51 with recorded rights, privacy, compatibility and zero-cost evidence; other changes and new npm/JS toolchains require explicit owner approval. Preserve pinned stack versions and AGENTS.md restrictions.
@@ -31,7 +32,7 @@ TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want action
 
 ## R0 production-readiness sprint (TV-1000, 2026-12-19)
 
-<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
+<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1025, TV-1079, TV-1092, TV-377, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
 
 This marker extends the Explore sprint above (markers form one union). Goal: a production release meeting [PRODUCTION_READINESS.md](../product/PRODUCTION_READINESS.md); the R0 tickets are at the end of this file. Waves follow from `Depends:` and lanes, not from this list's order:
 
@@ -39,6 +40,7 @@ This marker extends the Explore sprint above (markers form one union). Goal: a p
 - **Wave 2 (after PR #344 merges; unblock by status file):** App.kt split TV-1001, Explore chrome TV-1022, seed re-scoring TV-1030–TV-1032, airport scores TV-1033; then Settings TV-1021, Overview TV-1023 and TV-894.
 - **Wave 3:** research and UI on the new stores (TV-1036, TV-1038, TV-1041, TV-1043), circles and links (TV-1051, TV-1052, TV-1055).
 - **Wave 4:** Live Odyssey TV-1053, live settings TV-1054, release qualification TV-1070.
+- **Unblocking existing R0 work:** TV-1079 (catalogue localization tool), TV-1092 (repository score publication), TV-1025 (polish), and TV-377 (screen-state gate) are in the active set because existing R0 tickets depend on them; normal dependency and lane checks apply.
 - **Independent High work:** TV-410 calibration proposal (TV-407 implemented); optional for R0, no rank enablement or approval implied. TV-408 remains the owner gate.
 
 Deferred tickets keep their text and IDs with a `Deferred:` reason; restoring one is a one-line status change. P2 and deferred work never blocks the release.
@@ -633,7 +635,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ### TV-357 - Confirm all past imported flights with one tick
 **PLANNED** · Med · S · P0 · Depends: TV-332, TV-356 · Lanes: compose-ui/imports, file/flight-import-panel, file/world-reveal, file/flight-api-client
-- **Run:** ui · Needs: vision, render · Why: one confirmation control over the TV-356 API.
+- **Run:** code · Why: pinned checkbox, count, eligibility and existing correction/reveal components; interaction and capture review remain required.
 - **Source:** FS-02, NH-25 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** `imports/ImportRowPager.kt`, `imports/FlightImportHubScreen`, `CsvImportReviewLogic`, `FlightApi`, `WorldRevealModal`, seven locales.
 - **Spec:** After commit, when the batch has past timed flights awaiting confirmation, show one checkbox "These past flights happened at these times" and a button "Confirm N past flights" (N from the server). The button sends TV-356 (b). Below, the paged list keeps a checkbox and inline actual departure/arrival per row (max 100 selected, message at the cap), reusing the flight detail correction fields, for flights whose times differ. Ineligible rows link to individual flight correction. On success show TV-332's reveal; on 409 refresh and explain, without silent retry.
@@ -642,7 +644,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ### TV-370 - Show the first confirmed stamp after a single manual memory
 **PLANNED** · Med · M · P0 · Depends: TV-332 · Lanes: backend-footprint/visit-write, backend-aviation/manual-flight, compose-ui/capture, file/world-reveal, file/quick-capture, file/visit-episode-service
-- **Run:** ui · Why: one result over existing writers; the reveal is judged on captures.
+- **Run:** code · Why: existing writers and existing reveal; replay, attribution and offline behavior are the implementation work.
 - **Tier:** Med, because the result reuses the implemented TV-331 diff and the existing `clientMutationId` replay rule, and the reveal UI exists.
 - **Source:** NH-01/02/03, FS-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `VisitEpisodeService.create`, `ManualFlightService`, `overview/FirstAtlasEntry.kt`, `QuickCaptureSheet`, `WorldRevealModal`.
@@ -652,7 +654,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ### TV-355 - Exercise first-session discovery and accessible recovery
 **PLANNED** · Low · M · P0 · Depends: TV-370 · Lanes: tests/first-session
-- **Run:** ui · Needs: render, vision · Why: deterministic E2E plus direct inspection of compact and wide recovery screens.
+- **Run:** code · Needs: render · Why: deterministic E2E and recorded observations; independent vision reviewer inspects compact and wide recovery screens.
 - **Source:** NH-25, FS-01/02/03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** new `e2eTest/.../FirstSessionWebE2ETest.kt`, `WebE2ESupport`, seeding via `LocalE2eSupportController`; moderated-task script and observations in `status/TV-355.md`.
 - **Spec:** Exercise empty authenticated user → DATE_ONLY file review or one manual memory → verified first discovery → normal atlas; returning, planned-only and parser-unavailable users bypass the personal reward. Write EN/PL moderated task instructions in the status file; record local timings to first confirmed fact and first personal discovery separately, labelling observations vs untested hypotheses. Tests stay deterministic, with no timing assertions about the user.
@@ -1023,7 +1025,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-334 - Explain a collected member from its source in Explore
 **PLANNED** · Med · M · P1 · Depends: TV-325, TV-327, TV-284 · Lanes: backend-footprint/evidence, compose-ui/explore, file/entity-card, file/user-footprint-repository
-- **Run:** ui · Why: one evidence sheet over batch-resolved reasons.
+- **Run:** code · Why: pinned owner-scoped batch evidence and reuse of existing entity rows; preserve privacy and review evidence.
 - **Tier:** Med, because one sufficient reason per member, batch resolution and owner scoping are pinned.
 - **Source:** PI-08, NH-07, LW-17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `FootprintResult`, `CountryReasonsService`, `UserFootprintRepository.describeSources`, `CountryReasonLines`, `explore/{WorldSetCard,EntityDetailPage}`.
@@ -1059,7 +1061,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-338 - Preview conditional unlocks in saved flight detail
 **PLANNED** · Med · S · P1 · Depends: TV-337 · Lanes: compose-ui/flights, file/flight-detail, file/flight-api-client
-- **Run:** ui · Needs: vision, render · Why: presentation of TV-337 results.
+- **Run:** code · Why: pinned rows and states in existing flight detail; tests distinguish actual from potential and review checks presentation.
 - **Source:** NH-08/09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
 - **Touch:** `FlightDetailPage` (beside `FlightCountryStayCard`, replacing its PLANNED placeholder), new `FlightPotentialCard.kt`, `FlightApi`.
 - **Spec:** On PLANNED detail show a nonblocking 'if flown' card: up to three rows (new country, airport upgrade, set progress, in that order) and a detail list; label TRANSIT/STAY variants, losses and set outlines. Hide on cancel; discard in-flight replies after edit/navigation; never optimistic. After completion the page reloads actual data (TV-339 adds the reveal). No clock-based completion.
@@ -1077,7 +1079,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-339 - Reveal the actual result of explicitly completing a saved flight
 **PLANNED** · Med · M · P1 · Depends: TV-332 · Lanes: backend-aviation/correction, compose-ui/flights, file/flight-detail, file/world-reveal, file/flight-correction-service
-- **Run:** ui · Needs: vision, render · Why: presentation over an existing completion flow.
+- **Run:** code · Why: transactional completion result and reuse of the existing reveal; no new visual direction.
 - **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController` PATCH, `FlightDetailPage`, `WorldRevealModal`.
 - **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview. TV-397 adds the optional journey Wrapped action independently.
@@ -1347,7 +1349,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-388 - Brief every planned flight before you board
 **PLANNED** · Med · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
-- **Run:** ui · Needs: vision, render · Why: briefing screen over existing data.
+- **Run:** code · Why: ordered briefing fields in the existing potential card and precise unknown-state fixtures; no new layout.
 - **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
 - **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; TV-398 adds conditional Curiosities independently. Nothing is awarded before completion.
@@ -2425,7 +2427,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
-- **Run:** ui · Why: a 24-key scoped gate; the gallery fallback is judged on captures.
+- **Run:** ops · Why: exact 24-key validation and existing evidence binding; independent vision reviewer checks the gallery fallback.
 - **Tier:** Med, because the 24 golden keys, the rejection rules and the evidence binding are pinned.
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates), OD-58.
 - **Touch:** Named featured-set manifest from the [fixed TV-890 golden edition](../explore-art/GOLDEN_SET_EXECUTION.md#execution-order), art validator/test, release qualification wiring and status evidence.
@@ -2537,7 +2539,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-830 - Show the places around your next trip
 **PLANNED** · Med · M · P1 · Depends: TV-827, TV-832 · IntegratesWith: TV-388, TV-373 · Lanes: compose-ui/explore/next-trip, file/flight-detail
-- **Run:** ui · Why: a lens over the TV-832 evaluator and the local index.
+- **Run:** code · Why: existing evaluator, index, strip and link with pinned return state; no routing or new visual direction.
 - **Tier:** Med, because its inputs are the TV-832 evaluator and the local index, with no routing.
 - **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `composeApp/.../explore/lens/NextTripLens.kt`, `FlightDetailPage.kt` (one strip), `RoadTripDetailPage.kt` (one link).
@@ -2547,7 +2549,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-829 - Show existing hunts on the map
 **PLANNED** · Low · S · P1 · Depends: TV-810, TV-335, TV-336, TV-353 · Lanes: compose-ui/explore/hunts, file/entity-card
-- **Run:** mech · Needs: render · Why: existing hunts on an existing map layer.
+- **Run:** mech · Why: exact existing IDs, map action and restored filter; normal CI capture and independent visual review suffice.
 - **Contract:** [Finding places, Lenses](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** `composeApp/.../explore/WorldSetCard.kt`, `EntityDetailPage.kt`, new `composeApp/.../explore/lens/HuntLens.kt`.
 - **Spec:** Add a "Show on map" action to Almost There (TV-335), missing members (TV-336) and Memory Hunt (TV-353) that opens Explore with `ExploreFilter.ids` set to exactly the ids those surfaces already hold, and a back link that restores the previous filter. No new query, selection or evaluator. If the ids are not available client-side, stop and escalate.
@@ -3062,7 +3064,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1003 - Correct confusing copy and zero states found in the design audit
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: copy/r0-audit, compose-ui/collections/countries-heading, compose-ui/wrapped/keyboard-tip, compose-ui/trips/web-record
-- **Run:** ui-lite · Why: listed string and conditional fixes, accepted by inspecting the matching captures.
+- **Run:** mech · Why: exact strings, formatting and conditional states; required captures are reviewed independently.
 - **Contract:** [Design audit](../product/DESIGN_AUDIT_2026-12-19.md) items C1–C6 and defects D14, D16–D18. Seven locales, `Utf8Properties.parseStrict`, existing keys where possible.
 - **Spec:**
   - **C1:** Collections shows `Countries` twice, as the section title and the card title. Keep one.
@@ -3212,8 +3214,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1021 - Make Settings a full-screen destination organized by user goals
 **PLANNED** · Med · M · P0 · Depends: TV-1001, TV-1002 · Lanes: compose-ui/settings, file/App.kt
 - **Run:** ui · Why: the layout is pinned by the defect register and judged on captures.
-- **Tier:** Med, because the defect register (D1, D2) pins the route, group order, two-pane breakpoint, rows and danger zone. An independent HIGH design verdict is still required.
-- **Contract:** [Design audit — Settings](../product/DESIGN_AUDIT_2026-12-19.md#settings), defects D1–D2; PRODUCT_PRINCIPLES §5; sole dark theme. Reuse the existing sections unchanged inside the new shell.
+- **Tier:** Med, because the defect register (D1, D2, D23) pins the route, group order, two-pane breakpoint, rows and danger zone. An independent HIGH design verdict is still required.
+- **Contract:** [Design audit — Settings](../product/DESIGN_AUDIT_2026-12-19.md#settings), defects D1–D2 and D23 (share-link button wrap); PRODUCT_PRINCIPLES §5; sole dark theme. Reuse the existing sections unchanged inside the new shell.
 - **Spec:**
   - **Route.** Replace the 560 dp `AlertDialog` with `#/settings`, opened from the `navigation-options` gear. Each group has a deep link, `#/settings/<group>`.
   - **Layout.** Phone is full screen with a top app bar and back. At 840 dp and wider it is two-pane: a 320 dp group list, and the selected group's content on the right.
@@ -3366,7 +3368,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1141 - Record historical flights with month or year precision
 **PLANNED** · Med · M · P1 · Depends: TV-250, TV-251, TV-277, TV-1135 · Lanes: backend-aviation/history-precision, shared-domain/flight-precision, compose-ui/flights/historical-capture, file/flight-api-models, file/flight-api-client, file/country-catalog-repository, file/flight-correction-service
-- **Run:** ui · Needs: render, vision · Why: schema and capture/correction paths must agree; the period semantics are pinned, and changed screens require visual verification.
+- **Run:** code · Why: pinned precision, schema, sync and capture semantics; independent domain and visual review remain required.
 - **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md), Facts, Periods and owner decisions. Extend existing historical DATE_ONLY support rather than adding a second flight store.
 - **Spec:**
   - Add MONTH and YEAR precision to the authoritative historical flight persistence and API. Record a departure year/month or year only as an explicit precision plus closed span; no fabricated day, clock time, offset, or occupied interval. Reuse existing activity identity, status, endpoints, provenance, deletion/restore and sync. Preserve DATE_ONLY and timed behaviour and existing clients; do not emit fake dates on legacy wire fields.
@@ -3697,7 +3699,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1025 - Polish personal records and the Wrapped Studio action row
 **PLANNED** · Low · S · P1 · Depends: TV-1003 · Lanes: compose-ui/records, compose-ui/wrapped/actions
-- **Run:** ui-lite · Why: two pinned layout changes from the defect register (D15, D16), accepted on their registered captures.
+- **Run:** code · Why: pinned grouping and existing overflow actions; verify action reachability and retain independent capture review.
 - **Contract:** [Design audit](../product/DESIGN_AUDIT_2026-12-19.md#defect-register) D15 and D16; release criterion R6.
 - **Spec:**
   - **Records (D15).** In the personal-records composable (find it with `grep -rln personal-records composeApp/src/commonMain`), group records by holder entity ID before rendering. A holder with more than one extreme gets one card: the place name once, then the extremes as a comma-separated list ("Matterhorn · northernmost, highest"). Order cards by their first extreme's existing order. When the rarest item is Common, the line says "Rarest so far: Common" instead of implying a rare find.
@@ -3708,7 +3710,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1026 - Fix settled loading copy and unlabelled flight-list states
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: compose-ui/rarest-finds/settled, compose-ui/flights/list-hero
-- **Run:** ui-lite · Why: three conditional fixes with exact views, accepted by inspecting captures.
+- **Run:** mech · Why: pinned loading states, plurals and a 48 h predicate with exact fixtures; required captures are reviewed independently.
 - **Contract:** [Defect register](../product/DESIGN_AUDIT_2026-12-19.md#defect-register) D19–D21.
 - **Spec:**
   - **D19:** Rarest finds shows "Airport sets appear once the offline catalogue loads." only while that catalogue is loading. A settled state with no airport set shows "No airport sets yet".
@@ -3970,7 +3972,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1038 - Show "Plan your visit" on place detail
 **PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide, file/travel-data-api, file/entity-card
-- **Run:** ui-lite · Why: one collapsed section with pinned rows, hidden states and fixtures.
+- **Run:** code · Why: one existing card over a pinned DTO, ordered nullable rows and fixture states; no new visual direction.
 - **Contract:** [Travel intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence); start after #344 if it still edits the place sheet.
 - **Spec:** Add `suspend fun experienceGuide(entityId: String): ExperienceGuideDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, HTTP implementation `204` → `null`). `EntityDetailPage` calls it in the same `LaunchedEffect` after `api.entityDetail`. A failed call hides the section, like the rest of the online-only detail; there is no new cache. Add one collapsed card titled "Plan your visit", directly below the place header. Its rows, in order, each hidden when null:
   - best months, as localized month names ("Apr–May, Sep–Oct")
@@ -4014,7 +4016,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1043 - Turn the airport card into an Airport Passport page
 **PLANNED** · Med · M · P1 · Depends: none · Lanes: compose-ui/airport-passport
-- **Run:** ui · Needs: vision, render · Why: a new page against a pinned section table, layout and reference, judged on phone and wide captures.
+- **Run:** code · Why: fully specified slots, existing reference and measured phone/wide layout; independent vision design verdict remains mandatory.
 - **Tier:** Med, not High: the [Airport Passport contract](../product/TRAVEL_INTELLIGENCE.md#airport-passport) pins the slots, their order, the hidden states, the phone and wide layout and the reusable reference, so no visual direction is left to decide. It fixes D13, so it is a release item.
 - **Contract:** [Travel intelligence — Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport); rarity semantics unchanged.
 - **Spec:** Build slots 1, 2, 6 and 7 from data that exists today. Slots 3–5 are empty composable parameters (`score`, `crownJewel`, `knowledge`), so TV-1097, TV-1098 and TV-1049 only fill them. Hide zero-count kinds. Raw time-zone IDs and "Active" move to the details disclosure. Show the personal ordinal only when every earlier flight is dated.
@@ -4023,7 +4025,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1049 - Show airport knowledge facts on the Airport Passport
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
-- **Run:** ui-lite · Why: fills a pinned slot from a pinned DTO; no layout decision.
+- **Run:** code · Why: fill an existing Passport slot from a pinned DTO with ordered groups and hidden states.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
 - **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
 - **Accept:** A fixture with Changi facts renders every group; an airport with no fact hides the slot; a stale fact is absent; there is no "0" for a missing number; seven locales.
@@ -4093,7 +4095,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1097 - Show airport scores on the Airport Passport, online and offline
 **PLANNED** · Med · M · P2 · Depends: TV-1096, TV-1043 · Lanes: shared-domain/airport-snapshot/score, backend-airports/snapshot-score, compose-ui/airport-passport/score
-- **Run:** ui · Needs: vision, render · Why: a wire-compatible DTO field, one bounded query and a pinned slot, judged on captures.
+- **Run:** code · Why: compatible DTO, bounded query, offline codec and existing score composable; capture review remains independent.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 3; [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
 - **Spec:**
   - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore. Airport entity cards get the same score through TV-1033's `JdbcPublishedAirportScores`.
@@ -4110,7 +4112,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1098 - Collect the Airport Crown Jewels edition
 **PLANNED** · Low · S · P2 · Depends: TV-1044, TV-1043, TV-1079 · Lanes: shared-domain/airport-sets/crown-jewels, compose-ui/aviation-shelves/crown-jewels, compose-ui/airport-passport/crown-jewel
-- **Run:** ui-lite · Why: one enum member over a bundled frozen list, inside the existing set rendering.
+- **Run:** mech · Why: one enum member and frozen list in existing set and Passport rendering; no visual design decision.
 - **Contract:** [Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels), product integration. The label names airports in every locale; no TP or rarity change.
 - **Spec:**
   - Copy the merged `ratings/crown-jewels-edition-1.tsv` to `composeApp/src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv`, with the columns `iata` and `reason_kind`.

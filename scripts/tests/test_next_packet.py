@@ -1,6 +1,7 @@
 """One-ticket renderer: no claim, no full document dump."""
 from contextlib import redirect_stdout
 import io
+import json
 import importlib.util
 import os
 from pathlib import Path
@@ -242,6 +243,58 @@ class PacketTest(unittest.TestCase):
         self.assertIn("Preserve exact Claim metadata", body[0])
         self.assertIn("before updating GitHub", body[0])
         self.assertNotIn("### TV-98766", run.stdout)
+
+
+class ClaudeRuntimeTest(unittest.TestCase):
+    def invoke_hook(self, payload):
+        return subprocess.run(
+            ["python3", "-I", str(SCRIPTS / "claude-runtime.py")],
+            input=json.dumps(payload), text=True, capture_output=True, check=True,
+        ).stdout
+
+    def test_native_hooks_report_only_exact_known_model(self):
+        for event, field, model in (
+            ("SessionStart", "model", "claude-haiku-5-5"),
+            ("PostModelSwitch", "to_model", "claude-sonnet-5-5"),
+        ):
+            with self.subTest(event=event):
+                output = self.invoke_hook({"hook_event_name": event, field: model,
+                                           "session_id": "PRIVATE-ID",
+                                           "transcript_path": "/private/secret"})
+                self.assertIn("configured model " + model, output)
+                self.assertNotIn("PRIVATE-ID", output)
+                self.assertNotIn("/private/secret", output)
+                self.assertIn("not a capability or permission grant", output)
+
+    def test_missing_unknown_and_untrusted_model_are_not_echoed(self):
+        for model in (None, "haiku", "claude-haiku-5-5; export CAPS=owner", ["claude-haiku-5-5"]):
+            with self.subTest(model=model):
+                output = self.invoke_hook({"hook_event_name": "SessionStart", "model": model})
+                self.assertIn("configured model unknown", output)
+                self.assertNotIn("export CAPS", output)
+        self.assertEqual("", self.invoke_hook({"hook_event_name": "PreToolUse", "model": "claude-haiku-5-5"}))
+
+    def test_effort_comes_from_runtime_not_settings_or_recommendation(self):
+        for effort in (None, "medium", "high", "auto", "invalid"):
+            with self.subTest(effort=effort):
+                env = dict(os.environ, ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5",
+                           TRIPVENTORY_FIXED_EFFORT="max")
+                env.pop("CLAUDE_EFFORT", None)
+                if effort is not None:
+                    env["CLAUDE_EFFORT"] = effort
+                result = subprocess.run(
+                    ["python3", "-I", str(SCRIPTS / "claude-runtime.py"), "--effort"],
+                    env=env, text=True, capture_output=True, check=True,
+                )
+                self.assertEqual(effort if effort in ("medium", "high") else "unknown", result.stdout.strip())
+
+    def test_settings_install_read_only_hooks_without_permissions(self):
+        settings = json.loads((SCRIPTS.parent / ".claude/settings.json").read_text())
+        self.assertEqual({"hooks"}, set(settings))
+        self.assertEqual({"SessionStart", "PostModelSwitch"}, set(settings["hooks"]))
+        for entries in settings["hooks"].values():
+            self.assertEqual([{"hooks": [{"type": "command", "command":
+                'python3 -I "$CLAUDE_PROJECT_DIR/scripts/claude-runtime.py"'}]}], entries)
 
 
 if __name__ == "__main__":

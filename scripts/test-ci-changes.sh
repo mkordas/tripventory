@@ -25,6 +25,9 @@ run_case "E2E metrics fixture with unrecognized neighboring script" "true true t
 run_case "E2E metrics production implementation" "true true true true false" "scripts/e2e-run-metrics.py"
 run_case "unrecognized neighboring metrics fixture" "true false false false false" "scripts/tests/test_e2e_run_metrics_experimental.py"
 run_case "Wasm cache fixture only" "true false false false false" $'scripts/tests/test_ci_wasm_cache_key.py'
+run_case "model and release reporting tooling stays on JVM tests" "true false false false false" $'scripts/model-outcomes.py\nscripts/tests/test_model_outcomes.py\nscripts/tests/test_release_graph.py'
+run_case "report tooling still respects a real iOS change" "true false false true false" $'scripts/model-outcomes.py\niosApp/TripventoryUITests/Example.swift'
+run_case "unknown neighboring reporting implementation remains fail safe" "true true true true false" $'scripts/model-outcomes.py\nscripts/model-outcomes-data.py'
 run_case "empty diff"         "false false false false false" ""
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
 run_case "import review packet tool only" "true false false false false" $'scripts/import-review-packet.py'

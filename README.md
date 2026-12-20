@@ -104,9 +104,19 @@ tripventory/
 
 - JDK 21+
 - `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1; supports `GRADLE_DISTRIBUTION_MIRROR` and `GRADLE_DISTRIBUTION_URL`)
-- Docker Engine + Compose plugin for PostGIS
+- Docker Engine + Compose plugin for the manual PostGIS setup and local integration tests; not required for the local demo or lightweight checks
 - Android SDK 36 for Android builds
 - macOS + Xcode for iOS framework/app builds
+
+### Quick checks on a Mac without Docker
+
+For a lightweight check that runs neither Gradle nor the browser:
+
+```bash
+scripts/preflight.sh --summary-only --no-compile
+```
+
+With JDK 21, use `scripts/preflight.sh --summary-only --compile-only` for the low-memory backend and shared/Compose JVM compilation, without running tests. This is the ordinary macOS default outside CI; a launcher-managed CI-only session still leaves local Gradle disabled. Neither route replaces the required GitHub CI and visual checks.
 
 ## Try the web app with demo data (one command)
 
@@ -293,9 +303,9 @@ Achievements, points/rankings, AI Travel Intelligence, Travel Wrapped and Commun
 
 Achievements/badges, community/social features, Travel Wrapped, expense tracking, Gmail/booking-email ingestion and production GCP infrastructure have not been specified as implementable product slices. They are intentionally not presented as completed features.
 
-## Verification caveat
+## Verification
 
-This working environment has JDK 21 and some local static-check tooling, but it does not currently have a Gradle distribution, Docker daemon, Android SDK or Xcode. The latest Gradle bootstrap attempt tried both official distribution hosts but outbound DNS could not resolve either one. Repository tests and CI workflows are configured, but the pinned Gradle build, PostGIS integration suite, Wasm/Playwright matrix and native mobile builds have **not** been executed here. See `docs/implementation/BUILD_VERIFICATION.md` for the exact validation record.
+Local checks cover only the tools and platforms available on your machine. Use the GitHub checks for the exact revision to verify the configured build and test matrix. The [build verification notes](docs/implementation/BUILD_VERIFICATION.md) describe historical environments and are not the current CI status.
 
 
 ## Historical city entry: countries and distances

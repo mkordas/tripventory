@@ -36,6 +36,8 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.WantMutationEnvelope
 import io.ktor.http.content.TextContent
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -251,6 +253,53 @@ class ExploreStateStoreTest {
         assertEquals("rev-old", recovered.historyRevision)
         assertFalse(shouldOfferHistoryRetry(recovered, requestFailed = false))
         assertTrue(shouldOfferHistoryRetry(recovered, requestFailed = true), "Keep retry after a history-only failure")
+    }
+
+    @Test
+    fun `history revision stays unavailable through mutation acknowledgement and refresh`() = runTest {
+        val sending = CompletableDeferred<Unit>()
+        val acknowledge = CompletableDeferred<Unit>()
+        val refreshing = CompletableDeferred<Unit>()
+        val releaseRefresh = CompletableDeferred<Unit>()
+        val api = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed", "before", emptyList())) }
+        val outbox = OfflineOutbox(MapSettingsFake(), "history-sync")
+        val engine = OfflineSyncEngine(outbox) {
+            sending.complete(Unit)
+            acknowledge.await()
+            MutationSendResult.Applied
+        }
+        val store = ExploreStateStore("history-sync", api, OfflineReadCache(TestCacheStorage(), "history-sync"), outbox, engine)
+        assertEquals("before", store.refresh().historyRevision)
+        store.enqueueWant("test-place", WantAction.SET)
+        val sync = async { store.syncAndRefresh() }
+        sending.await()
+
+        assertEquals(null, store.snapshot.value.historyRevision, "Do not start new history reads during the write")
+        api.handler = { ExploreStateFetch.NotModified }
+        assertEquals(null, store.refresh().historyRevision, "Concurrent validation cannot republish the old revision")
+        api.handler = {
+            refreshing.complete(Unit)
+            releaseRefresh.await()
+            ExploreStateFetch.Updated(ExploreStateDto("ed", "after", emptyList()))
+        }
+
+        acknowledge.complete(Unit)
+        refreshing.await()
+        assertEquals(null, store.snapshot.value.historyRevision, "The acknowledged write still requires revalidation")
+        releaseRefresh.complete(Unit)
+        assertEquals(1, sync.await().applied)
+        assertEquals("after", store.snapshot.value.historyRevision)
+    }
+
+    @Test
+    fun `global sync does not load unopened Explore state`() = runTest {
+        val api = FakeExploreApi { error("Unopened Explore should not fetch state during global sync") }
+        val namespace = "history-global-sync"
+        val store = ExploreStateStore(namespace, api, OfflineReadCache(TestCacheStorage(), namespace), OfflineOutbox(MapSettingsFake(), namespace))
+
+        assertEquals(0, store.syncAndRefresh(refreshUnloaded = false).applied)
+        assertTrue(api.seenRevisions.isEmpty())
+        assertEquals(null, store.snapshot.value.historyRevision)
     }
 
     @Test
