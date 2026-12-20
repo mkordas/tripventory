@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "app-performance-overview-atlas-culling": {
-      "owner": "dot-test-engineering-1797755481651",
-      "key": "app-performance-overview-atlas-culling",
-      "operation": "perf(map): skip offscreen territory paths in the zoomed atlas",
-      "expectedHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:31:23.359Z",
-      "leaseUntil": "2026-12-20T08:51:23.359Z"
-    }
-  }
+  "leases": {}
 }
