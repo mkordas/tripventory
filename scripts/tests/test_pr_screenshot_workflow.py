@@ -21,24 +21,26 @@ log = Path(os.environ["FAKE_LOG"])
 with log.open("a") as out:
     out.write(json.dumps(args) + "\n")
 if args[:2] == ["run", "download"]:
-    name = args[args.index("--name") + 1]
-    destination = Path(args[args.index("--dir") + 1])
-    destination.mkdir(parents=True, exist_ok=True)
-    if name == "web-e2e-revision":
-        (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
-    elif name == "web-e2e-backend-jar":
-        (destination / "backend-demo.jar").write_bytes(b"jar")
-    elif name == "web-e2e-wasm-dist":
-        (destination / "index.html").touch()
-        (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    elif name.startswith("screenshot-head-v1-"):
-        (destination / "revision.txt").write_text(state["bundle_revision"])
-        (destination / "backend.jar").write_bytes(b"jar")
-        (destination / "web").mkdir()
-        (destination / "web" / "index.html").touch()
-        (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    else:
-        raise SystemExit(2)
+    names = [args[i + 1] for i, arg in enumerate(args) if arg == "--name"]
+    root = Path(args[args.index("--dir") + 1])
+    for name in names:
+        destination = root / name if len(names) > 1 else root
+        destination.mkdir(parents=True, exist_ok=True)
+        if name == "web-e2e-revision":
+            (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
+        elif name == "web-e2e-backend-jar":
+            (destination / "backend-demo.jar").write_bytes(b"jar")
+        elif name == "web-e2e-wasm-dist":
+            (destination / "index.html").touch()
+            (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        elif name.startswith("screenshot-head-v1-"):
+            (destination / "revision.txt").write_text(state["bundle_revision"])
+            (destination / "backend.jar").write_bytes(b"jar")
+            (destination / "web").mkdir()
+            (destination / "web" / "index.html").touch()
+            (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        else:
+            raise SystemExit(2)
     raise SystemExit(0)
 if args == ["auth", "setup-git"]:
     raise SystemExit(0)
@@ -464,7 +466,14 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 self.prepare({"action": "created"})
                 env_file = Path(self.env["GITHUB_ENV"])
                 env_file.unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
                 result = self.run_script("reuse-screenshot-bundle.sh")
+                calls = [json.loads(line) for line in self.log.read_text().splitlines()]
+                names = [[args[i + 1] for i, arg in enumerate(args) if arg == "--name"] for args in calls]
+                expected = [["web-e2e-revision"]]
+                if bundle_revision == REV:
+                    expected.append(["web-e2e-backend-jar", "web-e2e-wasm-dist"])
+                self.assertEqual(names, expected)
                 self.assertEqual(result.returncode == 0, succeeds, result.stderr)
                 self.assertEqual(env_file.exists(), succeeds)
                 if succeeds:
