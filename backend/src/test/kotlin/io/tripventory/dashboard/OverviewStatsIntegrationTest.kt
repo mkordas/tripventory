@@ -4,10 +4,12 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryReasonsService
+import io.tripventory.shared.domain.StatisticCoverageState
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -86,6 +88,32 @@ class OverviewStatsIntegrationTest {
         assertEquals(2, y2020.flights)
         assertTrue(y2020.visitedCountries <= all.visitedCountries)
         assertEquals(0, stats.stats(userId, "UTC", 2018, "en").flights)
+    }
+
+    @Test
+    fun `date only flights keep air time partial or unknown instead of zero`() {
+        fly("KRK", "FRA", "2021-05-01T08:00", "2021-05-01T09:40", "LH1363")
+        flights.create(
+            userId,
+            ManualFlightCommand(
+                UUID.randomUUID(), "LO332", "FRA", "KRK",
+                ManualFlightMoment("2021-06-01"), ManualFlightMoment("2021-06-01"),
+                FlightStatus.COMPLETED, timePrecision = FlightTimePrecision.DATE_ONLY
+            )
+        )
+
+        val all = stats.stats(userId, "UTC", null, "en")
+        assertEquals(2, all.flights)
+        assertEquals(100L, all.minutesInAir)
+        assertEquals(StatisticCoverageState.PARTIAL, all.timeInAirCoverage.state)
+        assertEquals(1, all.timeInAirCoverage.missingInputs)
+        assertEquals(StatisticCoverageState.COMPLETE, all.distanceCoverage.state)
+
+        val june = stats.stats(userId, "UTC", 2021, "en")
+        assertEquals(1, june.flights)
+        assertEquals(0L, june.minutesInAir)
+        assertEquals(StatisticCoverageState.UNKNOWN, june.timeInAirCoverage.state)
+        assertEquals(1, june.timeInAirCoverage.missingInputs)
     }
 
     @Test

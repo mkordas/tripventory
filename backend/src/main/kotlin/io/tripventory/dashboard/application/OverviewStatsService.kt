@@ -5,6 +5,7 @@ import io.tripventory.countries.application.FlightLanding
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
+import io.tripventory.shared.domain.StatisticCoverage
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
@@ -41,11 +42,14 @@ data class OverviewStats(
     val visitedCountries: Int,
     val totalCountries: Int,
     val worldPercent: Double,
+    val worldPercentCoverage: StatisticCoverage,
     val countries: List<OverviewStatsCountry>,
     val flights: Int,
     val distanceKm: Double,
+    val distanceCoverage: StatisticCoverage,
     val airports: Int,
     val minutesInAir: Long,
+    val timeInAirCoverage: StatisticCoverage,
     val airlines: Int,
     /** Always 12 entries: the months of the selected year, or the same month summed over every year for all time. */
     val monthly: List<OverviewMonth> = emptyList(),
@@ -92,16 +96,17 @@ class OverviewStatsService(
         val (countryOptions, flightOverview) = countries.overviewFlights(userId)
         val landings = flightOverview.landings
         val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double>()
-        val flown = flightOverview.timedFlights.asSequence().map { flight ->
+        val flown = flightOverview.flights.asSequence().map { flight ->
             val origin = flight.origin
             val destination = flight.destination
-            val km = routeDistances.getOrPut(origin.id to destination.id) {
-                FlightDistanceCalculator.tryGreatCircleKm(
-                    origin.latitude, origin.longitude, destination.latitude, destination.longitude
-                ) ?: 0.0
-            }
-            FlownFlight(flight.departure, flight.arrival, origin.id, destination.id,
-                origin.iata.trim().uppercase(), destination.iata.trim().uppercase(), km, flight.carrier, flight.scheduledDepartureDate)
+            val km = if (origin != null && destination != null) {
+                routeDistances.getOrPut(origin.id to destination.id) {
+                    FlightDistanceCalculator.tryGreatCircleKm(
+                        origin.latitude, origin.longitude, destination.latitude, destination.longitude
+                    )
+                }
+            } else null
+            FlownFlight(flight.departure, flight.arrival, flight.departureDate, origin, destination, km, flight.carrier, flight.scheduledDepartureDate)
         }
         val sources = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
         // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
@@ -147,6 +152,7 @@ class OverviewStatsService(
             visitedCountries = visited.size,
             totalCountries = total,
             worldPercent = if (total == 0) 0.0 else Math.round(visited.size * 1000.0 / total) / 10.0,
+            worldPercentCoverage = StatisticCoverage.COMPLETE,
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
@@ -159,8 +165,10 @@ class OverviewStatsService(
             },
             flights = flightStats.flights,
             distanceKm = flightStats.distanceKm,
+            distanceCoverage = flightStats.distanceCoverage,
             airports = flightStats.airports,
             minutesInAir = flightStats.minutesInAir,
+            timeInAirCoverage = flightStats.timeInAirCoverage,
             airlines = flightStats.airlines,
             monthly = flightStats.monthly,
             longestFlight = flightStats.longestFlight,

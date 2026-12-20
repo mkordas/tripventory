@@ -2,6 +2,7 @@ package io.tripventory.shared.api
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import io.tripventory.shared.domain.StatisticCoverage
 
 @Serializable
 data class AirportDto(
@@ -916,11 +917,14 @@ data class OverviewStatsDto(
     val visitedCountries: Int = 0,
     val totalCountries: Int = 0,
     val worldPercent: Double = 0.0,
+    val worldPercentCoverage: StatisticCoverage = StatisticCoverage.COMPLETE,
     val countries: List<OverviewStatsCountryDto> = emptyList(),
     val flights: Int = 0,
     val distanceKm: Double = 0.0,
+    val distanceCoverage: StatisticCoverage = StatisticCoverage.COMPLETE,
     val airports: Int = 0,
     val minutesInAir: Long = 0,
+    val timeInAirCoverage: StatisticCoverage = StatisticCoverage.COMPLETE,
     val airlines: Int = 0,
     /** Always 12 entries when present: the year's months, or every year's same month for all time. */
     val monthly: List<OverviewMonthDto> = emptyList(),
