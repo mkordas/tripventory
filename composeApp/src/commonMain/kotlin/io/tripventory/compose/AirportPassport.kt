@@ -62,20 +62,19 @@ internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>
     fun date(value: String?) = value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     fun departureDate(flight: SavedFlightOption) = date(flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)
     fun arrivalDate(flight: SavedFlightOption) = date(flight.actualArrivalLocal ?: flight.scheduledArrivalLocal)
-    val selectedDates = countedFlights.flatMap { flight ->
-        buildList {
-            if (origin(flight) == code) departureDate(flight)?.let(::add)
-            if (destination(flight) == code) arrivalDate(flight)?.let(::add)
-        }
-    }
+    // Attribute each touch to its own local date, especially on overnight flights.
+    val touches = countedFlights.flatMap { flight ->
+        listOf(origin(flight) to departureDate(flight), destination(flight) to arrivalDate(flight))
+    }.filter { (airport, _) -> airport.isNotBlank() }
+    val selectedDates = touches.filter { (airport, _) -> airport == code }.mapNotNull { it.second }
     val firstVisitOn = selectedDates.minOrNull()
-    val allFirstDates = countedFlights.flatMap { flight ->
-        val airports = listOf(origin(flight), destination(flight)).filter { it.isNotBlank() }.distinct()
-        val dates = listOfNotNull(departureDate(flight), arrivalDate(flight))
-        airports.map { it to dates.minOrNull() }
-    }.groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.filterNotNull().minOrNull() }
-    val hasUndatedFlight = countedFlights.any { flight -> (departureDate(flight) ?: arrivalDate(flight)) == null }
-    val personalOrdinal = if (!historyComplete || firstVisitOn == null || hasUndatedFlight) null else {
+    val allFirstDates = touches.groupBy({ it.first }, { it.second })
+        .mapValues { (_, dates) -> dates.filterNotNull().minOrNull() }
+    val hasUndatedEarlierTouch = touches.any { (airport, day) -> airport != code && day == null }
+    val hasFirstDayTie = allFirstDates.any { (airport, day) -> airport != code && day == firstVisitOn }
+    val personalOrdinal = if (!historyComplete || firstVisitOn == null || hasUndatedEarlierTouch ||
+        touches.any { (airport, day) -> airport == code && day == null } || hasFirstDayTie
+    ) null else {
         allFirstDates.values.count { it != null && it < firstVisitOn } + 1
     }
     return AirportPassportFacts(

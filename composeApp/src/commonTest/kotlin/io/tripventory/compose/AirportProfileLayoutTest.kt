@@ -39,13 +39,22 @@ class AirportProfileLayoutTest {
     @Test
     fun `airport facts use first and latest dated touches without fabricating an ordinal`() {
         val flights = listOf(
-            flight("f1", "KRK", "FRA", "2020-03-01T08:00"),
+            flight("f1", "FRA", "KRK", "2020-02-29T23:00")
+                .copy(scheduledArrivalLocal = "2020-03-01T01:00"),
             flight("f2", "FRA", "KRK", "2021-04-05T10:00")
         )
         val facts = airportPassportFacts("KRK", flights)
         assertEquals(LocalDate.parse("2020-03-01"), facts.firstVisitOn)
         assertEquals(LocalDate.parse("2021-04-05"), facts.latestVisitOn)
         assertEquals(2, facts.personalOrdinal)
+    }
+
+    @Test
+    fun `same-day first airport touches without a unique date omit the ordinal`() {
+        val flights = listOf(flight("f1", "FRA", "KRK", "2020-03-01T08:00"))
+        val facts = airportPassportFacts("KRK", flights)
+        assertEquals(LocalDate.parse("2020-03-01"), facts.firstVisitOn)
+        assertNull(facts.personalOrdinal)
     }
 
     @Test
@@ -128,7 +137,7 @@ class AirportProfileLayoutTest {
         val strings = UiStrings(UiLanguages.fromTag("en"))
         assertNull(airportPassportWeatherLine(null, strings))
         assertEquals(
-            "Weather: 4°C · Cloudy · wind 12 km/h",
+            "Weather now: 4°C · Cloudy · wind 12 km/h",
             airportPassportWeatherLine(AirportWeather(4.0, 12.0, UiTextAviation.WEATHER_CLOUDY), strings)
         )
     }

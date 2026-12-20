@@ -1370,7 +1370,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("12 km/h", Page.GetByTextOptions().setExact(false)).waitFor()
         visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertEquals(0, details.getByText("Europe/Warsaw").count())
-        assertEquals(0, details.getByText("Active", Page.GetByTextOptions().setExact(true)).count())
+        assertEquals(0, details.getByText("Active", Locator.GetByTextOptions().setExact(true)).count())
         val weatherPrivacy = details.locator("#airport-passport-weather-privacy")
         assertEquals(0, weatherPrivacy.count())
         page.waitForCondition {
@@ -1417,7 +1417,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(detailsToggle)
         detailsToggle.clickCompose()
         details.getByText("Europe/Warsaw").waitFor()
-        details.getByText("Active", Page.GetByTextOptions().setExact(true)).waitFor()
+        details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
         details.getByText("50.0777, 19.7848").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
             .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
