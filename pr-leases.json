@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:570": {
+      "owner": "dot-screenshot-read-method-1797768769892",
+      "key": "pr:570",
+      "operation": "screenshot-read-method",
+      "expectedHead": "c8751b0280b0a47a99bbe3cf7e72d261d3d0df4b",
+      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
+      "acquiredAt": "2026-12-20T12:12:51.651Z",
+      "leaseUntil": "2026-12-20T12:32:51.651Z"
+    }
+  }
 }
