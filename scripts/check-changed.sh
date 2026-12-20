@@ -54,7 +54,10 @@ else
     exit 2
   }
 fi
-files="$(printf '%s\n' "$paths" | awk 'NF' | sort -u)"
+files="$(set -o pipefail; printf '%s\n' "$paths" | awk 'NF' | sort -u)" || {
+  echo 'Cannot normalize changed paths; no checks were selected.' >&2
+  exit 2
+}
 
 if [ -z "$files" ]; then echo "No changes vs $base; nothing to check."; exit 0; fi
 

@@ -263,4 +263,24 @@ for phase in diff ls-files; do
   fi
 done
 
+for command in awk sort; do
+  cat > "$git_shim/$command" <<'SH'
+#!/usr/bin/env bash
+echo 'fixture: normalization failed' >&2
+exit 93
+SH
+  chmod +x "$git_shim/$command"
+  scan_status=0
+  scan_output="$(printf '%s\n' 'backend/src/main/kotlin/Foo.kt' | PATH="$git_shim:$PATH" \
+    bash "$root/scripts/check-changed.sh" --dry-run --stdin 2>&1)" || scan_status=$?
+  if [[ "$scan_status" == 2 && "$scan_output" == *'Cannot normalize changed paths'* &&
+        "$scan_output" != *'would run:'* && "$scan_output" != *'nothing to check'* ]]; then
+    echo "ok   $command failure is not an empty change"
+  else
+    echo "FAIL $command failure was not propagated: $scan_status [$scan_output]"
+    fail=1
+  fi
+  rm "$git_shim/$command"
+done
+
 [ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
