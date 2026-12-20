@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "ci-performance-C-exact-nonmatching-scope": {
+      "owner": "dot-test-engineering-1797773277490",
+      "key": "ci-performance-C-exact-nonmatching-scope",
+      "operation": "perf(ci): reuse exact no-benchmark scope after Ready",
+      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:27:59.528Z",
+      "leaseUntil": "2026-12-20T13:47:59.528Z"
+    }
+  }
 }
