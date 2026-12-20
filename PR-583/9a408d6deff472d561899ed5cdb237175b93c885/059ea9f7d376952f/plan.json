@@ -1,0 +1,21 @@
+{
+  "pr": 583,
+  "head": "9a408d6deff472d561899ed5cdb237175b93c885",
+  "revision": "9a408d6deff472d561899ed5cdb237175b93c885",
+  "spec": "auto",
+  "views": [
+    "trips-wide",
+    "trips-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trips-wide": "desktop",
+    "trips-phone": "mobile"
+  },
+  "merge": {
+    "revision": "4cad03149fbd16043cb4572a6d794abbb55157a2",
+    "base": "e1d59d42e4147024c91bac8f65555d130704faf2",
+    "run": 50625352491
+  },
+  "key": "059ea9f7d376952f"
+}
