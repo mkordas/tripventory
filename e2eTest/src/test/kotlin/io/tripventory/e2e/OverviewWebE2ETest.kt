@@ -764,12 +764,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCollectedCountryFixtureSight() {
-        page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        // The global prefix also matches transient search suggestions and the new exact
-        // Amphitheatre point. These scenarios need the visit-capable UNESCO catalogue row.
-        assertThat(page.locator("#explore-counter-line")).containsText("0 of 2 here")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
-        val site = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        // These scenarios need a visit-capable fixture, not a particular map viewport.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
