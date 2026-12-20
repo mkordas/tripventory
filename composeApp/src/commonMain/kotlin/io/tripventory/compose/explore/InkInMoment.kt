@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -299,7 +301,16 @@ internal fun InkInMomentOverlay(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.testTag("ink-in-summary-title"),
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Measure the actions outside this scroll area so a tall batch
+                    // cannot push Continue below the device viewport.
+                    FlowRow(
+                        modifier = Modifier.weight(1f, fill = false)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .testTag("ink-in-summary-scroll"),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         controller.events.forEach { event ->
                             InkInArtTile(event, showPostmark = true, progress = 1f, reducedMotion = true)
                         }

@@ -44,6 +44,21 @@ class InkInMomentLogicTest {
     }
 
     @Test
+    fun `a large batch remains complete and clears on Continue`() {
+        val controller = InkInMomentController()
+        val first = InkInEvent("p0", "Place 0", null, null, "v0", "a0", "undated")
+        repeat(40) { index ->
+            controller.enqueue(first.copy(placeId = "p$index", placeName = "Place $index", visitId = "v$index"))
+        }
+        assertTrue(controller.summaryMode)
+        assertTrue(controller.animationDone)
+        assertEquals((0 until 40).map { "p$it" }, controller.events.map { it.placeId })
+        controller.dismiss()
+        assertFalse(controller.visible)
+        assertTrue(controller.events.isEmpty())
+    }
+
+    @Test
     fun `a late arrival joins the completed moment without replaying on Continue`() {
         val controller = InkInMomentController()
         val first = InkInEvent("a", "Alpha", null, "PARK", "v1", "act1", "2024")
