@@ -50,6 +50,12 @@ class InkInMomentLogicTest {
         repeat(40) { index ->
             controller.enqueue(first.copy(placeId = "p$index", placeName = "Place $index", visitId = "v$index"))
         }
+        assertFalse(controller.summaryMode)
+        assertFalse(controller.animationDone)
+        assertEquals(listOf("p0"), controller.events.map { it.placeId })
+
+        controller.onAnimationComplete()
+
         assertTrue(controller.summaryMode)
         assertTrue(controller.animationDone)
         assertEquals((0 until 40).map { "p$it" }, controller.events.map { it.placeId })
