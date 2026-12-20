@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:585": {
+      "owner": "dot-fix-rated-place-scope-585-1797771144177",
+      "key": "pr:585",
+      "operation": "fix-rated-place-scope-585",
+      "expectedHead": "cfa29db0c83aeaf07d3886f48f9802cdfecc69db",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:52:25.982Z",
+      "leaseUntil": "2026-12-20T13:12:25.982Z"
+    }
+  }
 }
