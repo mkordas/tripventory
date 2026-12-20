@@ -1,7 +1,7 @@
 {
   "pr": 605,
-  "head": "da5f02ed530281fa5a5e7764cdb1681af78dd296",
-  "revision": "da5f02ed530281fa5a5e7764cdb1681af78dd296",
+  "head": "d2bd8e2852a6e819d26fc37b34e7153cd79d4a67",
+  "revision": "d2bd8e2852a6e819d26fc37b34e7153cd79d4a67",
   "spec": "auto",
   "views": [
     "trips-wide",
@@ -12,5 +12,5 @@
     "trips-wide": "desktop",
     "trips-phone": "mobile"
   },
-  "key": "81935e6d34f40b69"
+  "key": "cd53861e2400c6a9"
 }
