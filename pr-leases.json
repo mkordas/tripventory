@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-compose-bounds": {
+      "owner": "dot-test-engineering-1797788175808",
+      "key": "new:defect-compose-bounds",
+      "operation": "test(e2e): report numeric bounds when a Compose control never settles",
+      "expectedHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "baseHead": "91901d9c4b172a20ae0518d12408d3f66831f09b",
+      "acquiredAt": "2026-12-20T17:36:17.541Z",
+      "leaseUntil": "2026-12-20T17:56:17.541Z"
+    }
+  }
 }
