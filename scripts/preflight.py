@@ -157,6 +157,12 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",
                          "scripts/data/")
+        legal_paths = (
+            "docs/legal/DATA_SOURCES.md",
+            "composeApp/src/commonMain/composeResources/files/legal/",
+            "backend/src/main/resources/catalogue/data-source-header-refs.tsv",
+            "scripts/check-data-sources.py",
+        )
         if any(path.startswith(data_prefixes) or path in {
                 "scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"
         } for path in paths.splitlines()):
@@ -165,6 +171,14 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
+        if any(
+            path.startswith(legal_paths) or path in legal_paths for path in paths.splitlines()
+        ):
+            validator = "scripts/check-data-sources.py"
+            if not output.checked(["python3", validator], env=env):
+                report("FAIL", validator)
+                return 1
+            report("PASS", validator)
         if compile_only:
             report("RUN", "backend, shared and Compose JVM main sources; no local tests")
             # Direct task allowlist; do not inherit check.sh's TASK or test-selection behavior.

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Ensure catalogue header sources and the legal register stay aligned."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOGUE = ROOT / "backend/src/main/resources/catalogue"
+ATTRIBUTIONS = (
+    ROOT / "composeApp/src/commonMain/composeResources/files/legal/attributions.json"
+)
+DATA_SOURCES_MD = ROOT / "docs/legal/DATA_SOURCES.md"
+HEADER_REFS = CATALOGUE / "data-source-header-refs.tsv"
+REQUIRED_SOURCE_KEYS = ("id", "name", "license", "sourceUrl", "attribution", "shownIn")
+
+
+def load_header_refs():
+    rows = []
+    for line in HEADER_REFS.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("source_id\t"):
+            continue
+        source_id, rel_path = line.split("\t", 1)
+        rows.append((source_id.strip(), rel_path.strip()))
+    return rows
+
+
+def section_present(markdown: str, source_id: str) -> bool:
+    pattern = re.compile(rf"^###\s+`{re.escape(source_id)}`\s*$", re.MULTILINE)
+    return bool(pattern.search(markdown))
+
+
+def main() -> int:
+    failed = []
+    if not ATTRIBUTIONS.is_file():
+        failed.append(f"missing register: {ATTRIBUTIONS}")
+        print_register_errors(failed)
+        return 1
+    if not DATA_SOURCES_MD.is_file():
+        failed.append(f"missing human register: {DATA_SOURCES_MD}")
+        print_register_errors(failed)
+        return 1
+    if not HEADER_REFS.is_file():
+        failed.append(f"missing catalogue header map: {HEADER_REFS}")
+        print_register_errors(failed)
+        return 1
+
+    register = json.loads(ATTRIBUTIONS.read_text(encoding="utf-8"))
+    sources = {item["id"]: item for item in register.get("sources", [])}
+    markdown = DATA_SOURCES_MD.read_text(encoding="utf-8")
+
+    for source_id, item in sources.items():
+        for key in REQUIRED_SOURCE_KEYS:
+            if key not in item or item[key] in (None, "", []):
+                failed.append(f"attributions.json source `{source_id}` missing `{key}`")
+        if not section_present(markdown, source_id):
+            failed.append(f"DATA_SOURCES.md missing section ### `{source_id}`")
+
+    blockers = register.get("releaseBlockers", [])
+    unesco_blocker = [
+        b for b in blockers if b.get("dataDoctorCode") == "UNESCO_LICENSE_REVIEW"
+    ]
+    if len(unesco_blocker) != 1:
+        failed.append("attributions.json must contain exactly one UNESCO_LICENSE_REVIEW release blocker")
+    elif unesco_blocker[0].get("status") != "PENDING_OWNER_DECISION":
+        failed.append("UNESCO release blocker must stay PENDING_OWNER_DECISION until the owner decides")
+
+    for source_id, rel_path in load_header_refs():
+        catalogue_file = CATALOGUE / rel_path
+        if not catalogue_file.is_file():
+            failed.append(f"catalogue file missing for `{source_id}`: {rel_path}")
+            continue
+        if source_id not in sources:
+            failed.append(f"catalogue header source `{source_id}` ({rel_path}) not in attributions.json")
+
+    if failed:
+        print_register_errors(failed)
+        return 1
+    print(
+        f"OK {len(sources)} register rows; "
+        f"{len(load_header_refs())} catalogue header refs; UNESCO blocker documented"
+    )
+    return 0
+
+
+def print_register_errors(messages: list[str]) -> None:
+    for message in messages:
+        print(f"FAILED {message}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,11 @@
+# Maps catalogue header comments to register IDs in composeResources/files/legal/attributions.json.
+# One row per (source_id, catalogue file). Keep in sync when catalogue headers change.
+source_id	catalogue_path
+wikidata	airport-passengers.tsv
+national_statistics	airport-passengers.tsv
+eurostat	airport-passengers.tsv
+iso_3166_country_lists	country-classifications.properties
+unesco_datahub	sets/unesco-sites.tsv
+wikidata	sets/unesco-sites.tsv
+unesco_cc	sets/unesco-sites.tsv
+unesco_datahub	sets/unesco-kinds.tsv
