@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ensure catalogue header sources and the legal register stay aligned."""
+"""Validate the manual catalogue-to-source mapping and legal register."""
 from __future__ import annotations
 
 import json
@@ -50,7 +50,19 @@ def main() -> int:
         return 1
 
     register = json.loads(ATTRIBUTIONS.read_text(encoding="utf-8"))
-    sources = {item["id"]: item for item in register.get("sources", [])}
+    source_rows = register.get("sources", [])
+    sources = {}
+    if not source_rows:
+        failed.append("attributions.json sources must not be empty")
+    for item in source_rows:
+        source_id = item.get("id")
+        if not isinstance(source_id, str) or not source_id.strip():
+            failed.append("attributions.json source missing a valid id")
+            continue
+        if source_id in sources:
+            failed.append(f"duplicate attributions.json source `{source_id}`")
+            continue
+        sources[source_id] = item
     markdown = DATA_SOURCES_MD.read_text(encoding="utf-8")
 
     for source_id, item in sources.items():
@@ -69,7 +81,15 @@ def main() -> int:
     elif unesco_blocker[0].get("status") != "PENDING_OWNER_DECISION":
         failed.append("UNESCO release blocker must stay PENDING_OWNER_DECISION until the owner decides")
 
-    for source_id, rel_path in load_header_refs():
+    header_refs = load_header_refs()
+    if not header_refs:
+        failed.append("catalogue header map must not be empty")
+    seen_refs = set()
+    for source_id, rel_path in header_refs:
+        if (source_id, rel_path) in seen_refs:
+            failed.append(f"duplicate catalogue header reference `{source_id}`: {rel_path}")
+            continue
+        seen_refs.add((source_id, rel_path))
         catalogue_file = CATALOGUE / rel_path
         if not catalogue_file.is_file():
             failed.append(f"catalogue file missing for `{source_id}`: {rel_path}")
@@ -82,7 +102,7 @@ def main() -> int:
         return 1
     print(
         f"OK {len(sources)} register rows; "
-        f"{len(load_header_refs())} catalogue header refs; UNESCO blocker documented"
+        f"{len(header_refs)} catalogue header refs; UNESCO blocker documented"
     )
     return 0
 
