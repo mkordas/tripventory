@@ -602,9 +602,11 @@ private fun FlightCheckInCopyAction(
     var result by remember { mutableStateOf<Boolean?>(null) }
     var busy by remember { mutableStateOf(false) }
     val action = strings.text(actionKey)
+    val copiedLabel = strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPIED)
+    val failedLabel = strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED)
     val feedback = when (result) {
-        true -> strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPIED)
-        false -> strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED)
+        true -> copiedLabel
+        false -> failedLabel
         null -> null
     }
     LaunchedEffect(result) {
@@ -617,9 +619,8 @@ private fun FlightCheckInCopyAction(
     val semantics = Modifier.onFocusChanged { focused = it.isFocused }
         .testTag(if (focused) "$tag-focused" else tag)
         .semantics {
-            contentDescription = action
+            contentDescription = feedback?.let { "$action. $it" } ?: action
             liveRegion = LiveRegionMode.Polite
-            feedback?.let { stateDescription = it }
         }
     val copy: () -> Unit = {
         if (!busy) {
@@ -651,11 +652,20 @@ private fun FlightCheckInCopyAction(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
             Text("••••••", style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
             Icon(glyph, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(18.dp), tint = tint)
-            Text(
-                feedback ?: action,
-                color = if (result == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 6.dp).clearAndSetSemantics {},
-            )
+            // Reserve the widest translated state so a repeat tap cannot land on the Edit button.
+            Box(Modifier.padding(start = 6.dp).clearAndSetSemantics {}) {
+                listOf(action, copiedLabel, failedLabel).distinct().forEach { label ->
+                    val visible = label == (feedback ?: action)
+                    Text(
+                        label,
+                        color = when {
+                            !visible -> Color.Transparent
+                            result == false -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                }
+            }
         }
     } else {
         IconButton(onClick = copy, modifier = semantics) {

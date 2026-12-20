@@ -520,8 +520,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             copyBooking.waitFor()
             assertEquals(0, page.getByText("Q7X5Z9", Page.GetByTextOptions().setExact(true)).count())
             assertEquals(0, page.locator("[aria-label*='Q7X5Z9']").count())
+            copyBooking.scrollComposeInMainList()
+            val editBooking = page.locator("#flight-detail-booking-edit")
+            val editX = checkNotNull(editBooking.boundingBox()).x
             copyBooking.clickComposeInMainList()
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "Q7X5Z9" }
+            assertThat(copyBooking).hasAccessibleName("Copy booking code. Copied")
+            assertEquals(editX, checkNotNull(editBooking.boundingBox()).x, 1.0)
             assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
             captureEvidence("flight-check-in-copy-phone")
 
@@ -546,6 +551,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             """.trimIndent())
             copyBooking.clickComposeInMainList()
             page.waitForFunction("() => window.__bookingCopyRejected === 1")
+            assertThat(copyBooking).hasAccessibleName("Copy booking code. Couldn’t copy")
             assertEquals("LH1363", page.evaluate("() => navigator.clipboard.readText()"))
         }
     }
