@@ -1,0 +1,18 @@
+{
+  "pr": 557,
+  "head": "c2387bb45de5f14cf08607e8440dfb5e544461d0",
+  "revision": "c2387bb45de5f14cf08607e8440dfb5e544461d0",
+  "spec": "airport-passport-no-weather-phone, airport-local-time",
+  "views": [
+    "airport-passport-no-weather-phone",
+    "airport-local-time-wide",
+    "airport-local-time-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-local-time-wide": "desktop",
+    "airport-local-time-phone": "mobile",
+    "airport-passport-no-weather-phone": "mobile"
+  },
+  "key": "61fdce746ea09337"
+}
