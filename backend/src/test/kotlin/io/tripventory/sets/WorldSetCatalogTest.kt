@@ -23,6 +23,17 @@ class WorldSetCatalogTest {
     }
 
     @Test
+    fun `two countries cannot silently reuse the same capital id`() {
+        val paris = catalog.capitals.single { it.iso3 == "FRA" }
+        val invalid = catalog.copy(capitals = catalog.capitals.map {
+            if (it.iso3 == "POL") it.copy(geonameId = paris.geonameId) else it
+        })
+        assertTrue(invalid.integrityErrors(territories).any {
+            it == "Duplicate GeoNames capital id ${paris.geonameId}: FRA, POL"
+        })
+    }
+
+    @Test
     fun `top cities 250 is a fixed editorial list without duplicates`() {
         assertEquals(WorldSetCatalogLoader.TOP_CITY_COUNT, catalog.topCities.size)
         assertEquals(catalog.topCities.size, catalog.topCities.map { it.iso3 to it.name }.toSet().size)

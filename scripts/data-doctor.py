@@ -386,13 +386,15 @@ def audit(root, as_of):
     metrics["microstate_enclave_entries"] = len(microstates)
     record("TOP_CITY_COUNT", len(top_cities) == 250, f"Expected 250, got {len(top_cities)}")
     record("CITY_COUNTRY", all(r["iso3"] in iso3 for r in capitals + top_cities), "Unknown ISO3 in city sets")
-    capital_ids = {r["iso3"]: r.get("geoname_id", "").strip() for r in capitals}
+    capital_ids = [r.get("geoname_id", "").strip() for r in capitals]
     review_rows = tsv(cat / "sets/city-identity-review.tsv") if (cat / "sets/city-identity-review.tsv").exists() else []
-    reviewed = {r["iso3"] for r in review_rows if r.get("chosen_geoname_id", "").strip()}
-    missing_ids = [r["iso3"] for r in capitals if not capital_ids.get(r["iso3"]) and r["iso3"] not in reviewed]
-    record("CAPITAL_GEONAMES_ID", not missing_ids,
-           f"{len(missing_ids)} capitals without GeoNames id or review entry" if missing_ids else "195/195 capitals resolved")
-    metrics["capitals_with_geoname_id"] = sum(1 for r in capitals if capital_ids.get(r["iso3"]))
+    invalid = [r["iso3"] for r, geoname_id in zip(capitals, capital_ids)
+               if not re.fullmatch(r"[1-9][0-9]*", geoname_id)]
+    record("CAPITAL_GEONAMES_ID", not invalid,
+           f"Missing or invalid GeoNames ids: {', '.join(invalid)}" if invalid else f"{len(capital_ids)}/{len(capitals)} capitals resolved")
+    record("CAPITAL_GEONAMES_ID_UNIQUE", len(set(capital_ids)) == len(capital_ids),
+           "National capitals must not reuse a GeoNames id")
+    metrics["capitals_with_geoname_id"] = len(capitals) - len(invalid)
     metrics["capital_identity_review_rows"] = len(review_rows)
     record("CITY_IDENTITY", False,
            "Resolve remaining 250 top-city rows against the pinned GeoNames snapshot; names are not identities", review=True)

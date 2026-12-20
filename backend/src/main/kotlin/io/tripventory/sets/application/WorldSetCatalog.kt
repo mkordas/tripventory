@@ -32,6 +32,10 @@ data class WorldSetCatalog(
         capitals.groupBy { it.iso3 }.filterValues { it.size > 1 }.keys.forEach {
             errors += "More than one capital for $it"
         }
+        capitals.filter { it.geonameId != null }.groupBy { it.geonameId }
+            .filterValues { it.size > 1 }.forEach { (id, entries) ->
+                errors += "Duplicate GeoNames capital id $id: ${entries.map { it.iso3 }.sorted().joinToString()}"
+            }
         topCities.groupBy { it.iso3 to it.name }.filterValues { it.size > 1 }.keys.forEach {
             errors += "Duplicate top city ${it.second} in ${it.first}"
         }
