@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:579": {
-      "owner": "dot-capital-pin-schema-1797772415494",
-      "key": "pr:579",
-      "operation": "capital-pin-schema",
-      "expectedHead": "74990c3451f8f579624c9e1ac517ca52b5612425",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:13:37.230Z",
-      "leaseUntil": "2026-12-20T13:33:37.230Z"
-    }
-  }
+  "leases": {}
 }
