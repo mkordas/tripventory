@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-claim-metadata-verbatim-581-1797770726223",
-      "key": "pr:581",
-      "operation": "claim-metadata-verbatim-581",
-      "expectedHead": "84fd39ffa8e8c8055337cf7e946514c7629f1bfb",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:45:27.875Z",
-      "leaseUntil": "2026-12-20T13:05:27.875Z"
-    }
-  }
+  "leases": {}
 }
