@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-ink-in-actual-approved-art-evidence-1797777257126",
+      "key": "pr:522",
+      "operation": "ink-in-actual-approved-art-evidence",
+      "expectedHead": "bf88fe58b6721dc874177c4ce4174f79bd9f4ed7",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:34:18.967Z",
+      "leaseUntil": "2026-12-20T14:54:18.967Z"
+    }
+  }
 }
