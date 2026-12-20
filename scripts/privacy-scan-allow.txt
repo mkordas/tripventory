@@ -3,4 +3,4 @@
 noreply@(?:anthropic\.com|github\.com)
 \d+\+[\w.-]+@users\.noreply\.github\.com
 # Kotlin-style sample text in an earlier commit of this PR (a placeholder, not a personal address).
-this@gmail\.com
+`?this@gmail\.com
