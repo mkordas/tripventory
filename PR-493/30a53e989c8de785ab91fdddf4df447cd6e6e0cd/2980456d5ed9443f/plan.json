@@ -1,0 +1,25 @@
+{
+  "pr": 493,
+  "head": "30a53e989c8de785ab91fdddf4df447cd6e6e0cd",
+  "revision": "30a53e989c8de785ab91fdddf4df447cd6e6e0cd",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/settings/SettingsHost.kt"
+  ],
+  "viewports": {
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
+  },
+  "key": "2980456d5ed9443f"
+}
