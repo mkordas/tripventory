@@ -37,15 +37,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.abs
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import org.jetbrains.compose.resources.MissingResourceException
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteStyle
 import io.tripventory.shared.domain.GeoCoordinate
+
+/** Treat only unavailable decoration as optional. Do not cache the fallback or hide decoding failures. */
+internal suspend fun loadFlightRouteBasemap(
+    load: suspend () -> List<WorldMapRing> = WorldMapData::ensureLoaded
+): List<WorldMapRing> = try {
+    load()
+} catch (_: MissingResourceException) {
+    // The Web resource reader can report a missing asset after this screen leaves composition.
+    currentCoroutineContext().ensureActive()
+    emptyList()
+}
 
 /** The route of one flight, zoomed in so both airports and the great-circle arc fill the card. Offline, like the world map. */
 @Composable
 internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false) {
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
-    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
+    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val land = if (dark) Color(0xFF34465E) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091321) else Color(0xFFEAF4FB)
