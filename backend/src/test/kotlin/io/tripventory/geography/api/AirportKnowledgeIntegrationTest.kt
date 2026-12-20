@@ -5,12 +5,12 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportKnowledgeCatalogueSource
 import io.tripventory.geography.application.AirportKnowledgeService
 import io.tripventory.testing.SharedPostgisContainer
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
-import org.hamcrest.Matchers.containsString
-import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -117,7 +117,7 @@ class AirportKnowledgeIntegrationTest {
     fun `an unknown airport code over HTTP is 404 with the not_found problem code`() {
         mockMvc.perform(get("/api/v1/airports/ZZZ/knowledge"))
             .andExpect(status().isNotFound)
-            .andExpect(jsonPath("$.properties.code").value("not_found"))
+            .andExpect(jsonPath("$.code").value("not_found"))
     }
 
     companion object {
