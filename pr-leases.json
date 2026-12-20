@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:498": {
+      "owner": "dot-polish-20261220-0141-pr498",
+      "key": "pr:498",
+      "operation": "restore overview calendar boundaries",
+      "expectedHead": "0e6fe8ec41e84dd7fa425cd5558786d6aa1ea983",
+      "baseHead": "9a140c8e793d6e3df7fa8bdf85300bfb02dc9bcc",
+      "acquiredAt": "2026-12-20T01:43:33.170Z",
+      "leaseUntil": "2026-12-20T02:03:33.170Z"
+    }
+  }
 }
