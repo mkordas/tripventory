@@ -608,7 +608,11 @@ def kotlin_checkpoint_tokens(source):
 
 
 def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
-    """Exclude captures in uncalled named local block functions of the owning test."""
+    """Keep captures in the test body or uniquely named local block helpers it calls.
+
+    This is lexical lookup for direct unqualified calls, not Kotlin overload or
+    control-flow analysis. Keep other capture calls directly in the test body.
+    """
     pairs, stack = {}, []
     for i in range(start, end):
         token = tokens[i]
@@ -641,8 +645,9 @@ def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
     edges = {}
     for i in range(start, end - 1):
         name = tokens[i]
-        if i not in declarations and name in by_name and tokens[i + 1] == "(" and tokens[i - 1] != ".":
-            edges.setdefault(scope(i), set()).update(by_name[name])
+        targets = by_name.get(name, ())
+        if i not in declarations and len(targets) == 1 and tokens[i + 1] in ("(", "{") and tokens[i - 1] != ".":
+            edges.setdefault(scope(i), set()).add(targets[0])
     reachable, pending = {None}, [None]
     while pending:
         for helper in edges.get(pending.pop(), ()):

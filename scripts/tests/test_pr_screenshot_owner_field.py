@@ -79,6 +79,31 @@ class ScreenshotOwnerFieldTest(unittest.TestCase):
                 if expected:
                     self.assertIn("No scenario for flight-list-phone", result.stderr)
 
+    def test_simple_local_helper_can_be_called_with_a_trailing_lambda(self):
+        source = """
+            @Test fun currentPhoneFixture() {
+                fun captureCard(action: () -> Unit) {
+                    action()
+                    captureEvidence("flight-list-phone")
+                }
+                captureCard {}
+            }
+        """
+        result = self.run_source("flight-list-phone", source, "--check-owners")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_ambiguous_local_overloads_are_not_guessed(self):
+        source = """
+            @Test fun currentPhoneFixture() {
+                fun helper() { println("not a screenshot") }
+                fun helper(mode: Int) { captureEvidence("flight-list-phone") }
+                helper()
+            }
+        """
+        result = self.run_source("flight-list-phone", source, "--check-owners")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("No scenario for flight-list-phone", result.stderr)
+
     def test_expression_body_does_not_assign_sibling_capture(self):
         for member in ("private fun helper()", "val helper = run"):
             with self.subTest(member=member):
