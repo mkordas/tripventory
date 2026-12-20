@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:512": {
+      "owner": "recovery-0453",
+      "key": "pr:512",
+      "operation": "Remove duplicate passenger card and make Details test assert display precision",
+      "expectedHead": "01ba1642975ad1159c8c6056b48482f8a0c39106",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T04:54:32.682Z",
+      "leaseUntil": "2026-12-20T05:14:32.682Z"
+    }
+  }
 }
