@@ -20,6 +20,25 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
     fun `copy trip dates works on desktop and undated trips have no misleading action`() = withFailureArtifact {
         val undatedId = checkCopy()
         captureEvidence("trip-copy-dates-wide")
+        val copy = page.locator("#trip-copy-dates")
+        val result = page.locator("#trip-copy-dates-result")
+        page.evaluate("() => navigator.clipboard.writeText('keep this')")
+        page.evaluate("""
+            () => Object.defineProperty(navigator.clipboard, 'writeText', {
+                configurable: true,
+                value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+            })
+        """.trimIndent())
+        try {
+            copy.clickComposeInMainList()
+            assertThat(result).hasText("Couldn’t copy trip dates.")
+            org.junit.jupiter.api.Assertions.assertEquals("keep this", page.evaluate("() => navigator.clipboard.readText()"))
+        } finally {
+            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+        }
+        copy.clickComposeInMainList()
+        page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "March 14, 2026 – March 19, 2026" }
+        assertThat(result).hasText("Trip dates copied.")
         page.navigate("$webBaseUrl/#/trips/$undatedId")
         assertThat(page.locator("#road-trip-detail-title")).hasText("Undated journey")
         assertThat(page.locator("#trip-copy-dates")).hasCount(0)
