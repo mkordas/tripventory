@@ -114,7 +114,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(confirm).isEnabled()
         assertThat(accept).isEnabled()
         captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)
-        captureResponsiveEvidence("quick-story-passenger-other-wide", "quick-story-passenger-other-phone", discard)
+        // The desktop frame above contains both verdicts. Only the phone needs a second frame.
+        captureResponsiveEvidence("", "quick-story-passenger-other-phone", discard)
 
         discard.scrollComposeIntoView()
         val response = page.waitForResponse(
