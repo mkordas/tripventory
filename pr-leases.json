@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:557": {
+      "owner": "dot-retry-visual-request-http-503-1797766522135",
+      "key": "pr:557",
+      "operation": "retry-visual-request-http-503",
+      "expectedHead": "921494235dae49c28afe335852cf7339b8d65312",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:35:23.832Z",
+      "leaseUntil": "2026-12-20T11:55:23.832Z"
+    }
+  }
 }
