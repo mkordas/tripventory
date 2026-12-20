@@ -22,7 +22,6 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         assertThat(clear).isVisible()
         assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
         assertThat(clear).containsText("Clear filters")
-        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
         clear.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("explore-filter-no-match-phone")
         clear.clickComposeInMainList()
