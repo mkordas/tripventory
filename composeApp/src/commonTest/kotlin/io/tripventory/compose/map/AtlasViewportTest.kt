@@ -22,8 +22,14 @@ class AtlasViewportTest {
 
     @Test
     fun `stroke margin keeps a ring at the viewport edge but rejects distant rings`() {
-        val viewport = atlasRenderViewport(200f, 100f, 2f, 0f, 0f, 2f)
-        assertTrue(viewport.overlaps(Rect(48f, 40f, 49.5f, 60f)))
+        val zoom = 2f
+        val oldViewport = atlasRenderViewport(200f, 100f, zoom, 0f, 0f, 2f)
+        val viewport = atlasRenderViewport(200f, 100f, zoom, 0f, 0f, atlasTerritoryStrokeMargin(1.35f, 1f))
+        // The unexpanded left edge is x=50. At 2x, this apex is 2.3 px outside it:
+        // a 30-degree miter extends 0.675 / sin(15 degrees) = 2.61 px.
+        val nearRing = Rect(43f, 40f, 48.85f, 60f)
+        assertFalse(oldViewport.overlaps(nearRing))
+        assertTrue(viewport.overlaps(nearRing))
         assertFalse(viewport.overlaps(Rect(0f, 40f, 48f, 60f)))
     }
 }

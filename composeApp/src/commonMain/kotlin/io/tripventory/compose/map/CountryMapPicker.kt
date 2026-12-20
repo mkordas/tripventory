@@ -277,8 +277,12 @@ internal fun CountryMapPicker(
                     val w = size.width
                     val h = size.height
                     val invZoom = 1f / zoom
+                    val selectedStrokePx = 1.35.dp.toPx()
                     val visibleTerritories = if (zoom > 1f) {
-                        atlasRenderViewport(w, h, zoom, panX, panY, 2.dp.toPx())
+                        atlasRenderViewport(
+                            w, h, zoom, panX, panY,
+                            atlasTerritoryStrokeMargin(selectedStrokePx, 1.dp.toPx()),
+                        )
                     } else null
 
                     withTransform({
@@ -306,9 +310,9 @@ internal fun CountryMapPicker(
 
                         // Pre-projected territory polygons (zero per-frame Path allocation)
                         val baseStroke = 0.55.dp.toPx() * invZoom
-                        val selectedStroke = 1.35.dp.toPx() * invZoom
-                        val baseStrokeStyle = Stroke(width = baseStroke)
-                        val selectedStrokeStyle = Stroke(width = selectedStroke)
+                        val selectedStroke = selectedStrokePx * invZoom
+                        val baseStrokeStyle = Stroke(width = baseStroke, miter = ATLAS_BORDER_MITER_LIMIT)
+                        val selectedStrokeStyle = Stroke(width = selectedStroke, miter = ATLAS_BORDER_MITER_LIMIT)
                         cachedAtlas.rings.forEach { projected ->
                             // Contacts can draw a halo outside the polygon; keep those in full.
                             val hasContact = projected.countryKey in airportContactKeys
@@ -500,6 +504,12 @@ private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null
 }
 
 internal data class ProjectedRing(val countryKey: String, val path: Path, val bounds: Rect = path.getBounds())
+
+private const val ATLAS_BORDER_MITER_LIMIT = 4f
+
+/** An acute join may extend by half the stroke width times its miter limit. */
+internal fun atlasTerritoryStrokeMargin(strokeWidthPx: Float, antialiasPaddingPx: Float): Float =
+    strokeWidthPx * ATLAS_BORDER_MITER_LIMIT * 0.5f + antialiasPaddingPx
 
 /** Invert the Canvas transform and retain a screen-pixel margin for strokes at the edges. */
 internal fun atlasRenderViewport(w: Float, h: Float, zoom: Float, panX: Float, panY: Float, screenMargin: Float): Rect {
