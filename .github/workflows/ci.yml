@@ -406,7 +406,8 @@ jobs:
       - uses: android-actions/setup-android@v4
         name: Set up Android SDK
         with:
-          packages: "platform-tools emulator"
+          # The instrumentation action installs the emulator before starting the AVD.
+          packages: "platform-tools"
       - name: Install Android SDK platform and build tools
         run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs
