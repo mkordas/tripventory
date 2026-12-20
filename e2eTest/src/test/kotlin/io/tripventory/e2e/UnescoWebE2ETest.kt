@@ -638,8 +638,6 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide Explore shows a nearby place after a one-shot browser location grant`() = withFailureArtifact {
         org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium")
-        // Other smoke cases deliberately mark the Taj Mahal visited. This scenario starts unvisited.
-        resetDemoTravelData()
         page.setViewportSize(1440, 1000)
         // Public fixture near the Taj Mahal; do not use the test runner's or owner's location.
         context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
@@ -647,8 +645,22 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val stateRoute = "**/api/v1/explore/state"
         val held = mutableListOf<com.microsoft.playwright.Route>()
         var stateReleased = false
+        fun releaseEmptyHistory(route: com.microsoft.playwright.Route) {
+            val response = route.fetch()
+            assertTrue(response.status() == 200, "The seeded Explore state endpoint must respond successfully")
+            val state = JsonParser.parseString(response.text()).asJsonObject
+            check(state.get("places").isJsonArray) { "Explore state response must have a places array" }
+            // Keep the real catalogue edition and revision. This test needs a known
+            // empty history after release, regardless of parallel smoke fixtures.
+            state.add("places", com.google.gson.JsonArray())
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                .setResponse(response).setHeaders(headers).setBody(state.toString()))
+        }
         page.route(stateRoute) { route ->
-            if (stateReleased) route.resume() else held += route
+            if (stateReleased) releaseEmptyHistory(route) else held += route
         }
         try {
             page.navigate("$webBaseUrl/#/explore")
@@ -668,7 +680,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             stateReleased = true
             val pending = held.toList()
             held.clear()
-            pending.forEach { it.resume() }
+            pending.forEach(::releaseEmptyHistory)
             assertThat(surprise).isEnabled()
             assertThat(nearby).containsText("Closest unvisited place")
             captureEvidence("explore-around-granted-wide")
