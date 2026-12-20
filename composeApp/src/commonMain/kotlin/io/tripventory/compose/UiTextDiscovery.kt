@@ -94,4 +94,5 @@ object UiTextDiscovery {
     const val PROPOSAL_PASSENGER_OTHER = "discovery.proposal_passenger_other"
     const val PROPOSAL_PASSENGER_UNKNOWN = "discovery.proposal_passenger_unknown"
     const val PROPOSAL_PASSENGER_YES = "discovery.proposal_passenger_yes"
+    const val PROPOSAL_PASSENGER_NO = "discovery.proposal_passenger_no"
 }

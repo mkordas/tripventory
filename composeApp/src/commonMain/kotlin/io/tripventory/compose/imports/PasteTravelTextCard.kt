@@ -437,7 +437,11 @@ private fun ProposalReviewCard(
                         onClick = { confirm(passengerMatches) }
                     ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
                 }
-                TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) {
+                    val label = if (proposal.needsPassengerNameConfirmation) UiTextDiscovery.PROPOSAL_PASSENGER_NO
+                    else UiTextDiscovery.ACTION_DISMISS
+                    Text(strings.text(label))
+                }
             }
         }
     }
