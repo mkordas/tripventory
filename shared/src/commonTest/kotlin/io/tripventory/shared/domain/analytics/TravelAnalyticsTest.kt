@@ -357,7 +357,8 @@ class TravelAnalyticsTest : FunSpec({
         val facts = AnalyticsFacts(
             evidence = listOf(
                 countryEvidence("2019-02-01"),
-                countryEvidence(null, id = "undated"),
+                countryEvidence(null, id = "undated-for-dated-country"),
+                countryEvidence(null, entityId = "undated-country", id = "undated-only"),
             ),
         )
 
