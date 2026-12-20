@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:main-flight-copy-fix": {
-      "owner": "dot-test-engineering-1797771053899",
-      "key": "new:main-flight-copy-fix",
-      "operation": "test(flights): isolate desktop clipboard keyboard focus",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T12:50:55.630Z",
-      "leaseUntil": "2026-12-20T13:10:55.630Z"
-    }
-  }
+  "leases": {}
 }
