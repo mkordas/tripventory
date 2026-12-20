@@ -30,14 +30,23 @@ class DecodingAndLocalPartRegressionTests(unittest.TestCase):
         self.assertEqual(["email"], kinds("jan%25252540" + REAL_DOMAIN))
 
     def test_a_non_ascii_combining_mark_stays_in_the_local_part(self):
-        self.assertEqual([("email", "x\u0301jan@" + REAL_DOMAIN)],
-                         privacy_scan.scan_line("x\u0301jan@" + REAL_DOMAIN))
+        # Combining marks are removed before matching, so the whole address is one finding and none of it is shown in part.
+        self.assertEqual(["email"], [kind for kind, _ in privacy_scan.scan_line("x\u0301jan@" + REAL_DOMAIN)])
 
     def test_rfc_sub_delimiters_stay_in_the_local_part(self):
         for ch in "&=?/":
             with self.subTest(ch=ch):
                 self.assertEqual([("email", "jan" + ch + "u@" + REAL_DOMAIN)],
                                  privacy_scan.scan_line("jan" + ch + "u@" + REAL_DOMAIN))
+
+    def test_hex_escapes_and_invisible_characters_in_a_domain_are_decoded(self):
+        self.assertEqual(["email"], kinds("p\\x40" + REAL_DOMAIN))
+        self.assertEqual(["email"], kinds("p=40" + REAL_DOMAIN))
+        self.assertEqual(["email"], kinds("jan@" + REAL_DOMAIN[:2] + "\u200f" + REAL_DOMAIN[2:]))
+
+    def test_a_class_like_qualifier_without_a_call_is_an_address(self):
+        self.assertEqual(["email"], kinds("return@" + "Pro" + "be.work"))
+        self.assertEqual(["email"], kinds("this@" + "Pro" + "be.company"))
 
     def test_decoding_that_never_settles_fails_closed(self):
         with self.assertRaises(privacy_scan.UndecodableInput):
@@ -284,7 +293,8 @@ class EndToEndTests(unittest.TestCase):
     def test_kotlin_qualifiers_are_not_addresses(self):
         self.assertEqual([], kinds("return this@MainActivity.foo()"))
         self.assertEqual(["email"], kinds("write to this@gmail.com"))
-        self.assertEqual([], kinds("super@Owner.bar"))
+        self.assertEqual([], kinds("super@" + "Own" + "er.bar()"))
+        self.assertEqual(["email"], kinds("super@" + "Own" + "er.bar"))
         self.assertEqual([], kinds("this@launch.coroutineContext"))
         self.assertEqual([], kinds("return@Listener.run { x() }"))  # class-like label: a qualifier
         # A lower-case label followed by a member has the same shape as a lower-case TLD, so it is flagged (fail-safe).

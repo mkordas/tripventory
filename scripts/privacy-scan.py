@@ -36,10 +36,22 @@ def _sample(local, domain, tick=""):
     return tick + local + "@" + domain
 
 
+def _validate_exceptions(table):
+    """Keys are full SHAs. An e-mail exception must be a Kotlin keyword sample: a personal address can never be in the table."""
+    for sha, literals in table.items():
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("exception key is not a full commit SHA")
+        for literal in literals:
+            local = literal.lstrip("`").split("@", 1)[0] if "@" in literal else None
+            if local is not None and local not in KOTLIN_QUALIFIERS:
+                raise ValueError("exception e-mail is not a Kotlin keyword sample")
+
+
 SAMPLE_EXCEPTIONS = {
     "9b7b7f1153c9ba39b3918441b66501ea81fb2b39": frozenset({"4NX7QZ", "4nx7qz", "7K2QX9", "SYN42X"}),
     "51ec3c5787e8f40000852a8307d31cf2c6adf987": frozenset({"4NX7Q", "4NX7QZ", "4NX7QZ9", "4nx7qz", "7K2QX9", "SYN7QK"}),
-    "0318d0e22e529ed6da1844caae23d57444e51ffc": frozenset({"1234567890", "4NX7Q", "4NX7QZ9", "SYN7QK"}),
+    "0318d0e22e529ed6da1844caae23d57444e51ffc": frozenset({"1234567890", "4NX7Q", "4NX7QZ9", "SYN7QK",
+                                                            _sample("super", "Owner.bar")}),
     "30b34a938aff112ec81d0ccba9220c978eec69e8": frozenset({"4NX7QZ", "7K2QX9", _sample("this", "gmail.com"),
                                                             _sample("this", "gmail.com", "`")}),
     "485379d634c5d10d98c8baeae3282be097272bb7": frozenset({_sample("this", "gmail.com")}),
@@ -75,6 +87,9 @@ HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 ZERO_WIDTH = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
 UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
+HEX_ESCAPE = re.compile(r"\\x([0-9a-fA-F]{2})|=([0-9A-Fa-f]{2})")
+# Format characters (Cf) and combining marks (Mn) can split a domain or a local part invisibly: they are removed before matching.
+INVISIBLE = re.compile("[\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\u0300-\\u036f\\ufeff]")
 
 
 MAX_DECODE_PASSES = 64
@@ -89,23 +104,31 @@ def decode(text):
     compatibility forms (fullwidth @ and colon) and zero-width characters. Repeats until the text is stable. Each pass
     shortens the text, so this ends; if it does not settle within MAX_DECODE_PASSES, the line fails closed."""
     for _ in range(MAX_DECODE_PASSES):
-        decoded = ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", text))
+        decoded = ZERO_WIDTH.sub("", INVISIBLE.sub("", unicodedata.normalize("NFKC", text)))
         decoded = html.unescape(urllib.parse.unquote(decoded))
         decoded = UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), decoded)
+        decoded = HEX_ESCAPE.sub(lambda m: chr(int(m.group(1) or m.group(2), 16)), decoded)
         if decoded == text:
             return text
         text = decoded
     raise UndecodableInput("a line is still changing after decoding; it cannot be scanned")
 
 
-def is_kotlin_qualifier(local, domain):
+_validate_exceptions(SAMPLE_EXCEPTIONS)
+
+
+KOTLIN_CALL = re.compile(r"\s*[({]")
+
+
+def is_kotlin_qualifier(local, domain, following):
     """A Kotlin label or class qualifier (this@launch.coroutineContext, return this@MainActivity.foo()), not an address.
-    A real TLD (two letters, or a common one) is always an address, whatever the case of the labels."""
+    A real TLD (two letters, or a common one) is always an address, whatever the case of the labels. A camel-case last
+    label qualifies alone; a capitalised class name qualifies only when a call or a block follows it."""
     labels = domain.split(".")
     tld = labels[-1]
     real_tld = len(tld) <= 2 or tld.lower() in COMMON_TLDS
     camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
-    class_name = labels[0][:1].isupper()
+    class_name = labels[0][:1].isupper() and KOTLIN_CALL.match(following) is not None
     return local in KOTLIN_QUALIFIERS and not real_tld and (camel or class_name)
 
 
@@ -115,7 +138,7 @@ def scan_line(text, exempt=frozenset()):
     found = []
     for match in EMAIL.finditer(text):
         value = match.group(0)
-        if (is_kotlin_qualifier(match.group(1), match.group(2)) or RESERVED_DOMAIN.search(match.group(2))
+        if (is_kotlin_qualifier(match.group(1), match.group(2), text[match.end():]) or RESERVED_DOMAIN.search(match.group(2))
                 or PLATFORM.fullmatch(value) or value in exempt):
             continue
         found.append(("email", value))
@@ -212,7 +235,7 @@ def scan_history(repo, base):
                 findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
     # Every non-merge commit is diffed against its own parent, including commits reached through a merged branch;
     # a merge commit is diffed against its first parent, which covers its conflict resolutions.
-    common = ("log", "--reverse", "-p", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
+    common = ("log", "--reverse", "-p", "--text", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
               "--format=COMMIT %H", f"{base}..HEAD")
     log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "--first-parent", "-m")
     for commit, path, number, text in added_lines(log):
@@ -220,7 +243,8 @@ def scan_history(repo, base):
             # The path is not printed: it can carry the same value as the content.
             findings.append((f"commit {commit[:12]} line {number}", kind, len(value)))
     # File names are content too: a personal value in a path is reported.
-    names = run(repo, "log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
+    names_common = ("log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
+    names = run(repo, *names_common, "--no-merges") + run(repo, *names_common, "--merges", "--first-parent", "-m")
     commit = None
     for line in names.split("\n"):
         if line.startswith("COMMIT "):
