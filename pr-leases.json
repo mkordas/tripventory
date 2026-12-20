@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:519": {
+      "owner": "dot-isolate-oidc-test-from-shared-rate-limit-1797756096035",
+      "key": "pr:519",
+      "operation": "isolate-oidc-test-from-shared-rate-limit",
+      "expectedHead": "441b61e0ffb3f98920165364d155d4face3d4388",
+      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
+      "acquiredAt": "2026-12-20T08:41:39.843Z",
+      "leaseUntil": "2026-12-20T09:01:39.843Z"
+    }
+  }
 }
