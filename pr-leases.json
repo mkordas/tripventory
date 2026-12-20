@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-visual-wait-for-identity-of-faa-airport-1797784480615",
+      "key": "pr:509",
+      "operation": "visual-wait-for-identity-of-faa-airport",
+      "expectedHead": "3bae91ab908f87dc434da56f90310cbceac99e1f",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:34:42.389Z",
+      "leaseUntil": "2026-12-20T16:54:42.389Z"
+    }
+  }
 }
