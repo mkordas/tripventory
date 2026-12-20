@@ -1,0 +1,22 @@
+{
+  "pr": 542,
+  "head": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
+  "revision": "9dacaba7d9ea430ecebc08ca1edef10bd66ac1be",
+  "spec": "auto",
+  "views": [
+    "overview-atlas-before-zoom-wide",
+    "overview-atlas-after-zoom-wide",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-collected-emblem-wide-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "overview-atlas-before-zoom-wide": "desktop",
+    "overview-atlas-after-zoom-wide": "desktop"
+  },
+  "key": "08da6e78af032d4d"
+}
