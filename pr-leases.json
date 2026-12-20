@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-provide-real-matterhorn-checkin-side-1797779957669",
+      "key": "pr:522",
+      "operation": "provide-real-matterhorn-checkin-side",
+      "expectedHead": "263bd8057383e6f7aee63df8f0a15c25d8121749",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:19:19.462Z",
+      "leaseUntil": "2026-12-20T15:39:19.462Z"
+    }
+  }
 }
