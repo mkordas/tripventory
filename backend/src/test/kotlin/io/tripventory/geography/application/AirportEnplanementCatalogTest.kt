@@ -51,6 +51,11 @@ class AirportEnplanementCatalogTest {
     }
 
     @Test
+    fun `a non-zero enplanement count still requires an https source to match the schema`() {
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "EUF\t1200\t2025\twikidata\tENPLANEMENTS\n") }
+    }
+
+    @Test
     fun `Eurostat sources cannot carry an enplanement count`() {
         val eurostat = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&" +
             "schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPPT"
@@ -76,7 +81,7 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `airports absent from the FAA table get no figure and no zero`() {
         // Absence from the CY2025 table means no reported enplanements, not a verified zero and not a total.
-        listOf("CEY", "DGW", "ETB", "AHD", "CRT", "DAK", "EPA", "CLG", "COH", "BNW", "CIL").forEach { code ->
+        listOf("CEY", "DGW", "ETB", "AHD", "AUM", "AUZ", "BDE", "BMC", "BVX", "DUC", "EDE", "ENL", "FLB", "AEL", "ALE", "AXS", "CBK", "EVM", "FET", "FFM", "ACB", "AYS", "BFP", "BWD", "BYG", "CGZ", "CLG", "CNU", "COA", "CSN", "DMT", "DTL", "ECS", "FBL", "ARQ", "CCI", "COH", "BMX", "BNW", "CAD", "CIL", "CRT", "ETN", "FXY", "DAK", "EPA").forEach { code ->
             assertTrue(shipped.none { it.iataCode == code }, "$code must stay unknown")
         }
     }

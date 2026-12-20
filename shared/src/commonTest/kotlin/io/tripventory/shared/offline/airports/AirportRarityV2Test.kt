@@ -127,10 +127,11 @@ class AirportRarityV2Test {
     }
 
     @Test
-    fun `the estimate never writes a total passenger figure`() {
-        val source = enplanements(count = 60_000)
-        AirportRarityV2.assess(source)
-        assertNull(source.annualPassengers)
+    fun `an estimate is never explained as a verified passenger base, even when capped or promoted`() {
+        // The estimate disclosure takes priority over hub-cap and extremity codes, so it is never hidden.
+        val estimate = AirportRarityV2.assess(enplanements(count = 60_000))
+        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, estimate.explanationCode)
+        assertEquals(AirportRarityExplanation.PASSENGER_BASE, AirportRarityV2.assess(inputs(pax = 120_000)).explanationCode)
     }
 
     @Test

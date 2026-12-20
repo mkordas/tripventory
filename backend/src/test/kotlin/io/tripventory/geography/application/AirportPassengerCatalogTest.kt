@@ -23,8 +23,16 @@ class AirportPassengerCatalogTest {
 
     @Test
     fun rejectsBadRows() {
-        listOf("AT\t1\t2023\ts", "ATL\t0\t2023\ts", "ATL\t-1\t2023\thttps://example.org", "ATL\tx\t2023\ts", "ATL\t5\t1800\ts", "ATL\t5\t2023\t", "ATL\t5\t2023")
-            .forEach { row -> assertThrows<IllegalArgumentException>(row) { AirportPassengerCatalog.parse(header + row + "\tTOTAL_PASSENGERS\n") } }
+        // Each row has the full five columns, so every case fails on the check it names.
+        listOf(
+            "AT\t1\t2023\ts\tTOTAL_PASSENGERS",
+            "ATL\t0\t2023\ts\tTOTAL_PASSENGERS",
+            "ATL\t-1\t2023\thttps://example.org\tTOTAL_PASSENGERS",
+            "ATL\tx\t2023\ts\tTOTAL_PASSENGERS",
+            "ATL\t5\t1800\ts\tTOTAL_PASSENGERS",
+            "ATL\t5\t2023\t\tTOTAL_PASSENGERS",
+            "ATL\t5\t2023\ts",
+        ).forEach { row -> assertThrows<IllegalArgumentException>(row) { AirportPassengerCatalog.parse(header + row + "\n") } }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "ATL\t5\t2023\ts\tTOTAL_PASSENGERS\nATL\t6\t2023\ts\tTOTAL_PASSENGERS\n") }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse("code\tn\n") }
     }

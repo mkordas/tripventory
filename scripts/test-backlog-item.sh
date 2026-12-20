@@ -55,7 +55,7 @@ unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `unknown`
-- model: `unknown`
+- model: `withheld`
 - tier: `med`
 - reasoning_effort: `unknown`' ]]
 printf '%s\n' "$metadata" | grep -Eq '^- session_id: `tv-claim-[a-f0-9]{32}`$'
@@ -64,7 +64,7 @@ metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=glm-5.3 \
   TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `codex`
-- model: `glm-5.3`
+- model: `withheld`
 - tier: `med`
 - reasoning_effort: `medium`' ]]
 if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
@@ -87,7 +87,7 @@ metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claud
 [[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `withheld`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
 session=12345678-1234-1234-1234-123456789abc
 metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-117)"
-[[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `unknown`'* && "$metadata" != *"$session"* ]]
+[[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `withheld`'* && "$metadata" != *"$session"* ]]
 metadata="$(CLAUDECODE=1 run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `claude-code`'* ]]
 metadata="$(CURSOR_AGENT=1 run_bl "" --claim-metadata TV-117)"
@@ -554,12 +554,12 @@ cp "$tmp/tickets.md" "$BACKLOG_FILE"
 metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *claude-opus-5-5* ]]
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
-[[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
+[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *gpt-6-luna* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \
     'gpt-6.3-astra:gpt-6.3-astra'; do
   for mode in '' --direct; do
     metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-982 $mode 2>"$tmp/err")"
-    [[ "$metadata" == *"- model: \`${label##*:}\`"* && "$metadata" == *'- agent: `gemini-cli`'* ]]
+    [[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *"${label##*:}"* && "$metadata" == *'- agent: `gemini-cli`'* ]]
     [[ ! -s "$tmp/err" ]]
   done
 done

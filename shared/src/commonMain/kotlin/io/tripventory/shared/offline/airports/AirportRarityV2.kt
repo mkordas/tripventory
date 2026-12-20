@@ -20,6 +20,8 @@ enum class AirportRarityExplanation {
     CLOSED_NOT_VAULTED,
     VAULTED_HISTORIC,
     PASSENGER_BASE,
+    /** Rarity from the 2 x enplanement heuristic: never a verified passenger count. */
+    ESTIMATED_PASSENGER_BASE,
     HUB_CAPPED,
     EXTREMITY_PROMOTED,
     HUB_CAPPED_EXTREMITY_PROMOTED,
@@ -103,6 +105,7 @@ object AirportRarityV2 {
         val promoted = traits.any { it.promotesTier } && afterCap != RarityTier.MYTHIC
         val tier = if (promoted) RarityTier.entries[afterCap.ordinal + 1] else afterCap
         val code = when {
+            estimated -> AirportRarityExplanation.ESTIMATED_PASSENGER_BASE
             capped && promoted -> AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED
             capped -> AirportRarityExplanation.HUB_CAPPED
             promoted -> AirportRarityExplanation.EXTREMITY_PROMOTED

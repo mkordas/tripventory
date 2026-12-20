@@ -73,7 +73,7 @@ def require_block(text, expected, location, published=True):
     actual = block(text)
     if actual is None or redact(actual) != redact(expected):
         raise ValueError(f"{location} does not match the original Claim metadata")
-    if published and actual[2] != "- model: `withheld`":
+    if published and not any(line == "- model: `withheld`" for line in actual):
         raise ValueError(f"{location} names the routed model")
 
 

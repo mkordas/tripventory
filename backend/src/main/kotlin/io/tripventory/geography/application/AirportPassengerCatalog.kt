@@ -84,6 +84,10 @@ object AirportPassengerCatalog {
             require(passengers != 0L || Regex("https://[^\\s]+").matches(source)) {
                 "airport-passengers.tsv row $lineNo: zero requires a direct source"
             }
+            // The enplanement schema accepts only https sources, so the parser must reject anything else up front.
+            require(metric == PassengerMetric.TOTAL_PASSENGERS || Regex("https://[^\\s]+").matches(source)) {
+                "airport-passengers.tsv row $lineNo: enplanements require an https source"
+            }
             eurostatIcao(source, year) // Reject malformed source identity before any database reconciliation.
             // Eurostat reports total passengers; a boarding figure must never be attached to that source.
             require(metric == PassengerMetric.TOTAL_PASSENGERS || eurostatIcao(source, year) == null) {
