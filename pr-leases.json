@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot-place-art-help-1797800549087",
+      "key": "new:project-improvements",
+      "operation": "open-place-art-documented-option-parity",
+      "expectedHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "baseHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
+      "acquiredAt": "2026-12-20T21:02:32.623Z",
+      "leaseUntil": "2026-12-20T21:22:32.623Z"
+    }
+  }
 }
