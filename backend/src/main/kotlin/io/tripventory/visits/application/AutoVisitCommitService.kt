@@ -53,8 +53,13 @@ class AutoVisitCommitService(
                    background_ends_at = EXCLUDED.background_ends_at,
                    revoked_at = EXCLUDED.revoked_at
              WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id""".trimIndent(),
-            command.epochId, userId, command.epochRevision, command.standingForeground,
-            command.backgroundStartedAt, command.backgroundEndsAt, command.revokedAt,
+            command.epochId,
+            userId,
+            command.epochRevision,
+            command.standingForeground,
+            command.backgroundStartedAt?.let { java.sql.Timestamp.from(it) },
+            command.backgroundEndsAt?.let { java.sql.Timestamp.from(it) },
+            command.revokedAt?.let { java.sql.Timestamp.from(it) },
         )
     }
 

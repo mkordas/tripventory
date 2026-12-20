@@ -64,6 +64,11 @@ class VisitEpisodeService(
                 "Countries are counted from your flights and trips. Turn on marking countries by hand in your profile settings to add one directly."
             )
         }
+        if (command.source == VisitSource.MANUAL_USER && command.stayGroupId == null && !command.firstVisitOnly &&
+            liveVisitSource(userId, command.geoEntityId) != null
+        ) {
+            throw ConflictException("This place is already in your history. Nothing was changed.")
+        }
         // A Memory Hunt confirmation only adds a first visit, serialized with ordinary visits by the lock above. An existing
         // live direct episode is returned for an identical retry and rejected (409) for a different one; it is never overwritten.
         if (command.firstVisitOnly) {
@@ -287,19 +292,11 @@ class VisitEpisodeService(
         }
         autoVisits.validateReceipt(userId, command.geoEntityId, receipt)
         val day = receipt.localDate
-        val existingLive = jdbc.query(
-            """SELECT id, source FROM visit_episode v
-                 WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.source <> 'DERIVED_PROPAGATION'
-                   AND EXISTS (SELECT 1 FROM activity a WHERE a.id = v.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')
-                 ORDER BY v.created_at, v.id LIMIT 1""".trimIndent(),
-            { rs, _ -> rs.getObject("id", UUID::class.java) to VisitSource.valueOf(rs.getString("source")) },
-            userId, command.geoEntityId
-        ).firstOrNull()
-        if (existingLive != null) {
-            if (existingLive.second == VisitSource.MANUAL_USER) {
+        when (val existingSource = liveVisitSource(userId, command.geoEntityId)) {
+            VisitSource.MANUAL_USER ->
                 throw ConflictException("A manual visit to this place already exists. Automatic detection cannot replace it.")
-            }
-            throw ConflictException("This place is already in your history. Nothing was changed.")
+            null -> Unit
+            else -> throw ConflictException("This place is already in your history. Nothing was changed.")
         }
         val created = createDirect(
             userId,
@@ -314,6 +311,15 @@ class VisitEpisodeService(
         autoVisits.persistReceipt(userId, created.id, command.geoEntityId, receipt)
         return findOne(userId, created.id)
     }
+
+    private fun liveVisitSource(userId: UUID, geoEntityId: UUID): VisitSource? = jdbc.query(
+        """SELECT v.source FROM visit_episode v
+             WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.source <> 'DERIVED_PROPAGATION'
+               AND EXISTS (SELECT 1 FROM activity a WHERE a.id = v.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')
+             ORDER BY v.created_at, v.id LIMIT 1""".trimIndent(),
+        { rs, _ -> VisitSource.valueOf(rs.getString(1)) },
+        userId, geoEntityId,
+    ).firstOrNull()
 
     private fun mapEpisode(rs: java.sql.ResultSet) = VisitEpisode(
         rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java),
