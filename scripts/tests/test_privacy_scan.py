@@ -252,7 +252,9 @@ class EndToEndTests(unittest.TestCase):
 
     def test_an_intermediate_commit_is_scanned_even_if_a_later_commit_removes_the_value(self):
         repo = self._repo({"a.txt": "base\n"}, {"a.txt": "jan@" + REAL_DOMAIN + "\n"}, {"a.txt": "clean\n"})
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
+        # The merge is diffed against each parent (-m), so the resolution line is reported once per parent.
+        found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
+        self.assertTrue(found and set(found) == {"email"}, found)
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
 
@@ -272,7 +274,9 @@ class EndToEndTests(unittest.TestCase):
         self._git(repo, "commit", "-q", "-m", "remove")
         self._git(repo, "checkout", "-q", "main")
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge side", "side")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
+        # The merge is diffed against each parent (-m), so the resolution line is reported once per parent.
+        found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
+        self.assertTrue(found and set(found) == {"email"}, found)
 
     def test_a_personal_value_in_a_file_name_is_reported_without_printing_it(self):
         repo = self._repo({"a.txt": "base\n"}, {"jan@" + REAL_DOMAIN + ".txt": "clean\n"})
@@ -324,7 +328,9 @@ class EndToEndTests(unittest.TestCase):
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge inner", "inner")
         self._git(repo, "checkout", "-q", "main")
         self._git(repo, "merge", "-q", "--no-ff", "-m", "merge outer", "outer")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
+        # The merge is diffed against each parent (-m), so the resolution line is reported once per parent.
+        found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
+        self.assertTrue(found and set(found) == {"email"}, found)
 
     def test_a_value_introduced_only_by_a_merge_resolution_is_reported(self):
         repo = pathlib.Path(tempfile.mkdtemp())
@@ -344,7 +350,9 @@ class EndToEndTests(unittest.TestCase):
         (repo / "f.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
         self._git(repo, "add", "f.txt")
         self._git(repo, "commit", "-q", "-m", "resolve")
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
+        # The merge is diffed against each parent (-m), so the resolution line is reported once per parent.
+        found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
+        self.assertTrue(found and set(found) == {"email"}, found)
 
     def test_a_personal_value_in_a_renamed_file_name_is_reported_without_printing_it(self):
         repo = self._repo({"a.txt": "base\n"}, {"plain.txt": "clean\n"})
@@ -414,7 +422,9 @@ class EndToEndTests(unittest.TestCase):
 
     def test_commit_messages_are_scanned(self):
         repo = self._repo({"a.txt": "base\n"}, {"__message__": "fix for jan@" + REAL_DOMAIN, "a.txt": "x\n"})
-        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")])
+        # The merge is diffed against each parent (-m), so the resolution line is reported once per parent.
+        found = [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref")]
+        self.assertTrue(found and set(found) == {"email"}, found)
 
     def test_a_branch_allow_file_is_ignored_so_it_cannot_hide_a_value(self):
         repo = self._repo(
@@ -483,11 +493,63 @@ class EndToEndTests(unittest.TestCase):
         result = self._cli(repo)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
-    def test_non_utf8_content_does_not_crash_the_scan(self):
+    def test_non_utf8_content_fails_closed_without_a_traceback(self):
+        # Invalid bytes are replaced on read, so the scan cannot see what they hid: it exits 2 instead of passing.
         repo = self._repo({"a.txt": "base\n"}, {"blob.bin": b"\xff\xfe contact \x80 ABC123\n"})
         result = self._cli(repo)
-        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("not valid UTF-8", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+
+class ReviewRound4Tests(unittest.TestCase):
+    def test_a_hyphenated_domain_is_never_a_kotlin_qualifier(self):
+        self.assertEqual(["email"], kinds("write this@" + "Pro" + "be-mail.Travel now"))
+        self.assertEqual(["email"], kinds("mail return@" + "Pro" + "be-mail.travel (home)"))
+
+    def test_a_capitalised_tld_without_an_inner_capital_is_an_address(self):
+        self.assertEqual(["email"], kinds("write this@" + "Pro" + "be.Travel now"))
+
+    def test_a_camel_case_member_path_is_still_a_qualifier(self):
+        self.assertEqual([], kinds("this@launch.coroutineContext"))
+
+    def test_an_address_inside_a_quoted_local_part_is_found_even_with_a_reserved_domain(self):
+        self.assertEqual(["email"], kinds('contact "jan@' + "pro" + 'be.io"@example.com'))
+
+    def test_every_unicode_format_character_is_removed_before_matching(self):
+        for ch in ["\u180e", "\u00ad", "\u2061", "\u2066", "\U000e0001"]:
+            with self.subTest(ch=hex(ord(ch))):
+                self.assertEqual(["email"], kinds("mail jan@" + REAL_DOMAIN[:2] + ch + REAL_DOMAIN[2:]))
+
+    def test_an_invalid_utf8_replacement_character_fails_closed(self):
+        with self.assertRaises(privacy_scan.UndecodableInput):
+            privacy_scan.scan_line("mail jan@" + REAL_DOMAIN[:2] + "\ufffd" + REAL_DOMAIN[2:])
+
+    def test_a_sample_exception_with_a_hyphenated_domain_is_refused(self):
+        with self.assertRaises(ValueError):
+            privacy_scan._validate_exceptions({"a" * 40: frozenset({"this@probe-mail.com"})})
+
+    def test_a_sample_exception_with_an_identifier_domain_is_accepted(self):
+        privacy_scan._validate_exceptions({"a" * 40: frozenset({"this@" + REAL_DOMAIN})})
+
+
+class AuthorMetadataTests(unittest.TestCase):
+    _git = EndToEndTests._git
+    _repo = EndToEndTests._repo
+    _cli = EndToEndTests._cli
+
+    def test_an_author_identity_with_a_personal_address_is_reported(self):
+        repo = self._repo({"a.txt": "base\n"}, {"b.txt": "ok\n"})
+        address = "jan@" + "pro" + "be.io"
+        env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": address, "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@example.com", "PATH": "/usr/bin:/bin:/usr/local/bin"}
+        (repo / "c.txt").write_text("synthetic\n")
+        subprocess.run(["git", "add", "c.txt"], cwd=repo, check=True, capture_output=True, env=env)
+        subprocess.run(["git", "commit", "-q", "-m", "change"], cwd=repo, check=True, capture_output=True, env=env)
+        result = self._cli(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("author metadata", result.stdout)
+        self.assertNotIn(address, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

@@ -42,8 +42,10 @@ def _validate_exceptions(table):
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError("exception key is not a full commit SHA")
         for literal in literals:
-            local = literal.lstrip("`").split("@", 1)[0] if "@" in literal else None
-            if local is not None and local not in KOTLIN_QUALIFIERS:
+            if "@" not in literal:
+                continue
+            local, domain = literal.lstrip("`").split("@", 1)
+            if local not in KOTLIN_QUALIFIERS or not IDENTIFIER_DOMAIN.fullmatch(domain):
                 raise ValueError("exception e-mail is not a Kotlin keyword sample")
 
 
@@ -63,6 +65,8 @@ SAMPLE_EXCEPTIONS = {
     "d3c85e42a104bbfc1dfbcafc55907019e4af7345": frozenset({_sample("this", "proton.me", "`")}),
 }
 KOTLIN_QUALIFIERS = {"this", "super", "return", "break", "continue"}
+# A Kotlin label or class qualifier is an identifier path: no hyphen, no digit-first label. "Probe-Mail" is not one.
+IDENTIFIER_DOMAIN = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 RESERVED_DOMAIN = re.compile(r"(?i)(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$")
 # "_" and "-" join identifiers (PNR_TABLE2, PNR-COUNT3), so they are not separators here.
 SEPARATOR = r"(?:[\s:=#/.,;*<>`'\"‘’‚“”„«»\[\](){}+|–—\u200b])"
@@ -85,11 +89,15 @@ SHARE_TOKEN = re.compile(r"(?i)tvs_snap_[A-Za-z0-9_-]{43}")
 SYNTHETIC_TOKEN_MARKERS = ("SYNTH", "EXAMPLE", "TEST")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
-ZERO_WIDTH = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
 UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 HEX_ESCAPE = re.compile(r"\\x([0-9a-fA-F]{2})|=([0-9A-Fa-f]{2})")
-# Format characters (Cf) and combining marks (Mn) can split a domain or a local part invisibly: they are removed before matching.
-INVISIBLE = re.compile("[\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\u0300-\\u036f\\ufeff]")
+COMBINING = re.compile("[\u0300-\u036f]")
+
+
+def _strip_hidden(text):
+    """Remove every Unicode format character (Cf, including U+180E and soft hyphen) and combining marks: they can split
+    a domain or a local part invisibly without changing how the text reads."""
+    return COMBINING.sub("", "".join(ch for ch in text if unicodedata.category(ch) != "Cf"))
 
 
 MAX_DECODE_PASSES = 64
@@ -104,7 +112,7 @@ def decode(text):
     compatibility forms (fullwidth @ and colon) and zero-width characters. Repeats until the text is stable. Each pass
     shortens the text, so this ends; if it does not settle within MAX_DECODE_PASSES, the line fails closed."""
     for _ in range(MAX_DECODE_PASSES):
-        decoded = ZERO_WIDTH.sub("", INVISIBLE.sub("", unicodedata.normalize("NFKC", text)))
+        decoded = _strip_hidden(unicodedata.normalize("NFKC", text))
         decoded = html.unescape(urllib.parse.unquote(decoded))
         decoded = UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), decoded)
         decoded = HEX_ESCAPE.sub(lambda m: chr(int(m.group(1) or m.group(2), 16)), decoded)
@@ -126,19 +134,29 @@ def is_kotlin_qualifier(local, domain, following):
     label qualifies alone; a capitalised class name qualifies only when a call or a block follows it."""
     labels = domain.split(".")
     tld = labels[-1]
+    if local not in KOTLIN_QUALIFIERS or not IDENTIFIER_DOMAIN.fullmatch(domain):
+        return False
     real_tld = len(tld) <= 2 or tld.lower() in COMMON_TLDS
-    camel = any(ch.isupper() for ch in tld) and any(ch.islower() for ch in tld)
+    # A camel-case member name has an inner capital (launch.coroutineContext); "Travel" has only its first letter.
+    camel = any(ch.isupper() for ch in tld[1:]) and any(ch.islower() for ch in tld)
     class_name = labels[0][:1].isupper() and KOTLIN_CALL.match(following) is not None
-    return local in KOTLIN_QUALIFIERS and not real_tld and (camel or class_name)
+    return not real_tld and (camel or class_name)
 
 
 def scan_line(text, exempt=frozenset()):
     """Return (kind, value) pairs found in one line. `exempt` holds exact addresses a verified commit may contain."""
+    if "\ufffd" in text:
+        # Invalid UTF-8 was replaced on read: the bytes behind it are unknown, so the scan cannot pass.
+        raise UndecodableInput("a line is not valid UTF-8; it cannot be scanned reliably")
     text = decode(text)
     found = []
     for match in EMAIL.finditer(text):
         value = match.group(0)
-        if (is_kotlin_qualifier(match.group(1), match.group(2), text[match.end():]) or RESERVED_DOMAIN.search(match.group(2))
+        local = match.group(1)
+        if local.startswith('"'):
+            # An address written inside a quoted local part is checked on its own, whatever the outer domain is.
+            found.extend(scan_line(local[1:-1], exempt))
+        if (is_kotlin_qualifier(local, match.group(2), text[match.end():]) or RESERVED_DOMAIN.search(match.group(2))
                 or PLATFORM.fullmatch(value) or value in exempt):
             continue
         found.append(("email", value))
@@ -233,18 +251,27 @@ def scan_history(repo, base):
         for number, line in enumerate(messages[index + 1].split("\n"), 1):
             for kind, value in scan_line(line, exempt):
                 findings.append((f"commit {sha[:12]} message:{number}", kind, len(value)))
-    # Every non-merge commit is diffed against its own parent, including commits reached through a merged branch;
-    # a merge commit is diffed against its first parent, which covers its conflict resolutions.
+    # Author and committer identities are metadata that is published with every commit.
+    identities = run(repo, "log", "--format=COMMIT %H%n%an <%ae>%n%cn <%ce>", f"{base}..HEAD")
+    commit = ""
+    for line in identities.split("\n"):
+        if line.startswith("COMMIT "):
+            commit = line[len("COMMIT "):].strip()
+            continue
+        for kind, value in scan_line(line, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
+            findings.append((f"commit {commit[:12]} author metadata", kind, len(value)))
+    # Every commit is diffed against each of its parents (-m), so a merge's conflict resolutions are read wherever the
+    # merge sits, including merges inside a side branch. Non-merge commits are diffed against their own parent.
     common = ("log", "--reverse", "-p", "--text", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
               "--format=COMMIT %H", f"{base}..HEAD")
-    log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "--first-parent", "-m")
+    log = run(repo, *common, "--no-merges") + run(repo, *common, "--merges", "-m")
     for commit, path, number, text in added_lines(log):
         for kind, value in scan_line(text, SAMPLE_EXCEPTIONS.get(commit, frozenset())):
             # The path is not printed: it can carry the same value as the content.
             findings.append((f"commit {commit[:12]} line {number}", kind, len(value)))
     # File names are content too: a personal value in a path is reported.
     names_common = ("log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
-    names = run(repo, *names_common, "--no-merges") + run(repo, *names_common, "--merges", "--first-parent", "-m")
+    names = run(repo, *names_common, "--no-merges") + run(repo, *names_common, "--merges", "-m")
     commit = None
     for line in names.split("\n"):
         if line.startswith("COMMIT "):
