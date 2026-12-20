@@ -775,6 +775,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(moment).isVisible()
         assertThat(continueButton).isEnabled()
         assertThat(moment.locator("#ink-in-postcard")).isDisabled()
+        val wideCard = checkNotNull(moment.boundingBox())
+        val wideViewport = requireNotNull(page.viewportSize())
+        assertTrue(wideCard.width < wideViewport.width / 2.0, "Ink-in must not fill the desktop viewport")
         captureEvidence("ink-in-first-visit-wide")
 
         page.setViewportSize(390, 844)
