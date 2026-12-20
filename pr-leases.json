@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:520": {
-      "owner": "dot-record-faa-metric-dependency-before-merge-1797777843894",
-      "key": "pr:520",
-      "operation": "record-faa-metric-dependency-before-merge",
-      "expectedHead": "46ac95a78de439ae1a5888cd991537c2fb3ab142",
-      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
-      "acquiredAt": "2026-12-20T14:44:05.565Z",
-      "leaseUntil": "2026-12-20T15:04:05.565Z"
-    }
-  }
+  "leases": {}
 }
