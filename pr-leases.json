@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering-2145-1797803180937",
-      "key": "new:test-engineering",
-      "operation": "test-engineering:memory-hunt-stable-entry",
-      "expectedHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "baseHead": "e0caba5f65b4af65d9503f7ed483296e91f08082",
-      "acquiredAt": "2026-12-20T21:46:21.786Z",
-      "leaseUntil": "2026-12-20T22:06:21.786Z"
-    }
-  }
+  "leases": {}
 }
