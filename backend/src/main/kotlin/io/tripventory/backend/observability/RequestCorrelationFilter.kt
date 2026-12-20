@@ -46,7 +46,9 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
             if (request.dispatcherType == DispatcherType.REQUEST) {
                 if (request.isAsyncStarted) {
                     // The async context can complete before this line runs; then no listener can fire, so log now.
-                    val attached = runCatching { request.asyncContext.addListener(AccessLogListener(requestId, response, started)) }
+                    val attached = runCatching {
+                        request.asyncContext.addListener(AccessLogListener(requestId, request, response, started), request, response)
+                    }
                     if (attached.isFailure) {
                         logAccess(requestId, request, response.status, failure, started)
                     }
@@ -65,18 +67,22 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
 
     private class AccessLogListener(
         private val requestId: String,
+        private val request: HttpServletRequest,
         private val response: HttpServletResponse,
         private val started: Long
     ) : AsyncListener {
         override fun onComplete(event: AsyncEvent) {
-            val request = event.asyncContext.request as HttpServletRequest
+            val completedRequest = (event.suppliedRequest as? HttpServletRequest) ?: request
             val completed = (event.suppliedResponse as? HttpServletResponse) ?: response
-            logAccess(requestId, request, completed.status, null, started)
+            logAccess(requestId, completedRequest, completed.status, null, started)
         }
 
         override fun onTimeout(event: AsyncEvent) = Unit
         override fun onError(event: AsyncEvent) = Unit
-        override fun onStartAsync(event: AsyncEvent) = Unit
+        override fun onStartAsync(event: AsyncEvent) {
+            // A redispatch may call startAsync again, which retires the previous cycle's listeners.
+            event.asyncContext.addListener(this, event.suppliedRequest ?: request, event.suppliedResponse ?: response)
+        }
     }
 
     companion object {

@@ -4,7 +4,10 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import jakarta.servlet.AsyncEvent
 import jakarta.servlet.FilterChain
+import jakarta.servlet.ServletRequest
+import jakarta.servlet.ServletResponse
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -66,6 +69,28 @@ class RequestCorrelationAccessLineTest {
     }
 
     @Test
+    fun restartedAsyncRequestLogsOnlyTheFinalCycleWithoutReadingTheCompletedContext() {
+        val request = MockHttpServletRequest("GET", "/async").apply { isAsyncSupported = true }
+        val response = MockHttpServletResponse().apply { status = 202 }
+        filter.doFilter(request, response, FilterChain { req, _ ->
+            (req as MockHttpServletRequest).startAsync()
+        })
+        val firstCycle = request.asyncContext as MockAsyncContext
+        val finalResponse = MockHttpServletResponse().apply { status = 207 }
+        val restarted = object : MockAsyncContext(request, finalResponse) {
+            override fun getRequest(): ServletRequest = error("The completed async context cannot supply the request")
+        }
+        firstCycle.listeners.single().onStartAsync(AsyncEvent(restarted, request, finalResponse))
+
+        assertTrue(access().isEmpty(), "an async restart is not request completion")
+        assertEquals(1, restarted.listeners.size)
+        restarted.complete()
+
+        assertEquals(1, access().size)
+        assertTrue(access().single().startsWith("GET [unmatched] 207 "), access().single())
+    }
+
+    @Test
     fun queryStringIsNeverLogged() {
         val request = MockHttpServletRequest("GET", "/p").apply { queryString = "token=secret-value" }
 
@@ -80,7 +105,7 @@ class RequestCorrelationAccessLineTest {
         val request = MockHttpServletRequest("GET", "/race").apply { isAsyncSupported = true }
         val response = MockHttpServletResponse()
         val completed = object : MockAsyncContext(request, response) {
-            override fun addListener(listener: AsyncListener) {
+            override fun addListener(listener: AsyncListener, request: ServletRequest, response: ServletResponse) {
                 throw IllegalStateException("already completed")
             }
         }
