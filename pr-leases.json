@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "defect-intelligence": {
-      "owner": "dot-test-engineering-1797768427325",
-      "key": "defect-intelligence",
-      "operation": "fix(dev): catch oversized Kotlin files before Gradle",
-      "expectedHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:07:09.041Z",
-      "leaseUntil": "2026-12-20T12:27:09.041Z"
-    }
-  }
+  "leases": {}
 }
