@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:e2e-conflict-diagnostics": {
-      "owner": "dot-test-engineering-1797753528280",
-      "key": "new:e2e-conflict-diagnostics",
-      "operation": "test(e2e): report redacted API conflict context",
-      "expectedHead": "873ae0500bed7851b5d92680049160dc957762e2",
-      "baseHead": "873ae0500bed7851b5d92680049160dc957762e2",
-      "acquiredAt": "2026-12-20T07:58:50.310Z",
-      "leaseUntil": "2026-12-20T08:18:50.310Z"
-    }
-  }
+  "leases": {}
 }
