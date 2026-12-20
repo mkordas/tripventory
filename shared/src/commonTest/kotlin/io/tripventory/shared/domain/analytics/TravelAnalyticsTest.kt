@@ -170,7 +170,14 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(1, annual.flights.yearOnly)
         assertEquals(2, march.flights.count)
         assertEquals(1, march.flights.possible)
-        assertEquals(AnalyticsCoverageState.PARTIAL, march.flights.minutesCoverage.state)
+        assertEquals(AnalyticsCoverageState.UNAVAILABLE, march.flights.minutesCoverage.state)
+        val mixed = TravelAnalytics.summarize(
+            facts.copy(flights = facts.flights + flight("timed", "2024-03-15")),
+            AnalyticsPeriod.Month(2024, 3),
+            today = LocalDate(2024, 6, 30),
+        )
+        assertEquals(AnalyticsCoverageState.PARTIAL, mixed.flights.minutesCoverage.state)
+        assertEquals(60L, mixed.flights.minutesInAir)
     }
 
     test("touching exact evidence and duplicated landings merge into one stay") {
@@ -309,12 +316,15 @@ class TravelAnalyticsTest : FunSpec({
             evidence = listOf(
                 countryEvidence("2023-02-01", entityId = "country-2023", id = "2023-country"),
                 airportEvidence("airport-2023", "2023-02-01"),
+                airportEvidence("second-airport-2023", "2023-02-02"),
                 countryEvidence("2024-02-01", entityId = "country-2024", id = "2024-country"),
                 airportEvidence("airport-2024", "2024-02-01"),
             ),
             flights = listOf(
                 flight("flight-2023", "2023-02-01"),
                 flight("flight-2024", "2024-02-01"),
+                flight("extra-flight-2024", "2024-03-01"),
+                flight("future-flight-2024", "2024-08-01"),
             ),
         )
 
@@ -332,11 +342,13 @@ class TravelAnalyticsTest : FunSpec({
         )
 
         assertEquals(WrappedSpan(LocalDate(2024, 1, 1), LocalDate(2024, 6, 30)), year.comparison?.from?.let { WrappedSpan(it.start, it.end) })
-        assertEquals(1, year.comparison?.countries)
-        assertEquals(1, year.comparison?.newCountries)
+        assertEquals(0, year.comparison?.countries)
+        assertEquals(0, year.comparison?.newCountries)
         assertEquals(1, year.comparison?.flights)
-        assertEquals(1, year.comparison?.newAirports)
-        assertEquals(1, month.comparison?.countries)
+        assertEquals(-1, year.comparison?.newAirports)
+        assertEquals(0, month.comparison?.countries)
+        assertEquals(0, month.comparison?.flights)
+        assertEquals(-1, month.comparison?.newAirports)
     }
 
     test("a comparison before the records start says no earlier records") {
@@ -360,6 +372,7 @@ class TravelAnalyticsTest : FunSpec({
                 countryEvidence(null, id = "undated-for-dated-country"),
                 countryEvidence(null, entityId = "undated-country", id = "undated-only"),
             ),
+            continentsOf = mapOf("country" to setOf("EU"), "undated-country" to setOf("AS")),
         )
 
         val range = TravelAnalytics.summarize(
@@ -375,6 +388,12 @@ class TravelAnalyticsTest : FunSpec({
         assertNull(lifetime.comparison)
         assertEquals(1, through.kind(AnalyticsKind.COUNTRY).inPeriod)
         assertEquals(1, through.kind(AnalyticsKind.COUNTRY).undatedOnly)
+        assertEquals(2, lifetime.continents.inPeriod)
+        assertEquals(1, through.continents.inPeriod)
+        val beforeRecords = TravelAnalytics.summarize(facts, AnalyticsPeriod.Through(2018), today = LocalDate(2024, 6, 30))
+        assertEquals(0, beforeRecords.kind(AnalyticsKind.COUNTRY).inPeriod)
+        assertEquals(1, beforeRecords.kind(AnalyticsKind.COUNTRY).undatedOnly)
+        assertEquals(0, beforeRecords.continents.inPeriod)
     }
 
     test("count in period excludes possible entities for generated evidence") {

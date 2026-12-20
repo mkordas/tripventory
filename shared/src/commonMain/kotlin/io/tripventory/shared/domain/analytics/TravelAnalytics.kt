@@ -298,7 +298,7 @@ object TravelAnalytics {
             .filter { it.kind == AnalyticsKind.COUNTRY }
             .groupBy { it.entityId }
         val inPeriod = countries.filterValues { values ->
-            values.any { placement(it.span, range, period is AnalyticsPeriod.Lifetime) == Placement.INSIDE }
+            period is AnalyticsPeriod.Lifetime || values.any { placement(it.span, range, false) == Placement.INSIDE }
         }.keys.flatMap { facts.continentsOf[it].orEmpty() }.toSet()
         val new = countries.filterValues { values ->
             status(values, range, period) == AnalyticsStatus.NEW
@@ -329,16 +329,20 @@ object TravelAnalytics {
             monthOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.MONTH },
             yearOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.YEAR },
             possible = possible,
-            distanceKm = inside.mapNotNull { it.distanceKm }.sum().toLong(),
-            distanceCoverage = coverage(distanceMissing),
-            minutesInAir = timedMinutes.sum().toLong(),
-            minutesCoverage = coverage(minutesMissing),
+            distanceKm = inside.sumOf { it.distanceKm?.toLong() ?: 0L },
+            distanceCoverage = coverage(distanceMissing, inside.size),
+            minutesInAir = timedMinutes.sumOf { it.toLong() },
+            minutesCoverage = coverage(minutesMissing, inside.size),
             possibleDuplicates = possibleDuplicateCount(inside),
         )
     }
 
-    private fun coverage(missingCount: Int): AnalyticsCoverage = AnalyticsCoverage(
-        state = if (missingCount == 0) AnalyticsCoverageState.COMPLETE else AnalyticsCoverageState.PARTIAL,
+    private fun coverage(missingCount: Int, total: Int): AnalyticsCoverage = AnalyticsCoverage(
+        state = when (missingCount) {
+            0 -> AnalyticsCoverageState.COMPLETE
+            total -> AnalyticsCoverageState.UNAVAILABLE
+            else -> AnalyticsCoverageState.PARTIAL
+        },
         missingCount = missingCount,
     )
 
@@ -411,15 +415,19 @@ object TravelAnalytics {
         return AnalyticsComparison(
             from = currentRange,
             to = earlierRange,
-            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, currentRange),
-            newCountries = newCount(facts, AnalyticsKind.COUNTRY, currentRange),
-            flights = facts.flights.count {
-                placement(it.departureSpan, currentRange, false) == Placement.INSIDE
-            },
-            newAirports = newCount(facts, AnalyticsKind.AIRPORT, currentRange),
+            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, currentRange) -
+                inPeriodCount(facts, AnalyticsKind.COUNTRY, earlierRange),
+            newCountries = newCount(facts, AnalyticsKind.COUNTRY, currentRange) -
+                newCount(facts, AnalyticsKind.COUNTRY, earlierRange),
+            flights = flightCount(facts, currentRange) - flightCount(facts, earlierRange),
+            newAirports = newCount(facts, AnalyticsKind.AIRPORT, currentRange) -
+                newCount(facts, AnalyticsKind.AIRPORT, earlierRange),
             noEarlierRecords = false,
         )
     }
+
+    private fun flightCount(facts: AnalyticsFacts, range: WrappedRange): Int =
+        facts.flights.count { placement(it.departureSpan, range, false) == Placement.INSIDE }
 
     private fun inPeriodCount(
         facts: AnalyticsFacts,

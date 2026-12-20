@@ -51,7 +51,7 @@ sealed class AnalyticsPeriod {
     ) : AnalyticsPeriod() {
         override val key: String = "t$year"
         override fun range(): WrappedRange {
-            val firstYear = firstEvidenceYear ?: year
+            val firstYear = minOf(firstEvidenceYear ?: year, year)
             return WrappedRange(LocalDate(firstYear, 1, 1), LocalDate(year, 12, 31))
         }
     }
