@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:513": {
+      "owner": "dot-fix-20261220-0213-pr513",
+      "key": "pr:513",
+      "operation": "repair automatic visit API test fixtures",
+      "expectedHead": "b9365b05b2e9009041035881b1493bcd26c20092",
+      "baseHead": "fd7d0cab100e8a49db4d27b2770921db0327949e",
+      "acquiredAt": "2026-12-20T02:14:40.153Z",
+      "leaseUntil": "2026-12-20T02:34:40.153Z"
+    }
+  }
 }
