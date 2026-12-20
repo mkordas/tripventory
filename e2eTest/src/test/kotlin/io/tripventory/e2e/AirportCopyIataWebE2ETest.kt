@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.AriaRole
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -20,10 +22,10 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search airports", "EPKK")
             page.locator("#airport-result-KRK").clickComposeInMainList()
 
-            val copy = page.locator("#airport-copy-iata")
-            assertThat(copy).hasText("Copy IATA code")
+            val copy = page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("Copy IATA code").setExact(true))
+            assertThat(copy).isVisible()
             copy.clickComposeInMainList()
-            assertThat(copy).hasText("IATA code copied")
+            assertThat(page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName("IATA code copied").setExact(true))).isVisible()
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
             captureEvidence("airport-copy-iata-wide")
         }
