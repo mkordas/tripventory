@@ -55,6 +55,9 @@ data class AnalyticsComparison(
     val flights: Int,
     val newAirports: Int,
     val noEarlierRecords: Boolean,
+    val earlierRecordsStart: LocalDate? = null,
+    /** Current-year YTD only; never used to compute the same-date deltas. */
+    val earlierFullYear: AnalyticsYear? = null,
 )
 
 data class AnalyticsYear(
@@ -402,6 +405,10 @@ object TravelAnalytics {
         val earlierRange = ranges.second
         val recordsStart = recordsStart(facts)
         val hasEarlierRecords = recordsStart != null && recordsStart <= earlierRange.end
+        val earlierRecordsStart = recordsStart?.takeIf { it >= earlierRange.start && it <= earlierRange.end }
+        val earlierFullYear = if (period is AnalyticsPeriod.Year && period.year == today.year &&
+            recordsStart != null && recordsStart.year <= earlierRange.start.year
+        ) yearSummary(facts, earlierRange.start.year) else null
         if (!hasEarlierRecords) {
             return AnalyticsComparison(
                 from = currentRange,
@@ -411,6 +418,7 @@ object TravelAnalytics {
                 flights = 0,
                 newAirports = 0,
                 noEarlierRecords = true,
+                earlierFullYear = earlierFullYear,
             )
         }
         return AnalyticsComparison(
@@ -424,6 +432,8 @@ object TravelAnalytics {
             newAirports = newCount(facts, AnalyticsKind.AIRPORT, currentRange) -
                 newCount(facts, AnalyticsKind.AIRPORT, earlierRange),
             noEarlierRecords = false,
+            earlierRecordsStart = earlierRecordsStart,
+            earlierFullYear = earlierFullYear,
         )
     }
 
@@ -460,17 +470,17 @@ object TravelAnalytics {
                 add(flight.departureSpan.end.year)
             }
         }
-        return years.sorted().map { year ->
-            val range = AnalyticsPeriod.Year(year).range()
-            AnalyticsYear(
-                year = year,
-                countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, range),
-                newCountries = newCount(facts, AnalyticsKind.COUNTRY, range),
-                flights = facts.flights.count {
-                    placement(it.departureSpan, range, false) == Placement.INSIDE
-                },
-            )
-        }
+        return years.sorted().map { yearSummary(facts, it) }
+    }
+
+    private fun yearSummary(facts: AnalyticsFacts, year: Int): AnalyticsYear {
+        val range = AnalyticsPeriod.Year(year).range()
+        return AnalyticsYear(
+            year = year,
+            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, range),
+            newCountries = newCount(facts, AnalyticsKind.COUNTRY, range),
+            flights = flightCount(facts, range),
+        )
     }
 
     private fun entityItem(

@@ -322,6 +322,7 @@ class TravelAnalyticsTest : FunSpec({
             ),
             flights = listOf(
                 flight("flight-2023", "2023-02-01"),
+                flight("late-flight-2023", "2023-11-01"),
                 flight("flight-2024", "2024-02-01"),
                 flight("extra-flight-2024", "2024-03-01"),
                 flight("future-flight-2024", "2024-08-01"),
@@ -346,9 +347,22 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(0, year.comparison?.newCountries)
         assertEquals(1, year.comparison?.flights)
         assertEquals(-1, year.comparison?.newAirports)
+        assertEquals(LocalDate(2023, 2, 1), year.comparison?.earlierRecordsStart)
+        assertEquals(AnalyticsYear(2023, countries = 1, newCountries = 1, flights = 2), year.comparison?.earlierFullYear)
+        assertNull(month.comparison?.earlierFullYear)
         assertEquals(0, month.comparison?.countries)
         assertEquals(0, month.comparison?.flights)
         assertEquals(-1, month.comparison?.newAirports)
+    }
+
+    test("a full earlier year can exist even before the earlier matching dates have records") {
+        val facts = AnalyticsFacts(flights = listOf(flight("late-earlier-flight", "2023-11-01")))
+        val comparison = TravelAnalytics.summarize(
+            facts, AnalyticsPeriod.Year(2024), compare = true, today = LocalDate(2024, 6, 30)
+        ).comparison
+        assertTrue(comparison?.noEarlierRecords == true)
+        assertNull(comparison?.earlierRecordsStart)
+        assertEquals(1, comparison?.earlierFullYear?.flights)
     }
 
     test("a comparison before the records start says no earlier records") {
