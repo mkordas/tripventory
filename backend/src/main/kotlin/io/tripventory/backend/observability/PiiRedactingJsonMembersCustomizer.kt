@@ -63,7 +63,8 @@ object PiiRedactor {
     private val BEARER = Regex("""(?i)\bBearer(?:\s+|:\s*|(?:%20|%3[Aa])+)["']?[A-Za-z0-9._~+/=:%-]+["']?""")
 
     // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.
-    private val EMAIL = Regex("""[\p{L}\p{N}._%+'!#$*^`{|}~-]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}""")
+    // The lookbehind starts a match only at the beginning of a local-part run, so a long run is scanned once, not per character.
+    private val EMAIL = Regex("""(?<![\p{L}\p{N}._%+'!#$*^`{|}~-])[\p{L}\p{N}._%+'!#$*^`{|}~-]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}""")
 
     // Decimal pairs: separator, optional labels after either value, degree signs and compass letters.
     private val DECIMAL_PAIR = Regex(

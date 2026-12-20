@@ -16,6 +16,7 @@ class PiiRedactorBoundsTest {
         "jan.kowalski@gmail.com",
         "PNR 4NX7QZ",
         "52.2297,21.0122",
+        "50.0755381 14.4378001",
     )
 
     @Test
