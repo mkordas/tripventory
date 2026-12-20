@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "product-excellence": {
-      "owner": "dot-test-engineering-1797762596673",
-      "key": "product-excellence",
-      "operation": "fix(airports): hide the Passport strip when no facts are available",
-      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:29:58.669Z",
-      "leaseUntil": "2026-12-20T10:49:58.669Z"
-    }
-  }
+  "leases": {}
 }
