@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-repair-passport-estimate-integration-1797770952683",
+      "key": "pr:509",
+      "operation": "repair-passport-estimate-integration",
+      "expectedHead": "ccdf3bc07b0313584f35fe02fbac99c914471572",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:49:14.489Z",
+      "leaseUntil": "2026-12-20T13:09:14.489Z"
+    }
+  }
 }
