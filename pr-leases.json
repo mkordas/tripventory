@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:540": {
+      "owner": "dot-record-observed-ci-coverage-1797779799186",
+      "key": "pr:540",
+      "operation": "record-observed-ci-coverage",
+      "expectedHead": "a940d0673e487bf163560328eb94c49a107ef5b0",
+      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
+      "acquiredAt": "2026-12-20T15:16:41.083Z",
+      "leaseUntil": "2026-12-20T15:36:41.083Z"
+    }
+  }
 }
