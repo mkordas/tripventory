@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:586": {
-      "owner": "dot-polish586-1797801128765",
-      "key": "pr:586",
-      "operation": "fix-ambiguous-local-screenshot-helper",
-      "expectedHead": "33cf427d744208fa5abe336ee4158a6d3fed332e",
-      "baseHead": "e1cff8d10e7675dda13d813e6ca54b1488b8d16b",
-      "acquiredAt": "2026-12-20T21:12:11.952Z",
-      "leaseUntil": "2026-12-20T21:32:11.952Z"
-    }
-  }
+  "leases": {}
 }
