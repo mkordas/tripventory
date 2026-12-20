@@ -60,15 +60,25 @@ def read_tsv(path, header):
     return [dict(zip(header, row)) for row in rows[1:]]
 
 
+class AnchorValues(dict):
+    """Score lookup with canonical identity for validating an alias of an anchor."""
+
+    def __init__(self):
+        super().__init__()
+        self.identities = {}
+
+
 def load_anchors(path):
     with path.open(encoding="utf-8") as file:
         rows = list(csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t"))
-    by_key = {}
+    by_key = AnchorValues()
     for row in rows:
         values = tuple(row[d] for d in DIMENSIONS)
-        by_key[row["place_key"]] = values
-        by_key[f"seed:{row['place_key']}"] = values
-        by_key[f"candidate:{row['anchor']}"] = values
+        for key in (row["place_key"], f"seed:{row['place_key']}", f"candidate:{row['anchor']}"):
+            if key in by_key and by_key.identities[key] != row["anchor"]:
+                raise RatingError(f"ambiguous rating anchor identity: {key}")
+            by_key[key] = values
+            by_key.identities[key] = row["anchor"]
     return {row["anchor"]: row["kind"].lower() for row in rows}, by_key
 
 
@@ -103,7 +113,7 @@ def load_known_seed_aliases(path, owner):
                 continue
             kind, slug = key.split(":", 1)
             candidates = [seed.get("preview_id_override", "")]
-            if kind == "curated":
+            if kind in {"curated", "candidate"}:
                 candidates.append(slug)
             elif kind == "unesco":
                 candidates.append(f"unesco-{slug}")
@@ -142,8 +152,15 @@ def check_row(name, row, owner, anchor_ids, anchors):
             raise RatingError(f"{where}: {status} rows leave scores and total empty")
         if not row["note"].strip():
             raise RatingError(f"{where}: {status} rows explain themselves in the note")
-        if status == "SEEDED" and not SEED_KEY.search(row["note"]):
-            raise RatingError(f"{where}: SEEDED note must name its re-score key, seed:<seed key>")
+        if status == "SEEDED":
+            targets = SEED_KEY.findall(row["note"])
+            if len(targets) != 1:
+                raise RatingError(f"{where}: SEEDED note must name exactly one re-score key, seed:<seed key>")
+            target = targets[0]
+            if not key.startswith("candidate:") or not owner.get(target, "").startswith("reseed-"):
+                raise RatingError(f"{where}: SEEDED must be a shortlist alias of a manifest reseed key")
+            if key in anchors and anchors.identities.get(target) != anchors.identities[key]:
+                raise RatingError(f"{where}: a SEEDED anchor must point to its exact anchor re-score")
         return
     if not all(re.fullmatch(r"\d{1,4}", value or "") and int(value) <= 1000 for value in values):
         raise RatingError(f"{where}: scores are integers 0-1000")
@@ -225,12 +242,25 @@ def validate(root=ROOT, seed_catalogue=None):
     return owner, rows
 
 
+def check_batch_coverage(owner, rows, batch):
+    expected = {key for key, name in owner.items() if name == batch}
+    if not expected:
+        raise RatingError(f"{batch}: no manifest batch of that name")
+    missing = expected - {row["place_key"] for row in rows}
+    if missing:
+        sample = ", ".join(sorted(missing)[:5])
+        raise RatingError(f"{batch}: {len(missing)} missing manifest rows ({sample})")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    parser.add_argument("--batch", help="require complete coverage of one delivered manifest batch")
     args = parser.parse_args(argv)
     try:
         owner, rows = validate()
+        if args.batch:
+            check_batch_coverage(owner, rows, args.batch)
         if args.rank:
             for rank, key, total in ranking(rows, owner, args.rank):
                 print(f"{rank}\t{key}\t{total}")
@@ -247,3 +277,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+

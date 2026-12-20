@@ -31,7 +31,7 @@ class RatingBatchTest(unittest.TestCase):
         self.write("manifest", "batch\tplace_key\n" + "\n".join([
             "attractions-01\tcandidate:alpha", "attractions-01\tcandidate:beta",
             "attractions-02\tcandidate:trevi-fountain", "airports-01\tairport:SIN",
-            "reseed-01\tseed:sight:sagrada-familia",
+            "reseed-01\tseed:candidate:sagrada-familia",
         ]))
 
     def write(self, name, text):
@@ -68,7 +68,7 @@ class RatingBatchTest(unittest.TestCase):
         self.fails("anchor keeps its anchor values 820/700/760/560/560")
         self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "880", "950")))
         self.fails("anchor keeps its anchor values 860/880/750/760/820")
-        self.batch("reseed-01", row("seed:sight:sagrada-familia", values=("980", "960", "930", "950", "920")))
+        self.batch("reseed-01", row("seed:candidate:sagrada-familia", values=("980", "960", "930", "950", "920")))
         self.fails("anchor keeps")
 
     def test_compared_with_must_name_anchors(self):
@@ -120,7 +120,7 @@ class RatingBatchTest(unittest.TestCase):
     def test_seeded_rows_point_at_their_re_score_and_stay_empty(self):
         self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Seeded as sight:alpha."))
         self.fails("seed:<seed key>")
-        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Re-scored as seed:sight:alpha."))
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED", note="Re-scored as seed:candidate:sagrada-familia."))
         self.check()
 
     def test_exact_reviewed_seed_aliases_cannot_be_rated_or_marked_unknown(self):
@@ -147,15 +147,15 @@ class RatingBatchTest(unittest.TestCase):
 
     def test_rank_refuses_partial_coverage_then_ranks_with_ties(self):
         self.batch("attractions-01", row("candidate:alpha"),
-                   row("candidate:beta", status="SEEDED", note="Re-scored as seed:sight:sagrada-familia."))
+                   row("candidate:beta", status="SEEDED", note="Re-scored as seed:candidate:sagrada-familia."))
         owner, rows = self.check()
         with self.assertRaisesRegex(ratings.RatingError, "coverage incomplete: 2 without a row, 1 seeds"):
             ratings.ranking(rows, owner, "attraction")
         self.batch("attractions-02", row("candidate:trevi-fountain", values=("820", "700", "760", "560", "560")))
-        self.batch("reseed-01", row("seed:sight:sagrada-familia", values=("980", "960", "930", "880", "800")))
+        self.batch("reseed-01", row("seed:candidate:sagrada-familia", values=("980", "960", "930", "880", "800")))
         owner, rows = self.check()
         ranked = ratings.ranking(rows, owner, "attraction")
-        self.assertEqual(["seed:sight:sagrada-familia", "candidate:trevi-fountain", "candidate:alpha"],
+        self.assertEqual(["seed:candidate:sagrada-familia", "candidate:trevi-fountain", "candidate:alpha"],
                          [key for _, key, _ in ranked])
         self.assertNotIn("candidate:beta", [key for _, key, _ in ranked])
         with self.assertRaisesRegex(ratings.RatingError, "airport coverage incomplete"):
@@ -189,14 +189,46 @@ class RatingBatchTest(unittest.TestCase):
             ratings.ranking(rows, owner, "attraction")
 
     def test_alias_of_a_seed_outside_the_manifest_never_settles(self):
-        owner, rows = self.seed_alias_fixture(row("seed:sight:old-bridge", status="UNKNOWN", note="No source."),
-                                              alias_target="seed:sight:not-in-manifest")
-        with self.assertRaisesRegex(ratings.RatingError, "0 without a row, 1 seeds without a re-score"):
-            ratings.ranking(rows, owner, "attraction")
+        with self.assertRaisesRegex(ratings.RatingError, "manifest reseed key"):
+            self.seed_alias_fixture(row("seed:sight:old-bridge", status="UNKNOWN", note="No source."),
+                                    alias_target="seed:sight:not-in-manifest")
 
     def test_an_anchor_is_never_unknown(self):
         self.batch("attractions-02", row("candidate:trevi-fountain", status="UNKNOWN", note="No source."))
         self.fails("an anchor is always RATED")
+
+    def test_seed_alias_rejects_multiple_targets_and_seed_chaining(self):
+        self.batch("attractions-01", row("candidate:alpha", status="SEEDED",
+                   note="See seed:candidate:sagrada-familia and seed:sight:other."))
+        self.fails("exactly one re-score key")
+        self.batch("attractions-01")
+        self.batch("reseed-01", row("seed:candidate:sagrada-familia", status="SEEDED",
+                   note="See seed:candidate:sagrada-familia."))
+        self.fails("manifest reseed key")
+
+    def test_anchor_cannot_hide_behind_unrelated_seed(self):
+        self.batch("attractions-02", row("candidate:trevi-fountain", status="SEEDED",
+                   note="See seed:candidate:sagrada-familia."))
+        self.fails("exact anchor re-score")
+
+    def test_batch_coverage_is_explicit_and_does_not_require_other_batches(self):
+        self.batch("attractions-01", row("candidate:alpha"))
+        owner, rows = self.check()
+        with self.assertRaisesRegex(ratings.RatingError, "1 missing manifest rows"):
+            ratings.check_batch_coverage(owner, rows, "attractions-01")
+        self.batch("attractions-01", row("candidate:alpha"), row("candidate:beta", status="UNKNOWN"))
+        owner, rows = self.check()
+        ratings.check_batch_coverage(owner, rows, "attractions-01")
+        with self.assertRaisesRegex(ratings.RatingError, "no manifest batch"):
+            ratings.check_batch_coverage(owner, rows, "unknown")
+
+    def test_exact_candidate_seed_identity_cannot_rank_twice(self):
+        self.write("manifest", "batch\tplace_key\nattractions-01\tcandidate:alpha\nreseed-01\tseed:candidate:alpha")
+        seeds = self.root / "approved.tsv"
+        seeds.write_text("place_key\tpreview_id_override\ncandidate:alpha\t\n")
+        self.batch("attractions-01", row("candidate:alpha"))
+        with self.assertRaisesRegex(ratings.RatingError, "exact reviewed identity must be SEEDED"):
+            ratings.validate(self.root, seed_catalogue=seeds)
 
     def test_exact_ties_share_a_rank(self):
         rows = [dict(zip(ratings.HEADER, line.split("\t"))) for line in (
@@ -233,3 +265,4 @@ class ManifestTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -89,7 +89,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Singapore Changi | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
 | Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; weather makes Visit unreliable |
 
-Reuse the official exact subject ID when it exists (for example, `sight:sagrada-familia` refers only to the basilica). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
+Reuse the official exact subject ID when it exists (for example, `candidate:sagrada-familia` is the reviewed seed key for the basilica, not the serial Gaudí property). Place keys for anchors without an existing published identity are provisional references (`candidate:`, `airport:`). TV-1030 and TV-1033 bind them to canonical IDs. The anchors are not imported as seeds.
 
 ## Airports
 
@@ -138,13 +138,13 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
 ### Files
 
 - `ratings/manifest.tsv` (`batch`, `place_key`) freezes which batch owns each place. It was generated once by `generate_rating_manifest.py --seeds <TV-902 seed file>` from PR #344's head. Later shortlist additions go into a new delta batch and never reshuffle frozen batches. If PR #344 changes its seed list before merging, TV-1030 to TV-1032 correct their own `reseed-*` rows.
-- A shortlist place that is one of the seeds under another key (`sight:`, `unesco:` or `curated:`) is marked `SEEDED` in its attraction batch, with its `seed:<seed key>` named in the note. Where the reviewed seed catalogue is present, the validator enforces explicit preview ID overrides, canonical curated slugs and exact UNESCO-ID shortlist keys. These are reviewed identity matches, not fuzzy matches; other aliases still need scope review.
+- A shortlist place that is one of the seeds under another key (`sight:`, `unesco:` or `curated:`) is marked `SEEDED` in its attraction batch, with its `seed:<seed key>` named in the note. Where the reviewed seed catalogue is present, the validator enforces explicit preview ID overrides, canonical curated slugs, exact same candidate keys and exact UNESCO-ID shortlist keys. These are reviewed identity matches, not fuzzy matches; other aliases still need scope review.
 - Each batch writes one file, `ratings/<batch>.tsv`, with this exact header:
   `place_key	subject	rubric	status	wow	uniqueness	significance	atmosphere	experience	total	compared_with	source	note`
   - `rubric` is `v0.4`.
   - `status` is one of:
     - `RATED`: all five values and the half-up total are filled.
-    - `SEEDED`: the place is one of the 321 seeds. The note names its seed key and the scores stay empty, so no place is rated twice.
+    - `SEEDED`: the place is one of the 321 seeds. The note names exactly one existing manifest reseed key and the scores stay empty, so no place is rated twice.
     - `UNKNOWN`: the evidence is insufficient. The note gives the reason and the scores stay empty.
   - `compared_with` names one or more anchors.
 - `python3 docs/research/top-1000/validate_ratings.py` checks every file:
@@ -153,8 +153,10 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
   - `https://` sources
   - batch ownership from the manifest
   - unique keys across all files
-  - exact anchor values
+  - exact anchor values (an anchor alias must point to its own anchor re-score)
+  - exactly one valid manifest reseed target for each SEEDED shortlist row
   - one rubric version across all files
+  Use `--batch attractions-02` (or the delivered batch name) to additionally require every manifest row owned by that batch. Missing other, not-yet-delivered batches do not fail this check.
   The Top 1000 research workflow runs it through its unit tests.
 
 ### Consistent rankings while recalibration is underway
