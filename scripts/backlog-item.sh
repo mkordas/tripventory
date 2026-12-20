@@ -930,6 +930,9 @@ elif cmd == "--claim-metadata":
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
     for key, value in metadata.items():
+        # The routed model stays in the private claim gate; published provenance never names it.
+        if key == "model":
+            value = "withheld"
         print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
