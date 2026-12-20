@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:588": {
-      "owner": "dot-remove-whole-area-scores-588-1797771641792",
-      "key": "pr:588",
-      "operation": "remove-whole-area-scores-588",
-      "expectedHead": "dd4d9fb174b5d3e91658cd7d86e49d8373e2f229",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:00:44.768Z",
-      "leaseUntil": "2026-12-20T13:20:44.768Z"
-    }
-  }
+  "leases": {}
 }
