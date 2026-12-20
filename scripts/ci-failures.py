@@ -209,6 +209,8 @@ def analyze(repo, run, jobs):
             before = len(lines)
             with tempfile.TemporaryFile() as output:
                 for finding in assertion_lines(read_artifact(repo, artifact, output)):
+                    if len(lines) == before and len(lines) + 1 < LIMIT:
+                        lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
                     if len(lines) >= LIMIT:
                         return lines
                     lines.append(finding)

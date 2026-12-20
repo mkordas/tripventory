@@ -109,7 +109,7 @@ else:
         self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
             {"artifacts": [{"id": artifact_id, "name": name, "created_at": date, "size_in_bytes": 100}
                            for artifact_id, name, date in (
-                               (1, "web-e2e-chromium", "2026-12-16T17:00:00Z"),
+                               (1, "web-e2e-chromium", "2026-12-17T16:59:59Z"),
                                (2, "jvm-test-reports", STARTED),
                                (3, "web-e2e-chromium", STARTED),
                            )]}]
@@ -118,6 +118,12 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
+        self.assertIn(
+            f"Evidence web-e2e-chromium: job https://github.com/mkordas/tripventory/actions/runs/{RUN}/job/405; artifact ID 3",
+            result.stdout,
+        )
+        self.assertNotIn("artifact ID 1", result.stdout)
+        self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
     def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
