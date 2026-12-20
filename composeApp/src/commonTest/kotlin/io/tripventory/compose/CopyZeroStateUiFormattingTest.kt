@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.domain.StatisticsCoverage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,11 +11,11 @@ class CopyZeroStateUiFormattingTest {
 
     @Test
     fun `overview percentages avoid false precision`() {
-        assertEquals("0%", formatOverviewPercent(0.0, english))
-        assertEquals("<1%", formatOverviewPercent(0.4, english))
-        assertEquals("<1%", formatOverviewPercent(0.99, english))
-        assertEquals("1.0%", formatOverviewPercent(1.0, english))
-        assertEquals("12.3%", formatOverviewPercent(12.34, english))
+        assertEquals("0%", honestPercentValue(english, 0.0, StatisticsCoverage.COMPLETE))
+        assertEquals("<1%", honestPercentValue(english, 0.4, StatisticsCoverage.COMPLETE))
+        assertEquals("<1%", honestPercentValue(english, 0.99, StatisticsCoverage.COMPLETE))
+        assertEquals("1.0%", honestPercentValue(english, 1.0, StatisticsCoverage.COMPLETE))
+        assertEquals("12.3%", honestPercentValue(english, 12.34, StatisticsCoverage.COMPLETE))
     }
 
     @Test
