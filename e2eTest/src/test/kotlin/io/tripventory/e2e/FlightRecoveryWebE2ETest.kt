@@ -177,6 +177,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             }
         """.trimIndent())
         val copy = page.locator("#error-banner-copy")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
         copy.clickComposeInMainList()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
         copy.clickComposeInMainList()
