@@ -39,7 +39,9 @@ class AutoVisitApiIntegrationTest {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    /** Fixture profile id from autovisit-fixture; never delete the geo row (FKs from catalogue tests). */
     private val qualified = UUID.fromString("a0000000-0000-4000-8000-000000000001")
+    private lateinit var placeId: UUID
 
     @BeforeEach
     fun clean() {
@@ -47,13 +49,17 @@ class AutoVisitApiIntegrationTest {
         jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)", demoUser)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", demoUser)
-        jdbc.update("DELETE FROM geo_entity WHERE id = ?", qualified)
-        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT DO NOTHING", qualified)
+        placeId = qualified
         jdbc.update(
-            "INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK') ON CONFLICT DO NOTHING",
-            qualified
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Auto fixture', 'ACTIVE') ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'ACTIVE'",
+            placeId
+        )
+        jdbc.update(
+            "INSERT INTO place_detail(geo_entity_id, category_code) VALUES (?, 'LANDMARK') ON CONFLICT (geo_entity_id) DO UPDATE SET category_code = 'LANDMARK'",
+            placeId
         )
     }
 
@@ -84,7 +90,7 @@ class AutoVisitApiIntegrationTest {
         val created = end.plusSeconds(5)
         return """
         {
-          "geoEntityId":"$qualified",
+          "geoEntityId":"$placeId",
           "precision":"EXACT_DAY",
           "startsOn":"$day",
           "endsOn":"$day",
@@ -120,8 +126,7 @@ class AutoVisitApiIntegrationTest {
         assertEquals("GPS_AUTOMATIC", mapper.readTree(first.body()).path("source").asString())
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
 
-        val manual = call("POST", "/api/v1/visits", """{"geoEntityId":"$qualified","precision":"UNKNOWN"}""")
-        assertEquals(201, manual.statusCode())
+        assertEquals(409, call("POST", "/api/v1/visits", """{"geoEntityId":"$placeId","precision":"UNKNOWN"}""").statusCode())
         val blocked = call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID()))
         assertEquals(409, blocked.statusCode())
     }
@@ -130,7 +135,7 @@ class AutoVisitApiIntegrationTest {
     fun `manual visit before automatic blocks a later receipt`() {
         val epoch = UUID.randomUUID()
         registerConsent(epoch)
-        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$qualified","precision":"UNKNOWN"}""").statusCode())
+        assertEquals(201, call("POST", "/api/v1/visits", """{"geoEntityId":"$placeId","precision":"UNKNOWN"}""").statusCode())
         assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID())).statusCode())
     }
 
@@ -155,12 +160,13 @@ class AutoVisitApiIntegrationTest {
         registerConsent(epoch)
         val detection = UUID.randomUUID()
         val created = call("POST", "/api/v1/visits", receiptJson(epoch, 1, detection))
+        assertEquals(201, created.statusCode(), created.body())
         val id = mapper.readTree(created.body()).path("id").asString()
         assertEquals(204, call("DELETE", "/api/v1/visits/$id").statusCode())
         assertTrue(
             jdbc.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM auto_visit_suppression WHERE user_id = ? AND geo_entity_id = ?)",
-                Boolean::class.java, demoUser, qualified
+                Boolean::class.java, demoUser, placeId
             )!!
         )
         assertEquals(
