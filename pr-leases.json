@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:600": {
+      "owner": "dot-recover-600-after-flights-fix-1797774900130",
+      "key": "pr:600",
+      "operation": "recover-600-after-flights-fix",
+      "expectedHead": "c97f8edba6c633bccd355c1a75e14bef9a008aa8",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T13:55:02.164Z",
+      "leaseUntil": "2026-12-20T14:15:02.164Z"
+    }
+  }
 }
