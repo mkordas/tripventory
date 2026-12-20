@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:505": {
+      "owner": "dot-fix-requested-verify-failure-1797756235229",
+      "key": "pr:505",
+      "operation": "fix-requested-verify-failure",
+      "expectedHead": "6c6a5b26e3a8a04ebfb9c8f60167e1dada27e0c3",
+      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
+      "acquiredAt": "2026-12-20T08:43:57.160Z",
+      "leaseUntil": "2026-12-20T09:03:57.160Z"
+    }
+  }
 }
