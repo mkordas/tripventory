@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "test-engineering": {
-      "owner": "dot-test-engineering-1797772596176",
-      "key": "test-engineering",
-      "operation": "test(import): stage the Congo proposal only after its choice",
-      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
-      "acquiredAt": "2026-12-20T13:16:37.750Z",
-      "leaseUntil": "2026-12-20T13:36:37.750Z"
-    }
-  }
+  "leases": {}
 }
