@@ -76,6 +76,23 @@ class TravelAnalyticsTest : FunSpec({
 
         assertEquals(1, crossingSummary.kind(AnalyticsKind.COUNTRY).possible)
         assertEquals(1, bothSummary.kind(AnalyticsKind.COUNTRY).firstUnknown)
+
+        val endCrossing = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence("2024-03-04", id = "inside"),
+                countryEvidence(
+                    WrappedSpan(LocalDate(2024, 3, 20), LocalDate(2024, 4, 10)),
+                    id = "end-crossing",
+                ),
+            ),
+        )
+        val endCrossingSummary = TravelAnalytics.summarize(
+            endCrossing,
+            AnalyticsPeriod.Month(2024, 3),
+            today = LocalDate(2024, 6, 30),
+        )
+        assertEquals(1, endCrossingSummary.kind(AnalyticsKind.COUNTRY).new)
+        assertEquals(0, endCrossingSummary.kind(AnalyticsKind.COUNTRY).firstUnknown)
     }
 
     test("a stop dated only by its trip crosses both years and a landing makes 2023 definite") {
@@ -215,6 +232,20 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(2, exact.stays)
         assertEquals(1, coarse.stays)
         assertTrue(coarse.staysAtLeast)
+
+        val longThenLater = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(WrappedSpan(LocalDate(2024, 3, 1), LocalDate(2024, 3, 10)), id = "long"),
+                countryEvidence("2024-03-20", id = "later"),
+            ),
+        )
+        val longThenLaterItem = TravelAnalytics.items(
+            longThenLater,
+            AnalyticsPeriod.Month(2024, 3),
+            AnalyticsKind.COUNTRY,
+            AnalyticsStatus.NEW,
+        ).single() as AnalyticsEntityItem
+        assertEquals(2, longThenLaterItem.stays)
     }
 
     test("airport movements count one endpoint per segment") {
@@ -247,6 +278,15 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(2, summary.flights.count)
         assertEquals(1, summary.flights.possibleDuplicates)
         assertTrue(rows.all { (it as AnalyticsFlightItem).possibleDuplicate })
+
+        val coarse = AnalyticsFacts(
+            flights = listOf(
+                flight("coarse-1", "2024-03-01", AnalyticsDatePrecision.MONTH, number = "LO123", span = WrappedSpan.month(2024, 3)),
+                flight("coarse-2", "2024-03-01", AnalyticsDatePrecision.MONTH, number = "LO123", span = WrappedSpan.month(2024, 3)),
+            ),
+        )
+        val coarseSummary = TravelAnalytics.summarize(coarse, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
+        assertEquals(0, coarseSummary.flights.possibleDuplicates)
     }
 
     test("records start is reported and 2023 starts the recorded history") {

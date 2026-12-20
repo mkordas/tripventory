@@ -491,9 +491,10 @@ object TravelAnalytics {
 
     private fun exactDayRuns(spans: List<WrappedSpan>): Int {
         if (spans.isEmpty()) return 0
+        val sorted = spans.sortedBy { it.start }
         var runs = 1
-        var currentEnd = spans.minOf { it.end }
-        spans.sortedBy { it.start }.drop(1).forEach { span ->
+        var currentEnd = sorted.first().end
+        sorted.drop(1).forEach { span ->
             if (span.start > currentEnd.plus(1, DateTimeUnit.DAY)) {
                 runs++
                 currentEnd = span.end
