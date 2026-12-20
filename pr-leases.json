@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-align-experience-pr-manual-checks-1797768229524",
-      "key": "pr:505",
-      "operation": "align-experience-pr-manual-checks",
-      "expectedHead": "4aba4d1e02314913b1f20d22cf07e14511910cbf",
-      "baseHead": "5ba5de00b8e06ab19d08826d01a1adb378d2e71f",
-      "acquiredAt": "2026-12-20T12:03:51.389Z",
-      "leaseUntil": "2026-12-20T12:23:51.389Z"
-    }
-  }
+  "leases": {}
 }
