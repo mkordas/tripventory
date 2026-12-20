@@ -131,6 +131,12 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
 
+    def test_preflight_only_does_not_run_product_benchmarks(self):
+        paths = ["scripts/preflight.py", "scripts/tests/test_preflight.py"]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/preflight_other.py"]))
+
     def test_local_launcher_and_its_fixture_do_not_launch_product_benchmarks(self):
         launcher = "scripts/next-local.zsh"
         fixture = "scripts/tests/test_next_local.py"
