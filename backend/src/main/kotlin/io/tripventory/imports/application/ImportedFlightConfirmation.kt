@@ -247,8 +247,8 @@ class ImportedFlightConfirmationService(
             arriveLocalDate = kotlinx.datetime.LocalDate(
                 arrivalLocal.year, arrivalLocal.monthValue, arrivalLocal.dayOfMonth
             ),
-            departUtcMs = interval.range.startMs,
-            arriveUtcMs = interval.range.endMs,
+            departUtcMs = interval.range.startEpochMillis,
+            arriveUtcMs = interval.range.endEpochMillis,
         )
     }
 
