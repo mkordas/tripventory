@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-ink-in-undo-origin-reload-1797746834582",
-      "key": "pr:522",
-      "operation": "ink-in-undo-origin-reload",
-      "expectedHead": "06c9909e33ba9e2e4dd66a2a4128fe407b75739d",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T06:07:16.152Z",
-      "leaseUntil": "2026-12-20T06:27:16.152Z"
-    }
-  }
+  "leases": {}
 }
