@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance-test-impact": {
+      "owner": "dot-test-engineering-1797784089069",
+      "key": "new:ci-performance-test-impact",
+      "operation": "perf(ci): keep release graph fixture on its required digest",
+      "expectedHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "baseHead": "29844d0838ce4c8fef65f66035209670de5f6f04",
+      "acquiredAt": "2026-12-20T16:28:10.592Z",
+      "leaseUntil": "2026-12-20T16:48:10.592Z"
+    }
+  }
 }
