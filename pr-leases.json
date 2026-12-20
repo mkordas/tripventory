@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:486": {
+      "owner": "dot-fix-proof-airport-iata-1797783246689",
+      "key": "pr:486",
+      "operation": "fix-proof-airport-iata",
+      "expectedHead": "e3e8fa065c6d0a39ecb62e1d295de0599d8d552d",
+      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
+      "acquiredAt": "2026-12-20T16:14:08.394Z",
+      "leaseUntil": "2026-12-20T16:34:08.394Z"
+    }
+  }
 }
