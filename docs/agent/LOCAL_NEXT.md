@@ -33,3 +33,6 @@ From a trusted checkout:
 - `bash scripts/next-workflow.sh plan med` selects once and prints the same bounded packet as the Mac launcher. It needs GitHub read access and the canonical Tripventory `origin` for current PR and branch-only claim checks. `plan --ticket TV-123` prepares a named packet only; it does not select or reserve work.
 - `bash scripts/next-workflow.sh ci 123 <full-pushed-sha>` checks the exact head once, with bounded diagnosis only when red. It needs GitHub read access; it does not run tests, a model or a retry. The Mac `/ci` exports the helper scripts from its reviewed `origin/main` rather than running a dirty checkout.
 - Platform launch, model credentials and session resume remain local. Claim and publication still use the existing authorised workflow; no credential transfer or second claim path is introduced.
+
+
+When adding a new highest backlog ticket, run `bash scripts/check-digest.sh --context-only` for a quick check that the epic index mentions it. This editor check does not replace full preflight or CI.

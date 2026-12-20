@@ -383,5 +383,34 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         self.assertNotIn("local-checks-executed", output)
 
 
+class DigestContextOnlyTest(unittest.TestCase):
+    def test_exact_backlog_ticket_check_does_not_run_the_heavy_suites(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            script = root / "scripts/check-digest.sh"
+            script.parent.mkdir()
+            shutil.copyfile(SOURCE / script.name, script)
+            # Omit the full suite's executables: the fast mode must not touch them.
+            backlog = root / "docs/implementation/NEXT_BACKLOG.md"
+            digest = root / "docs/agent/CONTEXT_DIGEST.md"
+            backlog.parent.mkdir(parents=True)
+            digest.parent.mkdir()
+            backlog.write_text("### TV-1234 - prior\n### TV-12345 - new\n")
+            digest.write_text("Only TV-123456 and TV-12345-preview.\n")
+            command = ["bash", str(script), "--context-only"]
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(1, missing.returncode)
+            self.assertIn("backlog goes up to TV-12345", missing.stderr)
+            digest.write_text("Current reference: TV-12345.\n")
+            current = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, current.returncode, current.stderr)
+            self.assertIn("OK digest mentions TV-12345", current.stdout)
+            self.assertNotEqual(0, subprocess.run(["bash", str(script)], capture_output=True).returncode)
+            backlog.write_text("")
+            empty = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(1, empty.returncode)
+            self.assertIn("has no ticket headings", empty.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

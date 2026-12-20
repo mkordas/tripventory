@@ -48,6 +48,19 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_paginated_gh_does_not_require_slurp_or_line_delimiters(self):
+        replies = [pages(run(0)), pages(*green()[1:])]
+        output = "  " + json.dumps(replies[0], indent=2) + json.dumps(replies[1]) + "\n"
+        with patch.object(ci.subprocess, "check_output", return_value=output) as gh:
+            self.assertEqual(replies, ci.gh("example", paginate=True))
+        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30)
+
+    def test_paginated_gh_rejects_empty_or_truncated_evidence(self):
+        for output in ("   ", json.dumps(pages(*green())) + "{"):
+            with self.subTest(output=output), patch.object(ci.subprocess, "check_output", return_value=output):
+                with self.assertRaises(ValueError):
+                    ci.gh("example", paginate=True)
+
     def test_unavailable_evidence_always_emits_machine_status(self):
         launcher = ["bash", "scripts/wait-ci.sh"]
         with tempfile.TemporaryDirectory() as td:
