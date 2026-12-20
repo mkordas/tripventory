@@ -734,6 +734,12 @@ printf '# TV-209\n\n**Status:** PENDING: [status](https://github.com/mkordas/tri
 expect_rules 0
 printf '# TV-209\n\n**Status:** PENDING: TV-209 awaits TV-208\n' >"$rules/status/TV-209.md"
 expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209.\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: `TV-209`\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: **TV-209**\n' >"$rules/status/TV-209.md"
+expect_rules 2
 rm -f "$rules/status/TV-209.md"
 printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
 expect_rules 2

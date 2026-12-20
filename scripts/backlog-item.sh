@@ -588,7 +588,9 @@ def names_external_dependency(line, ticket_id):
     own_status_url = re.compile(rf"/{re.escape(ticket_id)}\.md(?:$|[?#\s)\].,;])", re.IGNORECASE)
     for match in STATUS_EXTERNAL.finditer(line):
         value = match.group(1) or match.group()
-        if value.upper() == ticket_id or (
+        # Compare the bare identifier: markdown wrapping and trailing punctuation are not part of it.
+        bare = re.sub(r"[^A-Za-z0-9-]", "", value)
+        if bare.upper() == ticket_id or (
             value.lower().startswith(("https://", "http://")) and own_status_url.search(value)
         ):
             continue
