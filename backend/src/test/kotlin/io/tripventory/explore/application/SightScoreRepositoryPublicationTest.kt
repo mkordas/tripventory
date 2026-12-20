@@ -1,6 +1,7 @@
 package io.tripventory.explore.application
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -22,6 +23,9 @@ class SightScoreRepositoryPublicationTest {
 
     @Autowired
     private lateinit var scoreSeeder: ApprovedSightScoreSeedRunner
+
+    @Autowired
+    private lateinit var unescoCatalogue: UnescoCatalogLoader
 
     @Test
     fun `ranking view retains its original ordered projection`() {
@@ -48,13 +52,15 @@ class SightScoreRepositoryPublicationTest {
         val viewCount = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
         val rankedCount = jdbc.queryForObject("SELECT ranked_count FROM current_sight_score LIMIT 1", Int::class.java)
         assertEquals(viewCount, rankedCount)
-        assertTrue(viewCount!! >= 300)
+        val bound = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks).size
+        assertTrue(viewCount!! >= bound, "view=$viewCount boundTargets=$bound")
     }
 
     @Test
     fun `publishing a subset leaves unrelated repository scores in storage and ranking`() {
         val before = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
-        assertTrue(before!! >= 300, "expected full repository seed in view, found $before rows")
+        val bound = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks).size
+        assertTrue(before!! >= bound, "expected full repository seed in view, found $before/$bound rows")
         scoreSeeder.publish(ApprovedSightScoreSeeds.entries.take(1), reconcileSnapshot = false)
         assertEquals(before, jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java))
         scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())

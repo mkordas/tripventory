@@ -26,7 +26,8 @@ class EditorialCandidateScores(
     private data class RankedSubject(
         val subjectId: String,
         val researchId: String,
-        val entityId: UUID?,
+        val catalogueEntityId: UUID?,
+        val publishedEntityId: UUID?,
         val publishedScore: PublishedSightScore,
     )
 
@@ -45,12 +46,12 @@ class EditorialCandidateScores(
                 place = place.copy(
                     name = visitorPointName ?: place.name,
                     aliases = if (visitorPointName != null) (listOf(place.name) + place.aliases).distinct() else place.aliases,
-                    canonicalIdentity = entry.subjectId.takeIf { entry.entityId != null },
+                    canonicalIdentity = entry.subjectId.takeIf { entry.catalogueEntityId != null },
                     score = null,
                 ),
-                canonicalEntityId = entry.entityId?.toString(),
+                canonicalEntityId = entry.catalogueEntityId?.toString(),
                 publishedScore = entry.publishedScore,
-                canRecordVisit = entry.entityId != null,
+                canRecordVisit = entry.catalogueEntityId != null,
             )
         }
     }
@@ -59,7 +60,7 @@ class EditorialCandidateScores(
         val requested = ids.toHashSet()
         if (targets.none { it.binding.expectedId in requested || it.reconciledId?.let(requested::contains) == true }) return emptyMap()
         return rankedSubjects().mapNotNull { item ->
-            item.entityId?.takeIf { it in requested }?.let { it to item.publishedScore }
+            item.publishedEntityId?.takeIf { it in requested }?.let { it to item.publishedScore }
         }.toMap()
     }
 
@@ -73,13 +74,17 @@ class EditorialCandidateScores(
 
     private fun rankedSubjects(): List<RankedSubject> {
         val exact = currentExact()
+        val targetsByResearch = targets.associateBy { it.entry.researchId }
         val entries = ApprovedSightScoreSeeds.entries.associateBy { it.subjectId }
         val ranking = SightRanking.reviewed(entries.mapValues { (_, entry) -> exact[entry.researchId]?.score ?: entry.score })
         return ranking.map { ranked ->
             val entry = entries.getValue(ranked.id)
             val actual = exact[entry.researchId]
+            val catalogueEntityId = targetsByResearch[entry.researchId]?.let { target ->
+                target.reconciledId ?: target.binding.expectedId
+            }
             RankedSubject(
-                entry.subjectId, entry.researchId, actual?.entityId,
+                entry.subjectId, entry.researchId, catalogueEntityId, actual?.entityId,
                 PublishedSightScore(
                     ranked.score, ranked.rank, ranked.ordinal, ranking.size,
                     actual?.reviewedOn ?: ApprovedSightScoreSeeds.REVIEWED_ON,
