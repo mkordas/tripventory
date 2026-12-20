@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:486": {
-      "owner": "dot-integrate merged browser-test fix without changing airport copy files-1797751414912",
-      "key": "pr:486",
-      "operation": "integrate merged browser-test fix without changing airport copy files",
-      "expectedHead": "03b705428c0e96e6d72f91cdd68a2354b8cb2439",
-      "baseHead": "d7c2674758a97edcfc7daafbf460e4dde194e557",
-      "acquiredAt": "2026-12-20T07:23:36.630Z",
-      "leaseUntil": "2026-12-20T07:43:36.630Z"
-    }
-  }
+  "leases": {}
 }
