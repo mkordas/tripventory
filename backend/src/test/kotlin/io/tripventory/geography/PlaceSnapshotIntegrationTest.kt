@@ -156,7 +156,7 @@ class PlaceSnapshotIntegrationTest {
             }
         } finally {
             jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", id)
-            scoreSeeder.publish(listOf(seed), reconcileSnapshot = true)
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
         }
     }
 

@@ -54,9 +54,10 @@ class SightScoreRepositoryPublicationTest {
     @Test
     fun `publishing a subset leaves unrelated repository scores in storage and ranking`() {
         val before = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
-        assertTrue(before!! >= 300)
-        scoreSeeder.publish(ApprovedSightScoreSeeds.entries.take(1))
+        assertTrue(before!! >= 300, "expected full repository seed in view, found $before rows")
+        scoreSeeder.publish(ApprovedSightScoreSeeds.entries.take(1), reconcileSnapshot = false)
         assertEquals(before, jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java))
+        scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
     }
 
     @Test
