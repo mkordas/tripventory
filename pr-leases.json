@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:578": {
+      "owner": "dot-roster-live-tip-description-1797770114620",
+      "key": "pr:578",
+      "operation": "roster-live-tip-description",
+      "expectedHead": "210838ea8ee4fe2ab0cd672c1a37bfa7cedf7119",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:35:16.470Z",
+      "leaseUntil": "2026-12-20T12:55:16.470Z"
+    }
+  }
 }
