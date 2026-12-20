@@ -766,6 +766,10 @@ printf '# TV-209\n\n**Status:** PENDING: needs: TV-0209\n' >"$rules/status/TV-20
 expect_rules 2
 printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/other/repo/blob/main/docs/implementation/NEXT_BACKLOG.md#tv-209\n' >"$rules/status/TV-209.md"
 expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-0209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/mkordas/tripventory/blob/main/docs/other/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 0
 printf '# TV-209\n\n**Status:** PENDING: needs: http://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"
 expect_rules 2
 printf '# TV-209\n\n**Status:** PENDING: needs: https://www.github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"

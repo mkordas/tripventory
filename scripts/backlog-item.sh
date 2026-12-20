@@ -587,10 +587,12 @@ def names_external_dependency(line, ticket_id):
     # This is a syntax check, not validation of the existence or availability of a link.
     # A markdown link counts as its target: [label](url) -> url.
     line = re.sub(r"\[[^\]]*\]\(\s*(\S+?)(?:\s+\"[^\"]*\")?\s*\)", r"\1", line)
-    # This repository's status document for the ticket, or its anchor in NEXT_BACKLOG.md.
+    # This repository's status document for the ticket, or its anchor in NEXT_BACKLOG.md. Leading zeros in the number are the same ticket.
+    prefix, number = ticket_id.split("-", 1)
+    ticket = rf"{re.escape(prefix)}-0*{re.escape(number)}"
     own_url = re.compile(
         rf"^https?://(?:www\.)?github\.com/mkordas/tripventory/(?:blob|tree)/\S+?"
-        rf"(?:/{re.escape(ticket_id)}\.md|/NEXT_BACKLOG\.md#{re.escape(ticket_id.lower())})(?:[?#]\S*)?$",
+        rf"(?:/docs/implementation/status/{ticket}\.md|/docs/implementation/NEXT_BACKLOG\.md#{ticket})(?:[?#]\S*)?$",
         re.IGNORECASE,
     )
     for match in STATUS_EXTERNAL.finditer(line):
