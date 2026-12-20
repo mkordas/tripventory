@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Profile
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.bind.annotation.GetMapping
@@ -18,15 +19,18 @@ import org.springframework.web.bind.annotation.RestController
 /**
  * Minimal web application for observability tests: the same component scan as production for the
  * observability package (filter, PII customizer), the production exception handler, and a probe controller.
- * No database is used: datasource and Flyway stay unused and the security chain is open for probes only.
+ * Active only under the `correlation-probe` profile, so no other test context loads these routes or the open chain.
+ * No database is used: datasource and Flyway stay unused.
  */
 @SpringBootConfiguration
+@Profile("correlation-probe")
 @EnableAutoConfiguration
 @ComponentScan(basePackageClasses = [RequestCorrelationFilter::class])
 @Import(ApiExceptionHandler::class)
 class CorrelationProbeApplication
 
 @RestController
+@Profile("correlation-probe")
 class CorrelationProbeController {
     @GetMapping("/test/echo")
     fun echo(@RequestParam tag: String): String {
@@ -49,6 +53,7 @@ class CorrelationProbeController {
 }
 
 @Configuration
+@Profile("correlation-probe")
 class CorrelationProbeSecurity {
     @Bean
     fun probeSecurity(http: HttpSecurity): SecurityFilterChain {

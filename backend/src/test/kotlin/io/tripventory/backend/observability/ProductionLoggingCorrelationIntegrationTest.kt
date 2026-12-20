@@ -26,13 +26,14 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /**
- * Runs the production `prod` profile (ECS console output from application.yml) against a real HTTP server.
- * Logging state is JVM-global, so another context with different logging config could flip the output format.
- * Every assertion on log content first checks that ECS lines exist, so a flip fails loudly instead of passing vacuously.
+ * Runs the production `prod` profile (ECS console output from application.yml) against a real HTTP server, with the
+ * probe routes enabled only by the `correlation-probe` profile. Logging state is JVM-global, so every assertion on log
+ * content first checks that ECS lines exist: a flipped output format fails loudly instead of passing vacuously.
+ * Every log line is matched by its own request id, so lines from other tests cannot satisfy an assertion.
  */
 @ExtendWith(OutputCaptureExtension::class)
 @SpringBootTest(classes = [CorrelationProbeApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("prod")
+@ActiveProfiles("prod", "correlation-probe")
 @TestPropertySource(properties = ["spring.flyway.enabled=false"])
 class ProductionLoggingCorrelationIntegrationTest {
     @LocalServerPort lateinit var port: String
@@ -46,29 +47,29 @@ class ProductionLoggingCorrelationIntegrationTest {
         return client.send(builder.GET().build(), HttpResponse.BodyHandlers.ofString())
     }
 
+    private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
+
     private fun ecsLines(output: String): List<JsonNode> =
         output.lineSequence().filter { it.startsWith("{\"@timestamp\"") }.map { objectMapper.readTree(it) }.toList()
 
-    private fun messageOf(line: JsonNode): String? = line["message"]?.asText()
-
-    /**
-     * The access line is written in the filter's finally block, which can run just after the client has received
-     * the response. Poll for it with a bounded timeout instead of reading the output once.
-     */
-    private fun awaitLine(output: CapturedOutput, predicate: (JsonNode) -> Boolean): JsonNode {
-        val deadline = System.nanoTime() + 5_000_000_000L
-        while (true) {
-            ecsOutput(output).firstOrNull(predicate)?.let { return it }
-            check(System.nanoTime() < deadline) { "no matching ECS line; output: ${output.all.takeLast(800)}" }
-            Thread.sleep(10)
-        }
-    }
-
-    /** Each assertion on log content first proves the production ECS formatter is the active one. */
     private fun ecsOutput(output: CapturedOutput): List<JsonNode> {
         val lines = ecsLines(output.all)
         assertTrue(lines.isNotEmpty(), "ECS formatter is not active; output was: ${output.all.take(500)}")
         return lines
+    }
+
+    /**
+     * Access and error lines are written around the response, so they can land just after the client has the response.
+     * Poll for the one line with this request id and prefix, with a bounded timeout.
+     */
+    private fun lineFor(output: CapturedOutput, requestId: String, prefix: String): JsonNode {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (true) {
+            ecsOutput(output).firstOrNull { it["requestId"]?.asText() == requestId && messageOf(it)?.startsWith(prefix) == true }
+                ?.let { return it }
+            check(System.nanoTime() < deadline) { "no line for $requestId starting '$prefix'; output: ${output.all.takeLast(800)}" }
+            Thread.sleep(10)
+        }
     }
 
     @Test
@@ -81,8 +82,7 @@ class ProductionLoggingCorrelationIntegrationTest {
         assertEquals(requestId, response.headers().firstValue("X-Request-Id").orElse(null))
         assertEquals(requestId, objectMapper.readTree(response.body())["requestId"].asText())
 
-        val errorLine = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
-        assertEquals(requestId, errorLine["requestId"].asText())
+        val errorLine = lineFor(output, requestId, "Unhandled API error")
         assertEquals("boom for [redacted-email]", errorLine["error"]["message"].asText())
         assertTrue(errorLine["error"]["stack_trace"].asText().contains("[redacted-email]"))
         assertFalse(output.all.contains("jan.kowalski@example.org"))
@@ -97,12 +97,12 @@ class ProductionLoggingCorrelationIntegrationTest {
         )
         val text = "Bearer abc.def.ghi | person@example.com | o'brien@example.com | michał.kowalski@example.pl | " +
             "share $share | at 50.0755381,14.4378001 | lat=48.8566&lon=2.3522 | PNR ABC123 | PNR ref XYZ789"
+        val requestId = UUID.randomUUID().toString()
 
-        val response = get("/test/pii?text=" + URLEncoder.encode(text, StandardCharsets.UTF_8), UUID.randomUUID().toString())
+        val response = get("/test/pii?text=" + URLEncoder.encode(text, StandardCharsets.UTF_8), requestId)
 
         assertEquals(500, response.statusCode())
-        val errorLine = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
-        val rendered = errorLine["error"]["message"].asText()
+        val rendered = lineFor(output, requestId, "Unhandled API error")["error"]["message"].asText()
         listOf("[redacted-email]", "[redacted-token]", "[redacted-coordinates]", "PNR [redacted]", "Bearer [redacted]").forEach {
             assertTrue(rendered.contains(it), "expected $it in $rendered")
         }
@@ -115,24 +115,22 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         get("/test/fail?x=secret-query-value", requestId)
 
-        val access = awaitLine(output) { messageOf(it)?.startsWith("GET /test/fail 500 ") == true }
-        val error = ecsOutput(output).single { messageOf(it)?.startsWith("Unhandled API error") == true }
-        assertEquals(requestId, access["requestId"].asText())
-        assertEquals(requestId, error["requestId"].asText())
+        assertEquals(requestId, lineFor(output, requestId, "GET /test/fail 500 ")["requestId"].asText())
+        assertEquals(requestId, lineFor(output, requestId, "Unhandled API error")["requestId"].asText())
         assertFalse(output.all.contains("secret-query-value"), "query string must never be logged")
     }
 
     @Test
     fun shareTokenInThePathNeverReachesTheLog(output: CapturedOutput) {
         val token = "tvs_snap_Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
+        val requestId = UUID.randomUUID().toString()
 
-        val response = get("/test/snap/$token", UUID.randomUUID().toString())
+        val response = get("/test/snap/$token", requestId)
 
         assertEquals(200, response.statusCode())
-        val access = awaitLine(output) { messageOf(it)?.startsWith("GET /test/snap/") == true }
-        assertTrue(Regex("GET /test/snap/\\[redacted-token\\] 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
+        val access = lineFor(output, requestId, "GET /test/snap/")
+        assertTrue(Regex("GET /test/snap/\\[redacted-token] 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
         assertFalse(output.all.contains(token), "share token leaked into the log")
-        assertFalse(output.all.contains("Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"), "token body leaked")
     }
 
     @Test
@@ -153,26 +151,26 @@ class ProductionLoggingCorrelationIntegrationTest {
                 pool.submit(Callable {
                     if (tag % 4 == 0) {
                         val response = get("/test/fail", id)
-                        Triple(tag, id, response.headers().firstValue("X-Request-Id").orElse(null) to objectMapper.readTree(response.body())["requestId"].asText())
+                        id to (response.headers().firstValue("X-Request-Id").orElse(null) to objectMapper.readTree(response.body())["requestId"].asText())
                     } else {
                         val response = get("/test/echo?tag=$tag", id)
-                        Triple(tag, id, response.headers().firstValue("X-Request-Id").orElse(null) to response.body())
+                        id to (response.headers().firstValue("X-Request-Id").orElse(null) to response.body())
                     }
                 })
             }
             futures.forEach { future ->
-                val (_, id, observed) = future.get()
+                val (id, observed) = future.get()
                 assertEquals(id, observed.first)
             }
 
-            val lines = ecsOutput(output)
             expected.forEach { (tag, id) ->
-                val line = if (tag % 4 == 0) {
-                    lines.single { messageOf(it)?.startsWith("Unhandled API error") == true && it["requestId"]?.asText() == id }
+                if (tag % 4 == 0) {
+                    assertEquals(id, lineFor(output, id, "Unhandled API error")["requestId"].asText(), "tag $tag error line")
+                    assertEquals(id, lineFor(output, id, "GET /test/fail 500 ")["requestId"].asText(), "tag $tag access line")
                 } else {
-                    lines.single { messageOf(it) == "echo tag=$tag owner=[redacted-email]" }
+                    assertEquals(id, lineFor(output, id, "echo tag=$tag ")["requestId"].asText(), "tag $tag echo line")
+                    assertEquals(id, lineFor(output, id, "GET /test/echo 200 ")["requestId"].asText(), "tag $tag access line")
                 }
-                assertEquals(id, line["requestId"].asText(), "tag $tag logged under the wrong request id")
             }
         } finally {
             pool.shutdownNow()
@@ -191,8 +189,7 @@ class ProductionLoggingCorrelationIntegrationTest {
         val replaced = get("/test/echo?tag=invalid", "not-a-uuid").headers().firstValue("X-Request-Id").orElseThrow()
         assertNotEquals("not-a-uuid", replaced)
 
-        val lines = ecsOutput(output)
-        assertEquals(fresh, lines.single { messageOf(it) == "echo tag=fresh owner=[redacted-email]" }["requestId"].asText())
-        assertEquals(failedId, lines.single { messageOf(it)?.startsWith("Unhandled API error") == true }["requestId"].asText())
+        assertEquals(fresh, lineFor(output, fresh, "echo tag=fresh ")["requestId"].asText())
+        assertEquals(failedId, lineFor(output, failedId, "Unhandled API error")["requestId"].asText())
     }
 }

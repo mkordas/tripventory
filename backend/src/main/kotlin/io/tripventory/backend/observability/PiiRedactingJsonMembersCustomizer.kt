@@ -27,27 +27,33 @@ class PiiRedactingJsonMembersCustomizer : StructuredLoggingJsonMembersCustomizer
     }
 }
 
-/** Pure text redaction, shared by the JSON customizer and its tests. */
+/** Pure text redaction, shared by the JSON customizer, the access line and the tests. */
 object PiiRedactor {
     private const val REDACTED_EMAIL = "[redacted-email]"
     private const val REDACTED_TOKEN = "[redacted-token]"
     private const val REDACTED_COORDINATES = "[redacted-coordinates]"
 
-    /** Public share links: the prefix is definitive, so the rule does not depend on the token's length or mix. */
-    private val SHARE_TOKEN = Regex("tvs_snap_[A-Za-z0-9_-]+")
-    private val BEARER = Regex("(?i)\\bBearer\\s+[\"']?[A-Za-z0-9._~+/=-]+[\"']?")
+    /** Public share links use this prefix; percent-encoded forms in a path are covered too. */
+    private val SHARE_TOKEN = Regex("""tvs(?:_|%5[Ff])snap(?:_|%5[Ff])[A-Za-z0-9_%-]+""")
+    private val BEARER = Regex("""(?i)\bBearer\s+["']?[A-Za-z0-9._~+/=:-]+["']?""")
+
     // Unicode letters and digits: the app is bilingual PL/EN, so local parts such as "michał.kowalski" must not leak.
-    private val EMAIL = Regex("[\\p{L}\\p{N}._%+'!#$*^`{|}~-]+@[\\p{L}\\p{N}.-]+\\.\\p{L}{2,}")
-    // Two decimal coordinates separated by comma, semicolon, ampersand or space, with optional "lon=" style keys.
+    private val EMAIL = Regex("""[\p{L}\p{N}._%+'!#$*^`{|}~-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}""")
+
+    // Two decimal coordinates joined by comma, semicolon, ampersand, space, encoded comma or space, with optional
+    // labels ("lat", "lon=", "lon:"), degree signs and compass letters.
+    private val COORDINATE = """-?\d{1,3}\.\d{3,}(?:\s*°)?(?:\s*[NSEW]\b)?"""
     private val COORDINATES = Regex(
-        "(?<![\\d.])-?\\d{1,3}\\.\\d{3,}°?[NSEW]?" +
-            "(?:\\s*(?:,|;|&|%2C|%26|\\s)\\s*(?:[A-Za-z]{1,12}\\s*[=:]\\s*)?-?\\d{1,3}\\.\\d{3,}°?[NSEW]?)"
+        """(?<![\d.])$COORDINATE(?:(?:\s|,|;|&|%(?:25)?2[cC]|%26|%20)+(?:[A-Za-z]{1,12}\s*[=:]?\s*)?$COORDINATE)"""
     )
-    // Booking references after "PNR", with an optional "code" word and common separators (: = # / - quotes).
-    private val PNR = Regex("(?i)(\\bPNR\\b(?:\\s+(?:code|ref|reference|number|no|nr))?[\\s:=#/.'\"‘’“”-]*)[A-Z0-9]{6}\\b")
+
+    // Booking references after "PNR", with an optional label word and common separators, including quotes and brackets.
+    private val PNR = Regex(
+        """(?i)(\bPNR\b(?:[\s:=#/.'"‘’“”(-]*(?:reference|code|number|ref|no|nr)\b)?[\s:=#/.'"‘’“”(-]*)[A-Z0-9]{6}\b"""
+    )
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
-    private val BASE64URL_43 = Regex("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")
+    private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])""")
 
     fun redact(text: String): String {
         var result = SHARE_TOKEN.replace(text, REDACTED_TOKEN)

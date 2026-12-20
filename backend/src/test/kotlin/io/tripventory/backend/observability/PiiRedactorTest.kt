@@ -31,42 +31,57 @@ class PiiRedactorTest {
     }
 }
 
-class PiiRedactorReviewCasesTest {
+class PiiRedactorCoordinatePnrTest {
     @Test
-    fun redactsCoordinatePairsInQueryAndSpaceForms() {
+    fun redactsCoordinatePairsInQueryLabelledAndSpaceForms() {
         assertEquals("lat=[redacted-coordinates]", PiiRedactor.redact("lat=48.8566&lon=2.3522"))
         assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566 2.3522"))
+        assertEquals("lat: [redacted-coordinates]", PiiRedactor.redact("lat: 48.8566, lon: 2.3522"))
+        assertEquals("lat [redacted-coordinates]", PiiRedactor.redact("lat 48.8566 lon 2.3522"))
     }
 
     @Test
-    fun redactsPnrWithDotAndRefWords() {
-        assertEquals("PNR.[redacted]", PiiRedactor.redact("PNR.ABC123"))
+    fun redactsDegreeAndEncodedSeparatorForms() {
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566°N, 2.3522°E"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C2.35222"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2c2.35222"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%252C2.35222"))
+        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C%202.35222"))
+    }
+
+    @Test
+    fun redactsEveryPnrLabelForm() {
+        assertEquals("PNR reference [redacted]", PiiRedactor.redact("PNR reference ABC123"))
         assertEquals("PNR ref [redacted]", PiiRedactor.redact("PNR ref ABC123"))
+        assertEquals("PNR: reference [redacted]", PiiRedactor.redact("PNR: reference ABC123"))
+        assertEquals("PNR.[redacted]", PiiRedactor.redact("PNR.ABC123"))
+        assertEquals("PNR(ABC123)".replace("ABC123", "[redacted]"), PiiRedactor.redact("PNR(ABC123)"))
+        assertEquals("PNR ‘[redacted]’", PiiRedactor.redact("PNR ‘ABC123’"))
     }
 
     @Test
-    fun redactsApostropheLocalParts() {
+    fun leavesNonBookingWordsAndWrongLengthValuesAlone() {
+        assertEquals("PNR NOTFOUND", PiiRedactor.redact("PNR NOTFOUND"))
+        assertEquals("PNR ABC1234", PiiRedactor.redact("PNR ABC1234"))
+    }
+
+    @Test
+    fun redactsApostropheAndUnusualEmailLocalParts() {
         assertEquals("[redacted-email]", PiiRedactor.redact("o'brien@example.com"))
+        assertEquals("[redacted-email]", PiiRedactor.redact("a!b@x.com"))
     }
 }
 
-class PiiRedactorSecondReviewCasesTest {
+class PiiRedactorShareTokenTest {
     @Test
-    fun redactsSharePrefixedTokensInPaths() {
+    fun redactsSharePrefixedTokensInPathsAndPercentEncodedForms() {
         val token = "tvs_snap_Qz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"
         assertEquals("GET /api/v1/public/snapshots/[redacted-token] 200", PiiRedactor.redact("GET /api/v1/public/snapshots/$token 200"))
+        assertEquals("/s/[redacted-token]", PiiRedactor.redact("/s/tvs%5Fsnap%5FQz8vN1xRk2mT9pLw3HsYc0eUfJ4aBdG6iOnXtWrVkM7"))
     }
 
     @Test
-    fun redactsCoordinatesWithLabelsDegreesAndEncodedCommas() {
-        assertEquals("lat: [redacted-coordinates]", PiiRedactor.redact("lat: 48.8566, lon: 2.3522"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.8566°N, 2.3522°E"))
-        assertEquals("[redacted-coordinates]", PiiRedactor.redact("48.85661%2C2.35222"))
-    }
-
-    @Test
-    fun redactsTypographicPnrQuotesAndUnusualEmailLocalParts() {
-        assertEquals("PNR ‘[redacted]’", PiiRedactor.redact("PNR ‘ABC123’"))
-        assertEquals("[redacted-email]", PiiRedactor.redact("a!b@x.com"))
+    fun redactsBearerTokensWithColons() {
+        assertEquals("Bearer [redacted]", PiiRedactor.redact("Bearer abc:def"))
     }
 }
