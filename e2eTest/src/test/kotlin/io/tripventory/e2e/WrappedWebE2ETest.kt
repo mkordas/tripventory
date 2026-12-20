@@ -471,6 +471,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-preview").waitFor()
+        assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
             page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("wrapped-studio-cards-phone")
@@ -657,6 +659,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Cards", Page.GetByTextOptions().setExact(true)).waitFor()
+        val cardsHint = page.locator("#wrapped-cards-keyboard-tip")
+        val cardsPreview = page.locator("#wrapped-preview")
+        assertThat(cardsHint).isVisible()
+        page.waitForCondition {
+            val hintBounds = cardsHint.boundingBox()
+            val previewBounds = cardsPreview.boundingBox()
+            hintBounds != null && previewBounds != null &&
+                hintBounds.y + hintBounds.height <= previewBounds.y
+        }
         captureEvidence("wrapped-studio-cards-wide")
         page.locator("#wrapped-tab-video").clickCompose()
         page.locator("#motion-studio").waitFor()
