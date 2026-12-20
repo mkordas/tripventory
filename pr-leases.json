@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:557": {
-      "owner": "dot-verify-weather-only-airport-passport-1797779724072",
-      "key": "pr:557",
-      "operation": "verify-weather-only-airport-passport",
-      "expectedHead": "80b5fe6bae07a787e4fe20f5aa3d218676f85536",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:15:25.831Z",
-      "leaseUntil": "2026-12-20T15:35:25.831Z"
-    }
-  }
+  "leases": {}
 }
