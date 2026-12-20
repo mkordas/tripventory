@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "cross-pr-integration": {
+      "owner": "dot-test-engineering-1797766999334",
+      "key": "cross-pr-integration",
+      "operation": "fix(settings): wrap share actions on narrow screens (TV-271)",
+      "expectedHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:43:23.487Z",
+      "leaseUntil": "2026-12-20T12:03:23.487Z"
+    }
+  }
 }
