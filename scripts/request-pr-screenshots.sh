@@ -6,7 +6,24 @@ pr="$PR"
 [[ "$pr" =~ ^[0-9]+$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
-gh api "repos/$repo/pulls/$pr" > "$work/pr.json"
+# Retry only read-only GitHub GETs on brief upstream failures. Never replay a mutation.
+read_github() {
+  local attempt rc
+  for attempt in 1 2 3; do
+    if gh api "$@" > "$work/github-read.out" 2> "$work/github-read.err"; then
+      cat "$work/github-read.out"
+      return 0
+    else
+      rc=$?
+    fi
+    if (( attempt == 3 )) || ! grep -Eq '^gh: HTTP (502|503|504)([[:space:][:punct:]]|$)' "$work/github-read.err"; then
+      cat "$work/github-read.err" >&2
+      return "$rc"
+    fi
+    sleep "$attempt"
+  done
+}
+read_github "repos/$repo/pulls/$pr" > "$work/pr.json"
 if ! jq -e --arg repo "$repo" --arg branch "$DEFAULT_BRANCH" '.state == "open" and .head.repo.full_name == $repo and .base.ref == $branch' "$work/pr.json" >/dev/null; then exit 0; fi
 head="$(jq -er .head.sha "$work/pr.json")"
 [[ "$head" =~ ^[0-9a-f]{40}$ ]]
@@ -17,7 +34,7 @@ if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
 elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
   actor="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
   [[ "$actor" =~ ^[A-Za-z0-9-]+$ ]] || exit 0
-  permission="$(gh api "repos/$repo/collaborators/$actor/permission" --jq .permission)"
+  permission="$(read_github "repos/$repo/collaborators/$actor/permission" --jq .permission)"
   case "$permission" in admin|maintain|write) ;; *) exit 0 ;; esac
   command="$(jq -er .comment.body "$GITHUB_EVENT_PATH")"
   case "$command" in
@@ -39,7 +56,7 @@ if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
 if [[ -v spec ]]; then
   python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" --repo "$repo" --revision "$head" > "$work/new-body"
   # Avoid overwriting a concurrent PR body edit or requesting an obsolete head.
-  gh api "repos/$repo/pulls/$pr" > "$work/current.json"
+  read_github "repos/$repo/pulls/$pr" > "$work/current.json"
   jq -e --arg h "$head" --slurpfile original "$work/pr.json" '.state == "open" and .head.sha == $h and (.body // "") == ($original[0].body // "")' "$work/current.json" >/dev/null || exit 0
   gh api -X PATCH "repos/$repo/pulls/$pr" -f body="$(cat "$work/new-body")" >/dev/null
 fi
@@ -50,7 +67,7 @@ views="$(python3 scripts/pr-screenshots.py head-plan --repo "$repo" --pr "$pr" -
 [[ "$rc" != 3 ]] || exit 0
 [[ "$rc" == 0 ]] || exit "$rc"
 output count "$(jq -er '.views | length' "$dir/plan.json")"
-existing="$(gh api --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")) )][0] // empty')"
+existing="$(read_github --paginate --slurp "repos/$repo/issues/$pr/comments?per_page=100" | jq -c '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-evidence -->")) )][0] // empty')"
 if [[ -z "$views" && -z "$existing" ]] && [[ "$(jq '.unmapped | length' "$dir/plan.json")" == 0 ]]; then exit 0; fi
 key="$(jq -er .key "$dir/plan.json")"
 # Selection identity excludes optional execution acceleration, never HEAD or
