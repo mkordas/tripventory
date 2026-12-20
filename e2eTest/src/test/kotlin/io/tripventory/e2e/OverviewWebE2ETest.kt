@@ -792,6 +792,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-visit").first()).isVisible()
     }
 
+    private fun continueInkInMoment() {
+        val moment = page.locator("#ink-in-moment")
+        val button = moment.locator("#ink-in-continue")
+        assertThat(button).isEnabled()
+        button.clickCompose()
+        assertThat(moment).hasCount(0)
+    }
+
     @Test
     @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
@@ -802,6 +810,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        continueInkInMoment()
 
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
         page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
@@ -829,6 +838,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.locator("#memory-hunt-notice").waitFor()
         page.waitForCondition { rows.count() == before - 2 }
+        continueInkInMoment()
 
         // Closing and reopening fetches again (skips are forgotten); the saved place stays gone.
         page.locator("#memory-hunt-close").clickCompose()
@@ -1534,6 +1544,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-place-art-ready-inked").waitFor()
+        continueInkInMoment()
         captureEvidence("signature-matterhorn-inked-detail-dark")
         prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
         captureEvidence("signature-matterhorn-map-dark")
@@ -1599,9 +1610,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        assertThat(page.locator("#ink-in-moment")).isVisible()
 
+        // A same-document route change must discard the previous attraction's popup.
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
+        assertThat(page.locator("#ink-in-moment")).hasCount(0)
         page.locator("#overview-flag-IT").clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()

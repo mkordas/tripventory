@@ -438,7 +438,7 @@ fun App(
     CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            io.tripventory.compose.explore.InkInMomentHost(accountNamespace, activeTravelDataApi, exploreStore) {
+            io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
             // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
             androidx.compose.foundation.text.selection.SelectionContainer {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

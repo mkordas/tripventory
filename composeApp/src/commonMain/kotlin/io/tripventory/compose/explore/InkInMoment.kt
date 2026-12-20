@@ -48,6 +48,7 @@ import io.tripventory.compose.art.Postmark
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.explore.InkState as ExploreInkState
 import kotlinx.coroutines.launch
@@ -64,15 +65,16 @@ internal data class InkInEvent(
 
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
 
-/** Keep the account-scoped queue and its popup under the same themed content parent. */
+/** Keep the popup within its account and route; navigating never carries old visit actions forward. */
 @Composable
 internal fun InkInMomentHost(
     accountNamespace: String,
+    route: AppRoute,
     api: TravelDataApi,
     exploreStore: ExploreStateStore,
     content: @Composable () -> Unit,
 ) {
-    val controller = remember(accountNamespace) { InkInMomentController() }
+    val controller = remember(accountNamespace, route) { InkInMomentController() }
     CompositionLocalProvider(LocalInkInMoment provides controller) {
         content()
         InkInMomentOverlay(controller = controller, api = api, exploreStore = exploreStore)
