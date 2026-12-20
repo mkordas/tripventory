@@ -647,8 +647,22 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val stateRoute = "**/api/v1/explore/state"
         val held = mutableListOf<com.microsoft.playwright.Route>()
         var stateReleased = false
+        fun releaseEmptyHistory(route: com.microsoft.playwright.Route) {
+            val response = route.fetch()
+            assertTrue(response.status() == 200, "The seeded Explore state endpoint must respond successfully")
+            val state = JsonParser.parseString(response.text()).asJsonObject
+            check(state.get("places").isJsonArray) { "Explore state response must have a places array" }
+            // Keep the real catalogue edition and revision. This test needs a known
+            // empty history after release, regardless of parallel smoke fixtures.
+            state.add("places", com.google.gson.JsonArray())
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                .setResponse(response).setHeaders(headers).setBody(state.toString()))
+        }
         page.route(stateRoute) { route ->
-            if (stateReleased) route.resume() else held += route
+            if (stateReleased) releaseEmptyHistory(route) else held += route
         }
         try {
             page.navigate("$webBaseUrl/#/explore")
@@ -668,7 +682,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             stateReleased = true
             val pending = held.toList()
             held.clear()
-            pending.forEach { it.resume() }
+            pending.forEach(::releaseEmptyHistory)
             assertThat(surprise).isEnabled()
             assertThat(nearby).containsText("Closest unvisited place")
             captureEvidence("explore-around-granted-wide")
