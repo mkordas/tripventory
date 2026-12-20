@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:493": {
-      "owner": "dot-productivity-20261220-0348",
-      "key": "pr:493",
-      "operation": "replace stale claim-only PR summary",
-      "expectedHead": "30a53e989c8de785ab91fdddf4df447cd6e6e0cd",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T02:48:39.336Z",
-      "leaseUntil": "2026-12-20T03:08:39.336Z"
-    }
-  }
+  "leases": {}
 }
