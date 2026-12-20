@@ -12,7 +12,9 @@ data class ExtractedFlight(
     val arrivalDate: String? = null,
     val departureTime: String? = null,
     val arrivalTime: String? = null,
-    val confidence: Double? = null
+    val confidence: Double? = null,
+    /** Given names as read from the text; used in memory only until the server applies [io.tripventory.shared.domain.NameMatchPolicy]. */
+    val passengerNames: List<String> = emptyList()
 )
 
 data class ExtractedVisit(

@@ -1,6 +1,7 @@
 package io.tripventory.intelligence.application
 
 import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.visits.domain.VisitDatePrecision
 import java.time.Instant
@@ -62,10 +63,16 @@ data class StagedProposal(
     val source: ProposalSource,
     val confidence: Double?,
     val details: ProposalDetails,
-    val createdAt: Instant
+    val createdAt: Instant,
+    /** TV-354: in-memory name comparison result only; traveller names are never stored. */
+    val passengerNameVerdict: NameMatchVerdict? = null
 ) {
-    val needsPassengerNameConfirmation: Boolean
+    private val passengerFlow: Boolean
         get() = source == ProposalSource.BOOKING || details is FlightProposal
+
+    /** True when the user must answer before this proposal can be confirmed. */
+    val needsPassengerNameConfirmation: Boolean
+        get() = passengerFlow && passengerNameVerdict != NameMatchVerdict.MATCH
 }
 
 data class ProposalReview(

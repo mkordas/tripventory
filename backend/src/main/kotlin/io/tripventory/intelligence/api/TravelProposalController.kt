@@ -148,6 +148,7 @@ class TravelProposalController(
                 !it.yearUnknown && !it.dayUnknown && !it.dateUnknown && it.departure == null && it.arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))
             } == true,
             needsPassengerNameConfirmation = proposal.needsPassengerNameConfirmation,
+            passengerNameVerdict = proposal.passengerNameVerdict?.name,
             overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString)
         )
     }

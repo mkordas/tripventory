@@ -90,4 +90,8 @@ object UiTextDiscovery {
     const val PROPOSAL_FLIGHTS_FAILED = "discovery.proposal_flights_failed"
     const val PROPOSAL_FLIGHTS_NEED_DATE = "discovery.proposal_flights_need_date"
     const val PROPOSAL_FLIGHTS_USE = "discovery.proposal_flights_use"
+    const val PROPOSAL_BOOKED_FOR_YOU = "discovery.proposal_booked_for_you"
+    const val PROPOSAL_PASSENGER_OTHER = "discovery.proposal_passenger_other"
+    const val PROPOSAL_PASSENGER_UNKNOWN = "discovery.proposal_passenger_unknown"
+    const val PROPOSAL_PASSENGER_YES = "discovery.proposal_passenger_yes"
 }

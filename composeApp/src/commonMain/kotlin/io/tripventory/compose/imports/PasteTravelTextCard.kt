@@ -385,26 +385,58 @@ private fun ProposalReviewCard(
                     color = if (proposal.needsTimes && !timesOk) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            when (proposal.passengerNameVerdict) {
+                "MATCH" -> Text(
+                    strings.text(UiTextDiscovery.PROPOSAL_BOOKED_FOR_YOU),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("travel-proposal-passenger-match")
+                )
+                "OTHER_NAME" -> Text(
+                    strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_OTHER),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("travel-proposal-passenger-other")
+                )
+                "NO_NAME" -> if (proposal.needsPassengerNameConfirmation) {
+                    Text(
+                        strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_UNKNOWN),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("travel-proposal-passenger-unknown")
+                    )
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    enabled = timesOk && dateOk,
-                    modifier = Modifier.testTag("travel-proposal-confirm"),
-                    onClick = {
-                        onConfirm(
-                            ConfirmProposalRequestDto(
-                                passengerNameMatches = true,
-                                originAirportId = originId.takeIf { isFlight && it != proposal.originOptions.firstOrNull()?.id },
-                                destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
-                                departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
-                                arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
-                                flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
-                                year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
-                                date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown },
-                                arrivalDate = arrivalDate.takeIf { isFlight && arrivalTime.isNotBlank() }
-                            )
-                        )
-                    }
-                ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
+                val passengerMatches: Boolean? = when {
+                    proposal.passengerNameVerdict == "MATCH" -> null
+                    proposal.needsPassengerNameConfirmation -> true
+                    else -> null
+                }
+                fun confirm(passenger: Boolean?) = onConfirm(
+                    ConfirmProposalRequestDto(
+                        passengerNameMatches = passenger,
+                        originAirportId = originId.takeIf { isFlight && it != proposal.originOptions.firstOrNull()?.id },
+                        destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
+                        departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
+                        arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
+                        flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
+                        year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
+                        date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown },
+                        arrivalDate = arrivalDate.takeIf { isFlight && arrivalTime.isNotBlank() }
+                    )
+                )
+                if (proposal.needsPassengerNameConfirmation) {
+                    Button(
+                        enabled = timesOk && dateOk,
+                        modifier = Modifier.testTag("travel-proposal-passenger-yes"),
+                        onClick = { confirm(true) }
+                    ) { Text(strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_YES)) }
+                } else {
+                    Button(
+                        enabled = timesOk && dateOk,
+                        modifier = Modifier.testTag("travel-proposal-confirm"),
+                        onClick = { confirm(passengerMatches) }
+                    ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
+                }
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("travel-proposal-dismiss")) { Text(strings.text(UiTextDiscovery.ACTION_DISMISS)) }
             }
         }

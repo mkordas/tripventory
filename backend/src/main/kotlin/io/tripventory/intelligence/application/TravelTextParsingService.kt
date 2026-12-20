@@ -3,7 +3,10 @@ package io.tripventory.intelligence.application
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.shared.domain.NameMatchPolicy
+import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
@@ -26,7 +29,8 @@ class TravelTextParsingService(
     private val extractor: ObjectProvider<TravelTextExtractor>,
     private val airports: HistoricalAirportResolver,
     private val staging: ProposalVerificationService,
-    private val catalogue: JdbcStagedProposalRepository
+    private val catalogue: JdbcStagedProposalRepository,
+    private val profiles: UserProfileService
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(TravelTextParsingService::class.java)
 
@@ -45,15 +49,17 @@ class TravelTextParsingService(
         var skipped = 0
         val skippedLabels = mutableListOf<String>()
         val staged = mutableListOf<ProposalReview>()
+        val profileFirstName = profiles.get(userId).firstName
         // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
-        fun stage(details: ProposalDetails?, confidence: Double?, label: String) {
+        fun stage(details: ProposalDetails?, confidence: Double?, label: String, passengerNames: List<String> = emptyList()) {
             if (details == null) {
                 skippedLabels += label
                 log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
             if (details in alreadyStaged) return
             try {
-                staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
+                val verdict = passengerNameVerdict(source, details, profileFirstName, passengerNames)
+                staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 }, verdict)
                 alreadyStaged += details
             } catch (error: IllegalArgumentException) {
                 // Only the verifier's reason is logged, never the pasted text.
@@ -63,7 +69,7 @@ class TravelTextParsingService(
             }
         }
         val flights = extracted.flights.map { it to flightDetails(it) }
-        flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight)) }
+        flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight), flight.passengerNames) }
         // A flight's own origin and destination cities are not separate visits, whatever the model lists.
         val flightAirports = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }
         val flightCities = (flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
@@ -72,6 +78,17 @@ class TravelTextParsingService(
             if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
         }
         return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), extracted.transcript)
+    }
+
+    private fun passengerNameVerdict(
+        source: ProposalSource,
+        details: ProposalDetails,
+        profileFirstName: String?,
+        passengerNames: List<String>
+    ): NameMatchVerdict? {
+        if (source != ProposalSource.BOOKING && details !is FlightProposal) return null
+        val names = passengerNames.takeIf { details is FlightProposal } ?: emptyList()
+        return NameMatchPolicy.verdict(profileFirstName, names)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {

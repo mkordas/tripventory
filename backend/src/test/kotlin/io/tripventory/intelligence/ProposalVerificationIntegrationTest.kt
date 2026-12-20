@@ -8,6 +8,7 @@ import io.tripventory.intelligence.application.FlightProposal
 import io.tripventory.intelligence.application.PassengerNameConfirmation
 import io.tripventory.intelligence.application.ProposalSource
 import io.tripventory.intelligence.application.ProposalVerificationService
+import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.intelligence.application.TripProposal
 import io.tripventory.intelligence.application.VisitProposal
 import io.tripventory.shared.domain.TravelMode
@@ -108,7 +109,7 @@ class ProposalVerificationIntegrationTest {
     @Test
     fun `booking confirmation requires the owner and an explicit matching passenger name`() {
         val visit = VisitProposal(city, VisitDatePrecision.EXACT_DAY, date, date)
-        val id = service.stage(user, visit, ProposalSource.BOOKING, 1.0).proposal.id
+        val id = service.stage(user, visit, ProposalSource.BOOKING, 1.0, NameMatchVerdict.NO_NAME).proposal.id
         assertFailsWith<IllegalTransactionStateException> {
             service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES)
         }
@@ -129,6 +130,32 @@ class ProposalVerificationIntegrationTest {
         transaction.execute { service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES) }
         assertTrue(service.listForReview(user).isEmpty())
         assertEquals(0, activityCount(user))
+    }
+
+    @Test
+    fun `matched passenger verdict confirms without an explicit yes`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.MATCH).proposal.id
+        transaction.execute { tx ->
+            assertEquals(flight, service.takeForConfirmation(user, id).details)
+            tx.setRollbackOnly()
+        }
+        assertEquals(id, service.listForReview(user).single().proposal.id)
+    }
+
+    @Test
+    fun `staging persists only the passenger verdict not traveller names`() {
+        jdbc.update("UPDATE app_user SET first_name = ?, first_name_source = 'USER' WHERE id = ?", "Łukasz", user)
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.OTHER_NAME).proposal.id
+        val row = jdbc.queryForMap(
+            "SELECT details::text AS details, passenger_name_verdict FROM import_staging_proposal WHERE id = ?",
+            id
+        )
+        assertEquals("OTHER_NAME", row["passenger_name_verdict"])
+        val blob = row["details"].toString()
+        assertTrue("Łukasz" !in blob)
+        assertTrue("Łucja" !in blob)
     }
 
     @Test
