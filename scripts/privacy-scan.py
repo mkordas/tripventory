@@ -29,7 +29,8 @@ ALLOW_PATH = "scripts/privacy-scan-allow.txt"
 SELF_EXEMPT = {"scripts/tests/test_privacy_scan.py"}
 
 RESERVED_DOMAIN = re.compile(r"(?i)(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$")
-SEPARATOR = r"(?:[\s:=#/.,;*<>`'\"‘’‚“”„«»\[\](){}_+|\-–—\u200b])"
+# "_" and "-" join identifiers (PNR_TABLE2, PNR-COUNT3), so they are not separators here.
+SEPARATOR = r"(?:[\s:=#/.,;*<>`'\"‘’‚“”„«»\[\](){}+|–—\u200b])"
 LABEL = r"(?:reference|ref|code|locator|confirmation|booking|number|numer|kod|no|nr|is|record|reservation|rezerwacji|rezerwacja)"
 PNR_CONTEXT = (
     r"(?:PNR|(?:booking|confirmation|reservation|rezerwacji|record)" + SEPARATOR + r"+"
@@ -57,7 +58,7 @@ def is_allowed(value, rules):
     return any(rule.fullmatch(value) for rule in rules)
 
 
-ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
+ZERO_WIDTH = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
 UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
@@ -81,7 +82,9 @@ def scan_line(text, rules):
     for match in EMAIL.finditer(text):
         value = match.group(0)
         # Kotlin qualifiers such as this@Class and super@Class are not addresses.
-        if match.group(1) in KOTLIN_QUALIFIERS or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
+        # Kotlin qualifiers (this@Class) have a capitalised class name after "@"; "this@gmail.com" is still flagged.
+        qualifier = match.group(1) in KOTLIN_QUALIFIERS and match.group(2)[:1].isupper()
+        if qualifier or RESERVED_DOMAIN.search(match.group(2)) or is_allowed(value, rules):
             continue
         found.append(("email", value))
     for match in PNR.finditer(text):
@@ -145,8 +148,23 @@ def run(repo, *args):
     return result.stdout.decode("utf-8", errors="replace")
 
 
+def check_complete(repo, base):
+    """Fail closed on a shallow clone whose boundary lies inside base..HEAD: commits beyond it would go unseen."""
+    shallow = git(repo, "rev-parse", "--git-path", "shallow")
+    if shallow.returncode:
+        return
+    path = Path(shallow.stdout.decode("utf-8", errors="replace").strip())
+    path = path if path.is_absolute() else repo / path
+    if not path.exists():
+        return
+    boundary = set(path.read_text(encoding="utf-8").split())
+    if boundary & set(run(repo, "rev-list", f"{base}..HEAD").split()):
+        raise RuntimeError("history is incomplete for base..HEAD; fetch deeper before scanning")
+
+
 def scan_history(repo, base, rules):
     """Return (location, kind, value_length) for every finding in commit messages and added lines of base..HEAD."""
+    check_complete(repo, base)
     findings = []
     messages = run(repo, "log", "--format=%H%x00%B%x00", f"{base}..HEAD").split("\x00")
     for index in range(0, len(messages) - 1, 2):
@@ -163,7 +181,8 @@ def scan_history(repo, base, rules):
         if path in SELF_EXEMPT:
             continue
         for kind, value in scan_line(text, rules):
-            findings.append((f"commit {commit[:12]} {path}:{number}", kind, len(value)))
+            # The path is not printed: it can carry the same value as the content.
+            findings.append((f"commit {commit[:12]} line {number}", kind, len(value)))
     # File names are content too: a personal value in a path is reported.
     names = run(repo, "log", "--no-renames", "--name-only", "--format=COMMIT %H", f"{base}..HEAD")
     commit = None

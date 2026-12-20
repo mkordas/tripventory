@@ -63,7 +63,7 @@ class BookingReferenceTests(unittest.TestCase):
                 self.assertEqual([], kinds(text))
 
     def test_real_looking_references_are_flagged_in_every_form(self):
-        cases = ["PNR 7K2QX9", "PNR booking 4NX7QZ", "PNR_4NX7QZ", "PNR:[4NX7QZ]", "PNR%3A4NX7QZ",
+        cases = ["PNR 7K2QX9", "PNR booking 4NX7QZ", "PNR:[4NX7QZ]", "PNR%3A4NX7QZ",
                  "PNR „4NX7QZ”", "PNR «4NX7QZ»", "PNR ‘4NX7QZ’", "pnr reference 4nx7qz", "PNR.4NX7QZ",
                  "PNR,4NX7QZ", "PNR; 4NX7QZ", "PNR<4NX7QZ>", "PNR%7C4NX7QZ", "PNR%2C4NX7QZ",
                  "PNR\u200b4NX7QZ", "PNR–4NX7QZ", "booking reference 4NX7QZ", "confirmation code 7K2QX9",
@@ -74,7 +74,7 @@ class BookingReferenceTests(unittest.TestCase):
                 self.assertEqual(["booking-reference"], kinds(text))
 
     def test_words_and_identifiers_without_digits_are_not_treated_as_references(self):
-        for text in ["PNR CHANGE", "PNR_HEADER", "PNR_REFERENCE_LENGTH", "pnr change"]:
+        for text in ["PNR CHANGE", "PNR_HEADER", "PNR_REFERENCE_LENGTH", "pnr change", "PNR_TABLE2", "PNR-COUNT3"]:
             with self.subTest(text=text):
                 self.assertEqual([], kinds(text))
 
@@ -175,7 +175,7 @@ class EndToEndTests(unittest.TestCase):
         findings = privacy_scan.scan_history(repo, "base-ref", RULES)
         self.assertEqual(1, len(findings))
         location, kind, _ = findings[0]
-        self.assertIn("fixture.txt:1", location)
+        self.assertIn("line 1", location)
         self.assertEqual("email", kind)
 
     def test_an_intermediate_commit_is_scanned_even_if_a_later_commit_removes_the_value(self):
@@ -220,7 +220,87 @@ class EndToEndTests(unittest.TestCase):
 
     def test_kotlin_qualifiers_are_not_addresses(self):
         self.assertEqual([], kinds("return this@MainActivity.foo()"))
+        self.assertEqual(["email"], kinds("write to this@gmail.com"))
         self.assertEqual([], kinds("super@Owner.bar"))
+
+    def test_a_value_added_and_removed_on_a_nested_merge_is_still_reported(self):
+        repo = pathlib.Path(tempfile.mkdtemp())
+        self._git(repo, "init", "-q", "-b", "main")
+        (repo / "a.txt").write_text("base\n")
+        self._git(repo, "add", "a.txt")
+        self._git(repo, "commit", "-q", "-m", "base")
+        self._git(repo, "branch", "-q", "base-ref")
+        self._git(repo, "checkout", "-q", "-b", "outer")
+        self._git(repo, "checkout", "-q", "-b", "inner")
+        (repo / "inner.txt").write_text("jan@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "inner.txt")
+        self._git(repo, "commit", "-q", "-m", "add in inner")
+        (repo / "inner.txt").write_text("clean\n")
+        self._git(repo, "add", "inner.txt")
+        self._git(repo, "commit", "-q", "-m", "remove in inner")
+        self._git(repo, "checkout", "-q", "outer")
+        self._git(repo, "merge", "-q", "--no-ff", "-m", "merge inner", "inner")
+        self._git(repo, "checkout", "-q", "main")
+        self._git(repo, "merge", "-q", "--no-ff", "-m", "merge outer", "outer")
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+
+    def test_a_value_introduced_only_by_a_merge_resolution_is_reported(self):
+        repo = pathlib.Path(tempfile.mkdtemp())
+        self._git(repo, "init", "-q", "-b", "main")
+        (repo / "f.txt").write_text("base\n")
+        self._git(repo, "add", "f.txt")
+        self._git(repo, "commit", "-q", "-m", "base")
+        self._git(repo, "branch", "-q", "base-ref")
+        self._git(repo, "checkout", "-q", "-b", "side")
+        (repo / "f.txt").write_text("side\n")
+        self._git(repo, "commit", "-q", "-am", "side")
+        self._git(repo, "checkout", "-q", "main")
+        (repo / "f.txt").write_text("main\n")
+        self._git(repo, "commit", "-q", "-am", "main")
+        merge = subprocess.run(["git", "merge", "-q", "--no-edit", "side"], cwd=repo, capture_output=True, check=False)
+        self.assertNotEqual(0, merge.returncode, "the merge must conflict for this test")
+        (repo / "f.txt").write_text("contact jan@" + REAL_DOMAIN + "\n")
+        self._git(repo, "add", "f.txt")
+        self._git(repo, "commit", "-q", "-m", "resolve")
+        self.assertEqual(["email"], [kind for _, kind, _ in privacy_scan.scan_history(repo, "base-ref", RULES)])
+
+    def test_a_personal_value_in_a_renamed_file_name_is_reported_without_printing_it(self):
+        repo = self._repo({"a.txt": "base\n"}, {"plain.txt": "clean\n"})
+        self._git(repo, "mv", "plain.txt", "jan@" + REAL_DOMAIN + ".txt")
+        self._git(repo, "commit", "-q", "-m", "rename")
+        result = self._cli(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("file name", result.stdout)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_a_value_in_a_file_path_and_content_is_reported_without_printing_the_path(self):
+        repo = self._repo({"a.txt": "base\n"}, {"notes/jan@" + REAL_DOMAIN + ".txt": "contact jan@" + REAL_DOMAIN + "\n"})
+        result = self._cli(repo)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("line 1 email", result.stdout)
+        self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_a_shallow_clone_whose_boundary_is_inside_the_range_fails_closed(self):
+        src = pathlib.Path(tempfile.mkdtemp())
+        self._git(src, "init", "-q", "-b", "main")
+        (src / "m.txt").write_text("m1\n")
+        self._git(src, "add", "m.txt")
+        self._git(src, "commit", "-q", "-m", "m1")
+        self._git(src, "checkout", "-q", "-b", "pr")
+        for index in range(2, 6):
+            (src / "p.txt").write_text(f"p{index}\n")
+            self._git(src, "add", "p.txt")
+            self._git(src, "commit", "-q", "-m", f"p{index}")
+        self._git(src, "checkout", "-q", "main")
+        (src / "m.txt").write_text("m2\n")
+        self._git(src, "commit", "-q", "-am", "m2")
+        clone = pathlib.Path(tempfile.mkdtemp()) / "clone"
+        subprocess.run(["git", "clone", "-q", "--no-local", "--depth", "3", "--branch", "pr", f"file://{src}", str(clone)],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "+refs/heads/main:refs/remotes/origin/main"],
+                       cwd=clone, check=True, capture_output=True)
+        result = self._cli(clone, base="origin/main")
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
 
     def test_commit_messages_are_scanned(self):
         repo = self._repo({"a.txt": "base\n"}, {"__message__": "fix for jan@" + REAL_DOMAIN, "a.txt": "x\n"})
@@ -248,7 +328,7 @@ class EndToEndTests(unittest.TestCase):
         result = self._cli(repo)
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertIn("FAIL privacy commit ", result.stdout)
-        self.assertIn("fixture.txt:1 email", result.stdout)
+        self.assertIn("line 1 email", result.stdout)
         self.assertNotIn("kowalski", result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
 
