@@ -99,9 +99,14 @@ internal class InkInMomentController {
         val known = (queue + events).map { it.placeId }.toSet()
         if (event.placeId in known) return
         if (visible) {
-            queue += event
-            if (summaryMode) {
-                events = events + event
+            when {
+                summaryMode -> events = events + event
+                animationDone && !undoBusy -> {
+                    val merged = events + queue + event
+                    queue.clear()
+                    begin(merged)
+                }
+                else -> queue += event
             }
             return
         }
@@ -127,7 +132,12 @@ internal class InkInMomentController {
     }
 
     fun dismiss() {
+        val pending = queue.toList()
         queue.clear()
+        if (pending.isNotEmpty()) {
+            begin(pending)
+            return
+        }
         events = emptyList()
         visible = false
         summaryMode = false

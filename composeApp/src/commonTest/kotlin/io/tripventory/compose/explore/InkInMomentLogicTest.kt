@@ -42,4 +42,38 @@ class InkInMomentLogicTest {
         assertTrue(controller.summaryMode)
         assertEquals(2, controller.events.size)
     }
+
+    @Test
+    fun `a late arrival joins the completed moment without replaying on Continue`() {
+        val controller = InkInMomentController()
+        val first = InkInEvent("a", "Alpha", null, "PARK", "v1", "act1", "2024")
+        controller.enqueue(first)
+        controller.onAnimationComplete()
+        controller.enqueue(first.copy(placeId = "b", visitId = "v2"))
+        controller.enqueue(first.copy(placeId = "c", visitId = "v3"))
+
+        assertTrue(controller.summaryMode)
+        assertEquals(listOf("a", "b", "c"), controller.events.map { it.placeId })
+        controller.dismiss()
+        assertFalse(controller.visible)
+        assertTrue(controller.events.isEmpty())
+    }
+
+    @Test
+    fun `a receipt on the same route during Undo survives dismissal of the old visit`() {
+        val controller = InkInMomentController()
+        val first = InkInEvent("a", "Alpha", null, "PARK", "v1", "act1", "2024")
+        controller.enqueue(first)
+        controller.onAnimationComplete()
+        controller.markUndoBusy(true)
+        controller.enqueue(first.copy(placeId = "b", visitId = "v2"))
+        assertEquals(listOf("a"), controller.events.map { it.placeId })
+
+        controller.dismiss()
+        controller.markUndoBusy(false)
+        assertTrue(controller.visible)
+        assertFalse(controller.summaryMode)
+        assertFalse(controller.animationDone)
+        assertEquals(listOf("b"), controller.events.map { it.placeId })
+    }
 }
