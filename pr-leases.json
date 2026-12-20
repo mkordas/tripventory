@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-deep-experience-read-contract-and-order-1797779008202",
-      "key": "pr:505",
-      "operation": "deep-experience-read-contract-and-order",
-      "expectedHead": "b73e4ca2e13c12fd61dbe50872081c13416b304f",
-      "baseHead": "ef86eee6427492c910b06744ccae39fd4ff5d3d9",
-      "acquiredAt": "2026-12-20T15:03:30.077Z",
-      "leaseUntil": "2026-12-20T15:23:30.077Z"
-    }
-  }
+  "leases": {}
 }
