@@ -18,3 +18,10 @@ ALTER TABLE csv_import_batch ADD COLUMN file_times_confirmed_count INTEGER;
 
 ALTER TABLE csv_import_row ADD COLUMN flown_confirmed_at TIMESTAMPTZ;
 ALTER TABLE csv_import_row ADD COLUMN flown_confirmed_row_version BIGINT;
+
+CREATE TABLE csv_import_flight_confirmation (
+    batch_id UUID NOT NULL REFERENCES csv_import_batch(id) ON DELETE CASCADE,
+    confirmation_id UUID NOT NULL,
+    request_fingerprint VARCHAR(64) NOT NULL,
+    PRIMARY KEY (batch_id, confirmation_id)
+);

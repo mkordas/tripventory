@@ -15,7 +15,9 @@ import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.security.MessageDigest
 import java.time.Instant
+import java.util.HexFormat
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -29,6 +31,7 @@ data class ImportedFlightSelectedRow(
 )
 
 data class ImportedFlightConfirmFlownRequest(
+    val confirmationId: UUID,
     val rows: List<ImportedFlightSelectedRow> = emptyList(),
     val affirmFileTimes: ImportedFlightTimesAffirmation? = null,
     val expectedEligibleCount: Int? = null,
@@ -42,7 +45,12 @@ class ImportedFlightConfirmationService(
     private val confirmedChangeCapture: ConfirmedChangeCapture,
 ) {
     @Transactional
-    fun confirm(userId: UUID, batchId: UUID, request: ImportedFlightConfirmFlownRequest): ConfirmedChangeDto {
+    fun confirm(
+        userId: UUID,
+        batchId: UUID,
+        request: ImportedFlightConfirmFlownRequest,
+        now: Instant = Instant.now(),
+    ): ConfirmedChangeDto {
         require(request.rows.isEmpty() || request.affirmFileTimes == null) {
             "Choose either selected rows or all past file times"
         }
@@ -54,14 +62,57 @@ class ImportedFlightConfirmationService(
             if (request.rows.map { it.activityId }.distinct().size != request.rows.size) {
                 throw ConflictException("Each flight can be selected only once")
             }
-            return confirmSelected(userId, batchId, request.rows)
+            require(request.expectedEligibleCount == null) { "The eligible count applies only to all past file times" }
+        } else {
+            val count = requireNotNull(request.expectedEligibleCount) { "The expected eligible flight count is required" }
+            require(count >= 0) { "The expected eligible flight count must be non-negative" }
         }
 
-        val expectedCount = requireNotNull(request.expectedEligibleCount) {
-            "The expected eligible flight count is required"
+        flightRepository.lockUserTimeline(userId)
+        lockBatch(userId, batchId)
+        val fingerprint = fingerprintRequest(request)
+        val previous = jdbc.queryForList(
+            "SELECT request_fingerprint FROM csv_import_flight_confirmation WHERE batch_id = ? AND confirmation_id = ?",
+            String::class.java, batchId, request.confirmationId,
+        ).singleOrNull()
+        if (previous != null) {
+            if (previous != fingerprint) throw ConflictException("This confirmation ID was already used for a different request")
+            return ConfirmedChangeDto()
         }
-        require(expectedCount >= 0) { "The expected eligible flight count must be non-negative" }
-        return confirmAllPast(userId, batchId, expectedCount)
+
+        val result = if (request.rows.isNotEmpty()) confirmSelected(userId, batchId, request.rows)
+        else confirmAllPast(userId, batchId, requireNotNull(request.expectedEligibleCount), now)
+        jdbc.update(
+            "INSERT INTO csv_import_flight_confirmation (batch_id, confirmation_id, request_fingerprint) VALUES (?, ?, ?)",
+            batchId, request.confirmationId, fingerprint,
+        )
+        return result
+    }
+
+    private fun fingerprintRequest(request: ImportedFlightConfirmFlownRequest): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        fun add(value: String) {
+            val bytes = value.toByteArray(Charsets.UTF_8)
+            digest.update(bytes.size.toString().toByteArray(Charsets.UTF_8))
+            digest.update(':'.code.toByte())
+            digest.update(bytes)
+        }
+        if (request.rows.isEmpty()) {
+            add(requireNotNull(request.affirmFileTimes).name)
+            add(request.expectedEligibleCount.toString())
+        } else {
+            add("SELECTED")
+            request.rows.sortedBy { it.activityId }.forEach { row ->
+                add(row.activityId.toString())
+                add(row.rowVersion.toString())
+                for (time in listOf(row.actualDeparture, row.actualArrival)) {
+                    add(time.localDateTime)
+                    add(time.timeZoneId)
+                    add(time.utcOffset)
+                }
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest())
     }
 
     private fun confirmSelected(
@@ -69,19 +120,11 @@ class ImportedFlightConfirmationService(
         batchId: UUID,
         selections: List<ImportedFlightSelectedRow>,
     ): ConfirmedChangeDto {
-        flightRepository.lockUserTimeline(userId)
-        lockBatch(userId, batchId)
         val rows = loadRows(userId, batchId, selections.map { it.activityId })
         val selectionById = selections.associateBy { it.activityId }
         val missing = selections.map { it.activityId } - rows.map { it.activityId }.toSet()
         if (missing.isNotEmpty()) {
             throw ConflictException("Selected flights must all belong to this import batch")
-        }
-
-        val retries = rows.filter { isSelectedRetry(it, selectionById.getValue(it.activityId)) }
-        if (retries.size == rows.size) return ConfirmedChangeDto()
-        if (retries.isNotEmpty()) {
-            throw ConflictException("The selected flights changed. Refresh the import before confirming them.")
         }
 
         rows.forEach { row ->
@@ -116,12 +159,7 @@ class ImportedFlightConfirmationService(
         )
     }
 
-    private fun confirmAllPast(userId: UUID, batchId: UUID, expectedCount: Int): ConfirmedChangeDto {
-        flightRepository.lockUserTimeline(userId)
-        val batch = lockBatch(userId, batchId)
-        if (batch.fileTimesConfirmedCount == expectedCount) return ConfirmedChangeDto()
-
-        val now = Instant.now()
+    private fun confirmAllPast(userId: UUID, batchId: UUID, expectedCount: Int, now: Instant): ConfirmedChangeDto {
         val rows = loadRows(userId, batchId, null)
         val unconfirmed = rows.filter { it.current.status == FlightStatus.UNCONFIRMED && !it.deleted && !it.softDeleted }
         val incomplete = unconfirmed.filter { !it.complete }
@@ -224,11 +262,6 @@ class ImportedFlightConfirmationService(
         }
     }
 
-    private fun isSelectedRetry(row: ImportedFlightRow, selection: ImportedFlightSelectedRow) =
-        row.csvRowVersion == selection.rowVersion + 1 &&
-            row.confirmedRowVersion == selection.rowVersion &&
-            row.current.status == FlightStatus.COMPLETED
-
     private fun flightFact(
         row: ImportedFlightRow,
         departureLocal: LocalDateTime,
@@ -252,19 +285,11 @@ class ImportedFlightConfirmationService(
         )
     }
 
-    private fun lockBatch(userId: UUID, batchId: UUID): BatchConfirmationState =
-        jdbc.query(
-            """SELECT file_times_confirmed_at, file_times_confirmed_count
-               FROM csv_import_batch
-              WHERE id = ? AND user_id = ? FOR UPDATE""".trimIndent(),
-            { rs, _ ->
-                BatchConfirmationState(
-                    rs.getTimestamp(1)?.toInstant(),
-                    rs.getObject(2) as Int?,
-                )
-            },
-            batchId, userId
-        ).firstOrNull() ?: throw NotFoundException("Import batch was not found")
+    private fun lockBatch(userId: UUID, batchId: UUID): UUID =
+        jdbc.queryForList(
+            "SELECT id FROM csv_import_batch WHERE id = ? AND user_id = ? FOR UPDATE",
+            UUID::class.java, batchId, userId,
+        ).singleOrNull() ?: throw NotFoundException("Import batch was not found")
 
     private fun loadRows(
         userId: UUID,
@@ -278,7 +303,7 @@ class ImportedFlightConfirmationService(
         return jdbc.query(
             """SELECT r.row_number, r.row_version, r.committed_activity_id,
                       r.departure_local, r.departure_zone, r.departure_offset, r.arrival_local,
-                      r.arrival_zone, r.arrival_offset, r.flown_confirmed_row_version,
+                      r.arrival_zone, r.arrival_offset,
                       f.origin_airport_id, f.destination_airport_id,
                       f.flight_status, f.actual_departure_at, f.actual_arrival_at,
                       f.actual_aircraft_registration, f.actual_destination_airport_id,
@@ -306,7 +331,6 @@ class ImportedFlightConfirmationService(
                     arrivalLocal = rs.getObject("arrival_local", LocalDateTime::class.java),
                     arrivalZone = rs.getString("arrival_zone"),
                     arrivalOffset = rs.getString("arrival_offset"),
-                    confirmedRowVersion = rs.getLong("flown_confirmed_row_version"),
                     originAirportId = rs.getObject("origin_airport_id", UUID::class.java),
                     destinationAirportId = rs.getObject("destination_airport_id", UUID::class.java),
                     deleted = rs.getTimestamp("deleted_at") != null,
@@ -329,11 +353,6 @@ class ImportedFlightConfirmationService(
         )
     }
 
-    private data class BatchConfirmationState(
-        val fileTimesConfirmedAt: Instant?,
-        val fileTimesConfirmedCount: Int?,
-    )
-
     private data class ImportedFlightRow(
         val rowNumber: Int,
         val csvRowVersion: Long,
@@ -344,7 +363,6 @@ class ImportedFlightConfirmationService(
         val arrivalLocal: LocalDateTime?,
         val arrivalZone: String?,
         val arrivalOffset: String?,
-        val confirmedRowVersion: Long,
         val originAirportId: UUID,
         val destinationAirportId: UUID,
         val deleted: Boolean,

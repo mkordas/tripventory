@@ -271,6 +271,7 @@ class FlightCsvImportIntegrationTest {
             userId,
             preview.batchId,
             ImportedFlightConfirmFlownRequest(
+                confirmationId = UUID.randomUUID(),
                 affirmFileTimes = ImportedFlightTimesAffirmation.ALL_PAST,
                 expectedEligibleCount = 5000,
             ),
@@ -298,6 +299,7 @@ class FlightCsvImportIntegrationTest {
         assertEquals(2, rows.size)
 
         val request = ImportedFlightConfirmFlownRequest(
+            confirmationId = UUID.randomUUID(),
             rows = rows.map { (rowNumber, rowVersion, activityId) ->
                 ImportedFlightSelectedRow(
                     activityId = activityId,
@@ -322,6 +324,10 @@ class FlightCsvImportIntegrationTest {
         val retry = confirmations.confirm(userId, batchId, request)
         assertEquals(ConfirmedChangeDto(), retry)
         assertFailsWith<ConflictException> {
+            val changed = request.rows.first().copy(actualArrival = FlightMomentInput("2025-08-01T11:30", "UTC", "+00:00"))
+            confirmations.confirm(userId, batchId, request.copy(rows = listOf(changed) + request.rows.drop(1)))
+        }
+        assertFailsWith<ConflictException> {
             confirmations.confirm(userId, batchId, request.copy(rows = request.rows.map { it.copy(rowVersion = it.rowVersion - 1) }))
         }
 
@@ -337,6 +343,7 @@ class FlightCsvImportIntegrationTest {
                 userId,
                 overlapBatch,
                 ImportedFlightConfirmFlownRequest(
+                    confirmationId = UUID.randomUUID(),
                     rows = overlapRows.map { (rowNumber, rowVersion, activityId) ->
                         ImportedFlightSelectedRow(
                             activityId = activityId,
@@ -376,6 +383,7 @@ class FlightCsvImportIntegrationTest {
         ).joinToString("\n")
         val batchId = imports.commit(userId, imports.preview(userId, csv).batchId).batchId
         val wrongCount = ImportedFlightConfirmFlownRequest(
+            confirmationId = UUID.randomUUID(),
             affirmFileTimes = ImportedFlightTimesAffirmation.ALL_PAST,
             expectedEligibleCount = 1,
         )
@@ -437,6 +445,29 @@ class FlightCsvImportIntegrationTest {
     }
 
     @Test
+    fun `a newly eligible cohort with the same count requires a distinct confirmation`() {
+        val csv = listOf(
+            header,
+            "LO851,KRK,FRA,2025-10-01T08:00,Europe/Warsaw,+02:00,2025-10-01T09:40,Europe/Berlin,+02:00",
+            "LO852,FRA,CDG,2025-10-03T08:00,Europe/Berlin,+02:00,2025-10-03T09:30,Europe/Paris,+02:00",
+        ).joinToString("\n")
+        val batchId = imports.commit(userId, imports.preview(userId, csv).batchId).batchId
+        val first = ImportedFlightConfirmFlownRequest(
+            confirmationId = UUID.randomUUID(),
+            affirmFileTimes = ImportedFlightTimesAffirmation.ALL_PAST,
+            expectedEligibleCount = 1,
+        )
+        val beforeSecond = java.time.Instant.parse("2025-10-02T00:00:00Z")
+        val afterSecond = java.time.Instant.parse("2025-10-04T00:00:00Z")
+        assertEquals(1, confirmations.confirm(userId, batchId, first, beforeSecond).accepted)
+        assertEquals(0, confirmations.confirm(userId, batchId, first, afterSecond).accepted)
+        val next = first.copy(confirmationId = UUID.randomUUID())
+        assertEquals(1, confirmations.confirm(userId, batchId, next, afterSecond).accepted)
+        assertEquals(0, confirmations.confirm(userId, batchId, first, afterSecond).accepted)
+        assertEquals(0, confirmations.confirm(userId, batchId, next, afterSecond).accepted)
+    }
+
+    @Test
     fun `selected confirmation rejects duplicates foreign rows date-only rows cancelled rows and the row cap`() {
         val csv = listOf(
             header,
@@ -456,7 +487,7 @@ class FlightCsvImportIntegrationTest {
             confirmations.confirm(
                 userId,
                 batchId,
-                ImportedFlightConfirmFlownRequest(rows = listOf(duplicateSelection, duplicateSelection)),
+                ImportedFlightConfirmFlownRequest(confirmationId = UUID.randomUUID(), rows = listOf(duplicateSelection, duplicateSelection)),
             )
         }
 
@@ -471,6 +502,7 @@ class FlightCsvImportIntegrationTest {
                 userId,
                 batchId,
                 ImportedFlightConfirmFlownRequest(
+                    confirmationId = UUID.randomUUID(),
                     rows = listOf(
                         ImportedFlightSelectedRow(
                             activityId = foreignRow.third,
@@ -494,6 +526,7 @@ class FlightCsvImportIntegrationTest {
                 userId,
                 dateOnlyBatch,
                 ImportedFlightConfirmFlownRequest(
+                    confirmationId = UUID.randomUUID(),
                     rows = listOf(
                         ImportedFlightSelectedRow(
                             activityId = dateOnlyRow.third,
@@ -512,7 +545,7 @@ class FlightCsvImportIntegrationTest {
             FlightCorrectionCommand(expectedVersion = 0, status = FlightStatus.CANCELLED),
         )
         assertFailsWith<ConflictException> {
-            confirmations.confirm(userId, batchId, ImportedFlightConfirmFlownRequest(rows = listOf(duplicateSelection)))
+            confirmations.confirm(userId, batchId, ImportedFlightConfirmFlownRequest(confirmationId = UUID.randomUUID(), rows = listOf(duplicateSelection)))
         }
 
         val capDataRows = (0 until 101).map { index ->
@@ -526,6 +559,7 @@ class FlightCsvImportIntegrationTest {
                 userId,
                 capBatch,
                 ImportedFlightConfirmFlownRequest(
+                    confirmationId = UUID.randomUUID(),
                     rows = committedRows(capBatch).map { (rowNumber, rowVersion, activityId) ->
                         ImportedFlightSelectedRow(
                             activityId = activityId,

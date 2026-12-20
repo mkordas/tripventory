@@ -170,6 +170,7 @@ class FlightIcsImportIntegrationTest {
         val flown = controller.confirmFlown(
             preview.batchId,
             ImportedFlightConfirmFlownRequest(
+                confirmationId = UUID.randomUUID(),
                 affirmFileTimes = ImportedFlightTimesAffirmation.ALL_PAST,
                 expectedEligibleCount = 1,
             ),
