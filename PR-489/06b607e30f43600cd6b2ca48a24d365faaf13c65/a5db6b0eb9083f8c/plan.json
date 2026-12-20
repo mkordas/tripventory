@@ -1,7 +1,7 @@
 {
   "pr": 489,
-  "head": "426b26fb8599a85000e06f682c415154643e8c63",
-  "revision": "426b26fb8599a85000e06f682c415154643e8c63",
+  "head": "06b607e30f43600cd6b2ca48a24d365faaf13c65",
+  "revision": "06b607e30f43600cd6b2ca48a24d365faaf13c65",
   "spec": "auto",
   "views": [
     "flight-history-unavailable-wide",
@@ -28,5 +28,5 @@
     "flight-ics-retry-phone": "mobile",
     "flight-stay-retry-phone": "mobile"
   },
-  "key": "903c45d649a9a333"
+  "key": "a5db6b0eb9083f8c"
 }
