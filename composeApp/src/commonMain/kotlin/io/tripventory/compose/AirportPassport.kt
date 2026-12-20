@@ -323,6 +323,12 @@ private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiString
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Text(
+                            strings.text(UiTextAviation.AIRPORT_WEATHER_PRIVACY),
+                            modifier = Modifier.testTag("airport-passport-weather-privacy"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

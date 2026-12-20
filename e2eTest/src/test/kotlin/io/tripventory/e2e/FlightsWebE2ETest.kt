@@ -1371,6 +1371,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertEquals(0, details.getByText("Europe/Warsaw").count())
         assertEquals(0, details.getByText("Active", Page.GetByTextOptions().setExact(true)).count())
+        val weatherPrivacy = details.locator("#airport-passport-weather-privacy")
+        assertEquals(0, weatherPrivacy.count())
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
@@ -1417,7 +1419,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         details.getByText("Europe/Warsaw").waitFor()
         details.getByText("Active", Page.GetByTextOptions().setExact(true)).waitFor()
         details.getByText("50.0777, 19.7848").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
+            .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
         detailsToggle.clickCompose()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
 
         val takeoffChip = page.locator("#airport-passport-visit-takeoff")
         revealBelow(takeoffChip)
