@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:577": {
+      "owner": "dot-test-clear-exact-profile-request-1797774410240",
+      "key": "pr:577",
+      "operation": "test-clear-exact-profile-request",
+      "expectedHead": "f7e72912e8d5f3f4c38f5b0616c2d5200a276f45",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:46:51.877Z",
+      "leaseUntil": "2026-12-20T14:06:51.877Z"
+    }
+  }
 }
