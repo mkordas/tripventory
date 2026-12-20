@@ -1,0 +1,23 @@
+{
+  "pr": 582,
+  "head": "4c647226746cd642ff618c3529b38d0b6f258944",
+  "revision": "4c647226746cd642ff618c3529b38d0b6f258944",
+  "spec": "auto",
+  "views": [
+    "logbook-wide-dark",
+    "logbook-phone-dark",
+    "logbook-error-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "logbook-wide-dark": "desktop",
+    "logbook-phone-dark": "mobile",
+    "logbook-error-phone-dark": "mobile"
+  },
+  "merge": {
+    "revision": "e9cf8f18f47fce4f62cede64cddc76a5e3165ca4",
+    "base": "e1d59d42e4147024c91bac8f65555d130704faf2",
+    "run": 50625132947
+  },
+  "key": "a2194343da07f78f"
+}
