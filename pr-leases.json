@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "dot-visual-web-gpx-choice-evidence-1797786364671",
-      "key": "pr:516",
-      "operation": "visual-web-gpx-choice-evidence",
-      "expectedHead": "60c6a3df7a4267a71f063e77021800fabe5c16d6",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T17:06:06.744Z",
-      "leaseUntil": "2026-12-20T17:26:06.744Z"
-    }
-  }
+  "leases": {}
 }
