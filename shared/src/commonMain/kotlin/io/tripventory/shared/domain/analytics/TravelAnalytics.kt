@@ -8,6 +8,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSpan
 
 enum class AnalyticsStatus { NEW, REVISITED, FIRST_UNKNOWN, POSSIBLE, ALL }
 
+enum class AnalyticsItemKind { COUNTRY, AIRPORT, CITY, UNESCO, SIGHT, FLIGHT }
+
 enum class AnalyticsUnknownReason { CROSSES_START, UNDATED_SOURCE }
 
 enum class AnalyticsCoverageState { COMPLETE, PARTIAL, UNAVAILABLE }
@@ -76,7 +78,6 @@ sealed interface AnalyticsItem {
     val firstDay: LocalDate?
     val sortId: String
 }
-
 data class AnalyticsEntityItem(
     val entityId: String,
     val kind: AnalyticsKind,
@@ -84,7 +85,7 @@ data class AnalyticsEntityItem(
     val stays: Int,
     val staysAtLeast: Boolean,
     val movements: Int?,
-    val firstDay: LocalDate?,
+    override val firstDay: LocalDate?,
     val lastDay: LocalDate?,
     val unknownReason: AnalyticsUnknownReason?,
     val sourceRef: AnalyticsSource?,
@@ -133,10 +134,10 @@ object TravelAnalytics {
     fun items(
         facts: AnalyticsFacts,
         period: AnalyticsPeriod,
-        kind: AnalyticsKind,
+        kind: AnalyticsItemKind,
         status: AnalyticsStatus,
     ): List<AnalyticsItem> {
-        if (kind == AnalyticsKind.FLIGHT) {
+        if (kind == AnalyticsItemKind.FLIGHT) {
             val range = effectiveRange(facts, period)
             val duplicateIds = possibleDuplicateSegmentIds(
                 facts.flights.filter { flight ->
@@ -171,8 +172,16 @@ object TravelAnalytics {
         }
 
         val range = effectiveRange(facts, period)
+        val evidenceKind = when (kind) {
+            AnalyticsItemKind.FLIGHT -> return emptyList()
+            AnalyticsItemKind.COUNTRY -> AnalyticsKind.COUNTRY
+            AnalyticsItemKind.AIRPORT -> AnalyticsKind.AIRPORT
+            AnalyticsItemKind.CITY -> AnalyticsKind.CITY
+            AnalyticsItemKind.UNESCO -> AnalyticsKind.UNESCO
+            AnalyticsItemKind.SIGHT -> AnalyticsKind.SIGHT
+        }
         return facts.evidence
-            .filter { it.kind == kind }
+            .filter { it.kind == evidenceKind }
             .groupBy { it.entityId }
             .mapNotNull { (entityId, evidence) ->
                 val entityStatus = status(evidence, range, period) ?: return@mapNotNull null
@@ -182,10 +191,17 @@ object TravelAnalytics {
                     else -> entityStatus == status
                 }
                 if (!requested) return@mapNotNull null
-                entityItem(entityId, kind, evidence, entityStatus, range, period)
+                entityItem(entityId, evidenceKind, evidence, entityStatus, range, period)
             }
             .sortedWith(compareBy({ it.firstDay }, { it.sortId }))
     }
+
+    fun items(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+        kind: AnalyticsKind,
+        status: AnalyticsStatus,
+    ): List<AnalyticsItem> = items(facts, period, AnalyticsItemKind.valueOf(kind.name), status)
 
     private fun effectiveRange(
         facts: AnalyticsFacts,
@@ -275,6 +291,7 @@ object TravelAnalytics {
     private fun continentSummary(
         facts: AnalyticsFacts,
         range: WrappedRange?,
+        period: AnalyticsPeriod,
     ): AnalyticsContinents {
         val countries = facts.evidence
             .filter { it.kind == AnalyticsKind.COUNTRY }
@@ -462,7 +479,7 @@ object TravelAnalytics {
             crossing.isNotEmpty() -> crossing
             else -> evidence
         }
-        val datedSelected = selected.filterNotNullBy { it.span }
+        val datedSelected = selected.mapNotNull { it.span }
         val exactDays = inside.filter { it.exactDays }.mapNotNull { it.span }
         val coarse = inside.filter { it.span != null && !it.exactDays }
         val movements = if (kind == AnalyticsKind.AIRPORT) inside.size else null
@@ -482,7 +499,7 @@ object TravelAnalytics {
                 else -> null
             },
             sourceRef = selected.minWithOrNull(
-                compareBy<AnalyticsEvidence> { it.span?.start ?: LocalDate.MAX }
+                compareBy<AnalyticsEvidence> { it.span?.start ?: LocalDate(9999, 12, 31) }
                     .thenBy { it.source.kind }
                     .thenBy { it.source.id },
             )?.source,
@@ -511,6 +528,3 @@ object TravelAnalytics {
         return listOfNotNull(evidenceStart, flightStart).minOrNull()
     }
 }
-
-private fun <T : Any> List<T>.filterNotNullBy(selector: (T) -> WrappedSpan?): List<T> =
-    filter { selector(it) != null }

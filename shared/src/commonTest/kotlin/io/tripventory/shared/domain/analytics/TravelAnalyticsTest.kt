@@ -273,7 +273,7 @@ class TravelAnalyticsTest : FunSpec({
             ),
         )
         val summary = TravelAnalytics.summarize(facts, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
-        val rows = TravelAnalytics.items(facts, AnalyticsPeriod.Month(2024, 3), AnalyticsKind.FLIGHT, AnalyticsStatus.ALL)
+        val rows = TravelAnalytics.items(facts, AnalyticsPeriod.Month(2024, 3), AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL)
 
         assertEquals(2, summary.flights.count)
         assertEquals(1, summary.flights.possibleDuplicates)
