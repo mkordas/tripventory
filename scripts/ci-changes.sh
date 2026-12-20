@@ -31,6 +31,7 @@ while IFS= read -r f; do
     e2eTest/ci-shards.tsv|scripts/tests/test_e2e_shards.py) web=true ;;
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
+    scripts/e2e-run-metrics.py) web=true ;; # only Web E2E invokes this runner and reporter; the required changes job tests it
     scripts/tests/test_e2e_run_metrics.py) ;; # the required changes job always runs this exact suite
     scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     scripts/release-plan.sh) ;; # release-check owns the planner and runs its real fixture
