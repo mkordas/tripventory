@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:549": {
-      "owner": "dot-Verify malformed and missing preflight scope output-1797762834444",
-      "key": "pr:549",
-      "operation": "Verify malformed and missing preflight scope output",
-      "expectedHead": "5fdfd88e8722316876f8201f402ffcf81e6e7c2a",
-      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
-      "acquiredAt": "2026-12-20T10:33:56.205Z",
-      "leaseUntil": "2026-12-20T10:53:56.205Z"
-    }
-  }
+  "leases": {}
 }
