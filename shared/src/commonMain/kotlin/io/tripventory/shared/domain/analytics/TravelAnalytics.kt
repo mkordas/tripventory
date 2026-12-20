@@ -78,6 +78,7 @@ sealed interface AnalyticsItem {
     val firstDay: LocalDate?
     val sortId: String
 }
+
 data class AnalyticsEntityItem(
     val entityId: String,
     val kind: AnalyticsKind,
@@ -490,8 +491,8 @@ object TravelAnalytics {
             stays = exactDayRuns(exactDays) + coarse.size,
             staysAtLeast = coarse.isNotEmpty(),
             movements = movements,
-            firstDay = datedSelected.minOfOrNull { it.span.start },
-            lastDay = datedSelected.maxOfOrNull { it.span.end },
+            firstDay = datedSelected.minOfOrNull { it.start },
+            lastDay = datedSelected.maxOfOrNull { it.end },
             unknownReason = when {
                 entityStatus == AnalyticsStatus.FIRST_UNKNOWN -> AnalyticsUnknownReason.CROSSES_START
                 entityStatus == AnalyticsStatus.NEW && evidence.any { it.span == null } ->

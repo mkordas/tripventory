@@ -24,7 +24,7 @@ sealed class AnalyticsPeriod {
             require(month in 1..12) { "month outside 1..12" }
         }
 
-        override val key: String = "m$year-%02d".format(month)
+        override val key: String = "m$year-${month.toString().padStart(2, '0')}"
         override fun range(): WrappedRange {
             val first = LocalDate(year, month, 1)
             val last = if (month == 12) {
