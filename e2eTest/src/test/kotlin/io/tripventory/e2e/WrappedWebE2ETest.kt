@@ -21,19 +21,24 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `desktop Achievements has one page heading`() = verifySingleAchievementsHeading("awards-heading-wide")
+    fun `desktop Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-wide")
+    }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `phone Achievements has one page heading`() = verifySingleAchievementsHeading("awards-heading-phone")
+    fun `phone Achievements has one page heading`() = withFailureArtifact {
+        verifySingleAchievementsHeading()
+        captureEvidence("awards-heading-phone")
+    }
 
-    private fun verifySingleAchievementsHeading(view: String) = withFailureArtifact {
+    private fun verifySingleAchievementsHeading() {
         page.navigate("$webBaseUrl/#/achievements")
         val main = page.locator("#main-scroll-list")
         assertThat(main.locator("#achievements-page")).isVisible()
         assertThat(main.getByText("Achievements", Locator.GetByTextOptions().setExact(true))).hasCount(1)
-        captureEvidence(view)
     }
 
     @Test
