@@ -1,4 +1,68 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:587": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:587",
+      "operation": "adversarial-calibration",
+      "expectedHead": "4419bbf7109a7f1775c350e27b8d14614b61eb65",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:588": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:588",
+      "operation": "adversarial-calibration",
+      "expectedHead": "84417562e9202153f1db011df594b0d24da15432",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:589": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:589",
+      "operation": "adversarial-calibration",
+      "expectedHead": "d1aaecc6d2c4dd4642f79a3ad15f26379670e4e1",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:591": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:591",
+      "operation": "adversarial-calibration",
+      "expectedHead": "d63a1591adf97ca13782b1ba33de1091399f7989",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:592": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:592",
+      "operation": "adversarial-calibration",
+      "expectedHead": "66e675a43ed7746da9c744aea38ebd7c299a1427",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:593": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:593",
+      "operation": "adversarial-calibration",
+      "expectedHead": "02e0a6afbb98288fbb00fa51ca94297fc3f7671d",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    },
+    "pr:594": {
+      "owner": "dot-r6-1797793869318",
+      "key": "pr:594",
+      "operation": "adversarial-calibration",
+      "expectedHead": "b3d3bfa73152f0a762af1462162c43c3ddf980ba",
+      "baseHead": "d09510cd6797ddabb8067f3f6e19a2130c72fbc9",
+      "acquiredAt": "2026-12-20T19:11:20.297Z",
+      "leaseUntil": "2026-12-20T19:31:20.297Z"
+    }
+  }
 }
