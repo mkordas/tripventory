@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:512": {
-      "owner": "polish-0411",
-      "key": "pr:512",
-      "operation": "Correct exact Passport receiver visibility and callback compile diagnostics",
-      "expectedHead": "1fd563b48401c4c66e5564be29cd79fd9e66bf42",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T04:12:23.709Z",
-      "leaseUntil": "2026-12-20T04:32:23.709Z"
-    }
-  }
+  "leases": {}
 }
