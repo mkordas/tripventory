@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-perf-browser-install": {
+      "owner": "dot-test-engineering-1797785789690",
+      "key": "new:ci-perf-browser-install",
+      "operation": "perf(ci): avoid implicit extra browser downloads in prebuilt E2E",
+      "expectedHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T16:56:31.459Z",
+      "leaseUntil": "2026-12-20T17:16:31.459Z"
+    }
+  }
 }
