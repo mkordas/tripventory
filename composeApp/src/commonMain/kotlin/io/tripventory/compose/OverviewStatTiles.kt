@@ -141,7 +141,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     tiles += StatTileSpec(
         StatIcons.Straighten,
         strings.text(UiTextWorld.OVERVIEW_STATS_DISTANCE),
-        honestStatisticValue(strings, stats.distanceCoverage, strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer(stats.distanceKm.roundToLong()))),
+        honestDistanceValue(strings, stats.distanceKm, stats.distanceCoverage),
         statisticMissingCaption(strings, stats.distanceCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS),
         "overview-stats-distance",
         teal
@@ -161,7 +161,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
         tiles += StatTileSpec(
             StatIcons.Public,
             strings.text(UiTextWorld.OVERVIEW_STAT_AROUND_EARTH),
-            honestStatisticValue(strings, stats.distanceCoverage, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(stats.distanceKm / EARTH_CIRCUMFERENCE_KM, 2))),
+            honestEarthCircuitsValue(strings, stats.distanceKm / EARTH_CIRCUMFERENCE_KM, stats.distanceCoverage),
             statisticMissingCaption(strings, stats.distanceCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS),
             "overview-stat-earth",
             teal
@@ -176,11 +176,12 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
         )
         tiles += StatTileSpec(
             StatIcons.Timeline, strings.text(UiTextWorld.OVERVIEW_STAT_AVERAGE),
-            honestStatisticValue(strings, stats.distanceCoverage, strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer((stats.distanceKm / stats.flights).roundToLong()))),
+            honestDistanceValue(strings, stats.distanceKm / stats.flights, stats.distanceCoverage),
             listOfNotNull(
+                averageAirTimeCaption(strings, stats.minutesInAir, stats.flights, stats.timeInAirCoverage),
                 statisticMissingCaption(strings, stats.distanceCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_AIRPORTS),
                 statisticMissingCaption(strings, stats.timeInAirCoverage, UiTextWorld.OVERVIEW_STATS_MISSING_TIMES)
-            ).joinToString(" · "), "overview-stat-average", blue
+            ).joinToString(" · ").ifBlank { null }, "overview-stat-average", blue
         )
     }
     stats.longestFlight?.let { tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextWorld.OVERVIEW_STAT_LONGEST), it.route(), it.caption(strings), "overview-stat-longest", gold) }
@@ -249,6 +250,22 @@ internal fun honestStatisticValue(strings: UiStrings, coverage: StatisticsCovera
         StatisticsCoverageState.PARTIAL -> strings.text(UiTextWorld.OVERVIEW_STATS_AT_LEAST, value)
         StatisticsCoverageState.UNKNOWN -> strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
     }
+
+internal fun honestDistanceValue(strings: UiStrings, kilometers: Double, coverage: StatisticsCoverage): String {
+    val displayed = if (coverage.state == StatisticsCoverageState.PARTIAL) kotlin.math.floor(kilometers).toLong()
+        else kilometers.roundToLong()
+    return honestStatisticValue(strings, coverage, strings.text(UiTextWorld.OVERVIEW_STATS_KM, strings.integer(displayed)))
+}
+
+internal fun honestEarthCircuitsValue(strings: UiStrings, circuits: Double, coverage: StatisticsCoverage): String {
+    val displayed = if (coverage.state == StatisticsCoverageState.PARTIAL) kotlin.math.floor(circuits * 100) / 100 else circuits
+    return honestStatisticValue(strings, coverage,
+        strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(displayed, 2)))
+}
+
+internal fun averageAirTimeCaption(strings: UiStrings, minutes: Long, flights: Int, coverage: StatisticsCoverage): String? =
+    if (flights == 0 || coverage.state == StatisticsCoverageState.UNKNOWN) null
+    else honestStatisticValue(strings, coverage, airTime(strings, minutes / flights))
 
 internal fun statisticMissingCaption(
     strings: UiStrings,

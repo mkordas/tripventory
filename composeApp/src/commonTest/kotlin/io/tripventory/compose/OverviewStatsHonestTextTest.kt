@@ -4,6 +4,7 @@ import io.tripventory.shared.domain.StatisticsCoverage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OverviewStatsHonestTextTest {
@@ -51,6 +52,30 @@ class OverviewStatsHonestTextTest {
             "Unknown",
             honestPercentValue(strings, 0.0, StatisticsCoverage.fromInputs(0, 1))
         )
+    }
+
+    @Test
+    fun `partial distances never round a lower bound upward`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val partial = StatisticsCoverage.fromInputs(1, 1)
+        assertEquals("At least 1,234 km", honestDistanceValue(strings, 1234.8, partial))
+        assertEquals("1,235 km", honestDistanceValue(strings, 1234.8, StatisticsCoverage.COMPLETE))
+        assertEquals(
+            "At least " + strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, "0.12"),
+            honestEarthCircuitsValue(strings, 0.129, partial)
+        )
+    }
+
+    @Test
+    fun `average duration is shown for known minutes and marked as a lower bound when partial`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        assertEquals(airTime(strings, 125), averageAirTimeCaption(strings, 250, 2, StatisticsCoverage.COMPLETE))
+        assertEquals(
+            "At least " + airTime(strings, 62),
+            averageAirTimeCaption(strings, 125, 2, StatisticsCoverage.fromInputs(1, 1))
+        )
+        assertNull(averageAirTimeCaption(strings, 0, 2, StatisticsCoverage.fromInputs(0, 2)))
+        assertNull(averageAirTimeCaption(strings, 0, 0, StatisticsCoverage.COMPLETE))
     }
 
     @Test
