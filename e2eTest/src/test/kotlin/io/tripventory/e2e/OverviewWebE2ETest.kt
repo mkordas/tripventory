@@ -326,6 +326,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview shows partial air time for flights with and without times`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-02", "2020-05-02", timePrecision = "DATE_ONLY")
+
+        page.navigate("$webBaseUrl/#/overview")
+        val tile = page.locator("#overview-stats-air-time")
+        tile.scrollComposeIntoView()
+        assertThat(tile.getByText(Pattern.compile("^At least .+"))).isVisible()
+        assertThat(tile.getByText("Flights without times: 1", Locator.GetByTextOptions().setExact(true))).isVisible()
+        captureResponsiveEvidence("overview-air-time-partial-wide", "overview-air-time-partial-phone", tile)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.getByText("Your travel in numbers").waitFor()
