@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "ci-performance": {
+      "owner": "dot-test-engineering-1797762396415",
+      "key": "ci-performance",
+      "operation": "perf(ci): install the Android emulator only for instrumentation",
+      "expectedHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "baseHead": "6fe04baacbc85228b786c4041a55a228cc3361f7",
+      "acquiredAt": "2026-12-20T10:26:37.992Z",
+      "leaseUntil": "2026-12-20T10:46:37.992Z"
+    }
+  }
 }
