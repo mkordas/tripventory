@@ -30,7 +30,7 @@ class PiiRedactionRegressionTest {
         "at io.tripventory.visits.VisitRepository.load(VisitRepository.kt:42)",
         "latitude is required",
         "1.5 2.25",
-        "1,000 2,000",
+        "1,00 2,00",
         "version 2.4.1",
         "GET /api/v1/trips/3f1c2a9e-8b7d-4e6f-9a0b-1c2d3e4f5a6b 200"
     ])
@@ -121,6 +121,12 @@ class PiiRedactionRegressionTest {
         "mail jan&u@example.com end" to listOf("jan&u"),
         "split 1.000 50.0612,19.9372 end" to listOf("19.9372"),
         "dot split 50.0612 .19.9372 end" to listOf("19.9372"),
+        "comma pair 50,061 19,937 end" to listOf("50,061", "19,937"),
+        "labelled lat=50.12 end" to listOf("50.12"),
+        "slash local part mail jan/kowalski@example.com end" to listOf("jan/", "kowalski"),
+        "reference booking reference K7Q2MX end" to listOf("K7Q2MX"),
+        "reservation reference 9KQ2MXPL end" to listOf("9KQ2MXPL"),
+        "booking PNR K7Q2M9Z end" to listOf("K7Q2M9Z"),
         "PNR%252DABC123 end" to listOf("ABC123"),
         // A PNR after a long separator run (collapsed to "_") is still redacted
         "trip" + " ".repeat(16) + "PNR ABC123 end" to listOf("ABC123"),

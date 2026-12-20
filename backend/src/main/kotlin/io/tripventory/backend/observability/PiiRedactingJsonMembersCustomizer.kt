@@ -65,7 +65,9 @@ object PiiRedactor {
     private const val LABEL = """(?:[A-Za-z]{1,12}(?:$GAP(?:[=:]|%3[Dd]|%3[Aa]))?$GAP)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
-    private const val DECIMAL_COMMA = """-?\d{1,3},\d{4,}"""
+    private const val DECIMAL_COMMA = """-?\d{1,3},\d{3,}"""
+    // An explicitly labelled value may have two decimals ("lat=50.12").
+    private const val LABELLED_DECIMAL = """-?\d{1,3}[.,]\d{2,}"""
 
     /** Public share links and similar bearer-like tokens, raw or percent-encoded, with any case. */
     private val SHARE_TOKEN = Regex("""(?i)\b(?:tvs_snap|tvs|share|snap)(?:_|%5F)[A-Za-z0-9_%-]{20,}""")
@@ -73,9 +75,10 @@ object PiiRedactor {
 
     // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.
     // The lookbehind starts a match only at the beginning of a local-part run, so a long run is scanned once, not per character.
-    // '/' is left out: in a logged path it separates segments, and the address after it still starts a local part.
+    // '/' is part of the local part, so "john/doe@domain" is never shown as "john/" plus an address. Logged request paths
+    // do not reach this rule as raw text: a matched route is logged by its template (see RequestCorrelationFilter).
     private val EMAIL = Regex(
-        """(?<![\p{L}\p{N}!#$%&'*+=?^_`{|}~.\-\x{80}-\x{10FFFF}])[\p{L}\p{N}!#$%&'*+=?^_`{|}~.\-\x{80}-\x{10FFFF}]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}"""
+        """(?<![\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-\x{80}-\x{10FFFF}])[\p{L}\p{N}!#$%&'*+/=?^_`{|}~.\-\x{80}-\x{10FFFF}]+(?:@|%40)[\p{L}\p{N}.-]+\.\p{L}{2,}"""
     )
 
     // A percent escape that survives normalization is double-encoded text that is not decoded (for example %2541 or
@@ -92,19 +95,23 @@ object PiiRedactor {
         """(?<![\d.])$DECIMAL$DEGREES(?:\s*(?<![\p{L}])[A-Za-z]{1,12}(?![\p{L}]))?$SEPARATOR$LABEL?$DECIMAL$DEGREES"""
     )
 
-    // Decimal-comma pairs need four or more decimals, so "1,000 2,000" (thousands) is not touched.
+    // Decimal-comma pairs need three or more decimals. This also matches some thousands ("1,000 2,000"): over-redaction
+    // is preferred to showing a coordinate.
     private val DECIMAL_COMMA_PAIR = Regex("""(?<![\d,])$DECIMAL_COMMA$DEGREES$SEPARATOR$DECIMAL_COMMA$DEGREES""")
 
     // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
         """(?iu)((?<!\p{L})(?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?)(?!\p{L})""" +
-            """(?:\.?$GAP(?:geograficzna|geogr)\.?|\.)?$GAP(?:[=:]|%3[Dd]|%3[Aa])?$GAP)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
+            """(?:\.?$GAP(?:geograficzna|geogr)\.?|\.)?$GAP(?:[=:]|%3[Dd]|%3[Aa])?$GAP)$LABELLED_DECIMAL$DEGREES"""
     )
 
-    // Booking references after "PNR" or a reference label: any run of label words and common separators (brackets,
-    // quotes, guillemets, "_", ",", ";", "<>", "|" and percent-encoded forms), then exactly six alphanumerics.
-    // The lookbehind is not \b: "_" (the window's collapse character) is a word character and must not block a match.
-    private val PNR = Regex("""(?i)((?<![\p{L}\p{N}])PNR$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9]{6}(?![A-Za-z0-9])""")
+    // An explicitly labelled booking reference: "PNR", "booking reference" or "reservation reference" (optionally followed
+    // by label words and separators), then a 5 to 10 character alphanumeric token. The lookbehind is not \b: "_" (the
+    // window's collapse character) is a word character and must not block a match.
+    private val PNR = Regex(
+        """(?i)((?<![\p{L}\p{N}])(?:PNR|(?:booking|reservation)$PNR_SEPARATOR{1,8}(?:reference|ref|code|locator|number))""" +
+            """$PNR_SEPARATOR*(?:$PNR_LABEL)*)[A-Z0-9]{5,10}(?![A-Za-z0-9])"""
+    )
 
     /** A 256-bit base64url token: exactly 43 characters, delimited, mixing upper case, lower case and digits. */
     private val BASE64URL_43 = Regex("""(?<![A-Za-z0-9])[A-Za-z0-9_-]{43}(?![A-Za-z0-9])""")
@@ -120,7 +127,17 @@ object PiiRedactor {
         val window = window(normalized)
         val processed = redactBounded(window.text)
         val complete = rawComplete && window.complete
-        return if (complete) processed else processed.substring(0, maxOf(0, processed.length - GUARD)) + TRUNCATED
+        return if (complete) processed else truncatedHead(processed) + TRUNCATED
+    }
+
+    /**
+     * The redacted head of an overlong line, cut so that no value straddling the cut can show its opening part: nothing
+     * from the non-space run that touches the cut is kept, and nothing within GUARD characters of the cut either.
+     */
+    private fun truncatedHead(processed: String): String {
+        var runStart = processed.length
+        while (runStart > 0 && !processed[runStart - 1].isWhitespace()) runStart--
+        return processed.substring(0, maxOf(0, minOf(runStart, processed.length - GUARD)))
     }
 
     /**

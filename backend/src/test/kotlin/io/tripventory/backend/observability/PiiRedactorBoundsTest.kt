@@ -78,6 +78,18 @@ class PiiRedactorBoundsTest {
     }
 
     @Test
+    fun aValueStraddlingTheTruncationCutNeverShowsItsOpeningPart() {
+        for (separator in listOf(" ", ",", "%2C", "_")) {
+            for (start in 960..1040) {
+                val input = "a".repeat(start) + " 52.2297" + separator + "21.0122 tail"
+                val result = PiiRedactor.redactForLog(input)
+                assertFalse(result.contains("52.2297"), "latitude visible at $start after '$separator': $result")
+                assertFalse(result.contains("21.0122"), "longitude visible at $start after '$separator': $result")
+            }
+        }
+    }
+
+    @Test
     fun concurrentRedactionOfBoundaryInputsDoesNotLeakOrFail() {
         val pool = Executors.newFixedThreadPool(8)
         try {

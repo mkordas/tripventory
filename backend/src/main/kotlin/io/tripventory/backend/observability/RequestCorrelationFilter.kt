@@ -12,6 +12,7 @@ import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
+import org.springframework.web.servlet.HandlerMapping
 import java.util.UUID
 
 /**
@@ -86,11 +87,15 @@ class RequestCorrelationFilter : OncePerRequestFilter() {
         private val UUID_PATTERN = Regex("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 
         /**
-         * The query string is never logged. The path is passed through the same redactor as messages, because
-         * share tokens travel in paths (e.g. public snapshot links). An escaped exception is logged as 500.
+         * The query string is never logged. A matched route is logged by its template (for example /test/snap/{token}),
+         * which is code and carries no request value. An unmatched path goes through the same redactor as messages,
+         * because share tokens travel in paths. An escaped exception is logged as 500.
          */
         private fun logAccess(requestId: String, request: HttpServletRequest, status: Int, failure: Throwable?, started: Long) {
-            val path = PiiRedactor.redactForLog(request.requestURI)
+            // A 404 has no application route: its best pattern is the catch-all "/**", so the raw path is logged instead.
+            val route = (request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE) as? String)
+                ?.takeIf { status != 404 }
+            val path = route ?: PiiRedactor.redactForLog(request.requestURI)
             val effectiveStatus = if (failure != null && status < 500) 500 else status
             val elapsedMs = (System.nanoTime() - started) / 1_000_000
             MDC.put(MDC_KEY, requestId)

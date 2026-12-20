@@ -54,7 +54,8 @@ class ProductionLoggingCorrelationIntegrationTest {
         val requestId = UUID.randomUUID().toString()
         val response = get("/nope/" + "x".repeat(5000), requestId)
         assertEquals(404, response.statusCode())
-        val line = lineFor(output, requestId, "GET /nope/")
+        // The cut removes the whole unbroken path, so the line keeps its method and marker, not the path.
+        val line = lineFor(output, requestId, "GET ")
         assertTrue(messageOf(line)!!.contains("[truncated] 404"), "long path must be logged with an explicit marker")
     }
 
@@ -153,7 +154,7 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         assertEquals(200, response.statusCode())
         val access = lineFor(output, requestId, "GET /test/snap/")
-        assertTrue(Regex("GET /test/snap/\\[redacted-token] 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
+        assertTrue(Regex("GET /test/snap/\\{token} 200 \\d+ms").matches(messageOf(access)!!), messageOf(access))
         assertFalse(output.all.contains(token), "share token leaked into the log")
     }
 
@@ -165,7 +166,7 @@ class ProductionLoggingCorrelationIntegrationTest {
 
         assertEquals(200, response.statusCode())
         val access = lineFor(output, requestId, "GET /test/snap/")
-        assertTrue(messageOf(access)!!.contains("[redacted-email]"), messageOf(access))
+        assertTrue(messageOf(access)!!.matches(Regex("GET /test/snap/\\{token} 200 \\d+ms")), messageOf(access))
         listOf("john%40example.com", "50.0755381", "14.4378001", "ABC123").forEach { secret ->
             assertFalse(output.all.contains(secret), "leaked $secret into the log")
         }
