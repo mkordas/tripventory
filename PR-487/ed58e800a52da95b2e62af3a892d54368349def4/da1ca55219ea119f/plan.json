@@ -1,0 +1,16 @@
+{
+  "pr": 487,
+  "head": "ed58e800a52da95b2e62af3a892d54368349def4",
+  "revision": "ed58e800a52da95b2e62af3a892d54368349def4",
+  "spec": "flight-check-in-copy-phone, flight-check-in-copy-wide",
+  "views": [
+    "flight-check-in-copy-phone",
+    "flight-check-in-copy-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-check-in-copy-phone": "mobile",
+    "flight-check-in-copy-wide": "desktop"
+  },
+  "key": "da1ca55219ea119f"
+}
