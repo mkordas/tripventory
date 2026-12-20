@@ -27,7 +27,7 @@ During rollout, older CI jobs skip the protocol-3 publisher (their protocol-2 gu
 
 ## Reviewer quick path
 
-**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: mark pending without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, search other runs or logs, or put Base64 in model text to recover CI evidence.
+**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: delegate visual review per [AGENTS.md Independent review](../../AGENTS.md#independent-review) without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, search other runs or logs, or put Base64 in model text to recover CI evidence.
 
 | Need | Action |
 |---|---|
