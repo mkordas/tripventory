@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:530": {
-      "owner": "dot-deep-20261220-0432",
-      "key": "pr:530",
-      "operation": "fix exact required PR body heading",
-      "expectedHead": "e240bab1115262adf15ecd484a04cdf980f88cfd",
-      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
-      "acquiredAt": "2026-12-20T03:34:30.643Z",
-      "leaseUntil": "2026-12-20T03:54:30.643Z"
-    }
-  }
+  "leases": {}
 }
