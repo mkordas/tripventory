@@ -8,9 +8,11 @@ import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -22,6 +24,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
+import java.util.UUID
 
 /**
  * Real PostGIS and the production application context: the shipped Airport Knowledge shards load against the local
@@ -38,6 +41,23 @@ class AirportKnowledgeIntegrationTest {
     @Autowired private lateinit var source: AirportKnowledgeCatalogueSource
     @Autowired private lateinit var knowledge: AirportKnowledgeService
     @Autowired private lateinit var context: WebApplicationContext
+    @Autowired private lateinit var jdbc: JdbcTemplate
+
+    @BeforeEach
+    fun ensureChangiInLocalAirportCatalogue() {
+        // The small local profile does not seed every airport from the shipped facts catalogue.
+        if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SIN'", Int::class.java) == 0) {
+            val id = UUID.fromString("929942cf-89e2-459b-91dd-bf647b6bdc2c")
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE')",
+                id, "Singapore Changi Airport",
+            )
+            jdbc.update(
+                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, timezone_id) VALUES (?, 'SIN', 'WSSS', 'Asia/Singapore')",
+                id,
+            )
+        }
+    }
 
     private val mockMvc: MockMvc by lazy {
         MockMvcBuilders.webAppContextSetup(context).build()
