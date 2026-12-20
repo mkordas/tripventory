@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:618": {
-      "owner": "dot-record-gpx-exact-test-and-capture-1797786174589",
-      "key": "pr:618",
-      "operation": "record-gpx-exact-test-and-capture",
-      "expectedHead": "51879a6efa645b537ec5fc44df7528ca4babd9fe",
-      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
-      "acquiredAt": "2026-12-20T17:02:56.459Z",
-      "leaseUntil": "2026-12-20T17:22:56.459Z"
-    }
-  }
+  "leases": {}
 }
