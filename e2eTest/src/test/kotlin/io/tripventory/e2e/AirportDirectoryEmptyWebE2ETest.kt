@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Request
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -32,16 +34,19 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `clearing during the airport profile request leaves no stale error`() = withFailureArtifact {
-        var profileRequested = false
+        var heldProfileRequest: Request? = null
         var profileCancelled = false
         // Keep the real browser request pending; don't force a failure from the test.
         val profilePath = "/api/v1/airports/KRK"
         page.onRequestFailed { request ->
-            if (request.method() == "GET" && request.url().substringBefore('?').endsWith(profilePath)) {
+            if (request === heldProfileRequest) {
                 profileCancelled = request.failure() in setOf("net::ERR_ABORTED", "Load request cancelled", "NS_BINDING_ABORTED")
             }
         }
-        page.route("**$profilePath") { profileRequested = true }
+        page.route("**$profilePath") { route ->
+            if (route.request().method() == "GET" && heldProfileRequest == null) heldProfileRequest = route.request()
+            else route.resume()
+        }
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-airport-tools").clickComposeInMainList()
         page.locator("#airport-search").scrollComposeInMainList()
@@ -50,7 +55,8 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
 
         val loading = page.getByText("Loading airport information…")
         assertThat(loading).isVisible()
-        page.waitForCondition { profileRequested }
+        page.waitForCondition { heldProfileRequest != null }
+        assertFalse(profileCancelled, "The selected profile request must still be held before Clear")
         page.locator("#airport-search-clear").clickComposeInMainList()
 
         page.waitForCondition { profileCancelled }
