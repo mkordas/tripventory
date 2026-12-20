@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:580": {
+      "owner": "dot-product-coordinate-action-alignment-1797773381058",
+      "key": "pr:580",
+      "operation": "product-coordinate-action-alignment",
+      "expectedHead": "474bf24c1506ac831e17a5aa37f1923a733146e1",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T13:29:42.684Z",
+      "leaseUntil": "2026-12-20T13:49:42.684Z"
+    }
+  }
 }
