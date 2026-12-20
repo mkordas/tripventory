@@ -618,10 +618,9 @@ jobs:
           if [[ "$WASM_REUSE" == true ]]; then
             scope+=(-Ptripventory.backendOnly=true)
           else
-            # Prune targets that cannot feed the production Wasm distribution. The
-            # prebuilt E2E shard compiles its own test classes with e2eOnly scope.
-            scope+=(-Ptripventory.webOnly=true)
-            tasks+=(:composeApp:wasmJsBrowserDistribution)
+            # Keep the qualified control on cache misses until the paired
+            # comparison verifies the webOnly candidate.
+            tasks+=(:e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
           # Retain Yarn package downloads across source changes without restoring node_modules.

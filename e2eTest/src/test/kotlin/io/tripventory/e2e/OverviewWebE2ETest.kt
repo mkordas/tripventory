@@ -883,7 +883,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        // The result may use a canonical UNESCO ID rather than the old curated ID.
+        val sagradaResult = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Sagrada Família"))
+        assertThat(sagradaResult).hasCount(1)
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
