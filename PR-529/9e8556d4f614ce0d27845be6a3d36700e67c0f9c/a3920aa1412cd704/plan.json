@@ -1,13 +1,17 @@
 {
   "pr": 529,
-  "head": "7b409c49359826a542d2a0afec766be8af9df284",
-  "revision": "7b409c49359826a542d2a0afec766be8af9df284",
+  "head": "9e8556d4f614ce0d27845be6a3d36700e67c0f9c",
+  "revision": "9e8556d4f614ce0d27845be6a3d36700e67c0f9c",
   "spec": "auto",
   "views": [
     "quick-capture-wide",
     "quick-capture-phone",
     "quick-story-wide",
-    "quick-story-phone"
+    "quick-story-phone",
+    "quick-story-passenger-match-wide",
+    "quick-story-passenger-match-phone",
+    "quick-story-passenger-other-wide",
+    "quick-story-passenger-other-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
@@ -23,7 +27,11 @@
     "quick-capture-wide": "desktop",
     "quick-capture-phone": "mobile",
     "quick-story-wide": "desktop",
-    "quick-story-phone": "mobile"
+    "quick-story-phone": "mobile",
+    "quick-story-passenger-match-wide": "desktop",
+    "quick-story-passenger-match-phone": "mobile",
+    "quick-story-passenger-other-wide": "desktop",
+    "quick-story-passenger-other-phone": "mobile"
   },
-  "key": "a9979afc648a7344"
+  "key": "a3920aa1412cd704"
 }
