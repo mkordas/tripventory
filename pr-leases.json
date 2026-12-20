@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:493": {
-      "owner": "dot-fix-requested-verify-failure-1797756195533",
-      "key": "pr:493",
-      "operation": "fix-requested-verify-failure",
-      "expectedHead": "30a53e989c8de785ab91fdddf4df447cd6e6e0cd",
-      "baseHead": "b5e4ed70c68d47bc28c836b7282707d7939b1de0",
-      "acquiredAt": "2026-12-20T08:43:17.535Z",
-      "leaseUntil": "2026-12-20T09:03:17.535Z"
-    }
-  }
+  "leases": {}
 }
