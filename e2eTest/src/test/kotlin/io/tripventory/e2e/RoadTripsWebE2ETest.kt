@@ -165,8 +165,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertTrue(gpx.contains("<trkpt "), "The GPX still contains the original trip coordinates")
         val notice = page.locator("#road-trip-detail-notice")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(notice).hasText("GPX file ready.")
-        notice.scrollComposeInMainList()
-        captureEvidence("road-trip-named-gpx-ready")
+        if (evidenceRequested("road-trip-named-gpx-ready")) {
+            notice.scrollComposeInMainList()
+            captureEvidence("road-trip-named-gpx-ready")
+        }
     }
 
     @Test
