@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:582": {
+      "owner": "dot-record-logbook-exact-evidence-1797775985006",
+      "key": "pr:582",
+      "operation": "record-logbook-exact-evidence",
+      "expectedHead": "c8083fd08fde0869d38a09d2e8f4888ef45de649",
+      "baseHead": "fc6316ea10d8f747973595629ef2497bbfd1883c",
+      "acquiredAt": "2026-12-20T14:13:06.916Z",
+      "leaseUntil": "2026-12-20T14:33:06.916Z"
+    }
+  }
 }
