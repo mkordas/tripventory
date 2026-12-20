@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:551": {
+      "owner": "dot-pin-synthetic-nearby-empty-history-response-1797767278810",
+      "key": "pr:551",
+      "operation": "pin-synthetic-nearby-empty-history-response",
+      "expectedHead": "306bc8db4b3248cd8f722d075bf7969c1e20ef21",
+      "baseHead": "90a139e4169117ced464e3ee399ac5db1c5efb56",
+      "acquiredAt": "2026-12-20T11:48:00.486Z",
+      "leaseUntil": "2026-12-20T12:08:00.486Z"
+    }
+  }
 }
