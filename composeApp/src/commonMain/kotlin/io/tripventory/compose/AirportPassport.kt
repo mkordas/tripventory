@@ -102,7 +102,6 @@ internal fun airportPassportWeatherLine(weather: AirportWeather?, strings: UiStr
 internal fun AirportPassport(
     profile: AirportProfileDto,
     data: AirportPassportData?,
-    onOpenUrl: (String) -> Unit,
     onOpenFlights: ((SavedFlightFilter) -> Unit)?,
     score: (@Composable () -> Unit)? = null,
     crownJewel: (@Composable () -> Unit)? = null,
@@ -147,7 +146,6 @@ internal fun AirportPassport(
             }
         }
     }
-    profile.passengerStatistics?.let { AirportPassengerStatisticsCard(profile, onOpenUrl) }
 }
 
 @Composable

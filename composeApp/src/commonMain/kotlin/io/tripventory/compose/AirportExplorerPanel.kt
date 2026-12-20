@@ -231,7 +231,7 @@ private fun AirportProfileContent(
 ) {
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AirportPassport(profile, collectorView, onOpenUrl, onOpenFlights)
+        AirportPassport(profile, collectorView, onOpenFlights)
         // Provenance is not part of the equal-height identity/weather header.
         AirportPassengerStatisticsCard(profile, onOpenUrl)
 
@@ -311,7 +311,7 @@ private fun AirportProfileContent(
 }
 
 @Composable
-internal fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
+private fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl: (String) -> Unit) {
     val statistics = profile.passengerStatistics ?: return
     val strings = LocalUiStrings.current
     Card(
