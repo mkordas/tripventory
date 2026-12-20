@@ -544,23 +544,196 @@ def validate_files(directory, plan):
     if expected != actual:
         raise ValueError(f"Screenshot mismatch: missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
 
+KOTLIN_CHECKPOINT_TOKEN = re.compile(
+    r'//[^\n]*|/\*|"""|["\x27]|\x60[^\x60]*\x60|[A-Za-z_][A-Za-z_0-9]*|[{}@(),.:=]'
+)
+BLOCK_COMMENT_EDGE = re.compile(r"/\*|\*/")
+
+
+def kotlin_block_comment_end(source, offset):
+    depth = 1
+    while depth and (edge := BLOCK_COMMENT_EDGE.search(source, offset)):
+        depth += 1 if edge[0] == "/*" else -1
+        offset = edge.end()
+    return len(source) if depth else offset
+
+
+def kotlin_quoted_end(source, offset, quote, nesting=0):
+    """Skip a Kotlin literal, including nested quotes inside a string template."""
+    if nesting == 32:
+        raise ValueError("Too many nested Kotlin strings while locating screenshot owners")
+    while offset < len(source):
+        if source.startswith(quote, offset):
+            end = offset + len(quote)
+            if quote == '"""':
+                while end < len(source) and source[end] == '"':
+                    end += 1
+            return end
+        if quote != '"""' and source[offset] == "\\":
+            offset += 2
+        elif quote != "'" and source.startswith("${", offset):
+            depth = 1
+            offset += 2
+            while depth and (match := KOTLIN_CHECKPOINT_TOKEN.search(source, offset)):
+                token = match[0]
+                offset = match.end()
+                if token in ('"', "'", '"""'):
+                    offset = kotlin_quoted_end(source, offset, token, nesting + 1)
+                elif token == "/*":
+                    offset = kotlin_block_comment_end(source, offset)
+                elif token in ("{", "}"):
+                    depth += 1 if token == "{" else -1
+            if depth:
+                return len(source)
+        else:
+            offset += 1
+    return len(source)
+
+
+def kotlin_checkpoint_tokens(source):
+    """Treat comments and string contents as opaque when locating literal capture calls."""
+    offset = 0
+    while match := KOTLIN_CHECKPOINT_TOKEN.search(source, offset):
+        token = match[0]
+        offset = match.end()
+        if token.startswith("//"):
+            continue
+        if token == "/*":
+            offset = kotlin_block_comment_end(source, offset)
+            continue
+        if token in ('"', "'", '"""'):
+            offset = kotlin_quoted_end(source, offset, token)
+            token = source[match.start():offset]
+        yield token
+
+
+def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
+    """Keep captures in the test body or uniquely named local block helpers it calls.
+
+    This is lexical lookup for direct unqualified calls, not Kotlin overload or
+    control-flow analysis. Keep other capture calls directly in the test body.
+    """
+    pairs, stack = {}, []
+    for i in range(start, end):
+        token = tokens[i]
+        if token in ("(", "{"):
+            stack.append(i)
+        elif token in (")", "}") and stack:
+            pairs[stack.pop()] = i
+    helpers = {}
+    declarations = set()
+    declaration_counts = {}
+    for i in range(start, end - 2):
+        if tokens[i] != "fun" or tokens[i + 2] != "(" or i + 2 not in pairs:
+            continue
+        declarations.add(i + 1)
+        name = tokens[i + 1]
+        declaration_counts[name] = declaration_counts.get(name, 0) + 1
+        j = pairs[i + 2] + 1
+        if j < end and tokens[j] == ":":
+            j += 1
+            while j < end and tokens[j] not in ("{", "}", "=", "fun", "val", "var", "("):
+                j += 1
+        if j < end and tokens[j] == "{" and j in pairs:
+            helpers[j] = (name, pairs[j])
+    if not helpers:
+        return set(checkpoint_offsets)
+
+    def scope(index):
+        return max((left for left, (_, right) in helpers.items() if left < index < right), default=None)
+
+    by_name = {}
+    for helper, (name, _) in helpers.items():
+        by_name.setdefault(name, []).append(helper)
+    edges = {}
+    for i in range(start, end - 1):
+        name = tokens[i]
+        targets = by_name.get(name, ())
+        if i not in declarations and len(targets) == declaration_counts.get(name) == 1 and (
+            tokens[i + 1] in ("(", "{") and tokens[i - 1] != "."
+        ):
+            edges.setdefault(scope(i), set()).add(targets[0])
+    reachable, pending = {None}, [None]
+    while pending:
+        for helper in edges.get(pending.pop(), ()):
+            if helper not in reachable:
+                reachable.add(helper)
+                pending.append(helper)
+    return {i for i in checkpoint_offsets if scope(i) in reachable}
+
+
 def scenario_owners(root):
-    """Build the checkpoint-to-JUnit-method index, rejecting ambiguous owners."""
+    """Index literal capture calls inside the lexical body of annotated JUnit methods."""
     owners = {}
     for path in sorted(root.glob("*WebE2ETest.kt")):
+        tokens = list(kotlin_checkpoint_tokens(path.read_text(encoding="utf-8")))
+        depth = 0
+        test_depth = None
         method = None
-        for line in path.read_text().splitlines():
-            match = re.search(r"fun \x60([^\x60]+)\x60\(", line)
-            if match:
-                method = path.stem + "." + match[1]
-            capture = re.search(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', line)
-            responsive = re.search(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', line)
-            for view in (capture.groups() if capture else responsive.groups() if responsive else ()):
-                if not method or view in owners:
-                    raise ValueError("Ambiguous checkpoint owner: " + view)
-                owners[view] = method
+        method_depth = None
+        in_body = False
+        body_start = None
+        checkpoints = []
+        for index, token in enumerate(tokens):
+            if token == "@":
+                end = index + 1
+                while end + 2 < len(tokens) and tokens[end + 1] == ".":
+                    end += 2
+                if end < len(tokens) and tokens[end] == "Test":
+                    test_depth = depth
+            elif token == "fun":
+                # A sibling declaration cannot open the body of a previous expression-only test.
+                if method is not None and depth == method_depth:
+                    method, method_depth, in_body = None, None, False
+                if test_depth == depth and index + 2 < len(tokens):
+                    name = tokens[index + 1]
+                    if tokens[index + 2] == "(" and (
+                        name.startswith("\x60") or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name)
+                    ):
+                        label = name[1:-1] if name.startswith("\x60") else name
+                        method, method_depth, in_body = path.stem + "." + label, depth, False
+                if test_depth == depth:
+                    test_depth = None
+            elif (token in ("val", "var", "class", "object", "interface", "init") and method is not None
+                  and not in_body and depth == method_depth):
+                method, method_depth = None, None
+            elif token == "{":
+                if method is not None and depth == method_depth:
+                    in_body, body_start, checkpoints = True, index + 1, []
+                depth += 1
+            elif token == "}":
+                depth -= 1
+                if method is not None and in_body and depth == method_depth:
+                    reachable = reachable_checkpoint_offsets(
+                        tokens, body_start, index, [offset for offset, _ in checkpoints],
+                    )
+                    for offset, view in checkpoints:
+                        if offset not in reachable:
+                            continue
+                        if view in owners:
+                            raise ValueError("Ambiguous checkpoint owner: " + view)
+                        owners[view] = method
+                    method, method_depth, in_body = None, None, False
+                if test_depth is not None and test_depth > depth:
+                    test_depth = None
+            elif in_body and token in ("captureEvidence", "captureResponsiveEvidence"):
+                expected = 1 if token == "captureEvidence" else 2
+                args = tokens[index + 1:index + 2 * expected + 3]
+                if not args or args[0] != "(":
+                    continue
+                views = []
+                for i in range(expected):
+                    pair = args[1 + 2 * i:3 + 2 * i]
+                    if len(pair) != 2 or pair[1] not in (",", ")") or (i < expected - 1 and pair[1] != ","):
+                        break
+                    raw = pair[0]
+                    if not raw.startswith('"') or not raw.endswith('"') or not ID.fullmatch(raw[1:-1]):
+                        break
+                    views.append(raw[1:-1])
+                if len(views) == expected:
+                    for view in views:
+                        checkpoints.append((index, view))
     return owners
-
 
 def filters_from_owners(owners, views):
     missing = set(views) - owners.keys()
@@ -613,7 +786,10 @@ def main():
     cmd.add_argument("--revision")
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
-    cmd.add_argument("--syntax-only", action="store_true")
+    field_mode = cmd.add_mutually_exclusive_group()
+    field_mode.add_argument("--syntax-only", action="store_true")
+    field_mode.add_argument("--check-owners", action="store_true", help="verify explicit views have literal JUnit capture owners in this checkout")
+    cmd.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
@@ -631,7 +807,12 @@ def main():
     elif args.action == "field":
         value = field(args.body.read_text())
         if not args.syntax_only:
-            select(value, [])
+            views, _ = select(value, [])
+            if args.check_owners:
+                if value in ("", "auto"):
+                    raise ValueError("Check capture owners with an explicit Screenshots: request, not auto.")
+                if views:
+                    scenario_filters(args.root, views)
         print(value)
     elif args.action == "head-plan":
         plan = head_plan(args.repo, args.pr, args.head)
