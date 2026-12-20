@@ -1,0 +1,24 @@
+{
+  "pr": 489,
+  "head": "e93e316423d6c0cd58d738cae6adbb5018c7aa2f",
+  "revision": "e93e316423d6c0cd58d738cae6adbb5018c7aa2f",
+  "spec": "flight-support-copy-denied, flight-recovery",
+  "views": [
+    "flight-support-copy-denied-wide",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile",
+    "flight-support-copy-denied-wide": "desktop"
+  },
+  "key": "bae0f7a2bd3f90f0"
+}
