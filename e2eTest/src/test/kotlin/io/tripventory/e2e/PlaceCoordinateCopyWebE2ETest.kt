@@ -10,14 +10,20 @@ import java.util.UUID
 class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `copy a catalogue pin from the desktop place card`() = withFailureArtifact { verifyCopy("place-coordinate-copy-wide") }
+    fun `copy a catalogue pin from the desktop place card`() = withFailureArtifact {
+        verifyCopy()
+        captureEvidence("place-coordinate-copy-wide")
+    }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `copy a catalogue pin from the phone place card`() = withFailureArtifact { verifyCopy("place-coordinate-copy-phone") }
+    fun `copy a catalogue pin from the phone place card`() = withFailureArtifact {
+        verifyCopy()
+        captureEvidence("place-coordinate-copy-phone")
+    }
 
-    private fun verifyCopy(evidence: String) {
+    private fun verifyCopy() {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
         page.navigate(webBaseUrl)
@@ -40,6 +46,5 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
             val point = value.split(", ").mapNotNull { it.toDoubleOrNull() }
             point.size == 2 && point[0] in 41.88..41.90 && point[1] in 12.48..12.51
         }
-        captureEvidence(evidence)
     }
 }
