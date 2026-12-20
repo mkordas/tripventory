@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:583": {
-      "owner": "dot-visual-request-two-gps-frames-1797782785537",
-      "key": "pr:583",
-      "operation": "visual-request-two-gps-frames",
-      "expectedHead": "ed95dbd52a49069ab30e58902d0f887cdf63a6e3",
-      "baseHead": "64b7eb97540bff905a5632d7d157715864ef7ac1",
-      "acquiredAt": "2026-12-20T16:06:27.372Z",
-      "leaseUntil": "2026-12-20T16:26:27.372Z"
-    }
-  }
+  "leases": {}
 }
