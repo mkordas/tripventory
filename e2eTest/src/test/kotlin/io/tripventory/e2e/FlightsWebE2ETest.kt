@@ -530,8 +530,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
             captureEvidence("flight-check-in-copy-phone")
 
+            // Start the desktop keyboard check on the saved detail, not the mobile focus tree.
+            // A resize can retain the previously focused compact-layout node behind the wide layout.
             page.setViewportSize(1440, 1000)
+            page.reload()
             page.locator("#flight-header-wide").waitFor()
+            assertThat(copyBooking).isVisible()
+            assertEquals("Q7X5Z9", page.evaluate("() => navigator.clipboard.readText()"))
             tabAndEnter("flight-detail-copy-number")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
             captureEvidence("flight-check-in-copy-wide")
