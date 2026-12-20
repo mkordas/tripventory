@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:product-excellence": {
+      "owner": "dot-test-engineering-1797769680908",
+      "key": "new:product-excellence",
+      "operation": "fix(logbook): isolate pagination across eras (TV-403)",
+      "expectedHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "baseHead": "e1d59d42e4147024c91bac8f65555d130704faf2",
+      "acquiredAt": "2026-12-20T12:28:02.451Z",
+      "leaseUntil": "2026-12-20T12:48:02.451Z"
+    }
+  }
 }
