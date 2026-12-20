@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:529": {
-      "owner": "dot-render actual passenger-name review states instead of blank story editor-1797754042962",
-      "key": "pr:529",
-      "operation": "render actual passenger-name review states instead of blank story editor",
-      "expectedHead": "7b409c49359826a542d2a0afec766be8af9df284",
-      "baseHead": "46ca07a0e1d374c9f54fcede07c6f1d952f32262",
-      "acquiredAt": "2026-12-20T08:07:24.870Z",
-      "leaseUntil": "2026-12-20T08:27:24.870Z"
-    }
-  }
+  "leases": {}
 }
