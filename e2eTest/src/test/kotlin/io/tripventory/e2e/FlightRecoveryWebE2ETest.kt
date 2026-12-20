@@ -167,13 +167,23 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         try {
             page.evaluate("""
                 () => {
-                    navigator.clipboard.writeText =
-                        () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+                    window.testSupportCopy = { attempts: 0 };
+                    navigator.clipboard.writeText = () => {
+                        window.testSupportCopy.attempts++;
+                        return new Promise((resolve, reject) => {
+                            window.testSupportCopy.deny = () => reject(new DOMException('Denied', 'NotAllowedError'));
+                        });
+                    };
                 }
             """.trimIndent())
             val copy = page.locator("#error-banner-copy")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
             copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
+            val pendingCopyBounds = checkNotNull(copy.boundingBox())
+            page.mouse().click(pendingCopyBounds.x + pendingCopyBounds.width / 2, pendingCopyBounds.y + pendingCopyBounds.height / 2)
+            assertEquals(1, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
+            page.evaluate("() => { window.testSupportCopy.deny(); }")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Couldn’t copy code")
             assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
 
@@ -182,7 +192,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
             assertEquals("TEST-RECOVERY", page.evaluate("() => navigator.clipboard.readText()"))
         } finally {
-            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            page.evaluate("() => { delete navigator.clipboard.writeText; delete window.testSupportCopy; }")
             page.evaluate("() => navigator.clipboard.writeText('')")
             context.clearPermissions()
         }
