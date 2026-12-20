@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:498": {
-      "owner": "dot:fix-0213-missing-overview-data",
-      "key": "pr:498",
-      "operation": "fix overview nullable coverage compile path",
-      "expectedHead": "409dc1d261f0a178e4daabff461fc0b2be2bf721",
-      "baseHead": "ad9a701dcd55cafadb898040c751c344dc4299ed",
-      "acquiredAt": "2026-12-20T01:14:22.689Z",
-      "leaseUntil": "2026-12-20T01:34:22.689Z"
-    }
-  }
+  "leases": {}
 }
