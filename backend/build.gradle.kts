@@ -78,6 +78,25 @@ tasks.withType<Test>().configureEach {
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
 
+// CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
+// its own PostGIS container. The same package patterns define both complements.
+val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
+if (backendCiShard != null) {
+    require(backendCiShard == "profiled" || backendCiShard == "remaining") {
+        "tripventory.backendCiShard must be profiled or remaining"
+    }
+    val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*")
+    tasks.named<Test>("test") {
+        filter {
+            isFailOnNoMatchingTests = true
+            for (pattern in profiledPackages) {
+                if (backendCiShard == "profiled") includeTestsMatching(pattern)
+                else excludeTestsMatching(pattern)
+            }
+        }
+    }
+}
+
 /** Explicit review-maintainer task; never a dependency of test/check or runtime packaging. */
 tasks.register<JavaExec>("regenerateCountrySealReports") {
     group = "verification"
