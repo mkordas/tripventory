@@ -154,8 +154,11 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         val because = when (assessment.explanationCode) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "closed commercial airport kept as a vaulted icon"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers, capped at Rare because a major hub is within 150 km"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED -> "$passengers, capped at Rare because a major hub is within 150 km"
             AirportRarityExplanation.EXTREMITY_PROMOTED -> "$passengers, one tier up for a physical extremity (${assessment.traits.joinToString { it.name.lowercase().replace('_', ' ') }})"
+            AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED -> "$passengers, one tier up for a physical extremity (${assessment.traits.joinToString { it.name.lowercase().replace('_', ' ') }})"
             AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
             else -> passengers ?: "passenger figure"
         }
         return CardRarity(tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because)

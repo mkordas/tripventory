@@ -127,10 +127,20 @@ class AirportRarityV2Test {
     }
 
     @Test
-    fun `an estimate is never explained as a verified passenger base, even when capped or promoted`() {
-        // The estimate disclosure takes priority over hub-cap and extremity codes, so it is never hidden.
-        val estimate = AirportRarityV2.assess(enplanements(count = 60_000))
-        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, estimate.explanationCode)
+    fun `an estimate keeps its disclosure and any hub cap or extremity promotion`() {
+        // The estimate is never hidden: cap and promotion reasons are kept in the estimate's own codes.
+        val base = enplanements(count = 2_500)
+        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, AirportRarityV2.assess(base).explanationCode)
+        assertEquals(AirportRarityExplanation.ESTIMATED_HUB_CAPPED,
+            AirportRarityV2.assess(base.copy(within150kmMajorHub = true)).explanationCode)
+        // Promotion needs a tier below Mythic, so the promotion cases use a larger estimate.
+        val large = enplanements(count = 60_000)
+        assertEquals(AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED,
+            AirportRarityV2.assess(large.copy(elevationMeters = 3_000)).explanationCode)
+        val both = AirportRarityV2.assess(large.copy(within150kmMajorHub = true, elevationMeters = 3_000))
+        assertEquals(AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED, both.explanationCode)
+        assertTrue(both.passengerFigureEstimated)
+        // Verified totals keep the verified codes.
         assertEquals(AirportRarityExplanation.PASSENGER_BASE, AirportRarityV2.assess(inputs(pax = 120_000)).explanationCode)
     }
 

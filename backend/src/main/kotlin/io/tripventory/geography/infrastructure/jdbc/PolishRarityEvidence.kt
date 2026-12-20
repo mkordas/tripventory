@@ -50,8 +50,11 @@ internal object PolishRarityEvidence {
         return when (explanation) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "zamknięte lotnisko komercyjne, które zachowuje historyczny poziom rzadkości"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers; rzadkość ograniczona do poziomu Rzadka przez duże lotnisko w promieniu 150 km"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED -> "$passengers; rzadkość ograniczona do poziomu Rzadka przez duże lotnisko w promieniu 150 km"
             AirportRarityExplanation.EXTREMITY_PROMOTED -> "$passengers; poziom podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
+            AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED -> "$passengers; poziom podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
             AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers; poziom ograniczony przez duże lotnisko w promieniu 150 km, następnie podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers; poziom ograniczony przez duże lotnisko w promieniu 150 km, następnie podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
             else -> passengers
         }
     }
