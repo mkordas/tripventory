@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:498": {
+      "owner": "dot-quality-20261220-0430",
+      "key": "pr:498",
+      "operation": "restore-average-duration-and-lower-bound-rounding",
+      "expectedHead": "b1ecb007ffa48f3271ef51fe3c9e19d7fbd64bef",
+      "baseHead": "3e3f28de63bd2594c432479b34d9f3d2db0396b0",
+      "acquiredAt": "2026-12-20T03:26:59.083Z",
+      "leaseUntil": "2026-12-20T03:46:59.083Z"
+    }
+  }
 }
