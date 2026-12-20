@@ -1,0 +1,22 @@
+{
+  "pr": 517,
+  "head": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
+  "revision": "e7f6adfea3afddfc54e1b1b69a44c96f9a14d00a",
+  "spec": "rarest-finds, flight-list-phone, flight-history-unavailable-wide, flight-history-partial-phone",
+  "views": [
+    "rarest-finds-wide-dark",
+    "rarest-finds-phone-dark",
+    "flight-list-phone",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-list-phone": "mobile",
+    "rarest-finds-wide-dark": "desktop",
+    "rarest-finds-phone-dark": "mobile"
+  },
+  "key": "a91bac06dc977550"
+}
