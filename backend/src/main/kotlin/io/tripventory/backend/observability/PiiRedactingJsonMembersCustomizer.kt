@@ -57,7 +57,7 @@ object PiiRedactor {
     private const val SEPARATOR_RUN = 16
     private const val TRUNCATED = " [truncated]"
     private const val REDACTION_FAILED = "[redaction-failed]"
-    private const val LABEL = """(?:[A-Za-z]{1,12}(?:\s*(?:[=:]|%3[Dd]|%3[Aa]))?\s*)"""
+    private const val LABEL = """(?:[A-Za-z]{1,12}(?:[\s_]*(?:[=:]|%3[Dd]|%3[Aa]))?[\s_]*)"""
     private const val DEGREES = """(?:\s*°)?(?:\s*[NSEWnsew](?![\p{L}\p{N}]))?"""
     private const val DECIMAL = """-?\d{1,3}\.\d{3,}"""
     private const val DECIMAL_COMMA = """-?\d{1,3},\d{4,}"""
@@ -81,7 +81,7 @@ object PiiRedactor {
     // A single latitude or longitude value with its own label (English and Polish, incl. "szer. geogr."), raw or encoded.
     private val LABELLED_COORDINATE = Regex(
         """(?iu)((?<!\p{L})(?:lat(?:itude)?|lon|lng|long(?:itude)?|szer(?:okość)?|długość|dł(?:ugość)?)(?!\p{L})""" +
-            """(?:\.?\s*(?:geograficzna|geogr)\.?|\.)?\s*(?:[=:]|%3[Dd]|%3[Aa])?\s*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
+            """(?:\.?[\s_]*(?:geograficzna|geogr)\.?|\.)?[\s_]*(?:[=:]|%3[Dd]|%3[Aa])?[\s_]*)(?:$DECIMAL|$DECIMAL_COMMA)$DEGREES"""
     )
 
     // Booking references after "PNR" or a reference label: any run of label words and common separators (brackets,

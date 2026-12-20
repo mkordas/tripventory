@@ -100,6 +100,10 @@ class PiiRedactionRegressionTest {
         "szerokość: 50.0755381" to listOf("50.0755381"),
         "Długość 14.4378001" to listOf("14.4378001"),
         "lat%3D50.0755381" to listOf("50.0755381"),
+        // A long run collapsed to "_" between a label and its value must not hide the value
+        "lat" + " ".repeat(16) + "50.0755381 end" to listOf("50.0755381"),
+        "lat=" + "_".repeat(20) + "50.0755381 end" to listOf("50.0755381"),
+        "szerokość" + " ".repeat(16) + "50.0755381 end" to listOf("50.0755381"),
         // Short pair separators that the window does not collapse: encoded and raw forms must still match
         "trip 45.1234%2D12.5678 end" to listOf("45.1234", "12.5678"),
         "trip 45.1234-12.5678 end" to listOf("45.1234", "12.5678"),
