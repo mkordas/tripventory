@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -276,6 +277,9 @@ internal fun CountryMapPicker(
                     val w = size.width
                     val h = size.height
                     val invZoom = 1f / zoom
+                    val visibleTerritories = if (zoom > 1f) {
+                        atlasRenderViewport(w, h, zoom, panX, panY, 2.dp.toPx())
+                    } else null
 
                     withTransform({
                         translate(left = w * 0.5f + panX, top = h * 0.5f + panY)
@@ -306,6 +310,11 @@ internal fun CountryMapPicker(
                         val baseStrokeStyle = Stroke(width = baseStroke)
                         val selectedStrokeStyle = Stroke(width = selectedStroke)
                         cachedAtlas.rings.forEach { projected ->
+                            // Contacts can draw a halo outside the polygon; keep those in full.
+                            val hasContact = projected.countryKey in airportContactKeys
+                            if (!hasContact && visibleTerritories != null && !visibleTerritories.overlaps(projected.bounds)) {
+                                return@forEach
+                            }
                             val item = countryByKey[projected.countryKey]
                             val isSelected = item?.geoEntityId == selected?.geoEntityId
                             val isVisited = item?.visited == true
@@ -323,11 +332,11 @@ internal fun CountryMapPicker(
                                 else -> normalBorder
                             }
                             drawPath(projected.path, fill)
-                            if (projected.countryKey in airportContactKeys && !isVisited) {
+                            if (hasContact && !isVisited) {
                                 drawPath(projected.path, markColor.copy(alpha = 0.35f))
                                 // Small territories are a few pixels wide at world scale: an outline and halo keep them findable.
                                 drawPath(projected.path, markColor, style = Stroke(width = 1.6.dp.toPx() * invZoom))
-                                val box = projected.path.getBounds()
+                                val box = projected.bounds
                                 val halo = (maxOf(box.width, box.height) / 2f + 3.dp.toPx() * invZoom).coerceAtLeast(7.dp.toPx() * invZoom)
                                 drawCircle(markColor, radius = halo, center = box.center, style = Stroke(width = 1.4.dp.toPx() * invZoom))
                             }
@@ -490,7 +499,19 @@ private fun MapLegendDot(color: Color, label: String, borderColor: Color? = null
     }
 }
 
-internal data class ProjectedRing(val countryKey: String, val path: Path)
+internal data class ProjectedRing(val countryKey: String, val path: Path, val bounds: Rect = path.getBounds())
+
+/** Invert the Canvas transform and retain a screen-pixel margin for strokes at the edges. */
+internal fun atlasRenderViewport(w: Float, h: Float, zoom: Float, panX: Float, panY: Float, screenMargin: Float): Rect {
+    val cx = w * 0.5f
+    val cy = h * 0.5f
+    return Rect(
+        cx + (-screenMargin - cx - panX) / zoom,
+        cy + (-screenMargin - cy - panY) / zoom,
+        cx + (w + screenMargin - cx - panX) / zoom,
+        cy + (h + screenMargin - cy - panY) / zoom,
+    )
+}
 internal data class ProjectedParallel(val isEquator: Boolean, val start: Offset, val end: Offset)
 internal data class ProjectedAtlas(
     val globePath: Path,
