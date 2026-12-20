@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:619": {
+      "owner": "dot-record-playwright-exact-ci-with-cold-cache-limitation-1797787126599",
+      "key": "pr:619",
+      "operation": "record-playwright-exact-ci-with-cold-cache-limitation",
+      "expectedHead": "7cc4c994f46bd6e454c36fabdd5a8904c38dbffd",
+      "baseHead": "ef776609382db35ae2227da4197eddf4cae56d19",
+      "acquiredAt": "2026-12-20T17:18:48.433Z",
+      "leaseUntil": "2026-12-20T17:38:48.433Z"
+    }
+  }
 }
