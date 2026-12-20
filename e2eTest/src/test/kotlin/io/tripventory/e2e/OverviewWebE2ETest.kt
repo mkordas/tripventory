@@ -762,6 +762,38 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `first recorded attraction shows the ink-in moment at both viewport sizes`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore")
+        openCollectedCountryFixtureSight()
+        page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+
+        val moment = page.locator("#ink-in-moment")
+        val continueButton = moment.locator("#ink-in-continue")
+        assertThat(moment).isVisible()
+        assertThat(continueButton).isEnabled()
+        assertThat(moment.locator("#ink-in-postcard")).isDisabled()
+        captureEvidence("ink-in-first-visit-wide")
+
+        page.setViewportSize(390, 844)
+        page.waitForCondition {
+            val viewport = requireNotNull(page.viewportSize())
+            val card = moment.boundingBox()
+            val action = continueButton.boundingBox()
+            card != null && action != null && card.x >= 0 && card.y >= 0 &&
+                card.x + card.width <= viewport.width + 1 &&
+                action.y + action.height <= viewport.height + 1 && continueButton.isEnabled()
+        }
+        captureEvidence("ink-in-first-visit-phone")
+        continueButton.clickCompose()
+        assertThat(moment).hasCount(0)
+        assertThat(page.locator("#entity-visit").first()).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
