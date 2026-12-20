@@ -44,6 +44,27 @@ class MergeMatrixTest(unittest.TestCase):
             self.assertEqual(before, git("rev-parse", "HEAD"))
             self.assertEqual("", git("status", "--porcelain", "--untracked-files=no"))
 
+    def test_existing_commits_without_visible_ancestry_stay_pending(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cwd = Path(directory)
+
+            def git(*args):
+                return subprocess.check_output(("git", *args), cwd=cwd, text=True).strip()
+
+            git("init", "--quiet")
+            (cwd / "shared").write_text("contents")
+            git("add", "shared")
+            tree = git("write-tree")
+            config = ("-c", "user.name=Test", "-c", "user.email=test@example.test")
+            first = git(*config, "commit-tree", tree, "-m", "root one")
+            second = git(*config, "commit-tree", tree, "-m", "root two")
+            snapshot = cwd / "snapshot.tsv"
+            snapshot.write_text(f"1\t{second}\t{first}\n")
+            report = json.loads(subprocess.check_output([sys.executable, SCRIPT, snapshot], cwd=cwd))
+            self.assertEqual("pending", report["base_checks"][0]["status"])
+            self.assertEqual("missing-merge-base", report["base_checks"][0]["reason"])
+            self.assertEqual([1], report["unavailable_path_lists"])
+
 
 if __name__ == "__main__":
     unittest.main()
