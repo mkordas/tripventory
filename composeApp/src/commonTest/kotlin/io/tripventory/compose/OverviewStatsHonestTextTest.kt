@@ -42,9 +42,11 @@ class OverviewStatsHonestTextTest {
         assertEquals("0%", honestPercentValue(strings, 0.0, StatisticsCoverage.COMPLETE))
         assertEquals("<1%", honestPercentValue(strings, 0.4, StatisticsCoverage.COMPLETE))
         assertEquals(
-            "At least <1%",
-            honestPercentValue(strings, 0.4, StatisticsCoverage.fromInputs(1, 1))
+            "At least 0.4%",
+            honestPercentValue(strings, 0.49, StatisticsCoverage.fromInputs(1, 1))
         )
+        assertEquals("Unknown", honestPercentValue(strings, 0.09, StatisticsCoverage.fromInputs(1, 1)))
+        assertEquals("At least 12.3%", honestPercentValue(strings, 12.39, StatisticsCoverage.fromInputs(1, 1)))
         assertEquals(
             "Unknown",
             honestPercentValue(strings, 0.0, StatisticsCoverage.fromInputs(0, 1))
@@ -55,7 +57,7 @@ class OverviewStatsHonestTextTest {
     fun `the world template receives one percent suffix`() {
         val strings = UiStrings(UiLanguages.fromTag("en"))
 
-        assertEquals("At least <1% of the world visited", strings.text(
+        assertEquals("At least 0.4% of the world visited", strings.text(
             UiTextWorld.OVERVIEW_STATS_WORLD,
             honestPercentNumber(strings, 0.4, StatisticsCoverage.fromInputs(1, 1))
         ))

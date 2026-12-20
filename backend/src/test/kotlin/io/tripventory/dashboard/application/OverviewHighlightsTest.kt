@@ -42,6 +42,8 @@ class OverviewHighlightsTest {
         assertEquals(1, studio.flights)
         assertEquals(1, studio.monthly[11].flights)
         assertEquals(60L, studio.minutesInAir)
+        assertEquals("2024-12-31", studio.longestFlight?.date)
+        assertEquals("2024-12-31", studio.shortestFlight?.date)
     }
 
     @Test
@@ -58,7 +60,21 @@ class OverviewHighlightsTest {
     fun monthFollowsTheCallersTimeZone() {
         val late = flight("2025-01-31T23:30:00Z", "WAW", "LHR", 1450.0)
         assertEquals(1, summarize(listOf(late)).monthly[0].flights)
-        assertEquals(1, summarize(listOf(late), ZoneId.of("Europe/Warsaw")).monthly[1].flights)
+        val warsaw = summarize(listOf(late), ZoneId.of("Europe/Warsaw"))
+        assertEquals(1, warsaw.monthly[1].flights)
+        assertEquals("2025-02-01", warsaw.longestFlight?.date)
+    }
+
+    @Test
+    fun equalDistanceHighlightsPreferTheEarliestTimedDepartureRegardlessOfInputOrder() {
+        val early = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0)
+        val late = flight("2025-01-01T05:30:00Z", "WAW", "FRA", 800.0)
+        val dateOnly = early.copy(origin = late.origin, departure = null, arrival = null)
+        for (order in listOf(listOf(late, dateOnly, early), listOf(early, dateOnly, late))) {
+            val summary = summarize(order)
+            assertEquals("KRK", summary.longestFlight?.originIata)
+            assertEquals("KRK", summary.shortestFlight?.originIata)
+        }
     }
 
     @Test

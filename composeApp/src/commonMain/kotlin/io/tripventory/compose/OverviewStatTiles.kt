@@ -261,6 +261,8 @@ internal fun statisticMissingCaption(
 internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: StatisticsCoverage): String {
     val value = when {
         percent <= 0.0 -> strings.integer(0)
+        // Do not round a partial lower bound upward or combine "at least" with "<1".
+        coverage.state == StatisticsCoverageState.PARTIAL -> strings.decimal(kotlin.math.floor(percent * 10) / 10, 1)
         percent < 1.0 -> strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT_BELOW_ONE)
         else -> strings.decimal(percent, 1)
     }
@@ -268,5 +270,7 @@ internal fun honestPercentNumber(strings: UiStrings, percent: Double, coverage: 
 }
 
 internal fun honestPercentValue(strings: UiStrings, percent: Double, coverage: StatisticsCoverage): String =
-    if (coverage.state == StatisticsCoverageState.UNKNOWN) strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
+    if (coverage.state == StatisticsCoverageState.UNKNOWN ||
+        coverage.state == StatisticsCoverageState.PARTIAL && percent > 0.0 && percent < 0.1
+    ) strings.text(UiTextWorld.OVERVIEW_STATS_UNKNOWN)
     else strings.text(UiTextWorld.OVERVIEW_STATS_PERCENT, honestPercentNumber(strings, percent, coverage))
