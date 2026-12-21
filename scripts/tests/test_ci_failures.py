@@ -104,6 +104,7 @@ else:
         archive = self.directory / "report.zip"
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as out:
+            out.writestr("build/TEST-bad-encoding.xml", '<?xml version="1.0" encoding="invalid-codec"?><testsuite/>')
             out.writestr("build/TEST-map.xml", xml)
         archive.write_bytes(data.getvalue())
         self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
@@ -131,6 +132,8 @@ else:
             '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
             '<invalid',
             '<unrelated/>',
+            '<testsuites/>',
+            '<testsuites><unrelated/></testsuites>',
         ):
             with self.subTest(xml=xml):
                 self.jobs[1:] = [{"id": 407, "name": "Web E2E (chromium)", "status": "completed",

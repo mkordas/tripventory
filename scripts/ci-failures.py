@@ -95,6 +95,14 @@ def xml_roots(contents, *, skip_bad_encoding=False):
                 raise
 
 
+def junit_roots(contents):
+    for root in xml_roots(contents, skip_bad_encoding=True):
+        if root.tag == "testsuite" or (
+            root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+        ):
+            yield root
+
+
 def assertions_from_reports(reports):
     seen = set()
     for root in reports:
@@ -204,8 +212,7 @@ def analyze(repo, run, jobs):
         try:
             before = len(lines)
             with tempfile.TemporaryFile() as output:
-                reports = (report for report in xml_roots(read_artifact(repo, artifact, output))
-                           if report.tag in {"testsuite", "testsuites"})
+                reports = junit_roots(read_artifact(repo, artifact, output))
                 first = next(reports, None)
                 if first is not None:
                     for finding in assertions_from_reports(chain((first,), reports)):
@@ -295,12 +302,9 @@ def main():
             if ident is not None or args.expect_head or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
-            reports = (root for root in xml_roots(
-                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
-                skip_bad_encoding=True,
-            ) if root.tag == "testsuite" or (
-                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
-            ))
+            reports = junit_roots(
+                path.read_bytes() for path in files if path.stat().st_size <= MAX_XML
+            )
             first = next(reports, None)
             if first is None:
                 print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",
