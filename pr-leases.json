@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:499": {
+      "owner": "dot-ci-2155-wasm-baseline",
+      "key": "pr:499",
+      "operation": "align control to real production Wasm graph",
+      "expectedHead": "3e820ed229cde225d95191c553f443ff33ea1621",
+      "baseHead": "b84009cc6779d60f57f84fc4a0c9e48c341cd730",
+      "acquiredAt": "2026-12-21T20:55:09.487Z",
+      "leaseUntil": "2026-12-21T21:15:09.487Z"
+    }
+  }
 }
