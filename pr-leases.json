@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "owner": "dot-fix-755-wheel-2413",
-      "key": "pr:755",
-      "operation": "publish exact wheel measurement test fix",
-      "expectedHead": "a52c82c421682badd0d16e47a504700f6b279230",
-      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
-      "acquiredAt": "2026-12-21T23:14:23.045Z",
-      "leaseUntil": "2026-12-21T23:34:23.045Z"
-    }
-  }
+  "leases": {}
 }
