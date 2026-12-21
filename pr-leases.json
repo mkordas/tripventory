@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:486": {
+      "owner": "dot-fix-20261221T111300Z-486-resume",
+      "key": "pr:486",
+      "operation": "update-pr-branch-for-integration-ci",
+      "expectedHead": "a012fa801ce331351b21a04d77faab471f1b1568",
+      "baseHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
+      "acquiredAt": "2026-12-21T11:17:18.948Z",
+      "leaseUntil": "2026-12-21T11:37:18.948Z"
+    }
+  }
 }
