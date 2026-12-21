@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:604": {
-      "owner": "dot-polish-20261221T074100Z-604",
-      "key": "pr:604",
-      "operation": "add-real-copy-200-percent-test",
-      "expectedHead": "fbe7b2dcc79b484360d2562d56eccd64d108bf43",
-      "baseHead": "41642315f4a7a7bad186010fa2ea3805de511964",
-      "acquiredAt": "2026-12-21T07:47:59.144Z",
-      "leaseUntil": "2026-12-21T08:07:59.144Z"
-    }
-  }
+  "leases": {}
 }
