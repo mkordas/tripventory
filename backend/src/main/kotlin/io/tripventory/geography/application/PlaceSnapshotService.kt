@@ -102,7 +102,7 @@ class PlaceSnapshotService(
     private val maxCities: Int = DEFAULT_MAX_CITIES,
     private val unesco: UnescoCatalogLoader = UnescoCatalogLoader(),
     private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader(),
-    private val visitProfiles: VisitProfileCatalogLoader = VisitProfileCatalogLoader()
+    private val visitProfiles: VisitProfileCatalogLoader,
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 

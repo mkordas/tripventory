@@ -61,7 +61,7 @@ internal fun FlightActualEditor(
             Text(strings.text(UiTextAviation.ACTUAL_ARRIVAL, flight.arrivalZone), style = MaterialTheme.typography.labelMedium)
             OutlinedTextField(arrivalLocal, { arrivalLocal = it }, label = { Text(strings.text(UiText.LOCAL_ARRIVAL_FORMAT)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-local"))
             OutlinedTextField(arrivalOffset, { arrivalOffset = it }, label = { Text(strings.text(UiText.UTC_OFFSET)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-arrival-offset"))
-            OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(aircraft, { aircraft = it }, label = { Text(strings.text(UiText.AIRCRAFT_OPTIONAL)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-registration"))
             if (canEditDiversion) OutlinedTextField(divertedTo, { divertedTo = it.uppercase().take(3) }, label = { Text(strings.text(UiText.DIVERTED_IATA)) }, modifier = Modifier.fillMaxWidth().testTag("flight-actual-destination"))
             Button(
                 onClick = { onComplete(flight, FlightCompletionInput(departureLocal, departureOffset, arrivalLocal, arrivalOffset, aircraft, divertedTo)) },
