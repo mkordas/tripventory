@@ -10,10 +10,10 @@ import org.springframework.core.Ordered
 import tools.jackson.databind.ObjectMapper
 
 @Configuration
-@Profile("!geonames-import")
 @EnableConfigurationProperties(AbuseLimitProperties::class)
 class AbuseLimitConfiguration {
     @Bean
+    @Profile("!geonames-import")
     fun abuseLimitFilterRegistration(
         properties: AbuseLimitProperties,
         problems: ApiExceptionHandler,
