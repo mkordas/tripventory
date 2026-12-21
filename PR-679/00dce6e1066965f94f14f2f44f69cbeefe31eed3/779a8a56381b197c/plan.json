@@ -1,7 +1,7 @@
 {
   "pr": 679,
-  "head": "b4bea0c086abb416e8d9125bad967af9485be46f",
-  "revision": "b4bea0c086abb416e8d9125bad967af9485be46f",
+  "head": "00dce6e1066965f94f14f2f44f69cbeefe31eed3",
+  "revision": "00dce6e1066965f94f14f2f44f69cbeefe31eed3",
   "spec": "auto",
   "views": [
     "flight-check-in-copy-phone",
@@ -26,5 +26,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "key": "5e4c3119a2c59bd3"
+  "key": "779a8a56381b197c"
 }
