@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:656": {
+      "owner": "deep-junit-diagnostics-2026-12-21T02:32:00+00:00-656",
+      "key": "pr:656",
+      "operation": "deep-junit-diagnostics",
+      "expectedHead": "a7d3b52caf8e6d647f2b04e62833588c48e85077",
+      "baseHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "acquiredAt": "2026-12-21T02:33:24.792Z",
+      "leaseUntil": "2026-12-21T02:53:24.792Z"
+    }
+  }
 }
