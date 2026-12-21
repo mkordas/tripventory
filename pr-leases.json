@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-intelligence": {
+      "owner": "dot-defect-prevention-2406",
+      "key": "new:defect-intelligence",
+      "operation": "fix(preflight): catch curated nature catalogue drift early",
+      "expectedHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
+      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
+      "acquiredAt": "2026-12-21T23:09:45.093Z",
+      "leaseUntil": "2026-12-21T23:29:45.093Z"
+    }
+  }
 }
