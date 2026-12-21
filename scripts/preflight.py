@@ -161,10 +161,15 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             output.failure(flags_result.stderr, "change classification")
             report("FAIL", "change classification")
             return 1
-        flags = dict(line.split("=", 1) for line in flags_result.stdout.splitlines()
-                     if "=" in line)
-        if set(flags) != {"jvm", "web", "android", "ios", "ui"} or any(
-                value not in {"true", "false"} for value in flags.values()):
+        expected_flags = {"jvm", "web", "android", "ios", "ui"}
+        flags = {}
+        for line in flags_result.stdout.splitlines():
+            key, separator, value = line.partition("=")
+            if not separator or key not in expected_flags or key in flags or value not in {"true", "false"}:
+                report("FAIL", "invalid change classification")
+                return 1
+            flags[key] = value
+        if flags.keys() != expected_flags:
             report("FAIL", "invalid change classification")
             return 1
         report("PASS", "scope " + " ".join(f"{key}={value}" for key, value in flags.items()))
