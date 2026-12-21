@@ -34,6 +34,22 @@ class MergeMatrixTest(unittest.TestCase):
             snapshot.write_text("".join(f"{n}\t{h}\t{base}\n" for n, h in enumerate((a, b, c, "f"*40), 1)))
             before = git("rev-parse", "HEAD")
             report = json.loads(subprocess.check_output([sys.executable, SCRIPT, snapshot], cwd=cwd))
+            roster = {"total": 4, "prs": [
+                {"number": n, "head": h, "base_sha": base, "base": "main", "draft": n == 4}
+                for n, h in enumerate((a, b, c, "f" * 40), 1)
+            ]}
+            command = [sys.executable, SCRIPT, "-", "--roster-json"]
+            actual = subprocess.check_output(command, cwd=cwd, input=json.dumps(roster), text=True)
+            self.assertEqual(report, json.loads(actual))
+            for invalid in (
+                {"total": 1, "prs": []},
+                {"total": 1, "prs": [{"number": True, "head": a, "base_sha": base}]},
+                {"total": 1, "prs": [{"number": 1, "head": a[:8], "base_sha": base}]},
+                {"total": 2, "prs": [roster["prs"][0]] * 2},
+            ):
+                failed = subprocess.run(command, cwd=cwd, input=json.dumps(invalid), text=True, capture_output=True)
+                self.assertEqual(2, failed.returncode)
+                self.assertEqual("", failed.stdout)
             self.assertEqual(["clean", "clean", "clean", "pending"], [
                 row["status"] for row in report["base_checks"]
             ])
@@ -41,6 +57,33 @@ class MergeMatrixTest(unittest.TestCase):
             self.assertEqual(5, report["omitted_pairs"])
             self.assertEqual([{"left": 1, "right": 2, "left_sha": a, "right_sha": b,
                                "status": "conflict", "paths": ["shared"]}], report["overlap_checks"])
+            focused = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "1"], cwd=cwd,
+            ))
+            self.assertEqual({"base_checks": report["base_checks"][:1],
+                              "overlap_checks": report["overlap_checks"],
+                              "unavailable_path_lists": [4], "omitted_pairs": 2}, focused)
+            # A different-base peer can have the same changed path and even a conflicting
+            # tree. It and its missing peer must both be visibly omitted, not inspected.
+            with snapshot.open("a") as out:
+                out.write(f"5\t{b}\t{c}\n6\t{'e' * 40}\t{c}\n")
+            cross_base = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "1"], cwd=cwd,
+            ))
+            self.assertEqual({"base_checks": report["base_checks"][:1],
+                              "overlap_checks": report["overlap_checks"],
+                              "unavailable_path_lists": [4], "omitted_pairs": 4}, cross_base)
+            pending = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "4"], cwd=cwd,
+            ))
+            self.assertEqual([report["base_checks"][3]], pending["base_checks"])
+            self.assertEqual("pending", pending["base_checks"][0]["status"])
+            self.assertEqual([], pending["overlap_checks"])
+            self.assertEqual([4], pending["unavailable_path_lists"])
+            self.assertEqual(5, pending["omitted_pairs"])
+            self.assertEqual(2, subprocess.run(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "99"], cwd=cwd, capture_output=True,
+            ).returncode)
             self.assertEqual(before, git("rev-parse", "HEAD"))
             self.assertEqual("", git("status", "--porcelain", "--untracked-files=no"))
 

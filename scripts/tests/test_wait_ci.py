@@ -280,6 +280,17 @@ class WaitCiTest(unittest.TestCase):
             self.assertIn("Merge conflict", show.call_args.args[1][0])
             gh.assert_not_called()
 
+    def test_false_without_confirmed_dirty_state_waits_without_accepting_workflows(self):
+        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for state in ("unknown", "blocked", "unstable"):
+            with self.subTest(state=state), \
+                 patch.object(ci, "get_pr", return_value=replace(PR, mergeable=False, mergeable_state=state)), \
+                 patch.object(ci, "gh") as gh, patch.object(ci, "show") as show:
+                self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
+                self.assertIn("not confirmed", show.call_args.args[1][0])
+                gh.assert_not_called()
+
     def test_live_performance_gate_needs_no_changed_file_listing(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)

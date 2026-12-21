@@ -558,14 +558,27 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         exerciseDeniedAroundMe(
             beforeToggle = {
                 assertThat(page.locator("#explore-search-placeholder")).hasText("Find a place")
                 captureEvidence("explore-lens-controls-phone")
             },
-            afterToggle = { captureEvidence("explore-around-fallback-phone") },
+            afterToggle = {
+                captureEvidence("explore-around-fallback-phone")
+                val expandRadius = page.locator("#explore-around-next-radius")
+                val initialRadius = page.locator("#explore-around-radius-0")
+                val expandedRadius = page.locator("#explore-around-radius-1")
+                assertThat(expandRadius).hasText("No places here — try 25 km")
+                assertThat(initialRadius).hasAttribute("aria-selected", "true")
+                expandRadius.tapCompose(bottomInset = 152.0)
+                assertThat(expandedRadius).hasAttribute("aria-selected", "true")
+                assertThat(initialRadius).hasAttribute("aria-selected", "false")
+                assertThat(page.locator("#explore-around-source"))
+                    .hasText("Location unavailable — using the map centre")
+            },
         )
     }
 
@@ -647,19 +660,24 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val stateRoute = "**/api/v1/explore/state"
         val held = mutableListOf<com.microsoft.playwright.Route>()
         var stateReleased = false
+        var stateReplies = 0
+        var nonEmptyServerReplies = 0
         fun releaseEmptyHistory(route: com.microsoft.playwright.Route) {
             val response = route.fetch()
             assertTrue(response.status() == 200, "The seeded Explore state endpoint must respond successfully")
             val state = JsonParser.parseString(response.text()).asJsonObject
             check(state.get("places").isJsonArray) { "Explore state response must have a places array" }
-            // Keep the real catalogue edition and revision. This test needs a known
-            // empty history after release, regardless of parallel smoke fixtures.
+            // Keep the real catalogue edition, but give this synthetic empty snapshot its own revision.
+            // Reusing the backend revision would let matching real history re-populate the fixture.
+            if (state.getAsJsonArray("places").size() > 0) nonEmptyServerReplies++
+            state.addProperty("revision", "nearby-empty-fixture-v1")
             state.add("places", com.google.gson.JsonArray())
             val headers = response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "content-length", "content-encoding")
             }
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                 .setResponse(response).setHeaders(headers).setBody(state.toString()))
+            stateReplies++
         }
         page.route(stateRoute) { route ->
             if (stateReleased) releaseEmptyHistory(route) else held += route
@@ -684,7 +702,21 @@ class UnescoWebE2ETest : WebE2ESupport() {
             held.clear()
             pending.forEach(::releaseEmptyHistory)
             assertThat(surprise).isEnabled()
-            assertThat(nearby).containsText("Closest unvisited place")
+            try {
+                assertThat(nearby).containsText("Closest unvisited place")
+            } catch (failure: AssertionError) {
+                val summary = runCatching {
+                    val results = page.locator("#explore-around-results")
+                    val rows = results.locator("[id^='explore-around-place-']:visible").count()
+                    val badges = results.getByText("Closest unvisited place").count()
+                    "visibleRows=$rows, targetRows=${nearby.count()}, badges=$badges"
+                }.getOrDefault("resultCounts=unavailable")
+                failure.addSuppressed(AssertionError(
+                    "Nearby fixture: emptyStateReplies=$stateReplies, " +
+                        "nonEmptyBeforeOverride=$nonEmptyServerReplies, pending=${held.size}, $summary"
+                ))
+                throw failure
+            }
             captureEvidence("explore-around-granted-wide")
         } finally {
             held.forEach { it.resume() }

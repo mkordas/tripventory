@@ -115,7 +115,13 @@ if [[ "$source_mode" == merge ]]; then
 else
   body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
 fi
-if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
+# Keep the plan and machine-readable manifest unchanged. Distinguish an exhausted
+# budget from an unmapped screen so the next request can fix the actual cause.
+budget_note='Automatic selection exceeds image budget; specify affected views.'
+if jq -e --arg note "$budget_note" '.unmapped | index($note) != null' "$dir/plan.json" >/dev/null; then
+  body+=$'\n'"**Visual coverage incomplete:** automatic selection exceeded the 12-image limit. Specify only the changed views with \`Screenshots:\`. This is not a design pass."$'\n'
+fi
+if jq -e --arg note "$budget_note" '.unmapped | any(. != $note)' "$dir/plan.json" >/dev/null; then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
 if ((${#views[@]} == 0)); then
