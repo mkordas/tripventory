@@ -25,6 +25,8 @@ EXCLUDED_FILES = frozenset({
     # Verified shell fixtures and the post-test reporter are not production inputs.
     b"scripts/test-check-help.sh", b"scripts/test-run-local-demo-options.sh",
     b"scripts/e2e-run-metrics.py",
+    # The place-art launcher only invokes the JVM authoring/classpath task.
+    b"scripts/place-art.sh",
     b".github/workflows/pr-title.yml", b".github/workflows/pr-body.yml",
     b".github/workflows/backlog-doctor.yml", b".github/workflows/wasm-build-comparison.yml",
 })

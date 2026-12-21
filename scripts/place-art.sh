@@ -1,10 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Help must work on a clean checkout, including CI-only Macs with no JVM cache.
+# Help at the end of a valid command stays local, even after other options.
+trailing_help=false
+needs_value=false
+remaining=$#
+for argument in "$@"; do
+  remaining=$((remaining - 1))
+  if [[ "$needs_value" == true ]]; then
+    needs_value=false
+    continue
+  fi
+  case "$argument" in
+    --src|--out|--max-chunk-bytes|--shard|--art-root|--art-key|--seed|--key|--answers|--item|--choice|--reviewer|--author|--date)
+      # Match the value-taking options consumed by PlaceArtCliMain.kt.
+      needs_value=true
+      ;;
+    --help|-h)
+      if [[ "$remaining" -eq 0 ]]; then trailing_help=true; fi
+      ;;
+  esac
+done
 if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
-   [[ $# -eq 2 && ${1-} =~ ^(pack|validate|sheet|recognize)$ && ( ${2-} == --help || ${2-} == -h ) ]] ||
-   [[ $# -eq 3 && ${1-} == recognize && ${2-} =~ ^(prepare|record)$ && ( ${3-} == --help || ${3-} == -h ) ]]; then
+   [[ "$trailing_help" == true && ${1-} =~ ^(pack|validate|sheet)$ ]] ||
+   [[ "$trailing_help" == true && ${1-} == recognize && ( $# -eq 2 || ${2-} =~ ^(prepare|record)$ ) ]]; then
   cat <<'EOF'
 Usage: scripts/place-art.sh <subcommand> [options]
 
@@ -48,6 +67,16 @@ JAVA_BIN_FILE="$CACHE_DIR/java-bin.txt"
 STAMP_FILE="$CACHE_DIR/inputs.stamp"
 CLASSES_DIR="$ROOT_DIR/composeApp/build/classes/kotlin/jvm/main"
 
+# GNU coreutils are not required on a stock Mac developer machine.
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256_command=(sha256sum)
+elif command -v shasum >/dev/null 2>&1; then
+  sha256_command=(shasum -a 256)
+else
+  printf '%s\n' 'Cannot check the place-art cache: install sha256sum or shasum.' >&2
+  exit 2
+fi
+
 compute_stamp() {
   local head status_hash
   head="$(git rev-parse HEAD 2>/dev/null || echo nogit)"
@@ -61,6 +90,9 @@ compute_stamp() {
       composeApp/build.gradle.kts \
       build.gradle.kts \
       settings.gradle.kts \
+      gradle.properties \
+      gradle/wrapper/gradle-wrapper.properties \
+      gradlew \
       gradle/libs.versions.toml 2>/dev/null \
     | while IFS= read -r -d '' entry; do
         printf '%s\0' "$entry"
@@ -70,10 +102,10 @@ compute_stamp() {
           IFS= read -r -d '' _orig || true
         fi
         if [[ -f "$file" ]]; then
-          sha256sum "$file"
+          "${sha256_command[@]}" < "$file"
         fi
       done
-  } | sha256sum | awk '{print $1}')"
+  } | "${sha256_command[@]}" | awk '{print $1}')"
   printf '%s:%s\n' "$head" "$status_hash"
 }
 

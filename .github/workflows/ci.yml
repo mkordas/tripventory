@@ -53,6 +53,8 @@ jobs:
       - name: Tested PR merge [sha=${{ github.sha }}]
         if: github.event_name == 'pull_request'
         run: "true"
+      - name: Check context index before routing builds
+        run: bash scripts/check-digest.sh --context-only
       - name: Select workflows for static validation
         id: workflow-lint
         env:
@@ -64,20 +66,20 @@ jobs:
           if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
           enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-go@v6
-        if: steps.workflow-lint.outputs.enabled == 'true'
-        with:
-          go-version: '1.26.x'
-          cache: false
       - name: Validate GitHub Actions workflow syntax and expressions
         if: steps.workflow-lint.outputs.enabled == 'true'
-        env:
-          GOBIN: ${{ runner.temp }}/workflow-lint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl --fail --silent --show-error --location --retry 1 --max-time 30 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$archive" | sha256sum --check
+          tar -xOzf "$archive" actionlint > "$RUNNER_TEMP/tripventory-actionlint"
+          chmod 0755 "$RUNNER_TEMP/tripventory-actionlint"
           # v1.7.12 predates GitHub's concurrency.queue field. The exception
           # is limited to that diagnostic; runner labels are configured separately.
-          "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+          "$RUNNER_TEMP/tripventory-actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then
@@ -86,34 +88,39 @@ jobs:
           fi
       - name: Verify path-rule table and screenshot selection tests
         run: |
-          # Both groups use separate temporary fixtures. Join before computing any
-          # outputs, and propagate either failure after printing both logs.
+          # The CLI workflow fixtures own isolated temporary repositories. Split just
+          # that suite; all other screenshot tests still run once in the first group.
+          test -f scripts/tests/test_pr_screenshot_workflow.py || exit 1
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
           bash scripts/test-ci-changes.sh >"$work/path.log" 2>&1 &
           path_tests=$!
           (
             set -e
-            python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
+            TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD=0 python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'
             python3 -m unittest discover -s scripts/tests -p 'test_pr_head_age.py'
-          ) >"$work/screenshot.log" 2>&1 &
+          ) >"$work/screenshot-0.log" 2>&1 &
           screenshot_tests=$!
+          TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD=1 python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot_workflow.py' >"$work/screenshot-1.log" 2>&1 &
+          screenshot_workflow_tests=$!
           rc=0
           wait "$path_tests" || rc=1
           wait "$screenshot_tests" || rc=1
-          cat "$work/path.log" "$work/screenshot.log"
+          wait "$screenshot_workflow_tests" || rc=1
+          cat "$work/path.log" "$work/screenshot-0.log" "$work/screenshot-1.log"
           exit "$rc"
-      - name: Test E2E run metrics
+      - name: Test E2E run metrics and smoke shard contract
         run: |
           python3 - <<'PY'
           import unittest
 
-          suite = unittest.defaultTestLoader.discover("scripts/tests", pattern="test_e2e_run_metrics.py")
-          if not suite.countTestCases():
-              raise SystemExit("Required E2E run-metrics tests were not discovered")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
-              raise SystemExit("Required E2E run-metrics tests did not pass or were all skipped")
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py"):
+              suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
+              if not suite.countTestCases():
+                  raise SystemExit(f"Required tests not discovered: {pattern}")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+                  raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
           PY
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
@@ -180,7 +187,7 @@ jobs:
           enabled=false
           if [ -n "$BASE_SHA" ]; then
             changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
-            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/(FlightsWebE2ETest|AirlineArtworkAuditWebE2ETest)\.kt$)' <<< "$changed"; then enabled=true; fi
+            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/AirlineArtworkAuditWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
@@ -192,6 +199,19 @@ jobs:
       - uses: actions/checkout@v5
       - name: Verify agent context digest is current
         run: bash scripts/check-digest.sh
+      - name: Observe privacy findings on the PR head
+        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+        env:
+          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
+          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=100 origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
+          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
+          rmdir "$worktree"
+          cleanup() { git worktree remove --force "$worktree" || true; }
+          trap cleanup EXIT
+          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
+          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
 
   verify-jvm:
     name: JVM, shared and backend
@@ -220,13 +240,12 @@ jobs:
           covered_in_bundle = {
               "test_ci_wasm_cache_key.py",
               "test_run_web_e2e.py",
-              "test_e2e_shards.py",
           } if os.environ.get("WEB_BUNDLE_SELECTED") == "true" else set()
           root = Path("scripts/tests")
           loader = unittest.TestLoader()
           suite = unittest.TestSuite()
           for path in sorted(root.glob("test_*.py")):
-              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py"}:
+              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}:
                   continue
               if path.name not in covered_in_bundle:
                   suite.addTests(loader.discover(str(root), pattern=path.name))
@@ -406,7 +425,8 @@ jobs:
       - uses: android-actions/setup-android@v4
         name: Set up Android SDK
         with:
-          packages: "platform-tools emulator"
+          # The instrumentation action installs the emulator before starting the AVD.
+          packages: "platform-tools"
       - name: Install Android SDK platform and build tools
         run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs
@@ -571,7 +591,6 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
-          python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"

@@ -14,6 +14,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("shared interval placement keeps inclusive bounds and unknown dates distinct") {
+        val from = LocalDate(2026, 12, 1)
+        val to = LocalDate(2026, 12, 31)
+        assertEquals(Placement.INSIDE, classifyPeriodPlacement(from, to, from, to))
+        assertEquals(Placement.INSIDE, classifyPeriodPlacement(to, to, from, to))
+        assertEquals(Placement.CROSSING, classifyPeriodPlacement(from.plusDays(-1), from, from, to))
+        assertEquals(Placement.CROSSING, classifyPeriodPlacement(to, to.plusDays(1), from, to))
+        assertEquals(Placement.OUTSIDE, classifyPeriodPlacement(to.plusDays(1), to.plusDays(1), from, to))
+        assertEquals(Placement.UNDATED, classifyPeriodPlacement(null, from, from, to))
+        assertEquals(Placement.UNDATED, classifyPeriodPlacement(to, null, from, to))
+    }
+
     test("a landing is new in every containing period and absent from 2023") {
         val facts = AnalyticsFacts(
             evidence = listOf(countryEvidence("2024-03-04")),

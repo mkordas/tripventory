@@ -21,6 +21,8 @@ NO_RUNNER = "The job was not acquired by Runner of type hosted even after multip
 BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
 TEST_STEPS = {
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
+    "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
+    "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
@@ -36,6 +38,7 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#discovery-sight-card",
     "#flight-origin-focus-ready",
     "#motion-keyboard",
+    "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
 PLAYWRIGHT_ID_WAIT = re.compile(
@@ -94,8 +97,12 @@ def xml_roots(contents, *, skip_bad_encoding=False):
                 raise
 
 
-def assertion_lines(contents):
-    return assertions_from_reports(xml_roots(contents))
+def junit_roots(contents):
+    for root in xml_roots(contents, skip_bad_encoding=True):
+        if root.tag == "testsuite" or (
+            root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+        ):
+            yield root
 
 
 def assertions_from_reports(reports):
@@ -163,6 +170,10 @@ def typed_job(repo, job):
         return f"  NOT_RUN {name} ({conclusion}; cause unverified)", None
     failed_step = next((step["name"] for step in steps if step.get("conclusion") == "failure"), "")
     match = TEST_STEPS.get(name)
+    if (conclusion == "failure" and name.startswith("Web E2E (") and match
+            and failed_step == "Verify the tested bundle revision"):
+        return (f"  BUNDLE_NOT_VERIFIED {name}: no browser test evidence; "
+                "inspect the bundle guard and producer revision before retrying."), None
     if conclusion == "failure" and match and failed_step == match[0] and job.get("started_at"):
         return f"  TEST_STEP_FAILED {name}: {failed_step}", (match[1], job["started_at"])
     return f"  {conclusion.upper()} {name}" + (f": {failed_step}" if failed_step else ""), None
@@ -178,34 +189,49 @@ def analyze(repo, run, jobs):
             lines.append(line)
         if test:
             name, started = test
-            relevant[name] = max(relevant.get(name, ""), started)
+            relevant[name] = max(relevant.get(name, ("", 0)), (started, int(job["id"])))
     if not jobs:
         lines.append("  No jobs reported; there is no test evidence.")
     if not relevant:
         return lines
+    job_urls = {
+        name: f"https://github.com/{repo}/actions/runs/{run['id']}/job/{job_id}"
+        for name, (_, job_id) in relevant.items()
+    }
     try:
         pages = gh(repo, f"actions/runs/{run['id']}/artifacts?per_page=100", paginate=True)
     except (ValueError, subprocess.SubprocessError):
-        return lines + ["Current JUnit artifacts could not be listed."]
+        lines.append("  Current JUnit artifacts could not be listed.")
+        lines.extend(f"  Inspect {name} job: {url}" for name, url in job_urls.items())
+        return lines
     artifacts = [entry for page in pages for entry in page["artifacts"] if not entry.get("expired")
-                 and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]]
+                 and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]][0]
                  and 0 < (entry.get("size_in_bytes") or 0) <= MAX_ARCHIVE]
     newest = {}
     for entry in sorted(artifacts, key=lambda a: (a["created_at"], a["id"])):
         newest[entry["name"]] = entry
-    for name in relevant:
+    for name, job_url in job_urls.items():
         artifact = newest.get(name)
         if not artifact:
-            lines.append(f"  No usable current-attempt JUnit artifact for {name}.")
+            lines.append(f"  No usable current-attempt JUnit artifact for {name}. Inspect job: {job_url}")
             continue
         try:
+            before = len(lines)
             with tempfile.TemporaryFile() as output:
-                for finding in assertion_lines(read_artifact(repo, artifact, output)):
-                    if len(lines) >= LIMIT:
-                        return lines
-                    lines.append(finding)
+                reports = junit_roots(read_artifact(repo, artifact, output))
+                first = next(reports, None)
+                if first is not None:
+                    for finding in assertions_from_reports(chain((first,), reports)):
+                        if len(lines) == before and len(lines) + 1 < LIMIT:
+                            lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
+                        if len(lines) >= LIMIT:
+                            return lines
+                        lines.append(finding)
+            if len(lines) == before:
+                reason = "No parseable JUnit XML" if first is None else "JUnit contains no failed assertions"
+                lines.append(f"  {reason} in {name} (artifact ID {int(artifact['id'])}). Inspect job: {job_url}")
         except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
-            lines.append(f"  Could not read current JUnit artifact {name}.")
+            lines.append(f"  Could not read current JUnit artifact {name}. Inspect job: {job_url}")
     return lines
 
 
@@ -282,12 +308,9 @@ def main():
             if ident is not None or args.expect_head or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
-            reports = (root for root in xml_roots(
-                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
-                skip_bad_encoding=True,
-            ) if root.tag == "testsuite" or (
-                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
-            ))
+            reports = junit_roots(
+                path.read_bytes() for path in files if path.stat().st_size <= MAX_XML
+            )
             first = next(reports, None)
             if first is None:
                 print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",

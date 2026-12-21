@@ -1,5 +1,9 @@
 # Build verification report
 
+> Historical verification notes from the dates and environments below. They do not describe the current PR, `main`, or what is deployed.
+
+For current PR evidence, follow [the repo's verification workflow](../../AGENTS.md). Use `scripts/wait-ci.sh <pr> --expect-head <pushed-sha> --once --summary-only` for an exact PR status. For `main`, inspect the push workflow for the exact commit instead of carrying forward a prior PR result or a local bootstrap error from this report. A cancelled, skipped, or pending job is not a passed job.
+
 Date: 2026-12-04
 Slice: Visited Countries & Territories 0.10.2
 
