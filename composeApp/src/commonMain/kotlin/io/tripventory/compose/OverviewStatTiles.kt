@@ -112,17 +112,18 @@ internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Mod
     LaunchedEffect(Unit) { bestEffort { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
     val tiles = remember(stats, strings, namesLoaded, rarestAirport) { statTiles(stats, strings, namesLoaded, rarestAirport) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {
-            maxWidth < 360.dp -> 2
-            maxWidth < 640.dp -> 3
-            maxWidth < 900.dp -> 4
+            maxWidth < 260.dp * scale -> 1
+            maxWidth < 420.dp * scale -> 2
+            maxWidth < 640.dp * scale -> 3
+            maxWidth < 900.dp * scale -> 4
             else -> 5
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             tiles.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { StatTile(it, Modifier.weight(1f).fillMaxHeight()) }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -231,9 +232,9 @@ private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(4.dp))
             Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             spec.caption?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = foregroundAccent, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = foregroundAccent, textAlign = TextAlign.Center)
             }
         }
     }

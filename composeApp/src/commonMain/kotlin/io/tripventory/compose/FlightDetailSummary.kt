@@ -43,7 +43,9 @@ import kotlin.time.Instant
 fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier, namesLoaded: Boolean = false) {
     val allRows = flightDetailRows(flight)
     val rows = allRows.filter { it.field != FlightDetailField.AIRCRAFT }
-    val aircraft = allRows.firstOrNull { it.field == FlightDetailField.AIRCRAFT }
+    val aircraft = allRows.firstOrNull {
+        it.field == FlightDetailField.AIRCRAFT && (!it.scheduledText.isNullOrBlank() || !it.actualText.isNullOrBlank())
+    }
     val referenceDate = flightHeaderTimes(flight).departure?.substringBefore('T')
     val showActualColumn = rows.any { it.showActual }
     BoxWithConstraints(modifier.fillMaxWidth().testTag("flight-detail-${flight.id}")) {
@@ -137,10 +139,6 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
     }
     Column(Modifier.fillMaxWidth().testTag("flight-detail-aircraft-$flightId"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(strings.text(UiTextAviation.FLIGHT_DETAIL_AIRCRAFT), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        if (type.isNullOrBlank() && row.actualText.isNullOrBlank()) {
-            Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-aircraft-unrecorded"))
-            return@Column
-        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (sideBySide) 2 else 1, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -45,7 +45,6 @@ import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
-import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
@@ -67,12 +66,10 @@ internal fun previewCountryNames(
     }?.name)
 }
 
-internal fun previewSetCodes(place: ExplorePlace, detail: EntityDetailDto?): List<String> {
-    val detailCodes = detail?.sets?.map { it.collectionCode }.orEmpty()
-    return (detailCodes.ifEmpty { place.setCodes })
-        .distinct()
-        .filterNot { it == "WORLD_UNESCO" || it == "UNESCO_SITES" }
-        .take(PREVIEW_SET_LIMIT)
+internal fun primaryPreviewSet(place: ExplorePlace, detail: EntityDetailDto?): String? {
+    val codes = detail?.sets.orEmpty().map { it.collectionCode }.ifEmpty { place.setCodes }
+    return codes.firstOrNull { it == "WORLD_ICONS_250" }
+        ?: codes.firstOrNull { it.isNotBlank() && it != "WORLD_UNESCO" && it != "UNESCO_SITES" }
 }
 
 internal fun previewDistanceKm(
@@ -87,8 +84,6 @@ internal fun previewDistanceKm(
     if (!origin.isValid) return null
     return Geodesic.distanceMeters(origin, anchor) / 1_000.0
 }
-
-private const val PREVIEW_SET_LIMIT = 3
 
 @Composable
 internal fun ExplorePlacePreview(
@@ -117,10 +112,12 @@ internal fun ExplorePlacePreview(
     val categoryCode = place.categoryCode?.takeIf {
         it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
     }
-    val placeContext = countryNames + listOfNotNull(categoryCode?.let { strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) })
+    val category = categoryCode?.let { strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) }
+    val placeContext = countryNames + listOfNotNull(category?.takeUnless {
+        place.name.equals(it, ignoreCase = true) || place.name.startsWith("$it ", ignoreCase = true)
+    })
     val collectionCode = remember(place, detail) {
-        val codes = previewSetCodes(place, detail)
-        codes.firstOrNull { it == "WORLD_ICONS_250" } ?: codes.firstOrNull()
+        primaryPreviewSet(place, detail)
     }
 
     Surface(
@@ -195,7 +192,7 @@ internal fun ExplorePlacePreview(
                                 text = placeContext.joinToString(" · "),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -229,14 +226,14 @@ internal fun ExplorePlacePreview(
                     }
                 }
 
-                val noteworthyRarity = place.rarity?.takeUnless { it == RarityTier.COMMON || it == RarityTier.UNCOMMON }
-                if (place.unescoKind != null || noteworthyRarity != null || place.publishedScore != null) {
+                val rarity = place.rarity
+                if (place.unescoKind != null || rarity != null || place.publishedScore != null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
-                        noteworthyRarity?.let { rarity -> RarityBadge(rarity) }
+                        rarity?.let { rarity -> RarityBadge(rarity) }
                         place.publishedScore?.let { SightScoreBadge(it.score) }
                     }
                 }

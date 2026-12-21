@@ -386,13 +386,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(timeZones)
         revealBelow(page.locator("#flight-detail-tz-summary"))
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
-        val aircraft = page.locator("[id^='flight-detail-aircraft-']")
-        revealBelow(aircraft)
-        assertEquals(1, aircraft.count(), "Aircraft information has one canonical comparison row")
-        page.locator("#flight-aircraft-unrecorded").waitFor()
-        assertEquals(0, aircraft.getByText("Not recorded", Locator.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
-        assertEquals(0, page.locator("#flight-detail-aircraft").count(), "Do not repeat the aircraft in a separate empty panel")
         page.locator("#flight-detail-comparison-headings").waitFor()
+        assertEquals(0, page.locator("[id^='flight-detail-aircraft-'], #flight-detail-aircraft").count(),
+            "A flight without a type or registration should have no empty aircraft panel")
         revealBelow(weather)
         val privacyToggle = page.locator("#flight-weather-privacy-toggle")
         revealBelow(privacyToggle)
@@ -503,6 +499,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         withFailureArtifact {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            // A touch-capable laptop can still have a mouse as its primary pointer.
+            page.addInitScript("Object.defineProperty(navigator, 'maxTouchPoints', {get: () => 5})")
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
