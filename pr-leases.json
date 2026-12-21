@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-critical-path": {
-      "owner": "ci-critical-path-20261221-1255",
-      "key": "new:ci-critical-path",
-      "operation": "Create draft fast rejection for stale context index",
-      "expectedHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "acquiredAt": "2026-12-21T11:57:42.234Z",
-      "leaseUntil": "2026-12-21T12:17:42.234Z"
-    }
-  }
+  "leases": {}
 }
