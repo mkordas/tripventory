@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:652": {
-      "owner": "dot-project-20261221T055900Z-652",
-      "key": "pr:652",
-      "operation": "reconcile-tested-search-fix-from-main",
-      "expectedHead": "042b99839805af78b9d4aea8e077db5c922ddec7",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T05:59:56.217Z",
-      "leaseUntil": "2026-12-21T06:19:56.217Z"
-    }
-  }
+  "leases": {}
 }
