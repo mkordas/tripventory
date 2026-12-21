@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-recovery-20261221T062300Z-517",
+      "key": "pr:517",
+      "operation": "verify-large-font-flight-and-airport-overview",
+      "expectedHead": "c2261aba2185c7694def083e525c465debc466b1",
+      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
+      "acquiredAt": "2026-12-21T06:24:08.917Z",
+      "leaseUntil": "2026-12-21T06:44:08.917Z"
+    }
+  }
 }
