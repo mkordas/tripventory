@@ -86,7 +86,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").clickComposeInMainList()
         val copy = page.locator("#airport-copy-iata")
-        copy.scrollComposeInMainList()
+        copy.scrollComposeInMainList(verticalInset = 104.0)
         assertThat(copy).hasText("KRK")
         page.evaluate("() => navigator.clipboard.writeText('before hold')")
         val box = requireNotNull(copy.boundingBox())

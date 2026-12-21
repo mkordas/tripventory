@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -170,6 +171,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-header")
     ) {
+        val iata = airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }
         val header: @Composable (Modifier, Boolean?) -> Unit = { codeAction, copied ->
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
@@ -178,12 +180,16 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
                     modifier = Modifier.testTag("airport-passport-stamp")
                 ) {
-                    Text(
-                        airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: "—",
-                        codeAction.padding(horizontal = 14.dp, vertical = 10.dp),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    val stamp: @Composable () -> Unit = {
+                        Text(
+                            airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: "—",
+                            codeAction.padding(horizontal = 14.dp, vertical = 10.dp),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    // The surrounding app allows text selection. The actionable stamp owns this hold.
+                    if (iata == null) stamp() else DisableSelection { stamp() }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(airport.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -218,7 +224,6 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                 )
             }
         }
-        val iata = airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }
         if (iata == null) {
             header(Modifier, null)
         } else {
