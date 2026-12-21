@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:642": {
+      "owner": "merge-followup-view-state-2026-12-21T02:20:00+00:00-642",
+      "key": "pr:642",
+      "operation": "merge-followup-view-state",
+      "expectedHead": "df2f0dc10a79f7408a10109e24200e3e7a8d9801",
+      "baseHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "acquiredAt": "2026-12-21T02:22:50.070Z",
+      "leaseUntil": "2026-12-21T02:42:50.070Z"
+    }
+  }
 }
