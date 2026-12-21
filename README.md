@@ -61,7 +61,7 @@ After starting PostgreSQL/PostGIS and applying Flyway migrations, run:
 ./scripts/import-geonames.sh
 ```
 
-The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt` into `data/geonames/`, then starts the backend once with the import runner enabled. The import is idempotent and can be repeated after downloading a newer daily dump. The downloaded data is git-ignored and is not included in the repository archive.
+The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt` into `data/geonames/`, then starts the backend once with the import runner enabled. Use `./scripts/import-geonames.sh --help` to see the cache option without starting an import. The import is idempotent and can be repeated after downloading a newer daily dump. The downloaded data is git-ignored and is not included in the repository archive.
 
 **Attribution:** Place names and reference data are from [GeoNames](https://www.geonames.org/), licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The shared app footer links to GeoNames and states the licence. GeoNames requires credit with a link or other reference; the data is provided “as is”. See [GeoNames data downloads and terms](https://www.geonames.org/export/) and `docs/data/GEONAMES.md`.
 

@@ -5,6 +5,7 @@ import io.tripventory.geography.application.CitySnapshotRow
 import io.tripventory.geography.application.PlaceSnapshotRepository
 import io.tripventory.geography.application.PlaceSnapshotService
 import io.tripventory.geography.application.SnapshotCountryParent
+import io.tripventory.geography.application.VisitProfileCatalogLoader
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.domain.RarityTier
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -112,7 +113,7 @@ class PlaceSnapshotServiceTest {
             )
         )
 
-        val snapshot = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0).snapshot()
+        val snapshot = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, visitProfiles = VisitProfileCatalogLoader()).snapshot()
         val byId = snapshot.places.associateBy { it.geoEntityId }
 
         val eiffel = byId.getValue(eiffelId)
@@ -156,7 +157,7 @@ class PlaceSnapshotServiceTest {
         )
 
         // Cap at 3 cities: curated Paris + Kraków are always kept, plus top remaining city (Łódź), dropping Radom.
-        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3)
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader())
         val snapshot = service.snapshot()
         val byId = snapshot.places.associateBy { it.geoEntityId }
 

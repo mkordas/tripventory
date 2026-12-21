@@ -28,6 +28,14 @@ run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
 
+run_case "catalogue locale properties run catalogue i18n check" \
+  $'python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py\npython3 scripts/i18n/catalogue_i18n.py --check\nscripts/check.sh backend' \
+  $'backend/src/main/resources/catalogue/achievements-i18n/pl.properties'
+
+run_case "catalogue i18n tool edits run its unittest" \
+  $'python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py\npython3 scripts/i18n/catalogue_i18n.py --check\nbash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
+  $'scripts/i18n/catalogue_i18n.py'
+
 # Check each helper independently so a mixed path cannot hide an unintended route.
 for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.py; do
   run_case "Flyway digest local: $path" "scripts/check-digest.sh" "$path"
@@ -167,8 +175,12 @@ run_case "local launcher and CI diagnoses use focused script tests" \
   $'python3 -m unittest discover -s scripts/tests -p test_ci_failures.py\npython3 -m unittest discover -s scripts/tests -p test_next_local.py' \
   $'scripts/next-local.zsh\nscripts/ci-failures.py'
 
+run_case "bootstrap runs launcher tests only" \
+  "python3 -m unittest discover -s scripts/tests -p test_next_local.py" \
+  "scripts/tripventory-bootstrap.sh"
+
 run_case "local tooling tests are not repeated after digest" \
-  "" $'scripts/tests/test_next_local.py\nscripts/tests/test_ci_failures.py' --digest-already-passed
+  "" $'scripts/tests/test_next_local.py\nscripts/tripventory-bootstrap.sh\nscripts/tests/test_ci_failures.py' --digest-already-passed
 
 run_case "preflight tooling runs only its own contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \

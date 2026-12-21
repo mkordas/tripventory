@@ -1,0 +1,104 @@
+{
+  "version": "fixture",
+  "airports": [
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000001",
+      "iataCode": "COM",
+      "name": "Common Hub",
+      "countryName": "Nowhere",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 6000000,
+      "rarityTier": "COMMON",
+      "isVaulted": false,
+      "aviationTraits": ["HIGH_ELEVATION"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000002",
+      "iataCode": "VLT",
+      "name": "Vaulted Epic",
+      "countryName": "Nowhere",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 100000,
+      "rarityTier": "EPIC",
+      "isVaulted": true,
+      "aviationTraits": ["HIGH_ELEVATION"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000003",
+      "iataCode": "CLS",
+      "name": "Closed Rare",
+      "countryName": "Nowhere",
+      "lifecycleStatus": "CLOSED",
+      "annualPassengers": 50000,
+      "rarityTier": "RARE",
+      "isVaulted": false,
+      "aviationTraits": ["SHORT_RUNWAY"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000004",
+      "iataCode": "NOT",
+      "name": "No Trait Rare",
+      "countryName": "Nowhere",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 80000,
+      "rarityTier": "RARE",
+      "isVaulted": false,
+      "aviationTraits": []
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000005",
+      "iataCode": "NON",
+      "name": "Active No Tier",
+      "countryName": "Nowhere",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": null,
+      "rarityTier": null,
+      "isVaulted": false,
+      "aviationTraits": ["HIGH_ELEVATION"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000006",
+      "iataCode": "RAR",
+      "name": "Rare One Trait",
+      "countryName": "Alpha",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 900000,
+      "rarityTier": "RARE",
+      "isVaulted": false,
+      "aviationTraits": ["UNUSUAL_SURFACE"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000007",
+      "iataCode": "LEG",
+      "name": "Legendary Two",
+      "countryName": "Beta",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 40000,
+      "rarityTier": "LEGENDARY",
+      "isVaulted": false,
+      "aviationTraits": ["HIGH_ELEVATION", "SPECIAL_APPROACH"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000008",
+      "iataCode": "MYT",
+      "name": "Mythic Peak",
+      "countryName": "Gamma",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 5000,
+      "rarityTier": "MYTHIC",
+      "isVaulted": false,
+      "aviationTraits": ["SHORT_RUNWAY", "HIGH_ELEVATION"]
+    },
+    {
+      "geoEntityId": "00000000-0000-4000-8000-000000000009",
+      "iataCode": "MUL",
+      "name": "Mythic Second",
+      "countryName": "Gamma",
+      "lifecycleStatus": "ACTIVE",
+      "annualPassengers": 8000,
+      "rarityTier": "MYTHIC",
+      "isVaulted": false,
+      "aviationTraits": ["HIGH_ELEVATION"]
+    }
+  ]
+}

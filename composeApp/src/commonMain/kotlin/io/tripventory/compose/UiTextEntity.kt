@@ -67,6 +67,9 @@ object UiTextEntity {
     const val HUNT_SHOW_SKIPPED = "entity.hunt_show_skipped"
     const val HUNT_ALREADY = "entity.hunt_already"
     const val COORDINATES = "entity.coordinates"
+    const val COORDINATE_COPY = "entity.coordinate_copy"
+    const val COORDINATE_COPIED = "entity.coordinate_copied"
+    const val COORDINATE_COPY_FAILED = "entity.coordinate_copy_failed"
     const val MAP_DESCRIPTION = "entity.map_description"
 
     const val CHECKIN_TITLE = "checkin.title"

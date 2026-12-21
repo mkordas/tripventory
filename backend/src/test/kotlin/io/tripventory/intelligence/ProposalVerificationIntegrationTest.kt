@@ -6,6 +6,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.backend.abuse.AiParseQuotaService
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.ServiceUnavailableException
@@ -71,6 +72,7 @@ class ProposalVerificationIntegrationTest {
     @Autowired private lateinit var airports: HistoricalAirportResolver
     @Autowired private lateinit var catalogue: JdbcStagedProposalRepository
     @Autowired private lateinit var profiles: UserProfileService
+    @Autowired private lateinit var aiParseQuota: AiParseQuotaService
     @Autowired private lateinit var confirmation: ProposalConfirmationService
     @Autowired private lateinit var flightLookup: ProposalFlightLookupService
 
@@ -235,7 +237,7 @@ class ProposalVerificationIntegrationTest {
         }
         val factory = StaticListableBeanFactory().apply { addBean("testBookingExtractor", extractor) }
         val parsing = TravelTextParsingService(
-            factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles,
+            factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles, aiParseQuota,
         )
         val controller = TravelProposalController(parsing, service, confirmation, flightLookup, catalogue, object : CurrentUserProvider {
             override fun requireUserId(): UUID = user

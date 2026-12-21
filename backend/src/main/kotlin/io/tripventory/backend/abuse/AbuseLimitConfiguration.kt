@@ -1,0 +1,26 @@
+package io.tripventory.backend.abuse
+
+import io.tripventory.common.ApiExceptionHandler
+import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.boot.web.servlet.FilterRegistrationBean
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Profile
+import org.springframework.core.Ordered
+import tools.jackson.databind.ObjectMapper
+
+@Configuration
+@EnableConfigurationProperties(AbuseLimitProperties::class)
+class AbuseLimitConfiguration {
+    @Bean
+    @Profile("!geonames-import")
+    fun abuseLimitFilterRegistration(
+        properties: AbuseLimitProperties,
+        problems: ApiExceptionHandler,
+        objectMapper: ObjectMapper,
+    ): FilterRegistrationBean<AbuseLimitFilter> =
+        FilterRegistrationBean(AbuseLimitFilter(properties, problems, objectMapper)).apply {
+            order = Ordered.HIGHEST_PRECEDENCE + 20
+            addUrlPatterns("/api/v1/auth/sessions/*", "/api/v1/public/snapshots/*")
+        }
+}
