@@ -15,6 +15,9 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "catalogue translation tooling only" "true false false false false" $'scripts/i18n/catalogue_i18n.py\nscripts/tests/test_catalogue_i18n.py'
+run_case "catalogue translation tooling with native input keeps native build" "true false false true false" $'scripts/i18n/catalogue_i18n.py\niosApp/App.swift'
+run_case "catalogue translator does not exempt unknown adjacent tooling" "true true true true false" $'scripts/i18n/catalogue_i18n.py\nscripts/i18n/other.py'
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
