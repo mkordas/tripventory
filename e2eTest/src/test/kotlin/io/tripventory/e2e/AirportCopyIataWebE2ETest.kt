@@ -1,9 +1,6 @@
 package io.tripventory.e2e
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
@@ -41,7 +38,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             copy.clickComposeInMainList()
             assertEquals("ordinary tap", page.evaluate("() => navigator.clipboard.readText()"))
             assertThat(result).hasText("Hold to copy")
-            holdWithMouse(copy)
+            holdCopyCode(copy)
             assertThat(result).hasText("IATA code copied")
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
 
@@ -55,7 +52,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
                 })
             """.trimIndent())
             try {
-                holdWithMouse(copy)
+                holdCopyCode(copy)
                 assertThat(copy).isDisabled()
                 assertThat(copy).hasText("KRK")
                 assertThat(result).hasCount(0)
@@ -66,7 +63,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             } finally {
                 page.evaluate("() => { window.rejectIataClipboard?.(); delete window.rejectIataClipboard; delete navigator.clipboard.writeText; }")
             }
-            holdWithMouse(copy)
+            holdCopyCode(copy)
             assertThat(result).hasText("IATA code copied")
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
             captureEvidence("airport-copy-iata-wide")
@@ -87,31 +84,9 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").clickComposeInMainList()
         val copy = page.locator("#airport-copy-iata")
-        copy.scrollComposeInMainList(verticalInset = 104.0)
         assertThat(copy).hasText("KRK")
         page.evaluate("() => navigator.clipboard.writeText('before hold')")
-        val box = requireNotNull(copy.boundingBox())
-        val devtools = context.newCDPSession(page)
-        try {
-            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
-                addProperty("type", "touchStart")
-                add("touchPoints", JsonArray().apply {
-                    add(JsonObject().apply {
-                        addProperty("x", box.x + box.width / 2)
-                        addProperty("y", box.y + box.height / 2)
-                    })
-                })
-            })
-            // This duration is the gesture under test, not a wait for app readiness.
-            val start = System.nanoTime()
-            page.waitForCondition { System.nanoTime() - start >= 800_000_000L }
-            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
-                addProperty("type", "touchEnd")
-                add("touchPoints", JsonArray())
-            })
-        } finally {
-            devtools.detach()
-        }
+        holdCopyCode(copy, touch = true, bottomInset = 104.0)
         assertThat(page.locator("#airport-copy-iata-result")).hasText("IATA code copied")
         assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
         captureEvidence("airport-copy-iata-phone")
@@ -130,11 +105,5 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         } finally {
             page.mouse().up()
         }
-    }
-
-    private fun holdWithMouse(code: Locator) {
-        code.scrollComposeInMainList()
-        val box = requireNotNull(code.boundingBox())
-        page.mouse().click(box.x + box.width / 2, box.y + box.height / 2, Mouse.ClickOptions().setDelay(800.0))
     }
 }
