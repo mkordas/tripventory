@@ -1076,6 +1076,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
