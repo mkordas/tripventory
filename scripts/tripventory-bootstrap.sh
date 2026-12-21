@@ -8,7 +8,7 @@ fail() { printf 'Tripventory: %s\n' "$*" >&2; exit 1; }
 # Resolve the local clone in a clean Git environment even from another worktree.
 repo_git() {
   /usr/bin/env -i HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
-    GIT_NO_REPLACE_OBJECTS=1 /usr/bin/git -C "$repo" "$@"
+    GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
 }
 origin=$(repo_git config --local --get remote.origin.url) || fail 'Nie można odczytać origin z lokalnego repozytorium.'
 case "$origin" in

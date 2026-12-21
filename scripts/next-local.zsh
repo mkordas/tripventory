@@ -400,7 +400,7 @@ if [[ -f "$selection/packet.md" ]]; then
 fi
 prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
 if [[ "$local_model" == glm-5.3 ]]; then
-  prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository or CI. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
+  prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository, CI or directly by the owner. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
 fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
