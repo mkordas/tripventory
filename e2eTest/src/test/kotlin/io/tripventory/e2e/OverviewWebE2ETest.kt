@@ -1668,7 +1668,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-flag-IT").clickCompose()
+        val flag = page.locator("#overview-flag-IT")
+        val evidence = listOf("overview-flag-shelf-filter-wide" to (1440 to 1000), "overview-flag-shelf-filter-phone" to (390 to 844))
+        for ((view, viewport) in evidence) {
+            if (!evidenceRequested(view)) continue
+            val original = checkNotNull(page.viewportSize())
+            val phone = viewport.first < 520
+            val safeInset = if (phone) 104.0 else 10.0
+            page.setViewportSize(viewport.first, viewport.second)
+            val shelf = page.locator("#overview-flag-collection")
+            val tier = shelf.locator("#overview-flag-tier-common")
+            // This is a multi-viewport capture in the same desktop context.
+            // Keep real pointer input; changing its size does not enable touchscreen.
+            fun selectTier() = tier.clickComposeInMainList()
+            fun selected() = tier.getAttribute("aria-selected") == "true" || tier.getAttribute("aria-checked") == "true"
+            shelf.scrollComposeIntoView(safeInset)
+            selectTier()
+            page.waitForCondition { selected() && flag.count() == 1 }
+            flag.scrollComposeIntoView(safeInset)
+            page.waitForCondition {
+                val shelfBox = shelf.boundingBox() ?: return@waitForCondition false
+                val flagBox = flag.boundingBox() ?: return@waitForCondition false
+                shelfBox.y >= 0.0 && flagBox.y + flagBox.height <= viewport.second - safeInset
+            }
+            if (phone) captureEvidence("overview-flag-shelf-filter-phone") else captureEvidence("overview-flag-shelf-filter-wide")
+            selectTier()
+            page.waitForCondition { !selected() && flag.count() == 1 }
+            page.setViewportSize(original.width, original.height)
+        }
+        flag.clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
         val factsToggle = page.locator("#overview-country-facts-toggle")
