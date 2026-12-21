@@ -45,7 +45,10 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           for i in {1..120}; do
-            if curl -fs http://127.0.0.1:8081/api/v1/airports/snapshot -o "$RUNNER_TEMP/snapshot.json"; then break; fi
+            if curl -fs http://127.0.0.1:8081/actuator/health/readiness | grep -q '"UP"' && grep -q 'Local demo data ready' "$RUNNER_TEMP/backend.log"; then
+              curl -fsS http://127.0.0.1:8081/api/v1/airports/snapshot -o "$RUNNER_TEMP/snapshot.json"
+              break
+            fi
             kill -0 "$pid" || break
             sleep 2
           done
@@ -54,7 +57,7 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["version"],len(d["airports"]))' "$RUNNER_TEMP/snapshot.json"
           sha256sum "$RUNNER_TEMP/snapshot.json"
           python3 export_airport_pool.py --snapshot "$RUNNER_TEMP/snapshot.json" --date 2026-12-21 -o "$RUNNER_TEMP/replay.tsv"
-          diff -u <(grep -v '^#' airport-pool.tsv) <(grep -v '^#' "$RUNNER_TEMP/replay.tsv")
+          diff -u <(grep -v '^#' ratings/airport-pool.tsv) <(grep -v '^#' "$RUNNER_TEMP/replay.tsv")
       - uses: actions/upload-artifact@v4
         if: always()
         with:
