@@ -858,8 +858,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val visits = page.locator("#entity-visit")
         assertThat(visits).hasCount(1)
 
-        // A second, dated manual visit is real history, not another first-visit moment.
-        // Reopening first ensures we rely on persisted state, not the previous popup.
+        // A second direct manual visit of the same place is rejected by the current
+        // history contract. Exercise that real response after reloading the saved visit.
         page.setViewportSize(1440, 1000)
         page.reload()
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
@@ -871,9 +871,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='checkin-year-']").first().clickComposeInMainList()
         page.locator("#checkin-month-1").clickComposeInMainList()
         page.locator("#checkin-day-1").clickComposeInMainList()
+        assertThat(page.locator("#checkin-summary")).containsText(Pattern.compile("^1 Jan \\d{4}$"))
         assertThat(saveVisit).isEnabled()
-        saveVisit.clickComposeInMainList()
-        assertThat(visits).hasCount(2)
+        val repeatedVisit = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+        ) { saveVisit.clickComposeInMainList() }
+        assertEquals(409, repeatedVisit.status(), "A repeated direct visit must not change history")
+        assertThat(page.locator("#checkin-failed")).isVisible()
+        assertThat(moment).hasCount(0)
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+        page.reload()
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(visits).hasCount(1)
         assertThat(moment).hasCount(0)
     }
 
