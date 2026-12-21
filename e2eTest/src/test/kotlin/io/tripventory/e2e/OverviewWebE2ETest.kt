@@ -893,10 +893,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Explore intentionally keeps its filters across navigation and viewport changes.
         // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
         // Clicking an already selected kind simply sets that same kind again.
+        // Dismiss the serial preview first, then let the main-list controls settle.
+        // On this path the Clear node can briefly disappear without clearing the facet.
+        wideSerialPreview.locator("[id^='explore-preview-close-']").clickComposeInMainList()
+        wideSerialPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
+        val basilica = page.locator("[id='explore-result-sight:sagrada-familia'], " +
+            "[id^='explore-result-sight:sagrada-familia-art-ready-']")
+        assertThat(basilica).containsText("Sagrada Família Basilica")
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id^='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
