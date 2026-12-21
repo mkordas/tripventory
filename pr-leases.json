@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:648": {
+      "owner": "product-trash-test-2026-12-21T01:58:00+00:00-648",
+      "key": "pr:648",
+      "operation": "product-trash-test",
+      "expectedHead": "0c287337746c7cfe6708eec733c55a415830daae",
+      "baseHead": "f9e0a6c6a1a7e333342e34edf5baaa2b3e7e461f",
+      "acquiredAt": "2026-12-21T02:00:56.283Z",
+      "leaseUntil": "2026-12-21T02:20:56.283Z"
+    }
+  }
 }
