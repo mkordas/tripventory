@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.drawText
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,15 +68,16 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
      * Keep a regional minimum span for attraction maps even when the shape is too complex
      * for a single signature-art marker. Larger serial sites retain their full extent.
      */
-    fun fitViewport(width: Float, height: Float, attractionContext: Boolean): FlightRouteViewport {
+    fun fitViewport(width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false): FlightRouteViewport {
         if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
         val minLat = all.minOf { it.latitude }
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
         val local = attractionContext && singleLandmarkAnchor() != null
-        val halfLat = maxOf((maxLat - minLat) / 2, if (local) 0.36 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
-        val halfLon = maxOf((maxLon - minLon) / 2, if (local) 0.6 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
+        val close = local && closeLinks
+        val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.36 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
+        val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.6 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
         val cLat = (minLat + maxLat) / 2
         val cLon = (minLon + maxLon) / 2
         val corners = listOf(cLon - halfLon, cLon + halfLon).flatMap { lon ->
@@ -131,6 +133,7 @@ internal fun EntityGeometryMap(
     sidePanel: Boolean = false,
     priorityCountryNames: Set<String> = emptySet(),
     catalogue: PlaceOfflineCatalogue? = null,
+    links: List<EntityRefDto> = emptyList(),
     entityId: String? = null,
 ) {
     val store = LocalPlaceArtStore.current
@@ -150,6 +153,17 @@ internal fun EntityGeometryMap(
     val contextCenterLon = shape.centerLongitude.takeIf { attractionContext }
     // Eligibility for a single art glyph is intentionally narrower than geographic context.
     val landmarkAnchor = shape.singleLandmarkAnchor().takeIf { attractionContext }
+    val linked = remember(links, landmarkAnchor) {
+        if (landmarkAnchor == null) emptyList() else links.mapNotNull { ref ->
+            val p = ref.mapPoint ?: return@mapNotNull null
+            val lon = p.longitude + 360.0 * kotlin.math.round((landmarkAnchor.longitude - p.longitude) / 360.0)
+            LocalLandmark(ref.name, lon, p.latitude)
+        }
+    }
+    val closeLinks = landmarkAnchor != null && linked.isNotEmpty() && linked.all {
+        kotlin.math.abs(it.lat - landmarkAnchor.latitude) <= 0.055 &&
+            kotlin.math.abs(it.lon - landmarkAnchor.longitude) <= 0.095
+    }
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
     var landmarks by remember(catalogue, landmarkAnchor, entityId, revision) {
         mutableStateOf(emptyList<LocalLandmark>())
@@ -197,8 +211,8 @@ internal fun EntityGeometryMap(
             mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, attractionContext) {
-            shape.fitViewport(widthPx, heightPx, attractionContext)
+        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks) {
+            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks)
         }
         fun screen(lon: Double, lat: Double): Offset {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, lat)
@@ -262,6 +276,20 @@ internal fun EntityGeometryMap(
                                     }
                                 }
                             }
+                            // Geographic graticule gives inland detail maps reference lines even
+                            // when no coastline or boundary intersects the viewport.
+                            val step = if (closeLinks) 0.05 else 0.25
+                            val grid = ink.copy(alpha = 0.105f)
+                            for (i in -12..12) {
+                                val meridian = (kotlin.math.round(lon / step) + i) * step
+                                val parallel = (kotlin.math.round(lat / step) + i) * step
+                                if (parallel in -90.0..90.0) {
+                                    drawLine(grid, screen(lon - 40, parallel), screen(lon + 40, parallel), 0.8.dp.toPx())
+                                }
+                                val bottom = (lat - step * 6).coerceAtLeast(-90.0)
+                                val top = (lat + step * 6).coerceAtMost(90.0)
+                                drawLine(grid, screen(meridian, bottom), screen(meridian, top), 0.8.dp.toPx())
+                            }
                             if (markerDrawing == null) {
                                 drawCircle(accent.copy(alpha = 0.16f), 19.dp.toPx(), center)
                                 drawCircle(accent.copy(alpha = 0.65f), 13.dp.toPx(), center, style = Stroke(1.dp.toPx()))
@@ -272,25 +300,45 @@ internal fun EntityGeometryMap(
                             // text bounds before allowing any secondary or country labels to draw.
                             val gap = 6.dp.toPx()
                             var count = 0
-                            for (place in landmarks) {
+                            for (place in (linked + landmarks).distinctBy { it.lon to it.lat }) {
                                 val dot = screen(place.lon, place.lat)
                                 if (dot.x !in gap..(size.width - gap) || dot.y !in gap..(size.height - gap)) continue
                                 val label = labelMeasurer.measure(place.name, style = labelStyle, maxLines = 1, softWrap = false)
                                 val w = label.size.width.toFloat()
                                 val h = label.size.height.toFloat()
-                                val x = if (dot.x + w + gap * 2 < size.width) dot.x + gap else dot.x - w - gap
-                                val y = dot.y - h / 2
-                                val bounds = Rect(minOf(dot.x, x) - gap, y - gap, maxOf(dot.x, x + w) + gap, y + h + gap)
-                                if (bounds.left < 0 || bounds.right > size.width || bounds.top < 0 || bounds.bottom > size.height ||
-                                    avoided.any { it.overlaps(bounds) }) continue
-                                avoided.add(bounds)
+                                val near = (dot - center).getDistance() < 30.dp.toPx()
+                                val right = dot.x + gap
+                                val left = dot.x - w - gap
+                                val top = dot.y - h / 2
+                                val above = center.y - 36.dp.toPx() - h
+                                val below = center.y + 36.dp.toPx()
+                                val candidates = mutableListOf<Offset>()
+                                if (!near) {
+                                    candidates.add(Offset(right, top))
+                                    candidates.add(Offset(left, top))
+                                }
+                                if (place in linked) {
+                                    val x = (dot.x - w / 2).coerceIn(gap, (size.width - w - gap).coerceAtLeast(gap))
+                                    candidates.add(Offset(x, if (dot.y > center.y) below else above))
+                                    candidates.add(Offset(x, if (dot.y > center.y) above else below))
+                                }
+                                val position = candidates.firstOrNull { pos ->
+                                    val bounds = Rect(pos.x - gap, pos.y - gap, pos.x + w + gap, pos.y + h + gap)
+                                    bounds.left >= 0 && bounds.right <= size.width && bounds.top >= 0 && bounds.bottom <= size.height &&
+                                        avoided.none { it.overlaps(bounds) }
+                                } ?: continue
+                                avoided.add(Rect(position.x - gap, position.y - gap, position.x + w + gap, position.y + h + gap))
+                                if (position.y != top) {
+                                    val end = Offset(position.x + w / 2, if (position.y < dot.y) position.y + h + gap / 2 else position.y - gap / 2)
+                                    drawLine(ink, dot, end, 1.dp.toPx())
+                                }
                                 drawCircle(labelStyle.color, 2.5.dp.toPx(), dot)
-                                drawText(label, topLeft = Offset(x, y))
+                                drawText(label, topLeft = position)
                                 count++
                                 if (count == 5) break
                             }
                         }
-                        drawCountryLabels(labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
+                        drawCountryLabels(if (closeLinks) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)

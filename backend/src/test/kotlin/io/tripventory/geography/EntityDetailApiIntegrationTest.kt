@@ -304,6 +304,11 @@ class EntityDetailApiIntegrationTest {
         val upper = "upper-antelope-canyon"
         val lower = "lower-antelope-canyon"
         assertEquals(listOf(id(upper), id(lower)), links(parent, "sightParts"))
+        for (part in card(parent).path("sightParts").values()) {
+            val detail = card(if (part.path("id").asString() == id(upper)) upper else lower)
+            assertEquals(detail.path("latitude"), part.path("mapPoint").path("latitude"))
+            assertEquals(detail.path("longitude"), part.path("mapPoint").path("longitude"))
+        }
         assertEquals(listOf(id(parent)), links(upper, "sightParents"))
         assertEquals(listOf(id(lower)), links(upper, "relatedSights"))
         assertFalse(id(parent) in links(upper, "cascade"))

@@ -63,7 +63,13 @@ data class EntityGeometryDto(
 }
 
 @Serializable
-data class EntityRefDto(val id: String, val entityType: String, val name: String)
+data class EntityRefDto(
+    val id: String,
+    val entityType: String,
+    val name: String,
+    /** Optional primary point for a linked sight's map label. Never visit evidence. */
+    val mapPoint: GeoPointDto? = null,
+)
 
 @Serializable
 data class EntitySetDto(val collectionCode: String, val rank: Int? = null, val collectionId: String? = null)

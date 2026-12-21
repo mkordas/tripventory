@@ -100,6 +100,18 @@ class EntityShapeTest {
         assertEquals(0.3, label.lon - anchor.longitude, 0.00001)
     }
 
+    @Test
+    fun `close linked canyons fit on a phone without changing the primary point`() {
+        val shape = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(36.8578, -111.3722))))
+        val view = shape.fitViewport(318f, 168f, attractionContext = true, closeLinks = true)
+        val neighbours = EntityShape.of(EntityGeometryDto(points = listOf(
+            GeoPointDto(36.8619, -111.3743), GeoPointDto(36.903154, -111.413446),
+        )))
+        assertFits(shape, view, 318f, 168f)
+        assertFits(neighbours, view, 318f, 168f)
+        assertTrue(view.zoom > shape.fitViewport(318f, 168f, true).zoom * 3)
+    }
+
     private fun assertFits(shape: EntityShape, viewport: FlightRouteViewport, width: Float, height: Float) {
         for (point in shape.all) {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(point.longitude, point.latitude)
