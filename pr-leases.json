@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:486": {
+      "owner": "dot-owner-hold-copy-486-description",
+      "key": "pr:486",
+      "operation": "edit-own-body",
+      "expectedHead": "2fee6b35bf8fdd772405a61f5f70f6ba895eb9d2",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:00:56.322Z",
+      "leaseUntil": "2026-12-21T08:20:56.322Z"
+    }
+  }
 }
