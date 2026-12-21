@@ -622,7 +622,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
-        row.locator("#explore-place-open-$id").clickCompose()
+        row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
