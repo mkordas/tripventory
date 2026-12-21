@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:700": {
-      "owner": "dot-review-20261221T110200Z-700",
-      "key": "pr:700",
-      "operation": "fast-forward-fix",
-      "expectedHead": "9e58c32d2e790eeb867aa15e32866d6a1b16ca4a",
-      "baseHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
-      "acquiredAt": "2026-12-21T11:04:53.498Z",
-      "leaseUntil": "2026-12-21T11:24:53.498Z"
-    }
-  }
+  "leases": {}
 }
