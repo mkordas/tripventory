@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.springframework.http.HttpHeaders
 import java.util.UUID
 
 /** Startup load of the shipped experience shards with no database: an unknown place answers no guide (`204`). */
@@ -71,10 +72,15 @@ class ExperienceCatalogueTest {
         val controller = ExperienceController(ExperienceGuideService(catalogue) { checked += it; active })
         val published = controller.experience(id, "pl-PL")
         assertEquals(200, published.statusCode.value())
+        assertEquals(listOf(HttpHeaders.ACCEPT_LANGUAGE), published.headers.vary)
         assertEquals("HIGH", published.body?.weatherSensitivity)
         active = false
-        assertEquals(204, controller.experience(id, "en").statusCode.value())
-        assertEquals(204, controller.experience(UUID(0L, 0L), "en").statusCode.value())
+        val retired = controller.experience(id, "en")
+        assertEquals(204, retired.statusCode.value())
+        assertEquals(listOf(HttpHeaders.ACCEPT_LANGUAGE), retired.headers.vary)
+        val missing = controller.experience(UUID(0L, 0L), "en")
+        assertEquals(204, missing.statusCode.value())
+        assertEquals(listOf(HttpHeaders.ACCEPT_LANGUAGE), missing.headers.vary)
         assertEquals(listOf(id, id), checked, "No database lookup is needed for an entity without guide data")
     }
 

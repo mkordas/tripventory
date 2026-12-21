@@ -3,6 +3,7 @@ package io.tripventory.experience.api
 import io.tripventory.experience.application.ExperienceGuideService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceGuideDto
+import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -22,6 +23,10 @@ class ExperienceController(private val guides: ExperienceGuideService) {
     ): ResponseEntity<ExperienceGuideDto> {
         val locale = LanguagePreferences.fromAcceptLanguage(acceptLanguage).baseTag
         val guide = guides.guideFor(id, locale)
-        return guide?.let { ResponseEntity.ok(it) } ?: ResponseEntity.noContent().build()
+        return if (guide == null) {
+            ResponseEntity.noContent().varyBy(HttpHeaders.ACCEPT_LANGUAGE).build()
+        } else {
+            ResponseEntity.ok().varyBy(HttpHeaders.ACCEPT_LANGUAGE).body(guide)
+        }
     }
 }
