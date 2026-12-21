@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "agent-productivity-20261221-1318",
+      "key": "new:agent-productivity",
+      "operation": "Create draft documenting the new highest backlog ticket exception",
+      "expectedHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
+      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
+      "acquiredAt": "2026-12-21T12:18:21.431Z",
+      "leaseUntil": "2026-12-21T12:38:21.431Z"
+    }
+  }
 }
