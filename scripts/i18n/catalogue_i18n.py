@@ -280,11 +280,12 @@ def resolve_check_units(dirs: list[str], catalogues: list[CatalogueRoot]) -> lis
 def plan_unit(unit: Path, catalogue_cap: int) -> list[dict[str, str]]:
     english = read_locale_map(unit, "en")
     state = load_state(unit)
+    targets = {locale: read_locale_map(unit, locale) for locale in TARGET_LOCALES}
     planned: list[dict[str, str]] = []
     for key, value in sorted(english.items()):
         digest = sha256_text(value)
         for locale in TARGET_LOCALES:
-            target = read_locale_map(unit, locale)
+            target = targets[locale]
             row = state.get((key, locale))
             if key not in target or not target[key].strip():
                 planned.append({"key": key, "locale": locale, "english": value, "source_sha256": digest})
@@ -295,7 +296,10 @@ def plan_unit(unit: Path, catalogue_cap: int) -> list[dict[str, str]]:
 
 
 def bootstrap_unit(unit: Path) -> None:
+    if state_part_paths(unit):
+        raise CatalogueI18nError(f"{unit}: translation state already exists; use --plan and --apply")
     english = read_locale_map(unit, "en")
+    targets = {locale: read_locale_map(unit, locale) for locale in TARGET_LOCALES}
     today = datetime.date.today().isoformat()
     rows: list[dict[str, str]] = []
     same_as_source = load_same_as_source(unit)
@@ -311,7 +315,7 @@ def bootstrap_unit(unit: Path) -> None:
                     "checked_on": today,
                 }
             )
-            target = read_locale_map(unit, locale).get(key, "")
+            target = targets[locale].get(key, "")
             if target == value and word_count(value) > 3:
                 same_as_source.add(key)
     write_state(unit, rows)
@@ -338,11 +342,16 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
             raise CatalogueI18nError(f"Invalid translation row: {row}")
         if key not in english:
             raise CatalogueI18nError(f"Unknown key {key!r} (not in English source)")
+        planned_hash = row.get("source_sha256") or ""
+        if planned_hash != sha256_text(english[key]):
+            raise CatalogueI18nError(f"{key} [{locale}]: missing or stale source_sha256; regenerate the --plan")
+        if method not in ("AGENT", "HUMAN"):
+            raise CatalogueI18nError(f"{key} [{locale}]: --apply method must be AGENT or HUMAN")
         locale_maps[locale][key] = value
         state[(key, locale)] = {
             "key": key,
             "locale": locale,
-            "source_sha256": sha256_text(english[key]),
+            "source_sha256": planned_hash,
             "method": method,
             "checked_on": today,
         }

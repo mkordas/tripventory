@@ -91,6 +91,56 @@ class CatalogueI18nFixtureTest(unittest.TestCase):
             props = catalogue_i18n.read_locale_map(self.unit, locale)
             self.assertNotIn("drop.me", props)
 
+    def _translations(self, *rows):
+        path = self.unit.parent / "translations.tsv"
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+            writer.writerow(["key", "locale", "value", "source_sha256", "method"])
+            writer.writerows(rows)
+        return path
+
+    def test_apply_rejects_stale_source_without_writing_any_pairs(self):
+        self._write_en({"a": "Before", "b": "Stable"})
+        self._write_all_targets({"a": "Przed", "b": "Stabilne"})
+        self._bootstrap()
+        self._write_en({"a": "After", "b": "Stable"})
+        before = {p.name: p.read_bytes() for p in self.unit.iterdir()}
+        changes = self._translations(
+            ("b", "pl", "Nie zmieniaj", catalogue_i18n.sha256_text("Stable"), "AGENT"),
+            ("a", "pl", "Stary opis", catalogue_i18n.sha256_text("Before"), "AGENT"),
+        )
+        with self.assertRaisesRegex(catalogue_i18n.CatalogueI18nError, "source_sha256"):
+            catalogue_i18n.apply_translations(self.unit, changes)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.unit.iterdir()})
+
+    def test_apply_requires_current_hash_and_preserves_untouched_locales(self):
+        self._write_en({"a": "Current"})
+        self._write_all_targets({"a": "Stary"})
+        self._bootstrap()
+        sha = catalogue_i18n.sha256_text("Current")
+        for value, method in (("", "AGENT"), (sha, "LEGACY")):
+            with self.subTest(value=value, method=method):
+                changes = self._translations(("a", "pl", "Aktualny", value, method))
+                with self.assertRaises(catalogue_i18n.CatalogueI18nError):
+                    catalogue_i18n.apply_translations(self.unit, changes)
+        changes = self._translations(("a", "pl", "Aktualny", sha, "AGENT"))
+        untouched = catalogue_i18n.load_state(self.unit)[("a", "de")]
+        catalogue_i18n.apply_translations(self.unit, changes)
+        state = catalogue_i18n.load_state(self.unit)
+        self.assertEqual("Aktualny", catalogue_i18n.read_locale_map(self.unit, "pl")["a"])
+        self.assertEqual((sha, "AGENT"), (state[("a", "pl")]["source_sha256"], state[("a", "pl")]["method"]))
+        self.assertEqual(untouched, state[("a", "de")])
+
+    def test_bootstrap_cannot_relabel_stale_or_reviewed_rows_as_legacy(self):
+        self._write_en({"a": "Original wording"})
+        self._write_all_targets({"a": "Inny tekst"})
+        self._agent_state("a", "Original wording")
+        self._write_en({"a": "Updated wording"})
+        before = (self.unit / catalogue_i18n.STATE_FILE).read_bytes()
+        with self.assertRaisesRegex(catalogue_i18n.CatalogueI18nError, "already"):
+            self._bootstrap()
+        self.assertEqual(before, (self.unit / catalogue_i18n.STATE_FILE).read_bytes())
+
     def test_placeholder_mismatch_fails(self):
         self._write_en({"msg": "Hello {name}"})
         self._write_all_targets({"msg": "Cześć użytkowniku"})
