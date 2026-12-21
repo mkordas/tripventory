@@ -29,7 +29,8 @@ while IFS= read -r f; do
     # Web bundle fingerprints and verifies this cache and runs its Python suite.
     scripts/ci-wasm-cache-key.py) web=true ;;
     # The Web bundle runs the shard contract test; the browser jobs exercise the partition.
-    e2eTest/ci-shards.tsv|scripts/tests/test_e2e_shards.py) web=true ;;
+    e2eTest/ci-shards.tsv) web=true ;;
+    scripts/tests/test_e2e_shards.py) ;; # the required changes job runs the exact smoke shard contract
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
     scripts/e2e-run-metrics.py) web=true ;; # only Web E2E invokes this runner and reporter; the required changes job tests it

@@ -65,9 +65,10 @@ run_case "iosMain"            "true false false true true"    $'composeApp/src/i
 run_case "iosApp"             "true false false true false"   $'iosApp/Tripventory/App.swift'
 run_case "wasmJsMain"         "true true false false true"    $'composeApp/src/wasmJsMain/kotlin/A.kt'
 run_case "Web smoke shard table only" "false true false false false" "e2eTest/ci-shards.tsv"
-run_case "Web smoke shard contract only" "false true false false false" "scripts/tests/test_e2e_shards.py"
+run_case "Pure Web smoke shard contract fixture" "false false false false false" "scripts/tests/test_e2e_shards.py"
+run_case "Web smoke shard manifest only" "false true false false false" "e2eTest/ci-shards.tsv"
 run_case "Web smoke shard table and backend change" "true true false false false" $'e2eTest/ci-shards.tsv\nbackend/src/main/kotlin/A.kt'
-run_case "Web smoke shard contract and native change" "true true false true false" $'scripts/tests/test_e2e_shards.py\niosApp/App.swift'
+run_case "Web smoke shard contract and native change" "true false false true false" $'scripts/tests/test_e2e_shards.py\niosApp/App.swift'
 run_case "Neighboring Web smoke shard table" "true true false false true" "e2eTest/ci-shards-experimental.tsv"
 run_case "E2E Kotlin test only" "false true false false true" $'e2eTest/src/test/kotlin/io/tripventory/e2e/ExampleWebE2ETest.kt'
 run_case "E2E Kotlin plus backend" "true true false false true" $'e2eTest/src/test/kotlin/A.kt\nbackend/src/main/kotlin/B.kt'

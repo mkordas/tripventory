@@ -103,17 +103,18 @@ jobs:
           wait "$screenshot_tests" || rc=1
           cat "$work/path.log" "$work/screenshot.log"
           exit "$rc"
-      - name: Test E2E run metrics
+      - name: Test E2E run metrics and smoke shard contract
         run: |
           python3 - <<'PY'
           import unittest
 
-          suite = unittest.defaultTestLoader.discover("scripts/tests", pattern="test_e2e_run_metrics.py")
-          if not suite.countTestCases():
-              raise SystemExit("Required E2E run-metrics tests were not discovered")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
-              raise SystemExit("Required E2E run-metrics tests did not pass or were all skipped")
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py"):
+              suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
+              if not suite.countTestCases():
+                  raise SystemExit(f"Required tests not discovered: {pattern}")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+                  raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
           PY
       - name: Verify art-shard path-rule table test
         run: bash scripts/test-ci-art-shards.sh
@@ -220,13 +221,12 @@ jobs:
           covered_in_bundle = {
               "test_ci_wasm_cache_key.py",
               "test_run_web_e2e.py",
-              "test_e2e_shards.py",
           } if os.environ.get("WEB_BUNDLE_SELECTED") == "true" else set()
           root = Path("scripts/tests")
           loader = unittest.TestLoader()
           suite = unittest.TestSuite()
           for path in sorted(root.glob("test_*.py")):
-              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py"}:
+              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}:
                   continue
               if path.name not in covered_in_bundle:
                   suite.addTests(loader.discover(str(root), pattern=path.name))
@@ -571,7 +571,6 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p test_ci_wasm_cache_key.py
           python3 -m unittest discover -s scripts/tests -p test_run_web_e2e.py
-          python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py
           inputs="$(python3 scripts/ci-wasm-cache-key.py)"
           runtime="$( { java -version 2>&1; uname -m; printf '%s\n' "${ImageOS:-}" "${ImageVersion:-}"; } | sha256sum | cut -d' ' -f1 )"
           printf 'key=ci-production-wasm-v5-%s-%s\n' "$runtime" "$inputs" >> "$GITHUB_OUTPUT"
