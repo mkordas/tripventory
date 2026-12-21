@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:489": {
-      "owner": "dot-product-20261221T055800Z-489",
-      "key": "pr:489",
-      "operation": "separate-copy-action-and-error",
-      "expectedHead": "e93e316423d6c0cd58d738cae6adbb5018c7aa2f",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T05:58:31.778Z",
-      "leaseUntil": "2026-12-21T06:18:31.778Z"
-    }
-  }
+  "leases": {}
 }
