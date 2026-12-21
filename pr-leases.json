@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:490": {
+      "owner": "fix-20261221-period-parity",
+      "key": "pr:490",
+      "operation": "push-period-classification-parity",
+      "expectedHead": "710681c14c67b27fdeef4f1822fd9baa11729178",
+      "baseHead": "8aec16d0eeecb9886a2cf9be9a54150680d4878c",
+      "acquiredAt": "2026-12-21T00:43:42.457Z",
+      "leaseUntil": "2026-12-21T01:03:42.457Z"
+    }
+  }
 }
