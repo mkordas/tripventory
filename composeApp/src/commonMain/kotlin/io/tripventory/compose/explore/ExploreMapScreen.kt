@@ -583,7 +583,7 @@ internal fun ExploreMapScreen(
                     }
                 },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("explore-undo-filter-clear"),
-            ) { Text(strings.text(UiText.UNDO)) }
+            ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_RESTORE)) }
         }
 
         val retryLoad: () -> Unit = {

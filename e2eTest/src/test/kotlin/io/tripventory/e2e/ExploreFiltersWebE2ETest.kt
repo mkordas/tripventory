@@ -129,6 +129,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(searchClear).isVisible()
         page.locator("#explore-filter-clear").clickComposeInMainList()
         val undo = page.locator("#explore-undo-filter-clear")
+        assertThat(undo).containsText("Restore filters")
         assertThat(undo).isVisible()
         assertThat(summary).isHidden()
         assertThat(searchClear).hasCount(0)
