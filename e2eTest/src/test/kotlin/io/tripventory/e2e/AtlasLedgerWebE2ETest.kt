@@ -1,15 +1,19 @@
 package io.tripventory.e2e
 
 import com.google.gson.JsonParser
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.ScreenshotScale
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayInputStream
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.UUID
 import java.util.regex.Pattern
+import javax.imageio.ImageIO
 
 class AtlasLedgerWebE2ETest : WebE2ESupport() {
 
@@ -86,6 +90,27 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         return Triple(ids[0], ids[1], ids[2])
     }
 
+    private fun hasVisibleAtlasLand(): Boolean {
+        val box = page.locator("#explore-sight-map").boundingBox() ?: return false
+        val bytes = page.screenshot(Page.ScreenshotOptions().setScale(ScreenshotScale.CSS))
+        val image = ImageIO.read(ByteArrayInputStream(bytes))
+        val left = kotlin.math.ceil(box.x).toInt().coerceIn(0, image.width)
+        val top = kotlin.math.ceil(box.y).toInt().coerceIn(0, image.height)
+        val right = kotlin.math.floor(box.x + box.width).toInt().coerceIn(0, image.width)
+        val bottom = kotlin.math.floor(box.y + box.height).toInt().coerceIn(0, image.height)
+        var land = 0
+        for (y in top until bottom step 3) {
+            for (x in left until right step 3) {
+                val rgb = image.getRGB(x, y) and 0xffffff
+                // Atlas unvisited land in dark/light themes; neither color is ocean or grid.
+                if (rgb == 0x304454 || rgb == 0xF3EFE6) {
+                    if (++land >= 24) return true
+                }
+            }
+        }
+        return false
+    }
+
     private fun verifyLedgerAndTimeMachineFlow(
         captureLedger: () -> Unit,
         captureTimeMachine: () -> Unit,
@@ -127,6 +152,9 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-time-machine-summary")).containsText("1")
         assertThat(page.locator("#explore-bulk-select")).hasCount(0)
         assertThat(page.locator("#explore-bulk-bar")).hasCount(0)
+        // The slider can be ready before Atlas has drawn its independently loaded geometry.
+        // Sample only the on-screen map; locator.screenshot() would scroll the bar out of frame.
+        page.waitForCondition { hasVisibleAtlasLand() }
         captureTimeMachine()
 
         // Scrub Time Machine slider back to All time and verify count restores to 2.
