@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:486": {
+      "owner": "dot-recovery-486-1123",
+      "key": "pr:486",
+      "operation": "fix-false-negative-country-retry",
+      "expectedHead": "2984d82c95aaa59a5793981f42bc5d4d42c3c8fe",
+      "baseHead": "af175c75fa0724bdd2700f485d6b6c6c1f3c56d2",
+      "acquiredAt": "2026-12-21T10:25:53.237Z",
+      "leaseUntil": "2026-12-21T10:45:53.237Z"
+    }
+  }
 }
