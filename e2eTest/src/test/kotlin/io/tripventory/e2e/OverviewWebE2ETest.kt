@@ -14,6 +14,9 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+// The same curated row gains an art-ready suffix when its miniature resolves.
+private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
+
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
@@ -361,7 +364,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.locator("#road-trip-city-search").waitFor()
-        captureResponsiveEvidence("trips-wide", "trips-phone", page.locator("#road-trip-city-search"))
+        // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
+        captureResponsiveEvidence(
+            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
+            restoreListGeometry = false,
+        )
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -561,10 +568,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
+        assertThat(page.locator("#explore-place-list $CURATED_COLOSSEUM_RESULT")).isVisible()
         // The precise Amphitheatre point and UNESCO result are distinct; this scenario
         // needs the visit-capable catalogue result and its real detail navigation ID.
-        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
         assertThat(catalogueRow).containsText("UNESCO")
@@ -661,11 +668,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
         // Open the settled result using its explicit detail affordance.
-        val result = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        result.waitFor()
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
+        val result = page.catalogueExploreResult("Colosseum")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -769,7 +774,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
@@ -891,12 +896,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
-        // The selected serial component leaves the viewport zoomed to one point.
-        // Clearing the facet does not move that camera. Reframe the same search
-        // before requiring a different, non-UNESCO entity inside the map list.
-        page.fillCompose("Search countries, cities, sights or airports", "")
-        page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        assertThat(page.locator("[id^='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
@@ -1056,7 +1056,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        val exactBasilica = page.locator("[id^='explore-result-sight:sagrada-familia']")
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
@@ -1401,9 +1401,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        val colosseumPoint = page.locator("$CURATED_COLOSSEUM_RESULT")
         assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
-        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))

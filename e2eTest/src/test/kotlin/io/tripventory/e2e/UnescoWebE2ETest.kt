@@ -654,9 +654,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
             assertTrue(response.status() == 200, "The seeded Explore state endpoint must respond successfully")
             val state = JsonParser.parseString(response.text()).asJsonObject
             check(state.get("places").isJsonArray) { "Explore state response must have a places array" }
-            // Keep the real catalogue edition and revision. This test needs a known
-            // empty history after release, regardless of parallel smoke fixtures.
+            // Keep the real catalogue edition, but give this synthetic empty snapshot its own revision.
+            // Reusing the backend revision would let matching real history re-populate the fixture.
             if (state.getAsJsonArray("places").size() > 0) nonEmptyServerReplies++
+            state.addProperty("revision", "nearby-empty-fixture-v1")
             state.add("places", com.google.gson.JsonArray())
             val headers = response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "content-length", "content-encoding")

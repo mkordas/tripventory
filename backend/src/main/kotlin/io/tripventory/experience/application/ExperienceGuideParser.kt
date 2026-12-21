@@ -1,5 +1,6 @@
 package io.tripventory.experience.application
 
+import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -46,7 +47,6 @@ object ExperienceGuideParser {
     private val MONTH_TOKEN = Regex("(\\d{1,2})(?:-(\\d{1,2}))?")
     private val DURATION = Regex("(\\d+)-(\\d+)")
     private val KEY = Regex("[a-z0-9]+(\\.[a-z0-9]+)*")
-    private val URL = Regex("https://\\S+")
     private val ID = Regex("[a-z0-9]+(-[a-z0-9]+)*|unesco-[0-9]+")
 
     /**
@@ -89,7 +89,10 @@ object ExperienceGuideParser {
             "Row '$id' in $shard.tsv has data but no source and verified_on"
         }
         val sources = sourceText.split('|').onEach { u ->
-            require(u.matches(URL)) { "Source for '$id' must be https URLs: '$u'" }
+            val uri = URI.create(u)
+            require(uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.rawUserInfo == null &&
+                (uri.port == -1 || uri.port in 1..65535)
+            ) { "Source for '$id' must be https URLs: '$u'" }
         }
         val verifiedOn = runCatching { LocalDate.parse(verifiedText) }
             .getOrElse { throw IllegalArgumentException("Bad verified_on '$verifiedText' for '$id'", it) }
@@ -115,15 +118,28 @@ object ExperienceGuideParser {
                 require(it.matches(KEY)) { "Bad $field key '$it' for '$id' in $shard.tsv" }
             }
 
+        val best = fields[0].ifEmpty { null }
+        val avoid = fields[1].ifEmpty { null }
+        val covered = BooleanArray(13)
+        best?.let { validateMonths("best_months", it, id, shard, covered) }
+        avoid?.let { validateMonths("avoid_months", it, id, shard, covered) }
+        val conditions = set("signature_conditions", fields[5], CONDITIONS)
+        if (conditions != null) {
+            require("NONE" !in conditions || conditions.size == 1) { "NONE must stand alone for '$id' in $shard.tsv" }
+            require("HIGH_WATER" !in conditions || "LOW_WATER" !in conditions) {
+                "Conflicting water levels for '$id' in $shard.tsv"
+            }
+        }
+
         return ExperienceRecord(
             shard = shard,
             attractionKey = id,
-            bestMonths = fields[0].takeIf { it.isNotEmpty() }?.also { validateMonths("best_months", it, id, shard) },
-            avoidMonths = fields[1].takeIf { it.isNotEmpty() }?.also { validateMonths("avoid_months", it, id, shard) },
+            bestMonths = best,
+            avoidMonths = avoid,
             bestTimeOfDay = single("best_time_of_day", fields[2], TIME_OF_DAY),
             typicalDurationMin = fields[3].takeIf { it.isNotEmpty() }?.also { validateDuration(it, id, shard) },
             signatureExperienceKey = key("signature_experience", fields[4]),
-            signatureConditions = set("signature_conditions", fields[5], CONDITIONS),
+            signatureConditions = conditions,
             weatherSensitivity = single("weather_sensitivity", fields[6], SENSITIVITY),
             crowdSensitivity = single("crowd_sensitivity", fields[7], SENSITIVITY),
             reservation = single("reservation", fields[8], RESERVATION),
@@ -136,8 +152,7 @@ object ExperienceGuideParser {
     }
 
     /** Month ranges `m-m` or `m`, comma-separated, months 1-12; a wrap such as `11-2` is allowed; no month repeats. */
-    private fun validateMonths(field: String, value: String, id: String, shard: String) {
-        val covered = BooleanArray(13)
+    private fun validateMonths(field: String, value: String, id: String, shard: String, covered: BooleanArray) {
         value.split(',').forEach { token ->
             val match = requireNotNull(MONTH_TOKEN.matchEntire(token)) { "Bad $field '$token' for '$id' in $shard.tsv" }
             val start = match.groupValues[1].toInt()

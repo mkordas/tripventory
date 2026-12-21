@@ -17,6 +17,49 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `a legacy entity score remains visible without an official rank`() = withFailureArtifact {
+        val id = "73281a41-c847-6d9f-a427-62aa7b2efd28"
+        val entityPath = "**/api/v1/entities/$id"
+        val officialPath = "**/api/v1/explore/editorial-sights"
+        page.route(officialPath) { route ->
+            if (route.request().method() == "GET") {
+                route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("[]"))
+            } else route.resume()
+        }
+        page.route(entityPath) { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            val response = route.fetch()
+            check(response.ok()) { "Canonical entity fixture returned ${response.status()}" }
+            val card = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            // A mixed-version client can receive a score but no official ranking entry.
+            card.add("publishedScore", com.google.gson.JsonParser.parseString("""{
+                "score":{"wow":860,"uniqueness":860,"significance":860,"atmosphere":860,"experience":860,
+                         "rationale":"Synthetic compatibility fixture","source":"test:legacy-entity-score","status":"REVIEWED"},
+                "rank":1,"ordinal":1,"rankedCount":1,"reviewedOn":"2026-01-01","officialRank":false
+            }"""))
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(card.toString()))
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore")
+            page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
+            page.locator("#explore-place-open-$id").clickComposeInMainList()
+            assertThat(page.locator("#entity-name")).isVisible()
+            val score = page.locator("#sight-score-profile")
+            assertThat(score).isVisible()
+            assertThat(page.getByText("Tripventory Score", Page.GetByTextOptions().setExact(true))).hasCount(1)
+            assertThat(page.locator("#sight-score-unranked-total")).containsText("8.6")
+            assertThat(score.getByText(Pattern.compile("Rank [0-9]+ of"))).hasCount(0)
+            score.scrollComposeInMainList()
+            captureEvidence("candidate-legacy-unranked-score-phone")
+        } finally {
+            page.unroute(entityPath)
+            page.unroute(officialPath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list

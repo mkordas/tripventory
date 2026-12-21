@@ -24,6 +24,8 @@ Next unblocked work: positive CARTO evidence → map layer and style → protect
 
 ## Parallel execution contract
 
+When adding an authorized ticket, insert its block into the owning product or maintenance section rather than appending to the end of the file. If parallel tickets nevertheless conflict, preserve both complete blocks and distinct IDs, keep each context-index reference correct, and rerun Backlog Doctor. Never resolve an additive conflict by choosing one branch's whole backlog.
+
 `Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [low|med|high]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
 ## Consolidated ticket IDs
@@ -2251,6 +2253,14 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 **Reuse, do not rebuild:** catalogue and UNESCO import (TV-230–233/293/294), place snapshot and offline store (TV-260–262), check-in and entity page (TV-235/284), Discovery Inbox (TV-256), GPX review (TV-254/279), set reads and hunts (TV-327/335/336/353), evaluator (TV-330), archive and privacy (TV-271/272), screen states (TV-391), Studio and Motion (TV-270/503/535).
 
+### TV-1144 - Copy public attraction pin coordinates
+**IMPLEMENTED** · Med · XS · P2 · Depends: none · Lanes: explore/place-coordinate-copy
+- **Run:** code · Why: existing place card and clipboard pattern; phone and desktop evidence independently reviewed.
+- **Vision:** [Map-first Explore](../product/PRODUCT_VISION.md) and [OD-37/OD-58](../architecture/OWNER_DECISIONS.md). A traveller can paste the same public catalogue pin into another map or a message without retyping the displayed coordinates.
+- **Scope:** Only active attraction cards with valid coordinates. A separately labelled copy action writes locale-independent decimal degrees to the local clipboard; success appears only after confirmed write. Retain the map link.
+- **Non-goals:** No private/GPS positions, visit or score changes, public share links, new requests, routing, or changes to coordinates.
+- **Accept:** From Explore → attraction card, verify the existing map action and copy action coexist, clipboard contains only the pin, and missing/invalid coordinates are not copied. Use both phone and desktop Chromium plus applicable registered evidence.
+
 ### TV-800 - Qualify the OSM basemap stack and tile source
 **PLANNED** · High · S · P0 · Depends: none · Lanes: docs/explore-map-stack
 - **Contract:** [Map surface, TV-800 decision rule](../architecture/EXPLORE_ARCHITECTURE.md#map-surface)
@@ -3898,20 +3908,6 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); each loader failure in the contract has a negative test; `204` for a place without data; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*Experience*'`; `scripts/check.sh shared '*Experience*'`.
 
-### TV-1142 - Seed web-verified experience facts for the remaining TV-1035 anchors
-**PLANNED** · Low · M · P2 · Depends: TV-1035 · Lanes: backend-places/experience
-- **Run:** code · Needs: web · Why: each anchor needs a fetched official page; facts that a page does not state stay empty.
-- **Spec:** For each existing canonical attraction — `trevi-fountain`, `unesco-404` (Acropolis), `unesco-1645` (Dholavira) and `unesco-509` (Victoria Falls) — add a row to `catalogue/experience/anchors.tsv` only for facts stated on a fetched https page. `verified_on` is the access date. Leave every other field empty. Sources blocked from the TV-1035 session (`whc.unesco.org` bot challenge, `romaturismo.it`, `victoriafalls.com`) must be read from a web-capable session. Do not substitute a different geographic identity. Sagrada Família and Škocjan Caves are already seeded in the foundation; preserve their sourced rows.
-- **Accept:** each seeded row cites a fetched https URL; no invented facts; the endpoint returns 200 for seeded attractions and 204 for the others.
-- **Verify:** `scripts/check.sh backend '*Experience*'`.
-
-### TV-1143 - Approve canonical entities for the remaining TV-1035 anchors
-**PLANNED** · Low · S · P2 · Depends: none · Lanes: catalogue/sets
-- **Run:** code · Needs: owner · Why: adding a canonical GeoEntity changes identity, which needs owner approval.
-- **Spec:** Owner decision needed for each candidate: Jungfraujoch (no canonical entity; the curated `jungfrau` is the summit and is not the same identity), Four Corners Monument (no canonical entity) and Upper Antelope Canyon (no curated set entry). Do not map a missing identity to a broader or neighbouring entity. Once approved, add the sourced entity through the existing curated lifecycle.
-- **Accept:** owner approval recorded for each identity; no duplicate or substituted entity.
-- **Verify:** `scripts/check.sh backend '*Curated*'`.
-
 ### TV-1079 - Add the incremental catalogue translation tool and its checks
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: scripts/i18n, docs/i18n
 - **Run:** code · Why: a deterministic script and checks pinned by the localized catalogue text contract.
@@ -3934,56 +3930,57 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1036 - Research Experience Intelligence for the Top Sights 1–60
 **PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060
-- **Run:** research · Needs: web · Why: sourced facts; no invention.
+- **Run:** research · Needs: web-research · Why: discover and read place-specific evidence, then apply editorial judgement without inventing fields.
 - **Spec:** Fill the contract fields for the first 60 places of the Top Sights collection order, one source per non-empty field, `verified_on` = research date. Leave unknown fields empty. Write localized keys in English, then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`, so only this batch's keys change. Write only this batch's shard, named after its lane (`catalogue/experience/top-001-060.tsv` and `catalogue/experience-i18n/top-001-060/`); later batches follow the same rule with their own lane name.
+- **Evidence:** Before claim, pass the full web-research client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) with three examples and no pre-supplied URLs. Use assigned sights first; if only one or two remain, use all of them and supplement from the same collection for preflight only. If the assigned range is empty, record the empty range and stop without claiming or researching it. Open evidence for the exact attraction and visitor state; prioritize operators or managing authorities for access, booking, closures, and photography rules. Keep unconfirmed or inaccessible fields empty. A snippet, nearby attraction, or idealized condition is not evidence. These rules apply to every shard.
 - **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
 - **Verify:** `scripts/check.sh backend '*Experience*'`.
 
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4708,3 +4705,18 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+### TV-1155 - Copy only the dates of a saved trip
+**IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
+- **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.
+- **Contract:** [Product Vision](../product/PRODUCT_VISION.md), History is the input and single-player privacy first. A traveller can reuse recorded dates in a message without disclosing the route or copying the whole trip summary.
+- **Scope:** One Copy trip dates action below the existing date in saved Trip detail. Reuse the shown localized date label and confirmed platform clipboard; no action for undated trips. The feature adds no endpoint, network write, share link, new date facts, or change to the full summary export. Depends only on the existing Trip detail and clipboard bridge.
+- **Accept:** Phone and desktop press the action to copy exactly the displayed date or range (no title, notes, identifiers, times, or stops). Failure is reported without a false success; no known date means no action. Seven existing locales maintain parity.
+- **Verify:** Real Chromium clipboard interaction and exact phone/wide captures from TripDateCopyWebE2ETest, then review the specific control and feedback on both widths.
+
+### TV-1162 - Copy scheduled arrival time from flight details
+**IMPLEMENTED** · Med · S · P2 · Depends: none · Lanes: compose-ui/flight-arrival-copy
+- **Contract:** [Product vision — logbook](../product/PRODUCT_VISION.md#3-five-reinforcing-product-systems). Share one useful flight detail without sharing the itinerary or booking.
+- **Scope:** Flight details comparison: hold the known scheduled arrival value to copy its destination-local full date and time with zone. Keep its scheduled label and keyboard/screen-reader Copy action.
+- **Accept:** Short tap does not copy; long press copies only the timestamp and zone, including the next-day date when relevant. Date-only or unavailable moments do not expose a copy action. No actual or booking data is copied.
+- **Verify:** Flight Chromium scheduled-arrival copy case and phone screenshot.

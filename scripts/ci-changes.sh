@@ -26,10 +26,13 @@ while IFS= read -r f; do
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
+    .github/workflows/gcp-iac-check.yml|scripts/validate-gcp-iac.sh|scripts/test-gcp-iac.sh|scripts/generate-gcp-cost-dossier.py) ;; # dedicated GCP IaC workflow
+    deploy/gcp/main.tf|deploy/gcp/variables.tf|deploy/gcp/outputs.tf|deploy/gcp/sample.tfvars|deploy/gcp/cost-inputs.json|deploy/gcp/tests/credential_free.tftest.hcl) ;; # dedicated GCP IaC workflow validates these exact inputs
     # Web bundle fingerprints and verifies this cache and runs its Python suite.
     scripts/ci-wasm-cache-key.py) web=true ;;
-    # The Web bundle runs the shard contract test; the browser jobs exercise the partition.
-    e2eTest/ci-shards.tsv|scripts/tests/test_e2e_shards.py) web=true ;;
+    # The shard manifest changes the actual browser partition; execute Web E2E for it.
+    e2eTest/ci-shards.tsv) web=true ;;
+    scripts/tests/test_e2e_shards.py) ;; # the required changes job runs the exact smoke shard contract
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
     scripts/e2e-run-metrics.py) web=true ;; # only Web E2E invokes this runner and reporter; the required changes job tests it

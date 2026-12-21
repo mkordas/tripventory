@@ -4,6 +4,7 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.resources.Utf8Properties
 import io.tripventory.sights.application.CuratedSightCatalogLoader
+import org.springframework.core.io.Resource
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import org.springframework.stereotype.Component
 import java.nio.charset.StandardCharsets
@@ -32,6 +33,8 @@ class ExperienceCatalogue(
 
     private val resolver = PathMatchingResourcePatternResolver()
     private val entries: Map<UUID, Entry> = load()
+
+    internal val entityIds: Set<UUID> get() = entries.keys
 
     /** The guide for [entityId] in [locale] (base tag), or null when no verified field exists. */
     fun guideFor(entityId: UUID, locale: String?): ExperienceGuideDto? {
@@ -62,23 +65,54 @@ class ExperienceCatalogue(
             .sortedBy { it.filename }
             .associate { res ->
                 val name = requireNotNull(res.filename).removeSuffix(".tsv")
-                name to res.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                name to readBounded(res)
             }
+        require(shards.isNotEmpty()) { "No experience shards found" }
+        val resources = resolver.getResources("classpath*:$I18N_DIR/*/*")
+        val localizedShards = resources.map { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }.toSet()
+        requireKnownExperienceShards(shards.keys, localizedShards)
+        val locales = resources.filter { it.filename?.endsWith(".properties") == true }
+            .groupBy { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }
+            .mapValues { (_, files) ->
+                files.associate { file ->
+                    val lang = requireNotNull(file.filename).removeSuffix(".properties")
+                    require(lang in CuratedSightCatalogLoader.SUPPORTED_LOCALES) { "Unexpected locale: $file" }
+                    lang to Utf8Properties.parseStrict(readBounded(file))
+                }
+            }
+        return index(shards, locales)
+    }
+
+    private fun readBounded(resource: Resource): String {
+        val limit = ExperienceGuideParser.MAX_SHARD_BYTES
+        val bytes = resource.inputStream.use { it.readNBytes(limit + 1) }
+        require(bytes.size <= limit) { "$resource exceeds 512 KB" }
+        return String(bytes, StandardCharsets.UTF_8)
+    }
+
+    internal fun validate(shards: Map<String, String>, copy: Map<String, Map<String, Map<String, String>>>) {
+        index(shards, copy)
+    }
+
+    private fun index(
+        shards: Map<String, String>,
+        copy: Map<String, Map<String, Map<String, String>>>,
+    ): Map<UUID, Entry> {
+        requireKnownExperienceShards(shards.keys, copy.keys)
         val records = ExperienceGuideParser.parse(shards)
         val byEntity = hashMapOf<UUID, Entry>()
         val keysByShard = records.values.groupBy({ it.shard }, { listOfNotNull(it.signatureExperienceKey, it.photoTipKey) })
             .mapValues { (_, keys) -> keys.flatten().toSet() }
         requireUniqueExperienceCopyKeys(keysByShard)
-        val copy = shards.keys.associateWith { shard -> loadLocales(shard) }
 
         // Locale copy is checked per shard: every referenced key present in all seven locales, and no orphan keys.
         shards.keys.forEach { shard ->
             val used = keysByShard[shard].orEmpty()
-            val locales = copy.getValue(shard)
+            val locales = copy[shard].orEmpty()
             CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
-                val props = locales.getValue(lang)
+                val props = locales[lang].orEmpty()
                 used.forEach { key ->
-                    require(props.containsKey(key)) { "Missing '$key' in $I18N_DIR/$shard/$lang.properties" }
+                    require(!props[key].isNullOrBlank()) { "Missing '$key' in $I18N_DIR/$shard/$lang.properties" }
                 }
                 require((props.keys - used).isEmpty()) {
                     "Orphan keys in $I18N_DIR/$shard/$lang.properties: ${props.keys - used}"
@@ -87,20 +121,13 @@ class ExperienceCatalogue(
         }
         records.values.forEach { record ->
             val entityId = resolveAttraction(record.attractionKey)
-            require(byEntity.put(entityId, Entry(record, copy.getValue(record.shard))) == null) {
-                "Attraction '${record.attractionKey}' resolves to an entity that already has experience data"
+            val previous = byEntity.put(entityId, Entry(record, copy[record.shard].orEmpty()))
+            require(previous == null) {
+                "Duplicate attraction $entityId in ${previous?.record?.shard}.tsv and ${record.shard}.tsv"
             }
         }
         return byEntity
     }
-
-    private fun loadLocales(shard: String): Map<String, Map<String, String>> =
-        CuratedSightCatalogLoader.SUPPORTED_LOCALES.associateWith { lang ->
-            val path = "$I18N_DIR/$shard/$lang.properties"
-            val stream = javaClass.classLoader.getResourceAsStream(path)
-            if (stream == null) emptyMap()
-            else Utf8Properties.parseStrict(stream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() })
-        }
 
     private fun resolveAttraction(key: String): UUID {
         sights.allEntries.firstOrNull { it.slug == key }?.let { return it.geoEntityId }
@@ -114,6 +141,10 @@ class ExperienceCatalogue(
             }.geoEntityId
         } ?: UnescoCatalogLoader.entityId(ref)
     }
+}
+
+internal fun requireKnownExperienceShards(shards: Set<String>, localized: Set<String>) {
+    require(shards.containsAll(localized)) { "Orphan experience directories: ${localized - shards}" }
 }
 
 internal fun requireUniqueExperienceCopyKeys(keysByShard: Map<String, Set<String>>) {

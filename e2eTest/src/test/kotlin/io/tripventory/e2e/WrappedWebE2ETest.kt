@@ -479,9 +479,22 @@ class WrappedWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-preview").waitFor()
+        assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
-            page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 112.0)
-            captureEvidence("wrapped-studio-cards-phone")
+            // The desktop-only hint sits between the slide counter and the preview. Frame both,
+            // rather than scrolling the counter and the hint's expected position out of the picture.
+            val counter = page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first()
+            counter.scrollComposeInMainList(verticalInset = 220.0)
+            page.waitForCondition {
+                val counterBounds = counter.boundingBox()
+                val previewBounds = page.locator("#wrapped-preview").boundingBox()
+                val navigationBounds = page.locator("#navigation-achievements").boundingBox()
+                counterBounds != null && previewBounds != null && navigationBounds != null &&
+                    counterBounds.y >= 4.0 && counterBounds.y + counterBounds.height <= previewBounds.y &&
+                    previewBounds.y + 64.0 <= navigationBounds.y
+            }
+            captureEvidence("wrapped-studio-cards-phone", stable = true)
             // Framing has already brought Cards into view; don't require the header to be at the top again.
             page.locator("#wrapped-tab-video").clickComposeInMainList()
         } else {
@@ -665,6 +678,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.getByText("Numbers only", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Cards", Page.GetByTextOptions().setExact(true)).waitFor()
+        val cardsHint = page.locator("#wrapped-cards-keyboard-tip")
+        val cardsPreview = page.locator("#wrapped-preview")
+        assertThat(cardsHint).isVisible()
+        page.waitForCondition {
+            val hintBounds = cardsHint.boundingBox()
+            val previewBounds = cardsPreview.boundingBox()
+            hintBounds != null && previewBounds != null &&
+                hintBounds.y + hintBounds.height <= previewBounds.y
+        }
         captureEvidence("wrapped-studio-cards-wide")
         page.locator("#wrapped-tab-video").clickCompose()
         page.locator("#motion-studio").waitFor()

@@ -145,4 +145,28 @@ class ExperienceGuideParserTest {
             ExperienceGuideParser.parse(mapOf("big" to big.joinToString("\n")), today)
         }
     }
+
+    @Test
+    fun `contradictory seasons and conditions fail`() {
+        assertThrows(IllegalArgumentException::class.java) { parse(row(bestMonths = "11-2", avoidMonths = "2-4")) }
+        assertThrows(IllegalArgumentException::class.java) { parse(row(conditions = "CLEAR_SKY|NONE")) }
+        assertThrows(IllegalArgumentException::class.java) { parse(row(conditions = "HIGH_WATER|LOW_WATER")) }
+    }
+
+    @Test
+    fun `every source needs a valid https host`() {
+        listOf("https://?", "https:///path", "https://u@host.org", "https://example.test:99999").forEach { url ->
+            assertThrows(IllegalArgumentException::class.java) {
+                parse(row(weather = "LOW", source = "https://example.test/ok|$url"))
+            }
+        }
+    }
+
+    @Test
+    fun `bad keys dates identifiers and truncated rows fail`() {
+        assertThrows(IllegalArgumentException::class.java) { parse(row(signature = "bad key")) }
+        assertThrows(IllegalArgumentException::class.java) { parse(row(weather = "LOW", verifiedOn = "2026-02-30")) }
+        assertThrows(IllegalArgumentException::class.java) { parse(row(id = "bad id", weather = "LOW")) }
+        assertThrows(IllegalArgumentException::class.java) { parse("place") }
+    }
 }
