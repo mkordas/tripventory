@@ -234,6 +234,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("touch")
     fun `support copy reports denied browser clipboard access and lets the user retry`() = withFailureArtifact {
         openFailedImport("csv", "date,flight_number,origin,destination")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
@@ -250,18 +251,17 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                     };
                 }
             """.trimIndent())
-            val copy = page.locator("#error-banner-copy")
+            val copy = page.locator("#error-banner-support-code")
             val status = page.locator("#error-banner-copy-status")
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
-            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("role", "button")
+            holdCopyCode(copy)
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
-            val pendingCopyBounds = checkNotNull(copy.boundingBox())
-            page.mouse().click(pendingCopyBounds.x + pendingCopyBounds.width / 2, pendingCopyBounds.y + pendingCopyBounds.height / 2)
+            holdCopyCode(copy)
             assertEquals(1, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
             page.evaluate("() => { window.testSupportCopy.deny(); }")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasText("Couldn’t copy code")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasAttribute("aria-live", "polite")
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code: TEST-RECOVERY")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isEnabled()
             assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
             captureEvidence("flight-support-copy-denied-wide")
@@ -272,20 +272,20 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).isVisible()
             captureEvidence("flight-support-copy-denied-phone")
 
-            copy.clickComposeInMainList()
+            holdCopyCode(copy, touch = true, bottomInset = 104.0)
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code: TEST-RECOVERY")
             assertEquals(2, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
             page.evaluate("() => { window.testSupportCopy.deny(); }")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasText("Couldn’t copy code")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasAttribute("aria-live", "polite")
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code: TEST-RECOVERY")
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isEnabled()
 
             page.evaluate("() => { delete navigator.clipboard.writeText; }")
-            copy.clickComposeInMainList()
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasCount(0)
+            holdCopyCode(copy, touch = true, bottomInset = 104.0)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code: TEST-RECOVERY")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasText("Support code copied")
             assertEquals("TEST-RECOVERY", page.evaluate("() => navigator.clipboard.readText()"))
         } finally {
             page.evaluate("() => { delete navigator.clipboard.writeText; delete window.testSupportCopy; }")
@@ -385,10 +385,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val handles = listOf(
             page.locator("#error-banner-support-code").elementHandle(),
             actions.locator("#$retryId").elementHandle(),
-            actions.locator("#error-banner-copy").elementHandle(),
         )
         val sampleLayout = """
-            ([codeNode, retryNode, copyNode]) => {
+            ([codeNode, retryNode]) => {
                 const rect = node => {
                     if (!node.isConnected) return null;
                     const { x, y, width, height } = node.getBoundingClientRect();
@@ -396,14 +395,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                 };
                 const code = rect(codeNode);
                 const retry = rect(retryNode);
-                const copy = rect(copyNode);
-                const violation = !code || !retry || !copy ? 'Missing or ambiguous recovery bounds'
-                    : code.height > 24 ? 'A standard support code must fit on one phone line'
-                    : code.y + code.height > Math.min(retry.y, copy.y) ? 'Recovery actions must not squeeze the support code'
-                    : retry.x + retry.width > copy.x ? 'Retry and Copy must not overlap'
-                    : Math.abs(retry.y + retry.height / 2 - copy.y - copy.height / 2) > 12
-                        ? 'Standard recovery actions should share a phone row' : null;
-                return { code, retry, copy, violation };
+                const violation = !code || !retry ? 'Missing or ambiguous recovery bounds'
+                    : code.height < 44 || code.height > 52 ? 'A standard support code needs a compact, tappable row'
+                    : code.y + code.height > retry.y ? 'Retry must not overlap the copyable code' : null;
+                return { code, retry, violation };
             }
         """.trimIndent()
         try {

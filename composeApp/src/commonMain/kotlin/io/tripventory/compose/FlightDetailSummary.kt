@@ -127,8 +127,8 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
                     if (registration == null) {
                         ValueColumn(label, null, strings, Modifier.weight(1f), actual = true)
                     } else {
-                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f)) {
-                            ValueColumn(label, it, strings, Modifier, actual = true)
+                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f)) { value, action ->
+                            ValueColumn(label, value, strings, Modifier, actual = true, valueModifier = action)
                         }
                     }
                 }
@@ -138,11 +138,12 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
 }
 
 @Composable
-private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modifier: Modifier, actual: Boolean = false, detail: String? = null) {
+private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modifier: Modifier, actual: Boolean = false, detail: String? = null, valueModifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(
             value ?: strings.text(UiTextAviation.FLIGHT_DETAIL_NOT_RECORDED),
+            modifier = valueModifier,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (actual && value != null) FontWeight.SemiBold else FontWeight.Normal,
             color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
