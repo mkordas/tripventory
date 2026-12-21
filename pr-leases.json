@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:711": {
-      "owner": "dot-visual-20261221T123400Z",
-      "key": "pr:711",
-      "operation": "checked-blob",
-      "expectedHead": "066b75bfbaf74fbd4fdf2b0da1f169c20502a6e4",
-      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "acquiredAt": "2026-12-21T12:36:32.399Z",
-      "leaseUntil": "2026-12-21T12:56:32.399Z"
-    }
-  }
+  "leases": {}
 }
