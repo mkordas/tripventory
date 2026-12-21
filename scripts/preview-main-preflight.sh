@@ -2,6 +2,20 @@
 # Secretless preflight. This makes no changes to any deployment environment.
 set -euo pipefail
 
+usage() {
+  printf '%s\n' 'Usage: scripts/preview-main-preflight.sh [-h|--help]' \
+    'Without arguments, verify the owner dispatch and exact protected-main checkout. Does not deploy.'
+}
+
+if (( $# > 0 )); then
+  if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+  fi
+  usage >&2
+  exit 2
+fi
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
