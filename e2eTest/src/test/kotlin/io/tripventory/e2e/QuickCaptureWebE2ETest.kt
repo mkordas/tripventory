@@ -91,12 +91,11 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         val booking = page.locator("#paste-travel-text-booking")
         fun submitAndRead(): String = page.waitForResponse(
             { it.request().method() == "POST" && it.url().endsWith("/api/v1/proposals/travel-text") },
-            { submit.scrollComposeIntoView(); submit.clickCompose() },
+            { submit.clickCompose() },
         ).request().postData().orEmpty()
         val explicitBooking = Regex(""""booking"\s*:\s*true""")
         org.junit.jupiter.api.Assertions.assertFalse(explicitBooking.containsMatchIn(submitAndRead()))
         assertThat(booking).isEnabled()
-        booking.scrollComposeIntoView()
         booking.clickCompose()
         org.junit.jupiter.api.Assertions.assertTrue(explicitBooking.containsMatchIn(submitAndRead()))
     }
