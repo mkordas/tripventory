@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot-app-20261221T122700Z",
-      "key": "new:app-performance",
-      "operation": "Create draft reusing the computed day for overview flight highlights",
-      "expectedHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "acquiredAt": "2026-12-21T12:30:58.991Z",
-      "leaseUntil": "2026-12-21T12:50:58.991Z"
-    }
-  }
+  "leases": {}
 }
