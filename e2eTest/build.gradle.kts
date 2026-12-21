@@ -43,6 +43,9 @@ tasks.test {
     // Prebuilt CI bundles need no separate Gradle preparation invocation.
     if (providers.environmentVariable("TRIPVENTORY_E2E_INSTALL_ON_TEST").orElse("false").get() == "true") {
         dependsOn("installPlaywrightBrowsers")
+        // The prerequisite installs the selected engine. Prevent Playwright Java from
+        // downloading unrelated engines again when the test worker creates its driver.
+        environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
     }
     val includeTagsProp = providers.environmentVariable("TRIPVENTORY_E2E_INCLUDE_TAGS").orElse("").get().trim()
     useJUnitPlatform {

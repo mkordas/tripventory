@@ -32,6 +32,7 @@ internal object StatIcons {
     val Explore by icon("Explore", "M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z")
     // Two checklist rows, not a selected-state checkmark in a filled circle.
     val SelectMultiple by icon("SelectMultiple", "M3 4H9V10H3V4ZM4.5 5.5V8.5H7.5V5.5H4.5ZM11 6H21V8H11V6ZM3 14H9V20H3V14ZM4.5 15.5V18.5H7.5V15.5H4.5ZM11 16H21V18H11V16Z")
+    val Copy by icon("Copy", "M6 3H17V5H6V16H4V3H6ZM9 7H20V21H9V7ZM11 9V19H18V9H11Z")
     val CheckCircle by icon("CheckCircle", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z")
     val LocationCity by icon("LocationCity", "M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z")
     val Flag by icon("Flag", "M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z")

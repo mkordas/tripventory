@@ -232,10 +232,11 @@ class EndToEndTests(unittest.TestCase):
                 self._git(repo, "branch", "-q", "base-ref")
         return repo
 
-    def _cli(self, repo, base="base-ref"):
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "privacy-scan.py"),
-                               "--base", base, "--repo", str(repo)],
-                              capture_output=True, text=True, check=False)
+    def _cli(self, repo, base="base-ref", *, observe=False):
+        command = [sys.executable, str(ROOT / "scripts" / "privacy-scan.py"), "--base", base, "--repo", str(repo)]
+        if observe:
+            command.append("--observe")
+        return subprocess.run(command, capture_output=True, text=True, check=False)
 
     def test_a_personal_address_added_by_a_commit_is_reported_with_location(self):
         repo = self._repo({"fixture.txt": ""}, {"fixture.txt": "contact jan@" + REAL_DOMAIN + "\n"})
@@ -445,6 +446,28 @@ class EndToEndTests(unittest.TestCase):
         self.assertIn("line 1 email", result.stdout)
         self.assertNotIn("kowalski", result.stdout + result.stderr)
         self.assertNotIn(REAL_DOMAIN, result.stdout + result.stderr)
+
+    def test_observation_warns_without_showing_values_or_blocking(self):
+        token = "synthetic-person@" + REAL_DOMAIN
+        repo = self._repo({"a.txt": "base\n"}, {"a.txt": token + "\n"})
+        result = self._cli(repo, observe=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("WARN privacy commit ", result.stdout)
+        self.assertIn("::warning title=Privacy observation::1 finding(s)", result.stdout)
+        self.assertNotIn(token, result.stdout + result.stderr)
+        self.assertEqual(1, self._cli(repo).returncode)
+
+    def test_binary_content_does_not_break_the_observer(self):
+        repo = self._repo({"README": "base\n"}, {"fixture.bin": bytes([0, 255, 254, 128])})
+        result = self._cli(repo, observe=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("OK privacy scan clean", result.stdout)
+
+    def test_observation_does_not_turn_operational_errors_into_success(self):
+        repo = self._repo({"README": "base\n"}, {"README": "synthetic\n"})
+        result = self._cli(repo, base="missing-base", observe=True)
+        self.assertEqual(2, result.returncode)
+        self.assertNotIn("OK privacy", result.stdout)
 
     def test_unresolvable_base_fails_closed(self):
         repo = self._repo({"a.txt": "base\n"}, {"a.txt": "PNR ABC123\n"})

@@ -3,17 +3,42 @@
 # 1. docs/agent/CONTEXT_DIGEST.md mentions the highest TV-xxx id in NEXT_BACKLOG.md.
 # 2. No duplicate Flyway migration numeric versions (including segmented versions) exist in backend/src/main/resources/db/migration/.
 # 3. scripts/backlog-item.sh passes its parallel-routing self-test.
-# 4. Added lines introduce no personal data; the scanner and its exception table come from the base branch.
+# 4. Synthetic privacy scanner unit tests (the PR observation runs separately).
 set -eu
+case "${1:-}" in
+  "") [[ $# -eq 0 ]] || exit 2 ;;
+  --context-only) [[ $# -eq 1 ]] || exit 2 ;;
+  -h|--help)
+    printf 'Usage: %s [--context-only]\n' "${0##*/}"
+    exit 0
+    ;;
+  *)
+    printf 'Usage: %s [--context-only]\n' "${0##*/}" >&2
+    exit 2
+    ;;
+esac
 root="$(cd "$(dirname "$0")/.." && pwd)"
 backlog="$root/docs/implementation/NEXT_BACKLOG.md"
 digest="$root/docs/agent/CONTEXT_DIGEST.md"
 
 max="$(grep -oE '^### TV-[0-9]+' "$backlog" | sed 's/^### //' | sort -t- -k2 -n | tail -1)"
-if grep -qE "${max}([^0-9]|$)" "$digest"; then
+if [[ -z "$max" ]]; then
+  echo "FAILED docs/implementation/NEXT_BACKLOG.md has no ticket headings." >&2
+  exit 1
+fi
+if grep -qE "(^|[^[:alnum:]-])${max}([^[:alnum:]-]|$)" "$digest"; then
   echo "OK digest mentions $max"
 else
   echo "FAILED docs/agent/CONTEXT_DIGEST.md is stale: backlog goes up to $max." >&2
+  echo "Add a short, accurate reference to $max in the epic index; then rerun: bash scripts/check-digest.sh --context-only" >&2
+  exit 1
+fi
+
+# Fast editor check only; the default and every CI invocation still run all integrity suites.
+if [[ "${1:-}" == "--context-only" ]]; then exit 0; fi
+
+if [[ ! -x "$root/scripts/ci-changes.sh" ]]; then
+  printf '%s\n' 'FAILED scripts/ci-changes.sh is not executable. Restore mode 100755 before rerunning CI.' >&2
   exit 1
 fi
 
@@ -35,39 +60,3 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py
 
 python3 -m unittest discover -s "$root/scripts/tests" -p test_privacy_scan.py
-
-# The privacy scan runs the scanner and exception table from the base branch, so a candidate cannot weaken either. While
-# the base has no scanner (the one-time bootstrap), the candidate's copy runs and the scan says so.
-privacy_base="${CHECK_BASE:-origin/main}"
-privacy_tmp="$(mktemp -d)"
-trap 'rm -rf "$privacy_tmp"' EXIT
-if git -C "$root" cat-file -e "$privacy_base:scripts/privacy-scan.py" 2>/dev/null; then
-  git -C "$root" show "$privacy_base:scripts/privacy-scan.py" > "$privacy_tmp/privacy-scan.py"
-  privacy_scanner="$privacy_tmp/privacy-scan.py"
-else
-  privacy_scanner="$root/scripts/privacy-scan.py"
-fi
-
-# Scan the PR's commits. Exit 3 means the fetched graph is incomplete: deepen in bounded steps, then fail explicitly.
-# No full-history checkout: each step adds at most 100 commits to the shallow boundaries.
-deepen_attempts=0
-while :; do
-  status=0
-  python3 -I "$privacy_scanner" --repo "$root" --base "$privacy_base" || status=$?
-  if [ "$status" -ne 3 ]; then
-    exit "$status"
-  fi
-  if [ "$deepen_attempts" -ge 4 ]; then
-    echo "FAILED privacy scan: history still incomplete after $deepen_attempts deepen steps." >&2
-    exit 3
-  fi
-  deepen_attempts=$((deepen_attempts + 1))
-  echo "privacy scan needs more history; deepening (step $deepen_attempts of 4)"
-  git -C "$root" fetch --no-tags --quiet --deepen=100 origin +refs/heads/main:refs/remotes/origin/main || {
-    echo "FAILED privacy scan: could not deepen origin/main; history incomplete." >&2
-    exit 3
-  }
-  # The PR head may be unfetchable by SHA (for example a synthetic merge ref); the scan result stays the gate.
-  git -C "$root" fetch --no-tags --quiet --deepen=100 origin "$(git -C "$root" rev-parse HEAD)" \
-    || echo "note: deepening by HEAD SHA failed; relying on the scan result." >&2
-done

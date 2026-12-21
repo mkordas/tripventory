@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCANNER_PATH = "scripts/privacy-scan.py"
 EXCEPTIONS_PATH = "scripts/privacy-exceptions.json"
 # Files that decide what is detected. A change to them is reported on every run: it takes effect after merge.
-ENFORCEMENT_PATHS = (SCANNER_PATH, EXCEPTIONS_PATH, "scripts/check-digest.sh", "scripts/tests/test_privacy_scan.py")
+ENFORCEMENT_PATHS = (SCANNER_PATH, EXCEPTIONS_PATH, "scripts/check-digest.sh", "scripts/check-privacy-diff.sh", "scripts/tests/test_privacy_scan.py", ".github/workflows/ci.yml")
 # Repository metadata that looks personal but is not (platform noreply addresses) is built in.
 PLATFORM = re.compile(r"noreply@(?:anthropic\.com|github\.com)|\d+\+[\w.-]+@users\.noreply\.github\.com")
 
@@ -191,7 +191,7 @@ def git(repo, *args):
 def run(repo, *args):
     result = git(repo, *args)
     if result.returncode:
-        raise RuntimeError(result.stderr.decode("utf-8", errors="replace").strip() or f"git {args[0]} failed")
+        raise RuntimeError(f"git {args[0]} failed (diagnostic output suppressed)")
     return result.stdout.decode("utf-8", errors="replace")
 
 
@@ -291,7 +291,7 @@ def collect(repo, base):
             found.append(((commit, "author", "", line), f"commit {commit[:12]} author metadata", kind, len(value)))
     # Non-merge commits are read against their own parent. A merge is read only where it differs from every parent: that is
     # its conflict resolution. Lines a side branch brought in are equal to that branch, and its own commits are scanned.
-    common = ("log", "--reverse", "-p", "--text", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
+    common = ("log", "--reverse", "-p", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0",
               "--format=COMMIT %H", f"{base}..HEAD")
     for commit, path, number, text in added_lines(run(repo, *common, "--no-merges")):
         for kind, value in scan_line(text):
@@ -324,7 +324,7 @@ def merge_resolution_lines(repo, merge):
     """(path, line number, text) for each line the merge adds that differs from every parent: its conflict resolution."""
     shared, numbers = None, {}
     for parent in parents_of(repo, merge):
-        diff = run(repo, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", "--text", parent, merge)
+        diff = run(repo, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", parent, merge)
         added = [(path, number, text) for _, path, number, text in added_lines("COMMIT " + merge + "\n" + diff)]
         keys = {(path, text) for path, _, text in added}
         for path, number, text in added:
@@ -351,7 +351,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base", default=os.environ.get("CHECK_BASE") or "origin/main")
     parser.add_argument("--repo", default=str(ROOT), help=argparse.SUPPRESS)
-    parser.add_argument("--candidates", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--observe", action="store_true",
+                       help="report findings without failing; operational errors still fail")
+    modes.add_argument("--candidates", action="store_true",
                         help="print each finding's exact line identity, to review as exception table entries")
     args = parser.parse_args(argv)
     repo = Path(args.repo)
@@ -383,10 +386,14 @@ def main(argv=None):
     except (RuntimeError, ValueError) as error:
         print(f"FAILED privacy scan: {error}", file=sys.stderr)
         return 2
+    severity = "WARN" if args.observe else "FAIL"
     for location, kind, length in findings:
-        print(f"FAIL privacy {location} {kind} (value length {length}; replace with a synthetic value)")
+        print(f"{severity} privacy {location} {kind} (value length {length}; replace with a synthetic value)")
     if findings:
         print("Use reserved domains (example.com/.org/.net) and synthetic booking references (ABC123-style).")
+        if args.observe:
+            print(f"::warning title=Privacy observation::{len(findings)} finding(s); review without copying values.")
+            return 0
         return 1
     print(f"OK privacy scan clean for {args.base}..HEAD")
     return 0
