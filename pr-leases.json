@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:695": {
+      "owner": "dot-owner-all-pr-0919-695-registration-regression",
+      "key": "pr:695",
+      "operation": "update-real-registration-gesture-in-correction-e2e",
+      "expectedHead": "4a20ebc4bf4f335a66c0cefe2a6df4fdfec65702",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:20:19.056Z",
+      "leaseUntil": "2026-12-21T08:40:19.056Z"
+    }
+  }
 }
