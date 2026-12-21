@@ -1608,9 +1608,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.setViewportSize(viewport.first, viewport.second)
             val shelf = page.locator("#overview-flag-collection")
             val tier = shelf.locator("#overview-flag-tier-common")
-            fun selectTier() {
-                if (phone) tier.tapComposeInMainList() else tier.clickComposeInMainList()
-            }
+            // This is a multi-viewport capture in the same desktop context.
+            // Keep real pointer input; changing its size does not enable touchscreen.
+            fun selectTier() = tier.clickComposeInMainList()
             fun selected() = tier.getAttribute("aria-selected") == "true" || tier.getAttribute("aria-checked") == "true"
             shelf.scrollComposeIntoView(safeInset)
             selectTier()
