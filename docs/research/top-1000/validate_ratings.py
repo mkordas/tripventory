@@ -205,8 +205,9 @@ def main(argv=None):
     try:
         owner, rows = validate()
         if args.scope_audit:
+            matches = rated_retired_scopes(rows, args.scope_audit)
             print("rated_previous_key\tscoped_subject_for_review")
-            for key, subject in rated_retired_scopes(rows, args.scope_audit):
+            for key, subject in matches:
                 print(f"{key}\t{subject}")
             return 0
         if args.rank:

@@ -1,8 +1,11 @@
 """Detect broad retired keys reintroduced as rated, without inventing aliases."""
+import contextlib
+import io
 import pathlib
 import runpy
 import tempfile
 import unittest
+from unittest.mock import patch
 
 METHODS = runpy.run_path(str(pathlib.Path(__file__).with_name("validate_ratings.py")))
 audit = METHODS["rated_retired_scopes"]
@@ -27,6 +30,18 @@ class RatingsScopeAuditTest(unittest.TestCase):
             path.write_text(HEADER + "old-town\tsight:first\t\nold-town\tsight:second\t\n", encoding="utf-8")
             with self.assertRaisesRegex(METHODS["RatingError"], "duplicate previous research key"):
                 audit([], path)
+
+    def test_failed_scope_audit_emits_no_partial_tsv(self):
+        main = METHODS["main"]
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "scope.tsv"
+            path.write_text(HEADER + "old-town\tsight:first\t\nold-town\tsight:second\t\n", encoding="utf-8")
+            output, error = io.StringIO(), io.StringIO()
+            with (patch.dict(main.__globals__, validate=lambda: ({}, [])),
+                  contextlib.redirect_stdout(output), contextlib.redirect_stderr(error)):
+                self.assertEqual(main(["--scope-audit", str(path)]), 1)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("duplicate previous research key", error.getvalue())
 
 
 if __name__ == "__main__":
