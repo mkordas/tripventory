@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:570": {
-      "owner": "process-2026-12-21T01:48:00+00:00-570",
-      "key": "pr:570",
-      "operation": "process",
-      "expectedHead": "f21e409657f7de2176ba6db32ae25d8204ff052e",
-      "baseHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
-      "acquiredAt": "2026-12-21T01:49:29.260Z",
-      "leaseUntil": "2026-12-21T02:09:29.260Z"
-    }
-  }
+  "leases": {}
 }
