@@ -1,7 +1,7 @@
 {
   "pr": 655,
-  "head": "eb15a0b6e40a7e89fa6de9a2592971e036b9964f",
-  "revision": "eb15a0b6e40a7e89fa6de9a2592971e036b9964f",
+  "head": "fa1f80de2a6f0d841918df40f99d2458c3053c3e",
+  "revision": "fa1f80de2a6f0d841918df40f99d2458c3053c3e",
   "spec": "auto",
   "views": [
     "candidate-preview-wide",
@@ -30,5 +30,5 @@
     "candidate-approved-score-filter": "desktop",
     "approved-iguazu-photo-detail": "desktop"
   },
-  "key": "3b97063a56a71b28"
+  "key": "71b76a925e17f349"
 }
