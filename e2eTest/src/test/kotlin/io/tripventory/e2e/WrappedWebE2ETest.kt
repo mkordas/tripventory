@@ -405,20 +405,21 @@ class WrappedWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `visited country appears in real map and flag scenes only after consent`() = withFailureArtifact {
         enableManualCountryMarking()
-        // Start on the real Collections route; Overview and the Explore map are unrelated setup.
-        page.navigate("$webBaseUrl/#/explore/collections")
-        page.fillCompose("Search country or territory", "France")
-        page.getByLabel("France, France flag, Not visited").clickCompose()
-        page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
-        if (!page.locator("#country-visit-when-step-year").isVisible) page.locator("#country-visit-when").clickCompose()
-        page.locator("#country-visit-when-year-2025").clickCompose()
-        val visit = page.waitForResponse(
-            { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
-            { page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-                Page.GetByRoleOptions().setName("Save visit").setExact(true)).clickCompose() },
-        )
-        assertTrue(visit.ok(), "Country visit must be stored")
-        page.getByText("Add another visit", Page.GetByTextOptions().setExact(true)).waitFor()
+        // Persist the same manual, year-precision visit without driving unrelated Explore controls.
+        // The real catalogue ID flows into the real visit API, with no mock of Wrapped or its consent.
+        val catalogueRequest = backendRequest("/api/v1/countries").timeout(Duration.ofSeconds(10)).GET().build()
+        val catalogue = httpClient.send(catalogueRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, catalogue.statusCode(), "Country fixture must resolve the real catalogue identity")
+        val france = JsonParser.parseString(catalogue.body()).asJsonObject.getAsJsonArray("countries")
+            .map { it.asJsonObject }.single { it.get("isoAlpha3")?.takeUnless { code -> code.isJsonNull }?.asString == "FRA" }
+        val countryId = java.util.UUID.fromString(france.get("geoEntityId").asString)
+        val visitRequest = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(
+                """{"geoEntityId":"$countryId","precision":"YEAR","startsOn":"2025-01-01","endsOn":"2025-12-31","firstVisitOnly":true}""",
+            )).build()
+        val visit = httpClient.send(visitRequest, HttpResponse.BodyHandlers.ofString())
+        assertEquals(201, visit.statusCode(), "Country visit must be stored: ${visit.body()}")
         page.navigate("$webBaseUrl/#/achievements")
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         enterVideoFromCards()
