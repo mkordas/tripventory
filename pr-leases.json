@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:599": {
+      "owner": "dot-recovery-20261221T042300Z-599",
+      "key": "pr:599",
+      "operation": "add-real-scope-reuse-fixture",
+      "expectedHead": "caad5337ad448d29e244d28219b7099cda00b806",
+      "baseHead": "58612cbbe54676e1447772d55877100527371c80",
+      "acquiredAt": "2026-12-21T04:24:46.952Z",
+      "leaseUntil": "2026-12-21T04:44:46.952Z"
+    }
+  }
 }
