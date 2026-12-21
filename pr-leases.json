@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:658": {
-      "owner": "recovery-0753-658-fixture",
-      "key": "pr:658",
-      "operation": "sync-verified-dependency",
-      "expectedHead": "9370631b63da7e6d43c2bbbb84e14d503e135455",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T06:55:52.167Z",
-      "leaseUntil": "2026-12-21T07:15:52.167Z"
-    }
-  }
+  "leases": {}
 }
