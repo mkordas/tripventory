@@ -73,6 +73,9 @@ NON_BENCHMARK_FILES = frozenset({
     "scripts/preview-main-preflight.sh",
     "scripts/preview-main-admission.sh",
     "scripts/tests/test_preview_main_admission.py",
+    # The CI result reader is tested by the regular digest and never runs the measured app.
+    "scripts/wait-ci.py",
+    "scripts/tests/test_wait_ci.py",
 })
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured
