@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:693": {
+      "owner": "dot-owner-all-pr-0902-693",
+      "key": "pr:693",
+      "operation": "sync-standalone-airline-fixture",
+      "expectedHead": "b11ed0ccc538cab4b5b01603c2e544401fd50a1e",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:09:05.425Z",
+      "leaseUntil": "2026-12-21T08:29:05.425Z"
+    }
+  }
 }
