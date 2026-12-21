@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "app-performance-20261221-1227",
+      "key": "new:app-performance",
+      "operation": "Create draft for timed CSV preview allocations",
+      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
+      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
+      "acquiredAt": "2026-12-21T11:31:23.186Z",
+      "leaseUntil": "2026-12-21T11:51:23.186Z"
+    }
+  }
 }
