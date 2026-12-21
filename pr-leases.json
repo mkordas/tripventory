@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "fix-20261221-1243-516",
-      "key": "pr:516",
-      "operation": "Resolve #516 against main",
-      "expectedHead": "ddbc979b64f3859bd31106e96c733ba911ebe4ab",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:46:33.065Z",
-      "leaseUntil": "2026-12-21T12:06:33.065Z"
-    }
-  }
+  "leases": {}
 }
