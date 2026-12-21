@@ -127,6 +127,36 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
+        lanes = (
+            (415, "JVM, shared, Compose and profiled backend packages",
+             "Run JVM verification", "jvm-test-reports", 15, "ProfiledTest"),
+            (416, "JVM backend tests (remaining packages)",
+             "Run remaining backend tests", "jvm-test-reports-backend-remaining", 16, "RemainingTest"),
+        )
+        artifacts = []
+        for job, name, step, artifact_name, artifact_id, test_class in lanes:
+            self.jobs.append({"id": job, "name": name, "status": "completed", "conclusion": "failure",
+                              "started_at": STARTED, "steps": [{"name": step, "conclusion": "failure"}]})
+            archive = self.directory / f"report-{artifact_id}.zip"
+            with zipfile.ZipFile(archive, "w") as out:
+                out.writestr("build/TEST-lane.xml", f'<testsuite><testcase classname="{test_class}" '
+                             'name="rejectsMismatch"><failure message="expected fixture"/></testcase></testsuite>')
+            artifacts.append({"id": artifact_id, "name": artifact_name, "created_at": STARTED,
+                              "size_in_bytes": archive.stat().st_size})
+            self.responses[f"actions/artifacts/{artifact_id}/zip"] = {"file": str(archive)}
+        self.jobs.append({"id": 417, "name": "JVM, shared and backend", "status": "completed",
+                          "conclusion": "failure", "started_at": STARTED,
+                          "steps": [{"name": "Require both JVM lanes", "conclusion": "failure"}]})
+        self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [{"artifacts": artifacts}]
+
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ProfiledTest.rejectsMismatch | expected fixture", result.stdout)
+        self.assertIn("RemainingTest.rejectsMismatch | expected fixture", result.stdout)
+        self.assertEqual([call for call in calls if call.endswith("/zip")],
+                         ["actions/artifacts/15/zip", "actions/artifacts/16/zip"])
+
     def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
         for xml in (
             '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
