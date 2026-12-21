@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:727": {
+      "owner": "dot-unified-20261221T170200Z-727",
+      "key": "pr:727",
+      "operation": "edit-own-body",
+      "expectedHead": "25c35f74b7b2b110023d003b00099b443f275afa",
+      "baseHead": "f299e892de98707a9c7188818ed66ba4a0b67802",
+      "acquiredAt": "2026-12-21T17:04:08.932Z",
+      "leaseUntil": "2026-12-21T17:24:08.932Z"
+    }
+  }
 }
