@@ -17,6 +17,15 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     fun `desktop place card shows experience guide and expands sources`() = withFailureArtifact {
         openColosseumAndVerifyGuide(phone = false)
         captureEvidence("place-experience-guide-wide")
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        page.locator("#experience-month-4").clickComposeInMainList()
+        assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
+        page.locator("#experience-variants-toggle").clickComposeInMainList()
+        assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
+        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
+        page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
+        page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
     }
 
     @Test

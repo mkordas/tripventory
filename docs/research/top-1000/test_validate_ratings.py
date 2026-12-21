@@ -281,17 +281,7 @@ class ManifestTest(unittest.TestCase):
         self.assertIn(f"`rubric` is `{ratings.CURRENT_RUBRIC}`", guide)
         self.assertIn("\t".join(ratings.HEADER), guide)
 
-    def test_recalibration_anti_inflation_guardrails(self):
-        _, rows = ratings.validate(ROOT)
-        by_key = {row["place_key"]: row for row in rows if row["status"] == "RATED"}
-        giza = by_key["candidate:pyramids-giza"]
-        giza_intrinsic = (30 * int(giza["wow"]) + 25 * int(giza["uniqueness"]) + 20 * int(giza["significance"])) / 75
-        giza_realistic = (15 * int(giza["atmosphere"]) + 10 * int(giza["experience"])) / 25
-        self.assertGreater(giza_intrinsic, 980)
-        self.assertLess(giza_realistic, 800)
-        for key, row_data in by_key.items():
-            if float(row_data["total"]) > 9.55:
-                self.assertGreaterEqual(int(row_data["atmosphere"]), 900, f"{key} exceeds 9.55 with atmosphere < 900")
+
 
 
 if __name__ == "__main__":

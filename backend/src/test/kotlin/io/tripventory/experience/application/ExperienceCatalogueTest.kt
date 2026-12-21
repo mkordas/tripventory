@@ -34,6 +34,8 @@ class ExperienceCatalogueTest {
         assertTrue(en.hasFreshContent)
         assertEquals(75, en.typicalDuration?.minMinutes)
         assertTrue(en.factors.any { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE })
+        assertEquals(2, en.variants.size)
+        assertEquals(90L, en.variants.single { it.variantId == "arena" }.factors.single { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE }.measurement?.maximum)
         val pl = requireNotNull(source.buildGuide(colosseum, "pl", today))
         assertTrue(pl.proTip!!.contains("75 minut"))
         assertNull(source.buildGuide(UUID.randomUUID(), "en", today))
@@ -43,14 +45,14 @@ class ExperienceCatalogueTest {
     fun `stale renovation factor drops detail while fresh profile remains`() {
         val source = ExperienceCatalogueSource()
         val acropolis = UUID.fromString("405c2e5e-5f5b-6fda-8945-b7ce9916b96f")
-        // 13 months after 2026-12-21: RENOVATION_CLOSURE (12m) is stale, profile (36m) is fresh.
-        val future = LocalDate.of(2028, 2, 1)
+        // Closure detail expires sooner than the profile.
+        val future = LocalDate.of(2027, 5, 1)
         val guide = requireNotNull(source.buildGuide(acropolis, "en", future))
         assertFalse(guide.stale)
         val reno = guide.factors.first { it.code == ExperienceFactorCode.RENOVATION_CLOSURE }
         assertTrue(reno.stale)
         assertNull(reno.detail)
-        // 37 months later: profile itself is stale and 60m altitude factor on Matterhorn stays fresh.
+        // The profile itself is stale and 60m altitude factor on Matterhorn stays fresh.
         val matterhorn = UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
         val later = LocalDate.of(2030, 2, 1)
         val matGuide = requireNotNull(source.buildGuide(matterhorn, "en", later))
@@ -102,6 +104,14 @@ class ExperienceCatalogueTest {
                 today = today,
             )
         }
+    }
+
+    @Test
+    fun `extended factor schema parses explicit state and amount`() {
+        val catalogue = ExperienceCatalogue.parse(listOf(shard(factors =
+            ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:EUR:2\n"
+        )), { it == "curated:alpha" }, today)
+        assertEquals(200L, catalogue.factorsOf("curated:alpha").single().measurement?.minimum)
     }
 
     @Test

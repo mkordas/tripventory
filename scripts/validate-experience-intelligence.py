@@ -23,7 +23,11 @@ PROFILE_HEADER = [
     "reliability", "detour_worthiness", "signature_experience", "pro_tip", "best_viewpoint",
     "source", "verified_on",
 ]
+EXTENDED_PROFILE_HEADER = PROFILE_HEADER + ["variant_id", "variant_kind"]
 FACTOR_HEADER = ["place_key", "factor", "polarity", "severity", "detail_key", "source", "verified_on"]
+EXTENDED_FACTOR_HEADER = FACTOR_HEADER + ["fact_state", "measurement"]
+VARIANT_FACTOR_HEADER = EXTENDED_FACTOR_HEADER + ["variant_id"]
+VARIANT_KINDS = {"EXTERIOR_VIEW", "STANDARD_ENTRY", "SUMMIT_OR_CLIMB", "SPECIAL_ACCESS", "EXTENDED_ROUTE"}
 IDENTITIES_HEADER = ["place_key", "geo_entity_id"]
 
 PLACE_KEY_RE = re.compile(r"^(curated|unesco|sight):[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -37,16 +41,40 @@ DETOUR_LEVELS = {"WORLD_JOURNEY", "MAJOR_DETOUR", "WORTH_A_STOP", "IF_PASSING_BY
 POLARITIES = {"ENHANCES", "CONDITION", "DIMINISHES"}
 SEVERITIES = {"LOW", "MODERATE", "HIGH", "CRITICAL"}
 FACTOR_FRESHNESS = {
-    "VALUE_FOR_MONEY": 24, "RESERVATION_DEMAND": 24, "AVAILABILITY_CAP": 24,
-    "CROWD_PRESSURE": 24, "GUIDE_POLICY": 24, "TIME_LIMIT_INSIDE": 24,
-    "PHOTO_DRONE_POLICY": 24, "INTERPRETATION_QUALITY": 36,
+    "VALUE_FOR_MONEY": 6, "RESERVATION_DEMAND": 6, "AVAILABILITY_CAP": 6,
+    "CROWD_PRESSURE": 12, "GUIDE_POLICY": 12, "TIME_LIMIT_INSIDE": 6,
+    "PHOTO_DRONE_POLICY": 6, "INTERPRETATION_QUALITY": 12,
     "WEATHER_VISIBILITY": 36, "SEASONAL_VARIABILITY": 36,
     "LIGHT_TIMING_SENSITIVITY": 36, "WILDLIFE_PROBABILITY": 36,
-    "PHYSICAL_DEMAND": 36, "WHEELCHAIR_MOBILITY": 36,
-    "ALTITUDE_EXPOSURE": 60, "TRANSPORT_REACHABILITY": 36,
-    "COMMERCIALIZATION_TOUTS": 24, "CLEANLINESS_AND_NOISE": 24,
-    "AUTHENTICITY_INTEGRITY": 36, "RENOVATION_CLOSURE": 12,
-    "SAFETY_LOGISTICS": 24, "SUITABILITY_PACE": 36,
+    "PHYSICAL_DEMAND": 36, "WHEELCHAIR_MOBILITY": 12,
+    "ALTITUDE_EXPOSURE": 60, "TRANSPORT_REACHABILITY": 12,
+    "COMMERCIALIZATION_TOUTS": 12, "CLEANLINESS_AND_NOISE": 12,
+    "AUTHENTICITY_INTEGRITY": 36, "RENOVATION_CLOSURE": 3,
+    "SAFETY_LOGISTICS": 6, "SUITABILITY_PACE": 36,
+    "ADMISSION_PRICE": 3,
+    "ADVANCE_BOOKING_REQUIRED": 6,
+    "QUEUE_TIME": 6,
+    "PHOTOGRAPHY_POLICY": 6,
+    "FILMING_POLICY": 6,
+    "DRONE_POLICY": 6,
+    "TRIPOD_POLICY": 6,
+    "STEP_FREE_ACCESS": 12,
+    "ELEVATION_GAIN": 36,
+    "CLEANLINESS": 12,
+    "NOISE": 12,
+    "SCAM_RISK": 6,
+    "DRESS_CODE": 12,
+    "WEEKLY_CLOSURE": 6,
+    "HEAT_EXPOSURE": 24,
+    "WATER_FLOW": 24,
+    "AIR_QUALITY": 6,
+    "PUBLIC_TRANSPORT": 12,
+    "BAG_POLICY": 6,
+    "PERMIT_REQUIRED": 6,
+    "LANGUAGE_ACCESS": 12,
+    "TOILET_ACCESS": 12,
+    "PET_POLICY": 6,
+    "CHILD_SUITABILITY": 12,
 }
 
 
@@ -207,6 +235,42 @@ def load_continent_index(catalogue_root: Path) -> tuple[dict[str, set[str]], dic
     return place_continents, place_categories
 
 
+def subtract_months(today: datetime.date, months: int) -> datetime.date:
+    import calendar
+    month_index = today.year * 12 + today.month - 1 - months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    return datetime.date(year, month, min(today.day, calendar.monthrange(year, month)[1]))
+
+
+def add_months(date: datetime.date, months: int) -> datetime.date:
+    return subtract_months(date, -months)
+
+
+def first_line_header(path: Path) -> list[str]:
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    if not lines:
+        raise ExperienceError(f"{path.name}: empty TSV")
+    return lines[0].split("\t")
+
+
+def validate_measurement(raw: str, where: str) -> None:
+    parts = raw.split(":")
+    if len(parts) not in (3, 5) or parts[0] not in {"MINUTES", "DAYS", "METRES", "PERCENT", "CURRENCY_MINOR"}:
+        raise ExperienceError(f"{where}: invalid measurement")
+    try:
+        minimum, maximum = int(parts[1]), int(parts[2])
+    except ValueError as exc:
+        raise ExperienceError(f"{where}: invalid measurement range") from exc
+    if not 0 <= minimum <= maximum <= 1_000_000_000 or (parts[0] == "PERCENT" and maximum > 100):
+        raise ExperienceError(f"{where}: invalid measurement range")
+    if parts[0] == "CURRENCY_MINOR":
+        if len(parts) != 5 or re.fullmatch(r"[A-Z]{3}", parts[3]) is None or parts[4] not in {"0", "1", "2", "3"}:
+            raise ExperienceError(f"{where}: measurement currency required")
+    elif len(parts) != 3:
+        raise ExperienceError(f"{where}: unexpected measurement currency")
+
+
 def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> dict:
     today = today or datetime.date.today()
     identities_path = catalogue_root / "experience-identities.tsv"
@@ -237,7 +301,13 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     key_owners: dict[str, str] = {}
     seen_profiles: set[str] = set()
     seen_factors: set[tuple[str, str]] = set()
+    variant_profiles: set[str] = set()
+    variant_factors: set[str] = set()
     factor_counts: dict[str, int] = {}
+    fresh_places: set[str] = set()
+    expiring: list[dict] = []
+    fresh_by_factor: dict[str, set[str]] = {}
+    fresh_by_field: dict[str, set[str]] = {}
     fresh_profiles = 0
     fresh_factors = 0
     total_factors = 0
@@ -266,14 +336,22 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
         used_keys: set[str] = set()
         prof_path = exp_dir / f"{shard}.tsv"
         if prof_path.is_file():
-            for idx, row in enumerate(read_tsv(prof_path, PROFILE_HEADER), start=2):
+            header = first_line_header(prof_path)
+            schema = EXTENDED_PROFILE_HEADER if header == EXTENDED_PROFILE_HEADER else PROFILE_HEADER
+            for idx, row in enumerate(read_tsv(prof_path, schema), start=2):
                 where = f"experience/{shard}.tsv:{idx}"
-                pk, best, avoid, tod, dur, rel, det, sig, tip, view, src, ver = row
+                pk, best, avoid, tod, dur, rel, det, sig, tip, view, src, ver = row[:12]
+                variant_id, kind = row[12:] if len(row) == 14 else ("", "")
+                if bool(variant_id) != bool(kind) or (kind and kind not in VARIANT_KINDS) or (variant_id and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", variant_id)):
+                    raise ExperienceError(f"{where}: invalid variant id or kind")
+                storage_key = f"{pk}#{variant_id}" if variant_id else pk
+                if variant_id:
+                    variant_profiles.add(storage_key)
                 if pk not in bindings:
                     raise ExperienceError(f"{where}: unbound place_key '{pk}'")
-                if pk in seen_profiles:
-                    raise ExperienceError(f"{where}: duplicate profile '{pk}'")
-                seen_profiles.add(pk)
+                if storage_key in seen_profiles:
+                    raise ExperienceError(f"{where}: duplicate profile '{storage_key}'")
+                seen_profiles.add(storage_key)
                 best_m = month_mask(best, where)
                 avoid_m = month_mask(avoid, where)
                 if best_m & avoid_m:
@@ -297,14 +375,34 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
                 check_sources(src, where)
                 verified = check_date(ver, today, where)
-                if (today - verified).days <= 36 * 31:
+                expiring.append({"key": storage_key, "factor": "PROFILE", "expires": add_months(verified, 12).isoformat()})
+                if verified >= subtract_months(today, 12):
                     fresh_profiles += 1
+                    fresh_places.add(pk)
+                    for field, raw in zip(PROFILE_HEADER[1:10], row[1:10]):
+                        if raw:
+                            fresh_by_field.setdefault(field, set()).add(pk)
 
         fac_path = fac_dir / f"{shard}.tsv"
         if fac_path.is_file():
-            for idx, row in enumerate(read_tsv(fac_path, FACTOR_HEADER), start=2):
+            header = first_line_header(fac_path)
+            schema = VARIANT_FACTOR_HEADER if header == VARIANT_FACTOR_HEADER else EXTENDED_FACTOR_HEADER if header == EXTENDED_FACTOR_HEADER else FACTOR_HEADER
+            for idx, row in enumerate(read_tsv(fac_path, schema), start=2):
                 where = f"experience-factors/{shard}.tsv:{idx}"
-                pk, code, pol, sev, detail, src, ver = row
+                pk, code, pol, sev, detail, src, ver = row[:7]
+                state, measurement = row[7:9] if len(row) >= 9 else ("", "")
+                variant_id = row[9] if len(row) == 10 else ""
+                if variant_id and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", variant_id):
+                    raise ExperienceError(f"{where}: invalid variant id")
+                storage_key = f"{pk}#{variant_id}" if variant_id else pk
+                if variant_id:
+                    variant_factors.add(storage_key)
+                if state not in {"", "PRESENT", "ABSENT", "NOT_APPLICABLE"}:
+                    raise ExperienceError(f"{where}: unknown fact state")
+                if measurement:
+                    if state in {"ABSENT", "NOT_APPLICABLE"}:
+                        raise ExperienceError(f"{where}: absent or inapplicable factor cannot carry a measurement")
+                    validate_measurement(measurement, where)
                 if pk not in bindings:
                     raise ExperienceError(f"{where}: unbound place_key '{pk}'")
                 if code not in FACTOR_FRESHNESS:
@@ -317,21 +415,26 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     if detail not in en_keys:
                         raise ExperienceError(f"{where}: missing detail_key '{detail}'")
                     used_keys.add(detail)
-                if (pk, code) in seen_factors:
+                if (storage_key, code) in seen_factors:
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
-                seen_factors.add((pk, code))
+                seen_factors.add((storage_key, code))
                 check_sources(src, where)
                 verified = check_date(ver, today, where)
                 total_factors += 1
                 factor_counts[code] = factor_counts.get(code, 0) + 1
-                if (today - verified).days <= FACTOR_FRESHNESS[code] * 31:
+                expiring.append({"key": storage_key, "factor": code, "expires": add_months(verified, FACTOR_FRESHNESS[code]).isoformat()})
+                if verified >= subtract_months(today, FACTOR_FRESHNESS[code]):
                     fresh_factors += 1
+                    fresh_places.add(pk)
+                    fresh_by_factor.setdefault(code, set()).add(pk)
 
         orphans = sorted(en_keys - used_keys)
         if orphans:
             raise ExperienceError(f"{shard}: orphan locale keys: {', '.join(orphans)}")
 
-    recorded = seen_profiles | {pk for pk, _ in seen_factors}
+    if variant_factors - variant_profiles:
+        raise ExperienceError("Variant factor without matching variant profile")
+    recorded = {key.split('#')[0] for key in seen_profiles | {pk for pk, _ in seen_factors}}
     if recorded != set(bindings):
         missing = sorted(set(bindings) - recorded)
         raise ExperienceError(f"Unreferenced bindings in experience-identities.tsv: {', '.join(missing)}")
@@ -348,13 +451,20 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     return {
         "shards": shard_names,
         "attractions_total": len(recorded),
+        "attractions_fresh": len(fresh_places),
+        "known_catalogue_key_count": len(set(place_categories) | set(place_continents)),
+        "fresh_known_catalogue_keys": len(fresh_places & (set(place_categories) | set(place_continents))),
         "profiles_total": len(seen_profiles),
+        "variant_profiles": len(variant_profiles),
         "profiles_fresh": fresh_profiles,
         "factors_total": total_factors,
         "factors_fresh": fresh_factors,
         "by_continent": by_continent,
         "by_category": by_category,
         "factor_counts": factor_counts,
+        "fresh_by_factor": {k: len(v) for k, v in fresh_by_factor.items()},
+        "fresh_by_field": {k: len(v) for k, v in fresh_by_field.items()},
+        "expiry": sorted(expiring, key=lambda x: (x["expires"], x["key"], x["factor"])),
     }
 
 
@@ -363,12 +473,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--catalogue-root", type=Path, default=CAT)
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--today", type=datetime.date.fromisoformat)
+    parser.add_argument("--coverage-target", action="store_true")
+    parser.add_argument("--expiring-within-days", type=int)
     args = parser.parse_args(argv)
     try:
-        report = validate(args.catalogue_root)
+        report = validate(args.catalogue_root, args.today)
     except ExperienceError as exc:
         print(f"experience-intelligence: FAILED: {exc}", file=sys.stderr)
         return 1
+    if args.expiring_within_days is not None:
+        if args.expiring_within_days < 0:
+            parser.error("--expiring-within-days must be nonnegative")
+        cutoff = (args.today or datetime.date.today()) + datetime.timedelta(days=args.expiring_within_days)
+        for item in report['expiry']:
+            if item['expires'] <= cutoff.isoformat():
+                print(f"{item['expires']}\t{item['key']}\t{item['factor']}")
+    if args.coverage_target:
+        total = report['known_catalogue_key_count']
+        covered = report['fresh_known_catalogue_keys']
+        print(f"Fresh coverage of indexed catalogue keys (not worldwide canonical entity coverage): {covered}/{total} ({covered / total:.1%})" if total else "Coverage denominator unavailable")
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     elif args.summary:

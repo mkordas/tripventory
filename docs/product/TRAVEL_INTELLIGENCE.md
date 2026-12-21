@@ -42,9 +42,9 @@ UTF-8, tab-separated, exact header:
 | `best_viewpoint` | localized key (`<= 140` code points) | Specific location or perspective revealing the attraction |
 | `source`, `verified_on` | `\|`-separated `https://` URLs with host (no userinfo), ISO date `<= today` | Required whenever any profile field is populated |
 
-Profile rows expire at read time when `verified_on < today.minusMonths(36)`.
+Profile rows expire at read time when `verified_on < today.minusMonths(12)`. Individual operational factors expire sooner according to their code.
 
-### Extensible 22-factor taxonomy (`catalogue/experience-factors/<shard>.tsv`)
+### Extensible 46-factor taxonomy (`catalogue/experience-factors/<shard>.tsv`)
 
 UTF-8, tab-separated, exact header:
 `place_key	factor	polarity	severity	detail_key	source	verified_on`
@@ -56,15 +56,26 @@ Every factor pairs a canonical `ExperienceFactorCode` with:
 
 | Category | Factor codes | Freshness (months) |
 |---|---|---|
-| `BOOKING_AND_VALUE` | `VALUE_FOR_MONEY`, `RESERVATION_DEMAND`, `AVAILABILITY_CAP` | `24` |
-| `FREEDOM_AND_RULES` | `CROWD_PRESSURE`, `GUIDE_POLICY`, `TIME_LIMIT_INSIDE`, `PHOTO_DRONE_POLICY` | `24` |
-| `FREEDOM_AND_RULES` | `INTERPRETATION_QUALITY` | `36` |
+| `BOOKING_AND_VALUE` | `VALUE_FOR_MONEY`, `RESERVATION_DEMAND`, `AVAILABILITY_CAP` | `6` |
+| `FREEDOM_AND_RULES` | `CROWD_PRESSURE`, `GUIDE_POLICY` / `TIME_LIMIT_INSIDE`, `PHOTO_DRONE_POLICY` | `12` / `6` |
+| `FREEDOM_AND_RULES` | `INTERPRETATION_QUALITY` | `12` |
 | `CONDITIONS_AND_NATURE` | `WEATHER_VISIBILITY`, `SEASONAL_VARIABILITY`, `LIGHT_TIMING_SENSITIVITY`, `WILDLIFE_PROBABILITY` | `36` |
-| `ACCESS_AND_EFFORT` | `PHYSICAL_DEMAND`, `WHEELCHAIR_MOBILITY`, `TRANSPORT_REACHABILITY` | `36` |
+| `ACCESS_AND_EFFORT` | `PHYSICAL_DEMAND` / `WHEELCHAIR_MOBILITY`, `TRANSPORT_REACHABILITY` | `36` / `12` |
 | `ACCESS_AND_EFFORT` | `ALTITUDE_EXPOSURE` | `60` |
-| `SETTING_AND_SAFETY` | `COMMERCIALIZATION_TOUTS`, `CLEANLINESS_AND_NOISE`, `SAFETY_LOGISTICS` | `24` |
+| `SETTING_AND_SAFETY` | `COMMERCIALIZATION_TOUTS`, `CLEANLINESS_AND_NOISE` / `SAFETY_LOGISTICS` | `12` / `6` |
 | `SETTING_AND_SAFETY` | `AUTHENTICITY_INTEGRITY`, `SUITABILITY_PACE` | `36` |
-| `SETTING_AND_SAFETY` | `RENOVATION_CLOSURE` | `12` |
+| `SETTING_AND_SAFETY` | `RENOVATION_CLOSURE` | `3` |
+
+### Structured facts and experience variants
+
+The loader accepts the legacy profile/factor headers and their additive variants:
+- Profile: append `variant_id\tvariant_kind` to the existing header. Both cells are empty for the canonical visit, or both are populated for an independently scoped variant. Variant IDs are stable slugs within a canonical place; kinds are EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIMB, SPECIAL_ACCESS and EXTENDED_ROUTE. A variant does not create another entity, visit, rarity or achievement.
+- Factor: append `fact_state\tmeasurement` and optionally `variant_id`. State is PRESENT, ABSENT, NOT_APPLICABLE or empty (unknown); measurements use `UNIT:min:max` (MINUTES, DAYS, METRES, PERCENT) or `CURRENCY_MINOR:min:max:ISO4217:scale`. Do not infer machine-readable facts from prose or assign quantities to absent/inapplicable factors. Variant factors require a matching variant profile across shards.
+- The independent taxonomy includes specific photo, video, drone, tripod, access, price, queue, dress, permit, child/pet suitability and environmental codes. Legacy combined codes are read-compatible, but new research should prefer separate evidence-backed facts.
+- Operational freshness is deliberately shorter: admission fees 3 months, reservation/entry/closure rules 3–12 months, stable nature/environment and altitude up to 60 months. The Kotlin enum and Python validator must agree. Staleness suppresses both structured facts and prose. A low crowd severity or positive mobility observation is not proof of no crowd pressure or full step-free access. Compact summary booleans are nullable.
+- `GET /api/v1/places/experience-calendar` returns canonical active-attraction identifiers and fresh timing summaries only; Explore Collections joins current locally available sight metadata, official scores and visited state. Unknown seasons and unmatched metadata are not ranked or fabricated.
+- Detail Experience Optimizer selects a month and optional visit variant; Personal Travel Fit combines multiple interest presets without modifying official score or ranking. Variant-specific operational facts (e.g. Colosseum 75/90-minute limits and standard/full Arena ticket prices) are scoped to their respective tickets. The calendar's displayed count is a count of known seasons, not a claim of world coverage.
+- Sources are visible/clickable and the oldest verification date is shown rather than implying all facts have the newest date. Data research must verify individual claims against their attached sources. The validator reports fresh catalogue-key coverage (not a canonical database denominator), field/factor coverage and expiry dates.
 
 ### Identity binding, loader, API, and UI contract
 
@@ -76,9 +87,9 @@ Every factor pairs a canonical `ExperienceFactorCode` with:
 
 ### Epistemic Tier E, provenance hierarchy, and global coverage
 
-- **Honest unknowns (Tier E).** Unknown, unverified, or not-applicable fields stay empty (`null` or absent factor row). Never default or fabricate dates, fees, crowd levels, accessibility, or wildlife odds.
+- **Honest unknowns (Tier E).** Unknown or unverified fields stay empty (`null` or absent factor row); confirmed non-applicability can use `NOT_APPLICABLE`, and stale values retain a distinct stale flag. Never default or fabricate dates, fees, crowd levels, accessibility, or wildlife odds.
 - **Source hierarchy.** Prefer primary managing authorities first (official monument/park/museum operator, national tourism board or ministry, UNESCO WHC property pages). CC0 Wikidata structured metadata (`TV-1181`) may populate staging candidate worksheets only and is never auto-merged without primary source verification. No scraped copyrighted guide prose.
-- **Global 95% coverage strategy & validator.** `scripts/validate-experience-intelligence.py` validates shards, 7-locale parity, bounds, and freshness, and reports coverage by category and continent (`iso-territories.json` + `continents-m49.json`). Shipped foundation starts with the 10-attraction verified `anchors` shard (29 factors, 7 locales). Remaining rollout runs across disjoint shard lanes:
+- ****Global 95% coverage strategy & validator**.** `scripts/validate-experience-intelligence.py` validates shards, 7-locale parity, bounds, and freshness, and reports coverage by category and continent (`iso-territories.json` + `continents-m49.json`). Shipped foundation starts with the 10-attraction verified `anchors` shard (29 factors, 7 locales). Remaining rollout runs across disjoint shard lanes:
   - Top Sights batches: `TV-1036` (1–60), `TV-1037` (61–120), `TV-1080`–`TV-1085` (121–480).
   - Global diversity batches (non-European cultural, peaks, waterfalls/caves/deserts, national parks/wildlife/islands): `TV-1182`–`TV-1185`.
   - Offline snapshot, Explore filters & map pills: `TV-1170`–`TV-1172`.

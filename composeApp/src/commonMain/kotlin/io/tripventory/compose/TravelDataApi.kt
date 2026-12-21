@@ -22,6 +22,7 @@ import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
 import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.MemoryHuntPageDto
 import io.tripventory.shared.api.ProfileDto
@@ -121,6 +122,7 @@ interface TravelDataApi {
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
+    suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
     /** Entities that would finish started, almost-complete sets (TV-335). */
@@ -367,6 +369,10 @@ class KtorTravelDataApi(
         } catch (error: ClientRequestException) {
             if (error.response.status.value == 404) null else throw error
         }
+    }
+
+    override suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = call { token ->
+        http.get("$baseUrl/api/v1/places/experience-calendar") { auth(token) }.body()
     }
 
     override suspend fun experienceGuide(entityId: String, languageTag: String?): ExperienceGuideDto? = call { token ->

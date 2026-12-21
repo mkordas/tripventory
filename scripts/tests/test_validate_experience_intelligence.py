@@ -44,8 +44,20 @@ class ExperienceValidatorTest(unittest.TestCase):
     def test_shipped_catalogue_validates_with_coverage_report(self):
         report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 21))
         self.assertEqual(report["attractions_total"], 10)
-        self.assertEqual(report["profiles_total"], 10)
+        self.assertEqual(report["profiles_total"], 14)
+        self.assertEqual(report["variant_profiles"], 4)
         self.assertGreaterEqual(report["factors_total"], 25)
+
+    def test_extended_schema_and_calendar_month_boundary(self):
+        root = self._make_fixture()
+        path = root / "experience-factors/sample.tsv"
+        row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:EUR:2\n"
+        path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row, encoding="utf-8")
+        self.assertEqual(mod.validate(root, today=datetime.date(2027, 3, 1))["factors_fresh"], 1)
+        self.assertEqual(mod.validate(root, today=datetime.date(2027, 3, 2))["factors_fresh"], 0)
+        path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row.replace("PRESENT", "ABSENT"), encoding="utf-8")
+        with self.assertRaisesRegex(mod.ExperienceError, "cannot carry"):
+            mod.validate(root, today=datetime.date(2027, 3, 1))
 
     def test_valid_fixture_passes(self):
         root = self._make_fixture()

@@ -157,6 +157,7 @@ internal fun EntityDetailPage(
         }
     }
     LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus) {
+        experienceGuide = null
         val loaded = entity
         if (loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
             experienceGuide = cancellableRunCatching {
@@ -397,7 +398,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 experienceGuide?.takeIf { card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE" && it.hasFreshContent }?.let { guide ->
-                    PlaceExperienceCard(guide)
+                    PlaceExperienceCard(guide, score = (officialScore ?: card.publishedScore)?.score, currentMonth = today.monthNumber)
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {

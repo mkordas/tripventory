@@ -106,6 +106,8 @@ private fun detourContainer(level: DetourWorthiness): Pair<Color, Color> = when 
 internal fun PlaceExperienceCard(
     guide: ExperienceGuideDto,
     modifier: Modifier = Modifier,
+    score: io.tripventory.shared.api.SightScore? = null,
+    currentMonth: Int = 1,
 ) {
     if (!guide.hasFreshContent) return
     val strings = LocalUiStrings.current
@@ -120,13 +122,15 @@ internal fun PlaceExperienceCard(
         buildList {
             if (freshProfile) addAll(guide.sourceUrls)
             allFactors.forEach { addAll(it.sourceUrls) }
+            guide.variants.forEach { variant -> addAll(variant.sourceUrls); variant.factors.forEach { addAll(it.sourceUrls) } }
         }.distinct()
     }
-    val latestVerified = remember(guide) {
+    val oldestVerified = remember(guide) {
         buildList {
             if (freshProfile) guide.verifiedOn?.let { add(it) }
             allFactors.forEach { add(it.verifiedOn) }
-        }.maxOrNull()
+            guide.variants.forEach { variant -> add(variant.verifiedOn); variant.factors.forEach { add(it.verifiedOn) } }
+        }.minOrNull()
     }
 
     val detourChip: (@Composable () -> Unit)? = if (freshProfile) guide.detourWorthiness?.let { detour ->
@@ -235,6 +239,31 @@ internal fun PlaceExperienceCard(
             }
         }
 
+        if (guide.variants.isNotEmpty()) {
+            var showVariants by remember(guide.attractionId) { mutableStateOf(false) }
+            TextButton(
+                onClick = { if (showVariants) focus.clearFocus(force = true); showVariants = !showVariants },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("experience-variants-toggle"),
+            ) { Text(strings.text("experience.variants")) }
+            if (showVariants) guide.variants.forEach { variant ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(strings.text("experience.variant.${variant.kind.name.lowercase()}"), style = MaterialTheme.typography.titleSmall)
+                    variant.signatureExperience?.let { Text(it) }
+                    variant.bestMonths.takeIf { it.isNotEmpty() }?.let { Text(formatMonthRanges(it, strings)) }
+                    variant.avoidMonths.takeIf { it.isNotEmpty() }?.let {
+                        Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(it, strings))
+                    }
+                    variant.bestTimeOfDay?.let { Text(strings.text(UiTextExperience.timeOfDayKey(it))) }
+                    variant.typicalDuration?.let { Text(formatDurationRange(it, strings)) }
+                    variant.proTip?.let { Text(it) }
+                    variant.bestViewpoint?.let { Text(it) }
+                    variant.factors.forEach { ExperienceFactorRow(it, strings) }
+                }
+            }
+        }
+
+        ExperiencePlanningTools(guide, score, currentMonth)
+
         if (allFactors.isNotEmpty()) {
             if (freshProfile) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
@@ -284,19 +313,18 @@ internal fun PlaceExperienceCard(
                     Modifier.fillMaxWidth().testTag("place-experience-sources"),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    latestVerified?.let { date ->
+                    oldestVerified?.let { date ->
                         Text(
-                            strings.text(UiTextExperience.VERIFIED_ON, date),
+                            strings.text("experience.oldest_verified_on", date),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                     sources.forEach { url ->
-                        Text(
-                            url,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(url, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
@@ -391,6 +419,21 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
                     severityLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = accent,
+                )
+            }
+            factor.measurement?.let { measure ->
+                val unit = measure.unit
+                fun format(value: Long): String = if (unit == io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR) {
+                    val scale = measure.currencyScale ?: 0
+                    val divisor = (1..scale).fold(1.0) { total, _ -> total * 10 }
+                    "${strings.decimal(value / divisor, scale)} ${measure.currency.orEmpty()}"
+                } else strings.integer(value)
+                val value = if (measure.minimum == measure.maximum) format(measure.minimum)
+                    else "${format(measure.minimum)}–${format(measure.maximum)}"
+                Text(
+                    if (unit == io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR) value
+                    else "$value ${strings.text("experience.measure.${unit.name.lowercase()}")}",
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             factor.detail?.takeIf { it.isNotBlank() }?.let { detail ->

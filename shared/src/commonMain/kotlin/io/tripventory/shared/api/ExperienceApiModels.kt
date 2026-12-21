@@ -52,16 +52,16 @@ enum class ExperienceFactorCode(
     val freshnessMonths: Int,
 ) {
     // Booking & value
-    VALUE_FOR_MONEY(ExperienceFactorCategory.BOOKING_AND_VALUE, 24),
-    RESERVATION_DEMAND(ExperienceFactorCategory.BOOKING_AND_VALUE, 24),
-    AVAILABILITY_CAP(ExperienceFactorCategory.BOOKING_AND_VALUE, 24),
+    VALUE_FOR_MONEY(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
+    RESERVATION_DEMAND(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
+    AVAILABILITY_CAP(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
 
     // Freedom & rules
-    CROWD_PRESSURE(ExperienceFactorCategory.FREEDOM_AND_RULES, 24),
-    GUIDE_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 24),
-    TIME_LIMIT_INSIDE(ExperienceFactorCategory.FREEDOM_AND_RULES, 24),
-    PHOTO_DRONE_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 24),
-    INTERPRETATION_QUALITY(ExperienceFactorCategory.FREEDOM_AND_RULES, 36),
+    CROWD_PRESSURE(ExperienceFactorCategory.FREEDOM_AND_RULES, 12),
+    GUIDE_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 12),
+    TIME_LIMIT_INSIDE(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    PHOTO_DRONE_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    INTERPRETATION_QUALITY(ExperienceFactorCategory.FREEDOM_AND_RULES, 12),
 
     // Conditions & nature
     WEATHER_VISIBILITY(ExperienceFactorCategory.CONDITIONS_AND_NATURE, 36),
@@ -71,17 +71,43 @@ enum class ExperienceFactorCode(
 
     // Access & effort
     PHYSICAL_DEMAND(ExperienceFactorCategory.ACCESS_AND_EFFORT, 36),
-    WHEELCHAIR_MOBILITY(ExperienceFactorCategory.ACCESS_AND_EFFORT, 36),
+    WHEELCHAIR_MOBILITY(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
     ALTITUDE_EXPOSURE(ExperienceFactorCategory.ACCESS_AND_EFFORT, 60),
-    TRANSPORT_REACHABILITY(ExperienceFactorCategory.ACCESS_AND_EFFORT, 36),
+    TRANSPORT_REACHABILITY(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
 
     // Setting & safety
-    COMMERCIALIZATION_TOUTS(ExperienceFactorCategory.SETTING_AND_SAFETY, 24),
-    CLEANLINESS_AND_NOISE(ExperienceFactorCategory.SETTING_AND_SAFETY, 24),
+    COMMERCIALIZATION_TOUTS(ExperienceFactorCategory.SETTING_AND_SAFETY, 12),
+    CLEANLINESS_AND_NOISE(ExperienceFactorCategory.SETTING_AND_SAFETY, 12),
     AUTHENTICITY_INTEGRITY(ExperienceFactorCategory.SETTING_AND_SAFETY, 36),
-    RENOVATION_CLOSURE(ExperienceFactorCategory.SETTING_AND_SAFETY, 12),
-    SAFETY_LOGISTICS(ExperienceFactorCategory.SETTING_AND_SAFETY, 24),
+    RENOVATION_CLOSURE(ExperienceFactorCategory.SETTING_AND_SAFETY, 3),
+    SAFETY_LOGISTICS(ExperienceFactorCategory.SETTING_AND_SAFETY, 6),
     SUITABILITY_PACE(ExperienceFactorCategory.SETTING_AND_SAFETY, 36),
+
+    // Independent machine-readable facts; legacy combined codes remain readable.
+    ADMISSION_PRICE(ExperienceFactorCategory.BOOKING_AND_VALUE, 3),
+    ADVANCE_BOOKING_REQUIRED(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
+    QUEUE_TIME(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    PHOTOGRAPHY_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    FILMING_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    DRONE_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    TRIPOD_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    STEP_FREE_ACCESS(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
+    ELEVATION_GAIN(ExperienceFactorCategory.ACCESS_AND_EFFORT, 36),
+    CLEANLINESS(ExperienceFactorCategory.SETTING_AND_SAFETY, 12),
+    NOISE(ExperienceFactorCategory.SETTING_AND_SAFETY, 12),
+    SCAM_RISK(ExperienceFactorCategory.SETTING_AND_SAFETY, 6),
+    DRESS_CODE(ExperienceFactorCategory.FREEDOM_AND_RULES, 12),
+    WEEKLY_CLOSURE(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
+    HEAT_EXPOSURE(ExperienceFactorCategory.CONDITIONS_AND_NATURE, 24),
+    WATER_FLOW(ExperienceFactorCategory.CONDITIONS_AND_NATURE, 24),
+    AIR_QUALITY(ExperienceFactorCategory.SETTING_AND_SAFETY, 6),
+    PUBLIC_TRANSPORT(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
+    BAG_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    PERMIT_REQUIRED(ExperienceFactorCategory.BOOKING_AND_VALUE, 6),
+    LANGUAGE_ACCESS(ExperienceFactorCategory.FREEDOM_AND_RULES, 12),
+    TOILET_ACCESS(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
+    PET_POLICY(ExperienceFactorCategory.FREEDOM_AND_RULES, 6),
+    CHILD_SUITABILITY(ExperienceFactorCategory.ACCESS_AND_EFFORT, 12),
 }
 
 /** Inclusive month range (`1..12`); wrap-around ranges such as `11..2` represent Nov–Feb. */
@@ -104,6 +130,29 @@ data class DurationRangeDto(val minMinutes: Int, val maxMinutes: Int) {
     }
 }
 
+/** Explicit assertion about the named factor, independent of its subjective polarity. */
+@Serializable
+enum class FactorFactState { PRESENT, ABSENT, NOT_APPLICABLE }
+
+/** Quantities use integers; currency uses minor units with an ISO 4217 alphabetic code. */
+@Serializable
+enum class ExperienceMeasureUnit { MINUTES, DAYS, METRES, PERCENT, CURRENCY_MINOR }
+
+@Serializable
+data class ExperienceMeasurementDto(
+    val unit: ExperienceMeasureUnit,
+    val minimum: Long,
+    val maximum: Long,
+    val currency: String? = null,
+    val currencyScale: Int? = null,
+) {
+    init {
+        require(minimum >= 0 && maximum >= minimum && maximum <= 1_000_000_000L)
+        require(unit != ExperienceMeasureUnit.PERCENT || maximum <= 100)
+        require(if (unit == ExperienceMeasureUnit.CURRENCY_MINOR) currency?.matches(Regex("[A-Z]{3}")) == true && currencyScale != null && currencyScale in 0..3 else currency == null && currencyScale == null)
+    }
+}
+
 /** One verified, sourced experience factor attached to an attraction. */
 @Serializable
 data class ExperienceFactorDto(
@@ -114,6 +163,29 @@ data class ExperienceFactorDto(
     val sourceUrls: List<String> = emptyList(),
     val verifiedOn: String,
     val stale: Boolean = false,
+    val factState: FactorFactState? = null,
+    val measurement: ExperienceMeasurementDto? = null,
+)
+
+/** Multiple distinct ways to experience the same canonical attraction, never new visit identities. */
+@Serializable
+enum class ExperienceVariantKind { EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIMB, SPECIAL_ACCESS, EXTENDED_ROUTE }
+
+@Serializable
+data class ExperienceVariantDto(
+    val variantId: String,
+    val kind: ExperienceVariantKind,
+    val bestMonths: List<MonthRangeDto> = emptyList(),
+    val avoidMonths: List<MonthRangeDto> = emptyList(),
+    val bestTimeOfDay: VisitTimeOfDay? = null,
+    val typicalDuration: DurationRangeDto? = null,
+    val reliability: ExperienceReliability? = null,
+    val signatureExperience: String? = null,
+    val proTip: String? = null,
+    val bestViewpoint: String? = null,
+    val sourceUrls: List<String> = emptyList(),
+    val verifiedOn: String,
+    val factors: List<ExperienceFactorDto> = emptyList(),
 )
 
 /**
@@ -136,6 +208,7 @@ data class ExperienceGuideDto(
     val verifiedOn: String? = null,
     val stale: Boolean = false,
     val factors: List<ExperienceFactorDto> = emptyList(),
+    val variants: List<ExperienceVariantDto> = emptyList(),
 ) {
     /** Fresh factors ordered highest impact first so critical warnings and standout strengths surface immediately. */
     fun freshFactors(): List<ExperienceFactorDto> = factors
@@ -160,7 +233,7 @@ data class ExperienceGuideDto(
 
     /** True when at least one non-stale profile field or factor exists for display. */
     val hasFreshContent: Boolean
-        get() = hasFreshProfileFields() || freshFactors().isNotEmpty()
+        get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty()
 }
 
 private fun factorPriority(polarity: FactorPolarity): Int = when (polarity) {
@@ -176,7 +249,11 @@ data class ExperienceSummaryDto(
     val avoidMonthsMask: Int = 0,
     val reliability: ExperienceReliability? = null,
     val detourWorthiness: DetourWorthiness? = null,
-    val highCrowdRisk: Boolean = false,
-    val advanceBookingRequired: Boolean = false,
+    val highCrowdRisk: Boolean? = null,
+    val advanceBookingRequired: Boolean? = null,
     val stepFreeAccessible: Boolean? = null,
 )
+
+/** Lightweight canonical entry for the seasonal discovery surface. */
+@Serializable
+data class ExperienceCalendarEntryDto(val attractionId: String, val summary: ExperienceSummaryDto)

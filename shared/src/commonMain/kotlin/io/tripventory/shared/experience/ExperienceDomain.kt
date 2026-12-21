@@ -4,6 +4,7 @@ import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.MonthRangeDto
@@ -93,29 +94,27 @@ fun ExperienceGuideDto.toCompactSummary(): ExperienceSummaryDto? {
     val bestMask = if (stale) 0 else MonthWindow.toBitmask(bestMonths)
     val avoidMask = if (stale) 0 else MonthWindow.toBitmask(avoidMonths)
     val crowd = fresh.firstOrNull { it.code == ExperienceFactorCode.CROWD_PRESSURE }
-    val reservation = fresh.firstOrNull { it.code == ExperienceFactorCode.RESERVATION_DEMAND }
-    val mobility = fresh.firstOrNull { it.code == ExperienceFactorCode.WHEELCHAIR_MOBILITY }
-    val stepFree: Boolean? = mobility?.let {
-        when (it.polarity) {
-            FactorPolarity.ENHANCES -> true
-            FactorPolarity.DIMINISHES -> it.severity == FactorSeverity.LOW
-            FactorPolarity.CONDITION -> null
-        }
+    val reservation = fresh.firstOrNull { it.code == ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED }
+    val mobility = fresh.firstOrNull { it.code == ExperienceFactorCode.STEP_FREE_ACCESS }
+    fun explicit(factor: ExperienceFactorDto?): Boolean? = when (factor?.factState) {
+        FactorFactState.PRESENT -> true
+        FactorFactState.ABSENT -> false
+        else -> null
     }
     return ExperienceSummaryDto(
         bestMonthsMask = bestMask,
         avoidMonthsMask = avoidMask,
         reliability = if (stale) null else reliability,
         detourWorthiness = if (stale) null else detourWorthiness,
-        highCrowdRisk = crowd?.let {
-            it.polarity == FactorPolarity.DIMINISHES &&
-                (it.severity == FactorSeverity.HIGH || it.severity == FactorSeverity.CRITICAL)
-        } == true,
-        advanceBookingRequired = reservation?.let {
-            it.polarity != FactorPolarity.ENHANCES &&
-                (it.severity == FactorSeverity.HIGH || it.severity == FactorSeverity.CRITICAL)
-        } == true,
-        stepFreeAccessible = stepFree,
+        highCrowdRisk = when {
+            crowd?.factState == FactorFactState.ABSENT -> false
+            crowd?.factState == FactorFactState.NOT_APPLICABLE -> null
+            crowd?.polarity == FactorPolarity.DIMINISHES &&
+                crowd.severity in setOf(FactorSeverity.HIGH, FactorSeverity.CRITICAL) -> true
+            else -> null
+        },
+        advanceBookingRequired = explicit(reservation),
+        stepFreeAccessible = explicit(mobility),
     )
 }
 
@@ -133,6 +132,10 @@ enum class TravelerInterestPreset(
             ExperienceFactorCode.LIGHT_TIMING_SENSITIVITY,
             ExperienceFactorCode.WEATHER_VISIBILITY,
             ExperienceFactorCode.PHOTO_DRONE_POLICY,
+            ExperienceFactorCode.PHOTOGRAPHY_POLICY,
+            ExperienceFactorCode.FILMING_POLICY,
+            ExperienceFactorCode.DRONE_POLICY,
+            ExperienceFactorCode.TRIPOD_POLICY,
         ),
     ),
     RARE_AND_UNIQUE(
@@ -157,12 +160,17 @@ enum class TravelerInterestPreset(
             ExperienceFactorCode.CROWD_PRESSURE,
             ExperienceFactorCode.COMMERCIALIZATION_TOUTS,
             ExperienceFactorCode.CLEANLINESS_AND_NOISE,
+            ExperienceFactorCode.CLEANLINESS,
+            ExperienceFactorCode.NOISE,
         ),
     ),
     SMOOTH_LOGISTICS(
         rawImportance = listOf(15, 10, 10, 20, 45),
         relevantFactors = setOf(
             ExperienceFactorCode.RESERVATION_DEMAND,
+            ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED,
+            ExperienceFactorCode.QUEUE_TIME,
+            ExperienceFactorCode.ADMISSION_PRICE,
             ExperienceFactorCode.VALUE_FOR_MONEY,
             ExperienceFactorCode.TIME_LIMIT_INSIDE,
             ExperienceFactorCode.TRANSPORT_REACHABILITY,
@@ -172,6 +180,8 @@ enum class TravelerInterestPreset(
         rawImportance = listOf(20, 10, 10, 15, 45),
         relevantFactors = setOf(
             ExperienceFactorCode.WHEELCHAIR_MOBILITY,
+            ExperienceFactorCode.STEP_FREE_ACCESS,
+            ExperienceFactorCode.ELEVATION_GAIN,
             ExperienceFactorCode.PHYSICAL_DEMAND,
             ExperienceFactorCode.ALTITUDE_EXPOSURE,
             ExperienceFactorCode.SUITABILITY_PACE,
@@ -208,3 +218,39 @@ object ExperienceFitEvaluator {
         )
     }
 }
+
+/** Combines selected interests with equal weight; a missing score remains unknown. */
+fun ExperienceFitEvaluator.evaluateCombined(
+    presets: Set<TravelerInterestPreset>,
+    score: SightScore?,
+    guide: ExperienceGuideDto?,
+): PersonalExperienceFitCombined {
+    if (presets.isEmpty()) return PersonalExperienceFitCombined(null, emptyList())
+    val raw = (0..4).map { index -> (presets.sumOf { it.rawImportance[index] } * 2 + presets.size) / (2 * presets.size) }
+    val weights = PersonalSightWeights.normalize(raw)
+    val factors = presets.flatMap { it.relevantFactors }.toSet()
+    return PersonalExperienceFitCombined(
+        score?.let { (it.personalTotalTenThousandths(weights) + 500) / 1000 },
+        guide?.freshFactors()?.filter { it.code in factors }.orEmpty(),
+    )
+}
+
+data class PersonalExperienceFitCombined(val personalScoreTenths: Int?, val advisories: List<ExperienceFactorDto>)
+
+/** A planning assessment never upgrades an unknown date or promises weather/availability. */
+data class ExperienceVisitPlan(
+    val timing: SeasonTimingVerdict,
+    val keyConditions: List<ExperienceFactorDto>,
+)
+
+fun ExperienceGuideDto.optimizeVisit(month: Int): ExperienceVisitPlan {
+    require(month in 1..12)
+    val summary = toCompactSummary()
+    return ExperienceVisitPlan(
+        MonthWindow.assessVisitMonths(summary?.bestMonthsMask ?: 0, summary?.avoidMonthsMask ?: 0, setOf(month)),
+        freshFactors().filter { it.polarity != FactorPolarity.ENHANCES && it.severity >= FactorSeverity.HIGH },
+    )
+}
+
+fun ExperienceSummaryDto.isPeakIn(month: Int): Boolean =
+    MonthWindow.assessVisitMonths(bestMonthsMask, avoidMonthsMask, setOf(month)) == SeasonTimingVerdict.PEAK_WINDOW

@@ -3,7 +3,11 @@ package io.tripventory.experience.application
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
 import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceVariantKind
 import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.ExperienceMeasurementDto
+import io.tripventory.shared.api.ExperienceMeasureUnit
+import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.MonthRangeDto
@@ -30,6 +34,8 @@ data class ExperienceProfileRecord(
     val bestViewpointKey: String?,
     val sourceUrls: List<String>,
     val verifiedOn: LocalDate,
+    val variantId: String? = null,
+    val variantKind: ExperienceVariantKind? = null,
 )
 
 /** Parsed factor row from `catalogue/experience-factors/<shard>.tsv`. */
@@ -42,6 +48,8 @@ data class ExperienceFactorRecord(
     val detailKey: String?,
     val sourceUrls: List<String>,
     val verifiedOn: LocalDate,
+    val factState: FactorFactState? = null,
+    val measurement: ExperienceMeasurementDto? = null,
 )
 
 /** Packaged-content error for invalid or missing shipped Experience Intelligence files. */
@@ -66,12 +74,17 @@ class ExperienceCatalogue private constructor(
     private val localesByShard: Map<String, Map<String, Map<String, String>>>,
 ) {
     internal val recordedPlaceKeys: Set<String>
-        get() = profilesByKey.keys + factorsByKey.keys
+        get() = (profilesByKey.keys + factorsByKey.keys).map { it.substringBefore('#') }.toSet()
 
     fun profileOf(placeKey: String): ExperienceProfileRecord? = profilesByKey[placeKey]
 
-    fun factorsOf(placeKey: String): List<ExperienceFactorRecord> =
-        factorsByKey[placeKey].orEmpty().values.sortedBy { it.code.ordinal }
+    private val variantsByPlace = profilesByKey.values.filter { it.variantId != null }.groupBy { it.placeKey }
+
+    fun variantsOf(placeKey: String): List<ExperienceProfileRecord> =
+        variantsByPlace[placeKey].orEmpty().sortedBy { it.variantId }
+
+    fun factorsOf(placeKey: String, variantId: String? = null): List<ExperienceFactorRecord> =
+        factorsByKey[variantKey(placeKey, variantId)].orEmpty().values.sortedBy { it.code.ordinal }
 
     /** Resolves [key] in [shard] for [languageTag] with fallback to English; null if key is null or absent. */
     fun localizedText(shard: String, key: String?, languageTag: String): String? {
@@ -85,17 +98,28 @@ class ExperienceCatalogue private constructor(
         const val PROFILE_HEADER =
             "place_key\tbest_months\tavoid_months\tbest_time_of_day\ttypical_duration_min\t" +
                 "reliability\tdetour_worthiness\tsignature_experience\tpro_tip\tbest_viewpoint\tsource\tverified_on"
+        const val EXTENDED_PROFILE_HEADER = "$PROFILE_HEADER\tvariant_id\tvariant_kind"
         const val FACTOR_HEADER =
             "place_key\tfactor\tpolarity\tseverity\tdetail_key\tsource\tverified_on"
+        const val EXTENDED_FACTOR_HEADER = "$FACTOR_HEADER\tfact_state\tmeasurement"
+        const val VARIANT_FACTOR_HEADER = "$EXTENDED_FACTOR_HEADER\tvariant_id"
         const val IDENTITIES_HEADER = "place_key\tgeo_entity_id"
         const val MAX_SHARD_BYTES = 512 * 1024
         const val MAX_TEXT_CODE_POINTS = 140
-        const val PROFILE_FRESHNESS_MONTHS = 36L
+        const val PROFILE_FRESHNESS_MONTHS = 12L
 
         val SHIPPED_SHARDS = listOf("anchors")
         val SHIPPED_LOCALES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
 
         val PLACE_KEY_REGEX = Regex("(curated|unesco|sight):[a-z0-9]+(?:-[a-z0-9]+)*")
+        private fun variantKey(placeKey: String, variantId: String?): String =
+            if (variantId == null) placeKey else "$placeKey#$variantId"
+
+        private fun variantId(raw: String?, where: String): String? =
+            raw?.takeIf { it.isNotEmpty() }?.also {
+                require(it.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "$where: invalid variant id" }
+            }
+
         private val LOCALIZED_KEY_REGEX = Regex("[A-Za-z0-9._-]+")
         private val DURATION_REGEX = Regex("^([1-9][0-9]*)-([1-9][0-9]*)$")
 
@@ -169,6 +193,7 @@ class ExperienceCatalogue private constructor(
                 val orphans = enKeys - usedKeys
                 require(orphans.isEmpty()) { "${shard.name}: orphan locale keys ${orphans.sorted()}" }
             }
+            require(factorsByKey.keys.filter { '#' in it }.all { it in profilesByKey }) { "Variant factor without matching variant profile" }
             return ExperienceCatalogue(profilesByKey, factorsByKey, localesByShard)
         }
 
@@ -199,18 +224,26 @@ class ExperienceCatalogue private constructor(
                 "experience/${shard.name}.tsv exceeds 512 KB"
             }
             val lines = shard.profilesTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
-            require(lines.firstOrNull() == PROFILE_HEADER) {
+            val extended = lines.firstOrNull() == EXTENDED_PROFILE_HEADER
+            require(extended || lines.firstOrNull() == PROFILE_HEADER) {
                 "experience/${shard.name}.tsv header must be exactly: $PROFILE_HEADER"
             }
             lines.forEachIndexed { index, line ->
                 if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
                 val where = "experience/${shard.name}.tsv line ${index + 1}"
                 val cols = line.split('\t')
-                require(cols.size == 12) { "$where: expected 12 tab-separated columns" }
+                require(cols.size == if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
                 val placeKey = cols[0]
                 require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
                 require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
-                require(placeKey !in out) { "$where: duplicate profile for '$placeKey'" }
+                val variantId = variantId(cols.getOrNull(12), where)
+                val variantKind = cols.getOrNull(13)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    ExperienceVariantKind.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown variant kind")
+                }
+                require((variantId == null) == (variantKind == null)) { "$where: variant id and kind must appear together" }
+                val storageKey = variantKey(placeKey, variantId)
+                require(storageKey !in out) { "$where: duplicate profile for '$storageKey'" }
 
                 val bestMonths = MonthWindow.parseRanges(cols[1])
                 val avoidMonths = MonthWindow.parseRanges(cols[2])
@@ -246,7 +279,7 @@ class ExperienceCatalogue private constructor(
                 val sources = parseSources(cols[10], where)
                 val verifiedOn = parseVerifiedOn(cols[11], today, where)
 
-                out[placeKey] = ExperienceProfileRecord(
+                out[storageKey] = ExperienceProfileRecord(
                     placeKey = placeKey,
                     shard = shard.name,
                     bestMonths = bestMonths,
@@ -260,6 +293,8 @@ class ExperienceCatalogue private constructor(
                     bestViewpointKey = viewpointKey,
                     sourceUrls = sources,
                     verifiedOn = verifiedOn,
+                    variantId = variantId,
+                    variantKind = variantKind,
                 )
             }
         }
@@ -275,14 +310,16 @@ class ExperienceCatalogue private constructor(
                 "experience-factors/${shard.name}.tsv exceeds 512 KB"
             }
             val lines = shard.factorsTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
-            require(lines.firstOrNull() == FACTOR_HEADER) {
+            val variants = lines.firstOrNull() == VARIANT_FACTOR_HEADER
+            val extended = variants || lines.firstOrNull() == EXTENDED_FACTOR_HEADER
+            require(extended || lines.firstOrNull() == FACTOR_HEADER) {
                 "experience-factors/${shard.name}.tsv header must be exactly: $FACTOR_HEADER"
             }
             lines.forEachIndexed { index, line ->
                 if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
                 val where = "experience-factors/${shard.name}.tsv line ${index + 1}"
                 val cols = line.split('\t')
-                require(cols.size == 7) { "$where: expected 7 tab-separated columns" }
+                require(cols.size == if (variants) 10 else if (extended) 9 else 7) { "$where: incorrect number of factor columns" }
                 val placeKey = cols[0]
                 require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
                 require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
@@ -296,7 +333,17 @@ class ExperienceCatalogue private constructor(
                 val sources = parseSources(cols[5], where)
                 val verifiedOn = parseVerifiedOn(cols[6], today, where)
 
-                val bucket = out.getOrPut(placeKey) { LinkedHashMap() }
+                val factState = cols.getOrNull(7)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    FactorFactState.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown fact state '$raw'")
+                }
+                val measurement = cols.getOrNull(8)?.takeIf { it.isNotEmpty() }?.let { parseMeasurement(it, where) }
+                require(measurement == null || factState !in setOf(FactorFactState.ABSENT, FactorFactState.NOT_APPLICABLE)) {
+                    "$where: absent or inapplicable factor cannot carry a measurement"
+                }
+
+                val storageKey = variantKey(placeKey, variantId(cols.getOrNull(9), where))
+                val bucket = out.getOrPut(storageKey) { LinkedHashMap() }
                 require(code !in bucket) { "$where: duplicate factor $code for '$placeKey'" }
                 bucket[code] = ExperienceFactorRecord(
                     placeKey = placeKey,
@@ -307,8 +354,24 @@ class ExperienceCatalogue private constructor(
                     detailKey = detailKey,
                     sourceUrls = sources,
                     verifiedOn = verifiedOn,
+                    factState = factState,
+                    measurement = measurement,
                 )
             }
+        }
+
+        private fun parseMeasurement(raw: String, where: String): ExperienceMeasurementDto {
+            val parts = raw.split(':')
+            require(parts.size == 3 || parts.size == 5) { "$where: expected UNIT:min:max[:currency:scale]" }
+            val unit = ExperienceMeasureUnit.entries.firstOrNull { it.name == parts[0] }
+                ?: throw IllegalArgumentException("$where: invalid measurement unit")
+            return ExperienceMeasurementDto(
+                unit,
+                parts[1].toLongOrNull() ?: throw IllegalArgumentException("$where: invalid minimum"),
+                parts[2].toLongOrNull() ?: throw IllegalArgumentException("$where: invalid maximum"),
+                parts.getOrNull(3),
+                parts.getOrNull(4)?.toIntOrNull(),
+            )
         }
 
         private fun validateLocalizedKey(raw: String, enKeys: Set<String>, where: String, column: String): String? {

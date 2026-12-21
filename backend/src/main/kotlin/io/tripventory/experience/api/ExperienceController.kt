@@ -3,6 +3,7 @@ package io.tripventory.experience.api
 import io.tripventory.experience.application.ExperienceGuideReader
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -21,6 +22,9 @@ class ExperienceController(
     private val reader: ExperienceGuideReader,
     private val clock: Clock,
 ) {
+    @GetMapping("/experience-calendar")
+    fun calendar(): List<ExperienceCalendarEntryDto> = reader.calendar(LocalDate.now(clock))
+
     @GetMapping("/{id}/experience")
     fun experience(
         @PathVariable id: UUID,

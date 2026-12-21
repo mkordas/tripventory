@@ -2,7 +2,10 @@ package io.tripventory.experience.application
 
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.ExperienceCalendarEntryDto
+import io.tripventory.shared.api.ExperienceVariantDto
 import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.experience.toCompactSummary
 import io.tripventory.shared.api.ExperienceGuideDto
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import org.springframework.jdbc.core.JdbcTemplate
@@ -100,7 +103,7 @@ class ExperienceCatalogueSource {
         val cat = catalogue(today)
         val placeKey = keyByEntityId[attractionId] ?: return null
         val profile = cat.profileOf(placeKey)
-        val factors = cat.factorsOf(placeKey).map { rec ->
+        fun factorsFor(variantId: String? = null) = cat.factorsOf(placeKey, variantId).map { rec ->
             val stale = isStaleExperienceDate(rec.verifiedOn, rec.code.freshnessMonths.toLong(), today)
             ExperienceFactorDto(
                 code = rec.code,
@@ -110,6 +113,28 @@ class ExperienceCatalogueSource {
                 sourceUrls = rec.sourceUrls,
                 verifiedOn = rec.verifiedOn.toString(),
                 stale = stale,
+                factState = if (stale) null else rec.factState,
+                measurement = if (stale) null else rec.measurement,
+            )
+        }
+        val factors = factorsFor()
+        val variants = cat.variantsOf(placeKey).filterNot {
+            isStaleExperienceDate(it.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
+        }.map { variant ->
+            ExperienceVariantDto(
+                variantId = requireNotNull(variant.variantId),
+                kind = requireNotNull(variant.variantKind),
+                bestMonths = variant.bestMonths,
+                avoidMonths = variant.avoidMonths,
+                bestTimeOfDay = variant.bestTimeOfDay,
+                typicalDuration = variant.typicalDuration,
+                reliability = variant.reliability,
+                signatureExperience = cat.localizedText(variant.shard, variant.signatureExperienceKey, languageTag),
+                proTip = cat.localizedText(variant.shard, variant.proTipKey, languageTag),
+                bestViewpoint = cat.localizedText(variant.shard, variant.bestViewpointKey, languageTag),
+                sourceUrls = variant.sourceUrls,
+                verifiedOn = variant.verifiedOn.toString(),
+                factors = factorsFor(variant.variantId).filterNot { it.stale },
             )
         }
         val profileStale = profile != null &&
@@ -121,6 +146,7 @@ class ExperienceCatalogueSource {
                 verifiedOn = profile?.verifiedOn?.toString(),
                 stale = profileStale,
                 factors = factors,
+                variants = variants,
             )
         } else {
             ExperienceGuideDto(
@@ -138,6 +164,7 @@ class ExperienceCatalogueSource {
                 verifiedOn = profile.verifiedOn.toString(),
                 stale = false,
                 factors = factors,
+                variants = variants,
             )
         }
         return dto.takeIf { it.hasFreshContent }
@@ -151,6 +178,7 @@ class ExperienceCatalogueSource {
 /** Read interface used by [io.tripventory.experience.api.ExperienceController] and fake-backed tests. */
 interface ExperienceGuideReader {
     fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto?
+    fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> = emptyList()
 }
 
 /** Indexed PK lookup for entity type/lifecycle, then O(1) read of packaged Experience Intelligence. */
@@ -159,6 +187,20 @@ class ExperienceService(
     private val jdbc: JdbcTemplate,
     private val source: ExperienceCatalogueSource,
 ) : ExperienceGuideReader {
+    override fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> =
+        source.boundEntityIds.chunked(500).flatMap { ids ->
+            val marks = ids.joinToString(",") { "?" }
+            jdbc.query(
+                "SELECT id FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE' AND id IN ($marks)",
+                { rs, _ -> rs.getObject("id", UUID::class.java) },
+                *ids.toTypedArray(),
+            )
+        }.mapNotNull { id ->
+            source.buildGuide(id, "en", today)?.toCompactSummary()
+                ?.takeIf { it.bestMonthsMask != 0 }
+                ?.let { ExperienceCalendarEntryDto(id.toString(), it) }
+        }.sortedBy { it.attractionId }
+
     override fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto? {
         val row = jdbc.query(
             """SELECT entity_type, lifecycle_status FROM geo_entity

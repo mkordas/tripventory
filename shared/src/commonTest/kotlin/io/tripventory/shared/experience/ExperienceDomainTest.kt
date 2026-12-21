@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import io.tripventory.shared.api.FactorFactState
 
 class ExperienceDomainTest {
     @Test
@@ -112,9 +113,9 @@ class ExperienceDomainTest {
         val summary = assertNotNull(guide.toCompactSummary())
         assertTrue(MonthWindow.containsMonth(summary.bestMonthsMask, 4))
         assertTrue(MonthWindow.containsMonth(summary.avoidMonthsMask, 8))
-        assertTrue(summary.highCrowdRisk)
-        assertTrue(summary.advanceBookingRequired)
-        assertEquals(true, summary.stepFreeAccessible)
+        assertEquals(true, summary.highCrowdRisk)
+        assertNull(summary.advanceBookingRequired)
+        assertNull(summary.stepFreeAccessible)
         assertEquals(DetourWorthiness.WORLD_JOURNEY, summary.detourWorthiness)
 
         val staleOnly = ExperienceGuideDto(
@@ -133,6 +134,21 @@ class ExperienceDomainTest {
         )
         assertFalse(staleOnly.hasFreshContent)
         assertNull(staleOnly.toCompactSummary())
+    }
+
+    @Test
+    fun unknownAndExplicitNegativeAreNotEquivalent() {
+        val guide = ExperienceGuideDto(attractionId = "a", bestMonths = listOf(MonthRangeDto(1, 2)))
+        assertNull(guide.toCompactSummary()?.highCrowdRisk)
+        assertNull(guide.toCompactSummary()?.advanceBookingRequired)
+        val factor = ExperienceFactorDto(ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED, FactorPolarity.CONDITION,
+            FactorSeverity.LOW, verifiedOn = "2026-12-21", factState = FactorFactState.ABSENT)
+        assertEquals(false, guide.copy(factors = listOf(factor)).toCompactSummary()?.advanceBookingRequired)
+        assertNull(guide.copy(factors = listOf(factor.copy(stale = true))).toCompactSummary()?.advanceBookingRequired)
+        assertEquals(SeasonTimingVerdict.PEAK_WINDOW, guide.optimizeVisit(1).timing)
+        assertEquals(SeasonTimingVerdict.NEUTRAL, guide.optimizeVisit(3).timing)
+        assertTrue(assertNotNull(guide.toCompactSummary()).isPeakIn(2))
+        assertFalse(assertNotNull(guide.toCompactSummary()).isPeakIn(3))
     }
 
     @Test
@@ -160,6 +176,8 @@ class ExperienceDomainTest {
         val calm = ExperienceFitEvaluator.evaluate(TravelerInterestPreset.CALM_ATMOSPHERE, score, guide)
         assertTrue(checkNotNull(spectacle.personalScoreTenths) > checkNotNull(calm.personalScoreTenths))
         assertEquals(listOf(ExperienceFactorCode.COMMERCIALIZATION_TOUTS), calm.advisories.map { it.code })
+        val combined = ExperienceFitEvaluator.evaluateCombined(TravelerInterestPreset.entries.toSet(), score, guide)
+        assertNotNull(combined.personalScoreTenths)
         assertEquals(93550, score.totalTenThousandths)
     }
 }
