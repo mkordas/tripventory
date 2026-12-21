@@ -172,7 +172,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-header")
     ) {
         val iata = airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }
-        val header: @Composable (Modifier, Boolean?) -> Unit = { codeAction, copied ->
+        val header: @Composable (Modifier, HoldCopyFeedback?) -> Unit = { codeAction, copied ->
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -216,9 +216,13 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
             }
             copied?.let { result ->
                 Text(
-                    strings.text(if (result) UiTextAviation.AIRPORT_IATA_COPIED else UiTextAviation.AIRPORT_IATA_COPY_FAILED),
+                    strings.text(when (result) {
+                        HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
+                        HoldCopyFeedback.Copied -> UiTextAviation.AIRPORT_IATA_COPIED
+                        HoldCopyFeedback.Failed -> UiTextAviation.AIRPORT_IATA_COPY_FAILED
+                    }),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (result) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                    color = if (result == HoldCopyFeedback.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
                         .testTag("airport-copy-iata-result").semantics { liveRegion = LiveRegionMode.Polite },
                 )
