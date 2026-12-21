@@ -789,6 +789,22 @@ abstract class WebE2ESupport {
         System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
     ).toAbsolutePath().normalize()
 
+    /** Editorial subject ids contain ':' and break `#id` selectors; use a quoted attribute instead. */
+    protected fun Locator.exploreOpenButton(placeId: String): Locator =
+        locator("""[id="explore-place-open-$placeId"]""")
+
+    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
+    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
+        val rows = locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText(matchingText))
+        rows.first().waitFor()
+        val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+        return rows.all().first { row ->
+            val placeId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
+            pattern.matches(placeId)
+        }
+    }
+
     companion object {
         internal val backendBaseUrl = System.getProperty("tripventory.backend.baseUrl", "http://127.0.0.1:8081")
     }

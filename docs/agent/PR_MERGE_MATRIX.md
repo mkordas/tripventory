@@ -10,6 +10,15 @@ python3 scripts/pr-merge-matrix.py /tmp/pr-snapshot.tsv --focus-pr 658
 python3 scripts/tests/test_pr_merge_matrix.py
 ```
 
+For a baseline inventory without per-PR commit lookups, use the roster mode:
+```sh
+python3 scripts/pr-head-age.py --roster-only > /tmp/pr-roster.json &&
+  jq -r '.prs[] | [.number, .head, .base_sha] | @tsv' /tmp/pr-roster.json > /tmp/pr-snapshot.tsv
+```
+This includes drafts and resolves each live target branch once, independently of
+any older base metadata returned with individual pull requests. The paginated
+roster and later ref reads are not atomic. Refresh live state before a write.
+
 Run in a checkout with the snapshot's Git objects. The command does not fetch,
 change branches, write the index, or modify refs; Git may store temporary merge
 trees as objects. It tests each PR against its exact base and tests same-base
@@ -39,3 +48,19 @@ same snapshot of peers, refreshed for any moved refs. The command then checks
 only that PR against its base and same-base overlapping peers. Other-base peers
 count as omitted; their path lists are not read. It does not recheck the rest of
 the queue.
+
+### Verify an exact commit's recorded parents
+
+In a shallow repository, `git show -s --format=%P` may print no parents for a
+boundary commit that has parents in its stored object. If a reviewed operation
+expects one exact parent, verify the commit's header instead of interpreting
+that blank output as a root commit or repeating the fetch:
+
+```sh
+git --no-replace-objects cat-file commit "$head" | sed -n '/^$/q; s/^parent //p'
+```
+
+The global option ensures local replacement refs do not substitute another object.
+Compare every returned parent with the expected full SHA(s). A parent header
+alone does not prove that the local parent object is available, nor that it is
+the live target branch tip; check both separately before using a merge result.

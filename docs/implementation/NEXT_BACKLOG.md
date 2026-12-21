@@ -24,6 +24,8 @@ Next unblocked work: positive CARTO evidence → map layer and style → protect
 
 ## Parallel execution contract
 
+When adding an authorized ticket, insert its block into the owning product or maintenance section rather than appending to the end of the file. If parallel tickets nevertheless conflict, preserve both complete blocks and distinct IDs, keep each context-index reference correct, and rerun Backlog Doctor. Never resolve an additive conflict by choosing one branch's whole backlog.
+
 `Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [low|med|high]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
 ## Consolidated ticket IDs
@@ -2250,6 +2252,14 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **Start in parallel, no prerequisites:** TV-800 (map stack), TV-805 (index), TV-806 (Want + state), TV-812 (art registry), TV-813 (art renderer), TV-819 (visit profiles). **Remaining gates:** TV-888 (qualified zero-cost tiles; everything else proceeds on ATLAS), TV-871 (actual art pilot choice before shards), TV-889 (per-platform GPS evidence and release); TV-885 rejected Memory Scan, TV-886 postponed. **Critical paths:** map `805 → 801/804 → 808 → 809/810 → 811 → 836`; art `812/813 → 870 → 869 → 871 → 890 → 40 shards → 817 → 836`; visits `819 → 820/821 → 822 → 823/824 → 825 → 889`.
 
 **Reuse, do not rebuild:** catalogue and UNESCO import (TV-230–233/293/294), place snapshot and offline store (TV-260–262), check-in and entity page (TV-235/284), Discovery Inbox (TV-256), GPX review (TV-254/279), set reads and hunts (TV-327/335/336/353), evaluator (TV-330), archive and privacy (TV-271/272), screen states (TV-391), Studio and Motion (TV-270/503/535).
+
+### TV-1144 - Copy public attraction pin coordinates
+**IMPLEMENTED** · Med · XS · P2 · Depends: none · Lanes: explore/place-coordinate-copy
+- **Run:** code · Why: existing place card and clipboard pattern; phone and desktop evidence independently reviewed.
+- **Vision:** [Map-first Explore](../product/PRODUCT_VISION.md) and [OD-37/OD-58](../architecture/OWNER_DECISIONS.md). A traveller can paste the same public catalogue pin into another map or a message without retyping the displayed coordinates.
+- **Scope:** Only active attraction cards with valid coordinates. A separately labelled copy action writes locale-independent decimal degrees to the local clipboard; success appears only after confirmed write. Retain the map link.
+- **Non-goals:** No private/GPS positions, visit or score changes, public share links, new requests, routing, or changes to coordinates.
+- **Accept:** From Explore → attraction card, verify the existing map action and copy action coexist, clipboard contains only the pin, and missing/invalid coordinates are not copied. Use both phone and desktop Chromium plus applicable registered evidence.
 
 ### TV-800 - Qualify the OSM basemap stack and tile source
 **PLANNED** · High · S · P0 · Depends: none · Lanes: docs/explore-map-stack
@@ -4695,6 +4705,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+### TV-1155 - Copy only the dates of a saved trip
+**IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
+- **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.
+- **Contract:** [Product Vision](../product/PRODUCT_VISION.md), History is the input and single-player privacy first. A traveller can reuse recorded dates in a message without disclosing the route or copying the whole trip summary.
+- **Scope:** One Copy trip dates action below the existing date in saved Trip detail. Reuse the shown localized date label and confirmed platform clipboard; no action for undated trips. The feature adds no endpoint, network write, share link, new date facts, or change to the full summary export. Depends only on the existing Trip detail and clipboard bridge.
+- **Accept:** Phone and desktop press the action to copy exactly the displayed date or range (no title, notes, identifiers, times, or stops). Failure is reported without a false success; no known date means no action. Seven existing locales maintain parity.
+- **Verify:** Real Chromium clipboard interaction and exact phone/wide captures from TripDateCopyWebE2ETest, then review the specific control and feedback on both widths.
 
 ### TV-1162 - Copy scheduled arrival time from flight details
 **IMPLEMENTED** · Med · S · P2 · Depends: none · Lanes: compose-ui/flight-arrival-copy
