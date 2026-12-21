@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-backlog-0908-581",
-      "key": "pr:581",
-      "operation": "edit-own-body",
-      "expectedHead": "b64346fd6183cda11431e2a93e97b3a34168d53a",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:18:53.289Z",
-      "leaseUntil": "2026-12-21T08:38:53.289Z"
-    }
-  }
+  "leases": {}
 }
