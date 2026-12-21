@@ -662,6 +662,34 @@ def reachable_checkpoint_offsets(tokens, start, end, checkpoint_offsets):
     return {i for i in checkpoint_offsets if scope(i) in reachable}
 
 
+def literal_checkpoint_arguments(tokens, index):
+    """Return only the direct literal IDs understood by screenshot selection."""
+    expected = 1 if tokens[index] == "captureEvidence" else 2
+    args = tokens[index + 1:index + 2 * expected + 3]
+    if not args or args[0] != "(":
+        return ()
+    views = []
+    for i in range(expected):
+        pair = args[1 + 2 * i:3 + 2 * i]
+        if len(pair) != 2 or pair[1] not in (",", ")") or (i < expected - 1 and pair[1] != ","):
+            return ()
+        raw = pair[0]
+        if not raw.startswith('"') or not raw.endswith('"') or not ID.fullmatch(raw[1:-1]):
+            return ()
+        views.append(raw[1:-1])
+    return views
+
+
+def source_capture_ids(source):
+    """Inventory literal calls, retaining duplicates for registry validation."""
+    tokens = list(kotlin_checkpoint_tokens(source))
+    return [
+        view for index, token in enumerate(tokens)
+        if token in ("captureEvidence", "captureResponsiveEvidence")
+        for view in literal_checkpoint_arguments(tokens, index)
+    ]
+
+
 def scenario_owners(root):
     """Index literal capture calls inside the lexical body of annotated JUnit methods."""
     owners = {}
@@ -717,22 +745,7 @@ def scenario_owners(root):
                 if test_depth is not None and test_depth > depth:
                     test_depth = None
             elif in_body and token in ("captureEvidence", "captureResponsiveEvidence"):
-                expected = 1 if token == "captureEvidence" else 2
-                args = tokens[index + 1:index + 2 * expected + 3]
-                if not args or args[0] != "(":
-                    continue
-                views = []
-                for i in range(expected):
-                    pair = args[1 + 2 * i:3 + 2 * i]
-                    if len(pair) != 2 or pair[1] not in (",", ")") or (i < expected - 1 and pair[1] != ","):
-                        break
-                    raw = pair[0]
-                    if not raw.startswith('"') or not raw.endswith('"') or not ID.fullmatch(raw[1:-1]):
-                        break
-                    views.append(raw[1:-1])
-                if len(views) == expected:
-                    for view in views:
-                        checkpoints.append((index, view))
+                checkpoints.extend((index, view) for view in literal_checkpoint_arguments(tokens, index))
     return owners
 
 def filters_from_owners(owners, views):
