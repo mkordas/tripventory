@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:516": {
+      "owner": "visual-0734-516-wrapped",
+      "key": "pr:516",
+      "operation": "fix-visual-evidence",
+      "expectedHead": "6fc5dc834ebe9ed6815d824b615537a1d7960336",
+      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
+      "acquiredAt": "2026-12-21T06:35:12.139Z",
+      "leaseUntil": "2026-12-21T06:55:12.139Z"
+    }
+  }
 }
