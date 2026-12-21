@@ -1,7 +1,7 @@
 {
   "pr": 688,
-  "head": "b9c64ac2c5e1be0323f6ba8db8ba96395e178bd6",
-  "revision": "b9c64ac2c5e1be0323f6ba8db8ba96395e178bd6",
+  "head": "24f5cf457a2e3336a63150c13d5101e2eaad8610",
+  "revision": "24f5cf457a2e3336a63150c13d5101e2eaad8610",
   "spec": "auto",
   "views": [
     "unesco-collection-desktop",
@@ -14,5 +14,5 @@
     "unesco-filtered-desktop": "desktop",
     "unesco-filtered-mobile-dark": "mobile"
   },
-  "key": "0b56fb9109bfb1c2"
+  "key": "1377a4cf0bdca2c1"
 }
