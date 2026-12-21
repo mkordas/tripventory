@@ -174,9 +174,11 @@ class ExplorerRankCalibrationIntegrationTest {
     }
 
     @Test
-    fun `all 14 feasible fixtures match real PostGIS AchievementService resolution`() {
+    fun `all 40 calibration fixtures match real PostGIS AchievementService resolution`() {
         val fixtures = calibration["fixtures"]
-        assertEquals(14, fixtures.size())
+        assertEquals(40, fixtures.size())
+        assertEquals(40, fixtures.map { it["id"].asText() }.toSet().size)
+        assertEquals((0..20).toSet(), fixtures.map { it["expected"]["rank"]["stage"].asInt() }.toSet())
 
         for (fx in fixtures) {
             val id = fx["id"].asText()
@@ -200,7 +202,11 @@ class ExplorerRankCalibrationIntegrationTest {
             val rank = rankFor(view.totalTp.total)
             val expRank = expected["rank"]
             assertEquals(expRank["stage"].asInt(), rank.stage, "$id stage")
-            assertEquals(expRank["code"].asText(), rank.code, "$id code")
+            if (expRank["code"].isNull) {
+                assertNull(rank.code, "$id unranked")
+            } else {
+                assertEquals(expRank["code"].asText(), rank.code, "$id code")
+            }
             assertEquals(expRank["tpToNext"].asInt(), rank.tpToNext, "$id tpToNext")
             if (!expRank["progressPercent"].isNull) {
                 assertTrue(abs(expRank["progressPercent"].asDouble() - rank.progressPercent!!) <= 0.1, "$id progressPercent")
@@ -262,13 +268,15 @@ class ExplorerRankCalibrationIntegrationTest {
             val at = rankFor(s.minTp)
             val after = rankFor(s.minTp + 1)
             if (idx == 0) assertNull(before.code) else assertEquals(stages[idx - 1].code, before.code)
+            assertTrue(before.progressPercent!! < 100.0)
+            assertEquals(1, before.tpToNext)
             assertEquals(s.code, at.code)
             assertEquals(s.code, after.code)
             if (idx < stages.lastIndex) assertEquals(0.0, at.progressPercent) else assertNull(at.progressPercent)
         }
         assertEquals("LIVING_ATLAS", rankFor(Int.MAX_VALUE).code)
 
-        // Dynamic revocation: removing a high-value country lowers TP and rank monotonically.
+        // Dynamic revocation: removing the last UNESCO sight lowers TP and rank monotonically.
         val witnessNode = calibration["fixtures"].first { it["id"].asText() == "local_road_weekend" }
         val full = toInputs(witnessNode["inputs"])
         val fullTp = achievementService.achievements(full).totalTp.total
@@ -283,10 +291,28 @@ class ExplorerRankCalibrationIntegrationTest {
     }
 
     @Test
+    fun `first flight return and correction credit only confirmed discoveries`() {
+        fun total(id: String): Int {
+            val node = calibration["fixtures"].first { it["id"].asText() == id }
+            return achievementService.achievements(toInputs(node["inputs"])).totalTp.total
+        }
+        assertEquals(0, total("empty_log"))
+        assertEquals(20, total("first_flight_unknown_type"))
+        assertEquals(20, total("return_same_airports"))
+        assertEquals(30, total("first_type_confirmed"))
+        assertEquals(75, total("first_trip_confirmed"))
+        assertEquals(105, total("second_trip"))
+        assertEquals(2, rankFor(20).stage)
+        assertEquals(3, rankFor(75).stage)
+        assertEquals(55, rankFor(20).tpToNext)
+    }
+
+    @Test
     fun `sensitivity growth scenarios match calibrated table`() {
         val growth = calibration["sensitivity"]["tpGrowth"]
-        listOf("+10%", "+25%", "+50%").forEach { key ->
+        listOf("-50%", "-25%", "-10%", "+10%", "+25%", "+50%").forEach { key ->
             val pct = key.trimStart('+').trimEnd('%').toInt()
+            assertEquals(39, growth[key].size())
             growth[key].forEach { row ->
                 val base = row["baseTp"].asInt()
                 val expectedNew = (base * (100 + pct) + 50) / 100
@@ -313,7 +339,8 @@ class ExplorerRankCalibrationIntegrationTest {
         val cur = stages[idx]
         if (idx == stages.lastIndex) return RankOutcome(cur.stage, cur.code, 0, null)
         val next = stages[idx + 1]
-        val pct = Math.round((totalTp - cur.minTp).toDouble() / (next.minTp - cur.minTp).toDouble() * 1000.0) / 10.0
+        val width = next.minTp - cur.minTp
+        val pct = (((totalTp - cur.minTp) * 1000L + width / 2) / width).coerceAtMost(999L) / 10.0
         return RankOutcome(cur.stage, cur.code, next.minTp - totalTp, pct)
     }
 

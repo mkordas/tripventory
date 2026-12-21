@@ -1,6 +1,6 @@
 # Explorer Rank Calibration Dossier — Edition D: The Atlas Odyssey (TV-410)
 
-**Status:** CALIBRATED PROPOSAL READY FOR TV-408 OWNER APPROVAL (no runtime, scoring, enum or feature-flag change).
+**Status:** OFFLINE PROPOSAL FOR TV-408 · POSTGIS RECHECK PENDING (no runtime, scoring, enum or feature-flag change).
 **Keep `tripventory.achievements.explorer-rank-enabled=false`** until TV-408 explicitly approves the exact table and TV-409 implements and passes release checks.
 
 ## Recorded inputs and reproducibility
@@ -32,10 +32,7 @@ CHECK_NO_RETRY=1 scripts/check.sh backend '*ExplorerRankCalibration*'
 CHECK_NO_RETRY=1 scripts/check.sh shared '*ExplorerRank*'
 ```
 
-Verified on this branch:
-- `python3 scripts/calibrate-explorer-rank.py --verify` → `OK: verified 20 stages, 14 fixtures, 24 manifest families (14 resolved / 10 unresolved), 0 locale collisions.`
-- `CHECK_NO_RETRY=1 scripts/check.sh backend '*ExplorerRankCalibration*'` → `OK :backend:test --tests '*ExplorerRankCalibration*' (5 tests, 0 skipped)`
-- `CHECK_NO_RETRY=1 scripts/check.sh shared '*ExplorerRank*'` → `OK :shared:jvmTest --tests '*ExplorerRank*' (3 tests, 0 skipped)`
+Current revision: offline verification passed for all 40 scenarios. PostGIS and shared checks must be rerun on this revision.
 
 ---
 
@@ -98,15 +95,72 @@ The manifest currently defines **`24` families** (`18` six-tier + `6` UNESCO one
 
 ---
 
-## 2. Fourteen feasible real-catalogue fixtures
+## 2. Calibration profiles
 
-> **Fixture occupancy is NOT a user-population distribution.** Every row below was resolved through real PostGIS `AchievementService.achievements(AchievementInputs)` using canonical IDs from the bundled catalogue and pinned OurAirports `b025de8`.
+### Discovery balance and first sessions
+
+**Decision for TV-408.** Keep one canonical TP total. Adopt the proposed opening bands independently of the scoring decision. Test the balanced policy below before freezing the higher bands. A threshold adjustment alone cannot reverse two travellers' order. Changing the TP economy requires explicit approval and a separate implementation in the canonical calculator with matching receipts, corrections and exports. TV-409 must never apply a hidden multiplier.
+
+**Baseline.** For each of 40 synthetic histories, remove countries, sights, aircraft, airports and all aviation separately and rerun the resolver, including trophies. These are controlled attribution experiments. Holding sights fixed while removing country IDs isolates a scoring domain and does not model visit propagation. The comparison uses the same thresholds in every column. No real user data, route feasibility inference or population percentiles.
+
+**Candidate.** Let G be the recomputed total with no aviation, A the difference from today's total, C distinct confirmed ISO entities and P distinct canonical sights in these sets. Merge mapped slugs and UNESCO references before counting. The candidate total is
+
+`G + min(A, 1000) + floor(max(A − 1000, 0) / 4) + 50 × max(C − 4, 0) + 30 × P`.
+
+The first 1,000 aviation TP retain full value. Later aviation discoveries still contribute, with rounding applied once to the whole collection. A five-country milestone starts the breadth bonus. A confirmed sight adds modest credit between trophy thresholds. Recompute from sets after edits, regardless of logging order. This replaces any future overlapping entity bonus in the experiment. Never stack both. Revisit the weights before including the wider place catalogue: mass imports of low-effort places, catalogue growth and the perceived loss for aviation specialists are material risks.
+
+| Profile | Current TP / stage | Balanced TP / stage |
+|---|---:|---:|
+| `local_road_weekend` | 35 / 2 | 95 / 3 |
+| `ordinary_european_holiday` | 165 / 3 | 465 / 5 |
+| `frequent_hub_flyer_transit` | 1,530 / 7 | 3,036 / 8 |
+| `non_flying_rail_road_explorer` | 1,590 / 7 | 4,590 / 9 |
+| `unesco_city_specialist` | 2,790 / 8 | 10,300 / 12 |
+| `multi_continent_generalist` | 4,435 / 9 | 8,845 / 11 |
+| `non_flight_overland_veteran` | 5,665 / 10 | 18,805 / 14 |
+| `island_territory_collector` | 14,965 / 13 | 12,820 / 13 |
+| `historical_vaulted_specialist` | 14,755 / 13 | 11,755 / 12 |
+| `rare_airport_aircraft_collector` | 22,615 / 15 | 11,447 / 12 |
+| `experienced_near_un_completion` | 43,050 / 18 | 44,605 / 18 |
+| `long_term_broad_collector` | 80,385 / 20 | 75,426 / 20 |
+| `first_flight_unknown_type` | 20 / 2 | 20 / 2 |
+| `beginner_5` | 165 / 3 | 305 / 4 |
+| `family_8` | 325 / 4 | 765 / 5 |
+| `holiday_15` | 510 / 5 | 1,540 / 7 |
+| `weekends_30` | 1,130 / 6 | 3,720 / 9 |
+| `europe_45` | 3,355 / 8 | 8,045 / 11 |
+| `backpacker_70` | 3,760 / 9 | 10,750 / 12 |
+| `advanced_100` | 5,975 / 10 | 15,803 / 13 |
+| `independent_133` | 9,920 / 12 | 22,902 / 15 |
+| `collector_160` | 15,970 / 13 | 31,513 / 16 |
+| `collector_170` | 19,970 / 14 | 36,013 / 17 |
+| `un_193` | 41,370 / 18 | 60,052 / 20 |
+| `crew_60` | 7,045 / 11 | 7,726 / 11 |
+| `photographer_80` | 5,930 / 10 | 16,600 / 14 |
+| `heritage_65` | 5,915 / 10 | 23,965 / 15 |
+| `broad_regular_only` | 39,075 / 17 | 65,098 / 20 |
+| `broad_no_aviation` | 32,440 / 17 | 62,690 / 20 |
+| `near_regular_only` | 25,540 / 16 | 40,227 / 18 |
+| `broad_without_countries` | 47,945 / 18 | 12,736 / 13 |
+| `broad_no_mythic_or_fleet` | 51,660 / 19 | 68,245 / 20 |
+| `broad_without_rare_hubs` | 45,075 / 18 | 66,598 / 20 |
+
+**Interpretation.** The broad collector earns 47,945 of 80,385 TP from aviation today (59.6%). Under the candidate, aviation supplies 12,736 of 75,426 (16.9%). Tapering alone leaves 45,176. Adding only sight credit yields 100,335. The paired flight-free case achieves 62,690 from identical country and place evidence. That margin is only 2,690. This demonstrates feasibility in a synthetic collection, not typical attainability. The 133-country scenario is illustrative and uses no private travel history. The 193-member case is a mathematical stress test, never a recommendation to visit restricted destinations.
+
+**Finale.** Compare 60,000 alone, 60,000 with 100 UN members and five continents, and 60,000 with either that breadth or 500 UNESCO properties or 200 World Icons. The JSON uses positive country witnesses for a conservative continent lower bound. False means unproven, never a production exclusion. Check boundary cases at 59,999/60,000, 99/100, four/five continents, 499/500 UNESCO and 199/200 icons. Prefer TP alone under the standing contract. The extra gates can strand a traveller at full progress and would require an explicit rule change.
+
+**Coverage.** The 14 original cases below are supplemented by 26 profiles including empty, outbound, return, corrections via paired snapshots, occupation of every rank, specialists and matched histories without extreme airports or historic aircraft. The complete JSON includes six uniform shocks (±10%, ±25%, ±50%) for each non-duplicate baseline, 11 save/import transitions and all domain comparisons. The [first sessions contract](EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) uses the current TP policy. A two-airport first flight gets 20 TP and reaches II. A duplicate route earns no duplicate credit. A local weekend gets 35 TP and also reaches II.
+
+
+### Original 14 fixtures
+
+> **Fixture occupancy is NOT a user-population distribution.** The original rows below were previously resolved through real PostGIS `AchievementService.achievements(AchievementInputs)` using canonical IDs from the bundled catalogue and pinned OurAirports `b025de8`.
 
 | # | Fixture ID | Countries (ISO-249) | Airports (Active / Closed*) | Aircraft | UNESCO / Icons / Nature | Entity TP (C / Ap / Ac) | Trophy TP | Total TP | Stage & Code | Progress | Gap to Next |
 |---:|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|
-| 1 | `first_record_entry` | 1 | 0 / 0 | 0 | 0 / 0 / 0 | 10 *(10 / 0 / 0)* | 0 | **10** | I `FIRST_STEPS` | 26.5% | 25 |
-| 2 | `local_road_weekend` | 1 | 0 / 0 | 0 | 2 / 2 / 0 | 10 *(10 / 0 / 0)* | 25 | **35** | II `WANDERER` | 0.0% | 65 |
-| 3 | `ordinary_european_holiday` | 4 | 3 / 0 | 2 | 5 / 8 / 1 | 90 *(40 / 30 / 20)* | 75 | **165** | III `TRAVELLER` | 43.3% | 85 |
+| 1 | `first_record_entry` | 1 | 0 / 0 | 0 | 0 / 0 / 0 | 10 *(10 / 0 / 0)* | 0 | **10** | I `FIRST_STEPS` | 47.4% | 10 |
+| 2 | `local_road_weekend` | 1 | 0 / 0 | 0 | 2 / 2 / 0 | 10 *(10 / 0 / 0)* | 25 | **35** | II `WANDERER` | 27.3% | 40 |
+| 3 | `ordinary_european_holiday` | 4 | 3 / 0 | 2 | 5 / 8 / 1 | 90 *(40 / 30 / 20)* | 75 | **165** | III `TRAVELLER` | 85.7% | 15 |
 | 4 | `frequent_hub_flyer_transit` | 18 | 35 / 0 | 14 | 22 / 24 / 7 | 1,205 *(180 / 645 / 380)* | 325 | **1,530** | VII `VOYAGER` | 3.3% | 870 |
 | 5 | `non_flying_rail_road_explorer` | 25 | 0 / 0 | 0 | 46 / 40 / 12 | 1,265 *(1,265 / 0 / 0)* | 325 | **1,590** | VII `VOYAGER` | 10.0% | 810 |
 | 6 | `unesco_city_specialist` | 42 | 15 / 0 | 5 | 142 / 93 / 23 | 1,740 *(1,510 / 150 / 80)* | 1,050 | **2,790** | VIII `TRAILBLAZER` | 35.5% | 710 |
@@ -122,7 +176,7 @@ The manifest currently defines **`24` families** (`18` six-tier + `6` UNESCO one
 \* All `4` closed vaulted airports (`IL-0021, KH-0003, VC-0001, MS-0001`) are passed in `airportIds`, yielding `0` entity TP and `0` `vaulted_time_traveller` progress under current resolver behavior. All `10` unresolved manifest families report `resolved = false` across every fixture.
 **Transit isolation verified:** `frequent_hub_flyer_transit` places `DOH, DXB, IST, SIN, AUH, HKG` in `airportIds` only; `QA, AE, TR, SG, HK` are excluded from `countryIds`.
 **Deduplication verified:** `ordinary_european_holiday` passes both `colosseum` and UNESCO ref `91`; PostGIS resolves both to one canonical UUID.
-**Fixture occupancy across stages 1–20** *(excluding `bulk_import_multi_band_jump`)*: I (1), II (1), III (1), VII (2), VIII (1), IX (1), X (1), XIII (2), XV (1), XVIII (1), XX (1).
+**Original subset occupancy across stages 1–20** *(excluding `bulk_import_multi_band_jump`)*: I (1), II (1), III (1), VII (2), VIII (1), IX (1), X (1), XIII (2), XV (1), XVIII (1), XX (1).
 
 ---
 
@@ -132,12 +186,12 @@ All five chapters (`4 / 4 / 5 / 4 / 3`) and the owner-endorsed seven-stage final
 
 | Stage | Chapter | Code | EN Title | Provisional D Min | **Calibrated Min TP** | Inclusive Range | Gap to Next |
 |---:|---|---|---|---:|---:|---:|---:|
-| I | Discovery | `FIRST_STEPS` | First Steps | 1 | **1** | 1–34 | 34 |
-| II | Discovery | `WANDERER` | Wanderer | 50 | **35** | 35–99 | 65 |
-| III | Discovery | `TRAVELLER` | Traveller | 100 | **100** | 100–249 | 150 |
-| IV | Discovery | `ADVENTURER` | Adventurer | 200 | **250** | 250–499 | 250 |
-| V | Exploration | `EXPLORER` | Explorer | 400 | **500** | 500–899 | 400 |
-| VI | Exploration | `PATHFINDER` | Pathfinder | 700 | **900** | 900–1,499 | 600 |
+| I | Discovery | `FIRST_STEPS` | First Steps | 1 | **1** | 1–19 | 19 |
+| II | Discovery | `WANDERER` | Wanderer | 50 | **20** | 20–74 | 55 |
+| III | Discovery | `TRAVELLER` | Traveller | 100 | **75** | 75–179 | 105 |
+| IV | Discovery | `ADVENTURER` | Adventurer | 200 | **180** | 180–399 | 220 |
+| V | Exploration | `EXPLORER` | Explorer | 400 | **400** | 400–799 | 400 |
+| VI | Exploration | `PATHFINDER` | Pathfinder | 700 | **800** | 800–1,499 | 700 |
 | VII | Exploration | `VOYAGER` | Voyager | 1,200 | **1,500** | 1,500–2,399 | 900 |
 | VIII | Exploration | `TRAILBLAZER` | Trailblazer | 1,800 | **2,400** | 2,400–3,499 | 1,100 |
 | IX | The Wider World | `NAVIGATOR` | Navigator | 3,000 | **3,500** | 3,500–4,999 | 1,500 |
@@ -175,7 +229,7 @@ All five chapters (`4 / 4 / 5 / 4 / 3`) and the owner-endorsed seven-stage final
 |---|---:|---:|---:|---:|
 | `first_record_entry` | 10 (I) | 11 (I) | 13 (I) | 15 (I) |
 | `local_road_weekend` | 35 (II) | 39 (II) | 44 (II) | 53 (II) |
-| `ordinary_european_holiday` | 165 (III) | 182 (III) | 206 (III) | 248 (III) |
+| `ordinary_european_holiday` | 165 (III) | 182 (IV) | 206 (IV) | 248 (IV) |
 | `frequent_hub_flyer_transit` | 1,530 (VII) | 1,683 (VII) | 1,913 (VII) | 2,295 (VII) |
 | `non_flying_rail_road_explorer` | 1,590 (VII) | 1,749 (VII) | 1,988 (VII) | 2,385 (VII) |
 | `unesco_city_specialist` | 2,790 (VIII) | 3,069 (VIII) | 3,488 (VIII) | 4,185 (IX) |
@@ -208,7 +262,8 @@ Checked programmatically against **`docs/product/travel-dna-proposal.json`** (`4
 | Stage | Code | Locale | Previous Draft | **Proposed Refined Title** | Reason |
 |---:|---|---|---|---|---|
 | II | `WANDERER` | `fr` | Chemineur | **Arpenteur** | Replaces archaic register with natural travel phrasing. |
-| VI | `PATHFINDER` | `pl` | Odkrywca szlaków | **Przecieracz szlaków** | Avoids repeating `Odkrywca` right after Stage V and reduces overlap with Travel DNA `MULTIMODE` (`Odkrywca wielu szlaków`). |
+| VI | `PATHFINDER` | `pl` | Odkrywca szlaków | **Tropiciel szlaków** | Avoids repeating `Odkrywca` right after Stage V and reduces overlap with Travel DNA `MULTIMODE` (`Odkrywca wielu szlaków`). |
+| VII | `VOYAGER` | `pl` | Podróżnik dalekich stron | **Wędrowiec świata** | Shorter title for narrow headers. |
 | VI | `PATHFINDER` | `de` | Pfadfinder | **Wegefinder** | Avoids strong Boy Scout association in German. |
 | XI | `GLOBETROTTER` | `pt` | Trotamundos | **Globetrotter** | Replaces Spanish loanword; matches `composeApp/src/commonMain/composeResources/files/i18n/pt.properties:866`. |
 | XVI | `TRAVEL_LEGEND` | `es` | Leyenda viajera | **Leyenda de los viajes** | More idiomatic ceremonial phrasing in Spanish. |
@@ -221,7 +276,7 @@ Checked programmatically against **`docs/product/travel-dna-proposal.json`** (`4
 
 ### Unresolved items / TV-408 owner approval checklist
 
-1. Approve the calibrated twenty-stage thresholds (`1 … 60,000+`) or request adjustments.
+1. Decide separately on the discovery TP experiment above. Approve the calibrated twenty-stage thresholds (`1 … 60,000+`) or request adjustments.
 2. Approve all `20` stable codes and the refined seven-locale table (including Stage XIX PL resolution above).
 3. Decide separately whether to resolve closed vaulted airports with null `current_iata_code` (`IL-0021, KH-0003, VC-0001, MS-0001`) in a follow-up ticket; this does not block TV-408.
 4. Keep `tripventory.achievements.explorer-rank-enabled=false` until TV-409 implements the approved table and passes regression and visual review.

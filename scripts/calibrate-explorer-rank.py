@@ -62,28 +62,28 @@ STAGES = [
         "en": "First Steps", "pl": "Pierwsze kroki", "de": "Erste Schritte",
         "es": "Primeros pasos", "fr": "Premiers pas", "it": "Primi passi", "pt": "Primeiros passos",
     }),
-    (2, "Discovery", "WANDERER", 35, 50, {
+    (2, "Discovery", "WANDERER", 20, 50, {
         "en": "Wanderer", "pl": "Wędrowiec", "de": "Wanderer",
         "es": "Caminante", "fr": "Arpenteur", "it": "Viandante", "pt": "Caminhante",
     }),
-    (3, "Discovery", "TRAVELLER", 100, 100, {
+    (3, "Discovery", "TRAVELLER", 75, 100, {
         "en": "Traveller", "pl": "Podróżnik", "de": "Reisender",
         "es": "Viajero", "fr": "Voyageur", "it": "Viaggiatore", "pt": "Viajante",
     }),
-    (4, "Discovery", "ADVENTURER", 250, 200, {
+    (4, "Discovery", "ADVENTURER", 180, 200, {
         "en": "Adventurer", "pl": "Poszukiwacz przygód", "de": "Abenteurer",
         "es": "Aventurero", "fr": "Aventurier", "it": "Avventuriero", "pt": "Aventureiro",
     }),
-    (5, "Exploration", "EXPLORER", 500, 400, {
+    (5, "Exploration", "EXPLORER", 400, 400, {
         "en": "Explorer", "pl": "Odkrywca", "de": "Entdecker",
         "es": "Explorador", "fr": "Explorateur", "it": "Esploratore", "pt": "Explorador",
     }),
-    (6, "Exploration", "PATHFINDER", 900, 700, {
-        "en": "Pathfinder", "pl": "Przecieracz szlaków", "de": "Wegefinder",
+    (6, "Exploration", "PATHFINDER", 800, 700, {
+        "en": "Pathfinder", "pl": "Tropiciel szlaków", "de": "Wegefinder",
         "es": "Abrecaminos", "fr": "Éclaireur", "it": "Apripista", "pt": "Desbravador",
     }),
     (7, "Exploration", "VOYAGER", 1500, 1200, {
-        "en": "Voyager", "pl": "Podróżnik dalekich stron", "de": "Fernreisender",
+        "en": "Voyager", "pl": "Wędrowiec świata", "de": "Fernreisender",
         "es": "Viajero de largo recorrido", "fr": "Grand voyageur",
         "it": "Viaggiatore di lungo corso", "pt": "Viajante de longo curso",
     }),
@@ -148,8 +148,9 @@ STAGES = [
 ]
 
 LOCALE_REFINEMENTS = [
+    {"stage": 7, "code": "VOYAGER", "locale": "pl", "draft": "Podróżnik dalekich stron", "proposed": "Wędrowiec świata", "reason": "Shorter title for narrow headers."},
     {"stage": 2, "code": "WANDERER", "locale": "fr", "draft": "Chemineur", "proposed": "Arpenteur", "reason": "Replaces archaic term with natural travel register."},
-    {"stage": 6, "code": "PATHFINDER", "locale": "pl", "draft": "Odkrywca szlaków", "proposed": "Przecieracz szlaków", "reason": "Avoids repeating Odkrywca after Stage V and reduces overlap with Travel DNA MULTIMODE (Odkrywca wielu szlaków)."},
+    {"stage": 6, "code": "PATHFINDER", "locale": "pl", "draft": "Odkrywca szlaków", "proposed": "Tropiciel szlaków", "reason": "Avoids repeating Odkrywca after Stage V and reduces overlap with Travel DNA MULTIMODE (Odkrywca wielu szlaków)."},
     {"stage": 6, "code": "PATHFINDER", "locale": "de", "draft": "Pfadfinder", "proposed": "Wegefinder", "reason": "Avoids strong Boy Scout association in German."},
     {"stage": 11, "code": "GLOBETROTTER", "locale": "pt", "draft": "Trotamundos", "proposed": "Globetrotter", "reason": "Replaces Spanish loanword; matches composeApp/src/commonMain/composeResources/files/i18n/pt.properties:866."},
     {"stage": 16, "code": "TRAVEL_LEGEND", "locale": "es", "draft": "Leyenda viajera", "proposed": "Leyenda de los viajes", "reason": "More idiomatic ceremonial phrasing in Spanish."},
@@ -298,7 +299,8 @@ def stage_for_tp(total_tp: int) -> dict:
     if idx + 1 < len(STAGES):
         next_code = STAGES[idx + 1][2]
         next_min = STAGES[idx + 1][3]
-        pct = round((total_tp - min_tp) / (next_min - min_tp) * 100.0, 1)
+        width = next_min - min_tp
+        pct = min(999, ((total_tp - min_tp) * 1000 + width // 2) // width) / 10.0
         tp_to_next = next_min - total_tp
     else:
         next_code = None
@@ -427,6 +429,9 @@ def load_ourairports(oa_dir: pathlib.Path, cat_data: dict):
     if sha256_file(runways_csv) != OURAIRPORTS_RUNWAYS_SHA256:
         raise SystemExit(f"runways.csv SHA-256 mismatch (expected {OURAIRPORTS_RUNWAYS_SHA256})")
 
+    return read_airport_files(airports_csv, runways_csv, cat_data)
+
+def read_airport_files(airports_csv, runways_csv, cat_data):
     vault_rows = cat_data["vaultRows"]
     hist_rows = cat_data["histRows"]
     pax_by_iata = cat_data["paxByIata"]
@@ -912,11 +917,11 @@ def build_fixtures(cat_data: dict, oa_data: dict) -> list[dict]:
         "unescoRefs": [],
     })
 
-    # 2. local_road_weekend (35 TP -> Stage II exact boundary!)
+    # 2. local_road_weekend (35 TP -> Stage II)
     fixtures_spec.append({
         "id": "local_road_weekend",
         "label": "Local road weekend",
-        "notes": "Poland plus two Polish cultural UNESCO properties (Kraków Historic Centre 29, Wieliczka & Bochnia 32). Hits exact Stage II boundary (35 TP).",
+        "notes": "Poland plus two Polish cultural UNESCO properties (Kraków Historic Centre 29, Wieliczka & Bochnia 32). Reaches Stage II (35 TP).",
         "countries": ["PL"],
         "airports": [],
         "closedVaultedAirports": [],
@@ -1437,10 +1442,201 @@ def compute_census(cat_data: dict, oa_data: dict | None) -> dict:
     return result
 
 
+BASE_IDS = (
+    "first_record_entry local_road_weekend ordinary_european_holiday frequent_hub_flyer_transit "
+    "non_flying_rail_road_explorer unesco_city_specialist multi_continent_generalist "
+    "non_flight_overland_veteran island_territory_collector historical_vaulted_specialist "
+    "rare_airport_aircraft_collector experienced_near_un_completion long_term_broad_collector "
+    "bulk_import_multi_band_jump"
+).split()
+INPUT_KEYS = ("countries", "airports", "closedVaultedAirports", "aircraft", "sightSlugs", "unescoRefs")
+
+
+def resolve(cat, airports, inputs):
+    return evaluate_fixture(cat, airports, *(inputs[k] for k in INPUT_KEYS))
+
+
+def extra_profiles(cat, airports, base):
+    """Deterministic stress cases. Never infer a country from an airport."""
+    result = []
+
+    def add(key, countries=(), hubs=(), fleet=(), slugs=(), refs=()):
+        inputs = dict(zip(INPUT_KEYS, map(list, (countries, hubs, [], fleet, slugs, refs))))
+        result.append(dict(id=key, label=key.replace("_", " ").capitalize(),
+                           notes="Synthetic recorded evidence, not an itinerary or a population estimate.",
+                           inputs=inputs, expected=resolve(cat, airports, inputs)))
+
+    add("empty_log")
+    add("first_flight_unknown_type", (), ["KRK", "FCO"])
+    add("return_same_airports", (), ["KRK", "FCO", "FCO", "KRK"])
+    add("first_type_confirmed", (), ["KRK", "FCO"], ["A320"])
+    add("first_trip_confirmed", ["PL", "IT"], ["KRK", "FCO"], ["A320"], ["colosseum"], ["91"])
+    add("second_trip", ["PL", "IT", "ES"], ["KRK", "FCO", "BCN"], ["A320", "B738"], ["colosseum"], ["91"])
+
+    countries = cat["countries"]
+    members = {cc for cc, row in countries.items() if row["isUn"]}
+    order = ("PL DE CZ IT ES FR AT SK GB HU GR PT HR NL BE DK SI CH RO SE IE NO FI EE LV LT BG "
+             "MT CY IS RS ME BA AL MK MD LU LI AD SM MC UA BY TR GE US CA JP TH MA MX AU BR "
+             "ZA AR CL EG IN VN NZ KE PE CN ID KR MY AE JO CO NP OM PH TW SG").split()
+    priority = [cc for cc in order if cc in members and cc not in EXCLUDED_UNINHABITED_OR_CONFLICT]
+    rest = sorted(members.difference(priority, EXCLUDED_UNINHABITED_OR_CONFLICT),
+                  key=lambda cc: (TIER_ORDINAL[countries[cc]["tier"]], cc))
+    pool = priority + rest
+    europe = [cc for cc in order[:43] if cc in members] + ["VA", "GI"]
+    # Restrict the pool to airports already requested by the original calibration.
+    used = {code for f in base for code in f["inputs"]["airports"]}
+    active = {a["iata"]: a for a in airports.values() if a["iata"] in used and a["lifecycle"] == "ACTIVE"}
+    regular = sorted((k for k, a in active.items() if a["sched"] and a["tier"] in ORDER[:3]),
+                     key=lambda k: (TIER_ORDINAL[active[k]["tier"]], k))
+    fleet = "A320 B738 A321 A319 A20N B38M B788 B772 A21N B763 B77W A359 A333 E190 DH8D B789".split()
+    # Country breadth, airport count, type count, curated visits and UNESCO evidence.
+    for key, n, hubs, types, icons, refs in [
+        ("beginner_5", 5, 3, 1, 2, 1), ("family_8", 8, 6, 3, 4, 4), ("holiday_15", 15, 10, 4, 8, 8),
+        ("weekends_30", 30, 25, 6, 22, 24), ("europe_45", 45, 28, 8, 42, 55),
+        ("backpacker_70", 70, 24, 6, 60, 75), ("advanced_100", 100, 80, 12, 85, 100),
+        ("independent_133", 133, 115, 16, 110, 150), ("collector_160", 160, 140, 16, 130, 195),
+        ("collector_170", 170, 140, 16, 130, 195),
+        ("un_193", 193, 155, 16, 165, 230), ("crew_60", 60, 170, 8, 5, 5),
+        ("photographer_80", 80, 65, 10, 150, 100), ("heritage_65", 65, 15, 5, 0, 500),
+    ]:
+        cc = sorted(members) if n == 193 else europe if key == "europe_45" else pool[:n]
+        allowed = {countries[x]["iso3"] for x in cc}
+        selected = sorted(regular, key=lambda k: active[k]["country"] not in cc)[:hubs]
+        if len(set(cc)) != n or len(selected) != hubs:
+            raise ValueError(f"{key}: insufficient distinct countries or airports")
+        add(key, cc, selected, fleet[:types],
+            pick_curated(cat, "WORLD_ICONS_250", allowed, icons) if icons else [],
+            pick_unesco(cat, allowed, None, refs))
+
+    witness = next(f["inputs"] for f in base if f["id"] == "long_term_broad_collector")
+    for key, hubs in [("broad_regular_only", [k for k in witness["airports"] if k in regular]),
+                      ("broad_no_aviation", [])]:
+        add(key, witness["countries"], hubs, fleet if hubs else [], witness["sightSlugs"], witness["unescoRefs"])
+    near = next(f["inputs"] for f in base if f["id"] == "experienced_near_un_completion")
+    add("near_regular_only", near["countries"], [k for k in near["airports"] if k in regular],
+        fleet, near["sightSlugs"], near["unescoRefs"])
+    add("broad_without_countries", [], witness["airports"], witness["aircraft"])
+    add("broad_no_mythic_or_fleet", witness["countries"],
+        [k for k in witness["airports"] if active[k]["tier"] != "MYTHIC" and "PROMOTED" not in active[k]["explanation"]],
+        [], witness["sightSlugs"], witness["unescoRefs"])
+    add("broad_without_rare_hubs", witness["countries"],
+        [k for k in witness["airports"] if active[k]["tier"] not in ("LEGENDARY", "MYTHIC")],
+        fleet, witness["sightSlugs"], witness["unescoRefs"])
+    return result
+
+
+def finale_options(tp, members, continents, heritage, icons):
+    # Compare only. Confirmed visits across five continents require positive evidence.
+    eligible = tp >= 60000
+    return dict(tpOnly=eligible, breadth=eligible and members >= 100 and continents >= 5,
+                multiplePaths=eligible and ((members >= 100 and continents >= 5)
+                                             or heritage >= 500 or icons >= 200))
+
+
+def balance(cat, airports, fixtures):
+    rows = []
+    for fx in fixtures:
+        inp, ev = fx["inputs"], fx["expected"]
+        total = ev["totalTp"]
+        def without(*keys):
+            reduced = resolve(cat, airports, {**inp, **dict.fromkeys(keys, [])})
+            return reduced["totalTp"]
+
+        ground = without("airports", "closedVaultedAirports", "aircraft")
+        air = total - ground
+        mapped = cat["curatedToUnesco"]
+        places = len(set(inp["unescoRefs"]) | {mapped.get(s, "slug:" + s) for s in inp["sightSlugs"]})
+        # Counterfactual TP policies only. The existing resolver remains authoritative.
+        air_soft = min(air, 1000) + max(0, air - 1000) // 4
+        breadth = max(0, len(set(inp["countries"])) - 4) * 50
+        discovery = breadth + 30 * places
+        variants = dict(current=total, noCountries=without("countries"), noSights=without("sightSlugs", "unescoRefs"),
+                        noAirports=without("airports", "closedVaultedAirports"), noAircraft=without("aircraft"),
+                        noAviation=ground, aviationTaper=ground + air_soft, sightsOnlyChange=total + 30 * places,
+                        balanced=ground + air_soft + discovery)
+        counts = ev["counts"]
+        # A lower bound from unambiguous ISO witnesses, never a production continent resolver.
+        witnesses = ("PL DE ES FR IT", "JP TH IN VN", "AU NZ", "EG ZA MA KE", "US MX CA", "BR AR CL PE")
+        minimum = sum(bool(set(inp["countries"]).intersection(group.split())) for group in witnesses)
+        gates = finale_options(variants["balanced"], counts["countriesUn193"], minimum,
+                               counts["unescoTotal"], counts["worldIcons"])
+        rows.append(dict(id=fx["id"], uniquePlaces=places, aviationTp=air,
+                         confirmedContinentLowerBound=minimum, demonstratedFinalePaths=gates,
+                         variants={k: dict(tp=v, stage=stage_for_tp(v)["stage"]) for k, v in variants.items()}))
+    return rows
+
+
+def starter_journeys(fixtures):
+    """TV-409 acceptance examples. Only confirmed snapshots, never provisional import previews."""
+    by_id = {f["id"]: f["expected"] for f in fixtures}
+    rows = []
+    for source, target, action in [
+        ("empty_log", "first_record_entry", "save"),
+        ("first_record_entry", "local_road_weekend", "save"),
+        ("empty_log", "first_flight_unknown_type", "save"),
+        ("first_flight_unknown_type", "return_same_airports", "save"),
+        ("first_flight_unknown_type", "first_type_confirmed", "edit"),
+        ("first_type_confirmed", "first_trip_confirmed", "save"),
+        ("first_trip_confirmed", "second_trip", "save"),
+        ("first_trip_confirmed", "first_type_confirmed", "correction"),
+        ("first_record_entry", "bulk_import_multi_band_jump", "import"),
+        ("bulk_import_multi_band_jump", "bulk_import_multi_band_jump", "replay"),
+        ("broad_no_mythic_or_fleet", "long_term_broad_collector", "import"),
+    ]:
+        old, new = by_id[source], by_id[target]
+        delta = new["totalTp"] - old["totalTp"]
+        final = new["rank"]
+        promoted = final["stage"] > old["rank"]["stage"]
+        if action in ("replay", "correction") or delta < 0:
+            feedback = "quiet"
+        elif promoted:
+            feedback = "final_title"
+        elif delta > 0:
+            feedback = "progress"
+        else:
+            feedback = "saved_route"
+        rows.append(dict(source=source, target=target, action=action, deltaTp=delta,
+                         feedback=feedback, reveals=int(feedback == "final_title"),
+                         title=final["code"], remaining=final["tpToNext"] if final["nextCode"] else None))
+    return rows
+
+
+def verify_balance(data, errors):
+    rows = {r["id"]: r["variants"] for r in data["balance"]}
+    def score(key, variant="balanced"):
+        return rows[key][variant]["tp"]
+
+    if not (score("empty_log") == 0 and score("first_flight_unknown_type") == score("return_same_airports") == 20
+            and score("first_type_confirmed") == 30 and score("local_road_weekend", "current") == 35):
+        errors.append("Starter, duplicate or local progress regression")
+    if not (score("non_flight_overland_veteran") > score("rare_airport_aircraft_collector")
+            and score("broad_regular_only") >= score("broad_no_aviation") >= 60000):
+        errors.append("Discovery balance or top-rank reach regression")
+    for tp, members, continents, heritage, icons, expected in [
+        (59999, 193, 6, 500, 200, (False, False, False)),
+        (60000, 99, 5, 499, 199, (True, False, False)),
+        (60000, 100, 4, 500, 0, (True, False, True)),
+        (60000, 99, 4, 0, 200, (True, False, True)),
+        (60000, 100, 5, 0, 0, (True, True, True)),
+    ]:
+        if tuple(finale_options(tp, members, continents, heritage, icons).values()) != expected:
+            errors.append("Finale eligibility boundary regression")
+    for key, low, high in [
+        ("beginner_5", 3, 4), ("holiday_15", 5, 7), ("weekends_30", 7, 9), ("europe_45", 9, 11),
+        ("backpacker_70", 11, 13), ("advanced_100", 13, 15), ("independent_133", 15, 17),
+        ("collector_160", 16, 18), ("un_193", 18, 20),
+    ]:
+        if not low <= rows[key]["balanced"]["stage"] <= high:
+            errors.append(f"{key}: outside proposed discovery band")
+    for r in rows.values():
+        for key in ("noCountries", "noSights", "noAirports", "noAircraft", "noAviation"):
+            if r[key]["tp"] > r["current"]["tp"]:
+                errors.append(f"Removal increased TP: {key}")
+
+
 def compute_sensitivity(fixtures: list[dict], census: dict) -> dict:
     growth = {}
-    for pct in (10, 25, 50):
-        factor = 1.0 + pct / 100.0
+    for pct in (-50, -25, -10, 10, 25, 50):
         rows = []
         for fx in fixtures:
             if fx["id"] == "bulk_import_multi_band_jump":
@@ -1457,7 +1653,7 @@ def compute_sensitivity(fixtures: list[dict], census: dict) -> dict:
                 "newStage": new_rank["stage"],
                 "deltaStages": new_rank["stage"] - old_stage,
             })
-        growth[f"+{pct}%"] = rows
+        growth[f"{pct:+d}%"] = rows
 
     # Newly resolved manifest sets (10 currently unresolved 6-tier families = 32,500 formal TP)
     witness = next(fx for fx in fixtures if fx["id"] == "long_term_broad_collector")
@@ -1592,13 +1788,15 @@ def generate(oa_dir: pathlib.Path, do_export: bool) -> None:
     oa_data = load_ourairports(oa_dir, cat_data)
     stages_list = build_stages_json()
     fixtures = build_fixtures(cat_data, oa_data)
+    fixtures.extend(extra_profiles(cat_data, oa_data["airports"], fixtures))
     census = compute_census(cat_data, oa_data)
     sensitivity = compute_sensitivity(fixtures, census)
     locale_audit = check_locale_collisions(stages_list)
 
     occupancy = Counter(fx["expected"]["rank"]["stage"] for fx in fixtures if fx["id"] != "bulk_import_multi_band_jump")
     payload = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "starterJourneys": starter_journeys(fixtures),
         "ticket": "TV-410",
         "edition": "D — The Atlas Odyssey",
         "status": "CALIBRATED_PROPOSAL_PENDING_TV408_APPROVAL",
@@ -1616,6 +1814,7 @@ def generate(oa_dir: pathlib.Path, do_export: bool) -> None:
         "fixtures": fixtures,
         "sensitivity": sensitivity,
         "localeAudit": locale_audit,
+        "balance": balance(cat_data, oa_data["airports"], fixtures),
     }
 
     OUT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1630,12 +1829,19 @@ def generate(oa_dir: pathlib.Path, do_export: bool) -> None:
         export_ourairports_slice(oa_data, fixtures)
 
 
+def calibration_error(message):
+    print(f"ERROR: {message}", file=sys.stderr)
+    return 1
+
+
 def verify(oa_dir: pathlib.Path | None) -> int:
     errors = []
     if not OUT_JSON.exists():
         print(f"MISSING {OUT_JSON}", file=sys.stderr)
         return 1
     data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    if len(data["fixtures"]) != 40:
+        return calibration_error("Expected 40 scenarios")
     if data.get("explorerRankFlagEnabled") is not False:
         errors.append("explorerRankFlagEnabled must remain false")
 
@@ -1666,11 +1872,54 @@ def verify(oa_dir: pathlib.Path | None) -> int:
         if data["catalogueCensus"][section] != fresh_census[section]:
             errors.append(f"catalogueCensus.{section} differs from live bundled catalogue")
 
+    if stages != build_stages_json():
+        return calibration_error("Stage table differs from generator")
     fresh_locale = check_locale_collisions(stages)
+    if fresh_locale != data["localeAudit"]:
+        errors.append("Locale audit differs from generator")
+    fixtures = data["fixtures"]
+    if [f["id"] for f in fixtures[:len(BASE_IDS)]] != BASE_IDS:
+        return calibration_error("Missing or reordered baseline profiles")
+    airports = read_airport_files(OUT_OA_AIRPORTS, OUT_OA_RUNWAYS, cat_data)["airports"]
+    if fixtures[len(BASE_IDS):] != extra_profiles(cat_data, airports, fixtures[:len(BASE_IDS)]):
+        return calibration_error("Missing or altered extended profiles")
+    if {f["expected"]["rank"]["stage"] for f in fixtures} != set(range(21)):
+        errors.append("Missing unranked or occupied rank")
+    if data.get("schemaVersion") != 2 or data.get("balance") != balance(cat_data, airports, fixtures):
+        errors.append("Domain scenarios differ from recomputation")
+    else:
+        verify_balance(data, errors)
+    journeys = starter_journeys(fixtures)
+    if journeys != data.get("starterJourneys") or [r["reveals"] for r in journeys] != [1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1]:
+        errors.append("Unexpected first-use, correction or replay feedback")
+    for stage in stages[1:]:
+        before = stage_for_tp(stage["minTp"] - 1)
+        if before["progressPercent"] >= 100 or before["tpToNext"] != 1:
+            errors.append("Premature promotion or incorrect remaining TP")
+    if data["sensitivity"] != compute_sensitivity(fixtures, fresh_census):
+        errors.append("Sensitivity rows differ from profiles")
+    occupancy = Counter(str(f["expected"]["rank"]["stage"]) for f in fixtures if "bulkImport" not in f)
+    if dict(occupancy) != data["fixtureOccupancyByStage"]:
+        errors.append("Incorrect occupancy")
+    for fx in fixtures:
+        if resolve(cat_data, airports, fx["inputs"]) != fx["expected"]:
+            errors.append(f"{fx['id']}: bundled recomputation differs")
     if fresh_locale["exactCollisionsAfterRefinement"]:
         errors.append(f"Exact locale collisions remain: {fresh_locale['exactCollisionsAfterRefinement']}")
     if fresh_locale["intraLadderDuplicates"]:
         errors.append(f"Intra-ladder duplicates remain: {fresh_locale['intraLadderDuplicates']}")
+
+    by_id = {f["id"]: f for f in fixtures}
+    jump = by_id["bulk_import_multi_band_jump"]
+    start, end = by_id["first_record_entry"], by_id["multi_continent_generalist"]
+    before, after = start["expected"], end["expected"]
+    if jump["inputs"] != end["inputs"] or jump.get("bulkImport") != dict(
+        fromFixtureId=start["id"], toFixtureId=end["id"], fromStage=before["rank"]["stage"],
+        fromCode=before["rank"]["code"], toStage=after["rank"]["stage"], toCode=after["rank"]["code"],
+        deltaTp=after["totalTp"] - before["totalTp"],
+        crossedBandCount=after["rank"]["stage"] - before["rank"]["stage"],
+    ):
+        errors.append("Import delta or final evidence mismatch")
 
     # Check every fixture references real bundled catalogue entries
     oa_slice = load_ourairports_slice_map()
@@ -1693,6 +1942,8 @@ def verify(oa_dir: pathlib.Path | None) -> int:
         for ref in inp["unescoRefs"]:
             if ref not in cat_data["unescoSites"]:
                 errors.append(f"{fx['id']}: unknown UNESCO ref {ref}")
+            elif not cat_data["unescoSites"][ref]["countries"] & c3_set:
+                errors.append(f"{fx['id']}: UNESCO {ref} outside confirmed countries")
         for iata in inp["airports"]:
             if iata not in oa_slice["iata"]:
                 errors.append(f"{fx['id']}: airport {iata} missing from OurAirports slice CSV")
@@ -1724,7 +1975,6 @@ def verify(oa_dir: pathlib.Path | None) -> int:
     # Verify sensitivity arithmetic
     for pct_key, rows in data["sensitivity"]["tpGrowth"].items():
         pct = int(pct_key.strip("+%"))
-        factor = 1.0 + pct / 100.0
         for row in rows:
             expected_new = (row["baseTp"] * (100 + pct) + 50) // 100
             if row["newTp"] != expected_new:
@@ -1734,6 +1984,10 @@ def verify(oa_dir: pathlib.Path | None) -> int:
 
     if oa_dir is not None:
         oa_data = load_ourairports(oa_dir, cat_data)
+        if compute_census(cat_data, oa_data) != data["catalogueCensus"]:
+            errors.append("Full catalogue census differs")
+        if build_fixtures(cat_data, oa_data) != fixtures[:len(BASE_IDS)]:
+            errors.append("Base scenarios differ from pinned generation")
         for fx in data["fixtures"]:
             ev = evaluate_fixture(
                 cat_data, oa_data["airports"],
@@ -1752,7 +2006,7 @@ def verify(oa_dir: pathlib.Path | None) -> int:
         f"{fresh_census['manifest']['totalFamilies']} manifest families "
         f"({fresh_census['manifest']['resolvedFamiliesCount']} resolved / "
         f"{fresh_census['manifest']['unresolvedFamiliesCount']} unresolved), "
-        f"0 locale collisions."
+        f"0 ladder duplicates (7 locales), 0 external collisions (EN/PL)."
     )
     return 0
 
@@ -1782,7 +2036,10 @@ def main() -> int:
             parser.error("--generate requires --ourairports-dir")
         generate(args.ourairports_dir, args.export_ourairports_slice)
     if args.verify or not args.generate:
-        return verify(args.ourairports_dir)
+        try:
+            return verify(args.ourairports_dir)
+        except (KeyError, ValueError, IndexError, FileNotFoundError) as exc:
+            return calibration_error(f"Invalid calibration input: {exc}")
     return 0
 
 
