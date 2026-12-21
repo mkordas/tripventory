@@ -1,7 +1,7 @@
 {
   "pr": 490,
-  "head": "710681c14c67b27fdeef4f1822fd9baa11729178",
-  "revision": "710681c14c67b27fdeef4f1822fd9baa11729178",
+  "head": "769d9f92db7b25ca65b09116fade6647ffe29cd9",
+  "revision": "769d9f92db7b25ca65b09116fade6647ffe29cd9",
   "spec": "atlas-ledger",
   "views": [
     "explore-ledger-wide",
@@ -16,5 +16,5 @@
     "explore-time-machine-wide": "desktop",
     "explore-time-machine-phone": "mobile"
   },
-  "key": "35f540664b9cf66b"
+  "key": "b55efa993c7172d9"
 }
