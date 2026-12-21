@@ -112,6 +112,14 @@ class ComparisonTest(unittest.TestCase):
 
 
 class ScopeTest(unittest.TestCase):
+    def test_ci_status_reader_does_not_select_product_benchmarks(self):
+        reader, fixture = "scripts/wait-ci.py", "scripts/tests/test_wait_ci.py"
+        for paths in ([reader], [fixture], [reader, fixture]):
+            self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks([reader, fixture, "backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "scripts/wait-ci-experimental.py"]))
+
     def test_protected_main_preview_admission_does_not_select_product_benchmarks(self):
         paths = ["scripts/preview-main-preflight.sh", "scripts/preview-main-admission.sh",
                  "scripts/tests/test_preview_main_admission.py"]
