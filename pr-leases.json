@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:595": {
+      "owner": "dot-owner-all-pr-0902-595",
+      "key": "pr:595",
+      "operation": "resolve-quality-finding",
+      "expectedHead": "64d9773dead17801fe71aa127e74a0feb098a015",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:05:59.932Z",
+      "leaseUntil": "2026-12-21T08:25:59.932Z"
+    }
+  }
 }
