@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:513": {
+      "owner": "dot-owner-all-pr-0902-513",
+      "key": "pr:513",
+      "operation": "protect-consent-monotonic-state",
+      "expectedHead": "85379cd6b2be3941a78d772608feb9dede315f5e",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:07:12.341Z",
+      "leaseUntil": "2026-12-21T08:27:12.341Z"
+    }
+  }
 }
