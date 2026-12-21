@@ -1,0 +1,14 @@
+{
+  "pr": 707,
+  "head": "4372a1a38af7bea95edb2d095492a164b796760b",
+  "revision": "4372a1a38af7bea95edb2d095492a164b796760b",
+  "spec": "flight-scheduled-arrival-copy-phone",
+  "views": [
+    "flight-scheduled-arrival-copy-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-scheduled-arrival-copy-phone": "mobile"
+  },
+  "key": "7ad21e50dfe85835"
+}
