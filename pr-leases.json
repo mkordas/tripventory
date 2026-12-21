@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:privacy-stale-event": {
-      "owner": "review-2202-privacy",
-      "key": "new:privacy-stale-event",
-      "operation": "repair privacy scanner for older PR events",
-      "expectedHead": "b84009cc6779d60f57f84fc4a0c9e48c341cd730",
-      "baseHead": "b84009cc6779d60f57f84fc4a0c9e48c341cd730",
-      "acquiredAt": "2026-12-21T21:05:46.918Z",
-      "leaseUntil": "2026-12-21T21:25:46.918Z"
-    }
-  }
+  "leases": {}
 }
