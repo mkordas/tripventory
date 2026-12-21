@@ -373,6 +373,7 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
     locale_maps = {locale: read_locale_map(unit, locale) for locale in LOCALES}
     locale_maps["en"] = dict(english)
 
+    seen = set()
     for row in rows:
         key = row.get("key", "").strip()
         locale = row.get("locale", "").strip()
@@ -387,6 +388,13 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
             raise CatalogueI18nError(f"{key} [{locale}]: missing or stale source_sha256; regenerate the --plan")
         if method not in ("AGENT", "HUMAN"):
             raise CatalogueI18nError(f"{key} [{locale}]: --apply method must be AGENT or HUMAN")
+        pair = (key, locale)
+        if pair in seen:
+            raise CatalogueI18nError(f"{key} [{locale}]: duplicate translation in --apply")
+        seen.add(pair)
+        previous = state.get(pair, {})
+        if previous.get("method") == "GOOGLE" and previous.get("target_sha256") == sha256_text(value):
+            raise CatalogueI18nError(f"{key} [{locale}]: unchanged Google translation must keep its attribution")
         locale_maps[locale][key] = value
         state[(key, locale)] = {
             "key": key,

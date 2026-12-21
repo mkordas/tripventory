@@ -123,6 +123,27 @@ class GoogleTest(unittest.TestCase):
                 self.execute("apply")
             self.assertEqual(before, {p.name: p.read_bytes() for p in self.unit.iterdir()})
 
+    def test_editorial_import_preserves_google_attribution_until_text_changes(self):
+        self.execute("fetch")
+        self.execute("apply")
+        tsv = self.unit.parent / "review.tsv"
+        digest = cat.sha256_text("Mountain view")
+        header = "key\tlocale\tvalue\tmethod\tsource_sha256\n"
+        before = {p.name: p.read_bytes() for p in self.unit.iterdir()}
+        for method in ("AGENT", "HUMAN"):
+            tsv.write_text(header + f"place.a\tpl\tWidok pl\t{method}\t{digest}\n", encoding="utf-8")
+            with self.assertRaisesRegex(cat.CatalogueI18nError, "attribution"):
+                cat.apply_translations(self.unit, tsv)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in self.unit.iterdir()})
+        tsv.write_text(header + f"place.a\tpl\tWidok gór\tHUMAN\t{digest}\n", encoding="utf-8")
+        cat.apply_translations(self.unit, tsv)
+        self.execute("apply")
+        self.assertEqual(cat.read_locale_map(self.unit, "pl")["place.a"], "Widok gór")
+        state = cat.load_state(self.unit)
+        self.assertEqual(state["place.a", "pl"]["method"], "HUMAN")
+        self.assertEqual(state["place.b", "pl"]["method"], "GOOGLE")
+        self.assertFalse(cat.check_unit(self.unit, 140, {}))
+
     def test_budget_and_incomplete_response(self):
         with self.assertRaises(cat.CatalogueI18nError):
             self.execute("fetch", 1)
