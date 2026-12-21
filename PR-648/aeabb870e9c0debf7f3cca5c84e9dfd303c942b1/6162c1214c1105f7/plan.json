@@ -1,0 +1,16 @@
+{
+  "pr": 648,
+  "head": "aeabb870e9c0debf7f3cca5c84e9dfd303c942b1",
+  "revision": "aeabb870e9c0debf7f3cca5c84e9dfd303c942b1",
+  "spec": "trash-same-day-flights-phone, trash-same-day-flights-wide",
+  "views": [
+    "trash-same-day-flights-phone",
+    "trash-same-day-flights-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trash-same-day-flights-phone": "mobile",
+    "trash-same-day-flights-wide": "desktop"
+  },
+  "key": "6162c1214c1105f7"
+}
