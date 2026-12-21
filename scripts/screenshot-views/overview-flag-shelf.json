@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "overview-flag-shelf-filter-wide",
+      "desktop"
+    ],
+    [
+      "overview-flag-shelf-filter-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlagCollection.kt"
+  ],
+  "rules": []
+}
