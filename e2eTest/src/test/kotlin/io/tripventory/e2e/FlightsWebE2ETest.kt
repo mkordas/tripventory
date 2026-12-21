@@ -705,6 +705,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-card-KRK").count())
         revealBelow(page.locator("#flight-detail-date-only-note"))
         assertEquals(0, page.locator("#flight-actual-toggle").count())
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
     }
 
     @Test

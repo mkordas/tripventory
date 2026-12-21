@@ -710,15 +710,12 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
             Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         type?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), (if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it) }
-        registration?.let { value ->
-            FlightAircraftRegistrationCopyRow(value, strings, Modifier.fillMaxWidth()) {
-                FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it)
-            }
-        }
+        // Date-only history has no actual-flight correction path; retain any legacy display value.
+        registration?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it) }
     }
 }
 
-/** Shared by timed and date-only detail without adding a second aircraft section. */
+/** Copy a recorded registration in the timed-flight summary. */
 @Composable
 internal fun FlightAircraftRegistrationCopyRow(
     value: String,
