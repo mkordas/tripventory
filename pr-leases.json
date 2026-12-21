@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:528": {
-      "owner": "dot-owner-review528-1106",
-      "key": "pr:528",
-      "operation": "correct-reviewed-workflow-and-sync-main",
-      "expectedHead": "ae600925df427d9f7eec97591ed75156c3dbae4f",
-      "baseHead": "1680786d7c083d91a6069a1f7cf309f77c1cae7d",
-      "acquiredAt": "2026-12-21T10:09:13.550Z",
-      "leaseUntil": "2026-12-21T10:29:13.550Z"
-    }
-  }
+  "leases": {}
 }
