@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:486": {
-      "owner": "dot-unified-1032-stay-retry",
-      "key": "pr:486",
-      "operation": "verify-real-mobile-retry",
-      "expectedHead": "446019093566ee750c640245d0b801f7aee6ce82",
-      "baseHead": "366b7c21a2bf262340ad48fc9a9a4e35d44ca847",
-      "acquiredAt": "2026-12-21T09:34:38.349Z",
-      "leaseUntil": "2026-12-21T09:54:38.349Z"
-    }
-  }
+  "leases": {}
 }
