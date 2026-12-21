@@ -48,3 +48,18 @@ same snapshot of peers, refreshed for any moved refs. The command then checks
 only that PR against its base and same-base overlapping peers. Other-base peers
 count as omitted; their path lists are not read. It does not recheck the rest of
 the queue.
+
+### Verify an exact commit's recorded parents
+
+In a shallow repository, `git show -s --format=%P` may print no parents for a
+boundary commit that has parents in its stored object. If a reviewed operation
+expects one exact parent, verify the commit's header instead of interpreting
+that blank output as a root commit or repeating the fetch:
+
+```sh
+git cat-file commit "$head" | sed -n '/^$/q; s/^parent //p'
+```
+
+Compare every returned parent with the expected full SHA(s). A parent header
+alone does not prove that the local parent object is available, nor that it is
+the live target branch tip; check both separately before using a merge result.
