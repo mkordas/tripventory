@@ -15,60 +15,95 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop experience charts and interactive tools`() = withFailureArtifact {
-        verifyExperience(phone = false)
+        showGuide()
+        captureEvidence("place-experience-guide-wide")
+        showConditions()
+        captureEvidence("place-experience-conditions-wide")
+        showVariants()
+        captureEvidence("place-experience-variants-wide")
+        showOptimizer()
+        captureEvidence("place-experience-optimizer-wide")
+        showFit()
+        captureEvidence("place-experience-fit-wide")
+        showConstraints()
+        captureEvidence("place-experience-fit-constraints-wide")
+        showCalendar()
+        captureEvidence("place-experience-calendar-wide")
+        showHours()
+        captureEvidence("place-experience-hours-wide")
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `phone experience charts and interactive tools above navigation`() = withFailureArtifact {
-        verifyExperience(phone = true)
+        showGuide()
+        captureEvidence("place-experience-guide-phone")
+        showConditions()
+        captureEvidence("place-experience-conditions-phone")
+        showVariants()
+        captureEvidence("place-experience-variants-phone")
+        showOptimizer()
+        captureEvidence("place-experience-optimizer-phone")
+        showFit()
+        captureEvidence("place-experience-fit-phone")
+        showConstraints()
+        captureEvidence("place-experience-fit-constraints-phone")
+        showCalendar()
+        captureEvidence("place-experience-calendar-phone")
+        showHours()
+        captureEvidence("place-experience-hours-phone")
     }
 
-    private fun verifyExperience(phone: Boolean) {
+    private fun showGuide() {
         openColosseumAndVerifyGuide()
-        val suffix = if (phone) "phone" else "wide"
-        val season = page.locator("#experience-season-chart")
-        season.scrollIntoViewIfNeeded()
-        if (phone) page.waitForCondition {
-            val box = season.boundingBox()
-            val nav = page.locator("#navigation-explore").boundingBox()
-            box != null && (nav == null || box.y + box.height <= nav.y - 4.0)
-        }
-        captureEvidence("place-experience-guide-$suffix")
-        page.locator("#experience-factor-grid").scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-conditions-$suffix")
+        page.locator("#experience-season-chart").scrollComposeInMainList()
+    }
 
+    private fun showConditions() {
+        page.locator("#experience-factor-grid").scrollComposeInMainList()
+    }
+
+    private fun showVariants() {
         val variantToggle = page.locator("#experience-variants-toggle")
         variantToggle.clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
-        variantToggle.scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-variants-$suffix")
-        variantToggle.clickComposeInMainList()
+        variantToggle.scrollComposeInMainList()
+    }
+
+    private fun showOptimizer() {
+        page.locator("#experience-variants-toggle").clickComposeInMainList()
 
         val optimizerToggle = page.locator("#experience-optimizer-toggle")
         optimizerToggle.clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
-        page.locator("#experience-optimizer-season-chart").scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-optimizer-$suffix")
-        optimizerToggle.clickComposeInMainList()
+        page.locator("#experience-optimizer-season-chart").scrollComposeInMainList()
+    }
+
+    private fun showFit() {
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
 
         val fitToggle = page.locator("#experience-fit-toggle")
         fitToggle.clickComposeInMainList()
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
-        fitToggle.scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-fit-$suffix")
+        fitToggle.scrollComposeInMainList()
+    }
+
+    private fun showConstraints() {
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
+        page.locator("#experience-admission-budget").scrollComposeInMainList()
         page.fillCompose("Admission budget (whole amount)", "20", testTagOverride = "experience-admission-budget")
         val priceFit = page.locator("#experience-price-fit-result")
         assertThat(priceFit).containsText("Not enough verified data")
-        priceFit.scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-fit-constraints-$suffix")
-        fitToggle.clickComposeInMainList()
+        priceFit.scrollComposeInMainList()
+    }
+
+    private fun showCalendar() {
+        page.locator("#experience-fit-toggle").clickComposeInMainList()
 
         page.locator("#place-experience-notes-toggle").clickComposeInMainList()
         assertThat(page.locator("#place-experience-pro-tip")).isVisible()
@@ -84,14 +119,15 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
-        calendar.scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-calendar-$suffix")
+        calendar.scrollComposeInMainList()
+    }
 
-        page.navigate("$webBaseUrl#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
+    private fun showHours() {
+
+        page.navigate("$webBaseUrl/#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
         val hours = page.locator("#experience-hour-windows")
         assertThat(hours).containsText("09:00–10:00")
-        hours.scrollIntoViewIfNeeded()
-        captureEvidence("place-experience-hours-$suffix")
+        hours.scrollComposeInMainList()
     }
 
     private fun openColosseumAndVerifyGuide() {
@@ -115,7 +151,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
             { it.url().endsWith("/api/v1/places/$id/experience") && it.request().method() == "GET" },
             { detail.clickComposeInMainList() },
         )
-        assertTrue(response.ok(), "Expected 200 experience guide for canonical attraction $search ($id), got ${response.status()}")
+        assertTrue(response.status() == 200, "Expected 200 experience guide for canonical attraction $search ($id), got ${response.status()}")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
 
         val card = page.locator("#place-experience-card")

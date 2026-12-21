@@ -343,10 +343,11 @@ class EntityDetailApiIntegrationTest {
         for (slug in listOf(parent, "jungfrau", "jungfraujoch")) {
             assertEquals(204, guide(slug).statusCode(), slug)
         }
-        for (slug in listOf(upper, "jungfraujoch")) {
-            assertTrue(card(slug).path("publishedScore").isObject, slug)
-        }
-        for (slug in listOf(parent, lower, "jungfrau")) {
+        fun wow(slug: String) = card(slug).path("publishedScore").path("score").path("wow").asInt()
+        assertEquals(931, wow("jungfraujoch"))
+        assertEquals(929, wow("jungfrau"))
+        assertTrue(card(upper).path("publishedScore").isObject)
+        for (slug in listOf(parent, lower)) {
             assertFalse(card(slug).path("publishedScore").isObject, slug)
         }
         val upperId = sights.getValue(upper).geoEntityId

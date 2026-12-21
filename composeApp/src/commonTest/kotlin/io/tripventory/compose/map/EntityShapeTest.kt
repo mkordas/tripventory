@@ -2,6 +2,7 @@ package io.tripventory.compose.map
 
 import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.api.GeoPointDto
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -74,6 +75,29 @@ class EntityShapeTest {
         assertNull(shape.singleLandmarkAnchor())
         assertTrue(shape.all.maxOf { it.longitude } - shape.all.minOf { it.longitude } <= 11.0)
         assertFits(shape, shape.fitViewport(318f, 180f, attractionContext = true), 318f, 180f)
+    }
+
+    @Test
+    fun `single attractions frame their local area on both card widths`() {
+        val shape = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(46.5475, 7.9853))))
+        for ((width, height) in listOf(318f to 168f, 430f to 248f)) {
+            val view = shape.fitViewport(width, height, attractionContext = true)
+            assertFits(shape, view, width, height)
+            fun x(lon: Double) = WorldMapProjection.projectUnwrapped(lon, 46.5475).first * width * view.zoom + view.translateX
+            assertTrue(x(8.25) in 0f..width)
+            assertTrue(x(10.0) > width)
+        }
+    }
+
+    @Test
+    fun `local labels use active neighbours on the same turn of the world`() {
+        val anchor = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(0.0, 179.8)))).points.single()
+        fun entry(id: String, lon: Double) = PlaceSnapshotEntryDto(id, "ATTRACTION", id, latitude = 0.0, longitude = lon)
+        val entries = listOf(entry("self", 179.8), entry("across", -179.9), entry("far", 12.0),
+            entry("old", 179.7).copy(lifecycleStatus = "RETIRED"), entry("invalid", 180.1))
+        val label = nearbyLandmarks(entries, anchor, "self").single()
+        assertEquals("across", label.name)
+        assertEquals(0.3, label.lon - anchor.longitude, 0.00001)
     }
 
     private fun assertFits(shape: EntityShape, viewport: FlightRouteViewport, width: Float, height: Float) {
