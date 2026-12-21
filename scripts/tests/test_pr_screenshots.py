@@ -460,6 +460,9 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
         self.assertEqual(set(ids) - set(checkpoints), set(), "Registered views without a capture")
         self.assertEqual(set(checkpoints) - set(ids), set(), "Capture checkpoints missing from registry")
+        # The fast preflight also checks what the actual renderer can select. A literal
+        # inside an ordinary helper passes the source inventory but has no JUnit owner.
+        screens.filters_from_owners(screens.scenario_owners(root), ids)
 
 if __name__ == "__main__":
     unittest.main()
