@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "productivity-20261221T141800Z-benchmark-scope",
-      "key": "new:agent-productivity",
-      "operation": "Create draft documenting unmeasured benchmark scope",
-      "expectedHead": "a2aa159234ae1b2a940e271a68d96ef9f3188a52",
-      "baseHead": "a2aa159234ae1b2a940e271a68d96ef9f3188a52",
-      "acquiredAt": "2026-12-21T14:19:11.770Z",
-      "leaseUntil": "2026-12-21T14:39:11.770Z"
-    }
-  }
+  "leases": {}
 }
