@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync": {
-      "owner": "backlog-sync-20261221-1308",
-      "key": "new:backlog-sync",
-      "operation": "Create scope-limited Experience Intelligence research routing",
-      "expectedHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "acquiredAt": "2026-12-21T12:10:44.891Z",
-      "leaseUntil": "2026-12-21T12:30:44.891Z"
-    }
-  }
+  "leases": {}
 }
