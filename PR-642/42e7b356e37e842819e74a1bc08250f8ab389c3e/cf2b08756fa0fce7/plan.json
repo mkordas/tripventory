@@ -1,0 +1,16 @@
+{
+  "pr": 642,
+  "head": "42e7b356e37e842819e74a1bc08250f8ab389c3e",
+  "revision": "42e7b356e37e842819e74a1bc08250f8ab389c3e",
+  "spec": "explore-undo-filters-phone, explore-undo-filters-wide",
+  "views": [
+    "explore-undo-filters-phone",
+    "explore-undo-filters-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-undo-filters-phone": "mobile",
+    "explore-undo-filters-wide": "desktop"
+  },
+  "key": "cf2b08756fa0fce7"
+}
