@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:552": {
+      "owner": "dot-owner-all-pr-0902-552",
+      "key": "pr:552",
+      "operation": "reconcile-current-status-and-historical-ci",
+      "expectedHead": "27909b08254f7f662d7e9bf869c9072967251b67",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:11:18.999Z",
+      "leaseUntil": "2026-12-21T08:31:18.999Z"
+    }
+  }
 }
