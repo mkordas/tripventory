@@ -3901,12 +3901,12 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*Score*'`.
 
 ### TV-1035 - Add the Experience Intelligence catalogue and read API
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: backend-places/experience, shared-domain/experience
+**IMPLEMENTED** · Low · M · P1 · Depends: none · Lanes: backend-places/experience, shared-domain/experience
 - **Run:** code · Why: a strict static loader and one read endpoint; file, grammar, failures, endpoint and DTO are pinned.
 - **Contract:** [Travel intelligence — Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
-- **Spec:** Implement the contract exactly, including the shard layout: the loader reads every `catalogue/experience/*.tsv` and every `experience-i18n/<shard>/` directory. Seed the anchors into `anchors.tsv`. Seed only those that have an ACTIVE canonical attraction from `rating-anchors-v04.tsv` evidence, citing only facts stated in their sources.
-- **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); each loader failure in the contract has a negative test; `204` for a place without data; seven-locale key parity.
-- **Verify:** `scripts/check.sh backend '*Experience*'`; `scripts/check.sh shared '*Experience*'`.
+- **Spec:** Implemented as the v2 sharded profile + 22-factor engine (`ExperienceCatalogue`, `ExperienceService`, `PlaceExperienceController`, `ExperienceApiModels`, `ExperienceDomain`), automatic classpath shard discovery requiring `anchors`, canonical `experience-identities.tsv` binding, 10-attraction verified `anchors` shard with 29 factors across all 7 locales, and `scripts/validate-experience-intelligence.py`.
+- **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); negative tests for loader failures; `204` for a place without fresh data; seven-locale key parity.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py && scripts/check.sh backend '*Experience*' && scripts/check.sh shared '*Experience*'`.
 
 ### TV-1079 - Add the incremental catalogue translation tool and its checks
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: scripts/i18n, docs/i18n
@@ -3929,76 +3929,213 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py`; `python3 scripts/i18n/catalogue_i18n.py --check`.
 
 ### TV-1036 - Research Experience Intelligence for the Top Sights 1–60
-**PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060
+**PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060, file/experience-identities
 - **Run:** research · Needs: web-research · Why: discover and read place-specific evidence, then apply editorial judgement without inventing fields.
-- **Spec:** Fill the contract fields for the first 60 places of the Top Sights collection order, one source per non-empty field, `verified_on` = research date. Leave unknown fields empty. Write localized keys in English, then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`, so only this batch's keys change. Write only this batch's shard, named after its lane (`catalogue/experience/top-001-060.tsv` and `catalogue/experience-i18n/top-001-060/`); later batches follow the same rule with their own lane name.
+- **Spec:** Fill the v2 Experience Intelligence contract for the first 60 places of the Top Sights collection order (skipping places already covered in `anchors.tsv`), citing primary authority URLs per non-empty row with `verified_on` = research date. Leave unknown/unverified fields empty. Write localized keys in English (`<= 140` code points), then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`. Write only this batch's v2 shard triplet (`catalogue/experience/<lane>.tsv`, `catalogue/experience-factors/<lane>.tsv`, `catalogue/experience-i18n/<lane>/`) plus new canonical UUID bindings in `catalogue/experience-identities.tsv`. Automatic shard discovery loads the new shard with no Kotlin edit.
 - **Evidence:** Before claim, pass the full web-research client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) with three examples and no pre-supplied URLs. Use assigned sights first; if only one or two remain, use all of them and supplement from the same collection for preflight only. If the assigned range is empty, record the empty range and stop without claiming or researching it. Open evidence for the exact attraction and visitor state; prioritize operators or managing authorities for access, booking, closures, and photography rules. Keep unconfirmed or inaccessible fields empty. A snippet, nearby attraction, or idealized condition is not evidence. These rules apply to every shard.
 - **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
-- **Verify:** `scripts/check.sh backend '*Experience*'`.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
-**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1038 - Show "Plan your visit" on place detail
-**PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide, file/travel-data-api, file/entity-card
+**IMPLEMENTED** · Low · M · P1 · Depends: TV-1035 · Lanes: compose-ui/explore/place-visit-guide, file/travel-data-api, file/entity-card
 - **Run:** code · Why: one existing card over a pinned DTO, ordered nullable rows and fixture states; no new visual direction.
-- **Contract:** [Travel intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence); start after #344 if it still edits the place sheet.
-- **Spec:** Add `suspend fun experienceGuide(entityId: String): ExperienceGuideDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, HTTP implementation `204` → `null`). `EntityDetailPage` calls it in the same `LaunchedEffect` after `api.entityDetail`. A failed call hides the section, like the rest of the online-only detail; there is no new cache. Add one collapsed card titled "Plan your visit", directly below the place header. Its rows, in order, each hidden when null:
-  - best months, as localized month names ("Apr–May, Sep–Oct")
-  - best time of day
-  - typical visit length ("1–2 h")
-  - the signature moment and its conditions
-  - booking ("Booking required")
-  - access icons with text labels
-  Source links and "Checked <month year>" go in a details disclosure. Reuse the card and row components of the place sheet; no new colours.
-- **Accept:** Acropolis and Changi fixtures render; a place without data shows nothing; seven locales; 200% text.
-- **Verify:** `scripts/check.sh composeApp '*Place*'`; registered place-detail capture.
+- **Contract:** [Travel intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Implemented `TravelDataApi.experienceGuide`, `UiTextExperience`, 69 concise gender-neutral `experience.*` keys in all 7 locales (reusing `strings.shortMonthName`), `SightScoreProfile` intrinsic-vs-realistic reality split (`>= 1.2` pt friction note), `PlaceExperienceCard` (non-color polarity markers, 48 dp toggles, focus release), `EntityDetailPage` integration, unit tests, `PlaceExperienceWebE2ETest`, and registered screenshot view `place-experience-guide`.
+- **Accept:** Seeded Colosseum renders; a place without data shows nothing; seven locales; phone clearance verified above fixed nav.
+- **Verify:** `scripts/check.sh composeApp '*PlaceExperience*' && scripts/check.sh composeApp UiStringsTest`.
+
+### TV-1170 - Add compact ExperienceSummaryDto to offline place snapshots and ExploreIndex
+**PLANNED** · Low · M · P1 · Depends: TV-1035 · Lanes: shared-domain/explore-experience-snapshot, backend-places/snapshot-experience
+- **Run:** code · Why: projects existing `ExperienceGuideDto.toCompactSummary()` into the existing snapshot DTO and client-side filter index with zero new endpoints or prose.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add nullable `val experience: ExperienceSummaryDto? = null` to `PlaceExploreMetadataDto` (backwards-compatible default so older snapshots deserialize cleanly). In the place-snapshot builder, attach `source.buildGuide(entityId, "en", today)?.toCompactSummary()` only for `ACTIVE` `ATTRACTION` rows with fresh data. Extend `ExploreIndex` with pure client-side predicates: `bestInMonth(month: Int)`, `detourLevels: Set<DetourWorthiness>`, `stepFreeOnly: Boolean`, `excludeHighCrowdRisk: Boolean`. Do not serialize prose or URLs into the offline snapshot.
+- **Edge cases:** Unknown (`experience == null`) is never matched by positive filters (`bestInMonth`, `stepFreeOnly`, `detourLevels`) and never falsely penalized by `excludeHighCrowdRisk` unless explicitly excluded. Check snapshot size budget stays well under existing caps.
+- **Accept:** Older snapshots without `experience` decode to `null`; month wrap-around (`11..2`) matches Jan/Feb/Nov/Dec; unit tests cover unknown/null semantics and size overhead.
+- **Verify:** `scripts/check.sh shared '*ExploreIndex*' && scripts/check.sh backend '*PlaceSnapshot*'`.
+
+### TV-1171 - Add Seasonal Discovery and Experience filters to Explore
+**PLANNED** · Low · M · P1 · Depends: TV-1170 · Lanes: compose-ui/explore/experience-filters
+- **Run:** ui-lite · Why: wires pinned `ExploreIndex` predicates into existing Explore filter chips across 7 locales; requires screenshot check on phone and wide viewports.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add a compact *Seasonal & Visit* filter strip in Explore reusing existing chip components: *Best in `<month>`* (defaults to current month, tap-only month picker reusing `strings.shortMonthName`), *Worth a journey / Major detour*, *Step-free*, and *Avoid peak crowds*. Add 7-locale keys in `i18n/*.properties` and `UiTextExperience.kt`. Register screenshot view `explore-experience-filters`.
+- **Edge cases:** Empty result state when no loaded attraction matches a filter offers a single 48 dp *Reset filters* action; call `clearFocus(force = true)` before collapsing chips on Compose Web; verify 200% text scaling.
+- **Accept:** Selecting month `1` surfaces wrap-around `11..2` attractions (e.g. Dholavira); unknown records never appear under `Step-free` or `Best in <month>`; Playwright smoke passes with phone clearance above fixed nav.
+- **Verify:** `scripts/check.sh composeApp UiStringsTest && scripts/check.sh composeApp '*Explore*'` plus registered `explore-experience-filters` capture.
+
+### TV-1172 - Show compact Experience Intelligence preview pills on Explore cards and map pins
+**PLANNED** · Low · S · P1 · Depends: TV-1170 · Lanes: compose-ui/explore/place-preview-experience
+- **Run:** ui-lite · Why: renders existing `ExperienceSummaryDto` fields as compact semantic pills inside existing `ExplorePlaceList` and marker preview cards.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** On `ExplorePlaceList` cards and map marker preview sheets, show at most 2 compact pills derived strictly from `PlaceExploreMetadataDto.experience`: detour badge (`WORLD_JOURNEY` / `MAJOR_DETOUR`), *Book ahead* (`advanceBookingRequired`), *Crowded peak* (`highCrowdRisk`), or *Best now* when the current UTC month is in `bestMonthsMask`. Use existing `TripventorySemanticColors` and non-color labels; hide entirely when `experience == null`.
+- **Edge cases:** Keep row height bounded and wrap cleanly at 200% text scale and 390 px width; never show raw enum names or `UNKNOWN`.
+- **Accept:** Seeded attractions show matching pills; unseeded attractions are visually unchanged; Playwright smoke verifies desktop and phone preview cards.
+- **Verify:** `scripts/check.sh composeApp '*Explore*'` plus registered preview screenshot capture.
+
+### TV-1173 - Add Personal Experience Fit lens to Place Detail and Top Sights
+**PLANNED** · Low · M · P2 · Depends: TV-1038 · Lanes: compose-ui/explore/personal-experience-fit
+- **Run:** ui-lite · Why: displays existing `ExperienceFitEvaluator` output in a compact selectable lens without changing universal `SightScore` or rankings.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add a collapsible *How it fits you* preset selector (`TravelerInterestPreset` chips: `SPECTACLE_FIRST`, `RARE_AND_UNIQUE`, `DEEP_STORY`, `CALM_ATMOSPHERE`, `SMOOTH_LOGISTICS`, `EASY_ACCESS`) inside `PlaceExperienceCard` / Top Sights detail header. Show the computed `personalScoreTenths` beside a clear *Universal score unchanged* caption plus matching fresh `advisories` from `ExperienceFitEvaluator.evaluate`. Add 7-locale preset labels in `UiTextExperience.kt` and `i18n/*.properties`.
+- **Edge cases:** Selecting a preset must never re-sort the official ranking or alter stored scores; when `score == null` show matching advisories only without inventing a number; call `clearFocus(force = true)` when clearing a preset.
+- **Accept:** All 6 presets render localized labels, personal tenths match `:shared` unit tests, and universal `SightScore` badge never changes.
+- **Verify:** `scripts/check.sh shared '*Experience*' && scripts/check.sh composeApp '*PlaceExperience*'`.
+
+### TV-1174 - Add Experience Variants shard loader, DTOs, and validator support
+**PLANNED** · Low · M · P2 · Depends: TV-1035 · Lanes: shared-domain/experience-variants, backend-places/experience-variants
+- **Run:** code · Why: extends the existing v2 sharded TSV pattern and validator with an optional `experience-variants` table pinned by exact enum and columns.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add `ExperienceVariantKind` (`EXTERIOR_VIEW`, `STANDARD_ENTRY`, `SUMMIT_OR_CLIMB`, `SPECIAL_ACCESS`, `EXTENDED_ROUTE`) and `ExperienceVariantDto(kind, label, typicalDuration, advanceBookingRequired, guideRequired, sourceUrls, verifiedOn, stale)` to `ExperienceApiModels.kt`, plus optional `val variants: List<ExperienceVariantDto> = emptyList()` on `ExperienceGuideDto`. Load optional `catalogue/experience-variants/<shard>.tsv` (`place_key`, `variant_kind`, `label_key`, `typical_duration_min`, `booking_required`, `guide_required`, `source`, `verified_on`; 24-month freshness) via `ExperienceCatalogue` and validate in `scripts/validate-experience-intelligence.py`. Seed 4 verified anchor examples (e.g. Trevi Fountain exterior vs basin entry, Colosseum standard vs arena/underground, Eiffel Tower stairs/2nd floor vs summit, Skocjan Caves short vs full route).
+- **Edge cases:** Missing variant shard is valid (empty list, never an error); duplicate `(place_key, variant_kind)` fails build validation; unknown `booking_required` / `guide_required` cells stay empty (`null`), never `false`.
+- **Accept:** Existing shards stay valid unchanged; negative tests cover bad enum, bad duration, duplicate variant, and missing locale key; `validate-experience-intelligence.py` passes.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py && scripts/check.sh backend '*Experience*' && scripts/check.sh shared '*Experience*'`.
+
+### TV-1175 - Render Experience Variants comparison rows inside PlaceExperienceCard
+**PLANNED** · Low · S · P2 · Depends: TV-1174 · Lanes: compose-ui/explore/place-visit-guide
+- **Run:** ui-lite · Why: displays optional `variants` list inside the existing `PlaceExperienceCard` using pinned rows and formatting helpers.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** When `guide.variants` has fresh entries, render a compact *Ways to experience it* sub-block in `PlaceExperienceCard` showing localized variant kind, label, duration (`formatDurationRange`), and booking/guide tags only when non-null. Hide completely when empty or all stale. Add 7-locale keys for `ExperienceVariantKind`.
+- **Edge cases:** Never imply a variant unlocks a separate `GeoEntity` or extra TP; verify clean wrapping at 390 px and 200% text scale.
+- **Accept:** Trevi Fountain and Colosseum render distinct variants; attractions without variants are unchanged; Playwright smoke checks visibility and wrapping.
+- **Verify:** `scripts/check.sh composeApp '*PlaceExperience*' && scripts/check.sh composeApp UiStringsTest`.
+
+### TV-1176 - Add Smart Alternatives shard loader, DTOs, and canonical resolver
+**PLANNED** · Low · M · P2 · Depends: TV-1035 · Lanes: shared-domain/experience-alternatives, backend-places/experience-alternatives
+- **Run:** code · Why: reuses the canonical UUID binding and shard validator pattern for an optional attraction-to-attraction backup table.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add `AlternativeReason` (`LOWER_CROWDS`, `BETTER_VALUE`, `EASIER_BOOKING`, `OFF_SEASON_BACKUP`, `STEP_FREE_OPTION`) and `ExperienceAlternativeDto(targetAttractionId, targetName, reason, note, sourceUrls, verifiedOn, stale)` to `ExperienceApiModels.kt`, plus optional `val alternatives: List<ExperienceAlternativeDto> = emptyList()` on `ExperienceGuideDto`. Load optional `catalogue/experience-alternatives/<shard>.tsv` (`place_key`, `alternative_place_key`, `reason`, `note_key`, `source`, `verified_on`; 24-month freshness), resolve `alternative_place_key` to an `ACTIVE` `ATTRACTION` via `experience-identities.tsv` and indexed `geo_entity` PK batch lookup, and forbid self-links and duplicate `(place_key, alternative_place_key)` pairs.
+- **Edge cases:** If a target entity is no longer `ACTIVE`, omit that alternative silently rather than returning a broken link; missing alternative shard yields empty list.
+- **Accept:** Negative tests reject self-links, duplicates, missing `note_key`, and non-HTTPS sources; integration test confirms target name resolves from `geo_entity`.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py && scripts/check.sh backend '*Experience*'`.
+
+### TV-1177 - Show explorable Smart Alternatives chips in PlaceExperienceCard
+**PLANNED** · Low · S · P2 · Depends: TV-1176 · Lanes: compose-ui/explore/place-visit-guide, file/entity-card
+- **Run:** ui-lite · Why: reuses existing `PlaceChips` navigation pattern inside `PlaceExperienceCard` to open canonical backup attractions.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Pass `onOpenEntity` into `PlaceExperienceCard` from `EntityDetailPage`. When fresh `guide.alternatives` is non-empty, render a *Smart alternatives* row using explorable chips (`targetName` + localized `AlternativeReason` + optional short `note`) that navigate to `#/explore/<targetAttractionId>`. Hide when empty.
+- **Edge cases:** Clear focus before navigating away; chips remain >= 48 dp touch height and wrap cleanly on phones.
+- **Accept:** Clicking an alternative chip navigates to its canonical place detail card; empty list hides the section; 7 locales verified.
+- **Verify:** `scripts/check.sh composeApp '*PlaceExperience*' && scripts/check.sh composeApp UiStringsTest`.
+
+### TV-1178 - Add Trip and Collection Seasonal Timing Assistant
+**PLANNED** · Low · M · P2 · Depends: TV-1170 · Lanes: compose-ui/collections/timing-assistant, shared-domain/trip-timing
+- **Run:** ui-lite · Why: composes existing `MonthWindow.assessVisitMonths` over `Want` sets, Collections, and dated Road Trips with zero route planning or mutation.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add pure `:shared` `TripTimingAdvisor` returning per-place `SeasonTimingVerdict` (`PEAK_WINDOW`, `AVOID_WINDOW`, `MIXED_CAUTION`, `NEUTRAL`, `UNKNOWN`) and a compact *Best overlapping months* summary across a set of `ExperienceSummaryDto`s for an optional selected month or dated trip span. Surface one read-only summary strip in Collection detail and Road Trip detail screens listing only confirmed `AVOID_WINDOW` / `MIXED_CAUTION` warnings and `PEAK_WINDOW` highlights, explicitly noting how many items have unknown timing. No automatic itinerary reordering or route navigation.
+- **Edge cases:** Collections where all places lack experience summaries show nothing (no alarming zero warning); wrap-around date ranges (`Dec–Jan`) evaluate both months accurately.
+- **Accept:** Pure `:shared` tests cover peak/avoid/mixed/unknown/wrap-around cases; Collection UI renders concise warnings above phone bottom nav.
+- **Verify:** `scripts/check.sh shared '*Timing*' && scripts/check.sh composeApp UiStringsTest`.
+
+### TV-1179 - Link Attraction Achievement items to high-severity visit conditions
+**PLANNED** · Low · S · P2 · Depends: TV-1038 · Lanes: compose-ui/explore/achievement-experience-hint
+- **Run:** code · Why: wires already-loaded `experienceGuide` fresh factors into one quiet hint line on `AttractionAchievementChecklist` without duplicating data or predicates.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Pass optional `experienceGuide: ExperienceGuideDto?` from `EntityDetailPage` to `AttractionAchievementChecklist`. When any fresh factor in `{RESERVATION_DEMAND, TIME_LIMIT_INSIDE, PHYSICAL_DEMAND, ALTITUDE_EXPOSURE, GUIDE_POLICY, RENOVATION_CLOSURE}` has severity `HIGH` or `CRITICAL` (and polarity != `ENHANCES`), display one compact clickable prep line reusing `UiTextExperience.factorKey` that scrolls to or points at *Plan your visit*. Never alter achievement eligibility, confirmation rules, or TP.
+- **Edge cases:** Null or all-stale guides render zero extra chrome; `ENHANCES` factors never trigger a warning hint.
+- **Accept:** Unit test verifies exact filtering rule; Colosseum / Skocjan fixtures trigger appropriate prep line; unseeded attractions are unchanged.
+- **Verify:** `scripts/check.sh composeApp '*Achievement*' && scripts/check.sh composeApp '*PlaceExperience*'`.
+
+### TV-1180 - Wire Experience validator into check-changed.sh and add expiry/coverage CLI
+**PLANNED** · Low · S · P1 · Depends: TV-1035 · Lanes: scripts/experience-validator, ops/experience-ci
+- **Run:** ops · Why: connects existing `scripts/validate-experience-intelligence.py` to CI hooks and adds read-only expiry/milestone flags.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add `--expiring-within-days <N>` (lists profile and factor rows whose freshness expires within `N` days, sorted soonest first) and `--coverage-target` (compares verified counts against `world-icons-250.tsv` and total rated attractions across continents and categories) to `scripts/validate-experience-intelligence.py`. Invoke `validate-experience-intelligence.py` in `scripts/check-changed.sh` whenever `catalogue/experience*` or `scripts/validate-experience-intelligence.py` changes.
+- **Edge cases:** Exit `0` when all valid even if coverage is below target (reporting mode, not a hard block on small batches); exit `1` on any schema, parity, or future-date error; add unit tests for `--expiring-within-days`.
+- **Accept:** `check-changed.sh` runs the validator on simulated shard edits; unit tests pass deterministically with a pinned `--today` date.
+- **Verify:** `python3 -m unittest scripts/tests/test_validate_experience_intelligence.py && python3 scripts/validate-experience-intelligence.py --summary`.
+
+### TV-1181 - Add read-only CC0 Wikidata/UNESCO candidate worksheet generator
+**PLANNED** · Low · M · P2 · Depends: TV-1180 · Lanes: scripts/experience-bootstrap, docs/data-sources/experience
+- **Run:** code · Needs: web · Why: generates reviewable staging worksheets from CC0/open structured feeds with zero auto-merge into production shards.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Add `scripts/bootstrap-experience-candidates.py` (offline fixture-testable, read-only toward `catalogue/experience*`) that joins `sets/unesco-sites.tsv`, curated set TSVs, and optional Wikidata JSON dumps (`CC0`) to emit a research worksheet listing unseeded attractions prioritized by continent/category gap, official website property (`P856`), coordinates, and missing primary-source URLs. Record source licensing boundaries (CC0 Wikidata vs primary operator facts vs prohibited copyrighted guide scraping) in `docs/data-sources/experience-sources.md`. Never write directly into `catalogue/experience/*.tsv`.
+- **Edge cases:** Missing `P856` stays blank (never synthesized search URLs); outputs deterministic sorted TSV for repeatable diffs.
+- **Accept:** Unit test with synthetic Wikidata JSON verifies deterministic worksheet output and zero mutations to `catalogue/`; licensing doc covers CC0, UNESCO, and operator terms.
+- **Verify:** `python3 -m unittest discover -s scripts/tests -p 'test_bootstrap_experience*.py'`.
+
+### TV-1182 - Research Experience Intelligence for 50 global Peaks, Volcanoes & Mountains
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-peaks-01, file/experience-identities
+- **Run:** research · Needs: web-research · Why: balances non-urban alpine/volcanic coverage using primary park/mountaineering authority sources and editorial judgement.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/peaks-volcanoes.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-peaks-01` plus `experience-identities.tsv` bindings. Prioritize `WEATHER_VISIBILITY`, `ALTITUDE_EXPOSURE`, `PHYSICAL_DEMAND`, `SEASONAL_VARIABILITY`, and permit/reservation factors from official park or forestry authorities.
+- **Accept:** Validator green; `catalogue_i18n.py --check` green; 10-row source spot check and sampled translation review recorded.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
+
+### TV-1183 - Research Experience Intelligence for 50 global Waterfalls, Caves & Deserts
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-water-caves-01, file/experience-identities
+- **Run:** research · Needs: web-research · Why: captures hydrological seasonality, mist/visibility, guided-cave rules, and extreme-heat avoidance from primary authorities.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/waterfalls-caves-deserts.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-water-caves-01` plus `experience-identities.tsv` bindings. Emphasize `avoid_months`, `SEASONAL_VARIABILITY`, `GUIDE_POLICY`, `PHOTO_DRONE_POLICY`, and `SAFETY_LOGISTICS`.
+- **Accept:** As TV-1182.
+- **Verify:** As TV-1182.
+
+### TV-1184 - Research Experience Intelligence for 50 global National Parks, Wildlife & Islands
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-parks-01, file/experience-identities
+- **Run:** research · Needs: web-research · Why: fills wildlife encounter probability, access/permit caps, and wet/dry season timing across continents.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/national-parks.tsv` and `catalogue/sets/islands.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-parks-01` plus `experience-identities.tsv` bindings. Emphasize `WILDLIFE_PROBABILITY`, `AVAILABILITY_CAP`, `TRANSPORT_REACHABILITY`, `VALUE_FOR_MONEY`, and `RESERVATION_DEMAND`.
+- **Accept:** As TV-1182.
+- **Verify:** As TV-1182.
+
+### TV-1185 - Research Experience Intelligence for 60 flagship non-European Cultural & UNESCO icons
+**PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/world-cultural-01, file/experience-identities
+- **Run:** research · Needs: web-research · Why: eliminates European seed skew early by prioritizing Asia, Africa, Americas, Oceania, and Middle East landmarks.
+- **Spec:** Follow TV-1036 rules for 60 canonical `ACTIVE` attractions outside Europe from `world-icons-250.tsv` and `unesco-sites.tsv` (skipping `anchors.tsv`), writing shard triplet `world-cultural-01` plus `experience-identities.tsv` bindings. Target balanced coverage across at least 4 continents and include religious-site dress/closure days, drone rules, and local-vs-foreign fee/value signals where officially stated.
+- **Accept:** Validator reports `>= 4` continents added and green i18n checks; 10-row source spot check recorded.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py --summary && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
+
+### TV-1186 - Re-verify expiring 12-month closure and 24-month operational factors
+**PLANNED** · Low · S · P2 · Depends: TV-1180, TV-1036 · Lanes: data/experience/anchors, data/experience/top-001-060
+- **Run:** verify · Why: checks named primary operator URLs for rows flagged by `--expiring-within-days 60` and updates `verified_on` or removes outdated details; no new editorial judgement.
+- **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
+- **Spec:** Run `python3 scripts/validate-experience-intelligence.py --expiring-within-days 60`, re-open each listed primary operator URL, update changed fee/booking/closure rows (with 7-locale updates via `catalogue_i18n.py` only for changed keys), and bump `verified_on` strictly for facts confirmed on the page. If a page is unreachable or removed, leave the row unchanged so it ages cleanly to `stale = true`.
+- **Accept:** Every updated row has an exact checked date and reachable `https://` official URL; `validate-experience-intelligence.py` and `catalogue_i18n.py --check` pass.
+- **Verify:** `python3 scripts/validate-experience-intelligence.py --expiring-within-days 60 && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
 ### TV-1040 - Add the Airport Knowledge Engine fact store and read API
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: backend-airports/knowledge, shared-domain/airport-knowledge
