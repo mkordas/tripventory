@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-intelligence": {
-      "owner": "defect-prevention-20261221-1236",
-      "key": "new:defect-intelligence",
-      "operation": "Create draft correcting screenshot overflow diagnosis",
-      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:39:56.589Z",
-      "leaseUntil": "2026-12-21T11:59:56.589Z"
-    }
-  }
+  "leases": {}
 }
