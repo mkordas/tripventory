@@ -1,0 +1,24 @@
+{
+  "pr": 509,
+  "head": "97d68aa4833ac1fc30d8f1d884abe0f3f6735b06",
+  "revision": "97d68aa4833ac1fc30d8f1d884abe0f3f6735b06",
+  "spec": "airport-estimate-wide, airport-estimate-phone, airport-card-wide, airport-card-phone, rarest-airport-expanded-phone, airport-verified-phone",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "rarest-airport-expanded-phone",
+    "airport-verified-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "rarest-airport-expanded-phone": "mobile"
+  },
+  "key": "d528657f6c20c4e0"
+}
