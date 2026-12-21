@@ -419,7 +419,7 @@ abstract class WebE2ESupport {
         )
         locator("#flight-history-header").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )

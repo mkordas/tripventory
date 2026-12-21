@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.AriaRole
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,6 +14,61 @@ import java.util.regex.Pattern
 
 /** Screenshots and interaction checks for recovery states, not just loaded lists. */
 class FlightRecoveryWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `Overview replaces catalogue loading with settled empty airport sets`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        val snapshotPath = "**/api/v1/airports/snapshot"
+        var pending: Route? = null
+        page.route(snapshotPath) { route -> pending = route }
+        try {
+            page.navigate("$webBaseUrl/#/overview")
+            val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+            val empty = page.getByText("No airport sets yet", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+            page.waitForCondition { pending != null }
+            assertThat(loading).isVisible()
+            assertThat(empty).hasCount(0)
+
+            val route = checkNotNull(pending)
+            val response = route.fetch()
+            assertEquals(200, response.status(), "The real airport fixture must load before testing its empty sets")
+            val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            // Keep a real, nonpolar active airport, but without traffic, special-approach traits or vaulted status.
+            val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
+            krakow.remove("annualPassengers")
+            krakow.remove("passengersYear")
+            krakow.add("aviationTraits", com.google.gson.JsonArray())
+            krakow.addProperty("isVaulted", false)
+            snapshot.add("airports", com.google.gson.JsonArray().apply { add(krakow) })
+            snapshot.addProperty("version", "overview-no-sets")
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+            pending = null
+
+            empty.waitFor()
+            assertThat(loading).hasCount(0)
+            empty.scrollComposeIntoView()
+            captureEvidence("airport-sets-empty-wide")
+
+            page.setViewportSize(390, 844)
+            // Reserve room for both the fixed Add to history action and the bottom navigation.
+            val phoneObstructionInset = 180.0
+            empty.scrollComposeIntoView(bottomInset = phoneObstructionInset)
+            assertThat(empty).isVisible()
+            val phoneCopy = checkNotNull(empty.boundingBox())
+            val phoneViewport = checkNotNull(page.viewportSize())
+            assertTrue(phoneCopy.y >= 0.0 && phoneCopy.y + phoneCopy.height <= phoneViewport.height - phoneObstructionInset,
+                "The settled copy must be fully above the phone action bar")
+            captureEvidence("airport-sets-empty-phone")
+        } finally {
+            pending?.resume()
+            page.unroute(snapshotPath)
+        }
+    }
+
     @Test
     @Tag("smoke")
     fun `Discovery Inbox shows the loaded ghost miniature for a nearby wonder`() = withFailureArtifact {
@@ -68,10 +124,16 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals("—", page.locator("#flight-history-total").textContent()?.trim())
         captureEvidence("flight-history-partial-phone")
 
-        unavailable = false
-        page.locator("#flight-history-retry").clickCompose()
+        val recovered = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+            {
+                unavailable = false
+                page.locator("#flight-history-retry").clickCompose()
+            },
+        )
+        assertTrue(recovered.ok(), "Retry must reload the missing date-only source successfully")
         page.locator("#flight-history-availability").waitFor(hidden())
-        assertEquals("1", page.locator("#flight-history-total").textContent()?.trim())
+        assertEquals("1 flight", page.locator("#flight-history-total").textContent()?.trim())
         page.locator("[id^='flight-item-']").first().waitFor()
     }
 
@@ -93,10 +155,22 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#flight-history-empty").count())
         captureEvidence("flight-history-unavailable-wide")
 
-        unavailable = false
-        page.locator("#flight-history-retry").clickCompose()
+        val timed = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights") },
+            {
+                val dateOnly = page.waitForResponse(
+                    { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+                    {
+                        unavailable = false
+                        page.locator("#flight-history-retry").clickCompose()
+                    },
+                )
+                assertTrue(dateOnly.ok(), "Retry must reload the date-only source")
+            },
+        )
+        assertTrue(timed.ok(), "Retry must reload the timed source before showing empty history")
         page.locator("#flight-history-empty").waitFor()
-        assertEquals("0", page.locator("#flight-history-total").textContent()?.trim())
+        assertEquals("0 flights", page.locator("#flight-history-total").textContent()?.trim())
     }
 
     @Test

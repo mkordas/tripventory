@@ -64,6 +64,15 @@ internal fun flightHistoryStateKind(flightCount: Int, availability: FlightHistor
         offline = availability == FlightHistoryAvailability.CACHED,
     )
 
+internal fun flightHistoryCountKey(count: Int, languageCode: String): String = when {
+    count == 1 -> UiTextAviation.FLIGHT_COUNT_ONE
+    languageCode == "pl" && count % 10 in 2..4 && count % 100 !in 12..14 -> UiTextAviation.FLIGHT_COUNT_FEW
+    else -> UiTextAviation.FLIGHT_COUNT_MANY
+}
+
+internal fun flightHistoryCountText(strings: UiStrings, count: Int): String =
+    strings.text(flightHistoryCountKey(count, strings.language.code), count)
+
 /** A non-ready history may still contain rows; its recovery notice is independent of content. */
 internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): String? = when (availability) {
     FlightHistoryAvailability.CACHED -> "flight.list.cached"
@@ -89,7 +98,7 @@ internal fun FlightHistoryHeader(
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val total: @Composable (Modifier) -> Unit = { modifier ->
-            Text(if (availability.hasKnownTotal) flights.size.toString() else "—", modifier = modifier.testTag("flight-history-total"),
+            Text(if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—", modifier = modifier.testTag("flight-history-total"),
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
         }
         val capture: @Composable () -> Unit = {
@@ -104,8 +113,8 @@ internal fun FlightHistoryHeader(
                     capture()
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    total(Modifier)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    total(Modifier.fillMaxWidth())
                     capture()
                 }
             }
