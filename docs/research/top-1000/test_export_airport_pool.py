@@ -92,7 +92,11 @@ class ExportAirportPoolTest(unittest.TestCase):
             self.assertEqual(4, len(text.splitlines()[4:]))
 
     def test_committed_pool_structure_and_order(self):
-        lines = [line for line in pool.OUTPUT.read_text(encoding="utf-8").splitlines() if not line.startswith("#")]
+        contents = pool.OUTPUT.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(pool.HEADER_LINE.rstrip(), contents[0])
+        self.assertRegex(contents[1], r"^# Snapshot [a-f0-9]{16} \([1-9][0-9]* airports\), SHA-256 [a-f0-9]{64}$")
+        date.fromisoformat(contents[2].removeprefix("# Exported on ").removesuffix("."))
+        lines = contents[3:]
         self.assertEqual(pool.HEADER, lines[0].split("\t"))
         rows = [line.split("\t") for line in lines[1:]]
         self.assertTrue(rows)
