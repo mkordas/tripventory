@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-review-2132-pr522",
+      "key": "pr:522",
+      "operation": "only expected Chromium 409 message",
+      "expectedHead": "adfb3e75f6b4d89ae8e3bd23c13ac571d23ef357",
+      "baseHead": "887e2e2e40ab875270960ad23bf93fd5717399e9",
+      "acquiredAt": "2026-12-21T20:33:28.003Z",
+      "leaseUntil": "2026-12-21T20:53:28.003Z"
+    }
+  }
 }
