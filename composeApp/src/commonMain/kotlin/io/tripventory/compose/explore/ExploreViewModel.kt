@@ -85,6 +85,7 @@ internal data class ExploreUiState(
     val sheetStop: ExploreSheetStop = ExploreSheetStop.HALF,
     val mapHidden: Boolean = false,
     val showUnmapped: Boolean = false,
+    val canUndoFilterClear: Boolean = false,
     val unescoBarVisible: Boolean = false,
     val cityLayerVisible: Boolean = false,
     val cityLayerPoints: List<ExploreCityPoint> = emptyList(),
@@ -139,6 +140,19 @@ internal class ExploreViewModel(val accountNamespace: String) {
     private var lastViewportSize: IntSize = IntSize.Zero
     private data class CameraBookmark(val center: GeoPoint, val zoom: Double, val wasOverview: Boolean)
 
+    private data class ClearedFilters(
+        val filter: ExploreFilter,
+        val systemSetScope: String?,
+        val unescoBarVisible: Boolean,
+        val dreamMapPreviousStatus: ExploreStatusFilter?,
+        val showUnmapped: Boolean,
+        val camera: CameraBookmark,
+        val preFilterCamera: CameraBookmark?,
+        val preSearchCamera: CameraBookmark?,
+        val pendingFilterFit: Boolean,
+    )
+
+    private var clearedFilters: ClearedFilters? = null
     private var preFilterCamera: CameraBookmark? = null
     private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
@@ -496,6 +510,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Changes the stable result order; distance uses the current map centre unless a richer origin is supplied. */
     fun setSort(sort: ExploreSort) {
+        if (sort != _uiState.value.query.sort && clearedFilters != null) {
+            clearedFilters = null
+            updateState { copy(canUndoFilterClear = false) }
+        }
         val active = _uiState.value.query.filter
         if (active.minimumScoreHundredths != null && active.minimumScoreDimension != sort.scoreDimension) {
             applyFilter({ copy(minimumScoreDimension = sort.scoreDimension) })
@@ -549,11 +567,48 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return true
     }
 
-    /** Clears every public filter and restores the camera saved before the first active filter. */
+    /** Clears active filters and remembers one previous filter state for an explicit undo. */
     fun clearFilters() {
+        val current = _uiState.value
+        if (!current.hasActiveFilters) return
+        val cleared = ClearedFilters(
+            current.query.filter, current.systemSetScope, current.unescoBarVisible,
+            current.dreamMapPreviousStatus, current.showUnmapped, cameraBookmark(),
+            preFilterCamera, preSearchCamera, pendingFilterFit,
+        )
         applyFilter({ ExploreFilter() }) {
-            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false)
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, canUndoFilterClear = true)
         }
+        clearedFilters = cleared
+    }
+
+    /** Restores only filter-owned fields on the current catalogue/account; never replays old data. */
+    fun undoFilterClear(): String? {
+        val cleared = clearedFilters ?: return null
+        clearedFilters = null
+        preFilterCamera = cleared.preFilterCamera
+        preSearchCamera = cleared.preSearchCamera
+        pendingFilterFit = cleared.pendingFilterFit
+        camera.moveTo(cleared.camera.center, cleared.camera.zoom)
+        updateState {
+            copy(
+                query = query.copy(filter = cleared.filter, bounds = camera.visibleBounds),
+                zoom = camera.integerZoom,
+                systemSetScope = cleared.systemSetScope,
+                systemSetMemberFilter = when {
+                    cleared.systemSetScope == null -> SetMemberFilter.ALL
+                    cleared.filter.status == ExploreStatusFilter.BEEN -> SetMemberFilter.COLLECTED
+                    cleared.filter.status == ExploreStatusFilter.NOT_BEEN -> SetMemberFilter.MISSING
+                    else -> SetMemberFilter.ALL
+                },
+                unescoBarVisible = cleared.unescoBarVisible,
+                dreamMapPreviousStatus = cleared.dreamMapPreviousStatus,
+                showUnmapped = cleared.showUnmapped,
+                overlapCluster = null,
+                canUndoFilterClear = false,
+            )
+        }
+        return cleared.filter.queryText.orEmpty()
     }
 
     /** Keeps the active filters and searches the full curated catalogue, including unmapped places. */
@@ -596,6 +651,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
     ) {
         val previous = _uiState.value
         val nextFilter = previous.query.filter.filterTransform()
+        val invalidatesUndo = clearedFilters != null && nextFilter != previous.query.filter
+        if (invalidatesUndo) clearedFilters = null
         val hasFilters = nextFilter != ExploreFilter()
         if (camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
             if (!previous.hasActiveFilters && hasFilters) preFilterCamera = cameraBookmark()
@@ -613,6 +670,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             }
             next.copy(
                 query = next.query.copy(filter = nextFilter),
+                canUndoFilterClear = next.canUndoFilterClear && !invalidatesUndo,
                 dreamMapPreviousStatus = next.dreamMapPreviousStatus.takeIf { nextFilter.status == ExploreStatusFilter.WANT },
                 systemSetScope = scope,
                 systemSetMemberFilter = when {

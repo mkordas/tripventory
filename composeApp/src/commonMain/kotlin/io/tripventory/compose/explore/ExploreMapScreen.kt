@@ -267,13 +267,17 @@ internal fun ExploreMapScreen(
         TextFieldState(initialText = viewModel.uiState.value.query.filter.queryText.orEmpty())
     }
     LaunchedEffect(queryState, viewModel) {
-        snapshotFlow { queryState.text.toString() }.collect { viewModel.setQueryText(it) }
+        snapshotFlow { queryState.text.toString() }.collect { emitted ->
+            // Ignore an observation queued before a newer editor input or an explicit Clear/Undo.
+            if (emitted == queryState.text.toString()) viewModel.setQueryText(emitted)
+        }
     }
     fun clearSearchEditor() {
         focusManager.clearFocus(force = true)
         if (queryState.text.isNotEmpty()) queryState.edit { replace(0, length, "") }
     }
     val clearFilters = {
+        viewModel.setQueryText(queryState.text.toString())
         clearSearchEditor()
         viewModel.clearFilters()
     }
@@ -566,6 +570,20 @@ internal fun ExploreMapScreen(
                     ExploreCompactFilterSummary(uiState.query.filter, onClear = clearFilters)
                 }
             }
+        }
+
+        if (uiState.canUndoFilterClear) {
+            TextButton(
+                onClick = {
+                    val currentText = queryState.text.toString()
+                    // New actual typing wins even if its snapshotFlow emission has not arrived.
+                    if (currentText.isNotBlank()) viewModel.setQueryText(currentText)
+                    viewModel.undoFilterClear()?.let { restored ->
+                        queryState.edit { replace(0, length, restored) }
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-undo-filter-clear"),
+            ) { Text(strings.text(UiText.UNDO)) }
         }
 
         val retryLoad: () -> Unit = {

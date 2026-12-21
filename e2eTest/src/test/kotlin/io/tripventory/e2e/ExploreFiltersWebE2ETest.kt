@@ -94,6 +94,51 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone can undo clearing collection filters and current search`() = withFailureArtifact {
+        exerciseUndoFilterClear("explore-undo-filters-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop can undo clearing collection filters and current search`() = withFailureArtifact {
+        exerciseUndoFilterClear("explore-undo-filters-wide")
+    }
+
+    private fun exerciseUndoFilterClear(evidenceId: String) {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+        page.fillCompose("Search sights and UNESCO places", "Colosseum", testTagOverride = "explore-omni-search")
+        val searchClear = page.locator("#explore-search-clear")
+        assertThat(searchClear).isVisible()
+        page.locator("#explore-filter-clear").clickComposeInMainList()
+        val undo = page.locator("#explore-undo-filter-clear")
+        assertThat(undo).isVisible()
+        assertThat(summary).isHidden()
+        assertThat(searchClear).hasCount(0)
+        if (evidenceId == "explore-undo-filters-phone") {
+            captureEvidence("explore-undo-filters-phone")
+        } else {
+            captureEvidence("explore-undo-filters-wide")
+        }
+        undo.clickComposeInMainList()
+        assertThat(undo).hasCount(0)
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+        assertThat(searchClear).isVisible()
+        assertThat(
+            page.locator("#explore-place-list [id^='explore-result-']")
+                .filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum")).first()
+        ).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
