@@ -559,7 +559,8 @@ internal fun AppRouteHost(
                             },
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
-                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) }
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            gpsAvailable = locationRecorder != null
                         )
                     }
                     item {

@@ -63,11 +63,16 @@ internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? 
 }
 
 @Composable
-internal fun SightScoreProfile(score: SightScore, modifier: Modifier = Modifier, heading: String? = null) {
+internal fun SightScoreProfile(
+    score: SightScore,
+    modifier: Modifier = Modifier,
+    heading: String? = null,
+    showSummary: Boolean = true,
+) {
     val strings = LocalUiStrings.current
     var explanation by remember(score) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().testTag("sight-score-profile"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
             SightScoreBadge(score)

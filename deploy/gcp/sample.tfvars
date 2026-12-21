@@ -1,0 +1,32 @@
+# Dry-run values only. They are non-secret and are never applied by TV-714 CI.
+project_id                 = "tripventory-tv714-dry-run"
+project_number             = 123456789012
+billing_account_id         = "000000-000000-000000"
+budget_amount_eur          = 0
+region                     = "europe-west1"
+resource_prefix            = "tripventory"
+service_name               = "tripventory-backend"
+runtime_service_account_id = "tv-backend-runtime"
+cloud_run_service_agent    = "serviceAccount:service-123456789012@serverless-robot-prod.iam.gserviceaccount.com"
+artifact_registry_name     = "tripventory-backend"
+container_image            = "europe-docker.pkg.dev/tripventory-tv714-dry-run/tripventory-backend/tripventory-backend:0000000"
+container_port             = 8081
+container_resources = {
+  cpu    = "1"
+  memory = "1024Mi"
+}
+min_instances                    = 0
+max_instances                    = 10
+service_timeout_seconds          = 60
+database_instance_name           = "tripventory-postgres"
+database_name                    = "tripventory"
+database_username                = "tripventory"
+database_tier                    = "db-custom-1-3840MB"
+database_availability_type       = "ZONAL"
+database_storage_gb              = 10
+backup_retention_count           = 7
+transaction_log_retention_days   = 7
+database_password_secret_id      = "tripventory-database-password"
+database_password_secret_version = "1"
+google_oauth_client_ids          = ["000000000000-000000000000000000000000.apps.googleusercontent.com"]
+allowed_web_origins              = ["https://tripventory.example"]

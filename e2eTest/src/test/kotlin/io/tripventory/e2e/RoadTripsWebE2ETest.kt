@@ -182,18 +182,43 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("cross-browser")
-    fun `road trip web surface is retrospective only and does not offer GPS recording`() = withFailureArtifact {
+    fun `road trip web surface explains recording and keeps GPX import available`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
-        page.getByText("GPS capture is available in the Android and iOS apps. Use the web app to add trips you have already taken.").first().waitFor()
-        val recordButton = page.getByRole(
-            com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Record GPS track")
-        )
-        org.junit.jupiter.api.Assertions.assertTrue(recordButton.isDisabled())
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#road-trip-record-mobile-only")
+        ).hasText("Record trips in the mobile app")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-record-card")).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-gpx-pick-file")).isEnabled()
         page.getByText("Add a past trip").waitFor()
         page.locator("#road-trip-city-search").waitFor()
+        val choose = page.locator("#road-trip-gpx-pick-file")
+        if (evidenceRequested("road-trip-web-gpx-choice-wide")) {
+            choose.scrollComposeIntoView()
+            captureEvidence("road-trip-web-gpx-choice-wide")
+        }
+        if (evidenceRequested("road-trip-web-gpx-choice-phone")) {
+            page.setViewportSize(390, 844)
+            page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: Double.MAX_VALUE) <= 391.0 }
+            choose.scrollComposeInMainList(verticalInset = 88.0)
+            val quickCapture = page.locator("#global-quick-capture")
+            page.waitForCondition {
+                val control = choose.boundingBox() ?: return@waitForCondition false
+                val dock = quickCapture.boundingBox() ?: return@waitForCondition false
+                control.y >= 0.0 && control.y + control.height <= dock.y - 8.0
+            }
+            captureEvidence("road-trip-web-gpx-choice-phone", stable = true)
+        }
+        page.setViewportSize(390, 844)
+        choose.scrollComposeInMainList(verticalInset = 88.0)
+        val picker = page.waitForFileChooser {
+            choose.clickComposeInMainList()
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(picker.isMultiple(), "The real GPX chooser selects one track")
+        picker.setFiles(emptyArray<java.nio.file.Path>())
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(choose).isEnabled()
     }
 
     @Test

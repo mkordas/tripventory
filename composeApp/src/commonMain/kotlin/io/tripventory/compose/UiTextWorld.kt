@@ -15,6 +15,7 @@ object UiTextWorld {
     const val STOP_SAVE = "road.stop_save"
     const val TRAVEL_STATS = "road.travel_stats"
     const val COUNTRY_DISTANCE = "road.country_distance"
+    const val COUNTRY_DISTANCE_UNKNOWN = "road.country_distance_unknown"
     const val CITY_TRIPS = "road.city_trips"
     const val ROAD_HL_TRIPS = "road.hl_trips"
     const val ROAD_HL_COUNTRIES = "road.hl_countries"
