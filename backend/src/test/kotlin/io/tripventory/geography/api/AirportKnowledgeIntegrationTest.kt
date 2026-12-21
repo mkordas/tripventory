@@ -2,7 +2,9 @@ package io.tripventory.geography.api
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.NotFoundException
+import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportKnowledgeCatalogueSource
+import io.tripventory.geography.imports.OurAirportsImportService
 import io.tripventory.geography.application.AirportKnowledgeService
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
@@ -37,8 +39,8 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * Real PostGIS and the production application context: the shipped Airport Knowledge shards load against the local
- * airports (the ACTIVE check runs against the database), the read returns the verified SIN rows, fresh, and no facts
+ * Real PostGIS and the production application context: the airport read resolves the active physical identity,
+ * returns the verified SIN rows, fresh, and no facts
  * for a known airport without rows. The HTTP check goes through the real MVC dispatch and the application's Jackson
  * configuration, so the empty list is serialized as `{"facts":[]}`. This runs under the `local` profile, whose security
  * chain permits all requests, so authentication is not exercised here; the production security chain is covered by
@@ -61,24 +63,21 @@ class AirportKnowledgeIntegrationTest {
     private val changi = UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))
 
     @Autowired private lateinit var source: AirportKnowledgeCatalogueSource
+    @Autowired private lateinit var airports: AirportCatalogService
+    @Autowired private lateinit var importer: OurAirportsImportService
     @Autowired private lateinit var knowledge: AirportKnowledgeService
     @Autowired private lateinit var context: WebApplicationContext
     @Autowired private lateinit var jdbc: JdbcTemplate
 
     @BeforeEach
     fun ensureChangiInLocalAirportCatalogue() {
-        // The local profile's reference seed does not include SIN, so it is added only when absent. Both inserts are
-        // idempotent, so a partial earlier run cannot leave a primary-key conflict behind.
+        // The local profile does not seed Changi. Use the real importer to exercise canonical identity generation.
         if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SIN'", Int::class.java) == 0) {
-            val id = changi
-            jdbc.update(
-                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE') ON CONFLICT (id) DO NOTHING",
-                id, "Singapore Changi Airport",
+            val result = importer.import(
+                "ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,icao_code,scheduled_service,timezone_id\n" +
+                    "WSSS,large_airport,Singapore Changi Airport,1.3644,103.9915,SG,Singapore,SIN,WSSS,yes,Asia/Singapore\n",
             )
-            jdbc.update(
-                "INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, timezone_id) VALUES (?, 'SIN', 'WSSS', 'Asia/Singapore') ON CONFLICT (geo_entity_id) DO NOTHING",
-                id,
-            )
+            assertEquals(1, result.importedAirports)
         }
     }
 
@@ -135,6 +134,14 @@ class AirportKnowledgeIntegrationTest {
         )
 
         assertTrue(knowledge.knowledge("SIN", date).facts.isEmpty())
+    }
+
+    @Test
+    @Transactional
+    fun `missing Changi does not break cold reads of other airports`() {
+        assertEquals(1, jdbc.update("UPDATE airport_detail SET current_iata_code = NULL WHERE geo_entity_id = ?", changi))
+        val coldReader = AirportKnowledgeService(airports, AirportKnowledgeCatalogueSource())
+        assertTrue(coldReader.knowledge("KRK", LocalDate.of(2026, 12, 20)).facts.isEmpty())
     }
 
     @Test

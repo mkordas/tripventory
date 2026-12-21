@@ -54,7 +54,7 @@ internal class ShippedCatalogueCache(private val load: (today: LocalDate) -> Air
 
 /** Loads the shipped catalogue from the classpath, once per successful load. */
 @Component
-class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
+class AirportKnowledgeCatalogueSource {
     private val bindings by lazy {
         val path = "catalogue/airport-knowledge-identities.tsv"
         val text = classpathText(path) ?: throw AirportKnowledgeContentException("Missing $path")
@@ -68,7 +68,8 @@ class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
     private val cache = ShippedCatalogueCache { today ->
         AirportKnowledgeCatalogue.loadShipped(
             read = ::classpathText,
-            isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
+            // Packaged facts must not become unreadable if one airport is absent from the local database.
+            isActiveIata = { it in bindings },
             today = today,
         ).also {
             if (it.recordedIataCodes != bindings.keys) {
