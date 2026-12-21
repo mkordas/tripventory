@@ -62,21 +62,25 @@ class PlaceSnapshotIntegrationTest {
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
             Int::class.java, broader))
         try {
-            // The import writes an explicit operator marker even when it targets a formerly seeded row.
+            // Operator-managed rows stay stored but never publish in the official ranking.
             jdbc.update(
                 "UPDATE sight_score SET rationale = 'operator change', repository_managed = FALSE WHERE geo_entity_id = ?",
                 matterhorn,
             )
-            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+            }
             assertEquals("operator change", rationale())
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?",
+                Int::class.java, matterhorn))
             val updatedPreview = editorialScores.current()
-            assertEquals("operator change", updatedPreview.getValue("matterhorn").rationale)
+            assertEquals(startingPreview.getValue("matterhorn").rationale, updatedPreview.getValue("matterhorn").rationale)
             val official = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
             val ratedMatterhorn = official.single { it.subjectId == "curated:matterhorn" }
             assertEquals(matterhorn.toString(), ratedMatterhorn.canonicalEntityId)
             assertTrue(ratedMatterhorn.canRecordVisit)
-            assertEquals("operator change", ratedMatterhorn.publishedScore.score.rationale)
-            assertEquals(ratedMatterhorn.publishedScore, editorialScores.forCanonicalEntities(listOf(matterhorn))[matterhorn])
+            assertEquals(original, ratedMatterhorn.publishedScore.score.rationale)
+            assertNull(editorialScores.forCanonicalEntities(listOf(matterhorn))[matterhorn])
             val acropolis = official.single { it.subjectId == "unesco:404" }
             assertTrue(acropolis.canonicalEntityId != null && acropolis.canRecordVisit)
             val angkorWat = official.single { it.subjectId == "sight:angkor-wat" }
@@ -89,6 +93,7 @@ class PlaceSnapshotIntegrationTest {
                 "UPDATE sight_score SET rationale = ?, repository_managed = TRUE WHERE geo_entity_id = ?",
                 original, matterhorn,
             )
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
         }
     }
 
@@ -100,40 +105,58 @@ class PlaceSnapshotIntegrationTest {
         val scoreB = seed.score.copy(wow = seed.score.wow - 1, rationale = "Corrected repository reason")
         val revised = listOf(seed.copy(score = scoreB))
 
-        fun assertPublished(score: io.tripventory.shared.api.SightScore, managed: Boolean?) {
+        fun assertPublished(score: io.tripventory.shared.api.SightScore, managed: Boolean?, visible: Boolean) {
             assertEquals(managed, jdbc.queryForObject(
                 "SELECT repository_managed FROM sight_score WHERE geo_entity_id = ?", Boolean::class.javaObjectType, id
             ))
-            assertEquals(score.wow, jdbc.queryForObject(
-                "SELECT wow FROM current_sight_score WHERE geo_entity_id = ?", Int::class.java, id
-            ))
+            assertEquals(
+                if (visible) 1 else 0,
+                jdbc.queryForObject("SELECT count(*) FROM current_sight_score WHERE geo_entity_id = ?", Int::class.java, id),
+            )
+            if (visible) {
+                assertEquals(score.wow, jdbc.queryForObject(
+                    "SELECT wow FROM current_sight_score WHERE geo_entity_id = ?", Int::class.java, id
+                ))
+                assertEquals(score.rationale, jdbc.queryForObject(
+                    "SELECT rationale FROM current_sight_score WHERE geo_entity_id = ?", String::class.java, id
+                ))
+            }
             assertEquals(score.rationale, jdbc.queryForObject(
-                "SELECT rationale FROM current_sight_score WHERE geo_entity_id = ?", String::class.java, id
+                "SELECT rationale FROM sight_score WHERE geo_entity_id = ?", String::class.java, id
             ))
-            assertEquals(score, editorialScores.current().getValue(seed.researchId))
+            val previewScore = if (visible) {
+                score
+            } else {
+                io.tripventory.explore.application.ApprovedSightScoreSeeds.entries
+                    .single { it.researchId == seed.researchId }.score
+            }
+            assertEquals(previewScore, editorialScores.current().getValue(seed.researchId))
         }
 
         try {
             // An unchanged pre-provenance preview row can safely become repository-managed.
             jdbc.update("UPDATE sight_score SET repository_managed = NULL WHERE geo_entity_id = ?", id)
             scoreSeeder.publish(listOf(seed))
-            assertPublished(seed.score, true)
+            assertPublished(seed.score, true, visible = true)
             scoreSeeder.publish(revised)
-            assertPublished(scoreB, true)
+            assertPublished(scoreB, true, visible = true)
 
             val manual = scoreB.copy(rationale = "Operator override")
             jdbc.update("UPDATE sight_score SET rationale = ?, repository_managed = FALSE WHERE geo_entity_id = ?",
                 manual.rationale, id)
-            scoreSeeder.publish(listOf(seed))
-            assertPublished(manual, false)
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.publish(listOf(seed))
+            }
+            assertPublished(manual, false, visible = false)
 
             // An old preview's direct SQL edit must be protected even without an origin marker.
             jdbc.update("UPDATE sight_score SET repository_managed = NULL WHERE geo_entity_id = ?", id)
-            scoreSeeder.publish(revised)
-            assertPublished(manual, null)
+            org.junit.jupiter.api.assertThrows<IllegalStateException> {
+                scoreSeeder.publish(revised)
+            }
         } finally {
             jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", id)
-            scoreSeeder.publish(listOf(seed))
+            scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
         }
     }
 
@@ -367,15 +390,15 @@ class PlaceSnapshotIntegrationTest {
             // Score edits change snapshot identity even if the visible rounded badge does not change.
             jdbc.update(
                 """INSERT INTO sight_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
-                   rationale, source, reviewed_on, review_reference)
-                   VALUES (?, 991, 991, 991, 991, 991, 'test', 'fixture', CURRENT_DATE, 'test-review')""",
+                   rationale, source, reviewed_on, review_reference, repository_managed)
+                   VALUES (?, 991, 991, 991, 991, 991, 'test', 'fixture', CURRENT_DATE, 'test-review', TRUE)""",
                 unescoId
             )
             val rated = get("/api/v1/places/snapshot", ifNoneMatch = etag)
             assertEquals(200, rated.statusCode())
             val ratedItem = mapper.readTree(rated.body())["places"].first { it["geoEntityId"].asString() == unescoId.toString() }
             assertEquals(991, ratedItem.path("explore").path("publishedScore").path("score").path("wow").asInt())
-            assertFalse(ratedItem.path("explore").path("publishedScore").path("officialRank").asBoolean())
+            assertTrue(ratedItem.path("explore").path("publishedScore").path("officialRank").asBoolean(false))
             val ratedEtag = rated.headers().firstValue("ETag").orElseThrow()
             jdbc.update("UPDATE sight_score SET wow = 994 WHERE geo_entity_id = ?", unescoId)
             val rescored = get("/api/v1/places/snapshot", ifNoneMatch = ratedEtag)
@@ -383,8 +406,7 @@ class PlaceSnapshotIntegrationTest {
             assertNotEquals(ratedEtag, rescored.headers().firstValue("ETag").orElseThrow())
 
             val rescoredEtag = rescored.headers().firstValue("ETag").orElseThrow()
-            // Simulate a leftover repository score without a current official subject: the old client's ETag no longer matches.
-            jdbc.update("UPDATE sight_score SET repository_managed = TRUE WHERE geo_entity_id = ?", unescoId)
+            jdbc.update("UPDATE sight_score SET repository_managed = FALSE WHERE geo_entity_id = ?", unescoId)
             val projected = get("/api/v1/places/snapshot", ifNoneMatch = rescoredEtag)
             assertEquals(200, projected.statusCode())
             assertNotEquals(rescoredEtag, projected.headers().firstValue("ETag").orElseThrow())

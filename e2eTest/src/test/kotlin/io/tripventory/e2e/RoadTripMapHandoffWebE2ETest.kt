@@ -18,8 +18,8 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
             externalRequests += route.request().url()
             route.fulfill(Route.FulfillOptions().setBody("Local map fixture"))
         }
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-road_trips").clickCompose()
+        // Test the map handoff without first loading the unrelated Overview dashboard.
+        page.navigate("$webBaseUrl/#/trips")
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2000-07-01")
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
