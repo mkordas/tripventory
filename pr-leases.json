@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-fix-20261221T124300Z",
-      "key": "pr:505",
-      "operation": "integrate main and resolve runner documentation conflict",
-      "expectedHead": "39f3c282f488cf331d0d108b6f9d1e15550d418b",
-      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "acquiredAt": "2026-12-21T12:46:02.679Z",
-      "leaseUntil": "2026-12-21T13:06:02.679Z"
-    }
-  }
+  "leases": {}
 }
