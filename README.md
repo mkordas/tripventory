@@ -61,7 +61,7 @@ After starting PostgreSQL/PostGIS and applying Flyway migrations, run:
 ./scripts/import-geonames.sh
 ```
 
-The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt` into `data/geonames/`, then starts the backend once with the import runner enabled. The import is idempotent and can be repeated after downloading a newer daily dump. The downloaded data is git-ignored and is not included in the repository archive.
+The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo.txt` into `data/geonames/`, then starts the backend once with the import runner enabled. Use `./scripts/import-geonames.sh --help` to see the cache option without starting an import. The import is idempotent and can be repeated after downloading a newer daily dump. The downloaded data is git-ignored and is not included in the repository archive.
 
 **Attribution:** Place names and reference data are from [GeoNames](https://www.geonames.org/), licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The shared app footer links to GeoNames and states the licence. GeoNames requires credit with a link or other reference; the data is provided “as is”. See [GeoNames data downloads and terms](https://www.geonames.org/export/) and `docs/data/GEONAMES.md`.
 
@@ -104,9 +104,19 @@ tripventory/
 
 - JDK 21+
 - `./gradlew` bootstrap script (downloads and SHA-256-verifies Gradle 9.8.1; supports `GRADLE_DISTRIBUTION_MIRROR` and `GRADLE_DISTRIBUTION_URL`)
-- Docker Engine + Compose plugin for PostGIS
+- Docker Engine + Compose plugin for the manual PostGIS setup and local integration tests; not required for the local demo or lightweight checks
 - Android SDK 36 for Android builds
 - macOS + Xcode for iOS framework/app builds
+
+### Quick checks on a Mac without Docker
+
+For a lightweight check that runs neither Gradle nor the browser:
+
+```bash
+scripts/preflight.sh --summary-only --no-compile
+```
+
+With JDK 21, use `scripts/preflight.sh --summary-only --compile-only` for the low-memory backend and shared/Compose JVM compilation, without running tests. This is the ordinary macOS default outside CI; a launcher-managed CI-only session still leaves local Gradle disabled. Neither route replaces the required GitHub CI and visual checks.
 
 ## Try the web app with demo data (one command)
 
@@ -248,7 +258,7 @@ Or run against already-started services:
 ./gradlew :e2eTest:test
 ```
 
-The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, historical trips, the absence of GPS capture on web, CSV preview/commit, visit creation, dynamic collection progress, validation, API conflicts, keyboard/accessibility names, mobile viewport layout and console/network failures. Failed tests retain screenshots, trace ZIPs, videos and server logs.
+The Chromium/Firefox/WebKit matrix covers flight search/selection/reload, historical trips, the absence of GPS capture on web, CSV preview/commit, visit creation, dynamic collection progress, validation, API conflicts, keyboard/accessibility names, mobile viewport layout and console/network failures. By default, failed browser tests retain failure screenshots when the page is still open, lightweight traces and diagnostic logs. Use `TRIPVENTORY_E2E_EVIDENCE=debug` for screenshots inside the trace, DOM snapshots and video on eligible tests. The [local E2E guide](docs/testing/RUN_E2E_LOCALLY.md#4-install-browser-and-run-the-kotlin-playwright-suite) describes the exceptions.
 
 ### Gradle entry points
 
@@ -293,9 +303,9 @@ Achievements, points/rankings, AI Travel Intelligence, Travel Wrapped and Commun
 
 Achievements/badges, community/social features, Travel Wrapped, expense tracking, Gmail/booking-email ingestion and production GCP infrastructure have not been specified as implementable product slices. They are intentionally not presented as completed features.
 
-## Verification caveat
+## Verification
 
-This working environment has JDK 21 and some local static-check tooling, but it does not currently have a Gradle distribution, Docker daemon, Android SDK or Xcode. The latest Gradle bootstrap attempt tried both official distribution hosts but outbound DNS could not resolve either one. Repository tests and CI workflows are configured, but the pinned Gradle build, PostGIS integration suite, Wasm/Playwright matrix and native mobile builds have **not** been executed here. See `docs/implementation/BUILD_VERIFICATION.md` for the exact validation record.
+Local checks cover only the tools and platforms available on your machine. Use the GitHub checks for the exact revision to verify the configured build and test matrix. The [build verification notes](docs/implementation/BUILD_VERIFICATION.md) describe historical environments and are not the current CI status.
 
 
 ## Historical city entry: countries and distances

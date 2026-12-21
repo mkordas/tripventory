@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.shared.api.ExploreHistoryDto
+import io.tripventory.shared.api.ExploreHistoryEntryDto
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.ExplorePlaceStateDto
 import io.tripventory.shared.api.ExplorePlaceStatus
@@ -25,11 +27,13 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.WantMutationEnvelope
 import io.tripventory.shared.offline.WantMutationPayload
 import io.tripventory.shared.offline.store.LocalWriteResult
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
@@ -63,6 +67,9 @@ data class ExploreStoreSnapshot(
     val acknowledgedClosedHistory: List<WantEpisodeDto> = emptyList(),
     /** Cached state can drive controls, but history requests require a live revision. */
     val historyRevision: String? = null,
+    val historyLoaded: Boolean = false,
+    val historyLoading: Boolean = false,
+    val historyError: String? = null,
 ) {
     val isStale: Boolean get() = freshness != ExploreFreshness.FRESH
 }
@@ -89,9 +96,14 @@ class ExploreStateStore(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private var cachedServerState: ExploreStateDto? = null
+    private var cachedFullHistory: ExploreHistoryDto? = null
+    private var activeHistoryRevision: String? = null
+    private var historyLoading: Boolean = false
+    private var historyError: String? = null
     private var expectedEdition: String? = null
     private var offlineStale: Boolean = true
     private var revalidatedRevision: String? = null
+    private var syncingHistoryCount = 0
     private var quotaExceeded: Boolean = false
     private var lastError: String? = null
 
@@ -113,11 +125,15 @@ class ExploreStateStore(
      * state in memory and labels [ExploreFreshness.STALE_QUOTA_EXCEEDED].
      */
     suspend fun refresh(expectedCatalogueEdition: String? = expectedEdition): ExploreStoreSnapshot = mutex.withLock {
+        refreshLocked(expectedCatalogueEdition)
+    }
+
+    private suspend fun refreshLocked(expectedCatalogueEdition: String?): ExploreStoreSnapshot {
         if (expectedCatalogueEdition != null) expectedEdition = expectedCatalogueEdition
         if (cachedServerState == null) {
             cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
         }
-        return@withLock try {
+        return try {
             val observedAcks = outbox.acknowledgedWantChanges().mapTo(hashSetOf()) { it.operationId }
             when (val fetch = api.exploreState(knownRevision = cachedServerState?.revision)) {
                 ExploreStateFetch.NotModified -> {
@@ -132,6 +148,10 @@ class ExploreStateStore(
                         if (refreshedEdition != null) expectedEdition = refreshedEdition
                     }
                     cachedServerState = updated
+                    if (cachedFullHistory?.revision != updated.revision) {
+                        cachedFullHistory = null
+                        historyError = null
+                    }
                     offlineStale = false
                     lastError = null
                     val saveResult = readCache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), updated)
@@ -265,17 +285,117 @@ class ExploreStateStore(
         return result.sortedByDescending { it.wantedAt }
     }
 
+    /**
+     * Loads the full revision-bound Explore history (`GET /api/v1/explore/state/history`) so the
+     * Atlas ledger and Time Machine can project repeat visits (3+) and closed/fulfilled Want episodes.
+     *
+     * Never requests history against an unvalidated cached revision (`historyRevision == null`).
+     */
+    suspend fun ensureFullHistory(forceRetry: Boolean = false): ExploreStoreSnapshot {
+        val targetRevision: String
+        val edition: String
+        mutex.withLock {
+            val liveRevision = _snapshot.value.historyRevision ?: return _snapshot.value
+            if (!forceRetry && cachedFullHistory?.revision == liveRevision) return _snapshot.value
+            if (historyLoading && activeHistoryRevision == liveRevision) return _snapshot.value
+            targetRevision = liveRevision
+            edition = cachedServerState?.catalogueEdition ?: return _snapshot.value
+            activeHistoryRevision = targetRevision
+            historyLoading = true
+            historyError = null
+            emitProjectedLocked()
+        }
+        return try {
+            val allEntries = mutableListOf<ExploreHistoryEntryDto>()
+            var offset = 0
+            var pages = 0
+            while (pages < MAX_HISTORY_PAGES) {
+                val page = api.exploreHistory(targetRevision, offset, HISTORY_PAGE_SIZE)
+                check(page.revision == targetRevision) { "Explore history revision mismatch" }
+                allEntries += page.entries
+                val next = page.nextOffset ?: break
+                check(next > offset) { "Explore history pagination did not advance" }
+                offset = next
+                pages += 1
+            }
+            check(pages < MAX_HISTORY_PAGES) { "Explore history exceeded page limit" }
+            mutex.withLock {
+                if (activeHistoryRevision == targetRevision && _snapshot.value.historyRevision == targetRevision) {
+                    cachedFullHistory = ExploreHistoryDto(edition, targetRevision, allEntries, null)
+                    historyLoading = false
+                    historyError = null
+                    emitProjectedLocked()
+                } else {
+                    if (activeHistoryRevision == targetRevision) historyLoading = false
+                    _snapshot.value
+                }
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    if (activeHistoryRevision == targetRevision) {
+                        historyLoading = false
+                        emitProjectedLocked()
+                    }
+                }
+            }
+            throw cancelled
+        } catch (error: Exception) {
+            mutex.withLock {
+                if (activeHistoryRevision == targetRevision) {
+                    historyLoading = false
+                    historyError = error.message ?: "Explore history could not be loaded"
+                    emitProjectedLocked()
+                } else {
+                    _snapshot.value
+                }
+            }
+        }
+    }
+
     /** Re-projects [snapshot] from cached server state and the latest outbox contents (e.g. after visit/trip edits). */
     suspend fun recompute(expectedCatalogueEdition: String? = expectedEdition): ExploreStoreSnapshot = mutex.withLock {
         if (expectedCatalogueEdition != null) expectedEdition = expectedCatalogueEdition
         emitProjectedLocked()
     }
 
-    /** Drains pending outbox mutations via [syncEngine] and then refreshes authoritative Explore state atomically. */
-    suspend fun syncAndRefresh(expectedCatalogueEdition: String? = expectedEdition): SyncSummary {
-        val summary = syncEngine?.syncOnce() ?: SyncSummary(0, 0, outbox.pending().size)
-        refresh(expectedCatalogueEdition)
-        return summary
+    /** Suspends new revision-bound reads until synchronization's authoritative refresh. */
+    suspend fun syncAndRefresh(
+        expectedCatalogueEdition: String? = expectedEdition,
+        refreshUnloaded: Boolean = true,
+    ): SyncSummary {
+        mutex.withLock {
+            syncingHistoryCount++
+            invalidateHistoryLocked()
+        }
+        var invalidationHeld = true
+        try {
+            val summary = syncEngine?.syncOnce() ?: SyncSummary(0, 0, outbox.pending().size)
+            mutex.withLock {
+                // Any independent refresh during sync may have validated the pre-mutation revision.
+                invalidateHistoryLocked()
+                syncingHistoryCount--
+                invalidationHeld = false
+                if (refreshUnloaded || _snapshot.value.serverRevision != null) {
+                    refreshLocked(expectedCatalogueEdition)
+                }
+            }
+            return summary
+        } finally {
+            if (invalidationHeld) {
+                withContext(NonCancellable) {
+                    mutex.withLock {
+                        syncingHistoryCount--
+                        invalidateHistoryLocked()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun invalidateHistoryLocked() {
+        revalidatedRevision = null
+        _snapshot.value = _snapshot.value.copy(historyRevision = null)
     }
 
     /** Explicit conflict recovery: discards a conflicted mutation and recomputes state. */
@@ -323,6 +443,10 @@ class ExploreStateStore(
         outbox.clearWantAcknowledgements()
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
         cachedServerState = null
+        cachedFullHistory = null
+        activeHistoryRevision = null
+        historyLoading = false
+        historyError = null
         offlineStale = true
         quotaExceeded = false
         lastError = null
@@ -363,14 +487,39 @@ class ExploreStateStore(
         val pending = outbox.pending()
         val activityIndex = buildActivityEvidenceIndex()
         val (base, acknowledgements) = reconcileAcknowledgements(outbox.acknowledgedWantChanges())
+        val deletedIds = acknowledgements.mapNotNull { it.deletedEpisodeId }.toSet()
+        val closedAcks = acknowledgements.mapNotNull { it.result.closedIntent }
+        val closedAckIds = closedAcks.mapTo(HashSet()) { it.episodeId }
+        val matchingHistory = cachedFullHistory?.takeIf { it.revision == base?.revision && it.catalogueEdition == base?.catalogueEdition }
+        val effectiveHistory = if (base != null && (matchingHistory != null || closedAcks.isNotEmpty())) {
+            val baseEntries = matchingHistory?.entries.orEmpty()
+                .filterNot { entry ->
+                    val id = entry.intent?.episodeId
+                    id != null && (id in deletedIds || id in closedAckIds)
+                }
+            val existingEpisodeIds = baseEntries.mapNotNullTo(HashSet()) { it.intent?.episodeId }
+            val appended = closedAcks
+                .filter { it.episodeId !in deletedIds && existingEpisodeIds.add(it.episodeId) }
+                .map { ExploreHistoryEntryDto(intent = it) }
+            ExploreHistoryDto(
+                catalogueEdition = matchingHistory?.catalogueEdition ?: base.catalogueEdition,
+                revision = base.revision,
+                entries = baseEntries + appended,
+                nextOffset = null,
+            )
+        } else null
         val overlay = OfflineExploreOverlay.project(
             serverState = base,
             outbox = pending,
             knownActivityToEvidence = activityIndex,
             expectedCatalogueEdition = expectedEdition,
             isStale = offlineStale || quotaExceeded,
+            fullHistory = effectiveHistory,
         )
         val freshness = resolveFreshness(overlay)
+        val liveHistoryRevision = overlay.serverRevision?.takeIf {
+            syncingHistoryCount == 0 && !offlineStale && !overlay.editionMismatch && it == revalidatedRevision
+        }
         val next = ExploreStoreSnapshot(
             accountNamespace = accountNamespace,
             state = overlay.state,
@@ -389,11 +538,12 @@ class ExploreStateStore(
                 if (item.state != MutationState.PENDING || item.mutationType != "WANT_MUTATE") null
                 else runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation }
                     .getOrNull()?.takeIf { it.action == WantAction.DELETE_HISTORY }?.episodeId
-            }.toSet() + acknowledgements.mapNotNull { it.deletedEpisodeId },
-            acknowledgedClosedHistory = acknowledgements.mapNotNull { it.result.closedIntent },
-            historyRevision = overlay.serverRevision?.takeIf {
-                !offlineStale && !overlay.editionMismatch && it == revalidatedRevision
-            },
+            }.toSet() + deletedIds,
+            acknowledgedClosedHistory = closedAcks,
+            historyRevision = liveHistoryRevision,
+            historyLoaded = matchingHistory != null,
+            historyLoading = historyLoading && activeHistoryRevision == liveHistoryRevision,
+            historyError = historyError?.takeIf { activeHistoryRevision == liveHistoryRevision },
         )
         _snapshot.value = next
         return next
@@ -426,6 +576,8 @@ class ExploreStateStore(
     }
 
     companion object {
+        private const val HISTORY_PAGE_SIZE = 100
+        private const val MAX_HISTORY_PAGES = 200
         private val responseJson = Json { ignoreUnknownKeys = true }
 
         /**

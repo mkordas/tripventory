@@ -792,6 +792,10 @@ rm -f "$rules/status/TV-209.md"
 printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
 expect_rules 2
 rm -f "$rules/status/TV-205.md"
+printf '# TV-205\n\n**Status:**\n\n## Verification\n- Local command passed\n' >"$rules/status/TV-205.md"
+expect_rules 2
+grep -Fq 'TV-205: missing **Status:** line' "$rules/out"
+rm -f "$rules/status/TV-205.md"
 printf '**Status:** IMPLEMENTED\n\n## Open\n- not a ticket document\n' >"$rules/status/README.md"
 expect_rules 0
 echo "status rule tests passed"

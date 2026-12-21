@@ -41,6 +41,17 @@ logging:
     io.tripventory: INFO
 
 tripventory:
+  abuse-limits:
+    ai-parse:
+      per-user-daily: ${TRIPVENTORY_AI_PARSE_USER_DAILY:100}
+      global-daily: ${TRIPVENTORY_AI_PARSE_GLOBAL_DAILY:10000}
+    auth-sessions:
+      capacity: ${TRIPVENTORY_AUTH_SESSION_IP_CAPACITY:30}
+      refill-per-minute: ${TRIPVENTORY_AUTH_SESSION_IP_REFILL_PER_MINUTE:30}
+    public-snapshots:
+      capacity: ${TRIPVENTORY_PUBLIC_SNAPSHOT_IP_CAPACITY:120}
+      refill-per-minute: ${TRIPVENTORY_PUBLIC_SNAPSHOT_IP_REFILL_PER_MINUTE:120}
+    trusted-proxies: []
   security:
     google:
       jwks-uri: ${GOOGLE_OAUTH_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}

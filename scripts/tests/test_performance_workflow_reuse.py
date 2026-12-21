@@ -48,6 +48,18 @@ class PerformanceWorkflowReuseTest(unittest.TestCase):
                     {"name": f"{name} [merge={MERGE}]", "conclusion": "success"},
                 ]))
 
+    def test_only_exact_successful_scope_receipt_is_reused(self):
+        for merge, outcome, expected in (
+            (MERGE, "success", "passed=true\n"),
+            ("c" * 40, "success", ""),
+            (MERGE, "skipped", ""),
+            (MERGE, "failure", ""),
+        ):
+            with self.subTest(merge=merge, outcome=outcome):
+                self.assertEqual(expected, self.run_reuse([
+                    {"name": f"Complete benchmark scope only [merge={merge}]", "conclusion": outcome},
+                ]))
+
     def test_guard_only_wrong_revision_or_unsuccessful_proof_does_not_skip(self):
         name = "Complete benchmark calibration only"
         for step, run_state, head, pr in (
@@ -89,3 +101,31 @@ class CalibrationProofProducerTest(unittest.TestCase):
                 values = dict(zip(keys, (reused, outcome, selected)))
                 eligible = all((values[field] == target) == (op == "==") for field, op, target in clauses)
                 self.assertEqual(not reused and outcome == "success" and selected == "false", eligible)
+
+
+class ScopeOnlyProofProducerTest(unittest.TestCase):
+    def test_receipt_requires_verified_non_applicability(self):
+        steps = WORKFLOW.read_text(encoding="utf-8").split("\n      - ")
+        scope = next(step for step in steps if "\n        id: scope\n" in step)
+        compare = next(step for step in steps if "\n        id: compare-scope\n" in step)
+        producer = next(step for step in steps if step.startswith("name: Complete benchmark scope only "))
+        self.assertLess(steps.index(scope), steps.index(compare))
+        self.assertLess(steps.index(compare), steps.index(producer))
+        self.assertNotIn("continue-on-error:", compare)
+        predicate = producer.split("\n        if: >-\n", 1)[1].split("\n        run:", 1)[0]
+        clauses = [shlex.split(part.strip()) for part in predicate.split("&&")]
+        self.assertTrue(all(len(clause) == 3 and clause[1] in {"==", "!="} for clause in clauses))
+        keys = (
+            "steps.reuse.outputs.passed",
+            "steps.scope.outputs.selected",
+            "steps.scope.outputs.calibrate",
+            "steps.compare-scope.outcome",
+        )
+        self.assertEqual(set(keys), {clause[0] for clause in clauses})
+        for reused, selected, calibrate, outcome in itertools.product(
+            ("", "true"), ("", "false", "true"), ("", "false", "true"), ("success", "failure", "skipped")
+        ):
+            with self.subTest(reused=reused, selected=selected, calibrate=calibrate, outcome=outcome):
+                values = dict(zip(keys, (reused, selected, calibrate, outcome)))
+                eligible = all((values[field] == target) == (op == "==") for field, op, target in clauses)
+                self.assertEqual(not reused and selected == "false" and calibrate == "false" and outcome == "success", eligible)

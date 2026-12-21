@@ -618,7 +618,7 @@ def names_external_dependency(line, ticket_id):
 
 def status_problems(text, ticket_id):
     """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
-    status = re.search(r"^\*\*Status:\*\*\s*(\S+)", text, re.M)
+    status = re.search(r"^\*\*Status:\*\*[ \t]*(\S+)", text, re.M)
     if not status:
         return ["missing **Status:** line"]
     problems = []

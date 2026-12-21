@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "overview-air-time-partial-wide",
+      "desktop"
+    ],
+    [
+      "overview-air-time-partial-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

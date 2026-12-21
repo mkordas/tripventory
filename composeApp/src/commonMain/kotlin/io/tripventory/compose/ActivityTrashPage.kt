@@ -25,9 +25,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -66,10 +69,7 @@ internal fun ActivityTrashPage(
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Layout(modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier, content = {
             TextButton(
                 onClick = onBack,
                 modifier = Modifier.testTag("trash-back")
@@ -79,7 +79,33 @@ internal fun ActivityTrashPage(
                     }
                     .onFocusChanged { backFocused = it.isFocused },
             ) { Text(strings.text(UiTextTrash.BACK)) }
-            Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                text = strings.text(UiTextTrash.TITLE),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("trash-heading").semantics { heading() },
+            )
+        }) { measurables, constraints ->
+            // Measure each child at full width; squeezing the title into the leftover space
+            // can split a single translated word before a flow layout decides to wrap.
+            val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+            val back = measurables[0].measure(childConstraints)
+            val title = measurables[1].measure(childConstraints)
+            val horizontalGap = 12.dp.roundToPx()
+            val verticalGap = 8.dp.roundToPx()
+            val rowWidth = back.width + horizontalGap + title.width
+            val fitsInRow = rowWidth <= constraints.maxWidth
+            val width = if (fitsInRow) rowWidth else maxOf(back.width, title.width)
+            val height = if (fitsInRow) maxOf(back.height, title.height) else back.height + verticalGap + title.height
+            layout(width.coerceAtLeast(constraints.minWidth), height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                if (fitsInRow) {
+                    back.placeRelative(0, (height - back.height) / 2)
+                    title.placeRelative(back.width + horizontalGap, (height - title.height) / 2)
+                } else {
+                    back.placeRelative(0, 0)
+                    title.placeRelative(0, back.height + verticalGap)
+                }
+            }
         }
         notice?.let {
             Text(it, color = MaterialTheme.colorScheme.primary,
@@ -154,6 +180,18 @@ private fun TrashRow(
 ) {
     val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
     val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
+    val flight = item.flightSummary.takeIf { item.activityType == "FLIGHT" }
+    val route = flight?.let { summary -> summary.originCode?.let { origin -> summary.destinationCode?.let { "$origin → $it" } } }
+    val type = strings.text(ActivityTrashLogic.typeKey(item.activityType))
+    val heading = route ?: flight?.flightNumber ?: type
+    val restore = strings.text(UiTextTrash.RESTORE)
+    val departureDate = flight?.departureDay?.let(strings::date)
+    val flightContext = listOfNotNull(route, flight?.flightNumber, departureDate).joinToString(" · ")
+    val details = listOfNotNull(
+        type.takeIf { heading != type },
+        flight?.flightNumber?.takeIf { it != heading },
+        departureDate,
+    ).joinToString(" · ")
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
         Row(
             Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
@@ -161,7 +199,8 @@ private fun TrashRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(strings.text(ActivityTrashLogic.typeKey(item.activityType)), fontWeight = FontWeight.SemiBold)
+                Text(heading, fontWeight = FontWeight.SemiBold)
+                if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall)
                 day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
                 daysLeft?.let {
                     Text(
@@ -173,9 +212,12 @@ private fun TrashRow(
             Button(
                 onClick = onRestore, enabled = !busy,
                 modifier = Modifier.testTag("trash-restore")
+                    .then(if (flightContext.isNotEmpty()) Modifier.semantics {
+                        contentDescription = "$restore: $flightContext"
+                    } else Modifier)
                     .then(restoreFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                     .onFocusChanged { onRestoreFocusChanged(it.isFocused) },
-            ) { Text(strings.text(UiTextTrash.RESTORE)) }
+            ) { Text(restore) }
         }
     }
 }
