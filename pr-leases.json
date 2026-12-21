@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:703": {
+      "owner": "review-fix-20261221-1302-703",
+      "key": "pr:703",
+      "operation": "checked-blob",
+      "expectedHead": "3a447cf4a4fe4a3fdb1cbd5ffdb7ca431aa4bca2",
+      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
+      "acquiredAt": "2026-12-21T12:03:55.509Z",
+      "leaseUntil": "2026-12-21T12:23:55.509Z"
+    }
+  }
 }
