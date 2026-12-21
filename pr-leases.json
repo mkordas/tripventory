@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-prevention": {
+      "owner": "dot-defect-20261221T133600Z",
+      "key": "new:defect-prevention",
+      "operation": "Create draft documenting prevention of additive backlog conflicts",
+      "expectedHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "baseHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "acquiredAt": "2026-12-21T13:36:45.542Z",
+      "leaseUntil": "2026-12-21T13:56:45.542Z"
+    }
+  }
 }
