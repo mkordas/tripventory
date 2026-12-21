@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "project-improvements-2026-12-21T02:29:00+00:00",
-      "key": "new:project-improvements",
-      "operation": "create-draft:fix-ios-test-launcher-help",
-      "expectedHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
-      "baseHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
-      "acquiredAt": "2026-12-21T02:32:22.831Z",
-      "leaseUntil": "2026-12-21T02:52:22.831Z"
-    }
-  }
+  "leases": {}
 }
