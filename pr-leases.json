@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "process-2318-dot",
-      "key": "new:agent-productivity",
-      "operation": "Publish bounded GitHub throttling workflow documentation",
-      "expectedHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "acquiredAt": "2026-12-21T22:20:50.519Z",
-      "leaseUntil": "2026-12-21T22:40:50.519Z"
-    }
-  }
+  "leases": {}
 }
