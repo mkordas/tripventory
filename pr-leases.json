@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "visual-0804-516-gpx-text",
-      "key": "pr:516",
-      "operation": "add-real-gpx-200-percent-proof",
-      "expectedHead": "88b9f7a539e77a7d7e798590559ef3b6da6b6c1e",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T07:14:22.298Z",
-      "leaseUntil": "2026-12-21T07:34:22.298Z"
-    }
-  }
+  "leases": {}
 }
