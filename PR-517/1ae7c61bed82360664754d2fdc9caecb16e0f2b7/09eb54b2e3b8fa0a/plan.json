@@ -1,7 +1,7 @@
 {
   "pr": 517,
-  "head": "58f79241c03d0d97d89400b24740856899e09d97",
-  "revision": "58f79241c03d0d97d89400b24740856899e09d97",
+  "head": "1ae7c61bed82360664754d2fdc9caecb16e0f2b7",
+  "revision": "1ae7c61bed82360664754d2fdc9caecb16e0f2b7",
   "spec": "rarest-finds, flight-list-phone, flight-history-unavailable-wide, flight-history-partial-phone",
   "views": [
     "rarest-finds-wide-dark",
@@ -18,5 +18,5 @@
     "rarest-finds-wide-dark": "desktop",
     "rarest-finds-phone-dark": "mobile"
   },
-  "key": "977951d15353bfdf"
+  "key": "09eb54b2e3b8fa0a"
 }
