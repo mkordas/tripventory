@@ -67,13 +67,13 @@ case "$cmd:$#" in
   /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
   *) usage; exit 2 ;;
 esac
-# A machine can download a render without the selected model being able to inspect it.
-# Enforce the model ceiling before both packet selection and an explicit /claim.
+# Runtime network can fetch known URLs, but does not grant source discovery.
+# Apply the model's research and vision ceiling before selection and claim.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   typeset -a usable_caps=()
   for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
     compact_capability="${capability//[[:space:]]/}"
-    [[ "${compact_capability:l}" == vision ]] && continue
+    case "${compact_capability:l}" in web|vision) continue ;; esac
     usable_caps+=("$capability")
   done
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
@@ -165,6 +165,12 @@ claim_pinned() {
        ! (sysopen -w -o nofollow,nonblock -u fetch_probe_fd "$fetch_head") 2>/dev/null; then
       die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; model nie został uruchomiony.'
     fi
+  fi
+  # An older detached run may have been pinned while the launcher advertised web.
+  # Recheck with the current capabilities while locked, without consuming its attempt.
+  if [[ "$cmd" == /resume && "$(model_for "$tier")" == glm-5.3 ]]; then
+    bash scripts/backlog-item.sh --claimable "$ticket" ||
+      die 'przypięte zadanie nie kwalifikuje się do tego uruchomienia; nie zużyto próby claimu.'
   fi
   : > "$selection/claim-attempted"
   rc=0
@@ -393,6 +399,9 @@ if [[ -f "$selection/packet.md" ]]; then
   prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
 fi
 prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
+if [[ "$local_model" == glm-5.3 ]]; then
+  prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository or CI. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
+fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
 fi

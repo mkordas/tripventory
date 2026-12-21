@@ -105,7 +105,7 @@ while IFS= read -r f; do
     scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py)
       need_ci_failure_tests=true
       ;;
-    scripts/next-local.zsh|scripts/tests/test_next_local.py)
+    scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/tests/test_next_local.py)
       need_local_next_tests=true
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
