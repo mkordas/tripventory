@@ -1,0 +1,36 @@
+{
+  "pr": 742,
+  "head": "228d506922daca4ccd9bd0d5efbbb882368f2285",
+  "revision": "228d506922daca4ccd9bd0d5efbbb882368f2285",
+  "spec": "place-experience-guide",
+  "views": [
+    "place-experience-guide-phone",
+    "place-experience-guide-wide",
+    "place-experience-variants-phone",
+    "place-experience-optimizer-phone",
+    "place-experience-optimizer-wide",
+    "place-experience-fit-wide",
+    "place-experience-calendar-phone",
+    "place-experience-calendar-wide",
+    "place-experience-hours-phone",
+    "place-experience-hours-wide",
+    "place-experience-conditions-phone",
+    "place-experience-fit-constraints-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-experience-guide-phone": "mobile",
+    "place-experience-guide-wide": "desktop",
+    "place-experience-variants-phone": "mobile",
+    "place-experience-optimizer-phone": "mobile",
+    "place-experience-optimizer-wide": "desktop",
+    "place-experience-fit-wide": "desktop",
+    "place-experience-calendar-phone": "mobile",
+    "place-experience-calendar-wide": "desktop",
+    "place-experience-hours-phone": "mobile",
+    "place-experience-hours-wide": "desktop",
+    "place-experience-conditions-phone": "mobile",
+    "place-experience-fit-constraints-phone": "mobile"
+  },
+  "key": "f3691a6d50d1e923"
+}
