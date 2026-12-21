@@ -3140,7 +3140,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** CI native jobs; owner-run store validation.
 
 ### TV-1011 - Verify low-passenger airport outliers, IATA A–F
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/a-f
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/a-f, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Contract:** data-doctor `PASSENGER_LOW_OUTLIERS`; `backend/src/main/resources/catalogue/airport-passengers.tsv`. Rarity rules stay unchanged.
 - **Spec:** For each row with 1–10 annual passengers and IATA starting A–F (78 rows): confirm metric and service from an operator, national statistics or regulator report; correct the figure and year with a direct URL; or remove the row so the airport becomes unknown rather than Mythic. Never estimate.
@@ -3149,22 +3149,23 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 scripts/data-doctor.py --json`; `scripts/check.sh backend '*Passenger*'`.
 
 ### TV-1012 - Verify low-passenger airport outliers, IATA G–M
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/g-m
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/g-m, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Spec:** TV-1011 contract and rules for IATA G–M (69 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
 
 ### TV-1013 - Verify low-passenger airport outliers, IATA N–S
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/n-s
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/n-s, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Spec:** TV-1011 contract and rules for IATA N–S (57 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
 
 ### TV-1014 - Verify low-passenger airport outliers, IATA T–Z
-**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/airport-passengers/t-z
-- **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/airport-passengers/t-z, file/airport-passengers
+- **Run:** source-research · Needs: web-research · Why: discover and read operator or authority reports; a known-URL fetch is not enough.
+- **Sequencing:** The four shards edit the same passenger TSV. Read-only research can happen in parallel, but the shared lane allows just one claimed writer; finish the started shards before publishing T–Z. FAA boardings and estimated totals are not verified annual passenger counts.
 - **Spec:** TV-1011 contract and rules for IATA T–Z (35 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
