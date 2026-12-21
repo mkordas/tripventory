@@ -1,6 +1,6 @@
 # Tripventory rating guide v0.4: intrinsic appeal and realistic experience
 
-Status: v0.4 amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). **Merging the PR that adds this file is the owner's approval of v0.4 and its anchors.** There is no separate approval step or tooling. No worldwide rating batch starts before that merge.
+Status: **v0.4 is active.** It amends the v0.3 scoring contract of TV-902 (PR #344, `scoring-calibration-v03.md`). Use the [pinned anchors](rating-anchors-v04.tsv) for ongoing batches and corrections. The comparison examples below add no new anchors, approval step or prerequisite for dispatch.
 
 TV-899 (the private 48-place calibration) is complete and is not repeated. This guide reuses the existing five-dimension architecture, so the schema does not change.
 
@@ -73,7 +73,7 @@ These stay out of every dimension, as in v0.3:
 
 - the distance or effort to reach the region
 - personal fitness, danger or thrill
-- rarity, TP, visitor counts as popularity
+- catalogue Rarity, TP, fame and visitor counts as proxies for quality. Unique measures the scarcity of comparable encounters worldwide.
 - entrance fees, except as price relative to the experience inside `experience`
 
 ### Two read-time views, no new storage
@@ -97,20 +97,20 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 - the v0.3 values where a seed existed
 - a note on what changed and why
 
-| Anchor | Kind | v0.4 total | v0.3 total | Teaches |
-|---|---|---:|---:|---|
-| Victoria Falls | attraction | 9.40 | 9.57 | World-benchmark nature; select a feasible season and actually operating viewpoints |
-| Sagrada Família | attraction | 9.32 | 9.55 | Managed timed entry still delivers; midday crowds lower Vibe |
-| Acropolis | attraction | 9.22 | 9.54 | Significance benchmark; caps and heat closures lower Visit |
-| Matterhorn | attraction | 9.12 | 9.33 | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
-| Škocjan Caves | attraction | 9.07 | 9.60 | Uniqueness inflation corrected against other great caves |
-| Upper Antelope Canyon | attraction | 8.22 | 9.33 | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
-| Jungfraujoch | attraction | 7.95 | 8.97 | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
-| Dholavira | attraction | 7.84 | — | High significance with modest visual impact; remote |
-| Trevi Fountain | attraction | 7.13 | — | A famous icon whose reality is crowded |
-| Four Corners Monument | attraction | 4.30 | — | Low anchor: a marker, not an experience |
-| Singapore Changi | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
-| Lukla (Tenzing-Hillary) | airport | 8.34 | — | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
+| Anchor | Kind | v0.4 total | v0.3 total | ID | Teaches |
+|---|---|---:|---:|---|---|
+| Victoria Falls | attraction | 9.40 | 9.57 | `victoria-falls` | World-benchmark nature; select a feasible season and actually operating viewpoints |
+| Sagrada Família | attraction | 9.32 | 9.55 | `sagrada-familia` | Managed timed entry still delivers; midday crowds lower Vibe |
+| Acropolis | attraction | 9.22 | 9.54 | `acropolis` | Significance benchmark; caps and heat closures lower Visit |
+| Matterhorn | attraction | 9.12 | 9.33 | `matterhorn` | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
+| Škocjan Caves | attraction | 9.07 | 9.60 | `skocjan-caves` | Separate the chamber’s sensory impact from time, guiding and photography limits on the route |
+| Upper Antelope Canyon | attraction | 8.22 | 9.33 | `upper-antelope-canyon` | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
+| Jungfraujoch | attraction | 7.95 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
+| Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
+| Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
+| Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
+| Singapore Changi | airport | 8.24 | — | `changi` | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
+| Lukla (Tenzing-Hillary) | airport | 8.34 | — | `lukla` | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
 
 Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
 
@@ -179,8 +179,53 @@ These apply to TV-1030 onward:
 - Record the same-subject anchor each changed row was compared with. For a distant anchor, explain the closer real-world comparator in the note; compare individual dimensions as well as the total.
 - Unknown stays unknown: never extrapolate, and never fill a collection with provisional scores.
 - Preserve established, reviewed intrinsic values unless a concrete comparison shows clear inflation or underestimation. First-pass candidate corrections are not established scores: reassess all dimensions against the anchors and explain material changes in either direction.
-- The reviewer spot-checks five random rows per batch against the anchors and their sources.
+- The reviewer spot-checks five random rows per batch against the anchors and their sources, or all rows if fewer than five are available. For targeted corrections, review the changed claims directly.
 - A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
+
+### How to review an attraction or correct a batch
+
+1. **Define the visit before reading the old total.** Identify the exact public route, ticket, best routinely available month or season and time of day where material. State what a traveller can actually see, how long they can stay at the highlight if known, and which separately booked experiences are excluded. Check the existing identity and any seed alias first. A view of a summit, a station visit and a summit ascent are different encounters.
+2. **Compare like with like.** Use `compared_with` for one or more distinct same-subject IDs from the anchor table, separated by `|`. A numerical reference can be a poor physical match. In that case name a closer real peer in `note`, including the route on both sides and the dimension where they differ. Check the reverse comparison across batches. Would the order still make sense with the names, countries, visitor counts and designations hidden?
+3. **Check the claim that could change the decision.** Prefer operator access rules, ticket inclusions and route maps for Visit. A heritage listing can establish Story. A ceremony notice alone cannot establish ordinary courtyard access. Verify the peer too when the distinction depends on its ticket or route. Separate dated first-hand observations from current operating facts. One source can support several claims. Put supporting HTTPS links in `source` separated by `|` for rated rows. If evidence conflicts, narrow the claim or use `UNKNOWN` for an ordinary unresolved row and name the missing fact. Keep confirmed aliases `SEEDED` and the canonical anchor rows `RATED`. Flag conflicting evidence for an anchor in the PR for coordinated review. Revisit temporary closures when access changes.
+4. **Score each dimension before computing the total.** Compare against a stronger and an ordinary peer where available. Keep the existing vector when better evidence only clarifies the note. For changes, identify the observation behind each material shift. Never tune inputs to a suggested total, a desired ranking, a geographic quota or a threshold. Use the validator's half-up total and allow ties.
+5. **Resolve disagreement with evidence.** For a disputed or extreme rating, have a reviewer assess the route and peers before seeing the proposed numbers where feasible. Recheck any dimension gap of at least 1.0 or total gap of at least 0.5 on the ten-point scale, plus the 9.5+ cases described above. Reconcile the underlying assumptions instead of averaging. Record the decisive comparison and unresolved evidence in the PR. These are review prompts, not automatic score changes.
+
+#### Worked decisions for future batches
+
+| Case | What to verify | Scoring consequence |
+|---|---|---|
+| Tiger’s Nest and Datong’s Hanging Temple | Compare the forest, gorge and steps with the ticketed cliffside route in Datong, including the halls. | A single distant lookout understates the alternative. Compare the sequence for Vibe and the availability of substitutes for Unique. |
+| Burj Khalifa | Check the outdoor terrace included with levels 124–125 separately from level 148. | Count the available perspectives in Visit. Keep the tower’s exterior scale in WOW. |
+| Sheikh Zayed Grand Mosque and Rain Room | Separate personal photo stops from commercial permits. Distinguish an optional tour duration from time allowed inside an installation. | Only a limit that applies to the actual visit constrains it. Apply a real time cap once. |
+| Warner Bros. World | Compare Metropolis with Marvel Super Hero Island at the land level, then evaluate the whole park’s continuity between rides. | A land cannot stand in for the whole park. Keep film fame out of Story. |
+| Hallstatt and Hallerbos | Compare the village walk with St Wolfgang’s Malersteig and the woodland with Badbury Clump respectively. | Explain the difference in the walk itself. The mine, a drone view or an empty forest cannot inflate the visit. |
+
+For the underlying research see [batch 01](ratings/attractions-01.tsv), [batch 02](ratings/attractions-02.tsv) and the [route comparison review](https://github.com/mkordas/tripventory/pull/744). Verify current access before reusing a comparison. The examples describe reasoning, not target scores.
+
+**Planning details stay separate.** Best windows, duration, weather reliability, price bands, crowd levels, guide requirements and photo rules can help a traveller plan. Keep them in the experience metadata where supported. A tag never subtracts points by itself. If a material effect persists on the chosen visit, explain the effect once in Vibe or Visit. Do not apply a second penalty at display or ranking time.
+
+#### Optional comparison pool
+
+Pick relevant examples as needed. Verify the exact named encounter and current access before use. These are search suggestions, not additional TSV IDs, assigned scores or a list to research in full. Compare memorials on their significance and the space for reflection, independently of entertainment value.
+
+| Family | Reference candidates |
+|---|---|
+| Waterfalls and ice | Victoria Falls, Iguazú Falls, Niagara Falls, Perito Moreno Glacier, Jökulsárlón glacier lagoon |
+| Mountains and viewpoints | Matterhorn (view, not summit), Jungfraujoch, Torres del Paine (Base Torres viewpoint), Grand Canyon (South Rim), Mount Fuji (standard Lake Kawaguchi view) |
+| Caves and rock | Škocjan Caves, Upper Antelope Canyon, Sơn Đoòng, Waitomo Glowworm Caves, Zhangjiajie (Yuanjiajie sandstone pillars) |
+| Deserts and geology | Salar de Uyuni, Sossusvlei (Deadvlei), Wadi Rum, Bromo (standard sunrise viewpoint), Yellowstone (Grand Prismatic Spring) |
+| Marine and wildlife | Great Barrier Reef (standard reef excursion), Palau Jellyfish Lake, Galápagos (Tortuga Bay), Serengeti (standard game drive), Boulders Beach penguin colony |
+| Landscapes and gardens | Banaue rice terraces (standard viewpoint), Ilulissat Icefjord (shore viewpoint), Plitvice Lakes, Keukenhof, Singapore Botanic Gardens |
+| Monumental architecture | Sagrada Família, Taj Mahal, Sheikh Zayed Grand Mosque, Sydney Opera House, Burj Khalifa (public observation deck) |
+| Archaeology | Acropolis, Dholavira, Petra (Treasury and standard approach), Machu Picchu (standard citadel circuit), Angkor Wat (main temple) |
+| Heritage and significance | Auschwitz-Birkenau memorial, Hiroshima Peace Memorial, Robben Island, Independence Hall, Great Zimbabwe |
+| Urban icons | Trevi Fountain, Eiffel Tower, Colosseum, Charles Bridge, Times Square |
+| Castles and built heritage | Neuschwanstein, Himeji Castle, Dubrovnik city walls, Mont-Saint-Michel, Lalibela rock-hewn churches |
+| Lower and ordinary contrasts | Four Corners Monument, Manneken Pis, Plymouth Rock, Blarney Stone, Hollywood Walk of Fame |
+
+#### Cross-batch check before publication
+
+Alongside the existing batch sample, inspect close peers split across files, changed scope and status, top-ranked and unusually low entries, ties and large reversals. Include different regions and attraction types to expose blind spots without imposing quotas. Check that the same restriction has comparable effects on equivalent visits and that parent routes do not inherit separately ticketed highlights. Recheck the affected rows after corrections. Record which rows were sampled and why, with the evidence actually checked. A successful validator run establishes structural consistency, not factual accuracy or editorial agreement.
 
 ## Worldwide rating roadmap
 
@@ -208,7 +253,7 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
     - `RATED`: all five values and the half-up total are filled.
     - `SEEDED`: the place is one of the 321 seeds. The note names exactly one existing manifest reseed key and the scores stay empty, so no place is rated twice.
     - `UNKNOWN`: the evidence is insufficient. The note gives the reason and the scores stay empty.
-  - `compared_with` names one or more anchors.
+  - For `RATED`, `compared_with` names distinct anchors of the same subject. Use the `note` for closer peers outside the anchor set.
 - `python3 docs/research/top-1000/validate_ratings.py` checks every file:
   - the header and allowed values
   - ranges 0–1000 and the exact total
@@ -237,7 +282,7 @@ The product shows **one ranking per subject, from one source and one rubric**. N
 - **One generator.** `docs/research/top-1000/publish_ratings.py --subject seed|attraction|airport` turns validated batch files into seed rows. TV-1034 adds it with the `seed` subject; TV-1094 and TV-1096 add the other two. It refuses partial coverage and a mixed rubric. It writes only `RATED` rows: `UNKNOWN` rows and `SEEDED` aliases are listed in its output and never written.
 - **The label follows the data.** Every published score carries the methodology label `0.4`. A test fails if any published row carries another label. Clients accept `0.3` and `0.4` from TV-1092 on, before any server emits `0.4` (TV-1034), so neither a cached snapshot nor a released client fails to decode.
 - **No partial edition.** `validate_ratings.py --rank` refuses to print a ranking for a subject while any manifest row of that subject has no row in its batch file, or while a `SEEDED` alias points at a seed with no `RATED` or `UNKNOWN` re-score. A documented `UNKNOWN` settles coverage without being ranked, so one unknown place never blocks a ranking. An anchor is always `RATED`. Collections and editions are generated only from complete coverage (TV-1091).
-- **No new versioning machinery.** There is no version column, no staging table and no feature flag. The review reference and the date on each row record which pass produced it; Git history records the rest.
+- **No new versioning machinery.** There is no version column, no staging table and no feature flag. Keep review evidence in the PR and revision history in Git. Date time-sensitive access claims in the note.
 - **Airports and attractions never share a ranking.** TV-1033 keeps separate tables and views.
 
 ### From research rows to product features
