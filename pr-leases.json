@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "owner": "dot-review-755-wheel-2432",
+      "key": "pr:755",
+      "operation": "fix(explore): claim map zoom before the enclosing history scrolls",
+      "expectedHead": "7632bfa75caa3ec4915b15d72364a327e1211059",
+      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
+      "acquiredAt": "2026-12-21T23:33:14.709Z",
+      "leaseUntil": "2026-12-21T23:53:14.709Z"
+    }
+  }
 }
