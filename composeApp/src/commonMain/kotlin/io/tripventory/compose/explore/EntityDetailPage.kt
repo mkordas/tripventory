@@ -210,6 +210,7 @@ internal fun EntityDetailPage(
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                                 sidePanel = side,
                                 catalogue = placeCatalogue,
+                                links = card.sightParts + card.relatedSights,
                                 entityId = card.id,
                                 priorityCountryNames = card.countrySides.ifEmpty {
                                     card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
