@@ -386,11 +386,16 @@ internal fun EntityDetailPage(
                     }
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
-                if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
-                    PlaceChips(card.ancestors, "entity-parents", onOpenEntity)
+                val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
+                val children = (card.sightParts + card.children).distinctBy { it.id }
+                if (parents.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
+                    PlaceChips(parents, "entity-parents", onOpenEntity)
                 }
-                if (card.children.isNotEmpty()) EntitySection(strings.text(insideKey(card.entityType))) {
-                    PlaceChips(card.children, "entity-children", onOpenEntity)
+                if (children.isNotEmpty()) EntitySection(strings.text(insideKey(card.entityType))) {
+                    PlaceChips(children, "entity-children", onOpenEntity)
+                }
+                if (card.relatedSights.isNotEmpty()) EntitySection(strings.text(UiTextEntity.RELATED_SIGHTS)) {
+                    PlaceChips(card.relatedSights, "entity-related-sights", onOpenEntity)
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)

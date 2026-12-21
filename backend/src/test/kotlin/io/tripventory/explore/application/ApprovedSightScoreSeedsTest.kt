@@ -14,7 +14,11 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(321, entries.size)
+        assertEquals(322, entries.size)
+        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
+            assertEquals(slug, byResearchId.getValue(slug).binding?.externalId)
+        }
+        assertEquals(300, byResearchId.getValue("four-corners-monument").score.wow)
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->

@@ -40,6 +40,10 @@ data class EntityDetailDto(
     val artKey: String? = null,
     val shortDescription: String? = null,
     val publishedScore: PublishedSightScore? = null,
+    /** Navigation only. These references never form visit or footprint edges. */
+    val sightParents: List<EntityRefDto> = emptyList(),
+    val sightParts: List<EntityRefDto> = emptyList(),
+    val relatedSights: List<EntityRefDto> = emptyList(),
 )
 
 @Serializable

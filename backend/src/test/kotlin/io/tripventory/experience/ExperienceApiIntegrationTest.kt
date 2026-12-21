@@ -43,9 +43,10 @@ class ExperienceApiIntegrationTest {
 
     @Test
     fun `every shipped guide belongs to an active attraction and anchors have public evidence`() {
-        val slugs = setOf("matterhorn", "sagrada-familia", "trevi-fountain", "skocjan-caves", "acropolis", "victoria-falls")
+        val slugs = setOf("matterhorn", "sagrada-familia", "trevi-fountain", "skocjan-caves", "acropolis", "victoria-falls",
+            "upper-antelope-canyon", "lower-antelope-canyon")
         val ids = sights.allEntries.filter { it.slug in slugs }.map { it.geoEntityId } + UnescoCatalogLoader.entityId("1645")
-        assertEquals(7, ids.toSet().size)
+        assertEquals(9, ids.toSet().size)
         assertTrue(catalogue.entityIds.containsAll(ids))
         val inactive = catalogue.entityIds.filterNot { availability.isActiveAttraction(it) }
         assertTrue(inactive.isEmpty(), "Unknown or inactive guide IDs: $inactive")

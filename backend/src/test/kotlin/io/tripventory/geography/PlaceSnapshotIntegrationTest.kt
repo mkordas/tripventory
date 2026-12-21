@@ -209,7 +209,7 @@ class PlaceSnapshotIntegrationTest {
         val oldFaithful = expected.single { it.subjectId == "sight:old-faithful-geyser" }
         assertFalse(oldFaithful.canRecordVisit)
         assertNull(oldFaithful.canonicalEntityId)
-        assertEquals(321, expected.size)
+        assertEquals(322, expected.size)
         assertEquals((1..100).toList(), expected.take(100).map { it.publishedScore.ordinal })
         scoreSeeder.publish(listOf(oldYellowstone))
         try {

@@ -88,7 +88,7 @@ class EditorialCandidateScores(
                 binding?.entityId?.takeIf { published != null },
                 PublishedSightScore(
                     ranked.score, ranked.rank, ranked.ordinal, ranking.size,
-                    published?.reviewedOn ?: ApprovedSightScoreSeeds.REVIEWED_ON,
+                    published?.reviewedOn ?: entry.reviewedOn,
                 ),
             )
         }

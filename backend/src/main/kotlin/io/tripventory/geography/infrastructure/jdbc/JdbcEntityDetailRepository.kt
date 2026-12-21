@@ -108,7 +108,11 @@ class JdbcEntityDetailRepository(
             { rs, _ -> rs.getString(1) },
             id, language.exactTag, language.baseTag, language.exactTag, language.baseTag
         ).firstOrNull() else null
+        val links = if (base.type == "ATTRACTION" && base.lifecycle == "ACTIVE") sightLinks(id, language) else emptyMap()
         return EntityDetailDto(
+            sightParents = links[SightLinkKind.PARENT].orEmpty(),
+            sightParts = links[SightLinkKind.PART].orEmpty(),
+            relatedSights = links[SightLinkKind.RELATED].orEmpty(),
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
@@ -123,6 +127,20 @@ class JdbcEntityDetailRepository(
             cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList(),
             memoryHunt = base.lifecycle == "ACTIVE" && visited && memoryHunt.offered(id, base.type, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
         )
+    }
+
+    private fun sightLinks(id: UUID, language: LanguagePreferences): Map<SightLinkKind, List<EntityRefDto>> {
+        val targets = SightLinks.byId[id] ?: return emptyMap()
+        val visible = jdbc.query(
+            """SELECT e.id, ${nameSql("e")} AS display_name
+               FROM geo_entity e LEFT JOIN standalone_sight st ON st.geo_entity_id = e.id
+               WHERE e.id = ANY(?::uuid[]) AND e.entity_type = 'ATTRACTION'
+                 AND e.lifecycle_status = 'ACTIVE' AND COALESCE(st.active, TRUE)""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) to EntityRefDto(rs.getString(1), "ATTRACTION", rs.getString(2)) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, targets.keys.toTypedArray(),
+        ).toMap()
+        return targets.mapNotNull { (target, kind) -> visible[target]?.let { kind to it } }
+            .groupBy({ it.first }, { it.second })
     }
 
     /** Closest first: the `WITHIN_CITY_BOUNDARY` city, then territorial units, up to three hops. */

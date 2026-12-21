@@ -293,6 +293,27 @@ class EntityDetailApiIntegrationTest {
         assertEquals(404, call("GET", "/api/v1/entities/${UUID.randomUUID()}").statusCode())
     }
 
+    @Test
+    fun `sight navigation preserves exact visit boundaries`() {
+        val sights = io.tripventory.sights.application.CuratedSightCatalogLoader().allEntries.associateBy { it.slug }
+        fun id(slug: String) = sights.getValue(slug).geoEntityId.toString()
+        fun card(slug: String) = mapper.readTree(call("GET", "/api/v1/entities/${id(slug)}", language = "pl").body())
+        fun links(slug: String, key: String) = card(slug).path(key).values().map { it.path("id").asString() }
+        val parent = "antelope-canyon"
+        val upper = "upper-antelope-canyon"
+        val lower = "lower-antelope-canyon"
+        assertEquals(listOf(id(upper), id(lower)), links(parent, "sightParts"))
+        assertEquals(listOf(id(parent)), links(upper, "sightParents"))
+        assertEquals(listOf(id(lower)), links(upper, "relatedSights"))
+        assertFalse(id(parent) in links(upper, "cascade"))
+        assertTrue(id("jungfrau") in links("jungfraujoch", "relatedSights"))
+        assertFalse(id("jungfrau") in links("jungfraujoch", "cascade"))
+        assertTrue(id("jungfraujoch") in links("jungfrau", "relatedSights"))
+        assertTrue(card("four-corners-monument").path("publishedScore").isObject)
+        val known = sights.values.map { it.geoEntityId }.toSet()
+        assertTrue(known.containsAll(io.tripventory.geography.infrastructure.jdbc.SightLinks.byId.keys))
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

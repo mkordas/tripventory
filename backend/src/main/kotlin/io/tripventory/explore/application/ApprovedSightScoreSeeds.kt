@@ -18,13 +18,33 @@ internal object ApprovedSightScoreSeeds {
     private val unescoRefPattern = Regex("[1-9][0-9]*")
 
     val entries: List<Entry> by lazy {
-        ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readLines()) }
+        // Keep the frozen TV-902 research manifest stable. Exact new bindings are explicit.
+        val original = ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        val additions = ClassPathResource("catalogue/standalone-score-anchors.tsv").inputStream
+            .bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        require(additions.first() == HEADER)
+        val reviewed = setOf("sight:jungfraujoch", "sight:upper-antelope-canyon", "sight:four-corners-monument")
+        val rows = parse(original + additions.drop(1)).mapIndexed { index, entry ->
+            if (index < original.size - 1) entry else entry.copy(
+                reviewedOn = "2026-12-21", reviewReference = "Owner-approved standalone identity, v0.4 calibration anchor",
+            )
+        }
+        require(rows.filter { it.subjectId in reviewed }.size == reviewed.size)
+        rows.map { row ->
+            if (row.subjectId !in reviewed) row else row.copy(binding = Binding(
+                "TRIPVENTORY_CURATED_SIGHT", row.researchId,
+                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${row.researchId}"),
+            ))
+        }
     }
 
     val initialEditorialPreviewScores: Map<String, SightScore> by lazy { entries.associate { it.researchId to it.score } }
 
     data class Binding(val sourceCode: String, val externalId: String, val expectedId: UUID)
-    data class Entry(val subjectId: String, val researchId: String, val binding: Binding?, val score: SightScore)
+    data class Entry(val subjectId: String, val researchId: String, val binding: Binding?, val score: SightScore,
+        val reviewedOn: String = REVIEWED_ON,
+        val reviewReference: String = REVIEW_REFERENCE,
+    )
 
     data class PublicationTarget(val entry: Entry, val binding: Binding, val reconciledId: UUID?)
 
