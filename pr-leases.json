@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-protected-main-preview-benchmark": {
-      "owner": "dot-ci-20261221T055500Z-C",
-      "key": "new:ci-protected-main-preview-benchmark",
-      "operation": "create-draft-fix",
-      "expectedHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T05:55:27.364Z",
-      "leaseUntil": "2026-12-21T06:15:27.364Z"
-    }
-  }
+  "leases": {}
 }
