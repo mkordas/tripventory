@@ -1,7 +1,7 @@
 {
   "pr": 515,
-  "head": "b592fa894428d39be55dee47b6eeca9489af1a45",
-  "revision": "b592fa894428d39be55dee47b6eeca9489af1a45",
+  "head": "b87845713545036c73dc259466e6bef794b915e6",
+  "revision": "b87845713545036c73dc259466e6bef794b915e6",
   "spec": "auto",
   "views": [
     "airport-card-wide",
@@ -12,5 +12,5 @@
     "airport-card-wide": "desktop",
     "airport-card-phone": "mobile"
   },
-  "key": "0a061df894f8d1e4"
+  "key": "bb8b97e5cdeffc9d"
 }
