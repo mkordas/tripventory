@@ -1,0 +1,21 @@
+{
+  "pr": 752,
+  "head": "d49d44e9a07150716299802fb420862f997ae463",
+  "revision": "d49d44e9a07150716299802fb420862f997ae463",
+  "spec": "preview-controls",
+  "views": [
+    "preview-controls-wide-light",
+    "preview-controls-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "preview-controls-wide-light": "desktop",
+    "preview-controls-phone-dark": "mobile"
+  },
+  "merge": {
+    "revision": "7dfe0f739675699377683feee079e90681b728c1",
+    "base": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+    "run": 50914474454
+  },
+  "key": "3d069f9c361fbf85"
+}
