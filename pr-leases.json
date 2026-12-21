@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:665": {
+      "owner": "recovery-20261221T045300Z",
+      "key": "pr:665",
+      "operation": "verify-natural-heading-wrap-with-full-width-control",
+      "expectedHead": "30ee5bc5db7c76e059d62ed07fc3df6b23cd504d",
+      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
+      "acquiredAt": "2026-12-21T04:54:07.720Z",
+      "leaseUntil": "2026-12-21T05:14:07.720Z"
+    }
+  }
 }
