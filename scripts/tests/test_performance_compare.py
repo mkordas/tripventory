@@ -112,6 +112,15 @@ class ComparisonTest(unittest.TestCase):
 
 
 class ScopeTest(unittest.TestCase):
+    def test_protected_main_preview_admission_does_not_select_product_benchmarks(self):
+        paths = ["scripts/preview-main-preflight.sh", "scripts/preview-main-admission.sh",
+                 "scripts/tests/test_preview_main_admission.py"]
+        for exact in ([paths[0]], [paths[1]], [paths[2]], paths):
+            self.assertEqual(set(), perf.select_benchmarks(exact))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/preview-main-experimental.sh"]))
+
     def test_merge_matrix_diagnostics_do_not_select_product_benchmarks(self):
         diagnostic = "scripts/pr-merge-matrix.py"
         fixture = "scripts/tests/test_pr_merge_matrix.py"
