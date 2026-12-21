@@ -103,7 +103,7 @@ while IFS= read -r f; do
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
       ;;
-    scripts/i18n/catalogue_i18n.py|scripts/i18n/catalogues.tsv|scripts/tests/test_catalogue_i18n.py)
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py|scripts/i18n/catalogues.tsv|scripts/tests/test_catalogue_i18n*.py)
       need_catalogue_i18n=true
       need_script_tests=true
       ;;
@@ -232,7 +232,7 @@ if $need_owner_decision; then
   steps+=("python3 scripts/owner-decision-doctor.py --self-test")
 fi
 if $need_catalogue_i18n; then
-  steps+=("python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py")
+  steps+=("python3 -m unittest discover -s scripts/tests -p 'test_catalogue_i18n*.py'")
   steps+=("python3 scripts/i18n/catalogue_i18n.py --check")
 fi
 if $need_approved_art; then

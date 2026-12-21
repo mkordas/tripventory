@@ -48,7 +48,7 @@ while IFS= read -r f; do
     # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
-    scripts/i18n/catalogue_i18n.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
     scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
     scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
