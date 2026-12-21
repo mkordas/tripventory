@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "dot-ready-20261221T061700Z-516",
-      "key": "pr:516",
-      "operation": "correct-gpx-browser-test-helper-call",
-      "expectedHead": "412b8921bab3b9acfa37ee8446b7bcc304151c71",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T06:17:47.207Z",
-      "leaseUntil": "2026-12-21T06:37:47.207Z"
-    }
-  }
+  "leases": {}
 }
