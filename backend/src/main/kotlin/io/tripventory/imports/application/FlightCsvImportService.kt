@@ -136,8 +136,10 @@ class FlightCsvImportService(
         val airportExistsCache = mutableMapOf<String, AirportCheck>()
         val resolveCache = mutableMapOf<String, ResolvedAirport?>()
         val priorFingerprints = mutableMapOf<String, Int>()
-        // Keep one ordered working list instead of copying the timeline for every timed row.
-        val previewIntervals = flightRepository.findActiveTimelineIntervals(userId).toMutableList()
+        // Only timed overlap checks need the ordered working list. Date-only imports do not copy it.
+        val previewIntervals by lazy(LazyThreadSafetyMode.NONE) {
+            flightRepository.findActiveTimelineIntervals(userId).toMutableList()
+        }
         val relations = flightRepository.findRelationsForUser(userId)
         val csvIntervalPrefix = "csv-$batchId-"
         val stagedRows = ArrayList<StagedRow>(records.size - 1)
