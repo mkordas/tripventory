@@ -13,20 +13,12 @@
       "mobile"
     ],
     [
-      "place-experience-variants-wide",
-      "desktop"
-    ],
-    [
       "place-experience-optimizer-phone",
       "mobile"
     ],
     [
       "place-experience-optimizer-wide",
       "desktop"
-    ],
-    [
-      "place-experience-fit-phone",
-      "mobile"
     ],
     [
       "place-experience-fit-wide",
@@ -53,16 +45,8 @@
       "mobile"
     ],
     [
-      "place-experience-conditions-wide",
-      "desktop"
-    ],
-    [
       "place-experience-fit-constraints-phone",
       "mobile"
-    ],
-    [
-      "place-experience-fit-constraints-wide",
-      "desktop"
     ]
   ],
   "paths": [

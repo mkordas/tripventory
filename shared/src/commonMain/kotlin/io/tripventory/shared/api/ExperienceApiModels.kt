@@ -247,6 +247,47 @@ enum class FactorFactState { PRESENT, ABSENT, NOT_APPLICABLE }
 @Serializable
 enum class ExperienceMeasureUnit { MINUTES, DAYS, METRES, PERCENT, CURRENCY_MINOR, LOCAL_MINUTE_OF_DAY, COUNT }
 
+/** Explicit unit whitelist for quantitative factors. Unlisted semantic flags are qualitative only. */
+fun ExperienceFactorCode.acceptsMeasurement(unit: ExperienceMeasureUnit): Boolean = when (unit) {
+    ExperienceMeasureUnit.CURRENCY_MINOR -> this in setOf(
+        ExperienceFactorCode.ADMISSION_PRICE,
+        ExperienceFactorCode.GUIDE_COST,
+        ExperienceFactorCode.TRANSPORT_COST,
+        ExperienceFactorCode.PARKING_COST,
+        ExperienceFactorCode.PAID_EXTRAS,
+        ExperienceFactorCode.HIDDEN_FEES,
+    )
+    ExperienceMeasureUnit.MINUTES -> this in setOf(
+        ExperienceFactorCode.TIME_LIMIT_INSIDE,
+        ExperienceFactorCode.QUEUE_TIME,
+        ExperienceFactorCode.LONG_TRANSFER,
+        ExperienceFactorCode.LONG_WALK,
+        ExperienceFactorCode.BOOKING_LEAD_TIME,
+    )
+    ExperienceMeasureUnit.DAYS -> this in setOf(
+        ExperienceFactorCode.BOOKING_LEAD_TIME,
+        ExperienceFactorCode.LIFT_BOOKING_OPENS_AHEAD,
+        ExperienceFactorCode.STAIRS_BOOKING_OPENS_AHEAD,
+    )
+    ExperienceMeasureUnit.METRES -> this in setOf(
+        ExperienceFactorCode.ELEVATION_GAIN,
+        ExperienceFactorCode.ALTITUDE_EXPOSURE,
+        ExperienceFactorCode.LONG_WALK,
+    )
+    ExperienceMeasureUnit.COUNT -> this in setOf(
+        ExperienceFactorCode.MANY_STAIRS,
+        ExperienceFactorCode.AUDIOGUIDE_LANGUAGES,
+        ExperienceFactorCode.AVAILABILITY_CAP,
+    )
+    ExperienceMeasureUnit.LOCAL_MINUTE_OF_DAY -> this in setOf(
+        ExperienceFactorCode.QUIET_HOUR_WINDOW,
+        ExperienceFactorCode.ADMISSION_CHARGE_WINDOW,
+    )
+    ExperienceMeasureUnit.PERCENT -> this in setOf(
+        ExperienceFactorCode.WILDLIFE_PROBABILITY,
+    )
+}
+
 @Serializable
 data class ExperienceMeasurementDto(
     val unit: ExperienceMeasureUnit,

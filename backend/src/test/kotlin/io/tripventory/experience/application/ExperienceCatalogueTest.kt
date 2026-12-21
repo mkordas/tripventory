@@ -129,6 +129,15 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `reject measurement unit incompatible with factor code`() {
+        val row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tMETRES:10:20\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\n" + row)),
+                { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
     fun `day-bound cache retries content error next day and never caches runtime error`() {
         var calls = 0
         val cache = ShippedExperienceCache { date ->

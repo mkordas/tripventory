@@ -12,6 +12,7 @@ import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.VisitTimeOfDay
+import io.tripventory.shared.api.acceptsMeasurement
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.resources.Utf8Properties
 import java.net.URI
@@ -339,6 +340,9 @@ class ExperienceCatalogue private constructor(
                         ?: throw IllegalArgumentException("$where: unknown fact state '$raw'")
                 }
                 val measurement = cols.getOrNull(8)?.takeIf { it.isNotEmpty() }?.let { parseMeasurement(it, where) }
+                require(measurement == null || code.acceptsMeasurement(measurement.unit)) {
+                    "$where: measurement unit ${measurement?.unit} is not valid for factor $code"
+                }
                 require(measurement == null || factState !in setOf(FactorFactState.ABSENT, FactorFactState.NOT_APPLICABLE)) {
                     "$where: absent or inapplicable factor cannot carry a measurement"
                 }
