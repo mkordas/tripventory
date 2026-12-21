@@ -199,6 +199,8 @@ Coverage is measured with Kover. Coverage percentages are diagnostic and should 
 | Async/state | Changed request lifecycle: stale response, duplicate click, error/retry, entity/account switch, skipped vs empty, affected local/global refresh. |
 | User journey | New/changed interaction: extend an existing Compose Web Playwright test or add one representative path with stable tags, persistence/refresh and relevant error behavior. Pure visual leaf: existing interaction smoke + visual capture; no redundant E2E. |
 
+If a successful write must refresh shared state, do not dismiss the component that owns the refresh coroutine before it completes. Alternatively, give the refresh a stable account-scoped owner that outlives that component. When the dismissal can dispose the owner, hold the real refresh response in one existing regression and check the affected shared state without a page reload. This differs from cancelling a superseded read, where a late response must not be applied.
+
 Use independent expected facts, existing fixture helpers, fakes and PostGIS. Run focused tests and normal changed-code/CI gates; avoid repeated full suites locally. Cite existing test names/results, not lengthy N/A checklists. Failed/skipped/unexecuted required gates remain pending.
 
 ## Review and context budget
