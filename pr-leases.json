@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "dot-backlog-20261221T160800Z",
-      "key": "new:backlog-readiness",
-      "operation": "Create draft correcting stale TV-403 evidence receipt",
-      "expectedHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "baseHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "acquiredAt": "2026-12-21T16:09:33.013Z",
-      "leaseUntil": "2026-12-21T16:29:33.013Z"
-    }
-  }
+  "leases": {}
 }
