@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:593": {
-      "owner": "dot-ready-20261221T154700Z-593",
-      "key": "pr:593",
-      "operation": "edit-own-body",
-      "expectedHead": "6c350b3c4ef4000360c944de889890a00a3a3451",
-      "baseHead": "2c3f6db59cf7039e7f743576d6d863be120cb403",
-      "acquiredAt": "2026-12-21T15:49:12.237Z",
-      "leaseUntil": "2026-12-21T16:09:12.237Z"
-    }
-  }
+  "leases": {}
 }
