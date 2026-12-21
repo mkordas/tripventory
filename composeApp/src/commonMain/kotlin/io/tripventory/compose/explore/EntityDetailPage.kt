@@ -386,9 +386,15 @@ internal fun EntityDetailPage(
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
                 (officialScore ?: card.publishedScore)?.let { published ->
-                    EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
+                    val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
+                        {
+                            Box(Modifier.testTag("sight-score-unranked-total")) { SightScoreBadge(published.score) }
+                        }
+                    }
+                    EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
                         SightScoreProfile(
                             score = published.score,
+                            showSummary = published.officialRank,
                             heading = if (published.officialRank) strings.text(
                                 UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),
