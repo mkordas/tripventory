@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync": {
-      "owner": "backlog-sync-20261221-1238",
-      "key": "new:backlog-sync",
-      "operation": "Create scope-limited Crown Jewels research routing",
-      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:41:14.835Z",
-      "leaseUntil": "2026-12-21T12:01:14.835Z"
-    }
-  }
+  "leases": {}
 }
