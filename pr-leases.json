@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-intelligence": {
+      "owner": "dot-defect-prevention-2436",
+      "key": "new:defect-intelligence",
+      "operation": "test(catalogue): detect local country fixture UUID collisions",
+      "expectedHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
+      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
+      "acquiredAt": "2026-12-21T23:38:05.018Z",
+      "leaseUntil": "2026-12-21T23:58:05.018Z"
+    }
+  }
 }
