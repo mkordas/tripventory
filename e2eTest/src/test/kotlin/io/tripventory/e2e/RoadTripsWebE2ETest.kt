@@ -138,9 +138,19 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.fillCompose("Trip name (optional)", "Weekend / test GPX")
+        // Wait for this exact name's debounced save; Done is disabled while it is in flight.
+        val titled = page.waitForResponse(
+            { response ->
+                response.request().method() == "PUT" &&
+                    response.url().contains("/api/v1/road-trips/") &&
+                    response.url().endsWith("/historical") &&
+                    response.request().postData().orEmpty().contains("Weekend / test GPX")
+            },
+            { page.fillCompose("Trip name (optional)", "Weekend / test GPX") }
+        )
+        assertTrue(titled.ok(), "The named trip must be persisted before leaving the editor")
         val done = page.locator("#road-trip-done")
-        // Naming the trip leaves the editor focused and can place Done outside the usable scroll viewport.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(done).isEnabled()
         done.clickComposeInMainList()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(done).isHidden()
         page.locator("[id^='road-trip-item-']").filter(
