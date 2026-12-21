@@ -203,8 +203,8 @@ class TrashWebE2ETest : WebE2ESupport() {
         }
         try {
             page.navigate("$webBaseUrl/#/trash")
-            assertThat(page.getByLabel("KRK → FRA")).isVisible()
-            assertThat(page.getByLabel("KRK → CDG")).isVisible()
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → FRA"))).isVisible()
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).isVisible()
             block()
             assertEquals(true, restored)
         } finally {
@@ -215,11 +215,11 @@ class TrashWebE2ETest : WebE2ESupport() {
 
     private fun restoreOneSameDayFlight() {
         val rows = page.locator("#trash-row")
-        val target = rows.filter(Locator.FilterOptions().setHas(page.getByLabel("KRK → CDG")))
+        val target = rows.filter(Locator.FilterOptions().setHasText("KRK → CDG"))
         assertThat(target).containsText("AF1879")
         target.locator("#trash-restore").clickComposeInMainList()
         assertThat(rows).hasCount(1)
-        assertThat(rows.first().getByLabel("KRK → FRA")).isVisible()
+        assertThat(rows.first()).containsText("KRK → FRA")
         assertThat(page.locator("#trash-notice")).containsText("Restored")
     }
 

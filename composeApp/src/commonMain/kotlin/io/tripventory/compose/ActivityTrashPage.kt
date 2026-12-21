@@ -5,13 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,8 +28,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -161,14 +155,12 @@ private fun TrashRow(
     val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
     val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
     val flight = item.flightSummary.takeIf { item.activityType == "FLIGHT" }
-    val origin = flight?.originCode
-    val destination = flight?.destinationCode
-    val hasRoute = origin != null && destination != null
+    val route = flight?.let { summary -> summary.originCode?.let { origin -> summary.destinationCode?.let { "$origin → $it" } } }
     val type = strings.text(ActivityTrashLogic.typeKey(item.activityType))
-    val heading = flight?.flightNumber ?: type
+    val heading = route ?: flight?.flightNumber ?: type
     val details = listOfNotNull(
-        type.takeIf { hasRoute || heading != type },
-        flight?.flightNumber?.takeIf { hasRoute },
+        type.takeIf { heading != type },
+        flight?.flightNumber?.takeIf { it != heading },
         flight?.departureDay?.let(strings::date),
     ).joinToString(" · ")
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
@@ -178,22 +170,7 @@ private fun TrashRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                if (origin != null && destination != null) {
-                    Row(
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = "$origin → $destination" },
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(origin, fontWeight = FontWeight.SemiBold)
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
-                            modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(destination, fontWeight = FontWeight.SemiBold)
-                    }
-                } else {
-                    Text(heading, fontWeight = FontWeight.SemiBold)
-                }
+                Text(heading, fontWeight = FontWeight.SemiBold)
                 if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall)
                 day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
                 daysLeft?.let {
