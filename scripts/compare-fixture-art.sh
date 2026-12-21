@@ -45,7 +45,13 @@ fi
 (cd "$root" && bash scripts/place-art.sh sheet --shard fixtures/01 --out "$out/revision.png")
 
 # Record whole-sheet differences even for intentional changes.
-(cd "$out" && sha256sum base.png revision.png > sha256.txt)
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256_command=(sha256sum)
+else
+  # Stock macOS ships shasum rather than GNU coreutils.
+  sha256_command=(shasum -a 256)
+fi
+(cd "$out" && "${sha256_command[@]}" base.png revision.png > sha256.txt)
 
 proof="$root/catalogue-art/fixtures/renderer-equivalence.json"
 if [[ "${PROOF_CHANGED:-false}" == "true" ]]; then

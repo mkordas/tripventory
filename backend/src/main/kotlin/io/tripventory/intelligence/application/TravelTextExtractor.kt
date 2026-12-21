@@ -12,7 +12,9 @@ data class ExtractedFlight(
     val arrivalDate: String? = null,
     val departureTime: String? = null,
     val arrivalTime: String? = null,
-    val confidence: Double? = null
+    val confidence: Double? = null,
+    /** Given names as read from the text; used in memory only until the server applies [io.tripventory.shared.domain.NameMatchPolicy]. */
+    val passengerNames: List<String> = emptyList()
 )
 
 data class ExtractedVisit(
@@ -48,4 +50,7 @@ class TravelTextExtractionException(message: String, cause: Throwable? = null) :
 /** Stateless: implementations must not store, log or cache the pasted text or the provider response. */
 interface TravelTextExtractor {
     fun extract(text: String, audio: AudioClip? = null): ExtractedTravel
+
+    /** Explicitly opted-in booking text, never an audio clip or a note. */
+    fun extractBooking(text: String): ExtractedTravel = extract(text)
 }

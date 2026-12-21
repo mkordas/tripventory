@@ -31,10 +31,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned actionlint
-        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+        run: |
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl --fail --silent --show-error --location --retry 1 --max-time 30 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' '023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757' "$archive" | sha256sum --check
+          tar -xOzf "$archive" actionlint > "$RUNNER_TEMP/tripventory-actionlint"
+          chmod 0755 "$RUNNER_TEMP/tripventory-actionlint"
       - name: Lint release workflows and shell scripts
         run: |
-          "$(go env GOPATH)/bin/actionlint" .github/workflows/release.yml .github/workflows/release-check.yml
+          "$RUNNER_TEMP/tripventory-actionlint" .github/workflows/release.yml .github/workflows/release-check.yml
           bash -n scripts/release-plan.sh
           bash -n scripts/test-release-plan.sh
           shellcheck scripts/release-plan.sh scripts/test-release-plan.sh

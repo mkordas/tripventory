@@ -185,3 +185,6 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
         }
     }
 }
+
+@androidx.compose.runtime.Composable
+internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null

@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,12 +19,16 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,12 +38,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -70,6 +79,21 @@ internal data class InkInEvent(
 )
 
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
+private val LocalInkInDockHeight = staticCompositionLocalOf<MutableIntState?> { null }
+
+/** Measure the real compact chrome, including navigation insets, beside the nonmodal popup. */
+@Composable
+internal fun InkInNavigationBar(containerColor: Color, content: @Composable RowScope.() -> Unit) {
+    val height = LocalInkInDockHeight.current
+    DisposableEffect(height) {
+        onDispose { height?.intValue = 0 }
+    }
+    NavigationBar(
+        modifier = Modifier.testTag("main-bottom-navigation").onSizeChanged { height?.intValue = it.height },
+        containerColor = containerColor,
+        content = content,
+    )
+}
 
 /** Keep the popup within its account and route; navigating never carries old visit actions forward. */
 @Composable
@@ -81,10 +105,16 @@ internal fun InkInMomentHost(
     content: @Composable () -> Unit,
 ) {
     val controller = remember(accountNamespace, route) { InkInMomentController() }
-    CompositionLocalProvider(LocalInkInMoment provides controller) {
+    val dockHeight = remember { mutableIntStateOf(0) }
+    CompositionLocalProvider(LocalInkInMoment provides controller, LocalInkInDockHeight provides dockHeight) {
         // Keep exactly one selection container for the app. Dialogs and the overlay stay outside it.
         androidx.compose.foundation.text.selection.SelectionContainer(content = content)
-        InkInMomentOverlay(controller = controller, api = api, exploreStore = exploreStore)
+        InkInMomentOverlay(
+            controller = controller,
+            api = api,
+            exploreStore = exploreStore,
+            dockHeight = with(LocalDensity.current) { dockHeight.intValue.toDp() },
+        )
     }
 }
 
@@ -257,6 +287,7 @@ internal fun InkInMomentOverlay(
     api: TravelDataApi,
     exploreStore: ExploreStateStore?,
     modifier: Modifier = Modifier,
+    dockHeight: Dp = 0.dp,
 ) {
     if (!controller.visible) return
     val strings = LocalUiStrings.current
@@ -279,7 +310,7 @@ internal fun InkInMomentOverlay(
     ) {
         Card(
             modifier = modifier
-                .padding(horizontal = 16.dp, vertical = 20.dp)
+                .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 20.dp + dockHeight)
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .testTag("ink-in-moment")

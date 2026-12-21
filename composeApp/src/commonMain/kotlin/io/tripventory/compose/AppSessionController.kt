@@ -30,6 +30,7 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
+import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,7 @@ internal class AppSessionController(
     private val strings: () -> UiStrings,
     private val airportFallback: suspend (String) -> List<AirportOption> = { emptyList() },
     private val onOfflineSynced: suspend () -> Unit = {},
+    private val syncOffline: suspend () -> SyncSummary = { offlineSync.syncOnce() },
 ) {
     private var timedHistoryKnown = cachedFlightsOrNull() != null
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
@@ -386,7 +388,7 @@ internal class AppSessionController(
     }
 
     suspend fun performOfflineSync() {
-        val summary = offlineSync.syncOnce()
+        val summary = syncOffline()
         refreshPendingMutations()
         if (summary.applied > 0 || summary.conflicts > 0) onOfflineSynced()
         _syncMessage.value = syncMessage(summary).render(strings())

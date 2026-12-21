@@ -2,6 +2,7 @@ package io.tripventory.shared.api
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import io.tripventory.shared.domain.StatisticsCoverage
 
 @Serializable
 data class AirportDto(
@@ -916,11 +917,14 @@ data class OverviewStatsDto(
     val visitedCountries: Int = 0,
     val totalCountries: Int = 0,
     val worldPercent: Double = 0.0,
+    val worldPercentCoverage: StatisticsCoverage = StatisticsCoverage.COMPLETE,
     val countries: List<OverviewStatsCountryDto> = emptyList(),
     val flights: Int = 0,
     val distanceKm: Double = 0.0,
+    val distanceCoverage: StatisticsCoverage = StatisticsCoverage.COMPLETE,
     val airports: Int = 0,
     val minutesInAir: Long = 0,
+    val timeInAirCoverage: StatisticsCoverage = StatisticsCoverage.COMPLETE,
     val airlines: Int = 0,
     /** Always 12 entries when present: the year's months, or every year's same month for all time. */
     val monthly: List<OverviewMonthDto> = emptyList(),
@@ -989,7 +993,21 @@ data class AircraftTypeDto(val icao: String, val label: String, val produced: In
 
 /** One deleted activity still inside its 30-day Trash window (TV-217); both instants are ISO-8601 UTC. */
 @Serializable
-data class TrashedActivityDto(val activityId: String, val activityType: String, val deletedAt: String, val purgeAfter: String)
+data class TrashedActivityDto(
+    val activityId: String,
+    val activityType: String,
+    val deletedAt: String,
+    val purgeAfter: String,
+    val flightSummary: TrashedFlightSummaryDto? = null,
+)
+
+@Serializable
+data class TrashedFlightSummaryDto(
+    val originCode: String? = null,
+    val destinationCode: String? = null,
+    val departureDay: String? = null,
+    val flightNumber: String? = null,
+)
 
 /** One Discovery Inbox prompt (TV-256, Tier C): a dismissible question the app never answers on its own. */
 @Serializable
