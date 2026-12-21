@@ -180,7 +180,7 @@ jobs:
           enabled=false
           if [ -n "$BASE_SHA" ]; then
             changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
-            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/(FlightsWebE2ETest|AirlineArtworkAuditWebE2ETest)\.kt$)' <<< "$changed"; then enabled=true; fi
+            if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/AirlineArtworkAuditWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
