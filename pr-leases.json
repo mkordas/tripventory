@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:519": {
-      "owner": "dot-owner-all-pr-0902-519",
-      "key": "pr:519",
-      "operation": "reconcile-rate-limits-with-current-booking-parser",
-      "expectedHead": "150eeee2d9e89a68d35fce5d09ff65121968732e",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:12:18.890Z",
-      "leaseUntil": "2026-12-21T08:32:18.890Z"
-    }
-  }
+  "leases": {}
 }
