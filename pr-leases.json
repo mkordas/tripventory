@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "dot-backlog-20261221T110800Z",
+      "key": "new:backlog-readiness",
+      "operation": "create-draft",
+      "expectedHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
+      "baseHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
+      "acquiredAt": "2026-12-21T11:11:17.244Z",
+      "leaseUntil": "2026-12-21T11:31:17.244Z"
+    }
+  }
 }
