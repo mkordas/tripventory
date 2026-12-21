@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:721": {
+      "owner": "repair-721-dot",
+      "key": "pr:721",
+      "operation": "Repair #721 screenshot registry integration",
+      "expectedHead": "df4202325aa635fd1e1122d2ae24448dce342667",
+      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "acquiredAt": "2026-12-21T22:19:35.021Z",
+      "leaseUntil": "2026-12-21T22:39:35.021Z"
+    }
+  }
 }
