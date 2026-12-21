@@ -574,6 +574,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val departure = page.locator("#airport-card-KRK")
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -615,6 +616,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
         revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
+        revealBelow(page.locator("#flight-actual-registration"), frame = false)
+        page.fillCompose("Aircraft registration (optional)", "D-AIZX", testTagOverride = "flight-actual-registration")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
@@ -636,6 +639,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-booking").waitFor()
         if (context.browser()?.browserType()?.name() == "chromium") {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val registration = page.locator("#flight-detail-aircraft-registration")
+            assertThat(registration).containsText("D-AIZX")
+            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
+                .clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
+            assertThat(registration.getByLabel("Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true))).isVisible()
+            captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone",
+                registration, phoneBottomInset = 104.0,
+            )
             val copyRoute = page.locator("#flight-detail-copy-route")
             val routeResult = page.locator("#flight-detail-copy-route-result")
             page.evaluate("() => navigator.clipboard.writeText('keep this clipboard text')")
@@ -693,6 +705,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-card-KRK").count())
         revealBelow(page.locator("#flight-detail-date-only-note"))
         assertEquals(0, page.locator("#flight-actual-toggle").count())
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
     }
 
     @Test
