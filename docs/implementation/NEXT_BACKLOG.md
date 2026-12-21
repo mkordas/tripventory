@@ -4057,7 +4057,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1044 - Curate the Crown Jewels airport edition
 **PLANNED** · Med · M · P2 · Depends: TV-1047 · Lanes: data/crown-jewels
-- **Run:** research · Needs: web · Why: an editorial list under fixed gates; merging the PR is the owner's approval.
+- **Run:** research · Needs: web-research · Why: verify the source for each published editorial reason under fixed gates; merging the PR is the owner's approval.
 - **Contract:** [Travel intelligence — Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels). The working name is "Crown Jewels", never "Holy Grails"; the label names airports explicitly.
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
@@ -4065,6 +4065,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
+- **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
 - **Hand-off:** Reasons are written in English only; TV-1098 bundles the edition and localizes the reasons.
 - **Accept:** The gate check is green with tests for a rare-but-bland airport (excluded), a common-but-superb airport such as Changi (excluded) and Lukla (included); every member has a cited reason; the edition ID is immutable once merged; no rarity or TP change.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; owner merge.
