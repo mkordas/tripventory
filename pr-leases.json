@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-20261221T051500Z",
-      "key": "new:test-engineering",
-      "operation": "create-draft-fix",
-      "expectedHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
-      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
-      "acquiredAt": "2026-12-21T05:16:28.854Z",
-      "leaseUntil": "2026-12-21T05:36:28.854Z"
-    }
-  }
+  "leases": {}
 }
