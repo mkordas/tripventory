@@ -1,7 +1,7 @@
 {
   "pr": 695,
-  "head": "415209b0b77c24fc7ad0da5594f79fa163e24711",
-  "revision": "415209b0b77c24fc7ad0da5594f79fa163e24711",
+  "head": "f521e311f48c3e542d7d582714ae6a0a68713a3b",
+  "revision": "f521e311f48c3e542d7d582714ae6a0a68713a3b",
   "spec": "flight-check-in-copy-phone, flight-check-in-copy-wide, flight-registration-hold-phone, flight-support-copy-denied-phone, flight-support-copy-denied-wide",
   "views": [
     "flight-check-in-copy-phone",
@@ -18,5 +18,5 @@
     "flight-support-copy-denied-wide": "desktop",
     "flight-support-copy-denied-phone": "mobile"
   },
-  "key": "898211ee92b5042a"
+  "key": "7e53923f0ec94f8d"
 }
