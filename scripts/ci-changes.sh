@@ -50,6 +50,8 @@ while IFS= read -r f; do
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
     scripts/golden-art-packet.py|scripts/tests/test_golden_art_packet.py) ;; # covered by agent context digest
+    # The independent fixture comparator is exercised by the JVM script suite.
+    scripts/compare-fixture-art.sh) jvm=true ;;
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;

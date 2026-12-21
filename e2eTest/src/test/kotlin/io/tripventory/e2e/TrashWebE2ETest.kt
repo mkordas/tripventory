@@ -167,4 +167,67 @@ class TrashWebE2ETest : WebE2ESupport() {
             captureEvidence("trash-expired-restore-wide")
         }
     }
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone can choose the right flight among same-day Trash rows`() = withFailureArtifact {
+        withSameDayFlights {
+            captureEvidence("trash-same-day-flights-phone")
+            restoreOneSameDayFlight()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop can choose the right flight among same-day Trash rows`() = withFailureArtifact {
+        withSameDayFlights {
+            captureEvidence("trash-same-day-flights-wide")
+            restoreOneSameDayFlight()
+        }
+    }
+
+    private fun withSameDayFlights(block: () -> Unit) {
+        val deleted = Instant.now().minus(1, ChronoUnit.DAYS)
+        val purge = deleted.plus(30, ChronoUnit.DAYS)
+        var restored = false
+        val cdg = """{"activityId":"$available","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"CDG","departureDay":"2025-05-01","flightNumber":"AF1879"}}"""
+        val fra = """{"activityId":"$expired","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"FRA","departureDay":"2025-05-01","flightNumber":"LH1363"}}"""
+        val recurring = """{"activityId":"00000000-0000-4000-8000-000000000003","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"CDG","departureDay":"2025-05-03","flightNumber":"AF1879"}}"""
+        page.route(listPath) { route -> reply(route, 200, if (restored) "[$fra,$recurring]" else "[$fra,$recurring,$cdg]") }
+        val restore = "**/api/v1/activities/$available/restore"
+        page.route(restore) { route ->
+            assertEquals("POST", route.request().method())
+            restored = true
+            reply(route, 200, cdg)
+        }
+        try {
+            page.navigate("$webBaseUrl/#/trash")
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → FRA"))).isVisible()
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).hasCount(2)
+            block()
+            assertEquals(true, restored)
+        } finally {
+            page.unroute(restore)
+            page.unroute(listPath)
+        }
+    }
+
+    private fun restoreOneSameDayFlight() {
+        val rows = page.locator("#trash-row")
+        val target = rows.getByLabel("Restore: KRK → CDG · AF1879 · May 1, 2025", Locator.GetByLabelOptions().setExact(true))
+        val recurring = rows.getByLabel("Restore: KRK → CDG · AF1879 · May 3, 2025", Locator.GetByLabelOptions().setExact(true))
+        val otherRoute = rows.getByLabel("Restore: KRK → FRA · LH1363 · May 1, 2025", Locator.GetByLabelOptions().setExact(true))
+        assertThat(otherRoute).isVisible()
+        assertThat(recurring).isVisible()
+        target.clickComposeInMainList()
+        assertThat(rows).hasCount(2)
+        assertThat(target).hasCount(0)
+        assertThat(recurring).isVisible()
+        assertThat(otherRoute).isVisible()
+        assertThat(page.locator("#trash-notice")).containsText("Restored")
+    }
+
 }
