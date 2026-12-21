@@ -1,0 +1,28 @@
+{
+  "pr": 713,
+  "head": "77c1a2921b37dc8a4b76ac98e3afec54263211fe",
+  "revision": "77c1a2921b37dc8a4b76ac98e3afec54263211fe",
+  "spec": "auto",
+  "views": [
+    "airport-copy-iata-wide",
+    "airport-copy-iata-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-copy-iata-wide": "desktop",
+    "airport-copy-iata-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
+  },
+  "key": "2b8c2bda9726150a"
+}
