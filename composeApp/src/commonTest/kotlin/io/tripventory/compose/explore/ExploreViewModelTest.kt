@@ -90,6 +90,27 @@ class ExploreViewModelTest {
         assertEquals("Rome", vm.uiState.value.query.filter.queryText)
     }
 
+    @Test
+    fun `undo restores filters without overwriting newer view choices`() {
+        val vm = ExploreViewModel("account-a")
+        vm.setQueryText("Paris")
+        vm.toggleUnescoBarVisible()
+        vm.clearFilters()
+
+        vm.setShowUnmapped(true)
+        vm.toggleUnescoBarVisible()
+        vm.toggleUnescoBarVisible()
+        assertTrue(vm.uiState.value.canUndoFilterClear)
+        assertTrue(vm.uiState.value.showUnmapped)
+        assertFalse(vm.uiState.value.unescoBarVisible)
+
+        assertEquals("Paris", vm.undoFilterClear())
+        assertEquals("Paris", vm.uiState.value.query.filter.queryText)
+        assertTrue(vm.uiState.value.showUnmapped)
+        assertFalse(vm.uiState.value.unescoBarVisible)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+    }
+
     private fun attraction(
         id: String,
         name: String,

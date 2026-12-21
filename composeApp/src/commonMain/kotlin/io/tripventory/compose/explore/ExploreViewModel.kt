@@ -727,7 +727,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     fun toggleUnescoBarVisible() {
-        _uiState.value = _uiState.value.copy(unescoBarVisible = !_uiState.value.unescoBarVisible)
+        val visible = !_uiState.value.unescoBarVisible
+        // A view change after Clear takes precedence without discarding the filter undo.
+        clearedFilters = clearedFilters?.copy(unescoBarVisible = visible)
+        _uiState.value = _uiState.value.copy(unescoBarVisible = visible)
     }
 
     /** Computes per-kind UNESCO counts matching the current viewport/global scope and other active filters. */
@@ -879,6 +882,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     fun setShowUnmapped(show: Boolean) {
+        clearedFilters = clearedFilters?.copy(showUnmapped = show)
         updateState {
             copy(
                 showUnmapped = show,
