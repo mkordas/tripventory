@@ -1,0 +1,24 @@
+{
+  "pr": 743,
+  "head": "271f77aef638e498734e4c9264fcc420ee898169",
+  "revision": "271f77aef638e498734e4c9264fcc420ee898169",
+  "spec": "sight-links",
+  "views": [
+    "sight-parts-wide",
+    "sight-parts-phone",
+    "sight-sibling-wide",
+    "sight-sibling-phone",
+    "sight-summit-wide",
+    "sight-summit-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "sight-parts-wide": "desktop",
+    "sight-parts-phone": "mobile",
+    "sight-sibling-wide": "desktop",
+    "sight-sibling-phone": "mobile",
+    "sight-summit-wide": "desktop",
+    "sight-summit-phone": "mobile"
+  },
+  "key": "73b165029f8009e8"
+}
