@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:711": {
+      "owner": "dot-recovery-20261221T125300Z-711",
+      "key": "pr:711",
+      "operation": "checked-blob",
+      "expectedHead": "be8bbc33deff871876ace37f815dd8880a42949a",
+      "baseHead": "3278be804dac78e2619d9d164fa6b7075ed0cdf6",
+      "acquiredAt": "2026-12-21T12:57:20.841Z",
+      "leaseUntil": "2026-12-21T13:17:20.841Z"
+    }
+  }
 }
