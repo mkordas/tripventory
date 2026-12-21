@@ -118,7 +118,10 @@ private fun ScheduledValueColumn(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         val payload = "${arrival.localDateTime.replace('T', ' ')} (${arrival.zoneId})"
-        HoldFlightCode(payload, strings, UiTextAviation.FLIGHTD_COPY_SCHEDULED_ARRIVAL, "flight-detail-copy-scheduled-arrival") { action ->
+        HoldFlightCode(
+            payload, strings, UiTextAviation.FLIGHTD_COPY_SCHEDULED_ARRIVAL, "flight-detail-copy-scheduled-arrival",
+            mouseSelectable = true,
+        ) { action ->
             ValueColumn(null, value, strings, Modifier, detail = zone, valueModifier = action)
         }
     }
