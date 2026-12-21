@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:494": {
+      "owner": "dot-user-fix-494-20261221",
+      "key": "pr:494",
+      "operation": "guarded-gcp-pr-repair",
+      "expectedHead": "f411322b7ac4ec9a7ee0b4d290efa5ba529d17c3",
+      "baseHead": "be48383d59e7082491ef85e326d151c1bb6a3a9f",
+      "acquiredAt": "2026-12-21T16:50:41.252Z",
+      "leaseUntil": "2026-12-21T17:10:41.252Z"
+    }
+  }
 }
