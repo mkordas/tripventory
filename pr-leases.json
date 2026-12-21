@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:713": {
+      "owner": "dot-recovery-20261221T175300Z-713",
+      "key": "pr:713",
+      "operation": "merge-current-main",
+      "expectedHead": "77c1a2921b37dc8a4b76ac98e3afec54263211fe",
+      "baseHead": "b0d2c9a372f071880c12aea0e40dbe046dfecdc3",
+      "acquiredAt": "2026-12-21T17:55:20.392Z",
+      "leaseUntil": "2026-12-21T18:15:20.392Z"
+    }
+  }
 }
