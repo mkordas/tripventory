@@ -29,6 +29,7 @@
       "patterns": [
         "*flightdetail*",
         "*aviationweather*",
+        "*flightzoomedroutemap.kt",
         "*flightweather*"
       ]
     },
