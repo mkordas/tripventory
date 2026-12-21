@@ -37,6 +37,9 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
             page.evaluate("() => navigator.clipboard.writeText('ordinary tap')")
             copy.clickComposeInMainList()
             assertEquals("ordinary tap", page.evaluate("() => navigator.clipboard.readText()"))
+            dragWhileHeld(copy)
+            assertEquals("ordinary tap", page.evaluate("() => navigator.clipboard.readText()"))
+            assertThat(result).hasCount(0)
             holdWithMouse(copy)
             assertThat(result).hasText("IATA code copied")
             assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
@@ -72,6 +75,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `hold the airport code itself to copy on a phone`() = withFailureArtifact {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "touch hold uses Chromium DevTools input")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
@@ -110,6 +114,21 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#airport-copy-iata-result")).hasText("IATA code copied")
         assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
         captureEvidence("airport-copy-iata-phone")
+    }
+
+    private fun dragWhileHeld(code: Locator) {
+        code.scrollComposeInMainList()
+        val box = requireNotNull(code.boundingBox())
+        val y = box.y + box.height / 2
+        page.mouse().move(box.x + box.width * 0.15, y)
+        page.mouse().down()
+        try {
+            page.mouse().move(box.x + box.width * 0.85, y)
+            val start = System.nanoTime()
+            page.waitForCondition { System.nanoTime() - start >= 800_000_000L }
+        } finally {
+            page.mouse().up()
+        }
     }
 
     private fun holdWithMouse(code: Locator) {
