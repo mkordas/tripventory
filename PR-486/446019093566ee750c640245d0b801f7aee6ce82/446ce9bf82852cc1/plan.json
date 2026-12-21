@@ -1,7 +1,7 @@
 {
   "pr": 486,
-  "head": "5bcd1de025aa0acbe01e0782ca2ac5f4eed52bb6",
-  "revision": "5bcd1de025aa0acbe01e0782ca2ac5f4eed52bb6",
+  "head": "446019093566ee750c640245d0b801f7aee6ce82",
+  "revision": "446019093566ee750c640245d0b801f7aee6ce82",
   "spec": "airport-copy-iata-wide, airport-copy-iata-phone",
   "views": [
     "airport-copy-iata-wide",
@@ -12,5 +12,5 @@
     "airport-copy-iata-wide": "desktop",
     "airport-copy-iata-phone": "mobile"
   },
-  "key": "a3600ab2adc1be86"
+  "key": "446ce9bf82852cc1"
 }
