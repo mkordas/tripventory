@@ -1,4 +1,4 @@
-package io.tripventory.geography.application
+package io.tripventory.experience.application
 
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
@@ -148,8 +148,26 @@ class ExperienceCatalogue private constructor(
                 }
                 localesByShard[shard.name] = shard.locales
 
+                val beforeProfiles = profilesByKey.keys.toSet()
+                val beforeFactors = factorsByKey.mapValues { it.value.keys.toSet() }
                 parseProfilesShard(shard, enKeys, isKnownPlaceKey, today, profilesByKey)
                 parseFactorsShard(shard, enKeys, isKnownPlaceKey, today, factorsByKey)
+                val usedKeys = HashSet<String>()
+                profilesByKey.forEach { (pk, rec) ->
+                    if (pk !in beforeProfiles) {
+                        rec.signatureExperienceKey?.let(usedKeys::add)
+                        rec.proTipKey?.let(usedKeys::add)
+                        rec.bestViewpointKey?.let(usedKeys::add)
+                    }
+                }
+                factorsByKey.forEach { (pk, map) ->
+                    val prev = beforeFactors[pk].orEmpty()
+                    map.forEach { (code, rec) ->
+                        if (code !in prev) rec.detailKey?.let(usedKeys::add)
+                    }
+                }
+                val orphans = enKeys - usedKeys
+                require(orphans.isEmpty()) { "${shard.name}: orphan locale keys ${orphans.sorted()}" }
             }
             return ExperienceCatalogue(profilesByKey, factorsByKey, localesByShard)
         }

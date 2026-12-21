@@ -1,4 +1,4 @@
-package io.tripventory.geography.application
+package io.tripventory.experience.application
 
 import io.tripventory.shared.api.ExperienceFactorCode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -171,6 +171,18 @@ class ExperienceCatalogueTest {
                 isKnownPlaceKey = { true },
                 today = today,
                 shards = listOf("extra"),
+            )
+        }
+    }
+
+    @Test
+    fun `parser rejects orphan locale keys not referenced by shard rows`() {
+        val withOrphan = locales.mapValues { (loc, map) -> map + ("unused.key" to "Orphan $loc") }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(localePacks = withOrphan)),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
             )
         }
     }

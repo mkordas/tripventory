@@ -1,7 +1,9 @@
-package io.tripventory.geography.api
+package io.tripventory.experience.api
 
-import io.tripventory.geography.application.ExperienceGuideReader
+import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceGuideDto
+import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -15,7 +17,7 @@ import java.util.UUID
 /** `GET /api/v1/places/{id}/experience`: returns structured Experience Intelligence or `204` when absent/stale. */
 @RestController
 @RequestMapping("/api/v1/places")
-class PlaceExperienceController(
+class ExperienceController(
     private val reader: ExperienceGuideReader,
     private val clock: Clock,
 ) {
@@ -25,6 +27,10 @@ class PlaceExperienceController(
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
     ): ResponseEntity<ExperienceGuideDto> {
         val dto = reader.guide(id, LanguagePreferences.fromAcceptLanguage(acceptLanguage), LocalDate.now(clock))
-        return if (dto != null) ResponseEntity.ok(dto) else ResponseEntity.noContent().build()
+        return if (dto != null) {
+            ResponseEntity.ok().varyBy(HttpHeaders.ACCEPT_LANGUAGE).body(dto)
+        } else {
+            ResponseEntity.noContent().varyBy(HttpHeaders.ACCEPT_LANGUAGE).build()
+        }
     }
 }

@@ -1,4 +1,4 @@
-package io.tripventory.geography.application
+package io.tripventory.experience.application
 
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
@@ -61,6 +61,8 @@ class ExperienceCatalogueSource {
     private val keyByEntityId: Map<UUID, String> by lazy {
         bindings.entries.associate { (key, id) -> id to key }
     }
+
+    internal val boundEntityIds: Set<UUID> get() = keyByEntityId.keys
 
     private val cache = ShippedExperienceCache { today ->
         ExperienceCatalogue.loadShipped(
@@ -146,7 +148,7 @@ class ExperienceCatalogueSource {
             ?.use { String(it.readBytes(), Charsets.UTF_8) }
 }
 
-/** Read interface used by [io.tripventory.geography.api.PlaceExperienceController] and fake-backed tests. */
+/** Read interface used by [io.tripventory.experience.api.ExperienceController] and fake-backed tests. */
 interface ExperienceGuideReader {
     fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto?
 }

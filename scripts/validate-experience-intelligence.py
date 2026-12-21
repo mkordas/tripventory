@@ -263,6 +263,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 raise ExperienceError(f"Localized key '{k}' defined in both '{key_owners[k]}' and '{shard}'")
             key_owners[k] = shard
 
+        used_keys: set[str] = set()
         prof_path = exp_dir / f"{shard}.tsv"
         if prof_path.is_file():
             for idx, row in enumerate(read_tsv(prof_path, PROFILE_HEADER), start=2):
@@ -288,8 +289,10 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 if det and det not in DETOUR_LEVELS:
                     raise ExperienceError(f"{where}: unknown detour_worthiness '{det}'")
                 for col, val in (("signature_experience", sig), ("pro_tip", tip), ("best_viewpoint", view)):
-                    if val and val not in en_keys:
-                        raise ExperienceError(f"{where}: missing {col} key '{val}'")
+                    if val:
+                        if val not in en_keys:
+                            raise ExperienceError(f"{where}: missing {col} key '{val}'")
+                        used_keys.add(val)
                 if not any((best, avoid, tod, dur, rel, det, sig, tip, view)):
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
                 check_sources(src, where)
@@ -310,8 +313,10 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: unknown polarity '{pol}'")
                 if sev not in SEVERITIES:
                     raise ExperienceError(f"{where}: unknown severity '{sev}'")
-                if detail and detail not in en_keys:
-                    raise ExperienceError(f"{where}: missing detail_key '{detail}'")
+                if detail:
+                    if detail not in en_keys:
+                        raise ExperienceError(f"{where}: missing detail_key '{detail}'")
+                    used_keys.add(detail)
                 if (pk, code) in seen_factors:
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
                 seen_factors.add((pk, code))
@@ -321,6 +326,10 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 factor_counts[code] = factor_counts.get(code, 0) + 1
                 if (today - verified).days <= FACTOR_FRESHNESS[code] * 31:
                     fresh_factors += 1
+
+        orphans = sorted(en_keys - used_keys)
+        if orphans:
+            raise ExperienceError(f"{shard}: orphan locale keys: {', '.join(orphans)}")
 
     recorded = seen_profiles | {pk for pk, _ in seen_factors}
     if recorded != set(bindings):

@@ -1,10 +1,14 @@
-package io.tripventory.geography.api
+package io.tripventory.experience.api
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.experience.application.ExperienceCatalogueSource
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.hasItem
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -12,11 +16,14 @@ import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
+import org.springframework.http.HttpHeaders
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -42,9 +49,28 @@ class PlaceExperienceIntegrationTest {
     }
 
     @Autowired private lateinit var context: WebApplicationContext
+    @Autowired private lateinit var source: ExperienceCatalogueSource
+    @Autowired private lateinit var jdbc: JdbcTemplate
 
     private val mockMvc: MockMvc by lazy {
         MockMvcBuilders.webAppContextSetup(context).build()
+    }
+
+    @Test
+    fun `every bound experience identity resolves to an active attraction in PostGIS`() {
+        val ids = source.boundEntityIds
+        assertEquals(10, ids.size)
+        val inactive = ids.filterNot { id ->
+            jdbc.queryForObject(
+                """SELECT EXISTS (
+                       SELECT 1 FROM geo_entity
+                       WHERE id = ? AND entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'
+                   )""".trimIndent(),
+                Boolean::class.java,
+                id,
+            ) == true
+        }
+        assertTrue(inactive.isEmpty(), "Unknown or inactive experience guide IDs: $inactive")
     }
 
     @Test
@@ -52,18 +78,21 @@ class PlaceExperienceIntegrationTest {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "en"))
             .andExpect(status().isOk)
+            .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
             .andExpect(jsonPath("$.attractionId").value(colosseumId.toString()))
             .andExpect(jsonPath("$.typicalDuration.minMinutes").value(75))
             .andExpect(jsonPath("$.factors[?(@.code=='TIME_LIMIT_INSIDE')]").isNotEmpty)
 
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "pl"))
             .andExpect(status().isOk)
+            .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
             .andExpect(jsonPath("$.proTip", containsString("75 minut")))
 
         // UNESCO ref 10 (Lalibela / active unseeded attraction) returns 204 No Content.
         val unseededId = UnescoCatalogLoader.entityId("10")
         mockMvc.perform(get("/api/v1/places/$unseededId/experience"))
             .andExpect(status().isNoContent)
+            .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
 
         mockMvc.perform(get("/api/v1/places/${UUID.randomUUID()}/experience"))
             .andExpect(status().isNotFound)

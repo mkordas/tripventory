@@ -1,16 +1,19 @@
-package io.tripventory.geography.api
+package io.tripventory.experience.api
 
 import io.tripventory.common.ApiExceptionHandler
 import io.tripventory.common.NotFoundException
-import io.tripventory.geography.application.ExperienceGuideReader
+import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceReliability
 import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.VisitTimeOfDay
 import org.junit.jupiter.api.Test
+import org.springframework.http.HttpHeaders
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -43,24 +46,26 @@ class PlaceExperienceControllerTest {
             }
     }
 
-    private val mockMvc = MockMvcBuilders.standaloneSetup(PlaceExperienceController(reader, clock))
+    private val mockMvc = MockMvcBuilders.standaloneSetup(ExperienceController(reader, clock))
         .setControllerAdvice(ApiExceptionHandler())
         .setMessageConverters(JacksonJsonHttpMessageConverter(JsonMapper.builder()))
         .build()
 
     @Test
-    fun `returns localized guide for known attraction`() {
+    fun `returns localized guide for known attraction with Vary Accept-Language`() {
         mockMvc.perform(get("/api/v1/places/$knownId/experience").header("Accept-Language", "pl-PL,pl;q=0.9"))
             .andExpect(status().isOk)
+            .andExpect(header().string(HttpHeaders.VARY, HttpHeaders.ACCEPT_LANGUAGE))
             .andExpect(jsonPath("$.attractionId").value(knownId.toString()))
             .andExpect(jsonPath("$.proTip").value("Wejdź o otwarciu"))
             .andExpect(jsonPath("$.detourWorthiness").value("WORLD_JOURNEY"))
     }
 
     @Test
-    fun `returns 204 when an active attraction has no experience guide`() {
+    fun `returns 204 when an active attraction has no experience guide with Vary Accept-Language`() {
         mockMvc.perform(get("/api/v1/places/$emptyId/experience"))
             .andExpect(status().isNoContent)
+            .andExpect(header().string(HttpHeaders.VARY, HttpHeaders.ACCEPT_LANGUAGE))
     }
 
     @Test
