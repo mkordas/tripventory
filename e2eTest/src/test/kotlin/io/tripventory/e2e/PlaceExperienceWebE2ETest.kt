@@ -78,8 +78,13 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun closeVariantsAndOpenOptimizer() {
+        val card = page.locator("#place-experience-card")
         page.locator("#experience-variants-toggle").clickComposeInMainList()
+        // The expanded variant cards sit above the optimizer. Wait for their removal before measuring it.
+        assertThat(card).not().containsText("Full Experience Arena")
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        val chart = page.locator("#experience-optimizer-season-chart")
+        assertThat(chart).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
         assertThat(page.locator("#experience-season-chart")).hasCount(0)
@@ -89,6 +94,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun closeOptimizerAndOpenFit() {
         page.locator("#experience-variant-arena").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
+        assertThat(page.locator("#experience-season-chart")).isVisible()
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#experience-variant-arena")).isVisible()
@@ -115,6 +122,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun closeFitAndVerifyNotesAndSources() {
         page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
         page.locator("#place-experience-notes-toggle").clickComposeInMainList()
         assertThat(page.locator("#place-experience-pro-tip")).isVisible()
         page.locator("#place-experience-sources-toggle").clickComposeInMainList()
@@ -126,8 +134,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun openCalendar() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.locator("#explore-tab-collections").clickCompose()
-        page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+        // The last-member shelf loads above the calendar and can move the toggle after tab activation.
+        page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
+            page.locator("#explore-tab-collections").clickCompose()
+        }
+        val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
+            page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+        }
+        assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
