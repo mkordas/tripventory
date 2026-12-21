@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "dot-app-perf-20261221T162700Z",
+      "key": "new:app-performance",
+      "operation": "Create draft configuring Wasm-only compression in private preview",
+      "expectedHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
+      "baseHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
+      "acquiredAt": "2026-12-21T16:29:40.688Z",
+      "leaseUntil": "2026-12-21T16:49:40.688Z"
+    }
+  }
 }
