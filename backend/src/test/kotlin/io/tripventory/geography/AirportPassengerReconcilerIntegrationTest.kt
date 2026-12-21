@@ -35,17 +35,21 @@ class AirportPassengerReconcilerIntegrationTest {
         .bufferedReader(Charsets.UTF_8).use { it.readText() }
         .let { AirportPassengerCatalog.parse(it) }
 
+    private val doy = shipped.single { it.iataCode == "DYL" && it.metric == PassengerMetric.ENPLANEMENTS }
+
     private fun row(iata: String) = jdbc.queryForMap(
-        "SELECT annual_passengers, passengers_year, passengers_source, annual_enplanements, enplanements_year, enplanements_source " +
+        "SELECT source_ident, annual_passengers, passengers_year, passengers_source, annual_enplanements, enplanements_year, enplanements_source " +
             "FROM airport_detail WHERE current_iata_code = ?",
         iata
     )
 
     private fun seedAirports() {
+        // FMN is already owned by the local browser fixture (without an OurAirports source ident).
+        // Use a different shipped FAA observation so this exercises the actual import + reconciler.
         importer.import(
             """
             ident,type,name,latitude_deg,longitude_deg,elevation_ft,iso_country,municipality,scheduled_service,iata_code,gps_code
-            KFMN,small_airport,Passenger Fixture Four Corners,36.7412,-108.2300,5506,US,Farmington,yes,FMN,KFMN
+            KDYL,small_airport,Passenger Fixture Doylestown,40.3331,-75.1223,394,US,Doylestown,no,DYL,KDYL
             TVP-ATL,large_airport,Passenger Fixture Atlanta,33.64,-84.43,1026,US,Atlanta,yes,ATL,KATL
             """.trimIndent()
         )
@@ -55,12 +59,12 @@ class AirportPassengerReconcilerIntegrationTest {
     fun `each metric lands in its own columns with its own year and source`() {
         seedAirports()
         reconciler.reconcile()
-        val fmn = shipped.single { it.iataCode == "FMN" && it.metric == PassengerMetric.ENPLANEMENTS }
         val atl = shipped.single { it.iataCode == "ATL" && it.metric == PassengerMetric.TOTAL_PASSENGERS }
-        val enplaned = row("FMN")
-        assertEquals(fmn.passengers, (enplaned["annual_enplanements"] as Number).toLong())
-        assertEquals(fmn.year, enplaned["enplanements_year"])
-        assertEquals(fmn.source, enplaned["enplanements_source"])
+        val enplaned = row("DYL")
+        assertEquals("KDYL", enplaned["source_ident"])
+        assertEquals(doy.passengers, (enplaned["annual_enplanements"] as? Number)?.toLong())
+        assertEquals(doy.year, enplaned["enplanements_year"])
+        assertEquals(doy.source, enplaned["enplanements_source"])
         assertNull(enplaned["annual_passengers"], "boardings must never be stored as total passengers")
         val total = row("ATL")
         assertEquals(atl.passengers, (total["annual_passengers"] as Number).toLong())
@@ -71,23 +75,26 @@ class AirportPassengerReconcilerIntegrationTest {
     @Test
     fun `FAA figure does not follow an IATA code to a different source ident`() {
         seedAirports()
-        jdbc.update("UPDATE airport_detail SET source_ident = 'TVP-WRONG-FMN' WHERE current_iata_code = 'FMN'")
+        assertEquals(doy.passengers, (row("DYL")["annual_enplanements"] as? Number)?.toLong())
+        val changed = jdbc.update("UPDATE airport_detail SET source_ident = 'TVP-WRONG-DYL' WHERE current_iata_code = 'DYL' AND source_ident = 'KDYL'")
+        assertEquals(1, changed)
         try {
             reconciler.reconcile()
-            assertNull(row("FMN")["annual_enplanements"])
+            assertNull(row("DYL")["annual_enplanements"])
         } finally {
-            jdbc.update("UPDATE airport_detail SET source_ident = 'KFMN' WHERE current_iata_code = 'FMN'")
+            jdbc.update("UPDATE airport_detail SET source_ident = 'KDYL' WHERE current_iata_code = 'DYL'")
             reconciler.reconcile()
         }
+        assertEquals(doy.passengers, (row("DYL")["annual_enplanements"] as? Number)?.toLong())
     }
 
     @Test
     fun `re-running the reconciler is idempotent`() {
         seedAirports()
         reconciler.reconcile()
-        val first = listOf(row("FMN"), row("ATL"))
+        val first = listOf(row("DYL"), row("ATL"))
         reconciler.reconcile()
-        assertEquals(first, listOf(row("FMN"), row("ATL")))
+        assertEquals(first, listOf(row("DYL"), row("ATL")))
     }
 
     @Test
@@ -95,12 +102,12 @@ class AirportPassengerReconcilerIntegrationTest {
         seedAirports()
         reconciler.reconcile()
         // Stale values stand in for a figure that was removed from the file.
-        jdbc.update("UPDATE airport_detail SET annual_passengers = 999, passengers_year = 2020, passengers_source = 'stale' WHERE current_iata_code = 'FMN'")
+        jdbc.update("UPDATE airport_detail SET annual_passengers = 999, passengers_year = 2020, passengers_source = 'stale' WHERE current_iata_code = 'DYL'")
         jdbc.update("UPDATE airport_detail SET annual_enplanements = 1, enplanements_year = 2020, enplanements_source = 'https://example.test/stale' WHERE current_iata_code = 'ATL'")
         reconciler.reconcile()
-        val fmn = row("FMN")
-        assertNull(fmn["annual_passengers"], "TOTAL clear removes the stale total for FMN")
-        assertEquals(7643L, (fmn["annual_enplanements"] as Number).toLong(), "ENPLANEMENTS for FMN is untouched by the total clear")
+        val dyl = row("DYL")
+        assertNull(dyl["annual_passengers"], "TOTAL clear removes the stale total for DYL")
+        assertEquals(doy.passengers, (dyl["annual_enplanements"] as? Number)?.toLong(), "ENPLANEMENTS for DYL is untouched by the total clear")
         val atl = row("ATL")
         assertNull(atl["annual_enplanements"], "ENPLANEMENTS clear removes the stale boarding count for ATL")
         assertEquals(shipped.single { it.iataCode == "ATL" && it.metric == PassengerMetric.TOTAL_PASSENGERS }.passengers,
