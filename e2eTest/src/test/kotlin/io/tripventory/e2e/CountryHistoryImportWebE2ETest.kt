@@ -24,9 +24,11 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":false}""")
         }
         var failedReads = 0
+        var admitRetry = false
         page.route("**/api/v1/proposals/country-history") { route ->
             if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
-            if (++failedReads > 1) return@route route.fulfillJson(200, "[]")
+            failedReads++
+            if (admitRetry) return@route route.fulfillJson(200, "[]")
             route.fulfillJson(
                 409,
                 """{"type":"about:blank","title":"Conflict","status":409,"detail":"Could not load suggestions."}"""
@@ -34,8 +36,16 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
-        // Use the real target inside the main list; the phone import header can reposition while mounting.
-        page.locator("#flight-import-tab-countries").clickComposeInMainList()
+        val tab = page.locator("#flight-import-tab-countries")
+        tab.clickComposeInMainList()
+        // The narrow header can reflow after its first stable paint. Only reselect this
+        // idempotent tab if no real read started; never retry the import or commit action.
+        try {
+            page.waitForCondition({ failedReads > 0 }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(1_500.0))
+        } catch (_: com.microsoft.playwright.TimeoutError) {
+            if (failedReads == 0) tab.clickComposeInMainList()
+        }
+        page.waitForCondition({ failedReads > 0 }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(5_000.0))
         val failure = page.locator("#country-history-error")
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
@@ -47,7 +57,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#country-history-retry")).isVisible()
             captureEvidence("country-history-load-error-phone")
         }
+        val readsBeforeRetry = failedReads
+        admitRetry = true
         page.locator("#country-history-retry").clickCompose()
+        page.waitForCondition { failedReads > readsBeforeRetry }
         assertThat(page.locator("#country-history-retry")).hasCount(0)
         assertThat(page.locator("#country-history-error")).hasCount(0)
     }
