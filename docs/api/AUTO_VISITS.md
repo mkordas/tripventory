@@ -6,7 +6,7 @@ GPS automatic visits are committed through the existing visit endpoints. The ser
 
 `POST /api/v1/visits/auto/consent-epochs` (204)
 
-Registers or updates the device consent epoch referenced by receipts. Separate standing foreground consent from background Travel Mode intervals (`backgroundStartedAt` / `backgroundEndsAt`). Set `revokedAt` to cancel unsynced awards for that epoch.
+Registers or updates the device consent epoch referenced by receipts. Separate standing foreground consent from background Travel Mode intervals (`backgroundStartedAt` / `backgroundEndsAt`). Set `revokedAt` to cancel all unsynced awards for that epoch. At the same revision, an identical replay or an earlier background end with unchanged permissions is accepted; a change to standing permission, the start, or a longer interval requires a newer revision. A revoked epoch ID cannot regain consent.
 
 Offline: sync mutation type `AUTO_VISIT_CONSENT_UPSERT` with the same JSON body under `autoVisitConsent`.
 
@@ -32,10 +32,10 @@ Day precision is always `EXACT_DAY` using `localDate`.
 
 ## Validation summary
 
-- Receipt age ≤ 14 days; revoked consent rejects captures extending past revocation.
+- Receipt age ≤ 14 days; explicitly revoked epochs reject all unsynced awards, including a capture before revocation.
 - Profile version must match the approved catalogue bundle; place must resolve to `AUTO` mode.
 - Reset consent (`epochRevision` superseded) rejects older receipts.
-- Tombstoned `detectionId` values reject until explicitly reset.
+- A tombstone rejects its detection through the highest recorded reset revision.
 - Suppression after undo blocks new automatic awards until settings reset.
 - An existing manual visit wins; duplicate `detectionId` retries return the same episode.
 

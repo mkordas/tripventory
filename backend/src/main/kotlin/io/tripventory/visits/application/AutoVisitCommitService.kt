@@ -67,12 +67,27 @@ class AutoVisitCommitService(
                    revoked_at = EXCLUDED.revoked_at
              WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id
                AND auto_visit_consent_epoch.epoch_revision <= EXCLUDED.epoch_revision
-               AND (auto_visit_consent_epoch.revoked_at IS NULL OR (
-                    auto_visit_consent_epoch.epoch_revision = EXCLUDED.epoch_revision
-                    AND auto_visit_consent_epoch.revoked_at = EXCLUDED.revoked_at
-                    AND auto_visit_consent_epoch.standing_foreground = EXCLUDED.standing_foreground
-                    AND auto_visit_consent_epoch.background_started_at IS NOT DISTINCT FROM EXCLUDED.background_started_at
-                    AND auto_visit_consent_epoch.background_ends_at IS NOT DISTINCT FROM EXCLUDED.background_ends_at))""".trimIndent(),
+               AND (
+                 (auto_visit_consent_epoch.revoked_at IS NULL AND (
+                   auto_visit_consent_epoch.epoch_revision < EXCLUDED.epoch_revision
+                   OR EXCLUDED.revoked_at IS NOT NULL
+                   OR (
+                     auto_visit_consent_epoch.standing_foreground = EXCLUDED.standing_foreground
+                     AND auto_visit_consent_epoch.background_started_at IS NOT DISTINCT FROM EXCLUDED.background_started_at
+                     AND (
+                       auto_visit_consent_epoch.background_ends_at IS NOT DISTINCT FROM EXCLUDED.background_ends_at
+                       OR EXCLUDED.background_ends_at < auto_visit_consent_epoch.background_ends_at
+                     )
+                   )
+                 ))
+                 OR (
+                   auto_visit_consent_epoch.epoch_revision = EXCLUDED.epoch_revision
+                   AND auto_visit_consent_epoch.revoked_at = EXCLUDED.revoked_at
+                   AND auto_visit_consent_epoch.standing_foreground = EXCLUDED.standing_foreground
+                   AND auto_visit_consent_epoch.background_started_at IS NOT DISTINCT FROM EXCLUDED.background_started_at
+                   AND auto_visit_consent_epoch.background_ends_at IS NOT DISTINCT FROM EXCLUDED.background_ends_at
+                 )
+               )""".trimIndent(),
             command.epochId,
             userId,
             command.epochRevision,
@@ -81,7 +96,7 @@ class AutoVisitCommitService(
             command.backgroundEndsAt?.let { java.sql.Timestamp.from(it) },
             command.revokedAt?.let { java.sql.Timestamp.from(it) },
         )
-        if (updated != 1) throw ConflictException("Consent epoch cannot be changed after revocation or reassigned.")
+        if (updated != 1) throw ConflictException("Consent epoch is revoked, belongs to another account, or needs a newer revision.")
     }
 
     @Transactional

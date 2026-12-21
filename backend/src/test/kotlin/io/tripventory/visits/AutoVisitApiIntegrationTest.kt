@@ -222,6 +222,26 @@ class AutoVisitApiIntegrationTest {
     }
 
     @Test
+    fun `normal stop narrows an active interval without allowing a same-revision extension`() {
+        val epoch = UUID.randomUUID()
+        val started = Instant.parse("2026-01-01T10:00:00Z")
+        val initial = AutoVisitConsentEpochCommand(epoch, 1, standingForeground = false,
+            backgroundStartedAt = started, backgroundEndsAt = started.plusSeconds(3_600))
+        val stopped = initial.copy(backgroundEndsAt = started.plusSeconds(1_800))
+        consent.upsertConsentEpoch(demoUser, initial)
+        consent.upsertConsentEpoch(demoUser, stopped)
+        consent.upsertConsentEpoch(demoUser, stopped)
+        assertThrows(ConflictException::class.java) { consent.upsertConsentEpoch(demoUser, initial) }
+        assertThrows(ConflictException::class.java) {
+            consent.upsertConsentEpoch(demoUser, stopped.copy(standingForeground = true))
+        }
+        assertEquals(stopped.backgroundEndsAt, jdbc.query(
+            "SELECT background_ends_at FROM auto_visit_consent_epoch WHERE user_id = ? AND id = ?",
+            { rs, _ -> rs.getTimestamp(1).toInstant() }, demoUser, epoch,
+        ).single())
+    }
+
+    @Test
     fun `delayed reset cannot lower an existing tombstone revision`() {
         val detection = UUID.randomUUID()
         consent.tombstoneDetection(demoUser, detection, 3)
