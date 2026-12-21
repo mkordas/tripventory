@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-fix-2113-pr522",
+      "key": "pr:522",
+      "operation": "test correction for duplicate manual visit",
+      "expectedHead": "0c32eaedf4c7ec687fa6382c76a95eab3df0c1f6",
+      "baseHead": "a1c076aa47f693f783724d1b7dd2dd34251e4385",
+      "acquiredAt": "2026-12-21T20:15:14.945Z",
+      "leaseUntil": "2026-12-21T20:35:14.945Z"
+    }
+  }
 }
