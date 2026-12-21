@@ -78,6 +78,23 @@ class OverviewHighlightsTest {
     }
 
     @Test
+    fun tiedHighlightsUseTheSelectedCalendarBeforeComparingInstants() {
+        val earlyInstant = flight("2025-01-01T22:30:00Z", "KRK", "FRA", 800.0, scheduledDay = LocalDate.of(2025, 1, 2))
+        val earlyScheduled = flight("2025-01-01T23:30:00Z", "WAW", "FRA", 800.0, scheduledDay = LocalDate.of(2025, 1, 1))
+        val warsaw = ZoneId.of("Europe/Warsaw")
+
+        for (order in listOf(listOf(earlyScheduled, earlyInstant), listOf(earlyInstant, earlyScheduled))) {
+            for ((studio, origin) in listOf(false to "KRK", true to "WAW")) {
+                val summary = OverviewHighlights.summarize(order.asSequence(), warsaw, useScheduledLocalDate = studio)
+                for (highlight in listOf(summary.longestFlight, summary.shortestFlight)) {
+                    assertEquals(origin, highlight?.originIata)
+                    assertEquals("2025-01-01", highlight?.date)
+                }
+            }
+        }
+    }
+
+    @Test
     fun longestAndShortestIgnoreFlightsWithoutADistance() {
         val unknown = flight("2025-04-01T08:00:00Z", "AAA", "BBB", 0.0)
         val all = summarize(flights + unknown)
