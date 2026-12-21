@@ -41,6 +41,15 @@ class MergeMatrixTest(unittest.TestCase):
             self.assertEqual(5, report["omitted_pairs"])
             self.assertEqual([{"left": 1, "right": 2, "left_sha": a, "right_sha": b,
                                "status": "conflict", "paths": ["shared"]}], report["overlap_checks"])
+            focused = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "1"], cwd=cwd,
+            ))
+            self.assertEqual({"base_checks": report["base_checks"][:1],
+                              "overlap_checks": report["overlap_checks"],
+                              "unavailable_path_lists": [4], "omitted_pairs": 2}, focused)
+            self.assertEqual(2, subprocess.run(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "99"], cwd=cwd, capture_output=True,
+            ).returncode)
             self.assertEqual(before, git("rev-parse", "HEAD"))
             self.assertEqual("", git("status", "--porcelain", "--untracked-files=no"))
 

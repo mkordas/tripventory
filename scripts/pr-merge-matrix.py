@@ -52,6 +52,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=argparse.FileType("r"),
                         help="TSV: PR number, exact head SHA, exact base tip SHA; one PR per line")
+    parser.add_argument("--focus-pr", type=int, help="check only this PR against its base and possible peers")
     args = parser.parse_args()
     rows = []
     for line in args.snapshot:
@@ -64,15 +65,28 @@ def main():
     if len({r[0] for r in rows}) != len(rows):
         parser.error("duplicate PR number")
     rows.sort()
+    if args.focus_pr is None:
+        subjects = rows
+        peers = rows
+        candidates = combinations(rows, 2)
+        total_pairs = len(rows) * (len(rows)-1) // 2
+    else:
+        focus = next((row for row in rows if row[0] == args.focus_pr), None)
+        if focus is None:
+            parser.error("--focus-pr must identify a PR in the snapshot")
+        subjects = [focus]
+        peers = [row for row in rows if row[2] == focus[2]]
+        candidates = (tuple(sorted((focus, row))) for row in peers if row != focus)
+        total_pairs = len(rows) - 1
     with ThreadPoolExecutor(max_workers=4) as pool:
-        changed = dict(pool.map(changes, rows))
-        to_base = [((0, base, base), (n, head, base)) for n, head, base in rows]
-        pairs = [(a, b) for a, b in combinations(rows, 2) if a[2] == b[2] and
+        changed = dict(pool.map(changes, peers))
+        to_base = [((0, base, base), (n, head, base)) for n, head, base in subjects]
+        pairs = [(a, b) for a, b in candidates if a[2] == b[2] and
                  changed[a[0]] is not None and changed[b[0]] is not None and changed[a[0]] & changed[b[0]]]
         report = {"base_checks": list(pool.map(check, to_base)),
                   "overlap_checks": list(pool.map(check, pairs)),
                   "unavailable_path_lists": [n for n, paths in changed.items() if paths is None],
-                  "omitted_pairs": len(rows) * (len(rows)-1) // 2 - len(pairs)}
+                  "omitted_pairs": total_pairs - len(pairs)}
     json.dump(report, sys.stdout, indent=2)
     print()
 
