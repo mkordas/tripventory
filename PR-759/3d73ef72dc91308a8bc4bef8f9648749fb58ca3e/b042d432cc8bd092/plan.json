@@ -1,0 +1,38 @@
+{
+  "pr": 759,
+  "head": "3d73ef72dc91308a8bc4bef8f9648749fb58ca3e",
+  "revision": "3d73ef72dc91308a8bc4bef8f9648749fb58ca3e",
+  "spec": "auto",
+  "views": [
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "flight-list-wide",
+    "flight-list-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections",
+    "flight-detail-phone-dark",
+    "flight-detail-airport-details-wide-dark",
+    "flight-detail-source-phone-dark"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt"
+  ],
+  "viewports": {
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "flight-detail-airport-details-wide-dark": "desktop",
+    "flight-detail-source-phone-dark": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile"
+  },
+  "key": "b042d432cc8bd092"
+}
