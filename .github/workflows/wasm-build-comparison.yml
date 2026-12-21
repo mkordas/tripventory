@@ -72,7 +72,8 @@ jobs:
           for mode in "${modes[@]}"; do
             # This is an isolated CI checkout. Retain only external tool/dependency caches.
             rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
-            tasks=(:backend:bootJar :e2eTest:testClasses)
+            # Match the production CI miss path: testClasses alone does not produce Wasm.
+            tasks=(:backend:bootJar :e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
             scope=()
             if [[ "$mode" == candidate && "$COMPARISON" == web-only ]]; then
               scope+=(-Ptripventory.webOnly=true)
