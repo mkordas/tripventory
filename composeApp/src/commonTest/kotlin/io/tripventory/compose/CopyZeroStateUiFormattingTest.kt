@@ -3,8 +3,6 @@ package io.tripventory.compose
 import io.tripventory.shared.domain.StatisticsCoverage
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class CopyZeroStateUiFormattingTest {
     private val english = UiStrings(UiLanguages.fromTag("en"))
@@ -20,13 +18,20 @@ class CopyZeroStateUiFormattingTest {
 
     @Test
     fun `zero road distance is honest in every locale`() {
+        val zeroSummaries = mapOf(
+            "en" to "3 countries · Distance unknown",
+            "pl" to "Kraje: 3 · dystans nieznany",
+            "de" to "3 Länder · Entfernung unbekannt",
+            "es" to "3 países · distancia desconocida",
+            "fr" to "3 pays · distance inconnue",
+            "it" to "3 paesi · distanza sconosciuta",
+            "pt" to "3 países · distância desconhecida",
+        )
+        assertEquals(UiLanguages.supported.map { it.code }.toSet(), zeroSummaries.keys)
         UiLanguages.supported.forEach { language ->
-            val strings = UiStrings(language)
-            val summary = roadTripTravelStatsSummary(3, 0.0, strings)
-            assertTrue(summary.isNotBlank(), "Expected a zero-distance summary for ${language.code}")
-            assertFalse(summary.contains("known km"), "Expected no false known-distance copy for ${language.code}")
+            assertEquals(zeroSummaries.getValue(language.code),
+                roadTripTravelStatsSummary(3, 0.0, UiStrings(language)), language.code)
         }
-        assertEquals("3 countries · Distance unknown", roadTripTravelStatsSummary(3, 0.0, english))
         assertEquals("3 countries · 12 known km", roadTripTravelStatsSummary(3, 12.0, english))
     }
 

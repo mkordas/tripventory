@@ -199,6 +199,13 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             }
             captureEvidence("road-trip-web-gpx-choice-phone", stable = true)
         }
+        page.setViewportSize(390, 844)
+        val picker = page.waitForFileChooser {
+            choose.clickComposeInMainList(verticalInset = 88.0)
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(picker.isMultiple(), "The real GPX chooser selects one track")
+        picker.setFiles(emptyArray<java.nio.file.Path>())
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(choose).isEnabled()
     }
 
     @Test
