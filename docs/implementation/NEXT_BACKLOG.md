@@ -2433,8 +2433,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
 - **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after successful manual `HumanCheckInSheet` on detail and Memory Hunt. Automatic receipt trigger is owned by TV-822/824 and the postcard action by TV-835.
 - **Spec:** On the first confirmed manual Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Continue" and "Undo" for a single manual visit. Do not display a postcard placeholder. One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
-- **Accept:** Fires once when a manual visit inks a previously unvisited place; a second visit persists without replaying the animation, even after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
-- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm a real second check-in and failed/retried Undo, with exact phone and desktop captures without the postcard control.
+- **Accept:** Fires once when a manual visit inks a previously unvisited place; a rejected duplicate leaves the original visit intact without replaying the animation, including after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm the real duplicate submission returns 409, retains one visit with no second animation, and supports failed/retried Undo, with exact phone and desktop captures without the postcard control.
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
