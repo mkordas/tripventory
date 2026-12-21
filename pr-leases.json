@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:515": {
+      "owner": "dot-owner-515-unblock-1109",
+      "key": "pr:515",
+      "operation": "fix-i18n-stale-plan",
+      "expectedHead": "b592fa894428d39be55dee47b6eeca9489af1a45",
+      "baseHead": "1680786d7c083d91a6069a1f7cf309f77c1cae7d",
+      "acquiredAt": "2026-12-21T10:10:56.469Z",
+      "leaseUntil": "2026-12-21T10:30:56.469Z"
+    }
+  }
 }
