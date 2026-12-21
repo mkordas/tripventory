@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "dot-ci-perf-20261221T035500Z",
-      "key": "new:ci-performance",
-      "operation": "create-draft-fix",
-      "expectedHead": "1a02d9122936d8316d07f14886b933ebd2842f50",
-      "baseHead": "1a02d9122936d8316d07f14886b933ebd2842f50",
-      "acquiredAt": "2026-12-21T03:56:32.175Z",
-      "leaseUntil": "2026-12-21T04:16:32.175Z"
-    }
-  }
+  "leases": {}
 }
