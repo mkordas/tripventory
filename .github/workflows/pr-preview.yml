@@ -140,6 +140,7 @@ jobs:
           PREVIEW_SOURCE_TREE: ${{ steps.meta.outputs.tree }}
           PREVIEW_BACKEND_KEY: ${{ steps.meta.outputs.backend_key }}
           PREVIEW_WEB_KEY: ${{ steps.meta.outputs.web_key }}
+          PREVIEW_SKIP_CI_WAIT: ${{ steps.probe.outputs.probe_active }}
         run: bash scripts/preview-prepare.sh resolve
       - name: Stop the replaced preview before a slow cache-miss build
         if: steps.resolve.outputs.cached == 'false'
