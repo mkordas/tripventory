@@ -21,6 +21,15 @@ class AtlasViewportTest {
     }
 
     @Test
+    fun `a partially visible ring survives even when its center is offscreen`() {
+        val viewport = atlasRenderViewport(200f, 100f, 2f, 20f, -20f, atlasTerritoryStrokeMargin(1.35f, 1f))
+        // The unexpanded viewport ends at (140, 85). Only a corner of this ring's bounds is visible.
+        val ringBounds = Rect(139f, 84f, 150f, 95f)
+        assertFalse(viewport.contains(ringBounds.center))
+        assertTrue(viewport.overlaps(ringBounds))
+    }
+
+    @Test
     fun `stroke margin keeps a ring at the viewport edge but rejects distant rings`() {
         val zoom = 2f
         val oldViewport = atlasRenderViewport(200f, 100f, zoom, 0f, 0f, 2f)
