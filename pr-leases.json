@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:preview-feedback-polish": {
+      "owner": "direct-preview-feedback-dot",
+      "key": "new:preview-feedback-polish",
+      "operation": "fix(preview): simplify screens and fix Web interactions",
+      "expectedHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "acquiredAt": "2026-12-21T22:45:46.241Z",
+      "leaseUntil": "2026-12-21T23:05:46.241Z"
+    }
+  }
 }
