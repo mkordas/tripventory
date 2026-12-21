@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -158,6 +159,8 @@ private fun TrashRow(
     val route = flight?.let { summary -> summary.originCode?.let { origin -> summary.destinationCode?.let { "$origin → $it" } } }
     val type = strings.text(ActivityTrashLogic.typeKey(item.activityType))
     val heading = route ?: flight?.flightNumber ?: type
+    val restore = strings.text(UiTextTrash.RESTORE)
+    val flightContext = listOfNotNull(route, flight?.flightNumber).joinToString(" · ")
     val details = listOfNotNull(
         type.takeIf { heading != type },
         flight?.flightNumber?.takeIf { it != heading },
@@ -183,9 +186,12 @@ private fun TrashRow(
             Button(
                 onClick = onRestore, enabled = !busy,
                 modifier = Modifier.testTag("trash-restore")
+                    .then(if (flightContext.isNotEmpty()) Modifier.semantics {
+                        contentDescription = "$restore: $flightContext"
+                    } else Modifier)
                     .then(restoreFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                     .onFocusChanged { onRestoreFocusChanged(it.isFocused) },
-            ) { Text(strings.text(UiTextTrash.RESTORE)) }
+            ) { Text(restore) }
         }
     }
 }
