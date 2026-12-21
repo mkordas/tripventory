@@ -42,8 +42,17 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RarityBadge(tier.tier)
             Column(Modifier.weight(1f)) {
-                Text(strings.text(trophy.family.titleKey), fontWeight = FontWeight.SemiBold)
-                Text(strings.text(UiTextAchievements.THRESHOLD, tier.threshold), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    strings.text("achievements.trophy_title_threshold", strings.text(trophy.family.titleKey), tier.threshold),
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (!tier.unlocked) trophy.family.collected?.let { collected ->
+                    Text(
+                        "$collected / ${tier.threshold}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),

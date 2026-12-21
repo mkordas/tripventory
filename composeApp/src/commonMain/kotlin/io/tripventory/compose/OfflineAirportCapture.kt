@@ -43,16 +43,16 @@ internal fun rememberAirportCatalogueRefresh(
     catalogue: AirportOfflineCatalogue,
     accountNamespace: String,
     previewScoped: Boolean,
-    needed: Boolean,
     immediateWhenMissing: Boolean
 ): Boolean {
-    var pending by remember(catalogue, accountNamespace, previewScoped, needed, immediateWhenMissing) {
-        mutableStateOf(needed)
+    var pending by remember(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
+        mutableStateOf(true)
     }
-    LaunchedEffect(catalogue, accountNamespace, previewScoped, needed, immediateWhenMissing) {
+    LaunchedEffect(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
         try {
-            if (needed && (!previewScoped || !catalogue.isAvailable())) {
-                catalogue.refreshInBackground(immediate = immediateWhenMissing && !catalogue.isAvailable())
+            val available = catalogue.isAvailable()
+            if (!previewScoped || !available) {
+                catalogue.refreshInBackground(immediate = immediateWhenMissing && !available)
             }
         } finally {
             pending = false

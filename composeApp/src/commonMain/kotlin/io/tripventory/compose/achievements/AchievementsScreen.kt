@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.CardDetailsDisclosure
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -183,7 +184,12 @@ private fun AccountAchievementsScreen(
                     modifier = Modifier.testTag("wrapped-open")
                 )
                 if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
-                RarityVaultSection(AchievementsLogic.vault(dto.families))
+                val vault = remember(dto.families) { AchievementsLogic.vault(dto.families) }
+                if (vault.isNotEmpty()) {
+                    CardDetailsDisclosure("achievement-vault", "achievement-vault-toggle", strings.text(UiTextAchievements.VAULT_TITLE)) {
+                        RarityVaultSection(vault)
+                    }
+                }
                 if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(dto, filter) { filter = it }
             }
         }
@@ -210,15 +216,40 @@ private fun TpBanner(dto: AchievementsDto) {
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
+    var progress by remember { mutableStateOf(CabinetProgress.ALL) }
+    val trophies = remember(dto.families, filter, progress) { AchievementsLogic.cabinet(dto.families, filter, progress) }
     Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = filter == null, onClick = { onFilter(null) }, label = { Text(strings.text(UiTextAchievements.FILTER_ALL)) }, modifier = Modifier.testTag("cabinet-filter-all"))
-            RarityTier.entries.forEach { tier ->
-                FilterChip(selected = filter == tier, onClick = { onFilter(tier) }, label = { Text(strings.text(tier.labelKey())) }, modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}"))
+            CabinetProgress.entries.forEach { phase ->
+                FilterChip(
+                    selected = progress == phase, onClick = { progress = phase },
+                    label = { Text(strings.text(phase.labelKey)) },
+                    modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}")
+                )
             }
         }
-        AchievementsLogic.cabinet(dto.families, filter).forEach { TrophyCard(it) }
+        CardDetailsDisclosure(
+            "cabinet-rarity", "cabinet-rarity-toggle",
+            filter?.let { strings.text(it.labelKey()) } ?: strings.text("achievements.filter_rarity")
+        ) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = filter == null, onClick = { onFilter(null) },
+                    label = { Text(strings.text("achievements.filter_any_rarity")) },
+                    modifier = Modifier.testTag("cabinet-filter-any-rarity")
+                )
+                RarityTier.entries.forEach { tier ->
+                    FilterChip(
+                        selected = filter == tier, onClick = { onFilter(tier) },
+                        label = { Text(strings.text(tier.labelKey())) },
+                        modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}")
+                    )
+                }
+            }
+        }
+        if (trophies.isEmpty()) Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
+        trophies.forEach { TrophyCard(it) }
         val untracked = AchievementsLogic.untrackedCount(dto.families)
         if (untracked > 0) Text(strings.text(UiTextAchievements.UNTRACKED, untracked), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cabinet-untracked"))
     }

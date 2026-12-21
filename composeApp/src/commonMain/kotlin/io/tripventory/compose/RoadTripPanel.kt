@@ -107,12 +107,16 @@ internal fun roadTripWebRecordingUiState(gpsAvailable: Boolean): RoadTripWebReco
         importActionPrimary = !gpsAvailable
     )
 
-internal fun roadTripTravelStatsSummary(uniqueCountries: Int, totalKm: Double, strings: UiStrings): String =
-    if (totalKm <= 0.0) {
-        strings.text(UiTextWorld.COUNTRY_DISTANCE_UNKNOWN, uniqueCountries)
-    } else {
-        strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0))
-    }
+internal fun roadTripTravelStatsSummary(
+    uniqueCountries: Int,
+    totalKm: Double?,
+    strings: UiStrings,
+    partial: Boolean = false
+): String = when {
+    totalKm == null -> strings.text(UiTextWorld.COUNTRY_DISTANCE_UNKNOWN, uniqueCountries)
+    partial -> strings.text(UiTextWorld.COUNTRY_DISTANCE_PARTIAL, uniqueCountries, strings.decimal(totalKm, 0))
+    else -> strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0))
+}
 
 /** How long a deleted trip can be brought back before the delete is sent to the server. */
 internal const val DELETE_UNDO_WINDOW_MS = 6_000L
@@ -863,14 +867,15 @@ fun RoadTripPanel(
         // 3. Stats.
         val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
         val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
-        val totalKm = liveTrips.mapNotNull { it.distanceKm }.sum()
+        val totalKm = liveTrips.measuredTripDistanceKm()
+        val partialDistance = liveTrips.any { it.hasIncompleteDistance() }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
                 }
-                Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings), style = MaterialTheme.typography.headlineSmall)
+                Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings, partialDistance), style = MaterialTheme.typography.headlineSmall)
                 Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
                 if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
@@ -898,7 +903,7 @@ fun RoadTripPanel(
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 tripList.groups.forEach { group ->
-                    val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
+                    val km = group.totalKm?.let { " · ${roadTripDistanceLabel(it, group.partialDistance, strings, decimals = 0)}" }.orEmpty()
                     if (group.showHeading) Text(
                         (group.year ?: strings.text(UiTextWorld.ROAD_UNDATED)) + km,
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,

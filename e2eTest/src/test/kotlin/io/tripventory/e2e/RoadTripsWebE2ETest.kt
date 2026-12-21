@@ -31,7 +31,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
         page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("2 countries · 478 known km").waitFor()
+        page.getByText("2 countries · 478 km").waitFor()
     }
 
     @Test

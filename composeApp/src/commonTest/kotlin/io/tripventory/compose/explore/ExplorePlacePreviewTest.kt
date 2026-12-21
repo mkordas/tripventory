@@ -50,6 +50,20 @@ class ExplorePlacePreviewTest {
     }
 
     @Test
+    fun `preview uses localized country names and never falls back to raw ISO codes`() {
+        val detail = EntityDetailDto(
+            id = "postojna", entityType = "ATTRACTION", name = "Jaskinia w Postojnie",
+            lifecycleStatus = "ACTIVE", ancestors = listOf(
+                EntityRefDto("city", "CITY", "Postojna"),
+                EntityRefDto("country", "TERRITORIAL_UNIT", "Słowenia"),
+            ),
+        )
+        assertEquals(listOf("Słowenia"), previewCountryNames(detail, listOf("SVN")))
+        assertEquals(listOf("Słowenia"), previewCountryNames(null, listOf("SVN"), mapOf("SVN" to "Słowenia")))
+        assertEquals(emptyList(), previewCountryNames(null, listOf("SVN")))
+    }
+
+    @Test
     fun `distance uses a verified component point only when the catalogue location is known`() {
         val bounds = GeoBounds(south = 49.0, west = 19.0, north = 51.0, east = 21.0)
         val place = place(

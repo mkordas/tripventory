@@ -98,6 +98,7 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.explore.ExplorePlace
@@ -184,7 +185,7 @@ internal fun ExploreMapScreen(
         if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, active) {
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active) {
         if (!active) return@LaunchedEffect
         val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
         viewModel.updateCountryProgress(cachedCountries)
@@ -1023,12 +1024,12 @@ private fun ExploreInteractiveMapPane(
 
     val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
     val requestedId = uiState.selectedPlaceId
-    var previewDetail by remember(api, active, requestedId) { mutableStateOf<EntityDetailDto?>(null) }
+    var previewDetail by remember(api, active, requestedId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
 
-    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewAttempt) {
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, strings.language.code, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
         if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
@@ -1064,7 +1065,13 @@ private fun ExploreInteractiveMapPane(
             snapshot = if (uiState.timeMachineActive) {
                 uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
             } else uiState.stateSnapshot,
-            distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds),
+            countryNamesByIso3 = uiState.countryNamesByIso3,
+            distanceKm = if (uiState.query.sort == ExploreSort.DISTANCE) {
+                previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
+            } else null,
+            onOpenCollection = { code ->
+                if (viewModel.applySystemSetScope(code)) viewModel.selectPlace(null)
+            },
             onRetryDetail = if (previewFailed) {
                 {
                     if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
@@ -1110,7 +1117,8 @@ private fun ExploreInteractiveMapPane(
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,
-                wheelZoomRequiresModifier = true,
+                // This is the dedicated map screen, not an inline map in a scrolling page.
+                wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
                 contextLayer = if (uiState.cityLayerVisible) {
                     { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }

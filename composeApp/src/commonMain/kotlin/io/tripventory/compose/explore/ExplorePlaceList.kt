@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
@@ -57,7 +58,6 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
-import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.InkState
@@ -148,8 +148,11 @@ internal fun ExplorePlaceList(
 
     Column(modifier = modifier.fillMaxWidth().testTag("explore-place-list"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val showCachedRetry = uiState.catalogueOffline || uiState.catalogueError != null
-        if (catalogue != null && (showCachedRetry || (!uiState.catalogueFresh && uiState.catalogueError != null) || uiState.stateSnapshot.isStale)) {
-            val isOfflineNotice = uiState.catalogueOffline || uiState.stateSnapshot.freshness == ExploreFreshness.STALE_OFFLINE
+        val snapshot = uiState.stateSnapshot
+        val staleStateKnown = snapshot.isStale && (snapshot.serverRevision != null || snapshot.lastError != null)
+        if (catalogue != null && (showCachedRetry || staleStateKnown)) {
+            val isOfflineNotice = uiState.catalogueOffline ||
+                (staleStateKnown && snapshot.freshness == ExploreFreshness.STALE_OFFLINE)
             val staleDate = if (isOfflineNotice) null else (uiState.catalogueLoadedDate ?: catalogue.version)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -419,7 +422,6 @@ private fun ExplorePlaceRow(
                 else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                 val secondaryMeta = buildList {
                     if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
-                    place.rarity?.let { add(strings.text(it.labelKey())) }
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
                 }.joinToString(" · ")
                 FlowRow(
@@ -441,6 +443,7 @@ private fun ExplorePlaceRow(
                             modifier = Modifier.testTag("explore-ink-${place.id}-${inkState.name}"),
                         )
                     }
+                    place.rarity?.let { RarityBadge(it) }
                     if (secondaryMeta.isNotEmpty()) {
                         Text(
                             text = if (stateKnown && place.canRecordVisit) "· $secondaryMeta" else secondaryMeta,

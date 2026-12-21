@@ -45,6 +45,7 @@ import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
@@ -52,14 +53,18 @@ import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.InkState
 import kotlin.math.roundToLong
 
-internal fun previewCountryNames(detail: EntityDetailDto?): List<String> {
-    if (detail == null) return emptyList()
-    val sides = detail.countrySides.map { it.name }
+internal fun previewCountryNames(
+    detail: EntityDetailDto?,
+    countryIso3: List<String> = emptyList(),
+    countryNamesByIso3: Map<String, String> = emptyMap(),
+): List<String> {
+    val sides = detail?.countrySides.orEmpty().map { it.name }.filter(String::isNotBlank)
     if (sides.isNotEmpty()) return sides.distinct()
-    return detail.ancestors
-        .filter { it.entityType == "COUNTRY" }
-        .map { it.name }
-        .distinct()
+    val countries = countryIso3.mapNotNull { countryNamesByIso3[it.uppercase()] }.distinct()
+    if (countries.isNotEmpty()) return countries
+    return listOfNotNull(detail?.ancestors?.firstOrNull {
+        it.entityType in setOf("TERRITORIAL_UNIT", "COUNTRY") && it.name.isNotBlank()
+    }?.name)
 }
 
 internal fun previewSetCodes(place: ExplorePlace, detail: EntityDetailDto?): List<String> {
@@ -90,7 +95,9 @@ internal fun ExplorePlacePreview(
     place: ExplorePlace,
     detail: EntityDetailDto?,
     snapshot: ExploreStoreSnapshot,
+    countryNamesByIso3: Map<String, String>,
     distanceKm: Double?,
+    onOpenCollection: (String) -> Unit,
     onRetryDetail: (() -> Unit)?,
     onOpen: () -> Unit,
     onClose: () -> Unit,
@@ -104,10 +111,17 @@ internal fun ExplorePlacePreview(
         session?.takeIf { place.canRecordVisit && stateKnown && !snapshot.editionMismatch }?.model(snapshot, place.id)
     }
     val canonicalArtKey = detail?.artKey?.takeIf { it.isNotBlank() } ?: place.artKey
-    val countryNames = remember(place, detail) {
-        previewCountryNames(detail).ifEmpty { place.countryIso3.distinct() }
+    val countryNames = remember(place, detail, countryNamesByIso3) {
+        previewCountryNames(detail, place.countryIso3, countryNamesByIso3)
     }
-    val setCodes = remember(place, detail) { previewSetCodes(place, detail) }
+    val categoryCode = place.categoryCode?.takeIf {
+        it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+    }
+    val placeContext = countryNames + listOfNotNull(categoryCode?.let { strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) })
+    val collectionCode = remember(place, detail) {
+        val codes = previewSetCodes(place, detail)
+        codes.firstOrNull { it == "WORLD_ICONS_250" } ?: codes.firstOrNull()
+    }
 
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -176,9 +190,9 @@ internal fun ExplorePlacePreview(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.testTag("explore-preview-name-$previewTag"),
                         )
-                        if (countryNames.isNotEmpty()) {
+                        if (placeContext.isNotEmpty()) {
                             Text(
-                                text = countryNames.joinToString(" · "),
+                                text = placeContext.joinToString(" · "),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -215,35 +229,22 @@ internal fun ExplorePlacePreview(
                     }
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
-                    place.rarity?.let { rarity -> RarityBadge(rarity) }
-                    place.publishedScore?.let { SightScoreBadge(it.score) }
+                val noteworthyRarity = place.rarity?.takeUnless { it == RarityTier.COMMON || it == RarityTier.UNCOMMON }
+                if (place.unescoKind != null || noteworthyRarity != null || place.publishedScore != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
+                        noteworthyRarity?.let { rarity -> RarityBadge(rarity) }
+                        place.publishedScore?.let { SightScoreBadge(it.score) }
+                    }
                 }
-                val categoryCode = place.categoryCode?.takeIf {
-                    it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
-                }
-                if (categoryCode != null) {
-                    Text(
-                        text = strings.text(UiTextEntity.CATEGORY_PREFIX + categoryCode.lowercase()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (setCodes.isNotEmpty()) {
-                    val setNames = ArrayList<String>(setCodes.size)
-                    for (code in setCodes) setNames.add(setDisplayName(code))
-                    Text(
-                        text = setNames.joinToString(" · "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                collectionCode?.let { code ->
+                    TextButton(
+                        onClick = { onOpenCollection(code) },
                         modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
-                    )
+                    ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 if (onRetryDetail != null) {
                     Text(

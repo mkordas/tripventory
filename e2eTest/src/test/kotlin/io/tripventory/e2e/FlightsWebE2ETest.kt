@@ -499,6 +499,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop Web selection includes the scheduled arrival time`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
+            page.setViewportSize(1440, 1000)
+            openSeededFlight("SCHEDULED")
+            val arrival = page.locator("#flight-detail-copy-scheduled-arrival, #flight-detail-copy-scheduled-arrival-focused")
+            arrival.scrollComposeInMainList()
+            val bounds = checkNotNull(arrival.boundingBox())
+            val y = bounds.y + bounds.height / 2.0
+            page.evaluate("() => navigator.clipboard.writeText('unchanged before selection')")
+            page.mouse().move(bounds.x + bounds.width - 1, y)
+            page.mouse().down()
+            try {
+                page.mouse().move(bounds.x + 1, y, com.microsoft.playwright.Mouse.MoveOptions().setSteps(12))
+            } finally {
+                page.mouse().up()
+            }
+            page.keyboard().press("Control+c")
+            page.waitForCondition { (page.evaluate("() => navigator.clipboard.readText()") as String).contains("00:10") }
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("touch")
     fun `scheduled arrival copies its local date time and destination zone only after holding`() {
         org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")

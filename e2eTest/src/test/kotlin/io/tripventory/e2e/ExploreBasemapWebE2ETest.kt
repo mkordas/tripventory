@@ -119,18 +119,25 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `synthetic tiles are drawn on zoom, stay clear of controls and pan loads new tiles`() = withFailureArtifact {
+    fun `ordinary wheel zooms Explore and pan loads fresh tiles`() = withFailureArtifact {
         serveSyntheticTiles()
         openExploreWithKey()
         // Below the fade start the offline atlas is alone: no tile request yet.
         assertEquals(0, requests.size)
-        zoomUntil { magentaFraction() > 0.2 }
+        val map = page.locator("#explore-sight-map")
+        val before = checkNotNull(map.boundingBox())
+        page.mouse().move(before.x + before.width / 2, before.y + before.height / 2)
+        // No modifier or button click. A wheel must move the camera far enough for the
+        // synthetic basemap to appear, rather than scrolling the surrounding page.
+        repeat(8) { page.mouse().wheel(0.0, -120.0) }
+        page.waitForCondition { magentaFraction() > 0.2 }
+        val box = checkNotNull(map.boundingBox())
+        assertTrue(kotlin.math.abs(box.x - before.x) <= 2 && kotlin.math.abs(box.y - before.y) <= 2,
+            "The map must stay in place while the wheel zooms its camera")
         assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
         captureEvidence("explore-basemap-synthetic-wide")
 
-        val map = page.locator("#explore-sight-map")
-        val box = checkNotNull(map.boundingBox())
         val seen = synchronized(requests) { requests.map { it.url() }.toSet().size }
         val y = box.y + box.height / 2
         page.mouse().move(box.x + box.width * 0.8, y)

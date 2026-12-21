@@ -204,3 +204,5 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 }
 
 actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl
+
+internal actual fun platformSupportsMouseTextSelection(): Boolean = false

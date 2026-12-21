@@ -135,17 +135,14 @@ internal fun RoadTripDetailPage(
                             Text(localizedTravelMode(strings, mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
                         if (trip.countriesVisited.isNotEmpty()) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TripFlagRow(trip.countryFlags.take(8))
-                                TripCountriesRow(trip, strings, MaterialTheme.typography.bodyMedium, Modifier.weight(1f))
-                            }
+                            TripCountriesRow(trip, strings, MaterialTheme.typography.bodyMedium, Modifier.fillMaxWidth())
                             if (trip.firstTimeCountries.isNotEmpty()) {
                                 Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("road-trip-detail-first-time"))
                             }
                         }
                         trip.distanceKm?.let { km ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${strings.decimal(km)} km", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("road-trip-detail-distance"))
+                                Text(roadTripDistanceLabel(km, trip.hasPartialDistance(), strings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("road-trip-detail-distance"))
                                 InfoHint(localizedDistanceMethodology(strings, trip))
                             }
                         }
@@ -187,7 +184,6 @@ internal fun RoadTripDetailPage(
                     Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(strings.text(UiTextWorld.STOP_ORDER), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth())
                             trip.cityStops.forEachIndexed { index, stop ->
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("${index + 1}.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
@@ -196,9 +192,8 @@ internal fun RoadTripDetailPage(
                                             if (onOpenPlace != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPlace(stop.geoEntityId) }.testTag("road-trip-stop-open") else Modifier
                                         )
                                     ) {
-                                        Text(stop.cityName, fontWeight = FontWeight.SemiBold)
+                                        Text(stop.cityName, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                         val detail = listOfNotNull(
-                                            stop.countryNames.firstOrNull(),
                                             strings.text(UiTextWorld.STOP_TRANSIT).takeIf { stop.transit },
                                             legs.getOrNull(index - 1)?.let { "+${strings.decimal(it, 0)} km" }
                                         ).joinToString(" · ")

@@ -175,6 +175,7 @@ internal fun WrappedVideoPanel(
     var frame by remember(story) { mutableIntStateOf(0) }
     var playbackEpoch by remember(story) { mutableIntStateOf(0) }
     var expandedPreview by remember { mutableStateOf(false) }
+    var detailsExpanded by remember(story) { mutableStateOf(false) }
     var settingsExpanded by remember { mutableStateOf(false) }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val fonts = collectorFontFamily()
@@ -269,7 +270,7 @@ internal fun WrappedVideoPanel(
             if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
         @Composable
-        fun VideoSettings(forceExpanded: Boolean = false) {
+        fun VideoSettings(forceExpanded: Boolean = false, secondaryActions: @Composable () -> Unit = {}) {
             if (!forceExpanded) {
                 OutlinedButton(onClick = { settingsExpanded = !settingsExpanded },
                     modifier = Modifier.fillMaxWidth().testTag("motion-settings-toggle").semantics {
@@ -280,6 +281,7 @@ internal fun WrappedVideoPanel(
             }
             if (forceExpanded || settingsExpanded) {
                 WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
+                    secondaryActions()
                     settings()
                     LengthAndPreview()
                 }
@@ -348,10 +350,6 @@ internal fun WrappedVideoPanel(
                                 onClick = { togglePlay() },
                                 modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
                             ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
-                            OutlinedButton(
-                                onClick = { frame = 0; playbackEpoch++; playing = true },
-                                modifier = Modifier.testTag("motion-replay"),
-                            ) { Text(strings.text(UiTextMotion.REPLAY)) }
                         }
                     }
                     @Composable
@@ -380,12 +378,14 @@ internal fun WrappedVideoPanel(
                     }
                     @Composable
                     fun Notices() {
-                        Text(strings.text(UiTextMotion.NO_EXPORT), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-no-export"))
-                        if (story.usesCachedReads) {
-                            Text(strings.text(UiTextMotion.NOTICE_CACHED), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-cached"))
+                        val historyNotice = when {
+                            story.usesCachedReads && story.preview.incomplete -> "motion.notice.cachedIncomplete"
+                            story.usesCachedReads -> UiTextMotion.NOTICE_CACHED
+                            story.preview.incomplete -> UiTextMotion.NOTICE_INCOMPLETE
+                            else -> null
                         }
-                        if (story.preview.incomplete) {
-                            Text(strings.text(UiTextMotion.NOTICE_INCOMPLETE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-incomplete"))
+                        historyNotice?.let {
+                            Text(strings.text(it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-history-notice"))
                         }
                         wrappedGeographyNotice(story, showGeography, atlasStatus, atlasKeys)?.let { notice ->
                             Text(strings.text(notice), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-geography-notice"))
@@ -419,10 +419,22 @@ internal fun WrappedVideoPanel(
                         }
                     }
                     @Composable
-                    fun ExpandPreview() {
+                    fun SecondaryActions() {
+                        TextButton(
+                            onClick = { frame = 0; playbackEpoch++; playing = true },
+                            modifier = Modifier.testTag("motion-replay"),
+                        ) { Text(strings.text(UiTextMotion.REPLAY)) }
                         TextButton(onClick = { expandedPreview = !expandedPreview }, modifier = Modifier.testTag("motion-expand")) {
                             Text(strings.text(if (expandedPreview) "motion.preview.compact" else "motion.preview.expand"))
                         }
+                        TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
+                            Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
+                        }
+                        Text(
+                            strings.text(UiTextMotion.NO_EXPORT),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("motion-no-export"),
+                        )
                     }
                     @Composable
                     fun PlayerControls() {
@@ -436,11 +448,10 @@ internal fun WrappedVideoPanel(
                     if (sideBySide) {
                         Row(Modifier.fillMaxWidth().testTag("motion-player"), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                widePreviewWidth, showDetails = expandedPreview)
+                                widePreviewWidth, showDetails = detailsExpanded)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 WrappedFilterCard { PlayerControls() }
-                                ExpandPreview()
-                                VideoSettings()
+                                VideoSettings { SecondaryActions() }
                                 Notices()
                             }
                         }
@@ -448,11 +459,10 @@ internal fun WrappedVideoPanel(
                         Column(Modifier.fillMaxWidth().testTag("motion-player"), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                mobilePreviewWidth, showDetails = expandedPreview)
+                                mobilePreviewWidth, showDetails = detailsExpanded)
                             PlayerControls()
                         }
-                        ExpandPreview()
-                        VideoSettings()
+                        VideoSettings { SecondaryActions() }
                         Notices()
                     }
                 }
@@ -594,10 +604,9 @@ private fun MotionPreviewCanvas(
         }.distinct().joinToString(". ")
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
-    var detailsExpanded by remember(story, showDetails) { mutableStateOf(false) }
     Column(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
-            if (!showDetails || !detailsExpanded) contentDescription = accessibleText
+            if (!showDetails) contentDescription = accessibleText
         }) {
             Canvas(Modifier.fillMaxSize()) {
                 drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
@@ -612,13 +621,8 @@ private fun MotionPreviewCanvas(
             }
         }
         if (showDetails && accessibleText.isNotBlank()) {
-            TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
-                Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
-            }
-            if (detailsExpanded) {
-                Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("motion-scene-details"))
-            }
+            Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("motion-scene-details"))
         }
     }
 }

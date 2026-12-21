@@ -46,6 +46,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val locked = page.locator("#trophy-world_icons-epic")
         locked.waitFor()
         assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
+        assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")
+        page.locator("#cabinet-filter-in_progress").clickComposeInMainList()
+        locked.waitFor()
+        trophy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cabinet-filter-earned").clickComposeInMainList()
+        trophy.waitFor()
+        locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cabinet-filter-all").clickComposeInMainList()
+        locked.waitFor()
+        page.locator("#cabinet-rarity-toggle").clickComposeInMainList()
         val rare = page.locator("#cabinet-filter-rare")
         rare.clickComposeInMainList()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -1085,9 +1095,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             Locator.FilterOptions().setHasText("Sagrada"),
         )
         preview.waitFor()
-        preview.locator("[id^='explore-preview-meta-']").filter(
-            Locator.FilterOptions().setHasText("Map center:"),
-        ).waitFor()
+        assertThat(preview.locator("[id^='explore-preview-meta-']")).hasCount(0)
         val pins = page.locator("[id^='explore-component-']")
         val zoom = page.locator("#explore-map-zoom-in")
         // A single search result normally arrives at close zoom; cover a wider initial camera too.

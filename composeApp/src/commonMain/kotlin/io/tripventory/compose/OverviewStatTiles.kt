@@ -188,7 +188,7 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec(StatIcons.Bolt, strings.text(UiTextWorld.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
     rarestAirport?.let { airport ->
         val rarity = airport.displayRarity()
-        val caption = listOfNotNull(rarity.tier?.let { strings.text(it.labelKey()) }, if (rarity.isVaulted) strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED) else null).joinToString(" · ")
+        val caption = if (rarity.isVaulted) strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED) else ""
         tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextAviation.OVERVIEW_STAT_RAREST_AIRPORT), airport.iataCode, caption.ifBlank { null }, "overview-stat-rarest-airport", rarity.tier?.accent() ?: gold)
     }
     stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
@@ -202,7 +202,8 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
         val tier = CountryRarity.of(rarest.annualVisitors)
         tiles += StatTileSpec(
             StatIcons.Diamond, strings.text(UiTextWorld.OVERVIEW_STAT_RAREST), (rarest.flagEmoji ?: "") + " " + rarest.name,
-            tier?.let { strings.text(it.labelKey()) + " · " + strings.compactVisitors(rarest.annualVisitors!!) }, "overview-stat-rarest", tier?.accent() ?: gold
+            rarest.annualVisitors?.let { strings.text(UiTextWorld.OVERVIEW_RAREST_LEISURE_ESTIMATE, strings.integer(it)) },
+            "overview-stat-rarest", tier?.accent() ?: gold
         )
     }
     return tiles

@@ -1,16 +1,18 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.OverviewStatsCountryDto
@@ -114,23 +116,33 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
     categoryCodes = categoryCodes
 )
 
-/** A small pill naming the rarity tier, tinted in the tier colour. */
+/** Color and filled marks show rarity without repeating the tier label on every card. */
 @Composable
 internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier) {
-    val strings = LocalUiStrings.current
+    val label = LocalUiStrings.current.text(rarity.labelKey())
     val accent = rarity.accent()
+    val unfilled = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+    val steps = RarityTier.entries.size
     Surface(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-        color = accent.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f)),
+        color = accent.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
         modifier = modifier.testTag("rarity-badge-${rarity.name.lowercase()}")
+            .semantics { contentDescription = label }
     ) {
-        Text(
-            text = strings.text(rarity.labelKey()),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = lerp(accent, MaterialTheme.colorScheme.onSurface, 0.35f),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-        )
+        Canvas(Modifier.size(width = 37.dp, height = 16.dp)) {
+            val step = size.width / (steps + 1)
+            for (i in 0 until steps) {
+                val x = step * (i + 1)
+                val half = if (i <= rarity.ordinal) 3.dp.toPx() else 1.dp.toPx()
+                drawLine(
+                    color = if (i <= rarity.ordinal) accent else unfilled,
+                    start = Offset(x, center.y - half),
+                    end = Offset(x, center.y + half),
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+        }
     }
 }

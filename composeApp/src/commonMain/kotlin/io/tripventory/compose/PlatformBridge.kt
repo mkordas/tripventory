@@ -9,6 +9,9 @@ expect fun platformSetRouteHash(hash: String)
 /** Copies [text] with the browser's own clipboard call; false where there is none (native apps use the Compose clipboard). */
 expect fun platformCopyText(text: String): Boolean
 
+/** Mouse-driven Web selection can coexist with hold-to-copy; touch selection would consume the hold. */
+internal expect fun platformSupportsMouseTextSelection(): Boolean
+
 /**
  * Returns the action that hands [content] to the user as a file: a browser download on the web, the system share sheet on
  * Android and iOS (so it can go to a calendar app, mail or Files). False when nothing could take it.
