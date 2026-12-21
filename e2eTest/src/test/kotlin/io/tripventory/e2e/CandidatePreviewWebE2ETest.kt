@@ -310,7 +310,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun saveReviewedScoreCard() {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+        val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
+        assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
+        assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
         // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
         val member = page.locator("[id^='world-set-member-unesco-sights-']")

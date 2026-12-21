@@ -1,0 +1,57 @@
+package io.tripventory.backend.abuse
+
+import java.security.MessageDigest
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.min
+
+/**
+ * Process-local token bucket keyed by a hashed client identity. Keys are never logged; raw IPs are not retained.
+ */
+class TokenBucketIpLimiter(
+    private val capacity: Int,
+    private val refillPerMinute: Int,
+) {
+    private data class Bucket(var tokens: Double, var lastRefillNanos: Long)
+    private val buckets = ConcurrentHashMap<String, Bucket>()
+
+    /** @return null when allowed, otherwise seconds until one token is expected to be available. */
+    fun tryConsume(identityKey: String, nowNanos: Long = System.nanoTime()): Long? {
+        val refillPerNanos = refillPerMinute / 60.0 / NANOS_PER_SECOND
+        val bucket = buckets.compute(identityKey) { _, existing ->
+            val state = existing ?: Bucket(capacity.toDouble(), nowNanos)
+            val elapsed = (nowNanos - state.lastRefillNanos).coerceAtLeast(0L)
+            if (elapsed > 0) {
+                state.tokens = min(capacity.toDouble(), state.tokens + elapsed * refillPerNanos)
+                state.lastRefillNanos = nowNanos
+            }
+            state
+        } ?: return null
+        synchronized(bucket) {
+            if (bucket.tokens >= 1.0) {
+                bucket.tokens -= 1.0
+                return null
+            }
+            val deficit = 1.0 - bucket.tokens
+            return (deficit / refillPerNanos / NANOS_PER_SECOND).toLong().coerceAtLeast(1L)
+        }
+    }
+
+    companion object {
+        private const val NANOS_PER_SECOND = 1_000_000_000.0
+
+        fun hashClientAddress(raw: String): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val bytes = digest.digest(raw.encodeToByteArray())
+            return bytes.joinToString("") { "%02x".format(it) }
+        }
+
+        fun retryAfterUntilUtcMidnight(nowNanos: Long): Long {
+            val nowMillis = nowNanos / 1_000_000L
+            val dayMillis = Duration.ofDays(1).toMillis()
+            val utcDayStart = nowMillis - Math.floorMod(nowMillis, dayMillis)
+            val nextDay = utcDayStart + dayMillis
+            return ((nextDay - nowMillis) / 1000L).coerceAtLeast(1L)
+        }
+    }
+}

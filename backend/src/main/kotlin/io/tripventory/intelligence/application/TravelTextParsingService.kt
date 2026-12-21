@@ -2,6 +2,7 @@ package io.tripventory.intelligence.application
 
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.geography.application.HistoricalAirportResolver
+import io.tripventory.backend.abuse.AiParseQuotaService
 import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
@@ -29,7 +30,8 @@ class TravelTextParsingService(
     private val airports: HistoricalAirportResolver,
     private val staging: ProposalVerificationService,
     private val catalogue: JdbcStagedProposalRepository,
-    private val profiles: UserProfileService
+    private val profiles: UserProfileService,
+    private val aiParseQuota: AiParseQuotaService,
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(TravelTextParsingService::class.java)
 
@@ -37,7 +39,7 @@ class TravelTextParsingService(
 
     fun parse(userId: UUID, text: String, source: ProposalSource, audio: AudioClip? = null): TravelTextOutcome {
         require(text.length <= MAX_TEXT) { "Pasted text is too long; paste up to $MAX_TEXT characters at a time" }
-        throttle(userId)
+        aiParseQuota.reserve(userId)
         require(text.isNotBlank() || audio != null) { "Paste some text or record a short description first" }
         val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
         val bookingText = source == ProposalSource.BOOKING && audio == null
@@ -180,21 +182,9 @@ class TravelTextParsingService(
         }
     }
 
-    private val recentCalls = java.util.concurrent.ConcurrentHashMap<UUID, java.util.ArrayDeque<Long>>()
-
-    /** Per-user cap on paid provider calls (in-memory, per instance): at most [MAX_CALLS_PER_HOUR] parses an hour. */
-    private fun throttle(userId: UUID) {
-        val now = System.currentTimeMillis()
-        val calls = recentCalls.computeIfAbsent(userId) { java.util.ArrayDeque() }
-        synchronized(calls) {
-            while (calls.isNotEmpty() && now - calls.first() > 3_600_000) calls.removeFirst()
-            if (calls.size >= MAX_CALLS_PER_HOUR) throw org.springframework.web.ErrorResponseException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
-            calls.addLast(now)
-        }
-    }
+    fun quotaLimited(): Boolean = aiParseQuota.globalLimitReached()
 
     companion object {
-        const val MAX_CALLS_PER_HOUR = 20
         const val MAX_TEXT = 20_000
         private val MONTH_DAY = Regex("\\d{2}-\\d{2}")
         private val CLOCK = Regex("([01]\\d|2[0-3]):[0-5]\\d")
