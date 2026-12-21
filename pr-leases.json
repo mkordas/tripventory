@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:557": {
-      "owner": "dot-recovery-20261221T155300Z-557",
-      "key": "pr:557",
-      "operation": "verify-airport-passport-integration",
-      "expectedHead": "bc67e081f0a076bbd342428c67cd56bb8b3626fa",
-      "baseHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "acquiredAt": "2026-12-21T15:54:11.472Z",
-      "leaseUntil": "2026-12-21T16:14:11.472Z"
-    }
-  }
+  "leases": {}
 }
