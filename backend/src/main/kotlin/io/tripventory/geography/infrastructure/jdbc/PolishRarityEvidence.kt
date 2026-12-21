@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.shared.offline.airports.AirportRarityV2
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
@@ -44,7 +45,7 @@ internal object PolishRarityEvidence {
         val boardings = inputs.annualEnplanements
         val passengers = when {
             total != null -> "pasażerowie rocznie: ${count(total)}"
-            boardings != null -> "szacunek ${count(boardings * 2)} pasażerów rocznie na podstawie ${count(boardings)} pasażerów odprawionych do odlotu (liczba niezweryfikowana)"
+            boardings != null -> "szacunek ${count(AirportRarityV2.estimatedPassengers(boardings))} pasażerów rocznie na podstawie ${count(boardings)} pasażerów odprawionych do odlotu (liczba niezweryfikowana)"
             else -> "brak danych o liczbie pasażerów"
         }
         return when (explanation) {

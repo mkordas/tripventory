@@ -16,6 +16,7 @@ data class AirportPassengerFigure(
     val source: String,
     val metric: PassengerMetric = PassengerMetric.TOTAL_PASSENGERS,
 ) {
+    val hasCommercialBoardings: Boolean get() = metric == PassengerMetric.ENPLANEMENTS && passengers > 0L
     val faaSourceIdent: String? get() = AirportPassengerCatalog.faaSourceIdent(iataCode, source, year, metric)
     val eurostatIcao: String? get() = AirportPassengerCatalog.eurostatIcao(source, year)
     /** These source observations name a specific physical airport; never attach them to a code-only match. */
@@ -48,7 +49,8 @@ object AirportPassengerCatalog {
     ).associateWith { "K$it" } + mapOf("CHP" to "CHP", "CKU" to "CKU")
 
     internal fun faaSourceIdent(iata: String, source: String, year: Int, metric: PassengerMetric): String? =
-        if (source == FAA_CY2025 && metric == PassengerMetric.ENPLANEMENTS) {
+        if (source.substringBefore('#').substringBefore('?').equals(FAA_CY2025, ignoreCase = true)) {
+            require(metric == PassengerMetric.ENPLANEMENTS) { "FAA CY2025 enplanements cannot be passenger totals" }
             require(year == 2025) { "FAA CY2025 enplanements must state year 2025" }
             requireNotNull(faa2025DomesticIdents[iata]) { "Unverified FAA CY2025 IATA identity: $iata" }
         } else null

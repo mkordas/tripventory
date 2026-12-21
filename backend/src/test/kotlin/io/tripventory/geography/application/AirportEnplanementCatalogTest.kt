@@ -14,6 +14,15 @@ class AirportEnplanementCatalogTest {
         .let { AirportPassengerCatalog.parse(it) }
 
     @Test
+    fun `FAA boarding reports cannot be assigned to totals even with a page fragment`() {
+        for (url in listOf(faa, "$faa#page=1", "$faa?download=1")) {
+            assertThrows<IllegalArgumentException> {
+                AirportPassengerCatalog.parse(header + "FMN\t7643\t2025\t$url\tTOTAL_PASSENGERS\n")
+            }
+        }
+    }
+
+    @Test
     fun `every row must state its metric and an unknown metric fails`() {
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse("iata\tpassengers\tyear\tsource\n") }
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "EUF\t1\t2025\t$faa\tBOARDINGS\n") }
@@ -47,7 +56,11 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `a zero enplanement count requires a direct source like a zero total`() {
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "XYZ\t0\t2025\twikidata\tENPLANEMENTS\n") }
-        assertEquals(0L, AirportPassengerCatalog.parse(header + "EUF\t0\t2025\t$faa\tENPLANEMENTS\n").single().passengers)
+        val zero = AirportPassengerCatalog.parse(header + "EUF\t0\t2025\t$faa\tENPLANEMENTS\n").single()
+        assertEquals(0L, zero.passengers)
+        assertTrue(!zero.hasCommercialBoardings)
+        assertTrue(zero.copy(passengers = 1).hasCommercialBoardings)
+        assertTrue(!zero.copy(passengers = 1, metric = PassengerMetric.TOTAL_PASSENGERS).hasCommercialBoardings)
     }
 
     @Test

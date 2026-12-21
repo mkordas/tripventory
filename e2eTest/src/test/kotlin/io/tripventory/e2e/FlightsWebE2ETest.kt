@@ -1488,6 +1488,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             .containsText("not a verified count")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-FMN"))
             .containsText("Estimated")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-estimate-figures-FMN"))
+            .containsText("2025 · 7643 × 2 ≈ 15286")
         assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
         assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
     }

@@ -4,7 +4,6 @@ import io.tripventory.imports.domain.Rfc4180Parser
 import io.tripventory.geography.application.AirportPassengerCatalog
 import io.tripventory.geography.application.AirportVaultCatalog
 import io.tripventory.geography.application.HistoricalIataCodeCatalog
-import io.tripventory.geography.application.PassengerMetric
 
 /**
  * Keeps the commercial and scheduled-service airports of an OurAirports `airports.csv` and drops everything else
@@ -36,7 +35,7 @@ object OurAirportsCommercialFilter {
     /** IATA codes with a verified commercial enplanement count (FAA CY reporting year), from the reviewed catalogue. */
     private val verifiedEnplanementIata by lazy {
         AirportPassengerCatalog.parse(read("airport-passengers.tsv"))
-            .filter { it.metric == PassengerMetric.ENPLANEMENTS && it.passengers > 0L }
+            .filter { it.hasCommercialBoardings }
             .associateBy { it.iataCode }
     }
 

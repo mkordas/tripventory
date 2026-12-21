@@ -148,7 +148,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         val assessment = AirportRarityV2.assess(inputs)
         val tier = assessment.tier ?: return null
         val passengers = when {
-            assessment.passengerFigureEstimated -> "about ${inputs.annualEnplanements?.times(2)} passengers a year (estimated from ${inputs.annualEnplanements} enplanements, not a verified total)"
+            assessment.passengerFigureEstimated -> "about ${inputs.annualEnplanements?.let(AirportRarityV2::estimatedPassengers)} passengers a year (estimated from ${inputs.annualEnplanements} enplanements, not a verified total)"
             else -> inputs.annualPassengers?.let { "$it passengers a year" }
         }
         val because = when (assessment.explanationCode) {

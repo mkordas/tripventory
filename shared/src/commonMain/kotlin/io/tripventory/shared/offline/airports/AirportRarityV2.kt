@@ -77,6 +77,8 @@ object AirportRarityV2 {
     /** Each boarding is one passenger's departure; arrivals roughly match it, so the estimate is 2 x enplanements. */
     const val ESTIMATED_PASSENGERS_PER_ENPLANEMENT = 2L
 
+    fun estimatedPassengers(boardings: Long): Long = boardings * ESTIMATED_PASSENGERS_PER_ENPLANEMENT
+
     fun traitsOf(inputs: AirportRarityInputs): Set<AviationTrait> = buildSet {
         if (inputs.elevationMeters != null && inputs.elevationMeters >= HIGH_ELEVATION_METERS) add(AviationTrait.HIGH_ELEVATION)
         if (inputs.shortestCommercialRunwayMeters != null && inputs.shortestCommercialRunwayMeters <= SHORT_RUNWAY_METERS) add(AviationTrait.SHORT_RUNWAY)
@@ -102,7 +104,7 @@ object AirportRarityV2 {
         }
         // A verified total always wins. Otherwise an explicit estimate: total is about two passengers per boarding.
         val estimated = inputs.annualPassengers == null && inputs.annualEnplanements != null
-        val passengers = inputs.annualPassengers ?: inputs.annualEnplanements?.let { it * ESTIMATED_PASSENGERS_PER_ENPLANEMENT }
+        val passengers = inputs.annualPassengers ?: inputs.annualEnplanements?.let { estimatedPassengers(it) }
         if (passengers == 0L) {
             return AirportRarityAssessment(null, false, traits, AirportRarityExplanation.ZERO_PASSENGERS, estimated)
         }

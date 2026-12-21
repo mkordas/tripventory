@@ -68,8 +68,9 @@ internal fun AirportEstimateLabel(modifier: Modifier = Modifier) {
     Text(
         LocalUiStrings.current.text(UiTextAviation.AIRPORT_RARITY_ESTIMATED_BADGE),
         modifier = modifier,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
