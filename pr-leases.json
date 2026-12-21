@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:494": {
+      "owner": "dot-user-fix-494-body-20261221",
+      "key": "pr:494",
+      "operation": "edit-own-body",
+      "expectedHead": "c006d5040f79811eb4b3f4cc09e7dda431d18572",
+      "baseHead": "be48383d59e7082491ef85e326d151c1bb6a3a9f",
+      "acquiredAt": "2026-12-21T16:51:38.045Z",
+      "leaseUntil": "2026-12-21T17:11:38.045Z"
+    }
+  }
 }
