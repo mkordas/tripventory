@@ -1,6 +1,10 @@
 package io.tripventory.compose
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Intent
+import android.os.PersistableBundle
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +30,25 @@ actual fun platformSetRouteHash(hash: String) {
 actual fun platformCopyText(text: String): Boolean = false
 
 actual suspend fun platformCopyTextConfirmed(text: String): Boolean? = null
+
+@Composable
+internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? {
+    val context = LocalContext.current
+    return remember(context) {
+        { text: String ->
+            runCatching {
+                val manager = context.getSystemService(ClipboardManager::class.java)
+                    ?: return@runCatching false
+                val clip = ClipData.newPlainText("Booking code", text)
+                clip.description.extras = PersistableBundle().apply {
+                    putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                }
+                manager.setPrimaryClip(clip)
+                true
+            }.getOrDefault(false)
+        }
+    }
+}
 
 private var configuredWebBaseUrl: String? = null
 

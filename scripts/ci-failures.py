@@ -36,6 +36,7 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#discovery-sight-card",
     "#flight-origin-focus-ready",
     "#motion-keyboard",
+    "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
 PLAYWRIGHT_ID_WAIT = re.compile(
@@ -178,34 +179,45 @@ def analyze(repo, run, jobs):
             lines.append(line)
         if test:
             name, started = test
-            relevant[name] = max(relevant.get(name, ""), started)
+            relevant[name] = max(relevant.get(name, ("", 0)), (started, int(job["id"])))
     if not jobs:
         lines.append("  No jobs reported; there is no test evidence.")
     if not relevant:
         return lines
+    job_urls = {
+        name: f"https://github.com/{repo}/actions/runs/{run['id']}/job/{job_id}"
+        for name, (_, job_id) in relevant.items()
+    }
     try:
         pages = gh(repo, f"actions/runs/{run['id']}/artifacts?per_page=100", paginate=True)
     except (ValueError, subprocess.SubprocessError):
-        return lines + ["Current JUnit artifacts could not be listed."]
+        lines.append("  Current JUnit artifacts could not be listed.")
+        lines.extend(f"  Inspect {name} job: {url}" for name, url in job_urls.items())
+        return lines
     artifacts = [entry for page in pages for entry in page["artifacts"] if not entry.get("expired")
-                 and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]]
+                 and entry["name"] in relevant and (entry.get("created_at") or "") >= relevant[entry["name"]][0]
                  and 0 < (entry.get("size_in_bytes") or 0) <= MAX_ARCHIVE]
     newest = {}
     for entry in sorted(artifacts, key=lambda a: (a["created_at"], a["id"])):
         newest[entry["name"]] = entry
-    for name in relevant:
+    for name, job_url in job_urls.items():
         artifact = newest.get(name)
         if not artifact:
-            lines.append(f"  No usable current-attempt JUnit artifact for {name}.")
+            lines.append(f"  No usable current-attempt JUnit artifact for {name}. Inspect job: {job_url}")
             continue
         try:
+            before = len(lines)
             with tempfile.TemporaryFile() as output:
                 for finding in assertion_lines(read_artifact(repo, artifact, output)):
+                    if len(lines) == before and len(lines) + 1 < LIMIT:
+                        lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
                     if len(lines) >= LIMIT:
                         return lines
                     lines.append(finding)
+            if len(lines) == before:
+                lines.append(f"  No failed assertion extracted from {name}. Inspect job: {job_url}")
         except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
-            lines.append(f"  Could not read current JUnit artifact {name}.")
+            lines.append(f"  Could not read current JUnit artifact {name}. Inspect job: {job_url}")
     return lines
 
 

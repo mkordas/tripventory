@@ -97,8 +97,10 @@ class TrashWebE2ETest : WebE2ESupport() {
             assertEquals(listOf(expired), restoreRequests)
             assertEquals(1, listRequests, "A confirmed expired item must disappear without needing another GET")
             clearExpectedError(404, "Not Found")
-            notice.scrollComposeIntoView(bottomInset = 88.0)
-            captureEvidence("trash-expired-restore-phone")
+            if (evidenceRequested("trash-expired-restore-phone")) {
+                notice.scrollComposeIntoView(bottomInset = 88.0)
+                captureEvidence("trash-expired-restore-phone")
+            }
 
             restore.clickComposeInMainList()
             finishRestore(404, "Deleted activity is no longer available")

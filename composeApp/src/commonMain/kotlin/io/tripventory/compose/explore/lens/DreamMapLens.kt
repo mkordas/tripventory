@@ -169,7 +169,7 @@ internal fun DreamMapLens(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val catalogue = uiState.catalogue
-    val state = uiState.stateSnapshot.state
+    val state = uiState.effectiveExploreState
     val visibleIds = remember(uiState.query.filter, catalogue, state) {
         catalogue?.index
             ?.query(

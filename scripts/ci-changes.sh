@@ -21,7 +21,8 @@ while IFS= read -r f; do
   case "$f" in
     docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
     scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm
-    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py|scripts/tests/test_release_graph.py) jvm=true ;; # verify-jvm runs their exact Python suites; no product inputs
+    scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
+    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm runs their exact Python suite; no product inputs
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
@@ -31,6 +32,7 @@ while IFS= read -r f; do
     e2eTest/ci-shards.tsv|scripts/tests/test_e2e_shards.py) web=true ;;
     # Continuous performance comparison runs the dedicated Python suite for these exact paths.
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
+    scripts/e2e-run-metrics.py) web=true ;; # only Web E2E invokes this runner and reporter; the required changes job tests it
     scripts/tests/test_e2e_run_metrics.py) ;; # the required changes job always runs this exact suite
     scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     scripts/release-plan.sh) ;; # release-check owns the planner and runs its real fixture
@@ -38,10 +40,11 @@ while IFS= read -r f; do
     .github/workflows/gradle-dependency-snapshot.yml) ;; # changes job runs actionlint; the workflow submits from main only
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
-    scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py) ;; # changes job runs screenshot test modules
+    scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
     # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
+    scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback

@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    [
+      "flight-copy-route-wide",
+      "desktop"
+    ],
+    [
+      "flight-copy-route-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*copyonlythevisibleflightroute*"
+      ]
+    }
+  ]
+}

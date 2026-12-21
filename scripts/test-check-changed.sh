@@ -128,7 +128,7 @@ probe_checkpoint_gate() (
   printf '%s
 ' '{"checkpoints":[["fixture-wide","desktop"]],"paths":[]}' > "$tmp/scripts/screenshot-views/fixture.json"
   printf '%s
-' 'fun test() { captureEvidence("fixture-wide") }' > "$tmp/$path"
+' 'class FixtureWebE2ETest { @Test fun test() { captureEvidence("fixture-wide") } }' > "$tmp/$path"
   cd "$tmp"
   printf '%s
 ' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > good 2>&1 || exit 1
@@ -141,9 +141,15 @@ probe_checkpoint_gate() (
   test "$status" -eq 1 || exit 1
   grep -Fq 'Capture checkpoints missing from registry' rejected || exit 1
   grep -Fq 'fixture-missing' rejected || exit 1
+  # The registered name exists in source, but a helper is not a JUnit owner.
+  printf '%s\n' 'class FixtureWebE2ETest { @Test fun test() { helper() } fun helper() { captureEvidence("fixture-wide") } }' > "$path"
+  status=0
+  printf '%s\n' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > unowned 2>&1 || status=$?
+  test "$status" -eq 1 || exit 1
+  grep -Fq 'No scenario for fixture-wide' unowned || exit 1
 )
 if probe_checkpoint_gate; then
-  echo 'ok   E2E checkpoint check blocks a missing registration'
+  echo 'ok   E2E checkpoint check blocks missing registration and JUnit ownership'
 else
   echo 'FAIL E2E checkpoint check did not validate the actual CI-only entry point'
   fail=1
@@ -232,6 +238,11 @@ if [[ "$1" == fetch ]]; then
   : > "$FETCH_MARKER"
   exit 91
 fi
+if [[ "$1" == "${FAIL_GIT_PHASE:-}" ]]; then
+  printf '%s\n' 'backend/src/main/kotlin/Partial.kt'
+  echo 'fixture: working tree scan failed' >&2
+  exit 92
+fi
 exec "$REAL_GIT" "$@"
 SH
 chmod +x "$git_shim/git"
@@ -244,5 +255,38 @@ else
   echo "FAIL unresolved custom base: $base_status [$base_error]"
   fail=1
 fi
+
+for phase in diff ls-files; do
+  scan_status=0
+  scan_output="$(PATH="$git_shim:$PATH" REAL_GIT="$real_git" FETCH_MARKER="$git_shim/fetched" \
+    FAIL_GIT_PHASE="$phase" CHECK_BASE=HEAD bash "$root/scripts/check-changed.sh" --dry-run 2>&1)" || scan_status=$?
+  if [[ "$scan_status" == 2 && "$scan_output" == *'Cannot complete the changed-path scan'* &&
+        "$scan_output" != *'would run:'* && "$scan_output" != *'nothing to check'* ]]; then
+    echo "ok   $phase failure rejects the incomplete changed-path set"
+  else
+    echo "FAIL $phase error was not propagated: $scan_status [$scan_output]"
+    fail=1
+  fi
+done
+
+for command in awk sort; do
+  cat > "$git_shim/$command" <<'SH'
+#!/usr/bin/env bash
+echo 'fixture: normalization failed' >&2
+exit 93
+SH
+  chmod +x "$git_shim/$command"
+  scan_status=0
+  scan_output="$(printf '%s\n' 'backend/src/main/kotlin/Foo.kt' | PATH="$git_shim:$PATH" \
+    bash "$root/scripts/check-changed.sh" --dry-run --stdin 2>&1)" || scan_status=$?
+  if [[ "$scan_status" == 2 && "$scan_output" == *'Cannot normalize changed paths'* &&
+        "$scan_output" != *'would run:'* && "$scan_output" != *'nothing to check'* ]]; then
+    echo "ok   $command failure is not an empty change"
+  else
+    echo "FAIL $command failure was not propagated: $scan_status [$scan_output]"
+    fail=1
+  fi
+  rm "$git_shim/$command"
+done
 
 [ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }
