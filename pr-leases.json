@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:718": {
-      "owner": "merge-98-718",
-      "key": "pr:718",
-      "operation": "squash independently assessed 9.8 PR 718",
-      "expectedHead": "48ab1fb6c2611aafee06025b2236bd557a8e8ae0",
-      "baseHead": "d58087bc1d53b709faec549bc2a50480f48f6ce7",
-      "acquiredAt": "2026-12-21T22:01:26.200Z",
-      "leaseUntil": "2026-12-21T22:21:26.200Z"
-    },
-    "merge:main": {
-      "owner": "merge-98-718",
-      "key": "merge:main",
-      "operation": "squash independently assessed 9.8 PR 718",
-      "expectedHead": "d58087bc1d53b709faec549bc2a50480f48f6ce7",
-      "baseHead": "d58087bc1d53b709faec549bc2a50480f48f6ce7",
-      "acquiredAt": "2026-12-21T22:01:26.200Z",
-      "leaseUntil": "2026-12-21T22:21:26.200Z"
-    }
-  }
+  "leases": {}
 }
