@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:517": {
+      "owner": "dot-quality-20261221T060000Z-517",
+      "key": "pr:517",
+      "operation": "correct-exact-mobile-visual-evidence",
+      "expectedHead": "9fda2c5a5a271bf7f989fff14baabb01b4b1c73f",
+      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
+      "acquiredAt": "2026-12-21T06:07:04.831Z",
+      "leaseUntil": "2026-12-21T06:27:04.831Z"
+    }
+  }
 }
