@@ -68,8 +68,14 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals("—", page.locator("#flight-history-total").textContent()?.trim())
         captureEvidence("flight-history-partial-phone")
 
-        unavailable = false
-        page.locator("#flight-history-retry").clickCompose()
+        val recovered = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+            {
+                unavailable = false
+                page.locator("#flight-history-retry").clickCompose()
+            },
+        )
+        assertTrue(recovered.ok(), "Retry must reload the missing date-only source successfully")
         page.locator("#flight-history-availability").waitFor(hidden())
         assertEquals("1 flight", page.locator("#flight-history-total").textContent()?.trim())
         page.locator("[id^='flight-item-']").first().waitFor()
@@ -93,8 +99,20 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#flight-history-empty").count())
         captureEvidence("flight-history-unavailable-wide")
 
-        unavailable = false
-        page.locator("#flight-history-retry").clickCompose()
+        val timed = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights") },
+            {
+                val dateOnly = page.waitForResponse(
+                    { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+                    {
+                        unavailable = false
+                        page.locator("#flight-history-retry").clickCompose()
+                    },
+                )
+                assertTrue(dateOnly.ok(), "Retry must reload the date-only source")
+            },
+        )
+        assertTrue(timed.ok(), "Retry must reload the timed source before showing empty history")
         page.locator("#flight-history-empty").waitFor()
         assertEquals("0 flights", page.locator("#flight-history-total").textContent()?.trim())
     }
