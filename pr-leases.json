@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "app-perf-0757-flight-options",
-      "key": "new:app-performance",
-      "operation": "create-draft-fix",
-      "expectedHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T07:01:34.139Z",
-      "leaseUntil": "2026-12-21T07:21:34.139Z"
-    }
-  }
+  "leases": {}
 }
