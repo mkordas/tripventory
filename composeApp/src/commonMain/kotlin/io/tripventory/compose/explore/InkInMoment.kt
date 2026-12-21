@@ -390,8 +390,10 @@ internal fun InkInMomentOverlay(
                                         cancellableRunCatching { api.deleteVisit(primary.visitId) }
                                             .onSuccess {
                                                 afterUndo()
-                                                controller.dismiss()
+                                                // Dismiss removes this composition and cancels its scope.
+                                                // Refresh the shared Explore state while the scope is still mounted.
                                                 cancellableRunCatching { exploreStore?.refresh() }
+                                                controller.dismiss()
                                             }
                                             .onFailure { undoFailed = true }
                                     } finally {

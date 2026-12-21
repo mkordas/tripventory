@@ -878,8 +878,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(undo).isEnabled()
         consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
 
-        // Retry reaches the real service, then prove the record is gone both now and after reload.
-        undo.clickCompose()
+        // Hold one real state refresh after the retry. The overlay's coroutine
+        // must stay mounted until the refresh reaches the browser.
+        val stateRoute = "**/api/v1/explore/state"
+        var holdNextRefresh = true
+        var heldRefresh: Route? = null
+        page.route(stateRoute) { route ->
+            if (holdNextRefresh && route.request().method() == "GET") {
+                holdNextRefresh = false
+                heldRefresh = route
+            } else {
+                route.resume()
+            }
+        }
+        try {
+            undo.clickCompose()
+            page.waitForCondition { heldRefresh != null }
+            assertThat(moment).isVisible()
+            assertThat(undo).isDisabled()
+            val refresh = checkNotNull(heldRefresh)
+            heldRefresh = null
+            page.waitForResponse(
+                { it.url() == refresh.request().url() && it.request().method() == "GET" },
+            ) { refresh.resume() }
+        } finally {
+            heldRefresh?.resume()
+            page.unroute(stateRoute)
+        }
+
+        // Prove the real delete remains reflected both now and after reload.
         assertThat(moment).hasCount(0)
         assertThat(page.locator("#entity-no-visits")).isVisible()
         assertThat(page.locator("#entity-visit")).hasCount(0)
