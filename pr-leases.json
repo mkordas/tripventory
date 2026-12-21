@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "dot-productivity-20261221T161800Z",
-      "key": "new:agent-productivity",
-      "operation": "Create draft diagnosing missing walker parents in a shallow checkout",
-      "expectedHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "baseHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "acquiredAt": "2026-12-21T16:18:10.781Z",
-      "leaseUntil": "2026-12-21T16:38:10.781Z"
-    }
-  }
+  "leases": {}
 }
