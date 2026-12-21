@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:724": {
-      "owner": "dot-unified-20261221T183200Z-724",
-      "key": "pr:724",
-      "operation": "merge-current-main",
-      "expectedHead": "4e817d8cf6de38cdba6677f5e5660a4cf0d09f2c",
-      "baseHead": "d6a96745412d53da6031dd077e2940d1203bc961",
-      "acquiredAt": "2026-12-21T18:34:44.288Z",
-      "leaseUntil": "2026-12-21T18:54:44.288Z"
-    }
-  }
+  "leases": {}
 }
