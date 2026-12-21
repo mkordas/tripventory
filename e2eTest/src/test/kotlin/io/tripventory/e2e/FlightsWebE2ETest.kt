@@ -617,7 +617,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
         revealBelow(page.locator("#flight-actual-registration"), frame = false)
-        page.fillCompose("Aircraft registration (optional)", "D-AIZX")
+        page.fillCompose("Aircraft registration (optional)", "D-AIZX", testTagOverride = "flight-actual-registration")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
