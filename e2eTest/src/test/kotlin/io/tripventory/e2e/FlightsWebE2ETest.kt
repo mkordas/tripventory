@@ -645,8 +645,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .clickComposeInMainList()
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
             assertThat(registration.getByLabel("Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true))).isVisible()
-            captureResponsiveEvidence(
-                "flight-copy-registration-wide", "flight-copy-registration-phone", registration, phoneBottomInset = 104.0,
+            captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone",
+                registration, phoneBottomInset = 104.0,
             )
             val copyRoute = page.locator("#flight-detail-copy-route")
             val routeResult = page.locator("#flight-detail-copy-route-result")
