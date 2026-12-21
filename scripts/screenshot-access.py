@@ -429,6 +429,14 @@ def review_delta(args, manifest, views):
     return [v for v in views if v not in reused], reused
 
 
+def identical_captures(views):
+    groups = {}
+    for view in views:
+        key = (view["viewport"], view["sha256"])
+        groups.setdefault(key, []).append(view["id"])
+    return [names for names in groups.values() if len(names) > 1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", type=int, nargs="?")
@@ -498,6 +506,11 @@ def main():
         metadata_ok = status in ("ready", "none") and not unknown
         if args.json:
             result = dict(manifest, access=metadata_access, metrics=METRICS)
+            duplicates = identical_captures(views)
+            if duplicates:
+                # Evidence of identical pixels, not of independent actions. Keep
+                # every requested view and all readiness/status rules unchanged.
+                result["identical_captures"] = duplicates
             if args.view:
                 result.update(views=views, missing=[{"id": v, "reason": reason} for v, reason in unknown])
             print(json.dumps(result, separators=(",", ":")))
