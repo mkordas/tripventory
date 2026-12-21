@@ -398,7 +398,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 experienceGuide?.takeIf { card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE" && it.hasFreshContent }?.let { guide ->
-                    PlaceExperienceCard(guide, score = (officialScore ?: card.publishedScore)?.score, currentMonth = today.monthNumber)
+                    PlaceExperienceCard(guide, score = (officialScore ?: card.publishedScore)?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {

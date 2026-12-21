@@ -254,3 +254,29 @@ fun ExperienceGuideDto.optimizeVisit(month: Int): ExperienceVisitPlan {
 
 fun ExperienceSummaryDto.isPeakIn(month: Int): Boolean =
     MonthWindow.assessVisitMonths(bestMonthsMask, avoidMonthsMask, setOf(month)) == SeasonTimingVerdict.PEAK_WINDOW
+
+/** Independent factual constraints do not change weighted personal or universal scores. */
+enum class ConstraintFit { WITHIN, MAY_EXCEED, EXCEEDS, UNKNOWN }
+
+private fun compareLimit(minimum: Long, maximum: Long, available: Long): ConstraintFit = when {
+    minimum > available -> ConstraintFit.EXCEEDS
+    maximum > available -> ConstraintFit.MAY_EXCEED
+    else -> ConstraintFit.WITHIN
+}
+
+fun ExperienceGuideDto.durationFit(maxMinutes: Int): ConstraintFit {
+    require(maxMinutes > 0)
+    val duration = typicalDuration?.takeUnless { stale } ?: return ConstraintFit.UNKNOWN
+    return compareLimit(duration.minMinutes.toLong(), duration.maxMinutes.toLong(), maxMinutes.toLong())
+}
+
+/** Comparisons only use matching currencies and explicit, fresh scoped admission prices. */
+fun ExperienceGuideDto.admissionFit(budgetMajor: Long, currency: String): ConstraintFit {
+    require(budgetMajor in 0..1_000_000_000)
+    val measure = freshFactors().firstOrNull {
+        it.code == ExperienceFactorCode.ADMISSION_PRICE && it.measurement?.currency == currency
+    }?.measurement ?: return ConstraintFit.UNKNOWN
+    val scale = measure.currencyScale ?: return ConstraintFit.UNKNOWN
+    val minorBudget = (1..scale).fold(budgetMajor) { value, _ -> value * 10 }
+    return compareLimit(measure.minimum, measure.maximum, minorBudget)
+}

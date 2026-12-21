@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ import io.tripventory.shared.experience.ExperienceFitEvaluator
 import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.experience.optimizeVisit
+import io.tripventory.shared.experience.durationFit
+import io.tripventory.shared.experience.admissionFit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -47,20 +50,32 @@ internal fun ExperienceMonthPicker(selected: Int, onSelect: (Int) -> Unit) {
 /** On-demand planning; no live weather or booking availability is implied. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScore?, currentMonth: Int) {
+internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScore?, currentMonth: Int, exploreStore: ExploreStateStore?) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var optimizing by remember(guide.attractionId) { mutableStateOf(false) }
     var selectedMonth by remember(guide.attractionId, currentMonth) { mutableStateOf(currentMonth) }
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
-    var interests by remember(guide.attractionId) { mutableStateOf(emptySet<TravelerInterestPreset>()) }
+    var interests by remember(guide.attractionId, exploreStore) { mutableStateOf(exploreStore?.experienceInterests().orEmpty()) }
+    var timeBudget by remember(guide.attractionId) { mutableStateOf<Int?>(null) }
+    var priceBudget by remember(guide.attractionId) { mutableStateOf("") }
+    var budgetCurrency by remember(guide.attractionId) { mutableStateOf("EUR") }
+
+    val variant = guide.variants.find { it.variantId == selectedVariant }
+    val scoped = if (variant == null) guide else guide.copy(
+        bestMonths = variant.bestMonths, avoidMonths = variant.avoidMonths,
+        bestTimeOfDay = variant.bestTimeOfDay, typicalDuration = variant.typicalDuration,
+        reliability = variant.reliability, signatureExperience = variant.signatureExperience,
+        proTip = variant.proTip, bestViewpoint = variant.bestViewpoint,
+        stale = false, factors = variant.factors, variants = emptyList(),
+    )
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(
             onClick = { if (optimizing) focus.clearFocus(force = true); optimizing = !optimizing },
             modifier = Modifier.heightIn(min = 48.dp).testTag("experience-optimizer-toggle"),
-        ) { Text(strings.text("experience.optimizer")) }
+        ) { Text(strings.text(UiTextExperience.OPTIMIZER)) }
         if (optimizing) {
             if (guide.variants.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -70,23 +85,15 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                         FilterChip(
                             selected = selectedVariant == variant.variantId,
                             onClick = { selectedVariant = variant.variantId },
-                            label = { Text(strings.text("experience.variant.${variant.kind.name.lowercase()}")) },
+                            label = { Text(strings.text(UiTextExperience.variantKey(variant.kind))) },
                             modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
             }
-            val variant = guide.variants.find { it.variantId == selectedVariant }
-            val scoped = if (variant == null) guide else guide.copy(
-                bestMonths = variant.bestMonths, avoidMonths = variant.avoidMonths,
-                bestTimeOfDay = variant.bestTimeOfDay, typicalDuration = variant.typicalDuration,
-                reliability = variant.reliability, signatureExperience = variant.signatureExperience,
-                proTip = variant.proTip, bestViewpoint = variant.bestViewpoint,
-                stale = false, factors = variant.factors, variants = emptyList(),
-            )
             val plan = scoped.optimizeVisit(selectedMonth)
             ExperienceMonthPicker(selectedMonth) { selectedMonth = it }
-            Text(strings.text("experience.timing.${plan.timing.name.lowercase()}"), style = MaterialTheme.typography.titleSmall)
+            Text(strings.text(UiTextExperience.timingKey(plan.timing)), style = MaterialTheme.typography.titleSmall)
             if (!scoped.stale) scoped.bestTimeOfDay?.let {
                 Text(strings.text(UiTextExperience.BEST_TIME) + ": " + strings.text(UiTextExperience.timeOfDayKey(it)))
             }
@@ -100,27 +107,62 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         TextButton(
             onClick = { if (fitting) focus.clearFocus(force = true); fitting = !fitting },
             modifier = Modifier.heightIn(min = 48.dp).testTag("experience-fit-toggle"),
-        ) { Text(strings.text("experience.personal_fit")) }
+        ) { Text(strings.text(UiTextExperience.PERSONAL_FIT)) }
         if (fitting) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TravelerInterestPreset.entries.forEach { preset ->
                     FilterChip(
                         selected = preset in interests,
-                        onClick = { interests = if (preset in interests) interests - preset else interests + preset },
-                        label = { Text(strings.text("experience.interest.${preset.name.lowercase()}")) },
+                        onClick = {
+                            interests = if (preset in interests) interests - preset else interests + preset
+                            exploreStore?.saveExperienceInterests(interests)
+                        },
+                        label = { Text(strings.text(UiTextExperience.interestKey(preset))) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("experience-interest-${preset.name.lowercase()}"),
                     )
                 }
             }
             if (interests.isNotEmpty()) {
-                val fit = ExperienceFitEvaluator.evaluateCombined(interests, score, guide)
+                val fit = ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
                 fit.personalScoreTenths?.let {
-                    Text(strings.text("experience.personal_score", strings.decimal(it / 10.0, 1)), style = MaterialTheme.typography.titleSmall)
+                    Text(strings.text(UiTextExperience.PERSONAL_SCORE, strings.decimal(it / 10.0, 1)), style = MaterialTheme.typography.titleSmall)
                 }
                 fit.advisories.forEach { factor ->
                     Text("• " + strings.text(UiTextExperience.factorKey(factor.code)) +
                         (factor.detail?.let { ": $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
                 }
+            }
+
+            Text(strings.text(UiTextExperience.AVAILABLE_TIME), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(60, 120, 240).forEach { minutes ->
+                    FilterChip(
+                        selected = timeBudget == minutes,
+                        onClick = { timeBudget = if (timeBudget == minutes) null else minutes },
+                        label = { Text(strings.text(UiTextExperience.DURATION_MINUTES, minutes)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
+            timeBudget?.let { available ->
+                Text(strings.text(UiTextExperience.constraintKey(scoped.durationFit(available))), style = MaterialTheme.typography.bodySmall)
+            }
+            OutlinedTextField(
+                value = priceBudget,
+                onValueChange = { input -> if (input.length <= 9 && input.all { it in '0'..'9' }) priceBudget = input },
+                label = { Text(strings.text(UiTextExperience.ADMISSION_BUDGET)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = budgetCurrency,
+                onValueChange = { input -> if (input.length <= 3 && input.all { it.isLetter() }) budgetCurrency = input.uppercase() },
+                label = { Text(strings.text(UiTextExperience.CURRENCY_CODE)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            priceBudget.toLongOrNull()?.takeIf { budgetCurrency.matches(Regex("[A-Z]{3}")) }?.let { budget ->
+                Text(strings.text(UiTextExperience.constraintKey(scoped.admissionFit(budget, budgetCurrency))), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

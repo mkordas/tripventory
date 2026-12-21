@@ -244,7 +244,11 @@ def subtract_months(today: datetime.date, months: int) -> datetime.date:
 
 
 def add_months(date: datetime.date, months: int) -> datetime.date:
-    return subtract_months(date, -months)
+    result = subtract_months(date, -months)
+    # Match LocalDate.minusMonths exactly, including month-end clamping.
+    while subtract_months(result + datetime.timedelta(days=1), months) <= date:
+        result += datetime.timedelta(days=1)
+    return result
 
 
 def first_line_header(path: Path) -> list[str]:

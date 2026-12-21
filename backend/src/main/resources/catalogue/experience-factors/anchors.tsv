@@ -22,8 +22,8 @@ curated:skocjan-caves	SEASONAL_VARIABILITY	CONDITION	MODERATE	fac.skocjan.winter
 curated:taj-mahal	WEEKLY_CLOSURE	DIMINISHES	CRITICAL	fac.taj.friday	https://www.tajmahal.gov.in/visiting-hours.aspx	2026-12-21	PRESENT		
 curated:taj-mahal	PHOTO_DRONE_POLICY	DIMINISHES	HIGH	fac.taj.photo	https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21			
 curated:taj-mahal	TRANSPORT_REACHABILITY	ENHANCES	LOW	fac.taj.shuttle	https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21			
-curated:trevi-fountain	CROWD_PRESSURE	DIMINISHES	CRITICAL	fac.trevi.crowds	https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21			
-curated:trevi-fountain	ADMISSION_PRICE	CONDITION	LOW	fac.trevi.fee	https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21		CURRENCY_MINOR:200:200:EUR:2	basin
+curated:trevi-fountain	CROWD_PRESSURE	DIMINISHES	CRITICAL	fac.trevi.crowds	https://www.turismoroma.it/en/node/168455	2026-12-21			
+curated:trevi-fountain	ADMISSION_PRICE	CONDITION	LOW	fac.trevi.fee	https://www.turismoroma.it/en/node/168455	2026-12-21		CURRENCY_MINOR:200:200:EUR:2	basin
 curated:victoria-falls	SEASONAL_VARIABILITY	DIMINISHES	HIGH	fac.vicfalls.season	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21			
 curated:victoria-falls	WEATHER_VISIBILITY	CONDITION	HIGH	fac.vicfalls.spray	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21			
 unesco:1645	TRANSPORT_REACHABILITY	DIMINISHES	MODERATE	fac.dholavira.remote	https://whc.unesco.org/en/list/1645/	2026-12-21			

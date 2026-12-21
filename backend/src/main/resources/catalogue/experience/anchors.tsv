@@ -6,10 +6,10 @@ curated:matterhorn	7-9,12-2	5-6	MORNING	180-360	WEATHER_DEPENDENT	WORLD_JOURNEY	
 curated:sagrada-familia	1-12		OPENING	60-90	CONSISTENT	WORLD_JOURNEY	exp.sagrada.sig	exp.sagrada.tip	exp.sagrada.view	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21		
 curated:skocjan-caves	5-9		MORNING	120-180	CONSISTENT	MAJOR_DETOUR	exp.skocjan.sig	exp.skocjan.tip	exp.skocjan.view	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21		
 curated:taj-mahal	10-3	5-6	DAWN	90-150	SEASONAL	WORLD_JOURNEY	exp.taj.sig	exp.taj.tip	exp.taj.view	https://www.tajmahal.gov.in/visiting-hours.aspx|https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21		
-curated:trevi-fountain	1-12		DAWN	15-30	CONSISTENT	IF_PASSING_BY	exp.trevi.sig	exp.trevi.tip	exp.trevi.view	https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21		
+curated:trevi-fountain	1-12		DAWN	15-30	CONSISTENT	IF_PASSING_BY	exp.trevi.sig	exp.trevi.tip	exp.trevi.view	https://www.turismoroma.it/en/node/168455	2026-12-21		
 curated:victoria-falls	5-7	10-11	MORNING	120-240	SEASONAL	WORLD_JOURNEY	exp.vicfalls.sig	exp.vicfalls.tip	exp.vicfalls.view	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/|https://whc.unesco.org/en/list/509/	2026-12-21		
 unesco:1645	11-2	4-6	MORNING	120-180	CONSISTENT	WORTH_A_STOP	exp.dholavira.sig	exp.dholavira.tip	exp.dholavira.view	https://whc.unesco.org/en/list/1645/	2026-12-21		
-curated:trevi-fountain			DAWN						exp.trevi.view	https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21	exterior	EXTERIOR_VIEW
-curated:trevi-fountain								exp.trevi.tip		https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21	basin	STANDARD_ENTRY
+curated:trevi-fountain			DAWN						exp.trevi.view	https://www.turismoroma.it/en/node/168455	2026-12-21	exterior	EXTERIOR_VIEW
+curated:trevi-fountain								exp.trevi.tip		https://www.turismoroma.it/en/node/168455	2026-12-21	basin	STANDARD_ENTRY
 curated:colosseum								exp.colosseum.tip		https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	standard	STANDARD_ENTRY
 curated:colosseum								exp.colosseum.arena		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	arena	SPECIAL_ACCESS

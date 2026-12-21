@@ -108,6 +108,7 @@ internal fun PlaceExperienceCard(
     modifier: Modifier = Modifier,
     score: io.tripventory.shared.api.SightScore? = null,
     currentMonth: Int = 1,
+    exploreStore: ExploreStateStore? = null,
 ) {
     if (!guide.hasFreshContent) return
     val strings = LocalUiStrings.current
@@ -244,10 +245,10 @@ internal fun PlaceExperienceCard(
             TextButton(
                 onClick = { if (showVariants) focus.clearFocus(force = true); showVariants = !showVariants },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("experience-variants-toggle"),
-            ) { Text(strings.text("experience.variants")) }
+            ) { Text(strings.text(UiTextExperience.VARIANTS)) }
             if (showVariants) guide.variants.forEach { variant ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text("experience.variant.${variant.kind.name.lowercase()}"), style = MaterialTheme.typography.titleSmall)
+                    Text(strings.text(UiTextExperience.variantKey(variant.kind)), style = MaterialTheme.typography.titleSmall)
                     variant.signatureExperience?.let { Text(it) }
                     variant.bestMonths.takeIf { it.isNotEmpty() }?.let { Text(formatMonthRanges(it, strings)) }
                     variant.avoidMonths.takeIf { it.isNotEmpty() }?.let {
@@ -262,7 +263,7 @@ internal fun PlaceExperienceCard(
             }
         }
 
-        ExperiencePlanningTools(guide, score, currentMonth)
+        ExperiencePlanningTools(guide, score, currentMonth, exploreStore)
 
         if (allFactors.isNotEmpty()) {
             if (freshProfile) {
@@ -315,7 +316,7 @@ internal fun PlaceExperienceCard(
                 ) {
                     oldestVerified?.let { date ->
                         Text(
-                            strings.text("experience.oldest_verified_on", date),
+                            strings.text(UiTextExperience.OLDEST_VERIFIED_ON, date),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -421,6 +422,12 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
                     color = accent,
                 )
             }
+            val factLabel = when (factor.factState) {
+                io.tripventory.shared.api.FactorFactState.ABSENT -> UiTextExperience.FACT_ABSENT
+                io.tripventory.shared.api.FactorFactState.NOT_APPLICABLE -> UiTextExperience.FACT_NOT_APPLICABLE
+                else -> null
+            }
+            factLabel?.let { Text(strings.text(it), style = MaterialTheme.typography.bodySmall) }
             factor.measurement?.let { measure ->
                 val unit = measure.unit
                 fun format(value: Long): String = if (unit == io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR) {
@@ -432,7 +439,7 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
                     else "${format(measure.minimum)}–${format(measure.maximum)}"
                 Text(
                     if (unit == io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR) value
-                    else "$value ${strings.text("experience.measure.${unit.name.lowercase()}")}",
+                    else "$value ${strings.text(UiTextExperience.measureKey(unit))}",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

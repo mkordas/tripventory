@@ -256,4 +256,25 @@ data class ExperienceSummaryDto(
 
 /** Lightweight canonical entry for the seasonal discovery surface. */
 @Serializable
-data class ExperienceCalendarEntryDto(val attractionId: String, val summary: ExperienceSummaryDto)
+data class ExperienceCalendarEntryDto(
+    val attractionId: String,
+    val summary: ExperienceSummaryDto,
+    val variantSeasons: List<ExperienceVariantSeasonDto> = emptyList(),
+)
+
+@Serializable
+data class ExperienceVariantSeasonDto(
+    val variantId: String,
+    val kind: ExperienceVariantKind,
+    val bestMonthsMask: Int,
+    val avoidMonthsMask: Int = 0,
+)
+
+/** Exact canonical catalogue coverage, not an estimate of worldwide tourist sites. */
+@Serializable
+data class ExperienceCoverageDto(
+    val activeAttractions: Long,
+    val attractionsWithFreshGuide: Int,
+    val attractionsWithKnownSeason: Int,
+    val freshFactorCoverage: Map<String, Int>,
+)

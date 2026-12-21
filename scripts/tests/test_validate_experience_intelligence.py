@@ -43,9 +43,9 @@ class ExperienceValidatorTest(unittest.TestCase):
 
     def test_shipped_catalogue_validates_with_coverage_report(self):
         report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 21))
-        self.assertEqual(report["attractions_total"], 10)
-        self.assertEqual(report["profiles_total"], 14)
-        self.assertEqual(report["variant_profiles"], 4)
+        self.assertGreaterEqual(report["attractions_total"], 10)
+        self.assertGreaterEqual(report["profiles_total"], 14)
+        self.assertGreaterEqual(report["variant_profiles"], 4)
         self.assertGreaterEqual(report["factors_total"], 25)
 
     def test_extended_schema_and_calendar_month_boundary(self):

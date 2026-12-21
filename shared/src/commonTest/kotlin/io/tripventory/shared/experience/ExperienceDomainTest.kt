@@ -152,6 +152,22 @@ class ExperienceDomainTest {
     }
 
     @Test
+    fun budgetAndTimeFitUseVerifiedRangesOnly() {
+        val guide = ExperienceGuideDto(attractionId = "a", typicalDuration = DurationRangeDto(60, 120))
+        assertEquals(ConstraintFit.MAY_EXCEED, guide.durationFit(90))
+        assertEquals(ConstraintFit.EXCEEDS, guide.durationFit(30))
+        assertEquals(ConstraintFit.UNKNOWN, guide.admissionFit(40, "EUR"))
+        val price = ExperienceFactorDto(ExperienceFactorCode.ADMISSION_PRICE, FactorPolarity.CONDITION,
+            FactorSeverity.LOW, verifiedOn = "2026-12-21",
+            measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1800, 2400, "EUR", 2))
+        val priced = guide.copy(factors = listOf(price))
+        assertEquals(ConstraintFit.MAY_EXCEED, priced.admissionFit(20, "EUR"))
+        assertEquals(ConstraintFit.UNKNOWN, priced.admissionFit(20, "USD"))
+        assertEquals(ConstraintFit.WITHIN, priced.admissionFit(24, "EUR"))
+    }
+
+    @Test
     fun personalFitReweightsWithoutMutatingOfficialScore() {
         val score = SightScore(990, 990, 1000, 780, 740, "Giza", "catalogue:test", SightScoreStatus.REVIEWED, "0.4")
         val guide = ExperienceGuideDto(

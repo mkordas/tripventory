@@ -127,6 +127,20 @@ private class FakeExploreApi(
 private data class SoftDeleteEnvelope(val activitySoftDelete: ActivitySoftDeletePayload)
 
 class ExploreStateStoreTest {
+    @Test
+    fun experienceInterestsPersistPerAccountAndClearOnSignOut() = runTest {
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        fun store(account: String) = ExploreStateStore(account, FakeExploreApi(),
+            OfflineReadCache(storage, account), OfflineOutbox(settings, account))
+        val selected = setOf(io.tripventory.shared.experience.TravelerInterestPreset.SPECTACLE_FIRST,
+            io.tripventory.shared.experience.TravelerInterestPreset.CALM_ATMOSPHERE)
+        store("a").saveExperienceInterests(selected)
+        assertEquals(selected, store("a").experienceInterests())
+        assertTrue(store("b").experienceInterests().isEmpty())
+        store("a").clearPrivateState()
+        assertTrue(store("a").experienceInterests().isEmpty())
+    }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     @Test

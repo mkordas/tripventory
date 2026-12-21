@@ -4,6 +4,7 @@ import io.tripventory.experience.application.ExperienceGuideReader
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
+import io.tripventory.shared.api.ExperienceCoverageDto
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,6 +23,9 @@ class ExperienceController(
     private val reader: ExperienceGuideReader,
     private val clock: Clock,
 ) {
+    @GetMapping("/experience-coverage")
+    fun coverage(): ExperienceCoverageDto = reader.coverage(LocalDate.now(clock))
+
     @GetMapping("/experience-calendar")
     fun calendar(): List<ExperienceCalendarEntryDto> = reader.calendar(LocalDate.now(clock))
 

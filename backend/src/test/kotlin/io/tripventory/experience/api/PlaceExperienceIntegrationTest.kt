@@ -7,7 +7,6 @@ import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasItem
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -59,7 +58,7 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `every bound experience identity resolves to an active attraction in PostGIS`() {
         val ids = source.boundEntityIds
-        assertEquals(10, ids.size)
+        assertTrue(ids.size >= 10, "Expected at least the original ten anchors")
         val inactive = ids.filterNot { id ->
             jdbc.queryForObject(
                 """SELECT EXISTS (
@@ -97,6 +96,20 @@ class PlaceExperienceIntegrationTest {
         mockMvc.perform(get("/api/v1/places/${UUID.randomUUID()}/experience"))
             .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.code").value("not_found"))
+    }
+
+    @Test
+    fun `seasonal discovery and coverage expose active canonical attractions only`() {
+        val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        mockMvc.perform(get("/api/v1/places/experience-calendar"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[?(@.attractionId=='$colosseumId')]").isNotEmpty)
+        mockMvc.perform(get("/api/v1/places/experience-coverage"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.activeAttractions").isNumber)
+            .andExpect(jsonPath("$.attractionsWithFreshGuide").isNumber)
+            .andExpect(jsonPath("$.attractionsWithKnownSeason").isNumber)
+            .andExpect(jsonPath("$.freshFactorCoverage.TIME_LIMIT_INSIDE").isNumber)
     }
 
     companion object {

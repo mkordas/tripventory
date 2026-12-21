@@ -19,12 +19,15 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.experience.isPeakIn
+import io.tripventory.shared.experience.MonthWindow
+import io.tripventory.shared.experience.SeasonTimingVerdict
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
@@ -60,35 +63,41 @@ internal fun ExperienceWowCalendar(
         TextButton(
             onClick = { if (open) focus.clearFocus(force = true); open = !open },
             modifier = Modifier.heightIn(min = 48.dp),
-        ) { Text(strings.text("experience.wow_calendar"), style = MaterialTheme.typography.titleMedium) }
+        ) { Text(strings.text(UiTextExperience.WOW_CALENDAR), style = MaterialTheme.typography.titleMedium) }
         if (open) {
             ExperienceMonthPicker(month) { month = it }
             FilterChip(
                 selected = onlyUnvisited, onClick = { onlyUnvisited = !onlyUnvisited },
-                label = { Text(strings.text("experience.unvisited_only")) },
+                label = { Text(strings.text(UiTextExperience.UNVISITED_ONLY)) },
                 modifier = Modifier.heightIn(min = 48.dp),
             )
             val entries = items
             if (failed) {
-                TextButton(onClick = { retry++ }) { Text(strings.text("experience.calendar_retry")) }
+                TextButton(onClick = { retry++ }) { Text(strings.text(UiTextExperience.CALENDAR_RETRY)) }
             } else if (entries == null) {
-                Text(strings.text("experience.calendar_loading"))
+                Text(strings.text(UiTextExperience.CALENDAR_LOADING))
             } else {
                 val byId = sights.associateBy { it.geoEntityId }
-                val matching = entries.filter { it.summary.isPeakIn(month) }
+                fun matchingVariants(entry: ExperienceCalendarEntryDto) = entry.variantSeasons.filter {
+                    MonthWindow.assessVisitMonths(it.bestMonthsMask, it.avoidMonthsMask, setOf(month)) == SeasonTimingVerdict.PEAK_WINDOW
+                }
+                val matching = entries.filter { it.summary.isPeakIn(month) || matchingVariants(it).isNotEmpty() }
                     .mapNotNull { entry -> byId[entry.attractionId]?.let { it to entry } }
                     .filter { (sight, _) -> !onlyUnvisited || !sight.visited }
                     .sortedWith(compareByDescending<Pair<SightCatalogItemDto, ExperienceCalendarEntryDto>> {
                         scores[it.first.geoEntityId]?.totalTenThousandths ?: -1
                     }.thenBy { it.second.summary.detourWorthiness?.ordinal ?: Int.MAX_VALUE }.thenBy { it.first.name })
-                Text(strings.text("experience.calendar_coverage", matching.size, entries.size), style = MaterialTheme.typography.bodySmall)
-                matching.take(limit).forEach { (sight, _) ->
+                Text(strings.text(UiTextExperience.CALENDAR_COVERAGE, matching.size, entries.size), style = MaterialTheme.typography.bodySmall)
+                matching.take(limit).forEach { (sight, entry) ->
                     TextButton(
                         onClick = { focus.clearFocus(force = true); onOpenEntity(sight.geoEntityId) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("experience-calendar-entry"),
-                    ) { Text(listOfNotNull(sight.name, sight.countryName).joinToString(" · ")) }
+                    ) {
+                        val variants = if (entry.summary.isPeakIn(month)) emptyList() else matchingVariants(entry).map { strings.text(UiTextExperience.variantKey(it.kind)) }
+                        Text((listOfNotNull(sight.name, sight.countryName) + variants).joinToString(" · "))
+                    }
                 }
-                if (matching.size > limit) TextButton(onClick = { limit += 12 }) { Text(strings.text("experience.calendar_more")) }
+                if (matching.size > limit) TextButton(onClick = { limit += 12 }) { Text(strings.text(UiTextExperience.CALENDAR_MORE)) }
             }
         }
     }
