@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:657": {
+      "owner": "interaction-20261221T043700Z",
+      "key": "pr:657",
+      "operation": "add-real-phone-touch-proof",
+      "expectedHead": "9454fa9498821ad7136986f1ace0725c6bd2ac7a",
+      "baseHead": "58612cbbe54676e1447772d55877100527371c80",
+      "acquiredAt": "2026-12-21T04:39:48.189Z",
+      "leaseUntil": "2026-12-21T04:59:48.189Z"
+    }
+  }
 }
