@@ -1,6 +1,7 @@
 {
   "checkpoints": [
-    ["flight-support-copy-denied-wide", "desktop"]
+    ["flight-support-copy-denied-wide", "desktop"],
+    ["flight-support-copy-denied-phone", "mobile"]
   ],
   "paths": []
 }

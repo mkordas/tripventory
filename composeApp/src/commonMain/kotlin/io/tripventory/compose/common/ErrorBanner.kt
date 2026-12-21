@@ -122,11 +122,7 @@ internal fun ErrorBanner(
                         enabled = !copying,
                         modifier = Modifier.testTag("error-banner-copy").semantics { liveRegion = LiveRegionMode.Polite }
                     ) {
-                        val label = when (result) {
-                            true -> UiText.SUPPORT_CODE_COPIED
-                            false -> UiText.COPY_SUPPORT_CODE_FAILED
-                            null -> UiText.COPY_SUPPORT_CODE
-                        }
+                        val label = if (result == true) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE
                         Text(strings.text(label), color = foreground)
                     }
                 }
@@ -152,6 +148,16 @@ internal fun ErrorBanner(
                         recoveryAction()
                         copyAction()
                     }
+                }
+                if (result == false) {
+                    Text(
+                        strings.text(UiText.COPY_SUPPORT_CODE_FAILED),
+                        modifier = Modifier.testTag("error-banner-copy-status").semantics {
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                        color = foreground,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
             onRetry?.let { retry ->

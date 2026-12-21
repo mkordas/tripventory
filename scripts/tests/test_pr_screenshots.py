@@ -157,12 +157,12 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_flight_support_copy_denial_can_be_requested_without_expanding_recovery(self):
         names, unknown = screens.select("flight-support-copy-denied", [])
-        self.assertEqual((names, unknown), (["flight-support-copy-denied-wide"], []))
+        self.assertEqual((names, unknown), (["flight-support-copy-denied-wide", "flight-support-copy-denied-phone"], []))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         methods = screens.scenario_filters(root, names)
         self.assertEqual(len(methods), 1)
         self.assertIn(".FlightRecoveryWebE2ETest.", methods[0])
-        self.assertNotIn(names[0], [name for name, _ in screens.VIEWS["flight-recovery"]])
+        self.assertTrue(set(names).isdisjoint(name for name, _ in screens.VIEWS["flight-recovery"]))
 
     def test_flight_import_changes_select_recovery_scenarios(self):
         prefix = "composeApp/src/commonMain/kotlin/io/tripventory/compose/"
