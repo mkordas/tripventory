@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering-2026-12-21T01:45:00+00:00",
-      "key": "new:test-engineering",
-      "operation": "create-draft:dot/e2e-report-class-workload",
-      "expectedHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
-      "baseHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
-      "acquiredAt": "2026-12-21T01:47:17.008Z",
-      "leaseUntil": "2026-12-21T02:07:17.008Z"
-    }
-  }
+  "leases": {}
 }
