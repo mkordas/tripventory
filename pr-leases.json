@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:655": {
-      "owner": "quality-0330-655-explore-visible-focus",
-      "key": "pr:655",
-      "operation": "update-exact-head",
-      "expectedHead": "eb15a0b6e40a7e89fa6de9a2592971e036b9964f",
-      "baseHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "acquiredAt": "2026-12-21T03:33:12.773Z",
-      "leaseUntil": "2026-12-21T03:53:12.773Z"
-    }
-  }
+  "leases": {}
 }
