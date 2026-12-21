@@ -72,6 +72,10 @@ class EntityShapeTest {
         val close = shape.fitViewport(318f, 180f, attractionContext = false)
         assertTrue(context.zoom in 1f..25f, "Expected regional scale, got ${context.zoom}")
         assertTrue(context.zoom < close.zoom / 3)
+        // Entity cards request the local frame for compact groups. Keep every mapped component.
+        val detail = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true)
+        assertTrue(detail.zoom > 400f)
+        assertFits(shape, detail, 318f, 180f)
         assertEquals(3, shape.all.size)
         assertFits(shape, context, 318f, 180f)
         // Nearby regional terrain must have room to appear rather than filling the card

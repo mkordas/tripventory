@@ -65,10 +65,11 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
     }
 
     // Compact sites get local context even when a separate official point prevents a single art glyph.
-    fun localAnchor(): UnwrappedPoint? {
-        val primary = points.firstOrNull() ?: return singleLandmarkAnchor()
+    fun localAnchor(includeCluster: Boolean = false): UnwrappedPoint? {
+        if (!includeCluster && (points.size > 1 || components.size > 1)) return null
+        val primary = points.firstOrNull() ?: components.firstOrNull() ?: return null
         return primary.takeIf {
-            points.size == 1 && components.size <= 1 && all.all { vertex ->
+            all.all { vertex ->
                 kotlin.math.abs(vertex.latitude - primary.latitude) <= 0.06 &&
                     kotlin.math.abs(vertex.longitude - primary.longitude) <= 0.09
             }
@@ -81,8 +82,8 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
-        val local = attractionContext && localAnchor() != null
-        val close = local && (closeLinks || singleLandmarkAnchor() == null)
+        val local = attractionContext && localAnchor(includeCluster = closeLinks) != null
+        val close = local && (closeLinks || all.size > 1)
         val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
         val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
         val cLat = (minLat + maxLat) / 2
@@ -159,7 +160,7 @@ internal fun EntityGeometryMap(
     val attractionContext = shape.all.isNotEmpty() && (placeLabel != null || !artKey.isNullOrBlank())
     val contextCenterLon = shape.centerLongitude.takeIf { attractionContext }
     // Eligibility for a single art glyph is intentionally narrower than geographic context.
-    val landmarkAnchor = shape.localAnchor().takeIf { attractionContext }
+    val landmarkAnchor = shape.localAnchor(includeCluster = true).takeIf { attractionContext }
     val linked = remember(links, landmarkAnchor) {
         if (landmarkAnchor == null) emptyList() else links.mapNotNull { ref ->
             val p = ref.mapPoint ?: return@mapNotNull null
@@ -167,7 +168,7 @@ internal fun EntityGeometryMap(
             LocalLandmark(ref.name, lon, p.latitude)
         }
     }
-    val closeLinks = landmarkAnchor != null && linked.isNotEmpty() && linked.all {
+    val closeLinks = landmarkAnchor != null && linked.all {
         kotlin.math.abs(it.lat - landmarkAnchor.latitude) <= 0.055 &&
             kotlin.math.abs(it.lon - landmarkAnchor.longitude) <= 0.095
     }
@@ -303,6 +304,7 @@ internal fun EntityGeometryMap(
                             // The caption and primary marker always win. Reserve the actual measured
                             // text bounds before allowing any secondary or country labels to draw.
                             val gap = 6.dp.toPx()
+                            val linkedDots = linked.map { screen(it.lon, it.lat) }
                             var count = 0
                             for (place in (linked + landmarks).distinctBy { it.lon to it.lat }) {
                                 val dot = screen(place.lon, place.lat)
@@ -311,11 +313,11 @@ internal fun EntityGeometryMap(
                                 val w = label.size.width.toFloat()
                                 val h = label.size.height.toFloat()
                                 val near = (dot - center).getDistance() < 30.dp.toPx()
-                                val right = dot.x + gap
-                                val left = dot.x - w - gap
+                                val right = dot.x + gap * 2
+                                val left = dot.x - w - gap * 2
                                 val top = dot.y - h / 2
-                                val above = center.y - 36.dp.toPx() - h
-                                val below = center.y + 36.dp.toPx()
+                                val above = minOf(center.y - 36.dp.toPx(), dot.y - gap * 2) - h
+                                val below = maxOf(center.y + 36.dp.toPx(), dot.y + gap * 2)
                                 val candidates = mutableListOf<Offset>()
                                 if (!near) {
                                     candidates.add(Offset(right, top))
@@ -331,6 +333,7 @@ internal fun EntityGeometryMap(
                                 val position = candidates.firstOrNull { pos ->
                                     val bounds = Rect(pos.x - gap, pos.y - gap, pos.x + w + gap, pos.y + h + gap)
                                     bounds.left >= 0 && bounds.right <= size.width && bounds.top >= 0 && bounds.bottom <= size.height &&
+                                        linkedDots.none { bounds.contains(it) } &&
                                         avoided.none { it.overlaps(bounds) }
                                 } ?: continue
                                 avoided.add(Rect(position.x - gap, position.y - gap, position.x + w + gap, position.y + h + gap))
