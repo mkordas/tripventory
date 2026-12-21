@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:655": {
-      "owner": "merge-2250-655",
-      "key": "pr:655",
-      "operation": "squash verified score framing tests",
-      "expectedHead": "4d6d954bb15a225a346051a5caefe59db2bc5f03",
-      "baseHead": "aeaa3c43dcdb9d6c7031aea9e10ad505fedbc3e5",
-      "acquiredAt": "2026-12-21T21:55:22.330Z",
-      "leaseUntil": "2026-12-21T22:15:22.330Z"
-    },
-    "merge:main": {
-      "owner": "merge-2250-655",
-      "key": "merge:main",
-      "operation": "squash verified score framing tests",
-      "expectedHead": "aeaa3c43dcdb9d6c7031aea9e10ad505fedbc3e5",
-      "baseHead": "aeaa3c43dcdb9d6c7031aea9e10ad505fedbc3e5",
-      "acquiredAt": "2026-12-21T21:55:22.330Z",
-      "leaseUntil": "2026-12-21T22:15:22.330Z"
-    }
-  }
+  "leases": {}
 }
