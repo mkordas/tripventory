@@ -127,6 +127,24 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_web_bundle_guard_failure_is_not_a_test_failure_or_artifact_read(self):
+        for job_id, name, failed_step in (
+            (407, "Web E2E (chromium / wrapped)", "Verify the tested bundle revision"),
+            (408, "Web E2E (chromium / explore)", "Download the three prebuilt Web E2E artifacts"),
+            (409, "Unrelated check", "Verify the tested bundle revision"),
+        ):
+            self.jobs.append({"id": job_id, "name": name, "status": "completed",
+                              "conclusion": "failure", "started_at": STARTED,
+                              "steps": [{"name": failed_step, "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("BUNDLE_NOT_VERIFIED Web E2E (chromium / wrapped)", result.stdout)
+        self.assertIn("no browser test evidence", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium / explore)", result.stdout)
+        self.assertIn("FAILURE Unrelated check", result.stdout)
+        self.assertNotIn("TEST_STEP_FAILED", result.stdout)
+        self.assertFalse(any("artifacts" in call or "annotations" in call for call in calls))
+
     def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
         lanes = (
             (415, "JVM, shared, Compose and profiled backend packages",
