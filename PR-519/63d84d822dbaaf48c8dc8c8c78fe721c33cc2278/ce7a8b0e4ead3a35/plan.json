@@ -1,7 +1,7 @@
 {
   "pr": 519,
-  "head": "150eeee2d9e89a68d35fce5d09ff65121968732e",
-  "revision": "150eeee2d9e89a68d35fce5d09ff65121968732e",
+  "head": "63d84d822dbaaf48c8dc8c8c78fe721c33cc2278",
+  "revision": "63d84d822dbaaf48c8dc8c8c78fe721c33cc2278",
   "spec": "auto",
   "views": [
     "candidate-preview-wide",
@@ -14,12 +14,9 @@
     "candidate-approved-score-phone",
     "candidate-approved-score-comparison",
     "candidate-approved-score-filter",
-    "approved-iguazu-photo-detail",
-    "unesco-collection-desktop"
+    "approved-iguazu-photo-detail"
   ],
-  "unmapped": [
-    "Automatic selection exceeds image budget; specify affected views."
-  ],
+  "unmapped": [],
   "viewports": {
     "candidate-preview-wide": "desktop",
     "candidate-preview-phone": "mobile",
@@ -31,8 +28,12 @@
     "candidate-approved-score-phone": "mobile",
     "candidate-approved-score-comparison": "desktop",
     "candidate-approved-score-filter": "desktop",
-    "approved-iguazu-photo-detail": "desktop",
-    "unesco-collection-desktop": "desktop"
+    "approved-iguazu-photo-detail": "desktop"
   },
-  "key": "74bb3eb69499c377"
+  "merge": {
+    "revision": "2eef6f0e45ac53a99ce8719c436bdd1cd0bdff98",
+    "base": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+    "run": 50757886842
+  },
+  "key": "ce7a8b0e4ead3a35"
 }
