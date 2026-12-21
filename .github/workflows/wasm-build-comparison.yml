@@ -77,7 +77,8 @@ jobs:
             tasks=(:backend:bootJar :e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
             scope=()
             if [[ "$mode" == candidate && "$COMPARISON" == web-only ]]; then
-              scope+=(-Ptripventory.webOnly=true)
+              # Align webpack defaults with the original build before comparing bytes.
+              scope+=(-Ptripventory.webOnly=true -Ptripventory.webOnlyPreserveWebpack=true)
               tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
             fi
             SECONDS=0
