@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "fix-20261221-1313-604",
+      "key": "pr:604",
+      "operation": "merge-main-fixture",
+      "expectedHead": "9ce1cf4fed07c576621098fc26b9d2ab505d84e9",
+      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
+      "acquiredAt": "2026-12-21T12:15:13.634Z",
+      "leaseUntil": "2026-12-21T12:35:13.634Z"
+    }
+  }
 }
