@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:preview-ci-artifact-wait": {
+      "owner": "review-2247-preview",
+      "key": "new:preview-ci-artifact-wait",
+      "operation": "create bounded exact-bundle preview wait",
+      "expectedHead": "d8ab61686e93ebaa9d7b9c1a99815ce94afba116",
+      "baseHead": "d8ab61686e93ebaa9d7b9c1a99815ce94afba116",
+      "acquiredAt": "2026-12-21T21:51:55.741Z",
+      "leaseUntil": "2026-12-21T22:11:55.741Z"
+    }
+  }
 }
