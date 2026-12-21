@@ -23,9 +23,11 @@ internal data class FlightRouteViewport(val zoom: Float, val translateX: Float, 
             val maxX = projected.maxOf { it.first } * baseW
             val minY = projected.minOf { it.second } * baseH
             val maxY = projected.maxOf { it.second } * baseH
-            val spanX = (maxX - minX).coerceAtLeast(1f)
-            val spanY = (maxY - minY).coerceAtLeast(1f)
-            val zoom = min(viewportWidth * FILL / spanX, viewportHeight * FILL / spanY).coerceIn(1f, maxZoom)
+            // A neighbourhood can span less than one pixel on the unzoomed world.
+            // A zero-width axis imposes no constraint. The caller's zoom cap still bounds a lone point.
+            fun axisZoom(size: Float, span: Float): Float = if (span > 0f) size * FILL / span else maxZoom
+            val zoom = min(axisZoom(viewportWidth, maxX - minX), axisZoom(viewportHeight, maxY - minY))
+                .coerceIn(1f, maxZoom)
             val centerX = (minX + maxX) / 2f
             val centerY = (minY + maxY) / 2f
             return FlightRouteViewport(zoom, viewportWidth / 2f - centerX * zoom, viewportHeight / 2f - centerY * zoom)

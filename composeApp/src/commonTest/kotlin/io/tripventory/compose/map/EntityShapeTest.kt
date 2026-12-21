@@ -110,6 +110,9 @@ class EntityShapeTest {
         assertFits(shape, view, 318f, 168f)
         assertFits(neighbours, view, 318f, 168f)
         assertTrue(view.zoom > shape.fitViewport(318f, 168f, true).zoom * 3)
+        val dense = shape.fitViewport(954f, 504f, attractionContext = true, closeLinks = true)
+        assertFits(neighbours, dense, 954f, 504f)
+        assertEquals(view.zoom, dense.zoom, 0.1f, "Local framing must be independent of pixel density")
     }
 
     private fun assertFits(shape: EntityShape, viewport: FlightRouteViewport, width: Float, height: Float) {
