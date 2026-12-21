@@ -136,7 +136,8 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         val afterWheel = checkNotNull(map.boundingBox())
         assertTrue(kotlin.math.abs(afterWheel.x - before.x) <= 2 && kotlin.math.abs(afterWheel.y - before.y) <= 2,
-            "The map must stay in place while the wheel zooms its camera: before=$before after=$afterWheel")
+            "The map must stay in place while the wheel zooms its camera: " +
+                "before=(${before.x}, ${before.y}) after=(${afterWheel.x}, ${afterWheel.y})")
         page.waitForCondition { magentaFraction() > 0.2 }
         assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
