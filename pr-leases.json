@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:506": {
-      "owner": "dot-owner-all-pr-0919-506-physical-identity",
-      "key": "pr:506",
-      "operation": "bind-airport-facts-to-physical-identity",
-      "expectedHead": "08f38281246960aafc3ec3d31e041c7ecbcc63cb",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:23:29.270Z",
-      "leaseUntil": "2026-12-21T08:43:29.270Z"
-    }
-  }
+  "leases": {}
 }
