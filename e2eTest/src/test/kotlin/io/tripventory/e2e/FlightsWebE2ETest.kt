@@ -639,6 +639,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-booking").waitFor()
         if (context.browser()?.browserType()?.name() == "chromium") {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val registration = page.locator("#flight-detail-aircraft-registration")
+            assertThat(registration).containsText("D-AIZX")
+            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
+                .clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
+            assertThat(registration.getByLabel("Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true))).isVisible()
+            captureResponsiveEvidence(
+                "flight-copy-registration-wide", "flight-copy-registration-phone", registration, phoneBottomInset = 104.0,
+            )
             val copyRoute = page.locator("#flight-detail-copy-route")
             val routeResult = page.locator("#flight-detail-copy-route-result")
             page.evaluate("() => navigator.clipboard.writeText('keep this clipboard text')")
@@ -659,12 +668,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK → CDG" }
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(routeResult).hasText("Route copied.")
             captureResponsiveEvidence("flight-copy-route-wide", "flight-copy-route-phone", routeResult)
-            val registration = page.locator("#flight-detail-aircraft-registration")
-            assertThat(registration).containsText("D-AIZX")
-            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
-                .clickComposeInMainList()
-            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
-            captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone", registration)
         }
         // A longer non-English locale must still fit a normal phone route.
         page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
