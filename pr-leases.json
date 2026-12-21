@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:517": {
-      "owner": "quality-0730-517-text",
-      "key": "pr:517",
-      "operation": "fix-quality",
-      "expectedHead": "c19fc6f76aee091b07ef8ee0c0a3bf74d51b3e8d",
-      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
-      "acquiredAt": "2026-12-21T06:30:34.063Z",
-      "leaseUntil": "2026-12-21T06:50:34.063Z"
-    }
-  }
+  "leases": {}
 }
