@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:657": {
-      "owner": "feature-0322-657-copy-scope",
-      "key": "pr:657",
-      "operation": "update-exact-head",
-      "expectedHead": "b722d302e4e263158053795e84f8d40a7ccf0123",
-      "baseHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "acquiredAt": "2026-12-21T03:24:41.761Z",
-      "leaseUntil": "2026-12-21T03:44:41.761Z"
-    }
-  }
+  "leases": {}
 }
