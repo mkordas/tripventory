@@ -712,7 +712,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-cards").clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#wrapped-save").scrollComposeIntoView()
         page.locator("#wrapped-save").waitFor()
         // Mobile screenshots and tab navigation have their own fresh browser context below.
 
