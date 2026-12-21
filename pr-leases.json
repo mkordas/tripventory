@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:757": {
+      "owner": "dot-757-fail-closed-2417",
+      "key": "pr:757",
+      "operation": "fix(preflight): fail closed when catalogue fixture is missing",
+      "expectedHead": "61056f66080537b956d713344400c173fbb9767b",
+      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
+      "acquiredAt": "2026-12-21T23:18:48.714Z",
+      "leaseUntil": "2026-12-21T23:38:48.714Z"
+    }
+  }
 }
