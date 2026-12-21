@@ -1,0 +1,16 @@
+{
+  "pr": 754,
+  "head": "54fa8f6653859aca8b49affe52a431e3b7480cbc",
+  "revision": "54fa8f6653859aca8b49affe52a431e3b7480cbc",
+  "spec": "flight-scheduled-arrival-copy-phone, flight-detail-wide-dark",
+  "views": [
+    "flight-scheduled-arrival-copy-phone",
+    "flight-detail-wide-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-detail-wide-dark": "desktop",
+    "flight-scheduled-arrival-copy-phone": "mobile"
+  },
+  "key": "a07c8a30799c19a8"
+}
