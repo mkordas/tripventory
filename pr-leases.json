@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:655": {
+      "owner": "test-0315-655-score-card-final-frame",
+      "key": "pr:655",
+      "operation": "update-exact-head",
+      "expectedHead": "f6ccd87935f0ba431b6be0259ae0fdc4f4aa3f23",
+      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
+      "acquiredAt": "2026-12-21T03:15:56.239Z",
+      "leaseUntil": "2026-12-21T03:35:56.239Z"
+    }
+  }
 }
