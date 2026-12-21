@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:528": {
+      "owner": "dot-owner-airport-web-research-1103",
+      "key": "pr:528",
+      "operation": "separate-airport-search-capability",
+      "expectedHead": "3cafa730292fe7d3ed2845e4dca84ad0e67d8250",
+      "baseHead": "5db7af3f27932f568005277bd17e443222f18baf",
+      "acquiredAt": "2026-12-21T10:01:43.167Z",
+      "leaseUntil": "2026-12-21T10:21:43.167Z"
+    }
+  }
 }
