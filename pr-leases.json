@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:661": {
-      "owner": "deep-0302-661-pr-body",
-      "key": "pr:661",
-      "operation": "edit-own-body",
-      "expectedHead": "1b57f90d38a3145a55a38923c091c9e01207b228",
-      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
-      "acquiredAt": "2026-12-21T03:03:44.257Z",
-      "leaseUntil": "2026-12-21T03:23:44.257Z"
-    }
-  }
+  "leases": {}
 }
