@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:695": {
-      "owner": "dot-owner-hold-cancel-695",
-      "key": "pr:695",
-      "operation": "guard-copy-hold-cancellation",
-      "expectedHead": "3505a985699bd2ef37fe543348386aa41cfd9ef8",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:02:35.507Z",
-      "leaseUntil": "2026-12-21T08:22:35.507Z"
-    }
-  }
+  "leases": {}
 }
