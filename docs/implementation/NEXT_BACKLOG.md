@@ -4691,3 +4691,10 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+### TV-1162 - Copy scheduled arrival time from flight details
+**IMPLEMENTED** · Med · S · P2 · Depends: none · Lanes: compose-ui/flight-arrival-copy
+- **Contract:** [Product vision — logbook](../product/PRODUCT_VISION.md#3-five-reinforcing-product-systems). Share one useful flight detail without sharing the itinerary or booking.
+- **Scope:** Flight details comparison: hold the known scheduled arrival value to copy its destination-local full date and time with zone. Keep its scheduled label and keyboard/screen-reader Copy action.
+- **Accept:** Short tap does not copy; long press copies only the timestamp and zone, including the next-day date when relevant. Date-only or unavailable moments do not expose a copy action. No actual or booking data is copied.
+- **Verify:** Flight Chromium scheduled-arrival copy case and phone screenshot.

@@ -257,6 +257,7 @@ object UiTextAviation {
     const val FLIGHTD_AIRLINE = "flightd.airline"
     const val FLIGHTD_BOOKING = "flightd.booking"
     const val FLIGHTD_COPY_NUMBER = "flightd.copy_number"
+    const val FLIGHTD_COPY_SCHEDULED_ARRIVAL = "flightd.copy_scheduled_arrival"
     const val FLIGHTD_COPY_BOOKING = "flightd.copy_booking"
     const val FLIGHTD_CHECK_IN_COPIED = "flightd.check_in_copied"
     const val FLIGHTD_CHECK_IN_COPY_FAILED = "flightd.check_in_copy_failed"
