@@ -113,8 +113,8 @@ internal fun FlightHistoryHeader(
                     capture()
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    total(Modifier)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    total(Modifier.fillMaxWidth())
                     capture()
                 }
             }
