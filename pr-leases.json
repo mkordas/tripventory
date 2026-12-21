@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:509": {
+      "owner": "dot-recovery-509-territory-2423",
+      "key": "pr:509",
+      "operation": "fix(airports): keep the Farmington fixture separate from Montserrat",
+      "expectedHead": "97d68aa4833ac1fc30d8f1d884abe0f3f6735b06",
+      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
+      "acquiredAt": "2026-12-21T23:26:45.510Z",
+      "leaseUntil": "2026-12-21T23:46:45.510Z"
+    }
+  }
 }
