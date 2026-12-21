@@ -159,6 +159,7 @@ run_case "shell fixture plus iOS" "true false false true false" $'scripts/test-r
 run_case "unclassified shell test still fail-safe" "true true true true false" $'scripts/test-new-tool.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
 run_case "Mac bootstrap uses required digest only" "false false false false false" "scripts/tripventory-bootstrap.sh"
+run_case "manual Wasm comparison workflow only" "false false false false false" .github/workflows/wasm-build-comparison.yml
 run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tripventory-bootstrap.sh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
 run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
 run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"
