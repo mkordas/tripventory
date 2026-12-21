@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-prevention": {
-      "owner": "dot-defect-20261221T123600Z",
-      "key": "new:defect-prevention",
-      "operation": "Create draft documenting positive state evidence before absence assertions",
-      "expectedHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
-      "acquiredAt": "2026-12-21T12:38:07.114Z",
-      "leaseUntil": "2026-12-21T12:58:07.114Z"
-    }
-  }
+  "leases": {}
 }
