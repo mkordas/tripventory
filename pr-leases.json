@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-2139-522",
+      "key": "pr:522",
+      "operation": "reconcile 522 flag-shelf conflict",
+      "expectedHead": "b70facbe62357fb98a1b0976b2e9c4ec6faca708",
+      "baseHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "acquiredAt": "2026-12-21T20:40:36.928Z",
+      "leaseUntil": "2026-12-21T21:00:36.928Z"
+    }
+  }
 }
