@@ -603,7 +603,6 @@ private fun BookingCodeRow(
 @Composable
 internal fun HoldFlightCode(
     value: String, strings: UiStrings, actionKey: String, tag: String, sensitive: Boolean = false,
-    mouseSelectable: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {
     val action = strings.text(actionKey)
@@ -624,11 +623,8 @@ internal fun HoldFlightCode(
                     contentDescription = feedback?.let { "$action. $it" } ?: action
                     liveRegion = LiveRegionMode.Polite
                 }
-            val valueModifier = accessibility.then(gesture).heightIn(min = 44.dp).wrapContentHeight()
-            if (mouseSelectable && !sensitive && platformSupportsMouseTextSelection()) {
-                content(valueModifier)
-            } else {
-                DisableSelection { content(valueModifier) }
+            DisableSelection {
+                content(accessibility.then(gesture).heightIn(min = 44.dp).wrapContentHeight())
             }
             feedback?.let {
                 Text(it, style = MaterialTheme.typography.labelSmall,

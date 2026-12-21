@@ -9,7 +9,7 @@ expect fun platformSetRouteHash(hash: String)
 /** Copies [text] with the browser's own clipboard call; false where there is none (native apps use the Compose clipboard). */
 expect fun platformCopyText(text: String): Boolean
 
-/** Mouse-driven Web selection can coexist with hold-to-copy; touch selection would consume the hold. */
+/** Use selectable text on pointer-driven Web and keep hold-to-copy on touch devices. */
 internal expect fun platformSupportsMouseTextSelection(): Boolean
 
 /**

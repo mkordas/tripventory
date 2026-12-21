@@ -113,8 +113,11 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
 private fun ScheduledValueColumn(
     label: String?, value: String?, arrival: FlightDetailMoment?, strings: UiStrings, modifier: Modifier, zone: String?,
 ) {
-    if (arrival == null) {
-        ValueColumn(label, value, strings, modifier, detail = zone)
+    if (arrival == null || platformSupportsMouseTextSelection()) {
+        // Use the same selection container as departure. A focusable copy button here
+        // competes with the text selection for keyboard focus on Web.
+        val textTag = if (arrival == null) Modifier else Modifier.testTag("flight-detail-copy-scheduled-arrival")
+        ValueColumn(label, value, strings, modifier, detail = zone, valueModifier = textTag)
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -122,7 +125,6 @@ private fun ScheduledValueColumn(
         val payload = "${arrival.localDateTime.replace('T', ' ')} (${arrival.zoneId})"
         HoldFlightCode(
             payload, strings, UiTextAviation.FLIGHTD_COPY_SCHEDULED_ARRIVAL, "flight-detail-copy-scheduled-arrival",
-            mouseSelectable = true,
         ) { action ->
             ValueColumn(null, value, strings, Modifier, detail = zone, valueModifier = action)
         }
