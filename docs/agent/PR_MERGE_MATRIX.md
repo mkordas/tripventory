@@ -43,6 +43,13 @@ git merge-tree --write-tree --merge-base="$common" "$base" "$head"
 This is a base-vs-PR diagnostic; use a full graph for ambiguous ancestry or peer
 merges. Missing commits/objects remain pending. A clean tree is not CI evidence.
 
+For several PRs sharing one shallow object store, collect the verified full SHAs
+first and fetch them in one command before comparing. Two
+concurrent shallow fetches (including from linked worktrees) can race on the
+shared shallow file. `fatal: shallow file has changed since we read it` is a
+local fetch race, not a PR conflict. Finish the active fetch and retry the missing
+objects once, then rerun the comparison with the same verified SHAs.
+
 Use `--focus-pr` after a single PR moves or its conflict is repaired. Keep the
 same snapshot of peers, refreshed for any moved refs. The command then checks
 only that PR against its base and same-base overlapping peers. Other-base peers
