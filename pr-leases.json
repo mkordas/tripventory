@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-prevention": {
-      "owner": "dot-defect-20261221T110600Z",
-      "key": "new:defect-prevention",
-      "operation": "create-draft",
-      "expectedHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
-      "baseHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
-      "acquiredAt": "2026-12-21T11:08:34.723Z",
-      "leaseUntil": "2026-12-21T11:28:34.723Z"
-    }
-  }
+  "leases": {}
 }
