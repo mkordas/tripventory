@@ -8,6 +8,15 @@ import io.kotest.property.checkAll
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.analytics.AnalyticsEntityItem
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import io.tripventory.shared.domain.analytics.AnalyticsFacts
+import io.tripventory.shared.domain.analytics.AnalyticsKind
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
+import io.tripventory.shared.domain.analytics.AnalyticsSource
+import io.tripventory.shared.domain.analytics.AnalyticsStatus
+import io.tripventory.shared.domain.analytics.TravelAnalytics
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -284,6 +293,61 @@ class ExploreStatsTest : FunSpec({
         assertEquals("new", period2024.rarestInked?.id)
         assertEquals(ledger2024.inkedCount - ledger2023.inkedCount, period2024.newlyInkedPlaceIds.size)
         assertEquals(ledger2024.fulfilledDreams.map { it.episodeId }, period2024.fulfilledDreams.map { it.episodeId })
+    }
+
+    test("period buckets match Analytics for overlapping sources, undated evidence and a definite revisit") {
+        val places = listOf("same", "independent", "undated", "revisit", "possible", "unknown").map { place(it) }
+        val period = AnalyticsPeriod.Year(2024)
+        val start = LocalDate(2024, 1, 1)
+        val end = LocalDate(2024, 12, 31)
+        val prior = LocalDate(2023, 12, 30)
+        val inside = LocalDate(2024, 1, 20)
+        fun hit(id: String, source: String, lower: LocalDate?, upper: LocalDate?) = PlaceEvidence(
+            source,
+            id,
+            when {
+                lower == null -> EvidencePrecision.UNKNOWN
+                lower == upper -> EvidencePrecision.EXACT_DAY
+                else -> EvidencePrecision.DATE_RANGE
+            },
+            lower,
+            upper,
+        )
+        val rows = listOf(
+            hit("same", "same-source", prior, inside),
+            hit("same", "same-source", inside, inside),
+            hit("independent", "crossing", prior, inside),
+            hit("independent", "certain", inside, inside),
+            hit("undated", "undated-source", null, null),
+            hit("undated", "recorded", inside, inside),
+            hit("revisit", "before", prior, prior),
+            hit("revisit", "again", inside, inside),
+            hit("possible", "crossing-only", prior, inside),
+            hit("unknown", "unknown-only", null, null),
+        )
+        val ledger = ExploreStats.periodSummary(places, ExploreState(evidencesByPlace = rows.groupBy { it.placeId }), start, end)
+        val facts = AnalyticsFacts(evidence = rows.map {
+            val lower = it.startDate
+            val upper = it.endDate
+            AnalyticsEvidence(
+                it.placeId,
+                AnalyticsKind.SIGHT,
+                if (lower != null && upper != null) WrappedSpan(lower, upper) else null,
+                lower != null && lower == upper,
+                AnalyticsSource(AnalyticsKind.SIGHT, it.evidenceId),
+            )
+        })
+        fun analytics(status: AnalyticsStatus) = TravelAnalytics.items(facts, period, AnalyticsKind.SIGHT, status)
+            .filterIsInstance<AnalyticsEntityItem>().mapTo(linkedSetOf()) { it.entityId }
+
+        assertEquals(setOf("same", "undated"), ledger.newlyInkedPlaceIds)
+        assertEquals(analytics(AnalyticsStatus.NEW), ledger.newlyInkedPlaceIds)
+        assertEquals(setOf("independent"), ledger.firstUnknownPlaceIds)
+        assertEquals(analytics(AnalyticsStatus.FIRST_UNKNOWN), ledger.firstUnknownPlaceIds)
+        assertEquals(setOf("revisit"), ledger.revisitedPlaceIds)
+        assertEquals(analytics(AnalyticsStatus.REVISITED), ledger.revisitedPlaceIds)
+        assertEquals(analytics(AnalyticsStatus.ALL), ledger.visitedPlaceIds)
+        assertEquals(analytics(AnalyticsStatus.POSSIBLE) + "unknown", ledger.uncertainPlaceIds)
     }
 
     test("partial footprint with an empty evidence list stays uncertain in the period") {

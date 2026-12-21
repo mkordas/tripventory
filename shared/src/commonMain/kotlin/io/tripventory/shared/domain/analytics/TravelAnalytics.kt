@@ -252,7 +252,14 @@ object TravelAnalytics {
         period: AnalyticsPeriod,
     ): AnalyticsStatus? {
         if (period is AnalyticsPeriod.Lifetime) return AnalyticsStatus.ALL
-        val boundedRange = range ?: return null
+        return range?.let { boundedEntityStatus(evidence, it) }
+    }
+
+    /** Single classification for one entity over a bounded period, shared by Analytics and Explore. */
+    internal fun boundedEntityStatus(
+        evidence: List<AnalyticsEvidence>,
+        boundedRange: WrappedRange,
+    ): AnalyticsStatus? {
         val inside = evidence.filter { placement(it.span, boundedRange, false) == Placement.INSIDE }
         if (inside.isNotEmpty()) {
             if (evidence.any { it.span != null && it.span.end < boundedRange.start }) {

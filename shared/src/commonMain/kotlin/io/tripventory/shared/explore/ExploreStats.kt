@@ -1,11 +1,16 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import io.tripventory.shared.domain.analytics.AnalyticsKind
+import io.tripventory.shared.domain.analytics.AnalyticsSource
+import io.tripventory.shared.domain.analytics.AnalyticsStatus
 import io.tripventory.shared.domain.analytics.Placement
+import io.tripventory.shared.domain.analytics.TravelAnalytics
 import io.tripventory.shared.domain.analytics.classifyPeriodPlacement
-import kotlinx.datetime.DateTimeUnit
+import io.tripventory.shared.domain.wrapped.WrappedRange
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 
 /** One classified row in an Atlas ledger breakdown. Unknowns never enter classified subtotals. */
 data class LedgerBreakdownRow(
@@ -79,6 +84,7 @@ data class ExplorePeriodSummary(
     val to: LocalDate,
     val visitedPlaceIds: Set<String>,
     val newlyInkedPlaceIds: Set<String>,
+    /** No confirmed visit in this period, but partial or undated evidence may place it here. */
     val uncertainPlaceIds: Set<String>,
     val rarestInked: ExplorePlace?,
     val fulfilledDreams: List<FulfilledDream>,
@@ -88,6 +94,9 @@ data class ExplorePeriodSummary(
     val byCategory: List<LedgerBreakdownRow>,
     val bySet: List<LedgerBreakdownRow>,
     val byUnescoKind: List<LedgerBreakdownRow>,
+    val revisitedPlaceIds: Set<String> = emptySet(),
+    /** Confirmed in-period visit; independent evidence may place the first visit before the period. */
+    val firstUnknownPlaceIds: Set<String> = emptySet(),
 )
 
 /**
@@ -323,11 +332,12 @@ object ExploreStats {
     ): ExplorePeriodSummary {
         require(from <= to) { "Reversed period dates: $from > $to" }
         val catalogue = places.distinctBy { it.id }
-        val dayBefore = from.plus(-1, DateTimeUnit.DAY)
-        val priorProjection = state.projectAt(dayBefore)
+        val range = WrappedRange(from, to)
 
         val visitedIds = LinkedHashSet<String>()
         val newlyInkedIds = LinkedHashSet<String>()
+        val revisitedIds = LinkedHashSet<String>()
+        val firstUnknownIds = LinkedHashSet<String>()
         val uncertainIds = LinkedHashSet<String>()
         val fulfilled = ArrayList<FulfilledDream>()
         val uncertainFulfilledIds = LinkedHashSet<String>()
@@ -335,20 +345,33 @@ object ExploreStats {
         for (place in catalogue) {
             val rawEvidences = state.evidencesByPlace[place.id]
             val activeEvidences = activeEvidencesFor(state, place.id)
-            val inside = activeEvidences.filter { periodPlacement(it, from, to) == Placement.INSIDE }
-            val hasUncertain = activeEvidences.any { periodPlacement(it, from, to).isUncertain }
             val hasUnplacedFootprint = place.id in state.footprintBeenIds &&
                 (rawEvidences == null || (state.isPartial && activeEvidences.isEmpty()))
 
-            if (inside.isNotEmpty()) {
-                visitedIds.add(place.id)
-                val wasBeenBefore = priorProjection.state.project(place.id).isBeen
-                val wasUncertainBefore = place.id in priorProjection.uncertainBeenPlaceIds
-                if (!wasBeenBefore && !wasUncertainBefore) {
+            val kind = if (place.unescoKind == null) AnalyticsKind.SIGHT else AnalyticsKind.UNESCO
+            val analyticsEvidence = activeEvidences.map { it.asAnalyticsEvidence(kind) }
+            when (TravelAnalytics.boundedEntityStatus(analyticsEvidence, range)) {
+                AnalyticsStatus.NEW -> {
+                    visitedIds.add(place.id)
                     newlyInkedIds.add(place.id)
                 }
-            } else if (hasUncertain || hasUnplacedFootprint) {
-                uncertainIds.add(place.id)
+                AnalyticsStatus.REVISITED -> {
+                    visitedIds.add(place.id)
+                    revisitedIds.add(place.id)
+                }
+                AnalyticsStatus.FIRST_UNKNOWN -> {
+                    visitedIds.add(place.id)
+                    firstUnknownIds.add(place.id)
+                }
+                AnalyticsStatus.POSSIBLE -> uncertainIds.add(place.id)
+                null -> {
+                    // The ledger separately calls out unplaced footprint and undated records
+                    // without assigning a visit to a bounded analytics period.
+                    if (hasUnplacedFootprint || analyticsEvidence.any { it.span == null }) {
+                        uncertainIds.add(place.id)
+                    }
+                }
+                AnalyticsStatus.ALL -> error("A bounded classification cannot be lifetime")
             }
 
             val episodes = state.wantEpisodesByPlace[place.id].orEmpty().filter { it.placeId == place.id }
@@ -381,6 +404,8 @@ object ExploreStats {
             visitedPlaceIds = visitedIds,
             newlyInkedPlaceIds = newlyInkedIds,
             uncertainPlaceIds = uncertainIds,
+            revisitedPlaceIds = revisitedIds,
+            firstUnknownPlaceIds = firstUnknownIds,
             rarestInked = pickRarest(catalogue, visitedIds),
             fulfilledDreams = fulfilled.sortedWith(fulfilledOrder),
             uncertainFulfilledDreamEpisodeIds = uncertainFulfilledIds,
@@ -407,8 +432,17 @@ object ExploreStats {
     private fun periodPlacement(ev: PlaceEvidence, from: LocalDate, to: LocalDate): Placement =
         classifyPeriodPlacement(ev.earliestKnownDate, ev.latestKnownDate, from, to)
 
-    private val Placement.isUncertain: Boolean
-        get() = this == Placement.CROSSING || this == Placement.UNDATED
+    private fun PlaceEvidence.asAnalyticsEvidence(kind: AnalyticsKind): AnalyticsEvidence {
+        val lower = earliestKnownDate
+        val upper = latestKnownDate
+        return AnalyticsEvidence(
+            entityId = placeId,
+            kind = kind,
+            span = if (lower != null && upper != null) WrappedSpan(lower, upper) else null,
+            exactDays = precision == EvidencePrecision.EXACT_DAY || precision == EvidencePrecision.EXACT_INSTANT,
+            source = AnalyticsSource(kind, evidenceId),
+        )
+    }
 
     private fun toFulfilledDream(
         place: ExplorePlace,
