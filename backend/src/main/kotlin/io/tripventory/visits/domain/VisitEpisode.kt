@@ -5,7 +5,25 @@ import java.time.YearMonth
 import java.util.UUID
 
 enum class VisitDatePrecision { EXACT_DAY, DATE_RANGE, MONTH, YEAR, UNKNOWN }
-enum class VisitSource { MANUAL_USER, CSV_IMPORT, ROAD_TRIP_CONFIRMATION, DERIVED_PROPAGATION }
+enum class VisitSource { MANUAL_USER, CSV_IMPORT, ROAD_TRIP_CONFIRMATION, DERIVED_PROPAGATION, GPS_AUTOMATIC }
+
+enum class GpsAutoVisitTrigger { FOREGROUND, GEOFENCE, TRIP_RECORDING }
+
+/** Coordinate-free device receipt stored server-side (EXPLORE_ARCHITECTURE Commit). */
+data class GpsAutomaticReceipt(
+    val profileVersion: String,
+    val consentEpochId: UUID,
+    val consentEpochRevision: Long,
+    val firstFixAt: java.time.Instant,
+    val lastFixAt: java.time.Instant,
+    val localDate: java.time.LocalDate,
+    val zoneId: String,
+    val independentFixCount: Int,
+    val worstAccuracyM: Double,
+    val trigger: GpsAutoVisitTrigger,
+    val detectionId: UUID,
+    val deviceCreatedAt: java.time.Instant,
+)
 
 data class VisitEpisode(
     val id: UUID,

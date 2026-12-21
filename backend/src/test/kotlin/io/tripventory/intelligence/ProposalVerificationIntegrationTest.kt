@@ -1,22 +1,46 @@
 package io.tripventory.intelligence
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.backend.abuse.AiParseQuotaService
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.geography.application.HistoricalAirportResolver
+import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.identity.application.UserProfileService
+import io.tripventory.intelligence.api.TravelProposalController
+import io.tripventory.intelligence.application.AudioClip
+import io.tripventory.intelligence.application.ExtractedFlight
+import io.tripventory.intelligence.application.ExtractedTravel
+import io.tripventory.intelligence.application.ExtractedVisit
 import io.tripventory.intelligence.application.FlightProposal
 import io.tripventory.intelligence.application.PassengerNameConfirmation
+import io.tripventory.intelligence.application.ProposalConfirmationService
+import io.tripventory.intelligence.application.ProposalFlightLookupService
 import io.tripventory.intelligence.application.ProposalSource
 import io.tripventory.intelligence.application.ProposalVerificationService
+import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.intelligence.application.TripProposal
+import io.tripventory.intelligence.application.TravelTextExtractionException
+import io.tripventory.intelligence.application.TravelTextExtractor
+import io.tripventory.intelligence.application.TravelTextParsingService
 import io.tripventory.intelligence.application.VisitProposal
+import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.shared.api.ParseTravelTextRequestDto
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.support.StaticListableBeanFactory
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
@@ -32,6 +56,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.UUID
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
@@ -44,6 +69,12 @@ class ProposalVerificationIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var service: ProposalVerificationService
     @Autowired private lateinit var transaction: TransactionTemplate
+    @Autowired private lateinit var airports: HistoricalAirportResolver
+    @Autowired private lateinit var catalogue: JdbcStagedProposalRepository
+    @Autowired private lateinit var profiles: UserProfileService
+    @Autowired private lateinit var aiParseQuota: AiParseQuotaService
+    @Autowired private lateinit var confirmation: ProposalConfirmationService
+    @Autowired private lateinit var flightLookup: ProposalFlightLookupService
 
     private val user = UUID.randomUUID()
     private val otherUser = UUID.randomUUID()
@@ -108,7 +139,7 @@ class ProposalVerificationIntegrationTest {
     @Test
     fun `booking confirmation requires the owner and an explicit matching passenger name`() {
         val visit = VisitProposal(city, VisitDatePrecision.EXACT_DAY, date, date)
-        val id = service.stage(user, visit, ProposalSource.BOOKING, 1.0).proposal.id
+        val id = service.stage(user, visit, ProposalSource.BOOKING, 1.0, NameMatchVerdict.NO_NAME).proposal.id
         assertFailsWith<IllegalTransactionStateException> {
             service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES)
         }
@@ -129,6 +160,117 @@ class ProposalVerificationIntegrationTest {
         transaction.execute { service.takeForConfirmation(user, id, PassengerNameConfirmation.MATCHES) }
         assertTrue(service.listForReview(user).isEmpty())
         assertEquals(0, activityCount(user))
+    }
+
+    @Test
+    fun `matched passenger verdict confirms without an explicit yes`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.MATCH).proposal.id
+        transaction.execute { tx ->
+            assertEquals(flight, service.takeForConfirmation(user, id).details)
+            tx.setRollbackOnly()
+        }
+        assertEquals(id, service.listForReview(user).single().proposal.id)
+    }
+
+    @Test
+    fun `explicit passenger refusal is preserved despite a matching inferred name`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.MATCH).proposal.id
+        assertFailsWith<ConflictException> {
+            transaction.execute {
+                service.takeForConfirmation(user, id, PassengerNameConfirmation.DOES_NOT_MATCH)
+            }
+        }
+        assertEquals(id, service.listForReview(user).single().proposal.id)
+        assertEquals(0, activityCount(user))
+    }
+
+    @Test
+    fun `a legacy match on a travel note cannot waive manual confirmation`() {
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.TRAVEL_NOTE, 0.8, NameMatchVerdict.MATCH).proposal.id
+        assertTrue(service.listForReview(user).single().proposal.needsPassengerNameConfirmation)
+        assertFailsWith<ConflictException> {
+            transaction.execute { service.takeForConfirmation(user, id) }
+        }
+        assertEquals(0, activityCount(user))
+    }
+
+    @Test
+    fun `staging persists only the passenger verdict not traveller names`() {
+        jdbc.update("UPDATE app_user SET first_name = ?, first_name_source = 'USER' WHERE id = ?", "Łukasz", user)
+        val flight = FlightProposal(origin, destination, date, date)
+        val id = service.stage(user, flight, ProposalSource.BOOKING, 0.8, NameMatchVerdict.OTHER_NAME).proposal.id
+        val row = jdbc.queryForMap(
+            "SELECT details::text AS details, passenger_name_verdict FROM import_staging_proposal WHERE id = ?",
+            id
+        )
+        assertEquals("OTHER_NAME", row["passenger_name_verdict"])
+        val blob = row["details"].toString()
+        assertTrue("Łukasz" !in blob)
+        assertTrue("Łucja" !in blob)
+    }
+
+    @Test
+    fun `pasted booking returns only skipped count and keeps synthetic names out of API logs and staging`() {
+        val passenger = "FictitiousBookingName"
+        jdbc.update("UPDATE app_user SET first_name = ?, first_name_source = 'USER' WHERE id = ?", "Ada", user)
+        var extractionUnavailable = false
+        val extractor = object : TravelTextExtractor {
+            override fun extract(text: String, audio: AudioClip?): ExtractedTravel = error("Expected explicit booking opt-in")
+
+            override fun extractBooking(text: String): ExtractedTravel {
+                if (extractionUnavailable) throw TravelTextExtractionException("Provider detail for $passenger")
+                return ExtractedTravel(
+                    flights = listOf(
+                        ExtractedFlight(
+                            originIata = "KRK", destinationIata = "FRA", departureDate = "2025-03-10",
+                            passengerNames = listOf(passenger),
+                        ),
+                        ExtractedFlight(originPlace = passenger, destinationIata = "FRA", departureDate = "2025-03-10"),
+                    ),
+                    visits = listOf(ExtractedVisit(placeName = passenger)),
+                    transcript = passenger,
+                )
+            }
+        }
+        val factory = StaticListableBeanFactory().apply { addBean("testBookingExtractor", extractor) }
+        val parsing = TravelTextParsingService(
+            factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles, aiParseQuota,
+        )
+        val controller = TravelProposalController(parsing, service, confirmation, flightLookup, catalogue, object : CurrentUserProvider {
+            override fun requireUserId(): UUID = user
+        })
+        val logger = LoggerFactory.getLogger(TravelTextParsingService::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        val previousLevel = logger.level
+        logger.level = Level.DEBUG
+        logger.addAppender(appender)
+        try {
+            val request = ParseTravelTextRequestDto(text = "Synthetic booking for $passenger", optedIn = true, booking = true)
+            val response = controller.parse(request)
+            assertEquals(2, response.skipped)
+            assertEquals(emptyList(), response.skippedItems)
+            assertTrue(passenger !in jacksonObjectMapper().writeValueAsString(response))
+
+            val row = jdbc.queryForMap(
+                "SELECT details::text AS details, passenger_name_verdict FROM import_staging_proposal WHERE id = ?",
+                UUID.fromString(response.proposals.single().id),
+            )
+            assertEquals("OTHER_NAME", row["passenger_name_verdict"])
+            assertTrue(passenger !in row["details"].toString())
+
+            extractionUnavailable = true
+            val error = assertFailsWith<ServiceUnavailableException> { controller.parse(request) }
+            assertEquals("The travel text parser is unavailable", error.message)
+            assertTrue(appender.list.any { it.formattedMessage.startsWith("Proposal skipped") }, "Debug capture must see the parse path")
+            assertTrue(appender.list.none { passenger in it.formattedMessage })
+        } finally {
+            logger.detachAppender(appender)
+            logger.level = previousLevel
+            appender.stop()
+        }
     }
 
     @Test

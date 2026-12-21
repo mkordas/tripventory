@@ -208,7 +208,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
             captureEvidence("collections-related-unesco-phone")
         }
-        heritageDetails.locator("[id^=related-unesco-done-]").clickCompose(bottomInset = 112.0)
+        // Opening the disclosure can still reposition the mobile list after its semantics appear.
+        // Settle the real scrolling viewport before sending the single pointer action.
+        heritageDetails.locator("[id^=related-unesco-done-]").clickComposeInMainList()
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
@@ -645,8 +647,26 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val stateRoute = "**/api/v1/explore/state"
         val held = mutableListOf<com.microsoft.playwright.Route>()
         var stateReleased = false
+        var stateReplies = 0
+        var nonEmptyServerReplies = 0
+        fun releaseEmptyHistory(route: com.microsoft.playwright.Route) {
+            val response = route.fetch()
+            assertTrue(response.status() == 200, "The seeded Explore state endpoint must respond successfully")
+            val state = JsonParser.parseString(response.text()).asJsonObject
+            check(state.get("places").isJsonArray) { "Explore state response must have a places array" }
+            // Keep the real catalogue edition and revision. This test needs a known
+            // empty history after release, regardless of parallel smoke fixtures.
+            if (state.getAsJsonArray("places").size() > 0) nonEmptyServerReplies++
+            state.add("places", com.google.gson.JsonArray())
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
+                .setResponse(response).setHeaders(headers).setBody(state.toString()))
+            stateReplies++
+        }
         page.route(stateRoute) { route ->
-            if (stateReleased) route.resume() else held += route
+            if (stateReleased) releaseEmptyHistory(route) else held += route
         }
         try {
             page.navigate("$webBaseUrl/#/explore")
@@ -666,9 +686,23 @@ class UnescoWebE2ETest : WebE2ESupport() {
             stateReleased = true
             val pending = held.toList()
             held.clear()
-            pending.forEach { it.resume() }
+            pending.forEach(::releaseEmptyHistory)
             assertThat(surprise).isEnabled()
-            assertThat(nearby).containsText("Closest unvisited place")
+            try {
+                assertThat(nearby).containsText("Closest unvisited place")
+            } catch (failure: AssertionError) {
+                val summary = runCatching {
+                    val results = page.locator("#explore-around-results")
+                    val rows = results.locator("[id^='explore-around-place-']:visible").count()
+                    val badges = results.getByText("Closest unvisited place").count()
+                    "visibleRows=$rows, targetRows=${nearby.count()}, badges=$badges"
+                }.getOrDefault("resultCounts=unavailable")
+                failure.addSuppressed(AssertionError(
+                    "Nearby fixture: emptyStateReplies=$stateReplies, " +
+                        "nonEmptyBeforeOverride=$nonEmptyServerReplies, pending=${held.size}, $summary"
+                ))
+                throw failure
+            }
             captureEvidence("explore-around-granted-wide")
         } finally {
             held.forEach { it.resume() }

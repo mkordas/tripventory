@@ -11,8 +11,21 @@ repo="$REPO"
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 check() {
-  local rc=0 current
-  python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" "$@" || rc=$?
+  local rc=0 current attempt
+  # Only the read-only guard may retry. A stale plan or any write uses its existing path.
+  for attempt in 1 2; do
+    rc=0
+    python3 scripts/pr-screenshots.py head-check --repo "$repo" --pr "$pr" --head "$head" --digest "$digest" --dir "$dir" --source "$source_mode" "$@" 2>"$work/head-check.err" || rc=$?
+    if [[ "$attempt" == 1 && "$rc" != 0 && "$rc" != 3 ]] &&
+       grep -Eq '^gh: HTTP (502|503|504)([ :].*)?$' "$work/head-check.err"; then
+      cat "$work/head-check.err" >&2
+      echo "Retrying the screenshot metadata check once after a transient GitHub error." >&2
+      sleep 1
+    else
+      cat "$work/head-check.err" >&2
+      break
+    fi
+  done
   if [[ "$rc" == 3 ]]; then echo "Obsolete screenshot plan; not publishing."; exit 0; fi
   [[ "$rc" == 0 ]] || exit "$rc"
   # A newer request for the same HEAD/selector may have a different frozen plan.
@@ -102,7 +115,13 @@ if [[ "$source_mode" == merge ]]; then
 else
   body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
 fi
-if (($(jq '.unmapped | length' "$dir/plan.json") > 0)); then
+# Keep the plan and machine-readable manifest unchanged. Distinguish an exhausted
+# budget from an unmapped screen so the next request can fix the actual cause.
+budget_note='Automatic selection exceeds image budget; specify affected views.'
+if jq -e --arg note "$budget_note" '.unmapped | index($note) != null' "$dir/plan.json" >/dev/null; then
+  body+=$'\n'"**Visual coverage incomplete:** automatic selection exceeded the 12-image limit. Specify only the changed views with \`Screenshots:\`. This is not a design pass."$'\n'
+fi
+if jq -e --arg note "$budget_note" '.unmapped | any(. != $note)' "$dir/plan.json" >/dev/null; then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
 if ((${#views[@]} == 0)); then
