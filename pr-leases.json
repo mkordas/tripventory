@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:688": {
-      "owner": "deep-0802-688-receipt",
-      "key": "pr:688",
-      "operation": "edit-own-body",
-      "expectedHead": "b9c64ac2c5e1be0323f6ba8db8ba96395e178bd6",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T07:09:42.552Z",
-      "leaseUntil": "2026-12-21T07:29:42.552Z"
-    }
-  }
+  "leases": {}
 }
