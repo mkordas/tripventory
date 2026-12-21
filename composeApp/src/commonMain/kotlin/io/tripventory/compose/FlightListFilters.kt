@@ -29,6 +29,26 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 
+internal data class FlightFilterOptions(
+    val years: List<Int>,
+    val airlines: List<String>,
+    val origins: List<String>,
+    val destinations: List<String>,
+    val airports: List<String>,
+    val statuses: List<String>,
+    val aircraft: List<String>,
+)
+
+@Composable
+internal fun rememberFlightFilterOptions(flights: List<SavedFlightOption>): FlightFilterOptions =
+    remember(flights) {
+        FlightFilterOptions(
+            SavedFlightFilter.years(flights), SavedFlightFilter.airlines(flights),
+            SavedFlightFilter.origins(flights), SavedFlightFilter.destinations(flights),
+            SavedFlightFilter.airports(flights), SavedFlightFilter.statuses(flights), SavedFlightFilter.aircraft(flights),
+        )
+    }
+
 /**
  * Filters at the top of "My flights": free-text search plus year, airline, from, to, any airport, country, status and
  * aircraft. They narrow the flights already on the device, so they work offline and need no request.
@@ -46,9 +66,6 @@ internal fun FlightListFilterBar(
     val focus = LocalFocusManager.current
     val selectedCount = listOf(filter.year, filter.airline, filter.from, filter.to, filter.airport, filter.country, filter.status, filter.aircraft).count { it != null }
     val all = strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_ALL)
-    val countries = remember(flights, countryOf) {
-        SavedFlightFilter.airports(flights).mapNotNull(countryOf).distinct().sorted()
-    }
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
         val search: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
@@ -78,18 +95,24 @@ internal fun FlightListFilterBar(
                 }
             }
         }
-        if (expanded) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, SavedFlightFilter.years(flights), all, "flight-filter-year") { onChange(filter.copy(year = it)) }
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, SavedFlightFilter.airlines(flights), all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_FROM), filter.from, SavedFlightFilter.origins(flights), all, "flight-filter-from") { onChange(filter.copy(from = it)) }
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_TO), filter.to, SavedFlightFilter.destinations(flights), all, "flight-filter-to") { onChange(filter.copy(to = it)) }
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRPORT), filter.airport, SavedFlightFilter.airports(flights), all, "flight-filter-airport") { onChange(filter.copy(airport = it)) }
-            if (countries.isNotEmpty()) {
-                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_COUNTRY), filter.country, countries, all, "flight-filter-country") { onChange(filter.copy(country = it)) }
+        if (expanded) {
+            val options = rememberFlightFilterOptions(flights)
+            val countries = remember(options.airports, countryOf) {
+                options.airports.mapNotNull(countryOf).distinct().sorted()
             }
-            FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_STATUS), filter.status, SavedFlightFilter.statuses(flights), all, "flight-filter-status", label = { localizedFlightStatus(strings, it) }) { onChange(filter.copy(status = it)) }
-            if (SavedFlightFilter.aircraft(flights).isNotEmpty()) {
-                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, SavedFlightFilter.aircraft(flights), all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, options.years, all, "flight-filter-year") { onChange(filter.copy(year = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, options.airlines, all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_FROM), filter.from, options.origins, all, "flight-filter-from") { onChange(filter.copy(from = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_TO), filter.to, options.destinations, all, "flight-filter-to") { onChange(filter.copy(to = it)) }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRPORT), filter.airport, options.airports, all, "flight-filter-airport") { onChange(filter.copy(airport = it)) }
+                if (countries.isNotEmpty()) {
+                    FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_COUNTRY), filter.country, countries, all, "flight-filter-country") { onChange(filter.copy(country = it)) }
+                }
+                FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_STATUS), filter.status, options.statuses, all, "flight-filter-status", label = { localizedFlightStatus(strings, it) }) { onChange(filter.copy(status = it)) }
+                if (options.aircraft.isNotEmpty()) {
+                    FilterDropdown(strings.text(UiTextAviation.FLIGHT_FILTER_AIRCRAFT), filter.aircraft, options.aircraft, all, "flight-filter-aircraft") { onChange(filter.copy(aircraft = it)) }
+                }
             }
         }
         if (filter.hasActiveFilters) {
