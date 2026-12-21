@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +70,7 @@ internal fun ActivityTrashPage(
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(
@@ -80,7 +82,12 @@ internal fun ActivityTrashPage(
                     }
                     .onFocusChanged { backFocused = it.isFocused },
             ) { Text(strings.text(UiTextTrash.BACK)) }
-            Text(strings.text(UiTextTrash.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                text = strings.text(UiTextTrash.TITLE),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("trash-heading").semantics { heading() },
+            )
         }
         notice?.let {
             Text(it, color = MaterialTheme.colorScheme.primary,

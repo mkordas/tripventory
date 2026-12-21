@@ -207,6 +207,14 @@ class TrashWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/trash")
             assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → FRA"))).isVisible()
             assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).hasCount(2)
+            val heading = page.locator("#trash-heading")
+            val back = page.locator("#trash-back")
+            assertThat(heading).hasText("Trash")
+            page.waitForCondition {
+                val backBounds = back.boundingBox() ?: return@waitForCondition false
+                val headingBounds = heading.boundingBox() ?: return@waitForCondition false
+                headingBounds.x >= backBounds.x + backBounds.width + 8.0
+            }
             block()
             assertEquals(true, restored)
         } finally {
