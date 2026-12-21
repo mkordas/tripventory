@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    [
+      "ink-in-first-visit-wide",
+      "desktop"
+    ],
+    [
+      "ink-in-first-visit-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/InkInMoment.kt"
+  ]
+}

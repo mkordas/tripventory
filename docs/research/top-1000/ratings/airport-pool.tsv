@@ -1,5 +1,5 @@
 # Airport rating pool from AirportRarity v2 (TV-1045). Snapshot export; not hand-edited.
-# Snapshot 160d92f7e703e2b4 (5338 airports), SHA-256 e0f71e85e588494ebc1aa52be483f2880d2121f5389f2810e0cd0cc3389acb0a
+# Snapshot 8f24d43ec3511a85 (5337 airports), SHA-256 abe2746736a1f3532ed1239a90615f0142b949012920b313ca41c889e6295c81
 # Exported on 2026-12-21.
 iata	name	country	passengers	rarity_tier	aviation_traits	vaulted
 BRR	Barra Airport	United Kingdom	11296	MYTHIC	SHORT_RUNWAY,SPECIAL_APPROACH,UNUSUAL_SURFACE	0
@@ -244,5 +244,4 @@ GIB	Gibraltar Airport	Gibraltar	437172	RARE	SPECIAL_APPROACH	0
 IXL	Leh Kushok Bakula Rimpochee Airport	India	1069368	RARE	HIGH_ELEVATION	0
 MIG	Mianyang Nanjiao Airport	China	3286383	RARE	HIGH_ELEVATION	0
 OMS	Omsk Central Airport	Russia	1630000	RARE	UNUSUAL_SURFACE	0
-PBH	Paro International Airport	Bhutan	300000	RARE	SPECIAL_APPROACH	0
 TLC	Adolfo López Mateos International Airport	Mexico	1520255	RARE	HIGH_ELEVATION	0

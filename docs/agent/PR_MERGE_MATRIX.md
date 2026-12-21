@@ -19,6 +19,15 @@ This includes drafts and resolves each live target branch once, independently of
 any older base metadata returned with individual pull requests. The paginated
 roster and later ref reads are not atomic. Refresh live state before a write.
 
+When GitHub explicitly reports throttling (HTTP 429, or HTTP 403 with a rate-limit
+message), stop polling through that client. Use an already authorized GitHub
+connector or authenticated `gh`, if available; otherwise wait for GitHub's retry
+or reset time. Do not retry an ordinary permission-denied 403. With an earlier
+roster and the exact objects already on disk, the matrix can still diagnose that
+snapshot. Record which refs were checked and leave current hosted mergeability
+pending. Fetch current PR refs and required checks through the approved path
+before any write; neither an old roster nor a clean local tree is a hosted pass.
+
 Run in a checkout with the snapshot's Git objects. The command does not fetch,
 change branches, write the index, or modify refs; Git may store temporary merge
 trees as objects. It tests each PR against its exact base and tests same-base
@@ -42,6 +51,13 @@ git merge-tree --write-tree --merge-base="$common" "$base" "$head"
 
 This is a base-vs-PR diagnostic; use a full graph for ambiguous ancestry or peer
 merges. Missing commits/objects remain pending. A clean tree is not CI evidence.
+
+For several PRs sharing one shallow object store, collect the verified full SHAs
+first and fetch them in one command before comparing. Two
+concurrent shallow fetches (including from linked worktrees) can race on the
+shared shallow file. `fatal: shallow file has changed since we read it` is a
+local fetch race, not a PR conflict. Finish the active fetch and retry the missing
+objects once, then rerun the comparison with the same verified SHAs.
 
 Use `--focus-pr` after a single PR moves or its conflict is repaired. Keep the
 same snapshot of peers, refreshed for any moved refs. The command then checks

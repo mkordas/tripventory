@@ -61,11 +61,17 @@ internal object OverviewHighlights {
         var missingAirTimes = 0
         var longest: FlownFlight? = null
         var shortest: FlownFlight? = null
+        var longestDay: LocalDate? = null
+        var shortestDay: LocalDate? = null
 
-        val byDeparture = compareBy<FlownFlight>(
-            { it.calendarDay(zone, useScheduledLocalDate) }, { it.departure == null }, { it.departure },
+        val byDepartureWithinDay = compareBy<FlownFlight>(
+            { it.departure == null }, { it.departure },
             { it.origin?.iata.orEmpty() }, { it.destination?.iata.orEmpty() },
         )
+        fun earlier(flight: FlownFlight, day: LocalDate, previous: FlownFlight, previousDay: LocalDate?): Boolean {
+            val byDay = day.compareTo(checkNotNull(previousDay))
+            return byDay < 0 || (byDay == 0 && byDepartureWithinDay.compare(flight, previous) < 0)
+        }
         for (flight in flights) {
             val departure = flight.calendarDay(zone, useScheduledLocalDate)
             years.add(departure.year)
@@ -103,12 +109,14 @@ internal object OverviewHighlights {
                 val longestKm = previousLongest?.km
                 val shortestKm = previousShortest?.km
                 if (previousLongest == null || longestKm == null || km > longestKm ||
-                    (km == longestKm && byDeparture.compare(flight, previousLongest) < 0)) {
+                    (km == longestKm && earlier(flight, departure, previousLongest, longestDay))) {
                     longest = flight
+                    longestDay = departure
                 }
                 if (previousShortest == null || shortestKm == null || km < shortestKm ||
-                    (km == shortestKm && byDeparture.compare(flight, previousShortest) < 0)) {
+                    (km == shortestKm && earlier(flight, departure, previousShortest, shortestDay))) {
                     shortest = flight
+                    shortestDay = departure
                 }
             }
         }
@@ -119,8 +127,8 @@ internal object OverviewHighlights {
             airportIds.size, minutesInAir,
             StatisticsCoverage.fromInputs(knownAirTimes, missingAirTimes), carrierCounts.size,
             monthlyCounts.indices.map { OverviewMonth(it + 1, monthlyCounts[it], monthlyDistances[it]) },
-            longest?.highlight(zone, useScheduledLocalDate),
-            shortest?.highlight(zone, useScheduledLocalDate),
+            longest?.highlight(checkNotNull(longestDay)),
+            shortest?.highlight(checkNotNull(shortestDay)),
             top(airportCounts),
             top(routeCounts.mapKeys { (route, _) -> "${route.first}–${route.second}" }),
             top(carrierCounts),
@@ -134,10 +142,10 @@ internal object OverviewHighlights {
     private fun FlownFlight.calendarDay(zone: ZoneId, useScheduledLocalDate: Boolean): LocalDate =
         if (useScheduledLocalDate) scheduledDepartureDate else departure?.atZone(zone)?.toLocalDate() ?: departureDate
 
-    private fun FlownFlight.highlight(zone: ZoneId, useScheduledLocalDate: Boolean) = km?.let { knownKm ->
+    private fun FlownFlight.highlight(day: LocalDate) = km?.let { knownKm ->
         OverviewFlightHighlight(
             origin?.iata.orEmpty(), destination?.iata.orEmpty(), knownKm,
-            calendarDay(zone, useScheduledLocalDate).toString(),
+            day.toString(),
         )
     }
 }
