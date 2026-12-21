@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:596": {
-      "owner": "polish-0741-596-touch",
-      "key": "pr:596",
-      "operation": "fix-diagnostic-doc",
-      "expectedHead": "399290875a6a1ece5993b590693cb7cdc3264077",
-      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
-      "acquiredAt": "2026-12-21T06:43:25.981Z",
-      "leaseUntil": "2026-12-21T07:03:25.981Z"
-    }
-  }
+  "leases": {}
 }
