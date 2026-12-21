@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-tv240-243-244-receipts": {
-      "owner": "dot-backlog-20261221T053800Z",
-      "key": "new:backlog-tv240-243-244-receipts",
-      "operation": "create-draft-fix",
-      "expectedHead": "7ae2511a334c0fe00919663c7e6e40c5cb984d78",
-      "baseHead": "7ae2511a334c0fe00919663c7e6e40c5cb984d78",
-      "acquiredAt": "2026-12-21T05:38:32.147Z",
-      "leaseUntil": "2026-12-21T05:58:32.147Z"
-    }
-  }
+  "leases": {}
 }
