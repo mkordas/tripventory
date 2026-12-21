@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:hold-to-copy-identifiers": {
-      "owner": "dot-owner-hold-copy-identifiers",
-      "key": "new:hold-to-copy-identifiers",
-      "operation": "create-draft-fix",
-      "expectedHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:00:13.728Z",
-      "leaseUntil": "2026-12-21T08:20:13.728Z"
-    }
-  }
+  "leases": {}
 }
