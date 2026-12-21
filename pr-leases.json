@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-agent-productivity-20261221-2248",
+      "key": "new:agent-productivity",
+      "operation": "fix(workflow): distinguish unverified Web E2E bundles",
+      "expectedHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "acquiredAt": "2026-12-21T22:50:18.364Z",
+      "leaseUntil": "2026-12-21T23:10:18.364Z"
+    }
+  }
 }
