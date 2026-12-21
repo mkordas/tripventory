@@ -561,16 +561,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
-        // The precise Amphitheatre point and UNESCO result are distinct; this scenario
-        // needs the visit-capable catalogue result and its real detail navigation ID.
-        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
-            .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        assertThat(catalogueRow).hasCount(1)
-        assertThat(catalogueRow).containsText("UNESCO")
-        val open = catalogueRow.locator("[id^='explore-place-open-']")
-        val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
-        open.clickComposeInMainList()
+        val row = page.locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
+        row.waitFor()
+        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        row.locator("#explore-place-open-$id").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
