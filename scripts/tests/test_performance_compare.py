@@ -112,6 +112,13 @@ class ComparisonTest(unittest.TestCase):
 
 
 class ScopeTest(unittest.TestCase):
+    def test_browser_launcher_changes_do_not_select_product_benchmarks(self):
+        paths = ["scripts/run-web-e2e.sh", "scripts/tests/test_run_web_e2e.py"]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/lib/local-postgis.sh"]))
+
     def test_wrapped_and_motion_only_keep_backend(self):
         self.assertEqual({"backend"}, perf.select_benchmarks([
             "shared/src/commonMain/kotlin/io/tripventory/shared/domain/wrapped/WrappedDeckBuilder.kt",
