@@ -849,7 +849,11 @@ research_metadata() {
 if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
 grep -Fq 'web-research' "$rules/out"
 research_metadata web-research >"$rules/out"
-grep -Fq 'claude-sonnet-5-5' "$rules/out"
+grep -Fxq -- '- model: `withheld`' "$rules/out"
+if grep -Fq 'claude-sonnet-5-5' "$rules/out"; then
+  echo 'Private research model published in claim metadata' >&2
+  exit 1
+fi
 rm -f "$rules/status/TV-211.md"
 wave="$(research_route web-research claude-sonnet-5-5)"
 [[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }
