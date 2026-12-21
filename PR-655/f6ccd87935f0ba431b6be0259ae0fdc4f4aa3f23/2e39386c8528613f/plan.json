@@ -1,0 +1,34 @@
+{
+  "pr": 655,
+  "head": "f6ccd87935f0ba431b6be0259ae0fdc4f4aa3f23",
+  "revision": "f6ccd87935f0ba431b6be0259ae0fdc4f4aa3f23",
+  "spec": "auto",
+  "views": [
+    "candidate-preview-wide",
+    "candidate-preview-phone",
+    "candidate-preview-detail-phone",
+    "candidate-preview-synthetic-score-method",
+    "candidate-preview-synthetic-score-method-phone",
+    "candidate-reviewed-score-card-saved",
+    "candidate-reviewed-score-card-saved-phone",
+    "candidate-approved-score-phone",
+    "candidate-approved-score-comparison",
+    "candidate-approved-score-filter",
+    "approved-iguazu-photo-detail"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "candidate-preview-wide": "desktop",
+    "candidate-preview-phone": "mobile",
+    "candidate-preview-detail-phone": "mobile",
+    "candidate-preview-synthetic-score-method": "desktop",
+    "candidate-preview-synthetic-score-method-phone": "mobile",
+    "candidate-reviewed-score-card-saved": "desktop",
+    "candidate-reviewed-score-card-saved-phone": "mobile",
+    "candidate-approved-score-phone": "mobile",
+    "candidate-approved-score-comparison": "desktop",
+    "candidate-approved-score-filter": "desktop",
+    "approved-iguazu-photo-detail": "desktop"
+  },
+  "key": "2e39386c8528613f"
+}
