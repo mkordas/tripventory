@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:695": {
-      "owner": "dot-owner-all-pr-0919-695-support-touch",
-      "key": "pr:695",
-      "operation": "resolve-support-code-long-touch",
-      "expectedHead": "6022ad7da03683118fae4d5dae1e8ecc08ef4be3",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:26:35.642Z",
-      "leaseUntil": "2026-12-21T08:46:35.642Z"
-    }
-  }
+  "leases": {}
 }
