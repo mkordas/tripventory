@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:657": {
-      "owner": "deep-0302-657-copy-evidence",
-      "key": "pr:657",
-      "operation": "update-exact-head",
-      "expectedHead": "c31eea406ce5812ffb3eb8e2e637ee4825117a0f",
-      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
-      "acquiredAt": "2026-12-21T03:04:05.343Z",
-      "leaseUntil": "2026-12-21T03:24:05.343Z"
-    }
-  }
+  "leases": {}
 }
