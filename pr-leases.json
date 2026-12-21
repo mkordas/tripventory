@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "agent-productivity-2026-12-21T02:18:00+00:00",
+      "key": "new:agent-productivity",
+      "operation": "create-draft:diagnose-empty-ci-junit-evidence",
+      "expectedHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "baseHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "acquiredAt": "2026-12-21T02:21:55.172Z",
+      "leaseUntil": "2026-12-21T02:41:55.172Z"
+    }
+  }
 }
