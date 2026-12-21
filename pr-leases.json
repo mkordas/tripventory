@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:test-engineering": {
+      "owner": "test-engineering-20261221-1245",
+      "key": "new:test-engineering",
+      "operation": "Create draft removing unrelated Overview load from route handoff test",
+      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
+      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
+      "acquiredAt": "2026-12-21T11:47:17.424Z",
+      "leaseUntil": "2026-12-21T12:07:17.424Z"
+    }
+  }
 }
