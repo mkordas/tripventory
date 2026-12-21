@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "owner": "dot-preview-755-generator",
+      "key": "pr:755",
+      "operation": "publish exact catalogue generator correction",
+      "expectedHead": "2fba9a9f01c942379a8da71f0370f4ed643b86cb",
+      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
+      "acquiredAt": "2026-12-21T22:56:20.057Z",
+      "leaseUntil": "2026-12-21T23:16:20.057Z"
+    }
+  }
 }
