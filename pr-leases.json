@@ -1,23 +1,23 @@
 {
   "schema": 1,
   "leases": {
-    "pr:555": {
-      "owner": "merge-98-555",
-      "key": "pr:555",
-      "operation": "squash independently assessed PR 555",
-      "expectedHead": "957ea13beefc65e39d466e7920a16a6e16654fef",
-      "baseHead": "69c57d808dfc0d55e7896961fb495dfa26517ceb",
-      "acquiredAt": "2026-12-21T22:10:37.504Z",
-      "leaseUntil": "2026-12-21T22:30:37.504Z"
+    "pr:545": {
+      "owner": "merge-98-545",
+      "key": "pr:545",
+      "operation": "squash independently assessed PR 545",
+      "expectedHead": "9f572b9fe313e5360e1d5aea3c944910af1d93a4",
+      "baseHead": "7b762724181aa36b02b2307d938beb80fbbdfcb4",
+      "acquiredAt": "2026-12-21T22:11:03.663Z",
+      "leaseUntil": "2026-12-21T22:31:03.663Z"
     },
     "merge:main": {
-      "owner": "merge-98-555",
+      "owner": "merge-98-545",
       "key": "merge:main",
-      "operation": "squash independently assessed PR 555",
-      "expectedHead": "69c57d808dfc0d55e7896961fb495dfa26517ceb",
-      "baseHead": "69c57d808dfc0d55e7896961fb495dfa26517ceb",
-      "acquiredAt": "2026-12-21T22:10:37.504Z",
-      "leaseUntil": "2026-12-21T22:30:37.504Z"
+      "operation": "squash independently assessed PR 545",
+      "expectedHead": "7b762724181aa36b02b2307d938beb80fbbdfcb4",
+      "baseHead": "7b762724181aa36b02b2307d938beb80fbbdfcb4",
+      "acquiredAt": "2026-12-21T22:11:03.663Z",
+      "leaseUntil": "2026-12-21T22:31:03.663Z"
     }
   }
 }
