@@ -40,18 +40,18 @@ def norm_capital(value: str) -> str:
 
 
 def load_pinned_cities() -> tuple[dict[str, dict], dict[str, dict]]:
-    tmp = tempfile.mkdtemp()
-    subprocess.run(
-        [sys.executable, "-m", "pip", "download", f"geonamescache=={GEONAMESCACHE_VERSION}", "--no-deps", "-q", "-d", tmp],
-        check=True,
-    )
-    wheel = glob.glob(f"{tmp}/geonamescache-*.whl")[0]
-    digest = hashlib.sha256(Path(wheel).read_bytes()).hexdigest()
-    if digest != GEONAMESCACHE_SHA256:
-        raise SystemExit(f"geonamescache checksum mismatch: {digest}")
-    with zipfile.ZipFile(wheel) as archive:
-        cities = json.loads(archive.read("geonamescache/data/cities500.json"))
-        countries = json.loads(archive.read("geonamescache/data/countries.json"))
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "download", f"geonamescache=={GEONAMESCACHE_VERSION}", "--no-deps", "-q", "-d", tmp],
+            check=True,
+        )
+        wheel = glob.glob(f"{tmp}/geonamescache-*.whl")[0]
+        digest = hashlib.sha256(Path(wheel).read_bytes()).hexdigest()
+        if digest != GEONAMESCACHE_SHA256:
+            raise SystemExit(f"geonamescache checksum mismatch: {digest}")
+        with zipfile.ZipFile(wheel) as archive:
+            cities = json.loads(archive.read("geonamescache/data/cities500.json"))
+            countries = json.loads(archive.read("geonamescache/data/countries.json"))
     return cities, countries
 
 
@@ -114,7 +114,6 @@ def read_capital_rows(path: Path) -> list[tuple[str, str, int | None]]:
 
 
 def write_capitals(path: Path, resolved: list[tuple[str, str, str]]) -> None:
-    header = "# World Capitals set (TV-231, OD-11). One national capital per row: ISO 3166-1 alpha-3 country code, then the English capital name.\n"
     body = "\n".join(f"{iso3}\t{name}\t{gid}" for iso3, name, gid in resolved)
     existing = path.read_text(encoding="utf-8")
     comment_lines = [line for line in existing.splitlines() if line.startswith("#")]
