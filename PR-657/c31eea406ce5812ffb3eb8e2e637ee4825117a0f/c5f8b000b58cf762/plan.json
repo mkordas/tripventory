@@ -1,0 +1,16 @@
+{
+  "pr": 657,
+  "head": "c31eea406ce5812ffb3eb8e2e637ee4825117a0f",
+  "revision": "c31eea406ce5812ffb3eb8e2e637ee4825117a0f",
+  "spec": "flight-copy-registration-wide, flight-copy-registration-phone",
+  "views": [
+    "flight-copy-registration-wide",
+    "flight-copy-registration-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-copy-registration-wide": "desktop",
+    "flight-copy-registration-phone": "mobile"
+  },
+  "key": "c5f8b000b58cf762"
+}
