@@ -277,10 +277,7 @@ fun App(
             scope = scope,
             strings = { latestStrings },
             airportFallback = { airportCatalogue.searchOptions(it) },
-            onOfflineSynced = {
-                val store = exploreStore
-                if (store.snapshot.value.serverRevision != null) store.refresh()
-            },
+            syncOffline = { exploreStore.syncAndRefresh(refreshUnloaded = false) },
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
@@ -423,12 +420,10 @@ fun App(
 
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
-    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
-        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
-            airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
-        }
-    }
+    val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
+        airportCatalogue, accountNamespace, previewScoped, needsOfflineCatalogue,
+        selectedDestination == AppDestination.FLIGHTS
+    )
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
         if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
@@ -610,6 +605,7 @@ fun App(
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
@@ -761,7 +757,15 @@ fun App(
                                 onOpenRecordSource = ::navigate
                             )
                         }
-                        item { AirportExplorerPanel(activeAirportDirectoryApi, accountNamespace = accountNamespace, collector = remember(airportCatalogue, readCache, offlineOutbox) { AirportCollectorSources(airportCatalogue, readCache, offlineOutbox) }, onOpenFlight = { navigate(AppRoute.FlightDetail(it)) }) }
+                        item {
+                            AirportExplorerPanel(
+                                activeAirportDirectoryApi,
+                                accountNamespace = accountNamespace,
+                                collector = rememberAirportCollectorSources(airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal),
+                                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
+                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
+                            )
+                        }
                     }
                     flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })

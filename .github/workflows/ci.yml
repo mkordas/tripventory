@@ -64,20 +64,20 @@ jobs:
           if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
           enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-go@v6
-        if: steps.workflow-lint.outputs.enabled == 'true'
-        with:
-          go-version: '1.26.x'
-          cache: false
       - name: Validate GitHub Actions workflow syntax and expressions
         if: steps.workflow-lint.outputs.enabled == 'true'
-        env:
-          GOBIN: ${{ runner.temp }}/workflow-lint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl --fail --silent --show-error --location --retry 1 --max-time 30 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$archive" | sha256sum --check
+          tar -xOzf "$archive" actionlint > "$RUNNER_TEMP/tripventory-actionlint"
+          chmod 0755 "$RUNNER_TEMP/tripventory-actionlint"
           # v1.7.12 predates GitHub's concurrency.queue field. The exception
           # is limited to that diagnostic; runner labels are configured separately.
-          "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+          "$RUNNER_TEMP/tripventory-actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then

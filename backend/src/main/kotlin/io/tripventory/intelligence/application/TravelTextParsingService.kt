@@ -4,7 +4,9 @@ import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.backend.abuse.AiParseQuotaService
 import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.shared.domain.NameMatchPolicy
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
@@ -28,6 +30,7 @@ class TravelTextParsingService(
     private val airports: HistoricalAirportResolver,
     private val staging: ProposalVerificationService,
     private val catalogue: JdbcStagedProposalRepository,
+    private val profiles: UserProfileService,
     private val aiParseQuota: AiParseQuotaService,
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(TravelTextParsingService::class.java)
@@ -39,33 +42,46 @@ class TravelTextParsingService(
         aiParseQuota.reserve(userId)
         require(text.isNotBlank() || audio != null) { "Paste some text or record a short description first" }
         val parser = extractor.getIfAvailable() ?: throw ServiceUnavailableException("The travel text parser is not enabled")
+        val bookingText = source == ProposalSource.BOOKING && audio == null
         val extracted = try {
-            parser.extract(text, audio)
+            if (bookingText) parser.extractBooking(text) else parser.extract(text, audio)
         } catch (error: TravelTextExtractionException) {
-            throw ServiceUnavailableException(error.message ?: "The travel text parser is unavailable")
+            val detail = error.message.takeUnless { bookingText }
+            throw ServiceUnavailableException(detail ?: "The travel text parser is unavailable")
         }
         var skipped = 0
         val skippedLabels = mutableListOf<String>()
         val staged = mutableListOf<ProposalReview>()
+        val profileFirstName = if (bookingText && extracted.flights.isNotEmpty()) profiles.get(userId).firstName else null
         // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
         val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
-        fun stage(details: ProposalDetails?, confidence: Double?, label: String) {
+        fun stage(details: ProposalDetails?, confidence: Double?, label: String, passengerNames: List<String> = emptyList()) {
             if (details == null) {
-                skippedLabels += label
-                log.debug("Proposal skipped: its place or date could not be verified"); skipped++; return }
+                // A booking extractor's free-text fields may contain traveller names.
+                if (!bookingText) skippedLabels += label
+                log.debug("Proposal skipped: its place or date could not be verified")
+                skipped++
+                return
+            }
             if (details in alreadyStaged) return
             try {
-                staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 })
+                val verdict = if (bookingText && details is FlightProposal) {
+                    NameMatchPolicy.verdict(profileFirstName, passengerNames)
+                } else null
+                staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 }, verdict)
                 alreadyStaged += details
             } catch (error: IllegalArgumentException) {
-                // Only the verifier's reason is logged, never the pasted text.
-                log.debug("Proposal skipped: {}", error.message)
-                skippedLabels += label
+                if (bookingText) {
+                    log.debug("Booking proposal skipped: verification rejected the details")
+                } else {
+                    log.debug("Proposal skipped: {}", error.message)
+                    skippedLabels += label
+                }
                 skipped++
             }
         }
         val flights = extracted.flights.map { it to flightDetails(it) }
-        flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight)) }
+        flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight), flight.passengerNames) }
         // A flight's own origin and destination cities are not separate visits, whatever the model lists.
         val flightAirports = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }
         val flightCities = (flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
@@ -73,7 +89,8 @@ class TravelTextParsingService(
             val details = visitDetails(visit)
             if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
         }
-        return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), extracted.transcript)
+        val transcript = extracted.transcript.takeIf { audio != null && source != ProposalSource.BOOKING }
+        return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), transcript)
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
