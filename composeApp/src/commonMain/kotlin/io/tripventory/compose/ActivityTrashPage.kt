@@ -2,8 +2,6 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +25,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,7 +40,6 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** Trash (`#/trash`): deleted activities from the last 30 days, each with the day it was deleted, the days left and *Restore*. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ActivityTrashPage(
     api: TravelDataApi,
@@ -71,12 +69,7 @@ internal fun ActivityTrashPage(
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(
-            modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
+        Layout(modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier, content = {
             TextButton(
                 onClick = onBack,
                 modifier = Modifier.testTag("trash-back")
@@ -92,6 +85,27 @@ internal fun ActivityTrashPage(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.testTag("trash-heading").semantics { heading() },
             )
+        }) { measurables, constraints ->
+            // Measure each child at full width; squeezing the title into the leftover space
+            // can split a single translated word before a flow layout decides to wrap.
+            val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+            val back = measurables[0].measure(childConstraints)
+            val title = measurables[1].measure(childConstraints)
+            val horizontalGap = 12.dp.roundToPx()
+            val verticalGap = 8.dp.roundToPx()
+            val rowWidth = back.width + horizontalGap + title.width
+            val fitsInRow = rowWidth <= constraints.maxWidth
+            val width = if (fitsInRow) rowWidth else maxOf(back.width, title.width)
+            val height = if (fitsInRow) maxOf(back.height, title.height) else back.height + verticalGap + title.height
+            layout(width.coerceAtLeast(constraints.minWidth), height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                if (fitsInRow) {
+                    back.placeRelative(0, (height - back.height) / 2)
+                    title.placeRelative(back.width + horizontalGap, (height - title.height) / 2)
+                } else {
+                    back.placeRelative(0, 0)
+                    title.placeRelative(0, back.height + verticalGap)
+                }
+            }
         }
         notice?.let {
             Text(it, color = MaterialTheme.colorScheme.primary,
