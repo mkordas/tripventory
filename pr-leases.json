@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance": {
-      "owner": "ci-performance-2026-12-21T00:55:00+00:00",
-      "key": "new:ci-performance",
-      "operation": "create-draft:ci/preflight-check-screenshot-test-owners",
-      "expectedHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "baseHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "acquiredAt": "2026-12-21T00:57:49.326Z",
-      "leaseUntil": "2026-12-21T01:17:49.326Z"
-    }
-  }
+  "leases": {}
 }
