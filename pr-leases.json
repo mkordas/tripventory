@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:499": {
+      "owner": "wasm499-dispatch-1797888244",
+      "key": "pr:499",
+      "operation": "dispatch repeat-original Wasm diagnostic",
+      "expectedHead": "a7dafdaa09bdd058a9968ff866947fa0208d9248",
+      "baseHead": "d8ab61686e93ebaa9d7b9c1a99815ce94afba116",
+      "acquiredAt": "2026-12-21T21:24:06Z",
+      "leaseUntil": "2026-12-21T21:44:06Z"
+    }
+  }
 }
