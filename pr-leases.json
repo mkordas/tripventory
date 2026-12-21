@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:690": {
+      "owner": "project-0759-690-mode",
+      "key": "pr:690",
+      "operation": "preserve-repo-script-mode",
+      "expectedHead": "d15a67b9a4e52247708d14ea87fd6e23e00c3af7",
+      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
+      "acquiredAt": "2026-12-21T07:05:10.861Z",
+      "leaseUntil": "2026-12-21T07:25:10.861Z"
+    }
+  }
 }
