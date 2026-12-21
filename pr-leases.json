@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:531": {
-      "owner": "dot-user-20261221-fix-531",
-      "key": "pr:531",
-      "operation": "merge-current-main",
-      "expectedHead": "089ae71a56fbaef23193c34a6b8a230180544d67",
-      "baseHead": "d315d31d22ca2cc60fc5543365bb239f0cfeba22",
-      "acquiredAt": "2026-12-21T18:58:25.186Z",
-      "leaseUntil": "2026-12-21T19:18:25.186Z"
-    }
-  }
+  "leases": {}
 }
