@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot-app-performance-2427",
-      "key": "new:app-performance",
-      "operation": "perf(flights): reuse the filtered monthly flight history",
-      "expectedHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
-      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
-      "acquiredAt": "2026-12-21T23:31:01.021Z",
-      "leaseUntil": "2026-12-21T23:51:01.021Z"
-    }
-  }
+  "leases": {}
 }
