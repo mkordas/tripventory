@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-sync": {
+      "owner": "backlog-sync-2026-12-21T02:08:00+00:00",
+      "key": "new:backlog-sync",
+      "operation": "create-draft:docs-tv215-flight-stars-ci-receipt",
+      "expectedHead": "f9e0a6c6a1a7e333342e34edf5baaa2b3e7e461f",
+      "baseHead": "f9e0a6c6a1a7e333342e34edf5baaa2b3e7e461f",
+      "acquiredAt": "2026-12-21T02:09:17.017Z",
+      "leaseUntil": "2026-12-21T02:29:17.017Z"
+    }
+  }
 }
