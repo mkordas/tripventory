@@ -1,161 +1,445 @@
 package io.tripventory.experience.application
 
-import io.tripventory.geography.unesco.UnescoCatalogLoader
-import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.DetourWorthiness
+import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceVariantKind
+import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.ExperienceMeasurementDto
+import io.tripventory.shared.api.ExperienceMeasureUnit
+import io.tripventory.shared.api.FactorFactState
+import io.tripventory.shared.api.FactorPolarity
+import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.MonthRangeDto
+import io.tripventory.shared.api.VisitTimeOfDay
+import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.resources.Utf8Properties
-import io.tripventory.sights.application.CuratedSightCatalogLoader
-import org.springframework.core.io.Resource
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver
-import org.springframework.stereotype.Component
-import java.nio.charset.StandardCharsets
+import java.net.URI
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import java.util.UUID
 
+/** Parsed core visit profile row from `catalogue/experience/<shard>.tsv`. */
+data class ExperienceProfileRecord(
+    val placeKey: String,
+    val shard: String,
+    val bestMonths: List<MonthRangeDto>,
+    val avoidMonths: List<MonthRangeDto>,
+    val bestTimeOfDay: VisitTimeOfDay?,
+    val typicalDuration: DurationRangeDto?,
+    val reliability: ExperienceReliability?,
+    val detourWorthiness: DetourWorthiness?,
+    val signatureExperienceKey: String?,
+    val proTipKey: String?,
+    val bestViewpointKey: String?,
+    val sourceUrls: List<String>,
+    val verifiedOn: LocalDate,
+    val variantId: String? = null,
+    val variantKind: ExperienceVariantKind? = null,
+)
+
+/** Parsed factor row from `catalogue/experience-factors/<shard>.tsv`. */
+data class ExperienceFactorRecord(
+    val placeKey: String,
+    val shard: String,
+    val code: ExperienceFactorCode,
+    val polarity: FactorPolarity,
+    val severity: FactorSeverity,
+    val detailKey: String?,
+    val sourceUrls: List<String>,
+    val verifiedOn: LocalDate,
+    val factState: FactorFactState? = null,
+    val measurement: ExperienceMeasurementDto? = null,
+)
+
+/** Packaged-content error for invalid or missing shipped Experience Intelligence files. */
+class ExperienceContentException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
+/** One raw shard bundle containing profile TSV, optional factor TSV, and 7-locale message packs. */
+data class ExperienceShardInput(
+    val name: String,
+    val profilesTsv: String,
+    val factorsTsv: String,
+    val locales: Map<String, Map<String, String>>,
+)
+
 /**
- * Loads every TSV shard under catalogue/experience at startup (TV-1035) and serves verified visit guidance by canonical
- * attraction entity. Attraction keys resolve the same way as the attraction achievement catalogue: a curated slug, or
- * `unesco-N` mapped to its curated entity when one exists. Localized keys resolve in
- * `catalogue/experience-i18n/<shard>/<locale>.properties` for all seven locales.
- * Startup fails on an unknown attraction, a place in two shards, bad grammar, a missing or orphan locale key,
- * or an oversized shard.
+ * Strict read-only Place Experience Intelligence catalogue.
+ * Empty cells stay null (unknown, never defaulted). [parse] fails immediately on any malformed row,
+ * overlapping month range, missing locale key, duplicate identity/key, or oversized shard.
  */
-@Component
-class ExperienceCatalogue(
-    private val sights: CuratedSightCatalogLoader,
-    private val unesco: UnescoCatalogLoader,
+class ExperienceCatalogue private constructor(
+    private val profilesByKey: Map<String, ExperienceProfileRecord>,
+    private val factorsByKey: Map<String, Map<ExperienceFactorCode, ExperienceFactorRecord>>,
+    private val localesByShard: Map<String, Map<String, Map<String, String>>>,
 ) {
+    internal val recordedPlaceKeys: Set<String>
+        get() = (profilesByKey.keys + factorsByKey.keys).map { it.substringBefore('#') }.toSet()
+
+    fun profileOf(placeKey: String): ExperienceProfileRecord? = profilesByKey[placeKey]
+
+    private val variantsByPlace = profilesByKey.values.filter { it.variantId != null }.groupBy { it.placeKey }
+
+    fun variantsOf(placeKey: String): List<ExperienceProfileRecord> =
+        variantsByPlace[placeKey].orEmpty().sortedBy { it.variantId }
+
+    fun factorsOf(placeKey: String, variantId: String? = null): List<ExperienceFactorRecord> =
+        factorsByKey[variantKey(placeKey, variantId)].orEmpty().values.sortedBy { it.code.ordinal }
+
+    /** Resolves [key] in [shard] for [languageTag] with fallback to English; null if key is null or absent. */
+    fun localizedText(shard: String, key: String?, languageTag: String): String? {
+        if (key == null) return null
+        val shardLocales = localesByShard[shard] ?: return null
+        val base = languageTag.substringBefore('-').substringBefore('_').lowercase()
+        return shardLocales[base]?.get(key) ?: shardLocales["en"]?.get(key)
+    }
+
     companion object {
-        const val SHARD_DIR = "catalogue/experience"
-        const val I18N_DIR = "catalogue/experience-i18n"
-        const val DEFAULT_LOCALE = "en"
-    }
+        const val PROFILE_HEADER =
+            "place_key\tbest_months\tavoid_months\tbest_time_of_day\ttypical_duration_min\t" +
+                "reliability\tdetour_worthiness\tsignature_experience\tpro_tip\tbest_viewpoint\tsource\tverified_on"
+        const val EXTENDED_PROFILE_HEADER = "$PROFILE_HEADER\tvariant_id\tvariant_kind"
+        const val FACTOR_HEADER =
+            "place_key\tfactor\tpolarity\tseverity\tdetail_key\tsource\tverified_on"
+        const val EXTENDED_FACTOR_HEADER = "$FACTOR_HEADER\tfact_state\tmeasurement"
+        const val VARIANT_FACTOR_HEADER = "$EXTENDED_FACTOR_HEADER\tvariant_id"
+        const val IDENTITIES_HEADER = "place_key\tgeo_entity_id"
+        const val MAX_SHARD_BYTES = 512 * 1024
+        const val MAX_TEXT_CODE_POINTS = 140
+        const val PROFILE_FRESHNESS_MONTHS = 12L
 
-    private class Entry(val record: ExperienceRecord, val texts: Map<String, Map<String, String>>)
+        val SHIPPED_SHARDS = listOf("anchors")
+        val SHIPPED_LOCALES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
 
-    private val resolver = PathMatchingResourcePatternResolver()
-    private val entries: Map<UUID, Entry?> = load()
+        val PLACE_KEY_REGEX = Regex("(curated|unesco|sight):[a-z0-9]+(?:-[a-z0-9]+)*")
+        private fun variantKey(placeKey: String, variantId: String?): String =
+            if (variantId == null) placeKey else "$placeKey#$variantId"
 
-    internal val entityIds: Set<UUID> get() = entries.keys
-
-    /** The guide for [entityId] in [locale] (base tag), or null when no verified field exists. */
-    fun guideFor(entityId: UUID, locale: String?): ExperienceGuideDto? {
-        val entry = entries[entityId] ?: return null
-        val lang = locale?.takeIf { it in CuratedSightCatalogLoader.SUPPORTED_LOCALES } ?: DEFAULT_LOCALE
-        val r = entry.record
-        fun text(key: String?) = key?.let { entry.texts.getValue(lang).getValue(it) }
-        return ExperienceGuideDto(
-            bestMonths = r.bestMonths,
-            avoidMonths = r.avoidMonths,
-            bestTimeOfDay = r.bestTimeOfDay,
-            typicalDurationMin = r.typicalDurationMin,
-            signatureExperience = text(r.signatureExperienceKey),
-            signatureConditions = r.signatureConditions,
-            weatherSensitivity = r.weatherSensitivity,
-            crowdSensitivity = r.crowdSensitivity,
-            reservation = r.reservation,
-            access = r.access,
-            detourWorthiness = r.detourWorthiness,
-            photoTip = text(r.photoTipKey),
-            sourceUrls = r.sourceUrls,
-            verifiedOn = r.verifiedOn.toString(),
-        )
-    }
-
-    private fun load(): Map<UUID, Entry?> {
-        val shards = resolver.getResources("classpath*:$SHARD_DIR/*.tsv")
-            .sortedBy { it.filename }
-            .associate { res ->
-                val name = requireNotNull(res.filename).removeSuffix(".tsv")
-                name to readBounded(res)
+        private fun variantId(raw: String?, where: String): String? =
+            raw?.takeIf { it.isNotEmpty() }?.also {
+                require(it.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "$where: invalid variant id" }
             }
-        require(shards.isNotEmpty()) { "No experience shards found" }
-        val resources = resolver.getResources("classpath*:$I18N_DIR/*/*")
-        val localizedShards = resources.map { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }.toSet()
-        requireKnownExperienceShards(shards.keys, localizedShards)
-        resources.filter { it.filename?.endsWith(".tsv") == true }.forEach { readBounded(it) }
-        val locales = resources.filter { it.filename?.endsWith(".properties") == true }
-            .groupBy { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }
-            .mapValues { (_, files) ->
-                files.associate { file ->
-                    val lang = requireNotNull(file.filename).removeSuffix(".properties")
-                    require(lang in CuratedSightCatalogLoader.SUPPORTED_LOCALES) { "Unexpected locale: $file" }
-                    lang to Utf8Properties.parseStrict(readBounded(file))
+
+        private val LOCALIZED_KEY_REGEX = Regex("[A-Za-z0-9._-]+")
+        private val DURATION_REGEX = Regex("^([1-9][0-9]*)-([1-9][0-9]*)$")
+
+        private fun validSource(url: String): Boolean = runCatching { URI(url) }
+            .getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() && it.rawUserInfo == null } == true
+
+        /** Parses and strictly validates `catalogue/experience-identities.tsv` (`place_key -> UUID`, 1:1). */
+        fun parseBindings(text: String): Map<String, UUID> {
+            val lines = text.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
+            require(lines.firstOrNull() == IDENTITIES_HEADER) {
+                "experience-identities.tsv header must be exactly: $IDENTITIES_HEADER"
+            }
+            val bindings = LinkedHashMap<String, UUID>()
+            val seenIds = HashSet<UUID>()
+            lines.forEachIndexed { index, line ->
+                if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
+                val where = "experience-identities.tsv line ${index + 1}"
+                val cols = line.split('\t')
+                require(cols.size == 2) { "$where: expected 2 tab-separated columns" }
+                val (key, rawId) = cols
+                require(PLACE_KEY_REGEX.matches(key)) { "$where: invalid place_key '$key'" }
+                val uuid = try {
+                    UUID.fromString(rawId)
+                } catch (e: IllegalArgumentException) {
+                    throw IllegalArgumentException("$where: invalid UUID '$rawId'", e)
+                }
+                require(uuid.toString() == rawId) { "$where: expected canonical lowercase UUID '$rawId'" }
+                require(bindings.putIfAbsent(key, uuid) == null) { "$where: duplicate place_key '$key'" }
+                require(seenIds.add(uuid)) { "$where: duplicate geo_entity_id '$rawId'" }
+            }
+            return bindings
+        }
+
+        /** Parses and strictly validates all shards in file-name order. */
+        fun parse(
+            shards: List<ExperienceShardInput>,
+            isKnownPlaceKey: (String) -> Boolean,
+            today: LocalDate,
+        ): ExperienceCatalogue {
+            val profilesByKey = LinkedHashMap<String, ExperienceProfileRecord>()
+            val factorsByKey = LinkedHashMap<String, MutableMap<ExperienceFactorCode, ExperienceFactorRecord>>()
+            val localesByShard = LinkedHashMap<String, Map<String, Map<String, String>>>()
+            val keyOwners = HashMap<String, String>()
+
+            for (shard in shards.sortedBy { it.name }) {
+                val enKeys = requireLocaleParityAndCaps(shard.name, shard.locales)
+                for (key in enKeys) {
+                    val prev = keyOwners.put(key, shard.name)
+                    require(prev == null) { "Localized key '$key' defined in both '$prev' and '${shard.name}'" }
+                }
+                localesByShard[shard.name] = shard.locales
+
+                val beforeProfiles = profilesByKey.keys.toSet()
+                val beforeFactors = factorsByKey.mapValues { it.value.keys.toSet() }
+                parseProfilesShard(shard, enKeys, isKnownPlaceKey, today, profilesByKey)
+                parseFactorsShard(shard, enKeys, isKnownPlaceKey, today, factorsByKey)
+                val usedKeys = HashSet<String>()
+                profilesByKey.forEach { (pk, rec) ->
+                    if (pk !in beforeProfiles) {
+                        rec.signatureExperienceKey?.let(usedKeys::add)
+                        rec.proTipKey?.let(usedKeys::add)
+                        rec.bestViewpointKey?.let(usedKeys::add)
+                    }
+                }
+                factorsByKey.forEach { (pk, map) ->
+                    val prev = beforeFactors[pk].orEmpty()
+                    map.forEach { (code, rec) ->
+                        if (code !in prev) rec.detailKey?.let(usedKeys::add)
+                    }
+                }
+                val orphans = enKeys - usedKeys
+                require(orphans.isEmpty()) { "${shard.name}: orphan locale keys ${orphans.sorted()}" }
+            }
+            require(factorsByKey.keys.filter { '#' in it }.all { it in profilesByKey }) { "Variant factor without matching variant profile" }
+            return ExperienceCatalogue(profilesByKey, factorsByKey, localesByShard)
+        }
+
+        private fun requireLocaleParityAndCaps(shard: String, locales: Map<String, Map<String, String>>): Set<String> {
+            if (locales.isEmpty()) return emptySet() // Structured-only shards need no localized files.
+            val reference = requireNotNull(locales["en"]) { "$shard: en.properties is missing" }
+            val expectedLocales = SHIPPED_LOCALES.toSet()
+            require(locales.keys == expectedLocales) { "$shard: locale set ${locales.keys} must equal $expectedLocales" }
+            for ((locale, entries) in locales) {
+                require(entries.keys == reference.keys) { "$shard: $locale.properties keys differ from en.properties" }
+                for ((key, value) in entries) {
+                    require(value.isNotBlank()) { "$shard/$locale.properties: empty value for '$key'" }
+                    require(value.codePointCount(0, value.length) <= MAX_TEXT_CODE_POINTS) {
+                        "$shard/$locale.properties: '$key' exceeds $MAX_TEXT_CODE_POINTS characters"
+                    }
                 }
             }
-        return index(shards, locales)
-    }
+            return reference.keys
+        }
 
-    private fun readBounded(resource: Resource): String {
-        val limit = ExperienceGuideParser.MAX_SHARD_BYTES
-        val bytes = resource.inputStream.use { it.readNBytes(limit + 1) }
-        require(bytes.size <= limit) { "$resource exceeds 512 KB" }
-        return String(bytes, StandardCharsets.UTF_8)
-    }
-
-    internal fun validate(shards: Map<String, String>, copy: Map<String, Map<String, Map<String, String>>>) {
-        index(shards, copy)
-    }
-
-    private fun index(
-        shards: Map<String, String>,
-        copy: Map<String, Map<String, Map<String, String>>>,
-    ): Map<UUID, Entry?> {
-        requireKnownExperienceShards(shards.keys, copy.keys)
-        val (owners, records) = ExperienceGuideParser.parseCatalogue(shards)
-        val byEntity = hashMapOf<UUID, Entry?>()
-        val keysByShard = records.values.groupBy({ it.shard }, { listOfNotNull(it.signatureExperienceKey, it.photoTipKey) })
-            .mapValues { (_, keys) -> keys.flatten().toSet() }
-        requireUniqueExperienceCopyKeys(keysByShard)
-
-        // Locale copy is checked per shard: every referenced key present in all seven locales, and no orphan keys.
-        shards.keys.forEach { shard ->
-            val used = keysByShard[shard].orEmpty()
-            val locales = copy[shard].orEmpty()
-            CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
-                val props = locales[lang].orEmpty()
-                used.forEach { key ->
-                    require(!props[key].isNullOrBlank()) { "Missing '$key' in $I18N_DIR/$shard/$lang.properties" }
+        private fun parseProfilesShard(
+            shard: ExperienceShardInput,
+            enKeys: Set<String>,
+            isKnownPlaceKey: (String) -> Boolean,
+            today: LocalDate,
+            out: MutableMap<String, ExperienceProfileRecord>,
+        ) {
+            require(shard.profilesTsv.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) {
+                "experience/${shard.name}.tsv exceeds 512 KB"
+            }
+            val lines = shard.profilesTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
+            val extended = lines.firstOrNull() == EXTENDED_PROFILE_HEADER
+            require(extended || lines.firstOrNull() == PROFILE_HEADER) {
+                "experience/${shard.name}.tsv header must be exactly: $PROFILE_HEADER"
+            }
+            lines.forEachIndexed { index, line ->
+                if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
+                val where = "experience/${shard.name}.tsv line ${index + 1}"
+                val cols = line.split('\t')
+                require(cols.size == if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
+                val placeKey = cols[0]
+                require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
+                require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
+                val variantId = variantId(cols.getOrNull(12), where)
+                val variantKind = cols.getOrNull(13)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    ExperienceVariantKind.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown variant kind")
                 }
-                require((props.keys - used).isEmpty()) {
-                    "Orphan keys in $I18N_DIR/$shard/$lang.properties: ${props.keys - used}"
+                require((variantId == null) == (variantKind == null)) { "$where: variant id and kind must appear together" }
+                val storageKey = variantKey(placeKey, variantId)
+                require(storageKey !in out) { "$where: duplicate profile for '$storageKey'" }
+
+                val bestMonths = MonthWindow.parseRanges(cols[1])
+                val avoidMonths = MonthWindow.parseRanges(cols[2])
+                require((MonthWindow.toBitmask(bestMonths) and MonthWindow.toBitmask(avoidMonths)) == 0) {
+                    "$where: best_months and avoid_months overlap for '$placeKey'"
                 }
+                val bestTime = cols[3].takeIf { it.isNotEmpty() }?.let { raw ->
+                    VisitTimeOfDay.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown best_time_of_day '$raw'")
+                }
+                val duration = cols[4].takeIf { it.isNotEmpty() }?.let { raw ->
+                    val m = DURATION_REGEX.matchEntire(raw)
+                        ?: throw IllegalArgumentException("$where: invalid typical_duration_min '$raw'")
+                    DurationRangeDto(m.groupValues[1].toInt(), m.groupValues[2].toInt())
+                }
+                val reliability = cols[5].takeIf { it.isNotEmpty() }?.let { raw ->
+                    ExperienceReliability.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown reliability '$raw'")
+                }
+                val detour = cols[6].takeIf { it.isNotEmpty() }?.let { raw ->
+                    DetourWorthiness.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown detour_worthiness '$raw'")
+                }
+                val signatureKey = validateLocalizedKey(cols[7], enKeys, where, "signature_experience")
+                val proTipKey = validateLocalizedKey(cols[8], enKeys, where, "pro_tip")
+                val viewpointKey = validateLocalizedKey(cols[9], enKeys, where, "best_viewpoint")
+
+                val hasAnyField = bestMonths.isNotEmpty() || avoidMonths.isNotEmpty() || bestTime != null ||
+                    duration != null || reliability != null || detour != null ||
+                    signatureKey != null || proTipKey != null || viewpointKey != null
+                require(hasAnyField) { "$where: profile row for '$placeKey' has no populated fields" }
+
+                val sources = parseSources(cols[10], where)
+                val verifiedOn = parseVerifiedOn(cols[11], today, where)
+
+                out[storageKey] = ExperienceProfileRecord(
+                    placeKey = placeKey,
+                    shard = shard.name,
+                    bestMonths = bestMonths,
+                    avoidMonths = avoidMonths,
+                    bestTimeOfDay = bestTime,
+                    typicalDuration = duration,
+                    reliability = reliability,
+                    detourWorthiness = detour,
+                    signatureExperienceKey = signatureKey,
+                    proTipKey = proTipKey,
+                    bestViewpointKey = viewpointKey,
+                    sourceUrls = sources,
+                    verifiedOn = verifiedOn,
+                    variantId = variantId,
+                    variantKind = variantKind,
+                )
             }
         }
-        val canonicalOwners = hashMapOf<UUID, String>()
-        owners.forEach { (key, shard) ->
-            val entityId = resolveAttraction(key)
-            val previous = canonicalOwners.putIfAbsent(entityId, shard)
-            require(previous == null) { "Duplicate attraction $entityId in $previous.tsv and $shard.tsv" }
-            // Empty rows still own their canonical ID and participate in the database integrity check.
-            byEntity[entityId] = records[key]?.let { Entry(it, copy[shard].orEmpty()) }
+
+        private fun parseFactorsShard(
+            shard: ExperienceShardInput,
+            enKeys: Set<String>,
+            isKnownPlaceKey: (String) -> Boolean,
+            today: LocalDate,
+            out: MutableMap<String, MutableMap<ExperienceFactorCode, ExperienceFactorRecord>>,
+        ) {
+            require(shard.factorsTsv.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) {
+                "experience-factors/${shard.name}.tsv exceeds 512 KB"
+            }
+            val lines = shard.factorsTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
+            val variants = lines.firstOrNull() == VARIANT_FACTOR_HEADER
+            val extended = variants || lines.firstOrNull() == EXTENDED_FACTOR_HEADER
+            require(extended || lines.firstOrNull() == FACTOR_HEADER) {
+                "experience-factors/${shard.name}.tsv header must be exactly: $FACTOR_HEADER"
+            }
+            lines.forEachIndexed { index, line ->
+                if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
+                val where = "experience-factors/${shard.name}.tsv line ${index + 1}"
+                val cols = line.split('\t')
+                require(cols.size == if (variants) 10 else if (extended) 9 else 7) { "$where: incorrect number of factor columns" }
+                val placeKey = cols[0]
+                require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
+                require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
+                val code = ExperienceFactorCode.entries.firstOrNull { it.name == cols[1] }
+                    ?: throw IllegalArgumentException("$where: unknown factor '${cols[1]}'")
+                val polarity = FactorPolarity.entries.firstOrNull { it.name == cols[2] }
+                    ?: throw IllegalArgumentException("$where: unknown polarity '${cols[2]}'")
+                val severity = FactorSeverity.entries.firstOrNull { it.name == cols[3] }
+                    ?: throw IllegalArgumentException("$where: unknown severity '${cols[3]}'")
+                val detailKey = validateLocalizedKey(cols[4], enKeys, where, "detail_key")
+                val sources = parseSources(cols[5], where)
+                val verifiedOn = parseVerifiedOn(cols[6], today, where)
+
+                val factState = cols.getOrNull(7)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    FactorFactState.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown fact state '$raw'")
+                }
+                val measurement = cols.getOrNull(8)?.takeIf { it.isNotEmpty() }?.let { parseMeasurement(it, where) }
+                require(measurement == null || factState !in setOf(FactorFactState.ABSENT, FactorFactState.NOT_APPLICABLE)) {
+                    "$where: absent or inapplicable factor cannot carry a measurement"
+                }
+
+                val storageKey = variantKey(placeKey, variantId(cols.getOrNull(9), where))
+                val bucket = out.getOrPut(storageKey) { LinkedHashMap() }
+                require(code !in bucket) { "$where: duplicate factor $code for '$placeKey'" }
+                bucket[code] = ExperienceFactorRecord(
+                    placeKey = placeKey,
+                    shard = shard.name,
+                    code = code,
+                    polarity = polarity,
+                    severity = severity,
+                    detailKey = detailKey,
+                    sourceUrls = sources,
+                    verifiedOn = verifiedOn,
+                    factState = factState,
+                    measurement = measurement,
+                )
+            }
         }
-        return byEntity
-    }
 
-    private fun resolveAttraction(key: String): UUID {
-        sights.allEntries.firstOrNull { it.slug == key }?.let { return it.geoEntityId }
-        require(key.matches(Regex("unesco-[0-9]+"))) { "Unknown attraction '$key' in $SHARD_DIR" }
-        val ref = key.removePrefix("unesco-")
-        require(unesco.sites.any { it.unescoRef == ref }) { "Unknown UNESCO attraction '$key' in $SHARD_DIR" }
-        val curated = unesco.curatedLinks.firstOrNull { it.unescoRef == ref }
-        return curated?.let { link ->
-            requireNotNull(sights.allEntries.firstOrNull { it.slug == link.slug }) {
-                "Curated link '${link.slug}' for '$key' has no curated sight"
-            }.geoEntityId
-        } ?: UnescoCatalogLoader.entityId(ref)
-    }
-}
+        private fun parseMeasurement(raw: String, where: String): ExperienceMeasurementDto {
+            val parts = raw.split(':')
+            require(parts.size == 3 || parts.size == 5) { "$where: expected UNIT:min:max[:currency:scale]" }
+            val unit = ExperienceMeasureUnit.entries.firstOrNull { it.name == parts[0] }
+                ?: throw IllegalArgumentException("$where: invalid measurement unit")
+            return ExperienceMeasurementDto(
+                unit,
+                parts[1].toLongOrNull() ?: throw IllegalArgumentException("$where: invalid minimum"),
+                parts[2].toLongOrNull() ?: throw IllegalArgumentException("$where: invalid maximum"),
+                parts.getOrNull(3),
+                parts.getOrNull(4)?.toIntOrNull(),
+            )
+        }
 
-internal fun requireKnownExperienceShards(shards: Set<String>, localized: Set<String>) {
-    require(shards.containsAll(localized)) { "Orphan experience directories: ${localized - shards}" }
-}
+        private fun validateLocalizedKey(raw: String, enKeys: Set<String>, where: String, column: String): String? {
+            if (raw.isEmpty()) return null
+            require(LOCALIZED_KEY_REGEX.matches(raw)) { "$where: invalid $column key '$raw'" }
+            require(raw in enKeys) { "$where: missing locale key '$raw' in shard" }
+            return raw
+        }
 
-internal fun requireUniqueExperienceCopyKeys(keysByShard: Map<String, Set<String>>) {
-    val shardByKey = mutableMapOf<String, String>()
-    keysByShard.forEach { (shard, keys) ->
-        keys.forEach { key ->
-            val previousShard = shardByKey.putIfAbsent(key, shard)
-            require(previousShard == null) {
-                "Experience copy key '$key' is defined in both '$previousShard' and '$shard'"
+        private fun parseSources(raw: String, where: String): List<String> {
+            require(raw.isNotBlank()) { "$where: source is required" }
+            val urls = raw.split('|')
+            require(urls.all(::validSource)) { "$where: sources must be |-separated https URLs with a host and no user info" }
+            return urls.distinct()
+        }
+
+        private fun parseVerifiedOn(raw: String, today: LocalDate, where: String): LocalDate {
+            val date = try {
+                LocalDate.parse(raw)
+            } catch (e: DateTimeParseException) {
+                throw IllegalArgumentException("$where: verified_on must be yyyy-MM-dd", e)
+            }
+            require(!date.isAfter(today)) { "$where: verified_on $date is after $today" }
+            return date
+        }
+
+        /** Loads all shipped shards via [read] (classpath resource path -> text, null when absent). */
+        fun loadShipped(
+            read: (String) -> String?,
+            isKnownPlaceKey: (String) -> Boolean,
+            today: LocalDate,
+            shards: List<String> = SHIPPED_SHARDS,
+        ): ExperienceCatalogue {
+            val orderedShards = shards.distinct().sorted()
+            if (orderedShards.isEmpty() || "anchors" !in orderedShards) {
+                throw ExperienceContentException("Missing anchors shard")
+            }
+            var keyCheckFailure: Throwable? = null
+            val checkedKey: (String) -> Boolean = { key ->
+                try {
+                    isKnownPlaceKey(key)
+                } catch (e: Throwable) {
+                    keyCheckFailure = e
+                    throw e
+                }
+            }
+            return try {
+                val inputs = orderedShards.map { shard ->
+                    val profilesRaw = read("catalogue/experience/$shard.tsv")
+                    val factorsRaw = read("catalogue/experience-factors/$shard.tsv")
+                    if (profilesRaw == null && factorsRaw == null) {
+                        throw ExperienceContentException("Missing catalogue/experience/$shard.tsv")
+                    }
+                    val locales = SHIPPED_LOCALES.mapNotNull { locale ->
+                        read("catalogue/experience-i18n/$shard/$locale.properties")?.let { locale to Utf8Properties.parseStrict(it) }
+                    }.toMap()
+                    ExperienceShardInput(
+                        name = shard,
+                        profilesTsv = profilesRaw ?: PROFILE_HEADER,
+                        factorsTsv = factorsRaw ?: FACTOR_HEADER,
+                        locales = locales,
+                    )
+                }
+                parse(inputs, checkedKey, today)
+            } catch (e: IllegalArgumentException) {
+                if (e === keyCheckFailure) throw e
+                throw ExperienceContentException("Experience Intelligence catalogue is invalid: ${e.message}", e)
             }
         }
     }

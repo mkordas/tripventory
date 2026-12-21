@@ -1,6 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
-import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.explore.application.ExploreIdentity
 import org.springframework.core.io.ClassPathResource
 import java.util.UUID
 
@@ -13,7 +13,7 @@ internal object SightLinks {
             .bufferedReader(Charsets.UTF_8).use { it.readLines() }
         require(rows.first() == "from_slug\trelation\tto_slug")
         val links = mutableMapOf<UUID, MutableMap<UUID, SightLinkKind>>()
-        fun id(slug: String) = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+        fun id(slug: String) = ExploreIdentity.sightId(slug)
         fun add(from: UUID, to: UUID, kind: SightLinkKind) {
             require(from != to && links.getOrPut(from) { linkedMapOf() }.put(to, kind) == null) {
                 "Invalid or duplicate sight link: $from / $to"

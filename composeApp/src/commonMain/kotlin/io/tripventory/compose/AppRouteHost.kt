@@ -589,7 +589,6 @@ internal fun AppRouteHost(
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
-                            officialScore = editorial.rows.firstOrNull { it.canonicalEntityId == card.entityId }?.publishedScore,
                             setBrowseMemory = setBrowseMemory,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },

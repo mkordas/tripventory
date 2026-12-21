@@ -35,6 +35,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import io.tripventory.shared.experience.TravelerInterestPreset
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -438,10 +440,21 @@ class ExploreStateStore(
         }
     }
 
+    /** Account-local preference, not part of universal ratings or public profile data. */
+    fun experienceInterests(): Set<TravelerInterestPreset> =
+        readCache.load(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()))
+            .orEmpty().mapNotNull { name -> TravelerInterestPreset.entries.firstOrNull { it.name == name } }.toSet()
+
+    fun saveExperienceInterests(interests: Set<TravelerInterestPreset>) {
+        readCache.save(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()),
+            interests.map { it.name }.sorted())
+    }
+
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */
     suspend fun clearPrivateState() = mutex.withLock {
         outbox.clearWantAcknowledgements()
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
+        readCache.remove(OfflineReadCache.KEY_EXPERIENCE_INTERESTS)
         cachedServerState = null
         cachedFullHistory = null
         activeHistoryRevision = null

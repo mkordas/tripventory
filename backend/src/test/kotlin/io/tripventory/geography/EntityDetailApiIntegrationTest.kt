@@ -26,6 +26,7 @@ import java.util.UUID
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
+@org.springframework.context.annotation.Import(io.tripventory.experience.api.PlaceExperienceIntegrationTest.FixedClock::class)
 class EntityDetailApiIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
@@ -310,12 +311,51 @@ class EntityDetailApiIntegrationTest {
         assertFalse(id("jungfrau") in links("jungfraujoch", "cascade"))
         assertTrue(id("jungfraujoch") in links("jungfrau", "relatedSights"))
         assertTrue(card("four-corners-monument").path("publishedScore").isObject)
+        // Follow a real check-in through the same HTTP cards, scores and guides the client reads.
+        fun checkIn(slug: String) {
+            val result = call("POST", "/api/v1/visits", """{"geoEntityId":"${id(slug)}","precision":"UNKNOWN"}""")
+            assertEquals(201, result.statusCode(), result.body())
+            assertTrue(card(slug).path("visited").asBoolean())
+            assertEquals(1, card(slug).path("visits").size())
+        }
+        fun noCredit(slug: String) {
+            val other = card(slug)
+            assertFalse(other.path("visited").asBoolean(), slug)
+            assertEquals(0, other.path("visits").size(), slug)
+        }
+        fun guide(slug: String) = call("GET", "/api/v1/places/${id(slug)}/experience", language = "pl")
+        checkIn(lower)
+        noCredit(parent)
+        noCredit(upper)
+        checkIn("jungfraujoch")
+        noCredit("jungfrau")
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*)::int FROM visit_episode WHERE user_id = ?", Int::class.java, demoUser))
+        for (slug in listOf(upper, lower)) {
+            val response = guide(slug)
+            assertEquals(200, response.statusCode(), response.body())
+            val plan = mapper.readTree(response.body())
+            assertEquals(id(slug), plan.path("attractionId").asString())
+            assertTrue(plan.path("factors").values().any {
+                it.path("code").asString() == "GUIDE_REQUIRED" &&
+                    it.path("factState").asString() == "PRESENT"
+            })
+        }
+        for (slug in listOf(parent, "jungfrau", "jungfraujoch")) {
+            assertEquals(204, guide(slug).statusCode(), slug)
+        }
+        for (slug in listOf(upper, "jungfraujoch")) {
+            assertTrue(card(slug).path("publishedScore").isObject, slug)
+        }
+        for (slug in listOf(parent, lower, "jungfrau")) {
+            assertFalse(card(slug).path("publishedScore").isObject, slug)
+        }
         val upperId = sights.getValue(upper).geoEntityId
         try {
             jdbc.update("UPDATE standalone_sight SET active = FALSE WHERE geo_entity_id = ?", upperId)
             assertEquals(listOf(id(lower)), links(parent, "sightParts"))
             assertTrue(links(upper, "sightParents").isEmpty())
             assertFalse(card(upper).path("publishedScore").isObject)
+            assertEquals(200, guide(lower).statusCode())
             assertEquals(204, call("GET", "/api/v1/places/$upperId/experience").statusCode())
         } finally {
             jdbc.update("UPDATE standalone_sight SET active = TRUE WHERE geo_entity_id = ?", upperId)

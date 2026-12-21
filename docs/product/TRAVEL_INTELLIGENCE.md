@@ -11,41 +11,102 @@ Rules shared by everything below:
 
 ## Experience Intelligence
 
-Experience Intelligence is structured visit guidance for an attraction, keyed by its canonical attraction ID. It answers "when and how do I get the experience people come for?" Storage is static TSV shards under `catalogue/experience/`, each at most 512 KB (TV-1035).
+Experience Intelligence is structured, sourced visit intelligence for a canonical `ACTIVE` `ATTRACTION`, answering: how extraordinary a place can be, what makes it exceptional, when and how to experience it at its best, what could diminish a visit, whether it justifies a detour, and how well it fits different travel styles. Storage is sharded static TSV files under `backend/src/main/resources/catalogue/`, each at most 512 KB, with **no per-place translation requirement**. A structured-only shard has no i18n directory; optional exceptional local copy uses a complete 7-locale `experience-i18n/<shard>/` pack.
 
-| Field | Type | Meaning |
+### Intrinsic appeal vs. visit reality (`SightScore`)
+
+The existing `v0.4` five-dimension scale (`wow` 30%, `uniqueness` 25%, `significance` 20%, `atmosphere` 15%, `experience` 10%; unchanged weights and anchors in [RATING_GUIDE.md](../research/top-1000/RATING_GUIDE.md)) exposes two normalized read-only views in `shared/api/SightScore.kt` without introducing a second rating system:
+
+- **Intrinsic appeal** (`wow`, `uniqueness`, `significance` normalized to `0..100_000` ten-thousandths).
+- **Visit reality** (`atmosphere`, `experience` normalized to `0..100_000` ten-thousandths).
+- **Material reality gap** (`hasMaterialRealityGap`): true when `intrinsic - realistic >= 12_000` (`>= 1.2` points), surfacing a quiet friction note in `SightScoreProfile` explaining that timing and preparation matter.
+
+Personal interest re-weighting (`TravelerInterestPreset` and `ExperienceFitEvaluator` in `shared/experience/ExperienceDomain.kt`) never mutates the universal `SightScore` or official rankings.
+
+### Structured-first research and premium visit profile (owner direction)
+
+- The default research output is `place_key + stable factor code + polarity + severity + explicit fact state + optional measurement + original evidence URL + verification date + optional variant_id`. Choose the most specific applicable code (e.g. `GUIDE_REQUIRED`, `PHOTO_RESTRICTED`, `MIDDAY_CROWDS`, `FRIDAY_CLOSURE`) rather than a broad code plus a bespoke sentence. Do not assign both umbrella and specific code for the same fact. Avoid duplicate penalties, and separate intensity (typed quantity), impact (severity and polarity), avoidability (editorial optimal-visit judgment) and applicability/scope.
+- Translate the global code dictionary once in all seven UI languages (`experience.factor.*`); translations and miniature icon families ship with clients. A 15–25-place research batch changes only TSV data and identity bindings; **do not create place-specific translation keys by default**. `python3 scripts/validate-experience-intelligence.py --summary --structured-only-shard <lane>` is the scalable admission gate. Missing evidence is unknown, not false; no AI narrative generation or guessed quantitative values at read time.
+- A hand-curated note may be retained for a truly unique viewpoint, exception, precise local regulation or atypical visit variant not expressible using a stable type. It is supplemental, behind a local-details disclosure, never a prerequisite for coverage. Add a reusable semantic type if a limitation repeats across places. Colosseum is an example of exception copy; Dholavira and five other anchors are examples of structured-only profiles.
+- The visit experience UI is graphical first: 12-month qualitative season chart; explicit unknown cells (no made-up good/mixed ratings), daypart recommendation rail and verified local-clock intervals (relative opening and golden hour never fabricated as clock times), concise duration/reliability, factor icon tiles with impact and measured values, expandable variants, optimizer, personal fit and readable source labels. Intrinsic versus realistic score uses two bars on the same 0–10 scale; WOW Calendar shows counts of confirmed eligible seasonal records, not predictive scores.
+- A future evidence-backed timing extension can represent GOOD/MIXED separately from unknown, multiple scoped windows for light / quiet / visibility / wildlife, exact local-time intervals and objective-specific risk curves. Never infer hourly crowd or weather probabilities from a best-month string. Calculate solar times from coordinates/date (civil timezone) only when a qualified astronomical implementation exists. Keep that extension separate from the current deterministic daypart recommendations.
+
+### Core visit profile (`catalogue/experience/<shard>.tsv`)
+
+UTF-8, tab-separated, exact header:
+`place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliability	detour_worthiness	signature_experience	pro_tip	best_viewpoint	source	verified_on`
+
+| Field | Grammar / Type | Meaning |
 |---|---|---|
-| `best_months` | month ranges, e.g. `4-5,9-10` | When the signature experience is most likely and conditions are best |
-| `avoid_months` | month ranges | Closures, extreme heat, flooding, dry seasons that remove the experience |
-| `best_time_of_day` | enum `OPENING`, `MORNING`, `MIDDAY`, `AFTERNOON`, `GOLDEN_HOUR`, `NIGHT`, `ANY` | When the experience is best, or crowds are lowest |
-| `typical_duration_min` | integer range | On-site time for a typical visit |
-| `signature_experience` | localized key | The moment people come for |
-| `signature_conditions` | enum set `CLEAR_SKY`, `SUN_ANGLE`, `HIGH_WATER`, `LOW_WATER`, `SNOW`, `NIGHT_SKY`, `NONE` | What must be true for the moment to happen |
-| `weather_sensitivity` | `LOW`, `MEDIUM`, `HIGH` | How often weather removes the experience |
-| `crowd_sensitivity` | `LOW`, `MEDIUM`, `HIGH` | How much crowds degrade the experience |
-| `reservation` | `NONE`, `RECOMMENDED`, `REQUIRED`, `GUIDED_ONLY` | Booking reality |
-| `access` | enum set `STEPS`, `STEEP`, `ALTITUDE`, `BOAT`, `PERMIT`, `LONG_WALK`, `ROAD_ONLY` | Physical or administrative access |
-| `detour_worthiness` | `DESTINATION`, `WORTH_A_DETOUR`, `IF_NEARBY`, `NICHE` | Whether to travel for it |
-| `photo_tip` | localized key, optional | One factual tip, e.g. the light direction |
-| `source`, `verified_on` | URL, date | One per non-empty field group |
+| `place_key` | `(curated\|unesco\|sight):[a-z0-9-]+` | Key bound 1:1 in `catalogue/experience-identities.tsv` |
+| `best_months` | comma-separated `m` or `m-m` (`1..12`, wrap like `11-2` allowed) | Optimal months for the signature experience; no overlaps |
+| `avoid_months` | same grammar; disjoint from `best_months` | Closures, extreme heat, peak haze/spray, or off-season loss |
+| `best_time_of_day` | `DAWN`, `OPENING`, `MORNING`, `MIDDAY`, `AFTERNOON`, `GOLDEN_HOUR`, `NIGHT`, `ANY` | Optimal arrival window |
+| `typical_duration_min` | `a-b` (`1 <= a <= b <= 1440`) | Realistic on-site duration range in minutes |
+| `reliability` | `CONSISTENT`, `SEASONAL`, `WEATHER_DEPENDENT`, `RARE_CONDITIONS` | How reliably an optimally timed visit delivers |
+| `detour_worthiness` | `WORLD_JOURNEY`, `MAJOR_DETOUR`, `WORTH_A_STOP`, `IF_PASSING_BY`, `SKIP_OR_NICHE` | Whether it justifies extra travel time and effort |
+| `signature_experience` | localized key (`<= 140` code points) | The defining moment travelers come for |
+| `pro_tip` | localized key (`<= 140` code points) | Concise, actionable advice that materially improves the visit |
+| `best_viewpoint` | localized key (`<= 140` code points) | Specific location or perspective revealing the attraction |
+| `source`, `verified_on` | `\|`-separated `https://` URLs with host (no userinfo), ISO date `<= today` | Required whenever any profile field is populated |
 
-The twelve calibration anchors in the rating guide carry the first evidence. Research batches follow the Top Sights collection order in batches of 60:
+Profile rows expire at read time when `verified_on < today.minusMonths(12)`. Individual operational factors expire sooner according to their code.
 
-- 1–120: TV-1036, TV-1037
-- 121–480: TV-1080 to TV-1085
+### Extensible 153-factor taxonomy (`catalogue/experience-factors/<shard>.tsv`)
 
-Beyond 480, a new batch ticket is added only when the official ranking has more rated places than the covered range. The UI is one collapsed "Plan your visit" section on place detail (TV-1038). It is hidden when no verified field exists.
+UTF-8, tab-separated, exact header:
+`place_key	factor	polarity	severity	detail_key	source	verified_on`
 
-### Storage and API contract (TV-1035)
+Every factor pairs a canonical `ExperienceFactorCode` with:
+- **`polarity`**: `ENHANCES` (improves the visit), `CONDITION` (neutral framing rule — e.g. mandatory guide where it protects fragile heritage or shapes the route), or `DIMINISHES` (operational friction or drawback).
+- **`severity`**: `LOW`, `MODERATE`, `HIGH`, `CRITICAL`. High cost with extraordinary delivery (`VALUE_FOR_MONEY`, `CONDITION` or `ENHANCES`) is distinct from an overpriced mediocre attraction (`DIMINISHES`, `HIGH`/`CRITICAL`).
+- **`detail_key`**: normally empty; exceptional localized explanation (`<= 140` code points) in `catalogue/experience-i18n/<shard>/<locale>.properties`.
 
-- **Files.** One shard per batch under `backend/src/main/resources/catalogue/experience/`: `anchors.tsv` from TV-1035, then one file per guide batch named after its lane (`top-001-060.tsv`, `top-061-120.tsv`, …). Each is UTF-8, tab-separated, with this exact header:
-  `attraction_id	best_months	avoid_months	best_time_of_day	typical_duration_min	signature_experience	signature_conditions	weather_sensitivity	crowd_sensitivity	reservation	access	detour_worthiness	photo_tip	source	verified_on`
-  Localized keys resolve in `catalogue/experience-i18n/<shard>/<locale>.properties`, one directory per shard with its own `translation-state.tsv`, in all seven locales, read with `Utf8Properties.parseStrict`. A batch therefore writes only its own files, and parallel batch PRs never touch the same file.
-- **Grammar.** Month ranges are `m-m` or `m`, comma-separated, months 1–12. A wrap such as `11-2` is allowed, and ranges must not overlap. `typical_duration_min` is `a-b` with `0 < a ≤ b ≤ 1440`. Enum sets are `|`-separated, sorted and unique. `source` is one or more `https://` URLs separated by `|`. `verified_on` is an ISO date that is not in the future.
-- **Empty means unknown.** An empty cell is unknown and is never defaulted. A row needs `source` and `verified_on` as soon as any field is non-empty.
-- **Loader.** `ExperienceCatalogue` validates at startup. It reads every shard in file-name order. It fails the build test on an unknown `attraction_id` (not an ACTIVE attraction), an ID in two shards (naming both files), a key defined in two shard directories, a bad grammar or enum, a missing locale key, or a file over 512 KB.
-- **API.** `GET /api/v1/places/{id}/experience` returns `ExperienceGuideDto`, or `204` when no verified field exists. Every field in the DTO is nullable. `sourceUrls` and `verifiedOn` are always present. The DTO lives in `shared/api/ExperienceApiModels.kt`. The endpoint is public catalogue data, so it needs no user scope.
-- **Staleness.** None for experience facts: seasons do not expire. A research batch re-verifies a row when its `verified_on` is more than 36 months old.
+| Category | Factor codes | Freshness (months) |
+|---|---|---|
+| `BOOKING_AND_VALUE` | `VALUE_FOR_MONEY`, `RESERVATION_DEMAND`, `AVAILABILITY_CAP` | `6` |
+| `FREEDOM_AND_RULES` | `CROWD_PRESSURE`, `GUIDE_POLICY` / `TIME_LIMIT_INSIDE`, `PHOTO_DRONE_POLICY` | `12` / `6` |
+| `FREEDOM_AND_RULES` | `INTERPRETATION_QUALITY` | `12` |
+| `CONDITIONS_AND_NATURE` | `WEATHER_VISIBILITY`, `SEASONAL_VARIABILITY`, `LIGHT_TIMING_SENSITIVITY`, `WILDLIFE_PROBABILITY` | `36` |
+| `ACCESS_AND_EFFORT` | `PHYSICAL_DEMAND` / `WHEELCHAIR_MOBILITY`, `TRANSPORT_REACHABILITY` | `36` / `12` |
+| `ACCESS_AND_EFFORT` | `ALTITUDE_EXPOSURE` | `60` |
+| `SETTING_AND_SAFETY` | `COMMERCIALIZATION_TOUTS`, `CLEANLINESS_AND_NOISE` / `SAFETY_LOGISTICS` | `12` / `6` |
+| `SETTING_AND_SAFETY` | `AUTHENTICITY_INTEGRITY`, `SUITABILITY_PACE` | `36` |
+| `SETTING_AND_SAFETY` | `RENOVATION_CLOSURE` | `3` |
+
+### Structured facts and experience variants
+
+The loader accepts the legacy profile/factor headers and their additive variants:
+- Profile: append `variant_id\tvariant_kind` to the existing header. Both cells are empty for the canonical visit, or both are populated for an independently scoped variant. Variant IDs are stable slugs within a canonical place; kinds are EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIMB, SPECIAL_ACCESS and EXTENDED_ROUTE. A variant does not create another entity, visit, rarity or achievement.
+- Factor: append `fact_state\tmeasurement` and optionally `variant_id`. State is PRESENT, ABSENT, NOT_APPLICABLE or empty (unknown); measurements use `UNIT:min:max` (MINUTES, DAYS, METRES, PERCENT, COUNT, LOCAL_MINUTE_OF_DAY (0–1440, same local calendar day)) or `CURRENCY_MINOR:min:max:ISO4217:scale`. Do not infer machine-readable facts from prose or assign quantities to absent/inapplicable factors. Variant factors require a matching variant profile across shards.
+- The independent taxonomy includes specific photo, video, drone, tripod, access, price, queue, dress, permit, child/pet suitability and environmental codes. Legacy combined codes are read-compatible, but new research should prefer separate evidence-backed facts.
+- Operational freshness is deliberately shorter: admission fees 3 months, reservation/entry/closure rules 3–12 months, stable nature/environment and altitude up to 60 months. The Kotlin enum and Python validator must agree. Staleness suppresses both structured facts and prose. A low crowd severity or positive mobility observation is not proof of no crowd pressure or full step-free access. Compact summary booleans are nullable.
+- `GET /api/v1/places/experience-coverage` reports the exact ACTIVE ATTRACTION canonical database denominator plus fresh guides, known seasons and per-factor coverage; not a claim about all tourist sites on Earth.
+- `GET /api/v1/places/experience-calendar` returns canonical active-attraction identifiers and fresh timing summaries only; Explore Collections joins current locally available sight metadata, official scores and visited state. Unknown seasons and unmatched metadata are not ranked or fabricated.
+- Detail Experience Optimizer selects a month and optional visit variant; Personal Travel Fit combines multiple interest presets without modifying official score or ranking. Variant-specific operational facts (e.g. Colosseum 75/90-minute limits and standard/full Arena ticket prices) are scoped to their respective tickets. The calendar's displayed count is a count of known seasons, not a claim of world coverage.
+- Sources are visible/clickable and the oldest verification date is shown rather than implying all facts have the newest date. Data research must verify individual claims against their attached sources. The validator reports fresh catalogue-key coverage (not a canonical database denominator), field/factor coverage and expiry dates.
+
+### Identity binding, loader, API, and UI contract
+
+- **Identity binding.** `catalogue/experience-identities.tsv` (`place_key	geo_entity_id`) maps each `place_key` 1:1 to a lowercase canonical `geo_entity.id` UUID.
+- **Automatic shard discovery.** `ExperienceCatalogueSource` discovers every `classpath*:catalogue/experience/*.tsv` and `classpath*:catalogue/experience-factors/*.tsv` shard automatically (requiring `anchors`), allowing parallel research batch PRs to drop profile-only, factor-only, or combined shards without editing Kotlin loader lists. Structured-only shards omit `catalogue/experience-i18n/<shard>/` altogether; if any local copy is needed, all seven `{de,en,es,fr,it,pl,pt}.properties` are required. Every `.properties` file is parsed with `Utf8Properties.parseStrict` and checked for 7-locale parity, key uniqueness across shards, non-empty values, and `<= 140` code points.
+- **Read API.** `GET /api/v1/places/{id}/experience` accepts `Accept-Language` and returns `ExperienceGuideDto` (DTOs in `shared/api/ExperienceApiModels.kt`, public catalogue data). Indexed `geo_entity` PK lookup returns `404` when the ID does not exist or is deleted/hidden, and `204 No Content` when the entity is not an `ACTIVE` `ATTRACTION`, has no seeded record, or has no non-stale content left. Stale factors drop their localized `detail` and set `stale = true`; a stale profile clears profile fields while keeping any fresh factors.
+- **Day-bound cache.** `ShippedExperienceCache` caches successful loads for the process lifetime and caches content validation errors only for the day seen so future-dated rows re-evaluate on later days; runtime/database errors are never cached.
+- **UI (TV-1038).** `PlaceExperienceCard` renders *Plan your visit* on `EntityDetailPage` for `ACTIVE` `ATTRACTION` cards using `EntitySection`, `FlowRow`, `StatIcons`, `TripventorySemanticColors`, non-color polarity markers (`+`, `•`, `!`), at most 4 visible factors by default behind a `48 dp` toggle, and collapsed sources behind a `48 dp` toggle. `TravelDataApi.experienceGuide` fails quietly so online-only guidance never blocks the place card.
+
+### Epistemic Tier E, provenance hierarchy, and global coverage
+
+- **Honest unknowns (Tier E).** Unknown or unverified fields stay empty (`null` or absent factor row); confirmed non-applicability can use `NOT_APPLICABLE`, and stale values retain a distinct stale flag. Never default or fabricate dates, fees, crowd levels, accessibility, or wildlife odds.
+- **Source hierarchy.** Prefer primary managing authorities first (official monument/park/museum operator, national tourism board or ministry, UNESCO WHC property pages). CC0 Wikidata structured metadata (`TV-1181`) may populate staging candidate worksheets only and is never auto-merged without primary source verification. No scraped copyrighted guide prose.
+- ****Global 95% coverage strategy & validator**.** `scripts/validate-experience-intelligence.py` validates shards, 7-locale parity, bounds, and freshness, and reports coverage by category and continent (`iso-territories.json` + `continents-m49.json`). Shipped foundation starts with the 10-attraction `anchors` shard (43 factor assignments, 153 reusable types, 7 centrally localized UI packs). Remaining rollout runs across disjoint shard lanes:
+  - Top Sights batches: `TV-1036` (1–60), `TV-1037` (61–120), `TV-1080`–`TV-1085` (121–480).
+  - Global diversity batches (non-European cultural, peaks, waterfalls/caves/deserts, national parks/wildlife/islands): `TV-1182`–`TV-1185`.
+  - Offline snapshot, Explore filters & map pills: `TV-1170`–`TV-1172`.
+  - Personal Experience Fit lens: `TV-1173`.
+  - Experience Variants & Smart Alternatives: `TV-1174`–`TV-1177`.
+  - Trip/Collection Seasonal Timing Assistant & Achievement prep hints: `TV-1178`–`TV-1179`.
+  - CI validator hook, CC0 bootstrap worksheets, and expiring-factor refreshes: `TV-1180`, `TV-1181`, `TV-1186`.
+
 
 ## Airport Knowledge Engine
 

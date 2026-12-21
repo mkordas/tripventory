@@ -28,7 +28,7 @@ has accepted a written waiver. `PENDING` is not a pass. TV-1070 records the evid
 These are optional for the first release. `scripts/tests/test_release_graph.py` reads this list: a ticket named here must not be in TV-1070's dependency closure, and a ticket in the closure must not be named here.
 
 - Live Moments (TV-1050–TV-1057, TV-1060–TV-1063, TV-1065, TV-1066). Target 1.1 unless the owner promotes it.
-- Experience Intelligence and its catalogue translation tool (TV-1035–TV-1038, TV-1079, TV-1080–TV-1085).
+- Experience Intelligence and its catalogue translation tool (TV-1035–TV-1038, TV-1079, TV-1080–TV-1085, TV-1170–TV-1186).
 - Airport Knowledge Engine, airport scores and Crown Jewels (TV-1040–TV-1042, TV-1044–TV-1049, TV-1086, TV-1096–TV-1098). The Airport Passport page itself is a release item under R6, because it fixes D13.
 - Re-scoring, the single published ranking and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091, TV-1093–TV-1095, TV-1101–TV-1134).
 - CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.

@@ -69,6 +69,7 @@ import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.visitGuide
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
@@ -105,7 +106,6 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
-    officialScore: io.tripventory.shared.api.PublishedSightScore? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -113,6 +113,7 @@ internal fun EntityDetailPage(
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var experienceGuide by remember(entityId) { mutableStateOf<io.tripventory.shared.api.ExperienceGuideDto?>(null) }
     var cachedPlace by remember(entityId, placeCatalogue) {
         mutableStateOf<io.tripventory.shared.api.PlaceSnapshotEntryDto?>(null)
     }
@@ -148,11 +149,23 @@ internal fun EntityDetailPage(
         loadFailed = false
         try {
             val loaded = api.entityDetail(entityId)
+            check(loaded == null || loaded.id == entityId) { "Unexpected entity detail identity" }
             entity = loaded; missing = loaded == null
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             loadFailed = true
+        }
+    }
+    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus) {
+        experienceGuide = null
+        val loaded = entity
+        if (loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
+            experienceGuide = cancellableRunCatching {
+                api.experienceGuide(entityId, strings.language.code)
+            }.getOrNull()
+        } else {
+            experienceGuide = null
         }
     }
 
@@ -385,6 +398,9 @@ internal fun EntityDetailPage(
                         if (!sideMap) locationMap(Modifier.fillMaxWidth(), false)
                     }
                 }
+                card.visitGuide(experienceGuide)?.let { guide ->
+                    PlaceExperienceCard(guide, score = card.publishedScore?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
+                }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
                 val children = (card.sightParts + card.children).distinctBy { it.id }
@@ -400,7 +416,7 @@ internal fun EntityDetailPage(
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
                 }
-                (officialScore ?: card.publishedScore)?.let { published ->
+                card.publishedScore?.let { published ->
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
                         {
                             Box(Modifier.testTag("sight-score-unranked-total")) { SightScoreBadge(published.score) }

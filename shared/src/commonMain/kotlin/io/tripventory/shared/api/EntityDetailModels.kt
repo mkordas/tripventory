@@ -108,3 +108,9 @@ data class SetMemberDto(val geoEntityId: String, val entityType: String, val nam
 /** One parent a check-in would also collect. [alreadyCollected] parents are not announced as new. */
 @Serializable
 data class EntityCascadeDto(val id: String, val entityType: String, val name: String, val alreadyCollected: Boolean)
+
+/** The card owns check-in and publishedScore. Neither a link nor a variant can retarget them. */
+fun EntityDetailDto.visitGuide(candidate: ExperienceGuideDto?): ExperienceGuideDto? =
+    candidate?.takeIf {
+        it.attractionId == id && entityType == "ATTRACTION" && lifecycleStatus == "ACTIVE" && it.hasFreshContent
+    }
