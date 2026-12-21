@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:505": {
-      "owner": "dot-owner-all-pr-0902-505",
-      "key": "pr:505",
-      "operation": "resolve-quality-finding",
-      "expectedHead": "b73e4ca2e13c12fd61dbe50872081c13416b304f",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:06:21.811Z",
-      "leaseUntil": "2026-12-21T08:26:21.811Z"
-    }
-  }
+  "leases": {}
 }
