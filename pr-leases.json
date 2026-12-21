@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:554": {
-      "owner": "direct-10-wrap-bench",
-      "key": "pr:554",
-      "operation": "Repeat exact baseline and candidate Wrapped E2E for conflicting measured timing",
-      "expectedHead": "d95eea70992b32a538ae9470fb01b978c13e2a17",
-      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "acquiredAt": "2026-12-21T22:30:34.227Z",
-      "leaseUntil": "2026-12-21T22:50:34.227Z"
-    }
-  }
+  "leases": {}
 }
