@@ -1,0 +1,568 @@
+package io.tripventory.shared.domain.analytics
+
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import io.tripventory.shared.domain.wrapped.WrappedRange
+import io.tripventory.shared.domain.wrapped.WrappedSpan
+
+enum class AnalyticsStatus { NEW, REVISITED, FIRST_UNKNOWN, POSSIBLE, ALL }
+
+enum class AnalyticsItemKind { COUNTRY, AIRPORT, CITY, UNESCO, SIGHT, FLIGHT }
+
+enum class AnalyticsUnknownReason { CROSSES_START, UNDATED_SOURCE }
+
+enum class AnalyticsCoverageState { COMPLETE, PARTIAL, UNAVAILABLE }
+
+data class AnalyticsCoverage(
+    val state: AnalyticsCoverageState,
+    val missingCount: Int,
+)
+
+data class AnalyticsKindSummary(
+    val kind: AnalyticsKind,
+    val inPeriod: Int,
+    val new: Int,
+    val revisited: Int,
+    val firstUnknown: Int,
+    val possible: Int,
+    val undatedOnly: Int,
+)
+
+data class AnalyticsContinents(
+    val inPeriod: Int,
+    val new: Int,
+)
+
+data class AnalyticsFlights(
+    val count: Int,
+    val dateOnly: Int,
+    val monthOnly: Int,
+    val yearOnly: Int,
+    val possible: Int,
+    val distanceKm: Long,
+    val distanceCoverage: AnalyticsCoverage,
+    val minutesInAir: Long,
+    val minutesCoverage: AnalyticsCoverage,
+    val possibleDuplicates: Int,
+)
+
+data class AnalyticsComparison(
+    val from: WrappedRange,
+    val to: WrappedRange,
+    val countries: Int,
+    val newCountries: Int,
+    val flights: Int,
+    val newAirports: Int,
+    val noEarlierRecords: Boolean,
+    val earlierRecordsStart: LocalDate? = null,
+    /** Current-year YTD only; never used to compute the same-date deltas. */
+    val earlierFullYear: AnalyticsYear? = null,
+)
+
+data class AnalyticsYear(
+    val year: Int,
+    val countries: Int,
+    val newCountries: Int,
+    val flights: Int,
+)
+
+data class AnalyticsSummary(
+    val period: AnalyticsPeriod,
+    val recordsStart: LocalDate?,
+    val kinds: List<AnalyticsKindSummary>,
+    val continents: AnalyticsContinents,
+    val flights: AnalyticsFlights,
+    val comparison: AnalyticsComparison?,
+    val byYear: List<AnalyticsYear>,
+)
+
+sealed interface AnalyticsItem {
+    val firstDay: LocalDate?
+    val sortId: String
+}
+
+data class AnalyticsEntityItem(
+    val entityId: String,
+    val kind: AnalyticsKind,
+    val status: AnalyticsStatus,
+    val stays: Int,
+    val staysAtLeast: Boolean,
+    val movements: Int?,
+    override val firstDay: LocalDate?,
+    val lastDay: LocalDate?,
+    val unknownReason: AnalyticsUnknownReason?,
+    val sourceRef: AnalyticsSource?,
+) : AnalyticsItem {
+    override val sortId: String = entityId
+}
+
+data class AnalyticsFlightItem(
+    val segmentId: String,
+    val status: AnalyticsStatus,
+    val departureSpan: WrappedSpan,
+    val datePrecision: AnalyticsDatePrecision,
+    val originAirportId: String,
+    val destinationAirportId: String,
+    val possibleDuplicate: Boolean,
+) : AnalyticsItem {
+    override val firstDay: LocalDate = departureSpan.start
+    override val sortId: String = segmentId
+}
+
+internal enum class Placement { INSIDE, CROSSING, OUTSIDE, UNDATED }
+
+/** Inclusive placement of one known interval. A missing bound is not a definite visit. */
+internal fun classifyPeriodPlacement(
+    start: LocalDate?,
+    end: LocalDate?,
+    from: LocalDate,
+    to: LocalDate,
+): Placement {
+    if (start == null || end == null) return Placement.UNDATED
+    return when {
+        start >= from && end <= to -> Placement.INSIDE
+        end >= from && start <= to -> Placement.CROSSING
+        else -> Placement.OUTSIDE
+    }
+}
+
+object TravelAnalytics {
+    fun summarize(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+        compare: Boolean = false,
+        today: LocalDate,
+    ): AnalyticsSummary {
+        val range = effectiveRange(facts, period)
+        val kindSummaries = AnalyticsKind.entries.map { kind ->
+            kindSummary(facts, kind, period, range)
+        }
+        val flightSummary = flightSummary(facts, range)
+        return AnalyticsSummary(
+            period = period,
+            recordsStart = recordsStart(facts),
+            kinds = kindSummaries,
+            continents = continentSummary(facts, range, period),
+            flights = flightSummary,
+            comparison = if (compare) comparison(facts, period, today) else null,
+            byYear = if (period is AnalyticsPeriod.Lifetime) byYear(facts) else emptyList(),
+        )
+    }
+
+    fun items(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+        kind: AnalyticsItemKind,
+        status: AnalyticsStatus,
+    ): List<AnalyticsItem> {
+        if (kind == AnalyticsItemKind.FLIGHT) {
+            val range = effectiveRange(facts, period)
+            val duplicateIds = possibleDuplicateSegmentIds(
+                facts.flights.filter { flight ->
+                    placement(flight.departureSpan, range, period is AnalyticsPeriod.Lifetime) == Placement.INSIDE
+                },
+            )
+            return facts.flights
+                .filter { flight ->
+                    val placement = placement(flight.departureSpan, range, period is AnalyticsPeriod.Lifetime)
+                    when (status) {
+                        AnalyticsStatus.ALL -> placement == Placement.INSIDE
+                        AnalyticsStatus.POSSIBLE -> placement == Placement.CROSSING
+                        else -> false
+                    }
+                }
+                .map { flight ->
+                    AnalyticsFlightItem(
+                        segmentId = flight.segmentId,
+                        status = if (status == AnalyticsStatus.POSSIBLE) {
+                            AnalyticsStatus.POSSIBLE
+                        } else {
+                            AnalyticsStatus.ALL
+                        },
+                        departureSpan = flight.departureSpan,
+                        datePrecision = flight.datePrecision,
+                        originAirportId = flight.originAirportId,
+                        destinationAirportId = flight.destinationAirportId,
+                        possibleDuplicate = flight.segmentId in duplicateIds,
+                    )
+                }
+                .sortedWith(compareBy({ it.firstDay }, { it.sortId }))
+        }
+
+        val range = effectiveRange(facts, period)
+        val evidenceKind = when (kind) {
+            AnalyticsItemKind.FLIGHT -> return emptyList()
+            AnalyticsItemKind.COUNTRY -> AnalyticsKind.COUNTRY
+            AnalyticsItemKind.AIRPORT -> AnalyticsKind.AIRPORT
+            AnalyticsItemKind.CITY -> AnalyticsKind.CITY
+            AnalyticsItemKind.UNESCO -> AnalyticsKind.UNESCO
+            AnalyticsItemKind.SIGHT -> AnalyticsKind.SIGHT
+        }
+        return facts.evidence
+            .filter { it.kind == evidenceKind }
+            .groupBy { it.entityId }
+            .mapNotNull { (entityId, evidence) ->
+                val entityStatus = status(evidence, range, period) ?: return@mapNotNull null
+                val requested = when (status) {
+                    AnalyticsStatus.ALL -> entityStatus != AnalyticsStatus.POSSIBLE
+                    AnalyticsStatus.POSSIBLE -> entityStatus == AnalyticsStatus.POSSIBLE
+                    else -> entityStatus == status
+                }
+                if (!requested) return@mapNotNull null
+                entityItem(entityId, evidenceKind, evidence, entityStatus, range, period)
+            }
+            .sortedWith(compareBy({ it.firstDay }, { it.sortId }))
+    }
+
+    fun items(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+        kind: AnalyticsKind,
+        status: AnalyticsStatus,
+    ): List<AnalyticsItem> = items(facts, period, AnalyticsItemKind.valueOf(kind.name), status)
+
+    private fun effectiveRange(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+    ): WrappedRange? = when (period) {
+        is AnalyticsPeriod.Through -> {
+            val firstYear = recordsStart(facts)?.year ?: period.year
+            period.copy(firstEvidenceYear = firstYear).range()
+        }
+        else -> period.range()
+    }
+
+    private fun placement(
+        span: WrappedSpan?,
+        range: WrappedRange?,
+        lifetime: Boolean,
+    ): Placement {
+        if (lifetime) {
+            return if (span == null) Placement.UNDATED else Placement.INSIDE
+        }
+        if (span == null) return Placement.UNDATED
+        val boundedRange = range ?: return Placement.OUTSIDE
+        return classifyPeriodPlacement(span.start, span.end, boundedRange.start, boundedRange.end)
+    }
+
+    private fun status(
+        evidence: List<AnalyticsEvidence>,
+        range: WrappedRange?,
+        period: AnalyticsPeriod,
+    ): AnalyticsStatus? {
+        if (period is AnalyticsPeriod.Lifetime) return AnalyticsStatus.ALL
+        return range?.let { boundedEntityStatus(evidence, it) }
+    }
+
+    /** Single classification for one entity over a bounded period, shared by Analytics and Explore. */
+    internal fun boundedEntityStatus(
+        evidence: List<AnalyticsEvidence>,
+        boundedRange: WrappedRange,
+    ): AnalyticsStatus? {
+        val inside = evidence.filter { placement(it.span, boundedRange, false) == Placement.INSIDE }
+        if (inside.isNotEmpty()) {
+            if (evidence.any { it.span != null && it.span.end < boundedRange.start }) {
+                return AnalyticsStatus.REVISITED
+            }
+            val insideSources = inside.map { it.source }.toSet()
+            val independentCrossing = evidence.any {
+                it.span != null &&
+                    it.span.start < boundedRange.start &&
+                    it.span.end >= boundedRange.start &&
+                    it.source !in insideSources
+            }
+            return if (independentCrossing) {
+                AnalyticsStatus.FIRST_UNKNOWN
+            } else {
+                AnalyticsStatus.NEW
+            }
+        }
+        if (evidence.any { placement(it.span, boundedRange, false) == Placement.CROSSING }) {
+            return AnalyticsStatus.POSSIBLE
+        }
+        return null
+    }
+
+    private fun kindSummary(
+        facts: AnalyticsFacts,
+        kind: AnalyticsKind,
+        period: AnalyticsPeriod,
+        range: WrappedRange?,
+    ): AnalyticsKindSummary {
+        val evidence = facts.evidence.filter { it.kind == kind }
+        val groups = evidence.groupBy { it.entityId }
+        val statuses = groups.values.mapNotNull { status(it, range, period) }
+        val undatedOnly = when (period) {
+            is AnalyticsPeriod.Lifetime,
+            is AnalyticsPeriod.Through,
+            -> groups.count { (_, values) -> values.all { it.span == null } }
+            else -> 0
+        }
+        return AnalyticsKindSummary(
+            kind = kind,
+            inPeriod = statuses.count { it != AnalyticsStatus.POSSIBLE },
+            new = statuses.count { it == AnalyticsStatus.NEW },
+            revisited = statuses.count { it == AnalyticsStatus.REVISITED },
+            firstUnknown = statuses.count { it == AnalyticsStatus.FIRST_UNKNOWN },
+            possible = statuses.count { it == AnalyticsStatus.POSSIBLE },
+            undatedOnly = undatedOnly,
+        )
+    }
+
+    private fun continentSummary(
+        facts: AnalyticsFacts,
+        range: WrappedRange?,
+        period: AnalyticsPeriod,
+    ): AnalyticsContinents {
+        val byContinent = facts.evidence
+            .asSequence()
+            .filter { it.kind == AnalyticsKind.COUNTRY }
+            .flatMap { item -> facts.continentsOf[item.entityId].orEmpty().asSequence().map { it to item } }
+            .groupBy({ it.first }, { it.second })
+            .values
+        val inPeriod = byContinent.count { values ->
+            period is AnalyticsPeriod.Lifetime || values.any { placement(it.span, range, false) == Placement.INSIDE }
+        }
+        val new = byContinent.count { values -> status(values, range, period) == AnalyticsStatus.NEW }
+        return AnalyticsContinents(inPeriod = inPeriod, new = new)
+    }
+
+    private fun flightSummary(
+        facts: AnalyticsFacts,
+        range: WrappedRange?,
+    ): AnalyticsFlights {
+        val inside = facts.flights.filter {
+            placement(it.departureSpan, range, range == null) == Placement.INSIDE
+        }
+        val possible = facts.flights.count {
+            placement(it.departureSpan, range, false) == Placement.CROSSING
+        }
+        val distanceMissing = inside.count { it.distanceKm == null }
+        val timedMinutes = inside
+            .filter { it.datePrecision == AnalyticsDatePrecision.EXACT_INSTANT }
+            .mapNotNull { it.airMinutes }
+        val minutesMissing = inside.count {
+            it.datePrecision != AnalyticsDatePrecision.EXACT_INSTANT || it.airMinutes == null
+        }
+        return AnalyticsFlights(
+            count = inside.size,
+            dateOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.DATE_ONLY },
+            monthOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.MONTH },
+            yearOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.YEAR },
+            possible = possible,
+            distanceKm = inside.sumOf { it.distanceKm?.toLong() ?: 0L },
+            distanceCoverage = coverage(distanceMissing, inside.size),
+            minutesInAir = timedMinutes.sumOf { it.toLong() },
+            minutesCoverage = coverage(minutesMissing, inside.size),
+            possibleDuplicates = possibleDuplicateCount(inside),
+        )
+    }
+
+    private fun coverage(missingCount: Int, total: Int): AnalyticsCoverage = AnalyticsCoverage(
+        state = when (missingCount) {
+            0 -> AnalyticsCoverageState.COMPLETE
+            total -> AnalyticsCoverageState.UNAVAILABLE
+            else -> AnalyticsCoverageState.PARTIAL
+        },
+        missingCount = missingCount,
+    )
+
+    private fun possibleDuplicateCount(
+        flights: List<AnalyticsFlight>,
+    ): Int {
+        return duplicateGroups(flights).values.sumOf { it.size * (it.size - 1) / 2 }
+    }
+
+    private fun possibleDuplicateSegmentIds(
+        flights: List<AnalyticsFlight>,
+    ): Set<String> {
+        return duplicateGroups(flights).values.flatten().map { it.segmentId }.toSet()
+    }
+
+    private fun duplicateGroups(
+        flights: List<AnalyticsFlight>,
+    ): Map<Pair<Triple<String, String, String?>, LocalDate>, List<AnalyticsFlight>> {
+        return flights
+            .filter { flight ->
+                flight.flightNumber != null &&
+                    flight.departureSpan.start == flight.departureSpan.end
+            }
+            .groupBy {
+                Pair(
+                    Triple(it.originAirportId, it.destinationAirportId, it.flightNumber),
+                    it.departureSpan.start,
+                )
+            }
+            .filterValues { it.size > 1 }
+    }
+
+    private fun comparison(
+        facts: AnalyticsFacts,
+        period: AnalyticsPeriod,
+        today: LocalDate,
+    ): AnalyticsComparison? {
+        val ranges = when (period) {
+            is AnalyticsPeriod.Year -> {
+                if (period.year == today.year) {
+                    val earlierToday = today.plus(-1, DateTimeUnit.YEAR)
+                    WrappedRange(LocalDate(period.year, 1, 1), today) to
+                        WrappedRange(LocalDate(period.year - 1, 1, 1), earlierToday)
+                } else {
+                    AnalyticsPeriod.Year(period.year).range() to
+                        AnalyticsPeriod.Year(period.year - 1).range()
+                }
+            }
+            is AnalyticsPeriod.Month -> {
+                AnalyticsPeriod.Month(period.year, period.month).range() to
+                    AnalyticsPeriod.Month(period.year - 1, period.month).range()
+            }
+            else -> return null
+        }
+        val currentRange = ranges.first
+        val earlierRange = ranges.second
+        val recordsStart = recordsStart(facts)
+        val hasEarlierRecords = recordsStart != null && recordsStart <= earlierRange.end
+        val earlierRecordsStart = recordsStart?.takeIf { it >= earlierRange.start && it <= earlierRange.end }
+        val earlierFullYear = if (period is AnalyticsPeriod.Year && period.year == today.year &&
+            recordsStart != null && recordsStart.year <= earlierRange.start.year
+        ) yearSummary(facts, earlierRange.start.year) else null
+        if (!hasEarlierRecords) {
+            return AnalyticsComparison(
+                from = currentRange,
+                to = earlierRange,
+                countries = 0,
+                newCountries = 0,
+                flights = 0,
+                newAirports = 0,
+                noEarlierRecords = true,
+                earlierFullYear = earlierFullYear,
+            )
+        }
+        return AnalyticsComparison(
+            from = currentRange,
+            to = earlierRange,
+            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, currentRange) -
+                inPeriodCount(facts, AnalyticsKind.COUNTRY, earlierRange),
+            newCountries = newCount(facts, AnalyticsKind.COUNTRY, currentRange) -
+                newCount(facts, AnalyticsKind.COUNTRY, earlierRange),
+            flights = flightCount(facts, currentRange) - flightCount(facts, earlierRange),
+            newAirports = newCount(facts, AnalyticsKind.AIRPORT, currentRange) -
+                newCount(facts, AnalyticsKind.AIRPORT, earlierRange),
+            noEarlierRecords = false,
+            earlierRecordsStart = earlierRecordsStart,
+            earlierFullYear = earlierFullYear,
+        )
+    }
+
+    private fun flightCount(facts: AnalyticsFacts, range: WrappedRange): Int =
+        facts.flights.count { placement(it.departureSpan, range, false) == Placement.INSIDE }
+
+    private fun inPeriodCount(
+        facts: AnalyticsFacts,
+        kind: AnalyticsKind,
+        range: WrappedRange,
+    ): Int = facts.evidence
+        .filter { it.kind == kind }
+        .groupBy { it.entityId }
+        .count { (_, values) ->
+            values.any { placement(it.span, range, false) == Placement.INSIDE }
+        }
+
+    private fun newCount(
+        facts: AnalyticsFacts,
+        kind: AnalyticsKind,
+        range: WrappedRange,
+    ): Int = facts.evidence
+        .filter { it.kind == kind }
+        .groupBy { it.entityId }
+        .count { (_, values) ->
+            status(values, range, AnalyticsPeriod.Range(range.start, range.end)) == AnalyticsStatus.NEW
+        }
+
+    private fun byYear(facts: AnalyticsFacts): List<AnalyticsYear> {
+        val years = buildSet {
+            facts.evidence.forEach { evidence -> evidence.span?.let { add(it.start.year); add(it.end.year) } }
+            facts.flights.forEach { flight ->
+                add(flight.departureSpan.start.year)
+                add(flight.departureSpan.end.year)
+            }
+        }
+        return years.sorted().map { yearSummary(facts, it) }
+    }
+
+    private fun yearSummary(facts: AnalyticsFacts, year: Int): AnalyticsYear {
+        val range = AnalyticsPeriod.Year(year).range()
+        return AnalyticsYear(
+            year = year,
+            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, range),
+            newCountries = newCount(facts, AnalyticsKind.COUNTRY, range),
+            flights = flightCount(facts, range),
+        )
+    }
+
+    private fun entityItem(
+        entityId: String,
+        kind: AnalyticsKind,
+        evidence: List<AnalyticsEvidence>,
+        entityStatus: AnalyticsStatus,
+        range: WrappedRange?,
+        period: AnalyticsPeriod,
+    ): AnalyticsEntityItem {
+        val inside = evidence.filter { placement(it.span, range, period is AnalyticsPeriod.Lifetime) == Placement.INSIDE }
+        val crossing = evidence.filter { placement(it.span, range, period is AnalyticsPeriod.Lifetime) == Placement.CROSSING }
+        val selected = when {
+            period is AnalyticsPeriod.Lifetime -> evidence
+            inside.isNotEmpty() -> inside
+            crossing.isNotEmpty() -> crossing
+            else -> evidence
+        }
+        val datedSelected = selected.mapNotNull { it.span }
+        val exactDays = inside.filter { it.exactDays }.mapNotNull { it.span }
+        val coarse = inside.filter { it.span != null && !it.exactDays }
+        val movements = if (kind == AnalyticsKind.AIRPORT) inside.size else null
+        return AnalyticsEntityItem(
+            entityId = entityId,
+            kind = kind,
+            status = entityStatus,
+            stays = exactDayRuns(exactDays) + coarse.size,
+            staysAtLeast = coarse.isNotEmpty(),
+            movements = movements,
+            firstDay = datedSelected.minOfOrNull { it.start },
+            lastDay = datedSelected.maxOfOrNull { it.end },
+            unknownReason = when {
+                entityStatus == AnalyticsStatus.FIRST_UNKNOWN -> AnalyticsUnknownReason.CROSSES_START
+                entityStatus == AnalyticsStatus.NEW && evidence.any { it.span == null } ->
+                    AnalyticsUnknownReason.UNDATED_SOURCE
+                else -> null
+            },
+            sourceRef = selected.minWithOrNull(
+                compareBy<AnalyticsEvidence> { it.span?.start ?: LocalDate(9999, 12, 31) }
+                    .thenBy { it.source.kind }
+                    .thenBy { it.source.id },
+            )?.source,
+        )
+    }
+
+    private fun exactDayRuns(spans: List<WrappedSpan>): Int {
+        if (spans.isEmpty()) return 0
+        val sorted = spans.sortedBy { it.start }
+        var runs = 1
+        var currentEnd = sorted.first().end
+        sorted.drop(1).forEach { span ->
+            if (span.start > currentEnd.plus(1, DateTimeUnit.DAY)) {
+                runs++
+                currentEnd = span.end
+            } else if (span.end > currentEnd) {
+                currentEnd = span.end
+            }
+        }
+        return runs
+    }
+
+    private fun recordsStart(facts: AnalyticsFacts): LocalDate? {
+        val evidenceStart = facts.evidence.mapNotNull { it.span?.start }.minOrNull()
+        val flightStart = facts.flights.map { it.departureSpan.start }.minOrNull()
+        return listOfNotNull(evidenceStart, flightStart).minOrNull()
+    }
+}

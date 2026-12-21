@@ -112,7 +112,11 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
             assertTrue(validating.request().headers().any { (name, value) ->
                 name.equals("if-none-match", ignoreCase = true) && value.isNotBlank()
             }, "The slow validation must be conditional on persisted state, not a cold cache")
-            page.locator("#explore-actions-$id").waitFor()
+            val actions = page.locator("#explore-actions-$id")
+            actions.waitFor()
+            // Bring the action panel into view while live validation is still held.
+            // A lazy/off-screen container must not determine whether Retry is observable.
+            actions.scrollComposeInMainList()
             assertEquals(0, historyCount, "Loaded cached controls must not issue a request with the cached revision")
             assertEquals(0, page.locator("#entity-history-retry").count(), "Waiting for live validation is not a failure")
             // Observe the actual conditional response before looking for a failure in the history UI.
@@ -129,7 +133,16 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
             assertEquals(1, historyCount, "Exactly one history request follows live validation")
             assertEquals(0, prematureHistory, "No history request may start before live validation")
             val retry = page.locator("#entity-history-retry")
-            retry.waitFor()
+            try {
+                retry.waitFor()
+            } catch (timeout: com.microsoft.playwright.TimeoutError) {
+                val actionsVisible = actions.isVisible
+                throw AssertionError(
+                    "Explore Retry missing after HTTP 503; actionsVisible=$actionsVisible, " +
+                        "retryNodes=${retry.count()}, stateRequests=$stateCount, historyRequests=$historyCount",
+                    timeout,
+                )
+            }
             val error = checkNotNull(injectedError)
             assertTrue(serverErrorResponses.remove(error))
             consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")

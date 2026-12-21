@@ -5,6 +5,7 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitDateRange
+import io.tripventory.visits.domain.GpsAutomaticReceipt
 import io.tripventory.visits.domain.VisitEpisode
 import io.tripventory.visits.domain.VisitSource
 import org.springframework.jdbc.core.JdbcTemplate
@@ -23,7 +24,8 @@ data class CreateVisitCommand(
     val notes: String? = null,
     val source: VisitSource = VisitSource.MANUAL_USER,
     val countryGeoEntityIds: List<UUID>? = null,
-    val firstVisitOnly: Boolean = false
+    val firstVisitOnly: Boolean = false,
+    val autoVisitReceipt: GpsAutomaticReceipt? = null,
 )
 
 data class UpdateVisitCommand(
@@ -38,9 +40,20 @@ data class UpdateVisitCommand(
 )
 
 @Service
-class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLock: io.tripventory.common.UserTimelineLock) {
+class VisitEpisodeService(
+    private val jdbc: JdbcTemplate,
+    private val timelineLock: io.tripventory.common.UserTimelineLock,
+    private val autoVisits: AutoVisitCommitService,
+) {
     @Transactional
     fun create(userId: UUID, command: CreateVisitCommand): VisitEpisode {
+        if (command.source == VisitSource.GPS_AUTOMATIC) {
+            return createGpsAutomatic(userId, command)
+        }
+        return createDirect(userId, command)
+    }
+
+    private fun createDirect(userId: UUID, command: CreateVisitCommand): VisitEpisode {
         val (start, end) = VisitDateRange.normalize(command.precision, command.startsOn, command.endsOn)
         require(command.notes == null || command.notes.length <= 2000) { "Visit notes are too long" }
         // Serialize visit creation per user so a stay-group/entity retry cannot race its unique index.
@@ -50,6 +63,11 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
             throw io.tripventory.common.ConflictException(
                 "Countries are counted from your flights and trips. Turn on marking countries by hand in your profile settings to add one directly."
             )
+        }
+        if (command.source == VisitSource.MANUAL_USER && command.stayGroupId == null && !command.firstVisitOnly &&
+            liveVisitSource(userId, command.geoEntityId) != null
+        ) {
+            throw ConflictException("This place is already in your history. Nothing was changed.")
         }
         // A Memory Hunt confirmation only adds a first visit, serialized with ordinary visits by the lock above. An existing
         // live direct episode is returned for an identical retry and rejected (409) for a different one; it is never overwritten.
@@ -158,6 +176,9 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
     fun softDelete(userId: UUID, id: UUID) {
         timelineLock.lockIfExists(userId)
         val visit = findOne(userId, id)
+        if (visit.source == VisitSource.GPS_AUTOMATIC) {
+            autoVisits.recordSuppression(userId, visit.geoEntityId, "AUTOMATIC_UNDO", visit.id)
+        }
         jdbc.update(
             """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
                       updated_at = now(), row_version = row_version + 1
@@ -260,6 +281,45 @@ class VisitEpisodeService(private val jdbc: JdbcTemplate, private val timelineLo
         start == end -> VisitDatePrecision.EXACT_DAY
         else -> VisitDatePrecision.DATE_RANGE
     }
+
+    private fun createGpsAutomatic(userId: UUID, command: CreateVisitCommand): VisitEpisode {
+        val receipt = requireNotNull(command.autoVisitReceipt) { "GPS_AUTOMATIC visits require a coordinate-free receipt" }
+        require(command.precision == VisitDatePrecision.EXACT_DAY) { "GPS_AUTOMATIC visits use EXACT_DAY precision" }
+        timelineLock.lockIfExists(userId)
+        autoVisits.findVisitIdByDetection(userId, receipt.detectionId)?.let { return findOne(userId, it) }
+        if (autoVisits.suppressionBlocks(userId, command.geoEntityId)) {
+            throw ConflictException("Automatic visits to this place are suppressed until you reset them in settings.")
+        }
+        autoVisits.validateReceipt(userId, command.geoEntityId, receipt)
+        val day = receipt.localDate
+        when (val existingSource = liveVisitSource(userId, command.geoEntityId)) {
+            VisitSource.MANUAL_USER ->
+                throw ConflictException("A manual visit to this place already exists. Automatic detection cannot replace it.")
+            null -> Unit
+            else -> throw ConflictException("This place is already in your history. Nothing was changed.")
+        }
+        val created = createDirect(
+            userId,
+            command.copy(
+                source = VisitSource.GPS_AUTOMATIC,
+                precision = VisitDatePrecision.EXACT_DAY,
+                startsOn = day,
+                endsOn = day,
+                autoVisitReceipt = null,
+            )
+        )
+        autoVisits.persistReceipt(userId, created.id, command.geoEntityId, receipt)
+        return findOne(userId, created.id)
+    }
+
+    private fun liveVisitSource(userId: UUID, geoEntityId: UUID): VisitSource? = jdbc.query(
+        """SELECT v.source FROM visit_episode v
+             WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.source <> 'DERIVED_PROPAGATION'
+               AND EXISTS (SELECT 1 FROM activity a WHERE a.id = v.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')
+             ORDER BY v.created_at, v.id LIMIT 1""".trimIndent(),
+        { rs, _ -> VisitSource.valueOf(rs.getString(1)) },
+        userId, geoEntityId,
+    ).firstOrNull()
 
     private fun mapEpisode(rs: java.sql.ResultSet) = VisitEpisode(
         rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java),
