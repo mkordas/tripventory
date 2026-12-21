@@ -645,8 +645,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             val registration = page.locator("#flight-detail-aircraft-registration")
             assertThat(registration).containsText("D-AIZX")
-            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
-                .clickComposeInMainList()
+            val copyRegistration = registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
+            holdCopyCode(copyRegistration, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
             assertThat(registration.getByLabel("Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true))).isVisible()
             captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone",
