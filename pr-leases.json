@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:695": {
-      "owner": "dot-polish-0941-695",
-      "key": "pr:695",
-      "operation": "resolve-test-conflict",
-      "expectedHead": "415209b0b77c24fc7ad0da5594f79fa163e24711",
-      "baseHead": "c7fe0d1a691bab488785e1a5fea3981363b2dbd2",
-      "acquiredAt": "2026-12-21T08:45:57.101Z",
-      "leaseUntil": "2026-12-21T09:05:57.101Z"
-    }
-  }
+  "leases": {}
 }
