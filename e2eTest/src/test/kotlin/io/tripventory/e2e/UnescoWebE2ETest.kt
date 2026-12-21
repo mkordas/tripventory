@@ -569,7 +569,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 val expandRadius = page.locator("#explore-around-next-radius")
                 val initialRadius = page.locator("#explore-around-radius-0")
                 val expandedRadius = page.locator("#explore-around-radius-1")
-                assertThat(expandRadius).hasText("Try 25 km")
+                assertThat(expandRadius).hasText("No places here — try 25 km")
                 assertThat(initialRadius).hasAttribute("aria-selected", "true")
                 expandRadius.tapCompose(bottomInset = 152.0)
                 assertThat(expandedRadius).hasAttribute("aria-selected", "true")
