@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:preview-polish-city-names": {
-      "owner": "preview-polish-cities-dot",
-      "key": "new:preview-polish-city-names",
-      "operation": "fix(preview): localize demo trip cities in Polish",
-      "expectedHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "acquiredAt": "2026-12-21T22:28:36.970Z",
-      "leaseUntil": "2026-12-21T22:48:36.970Z"
-    }
-  }
+  "leases": {}
 }
