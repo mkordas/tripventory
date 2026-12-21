@@ -3,6 +3,7 @@
 # 1. docs/agent/CONTEXT_DIGEST.md mentions the highest TV-xxx id in NEXT_BACKLOG.md.
 # 2. No duplicate Flyway migration numeric versions (including segmented versions) exist in backend/src/main/resources/db/migration/.
 # 3. scripts/backlog-item.sh passes its parallel-routing self-test.
+# 4. Synthetic privacy scanner unit tests (the PR observation runs separately).
 set -eu
 case "${1:-}" in
   "") [[ $# -eq 0 ]] || exit 2 ;;
@@ -57,3 +58,5 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
 # The model outcome report parses claim metadata and the guide's price table without the network.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py
+
+python3 -m unittest discover -s "$root/scripts/tests" -p test_privacy_scan.py
