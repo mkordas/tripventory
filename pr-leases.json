@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "dot-backlog-20261221T163800Z",
-      "key": "new:backlog-readiness",
-      "operation": "Create draft correcting TV-821 backend-only merge receipt",
-      "expectedHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
-      "baseHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
-      "acquiredAt": "2026-12-21T16:40:27.288Z",
-      "leaseUntil": "2026-12-21T17:00:27.288Z"
-    }
-  }
+  "leases": {}
 }
