@@ -198,6 +198,7 @@ class ExperienceCatalogue private constructor(
         }
 
         private fun requireLocaleParityAndCaps(shard: String, locales: Map<String, Map<String, String>>): Set<String> {
+            if (locales.isEmpty()) return emptySet() // Structured-only shards need no localized files.
             val reference = requireNotNull(locales["en"]) { "$shard: en.properties is missing" }
             val expectedLocales = SHIPPED_LOCALES.toSet()
             require(locales.keys == expectedLocales) { "$shard: locale set ${locales.keys} must equal $expectedLocales" }
@@ -419,16 +420,15 @@ class ExperienceCatalogue private constructor(
                 }
             }
             return try {
-                fun text(path: String): String = read(path) ?: throw ExperienceContentException("Missing $path")
                 val inputs = orderedShards.map { shard ->
                     val profilesRaw = read("catalogue/experience/$shard.tsv")
                     val factorsRaw = read("catalogue/experience-factors/$shard.tsv")
                     if (profilesRaw == null && factorsRaw == null) {
                         throw ExperienceContentException("Missing catalogue/experience/$shard.tsv")
                     }
-                    val locales = SHIPPED_LOCALES.associateWith { locale ->
-                        Utf8Properties.parseStrict(text("catalogue/experience-i18n/$shard/$locale.properties"))
-                    }
+                    val locales = SHIPPED_LOCALES.mapNotNull { locale ->
+                        read("catalogue/experience-i18n/$shard/$locale.properties")?.let { locale to Utf8Properties.parseStrict(it) }
+                    }.toMap()
                     ExperienceShardInput(
                         name = shard,
                         profilesTsv = profilesRaw ?: PROFILE_HEADER,

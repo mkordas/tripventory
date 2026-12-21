@@ -10,6 +10,16 @@ import io.tripventory.shared.api.VisitTimeOfDay
 /** Localization keys for Place Experience Intelligence (`experience.*` in every locale pack). */
 object UiTextExperience {
     const val TITLE = "experience.title"
+    const val EXPANDED = "experience.expanded"
+    const val COLLAPSED = "experience.collapsed"
+    const val CALENDAR_COUNTS = "experience.calendar_counts"
+    const val CALENDAR_EMPTY = "experience.calendar_empty"
+    const val SEASON_CHART = "experience.season_chart"
+    const val SEASON_UNRATED = "experience.season_unrated"
+    const val DAYPART_CHART = "experience.daypart_chart"
+    const val LOCAL_NOTES = "experience.local_notes"
+    const val SEVERITY_PREFIX = "experience.severity_prefix"
+    const val PERSONAL_FIT_EMPTY = "experience.personal_fit_empty"
     const val SCORE_INTRINSIC = "experience.score_intrinsic"
     const val SCORE_REALISTIC = "experience.score_realistic"
     const val SCORE_REALITY_SPLIT = "experience.score_reality_split"

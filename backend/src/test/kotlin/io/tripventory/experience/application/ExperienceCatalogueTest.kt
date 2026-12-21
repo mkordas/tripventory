@@ -49,7 +49,7 @@ class ExperienceCatalogueTest {
         val future = LocalDate.of(2027, 5, 1)
         val guide = requireNotNull(source.buildGuide(acropolis, "en", future))
         assertFalse(guide.stale)
-        val reno = guide.factors.first { it.code == ExperienceFactorCode.RENOVATION_CLOSURE }
+        val reno = guide.factors.first { it.code == ExperienceFactorCode.SCAFFOLDING }
         assertTrue(reno.stale)
         assertNull(reno.detail)
         // The profile itself is stale and 60m altitude factor on Matterhorn stays fresh.
@@ -107,6 +107,20 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `structured-only shard needs no locale packs and rejects prose keys`() {
+        val raw = shard(
+            profiles = ExperienceCatalogue.PROFILE_HEADER + "\ncurated:alpha\t4-5\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\t\t\t\thttps://example.org/a\t2026-12-01\n",
+            factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tGUIDE_REQUIRED\tCONDITION\tHIGH\t\thttps://example.org/a\t2026-12-01\tPRESENT\t\n",
+            localePacks = emptyMap(),
+        )
+        val catalogue = ExperienceCatalogue.parse(listOf(raw), { it == "curated:alpha" }, today)
+        assertEquals(ExperienceFactorCode.GUIDE_REQUIRED, catalogue.factorsOf("curated:alpha").single().code)
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(localePacks = emptyMap())), { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
     fun `extended factor schema parses explicit state and amount`() {
         val catalogue = ExperienceCatalogue.parse(listOf(shard(factors =
             ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:EUR:2\n"
@@ -158,11 +172,10 @@ class ExperienceCatalogueTest {
             "catalogue/experience-factors/anchors.tsv" to "${ExperienceCatalogue.FACTOR_HEADER}\n" +
                 "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
             "catalogue/experience/extra.tsv" to "${ExperienceCatalogue.PROFILE_HEADER}\n" +
-                "curated:beta\t6-8\t\tMORNING\t30-60\tSEASONAL\tWORTH_A_STOP\tsig.b\t\t\thttps://example.org/b\t2026-12-01\n",
+                "curated:beta\t6-8\t\tMORNING\t30-60\tSEASONAL\tWORTH_A_STOP\t\t\thttps://example.org/b\t2026-12-01\n",
         )
         ExperienceCatalogue.SHIPPED_LOCALES.forEach { loc ->
             resources["catalogue/experience-i18n/anchors/$loc.properties"] = "sig.a=Sig $loc\nfac.a=Fac $loc\n"
-            resources["catalogue/experience-i18n/extra/$loc.properties"] = "sig.b=Extra $loc\n"
         }
 
         val loaded = ExperienceCatalogue.loadShipped(

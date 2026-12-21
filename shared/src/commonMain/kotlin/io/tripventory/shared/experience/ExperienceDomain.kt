@@ -93,7 +93,7 @@ fun ExperienceGuideDto.toCompactSummary(): ExperienceSummaryDto? {
     val fresh = freshFactors()
     val bestMask = if (stale) 0 else MonthWindow.toBitmask(bestMonths)
     val avoidMask = if (stale) 0 else MonthWindow.toBitmask(avoidMonths)
-    val crowd = fresh.firstOrNull { it.code == ExperienceFactorCode.CROWD_PRESSURE }
+    val crowd = fresh.firstOrNull { it.code == ExperienceFactorCode.CROWD_PRESSURE || it.code == ExperienceFactorCode.PERSISTENT_CROWDS }
     val reservation = fresh.firstOrNull { it.code == ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED }
     val mobility = fresh.firstOrNull { it.code == ExperienceFactorCode.STEP_FREE_ACCESS }
     fun explicit(factor: ExperienceFactorDto?): Boolean? = when (factor?.factState) {
@@ -129,6 +129,27 @@ enum class TravelerInterestPreset(
     SPECTACLE_FIRST(
         rawImportance = listOf(50, 20, 10, 12, 8),
         relevantFactors = setOf(
+            ExperienceFactorCode.PHOTO_ALLOWED,
+            ExperienceFactorCode.PHOTO_PROHIBITED_CORE,
+            ExperienceFactorCode.VIDEO_ALLOWED,
+            ExperienceFactorCode.PHOTO_PROHIBITED,
+            ExperienceFactorCode.PHOTO_RESTRICTED,
+            ExperienceFactorCode.VIDEO_PROHIBITED,
+            ExperienceFactorCode.DRONE_PROHIBITED,
+            ExperienceFactorCode.TRIPOD_PROHIBITED,
+            ExperienceFactorCode.FLASH_PROHIBITED,
+            ExperienceFactorCode.PRO_EQUIPMENT_RESTRICTED,
+            ExperienceFactorCode.GLASS_REFLECTIONS,
+            ExperienceFactorCode.VIEW_OBSTRUCTION,
+            ExperienceFactorCode.CLOUD_RISK,
+            ExperienceFactorCode.FOG_RISK,
+            ExperienceFactorCode.RAIN_RISK,
+            ExperienceFactorCode.WIND_RISK,
+            ExperienceFactorCode.WEATHER_SENSITIVE,
+            ExperienceFactorCode.WATER_SPRAY,
+            ExperienceFactorCode.POOR_LIGHTING,
+            ExperienceFactorCode.DISTANT_VIEW,
+            ExperienceFactorCode.VISUAL_CLUTTER,
             ExperienceFactorCode.LIGHT_TIMING_SENSITIVITY,
             ExperienceFactorCode.WEATHER_VISIBILITY,
             ExperienceFactorCode.PHOTO_DRONE_POLICY,
@@ -141,6 +162,13 @@ enum class TravelerInterestPreset(
     RARE_AND_UNIQUE(
         rawImportance = listOf(20, 50, 15, 10, 5),
         relevantFactors = setOf(
+            ExperienceFactorCode.BLOOM_DEPENDENT,
+            ExperienceFactorCode.SNOW_DEPENDENT,
+            ExperienceFactorCode.FALL_COLOR_DEPENDENT,
+            ExperienceFactorCode.TIDE_DEPENDENT,
+            ExperienceFactorCode.REPLICA,
+            ExperienceFactorCode.STAGED_SHOW,
+            ExperienceFactorCode.PARTIAL_RENOVATION,
             ExperienceFactorCode.AUTHENTICITY_INTEGRITY,
             ExperienceFactorCode.WILDLIFE_PROBABILITY,
             ExperienceFactorCode.SEASONAL_VARIABILITY,
@@ -149,6 +177,14 @@ enum class TravelerInterestPreset(
     DEEP_STORY(
         rawImportance = listOf(12, 18, 50, 10, 10),
         relevantFactors = setOf(
+            ExperienceFactorCode.GUIDE_REQUIRED,
+            ExperienceFactorCode.GUIDE_OPTIONAL,
+            ExperienceFactorCode.GUIDE_EXCELLENT,
+            ExperienceFactorCode.AUDIOGUIDE_INCLUDED,
+            ExperienceFactorCode.RUSHED_GUIDE,
+            ExperienceFactorCode.FIXED_ROUTE,
+            ExperienceFactorCode.NO_FREE_ROAM,
+            ExperienceFactorCode.CORE_ACCESS_RESTRICTED,
             ExperienceFactorCode.INTERPRETATION_QUALITY,
             ExperienceFactorCode.GUIDE_POLICY,
             ExperienceFactorCode.AUTHENTICITY_INTEGRITY,
@@ -157,6 +193,17 @@ enum class TravelerInterestPreset(
     CALM_ATMOSPHERE(
         rawImportance = listOf(15, 15, 10, 45, 15),
         relevantFactors = setOf(
+            ExperienceFactorCode.PERSISTENT_CROWDS,
+            ExperienceFactorCode.MIDDAY_CROWDS,
+            ExperienceFactorCode.QUIET_HOUR_WINDOW,
+            ExperienceFactorCode.QUIET_ATMOSPHERE,
+            ExperienceFactorCode.PHOTO_QUEUE,
+            ExperienceFactorCode.NO_PRIVACY,
+            ExperienceFactorCode.LITTER,
+            ExperienceFactorCode.BAD_ODOR,
+            ExperienceFactorCode.TRAFFIC_NOISE,
+            ExperienceFactorCode.AGGRESSIVE_TOUTS,
+            ExperienceFactorCode.OVERCOMMERCIALIZED,
             ExperienceFactorCode.CROWD_PRESSURE,
             ExperienceFactorCode.COMMERCIALIZATION_TOUTS,
             ExperienceFactorCode.CLEANLINESS_AND_NOISE,
@@ -167,6 +214,34 @@ enum class TravelerInterestPreset(
     SMOOTH_LOGISTICS(
         rawImportance = listOf(15, 10, 10, 20, 45),
         relevantFactors = setOf(
+            ExperienceFactorCode.TIMED_ENTRY_REQUIRED,
+            ExperienceFactorCode.TICKETS_SELL_OUT,
+            ExperienceFactorCode.LIFT_BOOKING_OPENS_AHEAD,
+            ExperienceFactorCode.STAIRS_BOOKING_OPENS_AHEAD,
+            ExperienceFactorCode.BOOKING_LEAD_TIME,
+            ExperienceFactorCode.TICKET_LOTTERY,
+            ExperienceFactorCode.FREE_ENTRY,
+            ExperienceFactorCode.GUIDE_COST,
+            ExperienceFactorCode.TRANSPORT_COST,
+            ExperienceFactorCode.PARKING_COST,
+            ExperienceFactorCode.PAID_EXTRAS,
+            ExperienceFactorCode.TOURIST_PRICING,
+            ExperienceFactorCode.DYNAMIC_PRICING,
+            ExperienceFactorCode.HIDDEN_FEES,
+            ExperienceFactorCode.POOR_VALUE,
+            ExperienceFactorCode.FRIDAY_CLOSURE,
+            ExperienceFactorCode.SHORT_OPENING_HOURS,
+            ExperienceFactorCode.SEASONAL_CLOSURE,
+            ExperienceFactorCode.UNPREDICTABLE_CLOSURE,
+            ExperienceFactorCode.ID_REQUIRED,
+            ExperienceFactorCode.REMOTE_LOCATION,
+            ExperienceFactorCode.ROUGH_ROAD,
+            ExperienceFactorCode.NO_PUBLIC_TRANSPORT,
+            ExperienceFactorCode.RAIL_ACCESS,
+            ExperienceFactorCode.FREE_SHUTTLE,
+            ExperienceFactorCode.CAR_FREE_ZONE,
+            ExperienceFactorCode.DIFFICULT_PARKING,
+            ExperienceFactorCode.LONG_TRANSFER,
             ExperienceFactorCode.RESERVATION_DEMAND,
             ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED,
             ExperienceFactorCode.QUEUE_TIME,
@@ -179,6 +254,22 @@ enum class TravelerInterestPreset(
     EASY_ACCESS(
         rawImportance = listOf(20, 10, 10, 15, 45),
         relevantFactors = setOf(
+            ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS,
+            ExperienceFactorCode.PARTIAL_ACCESS,
+            ExperienceFactorCode.EXTERIOR_ONLY,
+            ExperienceFactorCode.CORE_ACCESS_RESTRICTED,
+            ExperienceFactorCode.ACCESS_ELIGIBILITY_RESTRICTED,
+            ExperienceFactorCode.AGE_RESTRICTION,
+            ExperienceFactorCode.HEALTH_RESTRICTION,
+            ExperienceFactorCode.LONG_WALK,
+            ExperienceFactorCode.MANY_STAIRS,
+            ExperienceFactorCode.TECHNICAL_CLIMB,
+            ExperienceFactorCode.EXPOSED_PATH,
+            ExperienceFactorCode.FOUR_WHEEL_DRIVE_REQUIRED,
+            ExperienceFactorCode.NO_SHADE,
+            ExperienceFactorCode.NO_DRINKING_WATER,
+            ExperienceFactorCode.SLIPPERY_SURFACE,
+            ExperienceFactorCode.LIMITED_RESCUE_ACCESS,
             ExperienceFactorCode.WHEELCHAIR_MOBILITY,
             ExperienceFactorCode.STEP_FREE_ACCESS,
             ExperienceFactorCode.ELEVATION_GAIN,
@@ -273,9 +364,10 @@ fun ExperienceGuideDto.durationFit(maxMinutes: Int): ConstraintFit {
 /** Comparisons only use matching currencies and explicit, fresh scoped admission prices. */
 fun ExperienceGuideDto.admissionFit(budgetMajor: Long, currency: String): ConstraintFit {
     require(budgetMajor in 0..1_000_000_000)
-    val measure = freshFactors().firstOrNull {
-        it.code == ExperienceFactorCode.ADMISSION_PRICE && it.measurement?.currency == currency
-    }?.measurement ?: return ConstraintFit.UNKNOWN
+    val fresh = freshFactors()
+    val admission = fresh.firstOrNull { it.code == ExperienceFactorCode.ADMISSION_PRICE }
+    if (admission == null && fresh.any { it.code == ExperienceFactorCode.FREE_ENTRY && it.factState == FactorFactState.PRESENT }) return ConstraintFit.WITHIN
+    val measure = admission?.measurement?.takeIf { it.currency == currency } ?: return ConstraintFit.UNKNOWN
     val scale = measure.currencyScale ?: return ConstraintFit.UNKNOWN
     val minorBudget = (1..scale).fold(budgetMajor) { value, _ -> value * 10 }
     return compareLimit(measure.minimum, measure.maximum, minorBudget)

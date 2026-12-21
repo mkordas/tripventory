@@ -1,34 +1,44 @@
 place_key	factor	polarity	severity	detail_key	source	verified_on	fact_state	measurement	variant_id
-curated:acropolis	RESERVATION_DEMAND	CONDITION	HIGH	fac.acropolis.booking	https://www.culture.gov.gr/en/service/SitePages/view.aspx?iiD=2710	2026-12-21	PRESENT		
-curated:acropolis	CROWD_PRESSURE	DIMINISHES	HIGH	fac.acropolis.crowds	https://whc.unesco.org/en/list/404/	2026-12-21			
-curated:acropolis	RENOVATION_CLOSURE	CONDITION	LOW	fac.acropolis.restoration	https://whc.unesco.org/en/list/404/	2026-12-21			
+curated:acropolis	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.culture.gov.gr/en/service/SitePages/view.aspx?iiD=2710	2026-12-21	PRESENT		
+curated:acropolis	MIDDAY_CROWDS	DIMINISHES	HIGH		https://whc.unesco.org/en/list/404/	2026-12-21	PRESENT		
+curated:acropolis	SCAFFOLDING	CONDITION	LOW		https://whc.unesco.org/en/list/404/	2026-12-21	PRESENT		
 curated:colosseum	TIME_LIMIT_INSIDE	DIMINISHES	MODERATE	fac.colosseum.limit	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21		MINUTES:75:75	
 curated:colosseum	RESERVATION_DEMAND	CONDITION	HIGH	fac.colosseum.booking	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT		
 curated:colosseum	VALUE_FOR_MONEY	ENHANCES	MODERATE	fac.colosseum.value	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21			
-curated:eiffel-tower	RESERVATION_DEMAND	CONDITION	HIGH	fac.eiffel.booking	https://ticket.toureiffel.paris/en	2026-12-21			
-curated:eiffel-tower	WHEELCHAIR_MOBILITY	CONDITION	MODERATE	fac.eiffel.mobility	https://ticket.toureiffel.paris/en	2026-12-21			
-curated:eiffel-tower	WEATHER_VISIBILITY	CONDITION	MODERATE	fac.eiffel.weather	https://ticket.toureiffel.paris/en	2026-12-21			
-curated:matterhorn	WEATHER_VISIBILITY	DIMINISHES	HIGH	fac.matterhorn.cloud	https://www.zermatt.ch/en/Media/Magazinbeitraege/zermatt-sonnenstube-schweiz	2026-12-21			
-curated:matterhorn	TRANSPORT_REACHABILITY	ENHANCES	MODERATE	fac.matterhorn.carfree	https://zermatt.swiss/en/info/weather	2026-12-21			
+curated:eiffel-tower	TICKETS_SELL_OUT	CONDITION	HIGH		https://ticket.toureiffel.paris/en	2026-12-21	PRESENT		
+curated:eiffel-tower	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://ticket.toureiffel.paris/en	2026-12-21	PRESENT		
+curated:eiffel-tower	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://ticket.toureiffel.paris/en	2026-12-21	PRESENT		
+curated:matterhorn	CLOUD_RISK	DIMINISHES	HIGH	fac.matterhorn.cloud	https://www.zermatt.ch/en/Media/Magazinbeitraege/zermatt-sonnenstube-schweiz	2026-12-21	PRESENT		
+curated:matterhorn	CAR_FREE_ZONE	CONDITION	LOW		https://zermatt.swiss/en/info/weather	2026-12-21	PRESENT		
+curated:matterhorn	RAIL_ACCESS	ENHANCES	MODERATE	fac.matterhorn.carfree	https://zermatt.swiss/en/info/weather	2026-12-21	PRESENT		
 curated:matterhorn	ALTITUDE_EXPOSURE	CONDITION	MODERATE	fac.matterhorn.altitude	https://zermatt.swiss/en/info/weather	2026-12-21			
-curated:sagrada-familia	RESERVATION_DEMAND	CONDITION	HIGH	fac.sagrada.booking	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
-curated:sagrada-familia	INTERPRETATION_QUALITY	ENHANCES	MODERATE	fac.sagrada.audio	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
-curated:sagrada-familia	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE	fac.sagrada.mobility	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
-curated:sagrada-familia	LIGHT_TIMING_SENSITIVITY	ENHANCES	HIGH	fac.sagrada.light	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
-curated:skocjan-caves	GUIDE_POLICY	CONDITION	HIGH	fac.skocjan.guide	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21			
-curated:skocjan-caves	PHOTOGRAPHY_POLICY	DIMINISHES	HIGH	fac.skocjan.photo	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		
+curated:sagrada-familia	ID_REQUIRED	CONDITION	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
+curated:sagrada-familia	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
+curated:sagrada-familia	AUDIOGUIDE_INCLUDED	ENHANCES	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
+curated:sagrada-familia	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
+curated:sagrada-familia	LIGHT_TIMING_SENSITIVITY	ENHANCES	HIGH		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
+curated:skocjan-caves	FIXED_ROUTE	DIMINISHES	MODERATE		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		
+curated:skocjan-caves	GUIDE_REQUIRED	CONDITION	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		
+curated:skocjan-caves	PHOTO_RESTRICTED	DIMINISHES	HIGH	fac.skocjan.photo	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		
 curated:skocjan-caves	PHYSICAL_DEMAND	CONDITION	MODERATE	fac.skocjan.steps	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21			
 curated:skocjan-caves	SEASONAL_VARIABILITY	CONDITION	MODERATE	fac.skocjan.winter	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21			
-curated:taj-mahal	WEEKLY_CLOSURE	DIMINISHES	CRITICAL	fac.taj.friday	https://www.tajmahal.gov.in/visiting-hours.aspx	2026-12-21	PRESENT		
-curated:taj-mahal	PHOTO_DRONE_POLICY	DIMINISHES	HIGH	fac.taj.photo	https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21			
-curated:taj-mahal	TRANSPORT_REACHABILITY	ENHANCES	LOW	fac.taj.shuttle	https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21			
-curated:trevi-fountain	CROWD_PRESSURE	DIMINISHES	CRITICAL	fac.trevi.crowds	https://www.turismoroma.it/en/node/168455	2026-12-21			
+curated:taj-mahal	FRIDAY_CLOSURE	DIMINISHES	CRITICAL		https://www.tajmahal.gov.in/visiting-hours.aspx	2026-12-21	PRESENT		
+curated:taj-mahal	DRONE_PROHIBITED	DIMINISHES	MODERATE		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
+curated:taj-mahal	TRIPOD_PROHIBITED	DIMINISHES	MODERATE		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
+curated:taj-mahal	PHOTO_PROHIBITED_CORE	DIMINISHES	HIGH		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
+curated:taj-mahal	FREE_SHUTTLE	ENHANCES	LOW		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
+curated:trevi-fountain	MIDDAY_CROWDS	DIMINISHES	CRITICAL		https://www.turismoroma.it/en/node/168455	2026-12-21	PRESENT		
 curated:trevi-fountain	ADMISSION_PRICE	CONDITION	LOW	fac.trevi.fee	https://www.turismoroma.it/en/node/168455	2026-12-21		CURRENCY_MINOR:200:200:EUR:2	basin
-curated:victoria-falls	SEASONAL_VARIABILITY	DIMINISHES	HIGH	fac.vicfalls.season	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21			
-curated:victoria-falls	WEATHER_VISIBILITY	CONDITION	HIGH	fac.vicfalls.spray	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21			
-unesco:1645	TRANSPORT_REACHABILITY	DIMINISHES	MODERATE	fac.dholavira.remote	https://whc.unesco.org/en/list/1645/	2026-12-21			
-unesco:1645	CROWD_PRESSURE	ENHANCES	MODERATE	fac.dholavira.quiet	https://whc.unesco.org/en/list/1645/	2026-12-21			
+curated:victoria-falls	WATER_FLOW_VARIABILITY	DIMINISHES	HIGH		https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21	PRESENT		
+curated:victoria-falls	WATER_SPRAY	CONDITION	HIGH		https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21	PRESENT		
+unesco:1645	REMOTE_LOCATION	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/1645/	2026-12-21	PRESENT		
+unesco:1645	QUIET_ATMOSPHERE	ENHANCES	MODERATE		https://whc.unesco.org/en/list/1645/	2026-12-21	PRESENT		
 curated:colosseum	TIME_LIMIT_INSIDE	DIMINISHES	MODERATE	fac.colosseum.limit	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT	MINUTES:75:75	standard
 curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT	CURRENCY_MINOR:1800:1800:EUR:2	standard
 curated:colosseum	TIME_LIMIT_INSIDE	CONDITION	MODERATE		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	PRESENT	MINUTES:90:90	arena
 curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	PRESENT	CURRENCY_MINOR:2400:2400:EUR:2	arena
+curated:eiffel-tower	LIFT_BOOKING_OPENS_AHEAD	CONDITION	MODERATE		https://ticket.toureiffel.paris/en	2026-12-21	PRESENT	DAYS:90:90	
+curated:eiffel-tower	STAIRS_BOOKING_OPENS_AHEAD	CONDITION	MODERATE		https://www.toureiffel.paris/en/faq/my-ticket/i-want-visit-climbing-stairs-i-cant-find-ticket-online-what-should-i-do	2026-12-21	PRESENT	DAYS:60:60	
+curated:sagrada-familia	QUIET_HOUR_WINDOW	CONDITION	MODERATE		https://sagradafamilia.org/en/rules-and-conditions-of-sale	2026-12-21	PRESENT	LOCAL_MINUTE_OF_DAY:540:600	
+curated:sagrada-familia	AUDIOGUIDE_LANGUAGES	ENHANCES	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT	COUNT:19:19	
+curated:trevi-fountain	ADMISSION_CHARGE_WINDOW	CONDITION	LOW		https://www.turismoroma.it/en/node/168455	2026-12-21	PRESENT	LOCAL_MINUTE_OF_DAY:540:1320	basin

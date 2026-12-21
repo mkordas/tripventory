@@ -7,11 +7,70 @@
     [
       "place-experience-guide-wide",
       "desktop"
+    ],
+    [
+      "place-experience-variants-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-variants-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-optimizer-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-optimizer-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-fit-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-fit-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-calendar-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-calendar-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-hours-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-hours-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-conditions-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-conditions-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-fit-constraints-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-fit-constraints-wide",
+      "desktop"
     ]
   ],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/PlaceExperienceCard.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt",
-    "e2eTest/src/test/kotlin/io/tripventory/e2e/PlaceExperienceWebE2ETest.kt"
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/PlaceExperienceWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceVisitVisuals.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperiencePlanningTools.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceWowCalendar.kt"
   ]
 }

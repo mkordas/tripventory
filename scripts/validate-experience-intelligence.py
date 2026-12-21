@@ -75,6 +75,113 @@ FACTOR_FRESHNESS = {
     "TOILET_ACCESS": 12,
     "PET_POLICY": 6,
     "CHILD_SUITABILITY": 12,
+    "TIMED_ENTRY_REQUIRED": 6,
+    "TICKETS_SELL_OUT": 6,
+    "BOOKING_LEAD_TIME": 6,
+    "TICKET_LOTTERY": 6,
+    "FREE_ENTRY": 3,
+    "GUIDE_COST": 3,
+    "TRANSPORT_COST": 3,
+    "PARKING_COST": 3,
+    "PAID_EXTRAS": 3,
+    "TOURIST_PRICING": 3,
+    "DYNAMIC_PRICING": 3,
+    "HIDDEN_FEES": 3,
+    "POOR_VALUE": 6,
+    "FRIDAY_CLOSURE": 6,
+    "SHORT_OPENING_HOURS": 6,
+    "SEASONAL_CLOSURE": 12,
+    "UNPREDICTABLE_CLOSURE": 3,
+    "PERSISTENT_CROWDS": 12,
+    "MIDDAY_CROWDS": 12,
+    "QUIET_ATMOSPHERE": 12,
+    "PHOTO_QUEUE": 12,
+    "VIEW_OBSTRUCTION": 12,
+    "GUIDE_REQUIRED": 12,
+    "GUIDE_OPTIONAL": 12,
+    "GUIDE_EXCELLENT": 12,
+    "AUDIOGUIDE_INCLUDED": 12,
+    "RUSHED_GUIDE": 12,
+    "GROUP_ONLY": 12,
+    "FIXED_ROUTE": 12,
+    "NO_FREE_ROAM": 12,
+    "NO_PRIVACY": 12,
+    "PARTIAL_ACCESS": 12,
+    "EXTERIOR_ONLY": 12,
+    "CORE_ACCESS_RESTRICTED": 6,
+    "ACCESS_ELIGIBILITY_RESTRICTED": 6,
+    "PHOTO_PROHIBITED": 6,
+    "PHOTO_RESTRICTED": 6,
+    "VIDEO_PROHIBITED": 6,
+    "DRONE_PROHIBITED": 6,
+    "TRIPOD_PROHIBITED": 6,
+    "FLASH_PROHIBITED": 6,
+    "PRO_EQUIPMENT_RESTRICTED": 6,
+    "GLASS_REFLECTIONS": 36,
+    "AGE_RESTRICTION": 12,
+    "HEALTH_RESTRICTION": 12,
+    "ID_REQUIRED": 6,
+    "CLOUD_RISK": 36,
+    "FOG_RISK": 36,
+    "RAIN_RISK": 36,
+    "WIND_RISK": 36,
+    "COLD_EXPOSURE": 24,
+    "STORM_RISK": 36,
+    "WEATHER_SENSITIVE": 36,
+    "WATER_SPRAY": 36,
+    "TIDE_DEPENDENT": 36,
+    "WAVE_RISK": 36,
+    "BLOOM_DEPENDENT": 36,
+    "SNOW_DEPENDENT": 36,
+    "FALL_COLOR_DEPENDENT": 36,
+    "LONG_WALK": 36,
+    "MANY_STAIRS": 36,
+    "TECHNICAL_CLIMB": 36,
+    "EXPOSED_PATH": 36,
+    "REMOTE_LOCATION": 36,
+    "ROUGH_ROAD": 12,
+    "FOUR_WHEEL_DRIVE_REQUIRED": 12,
+    "NO_PUBLIC_TRANSPORT": 12,
+    "RAIL_ACCESS": 12,
+    "FREE_SHUTTLE": 6,
+    "CAR_FREE_ZONE": 12,
+    "DIFFICULT_PARKING": 12,
+    "LONG_TRANSFER": 12,
+    "LITTER": 12,
+    "BAD_ODOR": 12,
+    "WATER_POLLUTION": 12,
+    "TRAFFIC_NOISE": 12,
+    "PICKPOCKET_RISK": 6,
+    "AGGRESSIVE_TOUTS": 6,
+    "NO_SHADE": 36,
+    "NO_DRINKING_WATER": 12,
+    "INSECT_NUISANCE": 24,
+    "SLIPPERY_SURFACE": 24,
+    "LIMITED_RESCUE_ACCESS": 12,
+    "SCAFFOLDING": 3,
+    "PARTIAL_RENOVATION": 3,
+    "DEGRADED_CONDITION": 12,
+    "OVERCOMMERCIALIZED": 12,
+    "REPLICA": 60,
+    "STAGED_SHOW": 12,
+    "FORCED_SHOPPING": 6,
+    "POOR_LIGHTING": 12,
+    "DISTANT_VIEW": 36,
+    "VISUAL_CLUTTER": 12,
+    "PHOTO_ALLOWED": 6,
+    "PHOTO_PROHIBITED_CORE": 6,
+    "VIDEO_ALLOWED": 6,
+    "FULL_ACCESS": 12,
+    "FREE_ROAM": 12,
+    "PARTIAL_STEP_FREE_ACCESS": 12,
+    "QUIET_HOUR_WINDOW": 6,
+    "ADMISSION_CHARGE_WINDOW": 3,
+    "LIFT_BOOKING_OPENS_AHEAD": 3,
+    "STAIRS_BOOKING_OPENS_AHEAD": 3,
+    "WEATHER_ACCESS_LIMITED": 36,
+    "WATER_FLOW_VARIABILITY": 24,
+    "SEASONAL_VIEW_RESTRICTION": 24,
+    "AUDIOGUIDE_LANGUAGES": 12,
 }
 
 
@@ -260,13 +367,13 @@ def first_line_header(path: Path) -> list[str]:
 
 def validate_measurement(raw: str, where: str) -> None:
     parts = raw.split(":")
-    if len(parts) not in (3, 5) or parts[0] not in {"MINUTES", "DAYS", "METRES", "PERCENT", "CURRENCY_MINOR"}:
+    if len(parts) not in (3, 5) or parts[0] not in {"MINUTES", "DAYS", "METRES", "PERCENT", "CURRENCY_MINOR", "LOCAL_MINUTE_OF_DAY", "COUNT"}:
         raise ExperienceError(f"{where}: invalid measurement")
     try:
         minimum, maximum = int(parts[1]), int(parts[2])
     except ValueError as exc:
         raise ExperienceError(f"{where}: invalid measurement range") from exc
-    if not 0 <= minimum <= maximum <= 1_000_000_000 or (parts[0] == "PERCENT" and maximum > 100):
+    if not 0 <= minimum <= maximum <= 1_000_000_000 or (parts[0] == "PERCENT" and maximum > 100) or (parts[0] == "LOCAL_MINUTE_OF_DAY" and maximum > 1440):
         raise ExperienceError(f"{where}: invalid measurement range")
     if parts[0] == "CURRENCY_MINOR":
         if len(parts) != 5 or re.fullmatch(r"[A-Z]{3}", parts[3]) is None or parts[4] not in {"0", "1", "2", "3"}:
@@ -309,6 +416,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     variant_factors: set[str] = set()
     factor_counts: dict[str, int] = {}
     fresh_places: set[str] = set()
+    local_copy_places: set[str] = set()
+    structured_only_shards: list[str] = []
     expiring: list[dict] = []
     fresh_by_factor: dict[str, set[str]] = {}
     fresh_by_field: dict[str, set[str]] = {}
@@ -318,20 +427,21 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
 
     for shard in shard_names:
         shard_i18n = i18n_dir / shard
-        if not shard_i18n.is_dir():
-            raise ExperienceError(f"Missing i18n directory {shard_i18n}")
-        en_map = parse_properties(shard_i18n / "en.properties")
-        en_keys = set(en_map)
-        for loc in LOCALES:
-            loc_path = shard_i18n / f"{loc}.properties"
-            if not loc_path.is_file():
-                raise ExperienceError(f"Missing locale file {loc_path}")
-            loc_map = parse_properties(loc_path)
-            if set(loc_map) != en_keys:
-                raise ExperienceError(f"{shard}/{loc}.properties: keys differ from en.properties")
-            for k, v in loc_map.items():
-                if not v.strip() or len(v) > MAX_TEXT_LEN:
-                    raise ExperienceError(f"{shard}/{loc}.properties: '{k}' empty or exceeds {MAX_TEXT_LEN} chars")
+        present_locales = [loc for loc in LOCALES if (shard_i18n / f"{loc}.properties").is_file()]
+        en_keys = set()
+        if present_locales:
+            if len(present_locales) != len(LOCALES):
+                raise ExperienceError(f"{shard}: partial locale packs; provide all seven or none")
+            en_keys = set(parse_properties(shard_i18n / "en.properties"))
+            for loc in LOCALES:
+                loc_map = parse_properties(shard_i18n / f"{loc}.properties")
+                if set(loc_map) != en_keys:
+                    raise ExperienceError(f"{shard}/{loc}.properties: keys differ from en.properties")
+                for k, v in loc_map.items():
+                    if not v.strip() or len(v) > MAX_TEXT_LEN:
+                        raise ExperienceError(f"{shard}/{loc}.properties: '{k}' empty or exceeds {MAX_TEXT_LEN} chars")
+        if not en_keys:
+            structured_only_shards.append(shard)
         for k in en_keys:
             if k in key_owners:
                 raise ExperienceError(f"Localized key '{k}' defined in both '{key_owners[k]}' and '{shard}'")
@@ -375,6 +485,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                         if val not in en_keys:
                             raise ExperienceError(f"{where}: missing {col} key '{val}'")
                         used_keys.add(val)
+                        local_copy_places.add(pk)
                 if not any((best, avoid, tod, dur, rel, det, sig, tip, view)):
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
                 check_sources(src, where)
@@ -419,6 +530,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     if detail not in en_keys:
                         raise ExperienceError(f"{where}: missing detail_key '{detail}'")
                     used_keys.add(detail)
+                    local_copy_places.add(pk)
                 if (storage_key, code) in seen_factors:
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
                 seen_factors.add((storage_key, code))
@@ -454,6 +566,10 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
 
     return {
         "shards": shard_names,
+        "structured_only_shards": structured_only_shards,
+        "places_without_local_copy": len(recorded - local_copy_places),
+        "places_with_local_copy": len(local_copy_places),
+        "factor_taxonomy_size": len(FACTOR_FRESHNESS),
         "attractions_total": len(recorded),
         "attractions_fresh": len(fresh_places),
         "known_catalogue_key_count": len(set(place_categories) | set(place_continents)),
@@ -479,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--today", type=datetime.date.fromisoformat)
     parser.add_argument("--coverage-target", action="store_true")
+    parser.add_argument("--structured-only-shard", action="append", default=[], help="Require a named research shard to contain no localized copy")
     parser.add_argument("--expiring-within-days", type=int)
     args = parser.parse_args(argv)
     try:
@@ -486,6 +603,10 @@ def main(argv: list[str] | None = None) -> int:
     except ExperienceError as exc:
         print(f"experience-intelligence: FAILED: {exc}", file=sys.stderr)
         return 1
+    for shard in args.structured_only_shard:
+        if shard not in report['structured_only_shards']:
+            print(f"experience-intelligence: FAILED: {shard} is missing or contains local copy", file=sys.stderr)
+            return 1
     if args.expiring_within_days is not None:
         if args.expiring_within_days < 0:
             parser.error("--expiring-within-days must be nonnegative")
@@ -506,6 +627,7 @@ def main(argv: list[str] | None = None) -> int:
             f"profiles={report['profiles_fresh']}/{report['profiles_total']} fresh "
             f"factors={report['factors_fresh']}/{report['factors_total']} fresh"
         )
+        print(f"  taxonomy: {report['factor_taxonomy_size']} reusable codes; places without local copy: {report['places_without_local_copy']}/{report['attractions_total']}")
         print("  categories:", ", ".join(f"{k}={v}" for k, v in sorted(report["by_category"].items())))
         print("  continents:", ", ".join(f"{k}={v}" for k, v in sorted(report["by_continent"].items())))
     else:

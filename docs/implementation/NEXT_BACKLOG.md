@@ -3931,9 +3931,10 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1036 - Research Experience Intelligence for the Top Sights 1–60
 **PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060, file/experience-identities
 - **Run:** research · Needs: web-research · Why: discover and read place-specific evidence, then apply editorial judgement without inventing fields.
-- **Spec:** Fill the v2 Experience Intelligence contract for the first 60 places of the Top Sights collection order (skipping places already covered in `anchors.tsv`), citing primary authority URLs per non-empty row with `verified_on` = research date. Leave unknown/unverified fields empty. Write localized keys in English (`<= 140` code points), then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`. Write only this batch's v2 shard triplet (`catalogue/experience/<lane>.tsv`, `catalogue/experience-factors/<lane>.tsv`, `catalogue/experience-i18n/<lane>/`) plus new canonical UUID bindings in `catalogue/experience-identities.tsv`. Automatic shard discovery loads the new shard with no Kotlin edit.
+- **Spec:** Fill the v2 Experience Intelligence contract for the first 60 places of the Top Sights collection order (skipping places already covered in `anchors.tsv`), citing primary authority URLs per non-empty row with `verified_on` = research date. Leave unknown/unverified fields empty. Use the central 153-factor dictionary and typed quantities; keep all prose keys blank by default. No per-place translations or i18n directory for structured-only shards. Write only this batch's v2 profile/factor TSV shard (`catalogue/experience/<lane>.tsv`, `catalogue/experience-factors/<lane>.tsv`) plus new canonical UUID bindings in `catalogue/experience-identities.tsv`. Automatic shard discovery loads the new shard with no Kotlin edit.
 - **Evidence:** Before claim, pass the full web-research client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) with three examples and no pre-supplied URLs. Use assigned sights first; if only one or two remain, use all of them and supplement from the same collection for preflight only. If the assigned range is empty, record the empty range and stop without claiming or researching it. Open evidence for the exact attraction and visitor state; prioritize operators or managing authorities for access, booking, closures, and photography rules. Keep unconfirmed or inaccessible fields empty. A snippet, nearby attraction, or idealized condition is not evidence. These rules apply to every shard.
-- **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
+- **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus a check that exceptional local notes, if any, are necessary and translated in all seven locales.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** `python3 scripts/validate-experience-intelligence.py && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
@@ -3941,6 +3942,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
@@ -3948,6 +3950,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
@@ -3955,6 +3958,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
@@ -3962,6 +3966,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
@@ -3969,6 +3974,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
@@ -3976,6 +3982,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
@@ -3983,6 +3990,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1036.
 
 ### TV-1038 - Show "Plan your visit" on place detail
@@ -4042,7 +4050,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P2 · Depends: TV-1174 · Lanes: compose-ui/explore/place-visit-guide
 - **Run:** ui-lite · Why: displays optional `variants` list inside the existing `PlaceExperienceCard` using pinned rows and formatting helpers.
 - **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
-- **Spec:** Existing `PlaceExperienceCard` variant section and `ExperiencePlanningTools` picker render typed variant facts. Improve comparison hierarchy using existing components; cover label, duration, independent season/timing, booking and guide facts, ticket cost in currency and explicit unknown state. Add mobile and desktop screenshot evidence and a semantic test for selecting a variant; avoid duplicating a second variant surface.
+- **Spec:** Existing `PlaceExperienceCard` variant section and `ExperiencePlanningTools` picker render typed variant facts. The redesigned icon tiles, qualitative month/daypart charts and disclosure rows are the baseline. Add source-backed good/mixed windows and typed local time windows and objective-specific light/quiet/visibility/wildlife timing where available; compute solar hours via a qualified deterministic implementation, never inferred hourly curves. Improve comparison hierarchy using existing components; cover label, duration, independent season/timing, booking and guide facts, ticket cost in currency and explicit unknown state. Add mobile and desktop screenshot evidence and a semantic test for selecting a variant; avoid duplicating a second variant surface.
 - **Edge cases:** Never imply a variant unlocks a separate `GeoEntity` or extra TP; verify clean wrapping at 390 px and 200% text scale.
 - **Accept:** Trevi Fountain and Colosseum render distinct variants; attractions without variants are unchanged; Playwright smoke checks visibility and wrapping.
 - **Verify:** `scripts/check.sh composeApp '*PlaceExperience*' && scripts/check.sh composeApp UiStringsTest`.
@@ -4087,7 +4095,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P1 · Depends: TV-1035 · Lanes: scripts/experience-validator, ops/experience-ci
 - **Run:** ops · Why: connects existing `scripts/validate-experience-intelligence.py` to CI hooks and adds read-only expiry/milestone flags.
 - **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
-- **Spec:** `--today`, `--expiring-within-days`, `--coverage-target`, factor/field coverage and `check-changed.sh` wiring now exist. The `/api/v1/places/experience-coverage` endpoint supplies the exact canonical ACTIVE ATTRACTION denominator and fresh guide/season/factor counts. Extend its reporting by continent/category and Top 1000, and generate deterministic, disjoint LOW research batches of 15–25 missing places toward 95% of eligible canonical attractions; prioritize top 1000 and category/geography gaps before long-tail attractions. Track verified fresh coverage and duplicate/missing research shard assignments. Add a dry-run assertion for `check-changed.sh` and expiry CLI fixtures.
+- **Spec:** `--today`, `--expiring-within-days`, `--coverage-target`, factor/field coverage and `check-changed.sh` wiring now exist. The `/api/v1/places/experience-coverage` endpoint supplies the exact canonical ACTIVE ATTRACTION denominator and fresh guide/season/factor counts. Extend its reporting by continent/category and Top 1000, and generate deterministic, disjoint LOW research batches of 15–25 missing places toward 95% of eligible canonical attractions; prioritize top 1000 and category/geography gaps before long-tail attractions. Track verified fresh coverage, structured-only shard count, places with exceptional localized copy, and duplicate/missing research shard assignments. Aim for ≥95% of researched places without per-place translations; `--structured-only-shard` must reject prose-bearing or missing normal shards. Add a dry-run assertion for `check-changed.sh` and expiry CLI fixtures.
 - **Edge cases:** Exit `0` when all valid even if coverage is below target (reporting mode, not a hard block on small batches); exit `1` on any schema, parity, or future-date error; add unit tests for `--expiring-within-days`.
 - **Accept:** Accurate denominator and fresh numerator, explicit unmatched IDs; check-changed selects validator on shard edits; CLI expiry and coverage tested.
 - **Verify:** `python3 -m unittest scripts/tests/test_validate_experience_intelligence.py && python3 scripts/validate-experience-intelligence.py --summary`.
@@ -4104,29 +4112,33 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1182 - Research Experience Intelligence for 50 global Peaks, Volcanoes & Mountains
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-peaks-01, file/experience-identities
 - **Run:** research · Needs: web-research · Why: balances non-urban alpine/volcanic coverage using primary park/mountaineering authority sources and editorial judgement.
-- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/peaks-volcanoes.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-peaks-01` plus `experience-identities.tsv` bindings. Prioritize `WEATHER_VISIBILITY`, `ALTITUDE_EXPOSURE`, `PHYSICAL_DEMAND`, `SEASONAL_VARIABILITY`, and permit/reservation factors from official park or forestry authorities.
-- **Accept:** Validator green; `catalogue_i18n.py --check` green; 10-row source spot check and sampled translation review recorded.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/peaks-volcanoes.tsv` (skipping `anchors.tsv`), writing profile/factor TSV shard `nature-peaks-01` plus `experience-identities.tsv` bindings. Prioritize `WEATHER_VISIBILITY`, `ALTITUDE_EXPOSURE`, `PHYSICAL_DEMAND`, `SEASONAL_VARIABILITY`, and permit/reservation factors from official park or forestry authorities.
+- **Accept:** Validator green; `catalogue_i18n.py --check` green; 10-row source spot check and structured-only check (or explicit justification for exceptional translated copy) recorded.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** `python3 scripts/validate-experience-intelligence.py && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
 ### TV-1183 - Research Experience Intelligence for 50 global Waterfalls, Caves & Deserts
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-water-caves-01, file/experience-identities
 - **Run:** research · Needs: web-research · Why: captures hydrological seasonality, mist/visibility, guided-cave rules, and extreme-heat avoidance from primary authorities.
-- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/waterfalls-caves-deserts.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-water-caves-01` plus `experience-identities.tsv` bindings. Emphasize `avoid_months`, `SEASONAL_VARIABILITY`, `GUIDE_POLICY`, `PHOTO_DRONE_POLICY`, and `SAFETY_LOGISTICS`.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/waterfalls-caves-deserts.tsv` (skipping `anchors.tsv`), writing profile/factor TSV shard `nature-water-caves-01` plus `experience-identities.tsv` bindings. Emphasize `avoid_months`, `SEASONAL_VARIABILITY`, `GUIDE_POLICY`, `PHOTO_DRONE_POLICY`, and `SAFETY_LOGISTICS`.
 - **Accept:** As TV-1182.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1182.
 
 ### TV-1184 - Research Experience Intelligence for 50 global National Parks, Wildlife & Islands
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/nature-parks-01, file/experience-identities
 - **Run:** research · Needs: web-research · Why: fills wildlife encounter probability, access/permit caps, and wet/dry season timing across continents.
-- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/national-parks.tsv` and `catalogue/sets/islands.tsv` (skipping `anchors.tsv`), writing shard triplet `nature-parks-01` plus `experience-identities.tsv` bindings. Emphasize `WILDLIFE_PROBABILITY`, `AVAILABILITY_CAP`, `TRANSPORT_REACHABILITY`, `VALUE_FOR_MONEY`, and `RESERVATION_DEMAND`.
+- **Spec:** Follow TV-1036 rules for 50 canonical `ACTIVE` attractions from `catalogue/sets/national-parks.tsv` and `catalogue/sets/islands.tsv` (skipping `anchors.tsv`), writing profile/factor TSV shard `nature-parks-01` plus `experience-identities.tsv` bindings. Emphasize `WILDLIFE_PROBABILITY`, `AVAILABILITY_CAP`, `TRANSPORT_REACHABILITY`, `VALUE_FOR_MONEY`, and `RESERVATION_DEMAND`.
 - **Accept:** As TV-1182.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** As TV-1182.
 
 ### TV-1185 - Research Experience Intelligence for 60 flagship non-European Cultural & UNESCO icons
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/world-cultural-01, file/experience-identities
 - **Run:** research · Needs: web-research · Why: eliminates European seed skew early by prioritizing Asia, Africa, Americas, Oceania, and Middle East landmarks.
-- **Spec:** Follow TV-1036 rules for 60 canonical `ACTIVE` attractions outside Europe from `world-icons-250.tsv` and `unesco-sites.tsv` (skipping `anchors.tsv`), writing shard triplet `world-cultural-01` plus `experience-identities.tsv` bindings. Target balanced coverage across at least 4 continents and include religious-site dress/closure days, drone rules, and local-vs-foreign fee/value signals where officially stated.
+- **Spec:** Follow TV-1036 rules for 60 canonical `ACTIVE` attractions outside Europe from `world-icons-250.tsv` and `unesco-sites.tsv` (skipping `anchors.tsv`), writing profile/factor TSV shard `world-cultural-01` plus `experience-identities.tsv` bindings. Target balanced coverage across at least 4 continents and include religious-site dress/closure days, drone rules, and local-vs-foreign fee/value signals where officially stated.
 - **Accept:** Validator reports `>= 4` continents added and green i18n checks; 10-row source spot check recorded.
+- **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** `python3 scripts/validate-experience-intelligence.py --summary && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
 ### TV-1186 - Re-verify expiring closure and operational factors by current code freshness

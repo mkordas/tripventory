@@ -41,6 +41,7 @@ class PlaceExperienceFormattingTest {
         assertEquals("2–4 h", formatDurationRange(DurationRangeDto(120, 240), en))
         assertEquals("30–45 min", formatDurationRange(DurationRangeDto(30, 45), en))
         assertEquals("90 min–2 h", formatDurationRange(DurationRangeDto(90, 120), en))
+        assertEquals("75–90 min", formatDurationRange(DurationRangeDto(75, 90), en))
     }
 
     @Test
@@ -71,6 +72,12 @@ class PlaceExperienceFormattingTest {
     fun `all seven locales provide every experience enum and UI label`() {
         val keys = buildList {
             add(UiTextExperience.TITLE)
+            add(UiTextExperience.SEASON_CHART)
+            add(UiTextExperience.SEASON_UNRATED)
+            add(UiTextExperience.DAYPART_CHART)
+            add(UiTextExperience.LOCAL_NOTES)
+            add(UiTextExperience.SEVERITY_PREFIX)
+            add(UiTextExperience.PERSONAL_FIT_EMPTY)
             add(UiTextExperience.SCORE_INTRINSIC)
             add(UiTextExperience.SCORE_REALISTIC)
             add(UiTextExperience.SCORE_REALITY_SPLIT)
@@ -107,6 +114,20 @@ class PlaceExperienceFormattingTest {
                 assertTrue(!value.isNullOrBlank() && value != key, "Missing ${locale.code} translation for $key")
             }
         }
+    }
+
+    @Test
+    fun `season chart only highlights verified windows even across year boundary`() {
+        val guide = ExperienceGuideDto("a", bestMonths = listOf(MonthRangeDto(11, 2)), avoidMonths = listOf(MonthRangeDto(7, 8)))
+        val months = seasonChartMonths(guide)
+        assertEquals(12, months.size)
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW, months[0])
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN, months[2])
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW, months[6])
+        assertTrue(seasonChartMonths(guide.copy(stale = true)).all { it == io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN })
+        assertEquals("09:00", formatLocalMinutes(540))
+        assertEquals("24:00", formatLocalMinutes(1440))
+        assertEquals("colosseo.it · full experience arena", sourceDisplayLabel("https://colosseo.it/en/tickets/full-experience-arena/"))
     }
 
     @Test

@@ -2,9 +2,15 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -60,12 +68,11 @@ internal fun ExperienceWowCalendar(
         }
     }
     Column(Modifier.fillMaxWidth().testTag("experience-wow-calendar"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        TextButton(
-            onClick = { if (open) focus.clearFocus(force = true); open = !open },
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) { Text(strings.text(UiTextExperience.WOW_CALENDAR), style = MaterialTheme.typography.titleMedium) }
+        ExperienceDisclosure(strings.text(UiTextExperience.WOW_CALENDAR), io.tripventory.compose.StatIcons.CalendarMonth, open, "experience-wow-calendar-toggle") {
+            if (open) focus.clearFocus(force = true)
+            open = !open
+        }
         if (open) {
-            ExperienceMonthPicker(month) { month = it }
             FilterChip(
                 selected = onlyUnvisited, onClick = { onlyUnvisited = !onlyUnvisited },
                 label = { Text(strings.text(UiTextExperience.UNVISITED_ONLY)) },
@@ -77,24 +84,42 @@ internal fun ExperienceWowCalendar(
             } else if (entries == null) {
                 Text(strings.text(UiTextExperience.CALENDAR_LOADING))
             } else {
-                val byId = sights.associateBy { it.geoEntityId }
-                fun matchingVariants(entry: ExperienceCalendarEntryDto) = entry.variantSeasons.filter {
-                    MonthWindow.assessVisitMonths(it.bestMonthsMask, it.avoidMonthsMask, setOf(month)) == SeasonTimingVerdict.PEAK_WINDOW
+                fun matchingVariants(entry: ExperienceCalendarEntryDto, targetMonth: Int = month) = entry.variantSeasons.filter {
+                    MonthWindow.assessVisitMonths(it.bestMonthsMask, it.avoidMonthsMask, setOf(targetMonth)) == SeasonTimingVerdict.PEAK_WINDOW
                 }
-                val matching = entries.filter { it.summary.isPeakIn(month) || matchingVariants(it).isNotEmpty() }
-                    .mapNotNull { entry -> byId[entry.attractionId]?.let { it to entry } }
-                    .filter { (sight, _) -> !onlyUnvisited || !sight.visited }
+                val eligible = remember(entries, sights, onlyUnvisited) {
+                    val byId = sights.associateBy { it.geoEntityId }
+                    entries.mapNotNull { entry -> byId[entry.attractionId]?.let { it to entry } }
+                        .filter { (sight, _) -> !onlyUnvisited || !sight.visited }
+                }
+                val monthCounts = remember(eligible) {
+                    (1..12).map { target -> eligible.count { (_, entry) -> entry.summary.isPeakIn(target) || matchingVariants(entry, target).isNotEmpty() } }
+                }
+                ExperienceCalendarMonthChart(monthCounts, month) { month = it }
+                val matching = eligible.filter { (_, entry) -> entry.summary.isPeakIn(month) || matchingVariants(entry).isNotEmpty() }
                     .sortedWith(compareByDescending<Pair<SightCatalogItemDto, ExperienceCalendarEntryDto>> {
                         scores[it.first.geoEntityId]?.totalTenThousandths ?: -1
                     }.thenBy { it.second.summary.detourWorthiness?.ordinal ?: Int.MAX_VALUE }.thenBy { it.first.name })
                 Text(strings.text(UiTextExperience.CALENDAR_COVERAGE, matching.size, entries.size), style = MaterialTheme.typography.bodySmall)
+                if (matching.isEmpty()) Text(strings.text(UiTextExperience.CALENDAR_EMPTY), style = MaterialTheme.typography.bodyMedium)
                 matching.take(limit).forEach { (sight, entry) ->
-                    TextButton(
+                    Surface(
                         onClick = { focus.clearFocus(force = true); onOpenEntity(sight.geoEntityId) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("experience-calendar-entry"),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("experience-calendar-entry"),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
-                        val variants = if (entry.summary.isPeakIn(month)) emptyList() else matchingVariants(entry).map { strings.text(UiTextExperience.variantKey(it.kind)) }
-                        Text((listOfNotNull(sight.name, sight.countryName) + variants).joinToString(" · "))
+                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(io.tripventory.compose.StatIcons.Place, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(sight.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                                val variants = if (entry.summary.isPeakIn(month)) emptyList() else matchingVariants(entry).map { strings.text(UiTextExperience.variantKey(it.kind)) }
+                                val subtitle = (listOfNotNull(sight.countryName) + variants).joinToString(" · ")
+                                if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            scores[sight.geoEntityId]?.let { SightScoreBadge(it) }
+                            Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 if (matching.size > limit) TextButton(onClick = { limit += 12 }) { Text(strings.text(UiTextExperience.CALENDAR_MORE)) }

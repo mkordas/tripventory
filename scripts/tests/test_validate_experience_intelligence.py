@@ -65,6 +65,31 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertEqual(report["attractions_total"], 1)
         self.assertEqual(report["factors_fresh"], 1)
 
+    def test_structured_only_shard_needs_no_locale_files(self):
+        root = self._make_fixture()
+        shutil.rmtree(root / "experience-i18n/sample")
+        profile = root / "experience/sample.tsv"
+        profile.write_text(profile.read_text().replace("sig.a", ""), encoding="utf-8")
+        factor = root / "experience-factors/sample.tsv"
+        factor.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" +
+            "curated:alpha\tGUIDE_REQUIRED\tCONDITION\tHIGH\t\thttps://example.org/a\t2026-12-01\tPRESENT\t\n", encoding="utf-8")
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(report["factors_fresh"], 1)
+        profile.write_text(profile.read_text().replace("\t\t\t\thttps", "\tsig.a\t\t\thttps"), encoding="utf-8")
+        with self.assertRaises(mod.ExperienceError):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
+    def test_local_clock_ranges_are_bounded(self):
+        mod.validate_measurement("LOCAL_MINUTE_OF_DAY:540:600", "test")
+        with self.assertRaises(mod.ExperienceError):
+            mod.validate_measurement("LOCAL_MINUTE_OF_DAY:540:1441", "test")
+
+    def test_partial_locale_pack_is_rejected(self):
+        root = self._make_fixture()
+        (root / "experience-i18n/sample/pl.properties").unlink()
+        with self.assertRaisesRegex(mod.ExperienceError, "partial locale"):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
     def test_rejects_overlapping_best_and_avoid_months(self):
         root = self._make_fixture()
         (root / "experience/sample.tsv").write_text(
