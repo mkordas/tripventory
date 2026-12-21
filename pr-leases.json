@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "dot-backlog-20261221T173800Z-attractions-receipts",
-      "key": "new:backlog-readiness",
-      "operation": "Create draft with verified merged attraction-batch receipts",
-      "expectedHead": "48ee13957eb4a7bc0578b79cd2c922a5827cb86b",
-      "baseHead": "48ee13957eb4a7bc0578b79cd2c922a5827cb86b",
-      "acquiredAt": "2026-12-21T17:39:33.834Z",
-      "leaseUntil": "2026-12-21T17:59:33.834Z"
-    }
-  }
+  "leases": {}
 }
