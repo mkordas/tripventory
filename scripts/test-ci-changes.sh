@@ -128,6 +128,9 @@ run_case "workflow edit"      "true true true true false"     $'.github/workflow
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
 run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
+run_case "fixture comparator isolated" "true false false false false" $'scripts/compare-fixture-art.sh\nscripts/tests/test_fixture_sheet_rows.py'
+run_case "fixture comparator with actual native files" "true false true true false" $'scripts/compare-fixture-art.sh\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "fixture comparator unknown sibling fails safe" "true true true true false" "scripts/compare-fixture-art-experimental.sh"
 run_case "jvm tool scripts"   "true false false false false"  $'scripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
 run_case "owner-decision checker plus docs" "false false false false false" $'scripts/owner-decision-doctor.py\ndocs/architecture/OWNER_DECISIONS.md'
 run_case "owner-decision checker with production code" "true true false false false" $'scripts/owner-decision-doctor.py\nbackend/src/main/kotlin/Service.kt'

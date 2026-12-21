@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    [
+      "flight-copy-registration-wide",
+      "desktop"
+    ],
+    [
+      "flight-copy-registration-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 151,
+      "order": 0,
+      "patterns": [
+        "*flightdetailadaptsacrosswidthsandkeepsbookingandcorrecteddurationcoherent*"
+      ]
+    }
+  ]
+}

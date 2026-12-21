@@ -604,6 +604,7 @@ object UiTextWorld {
     const val EXPLORE_BULK_WANT = "explore.bulk_want"
     const val EXPLORE_FILTERS = "explore.filters"
     const val EXPLORE_FILTER_CLEAR = "explore.filter_clear"
+    const val EXPLORE_FILTER_RESTORE = "explore.filter_restore"
     const val EXPLORE_FILTER_STATUS = "explore.filter_status"
     const val EXPLORE_FILTER_CATEGORY = "explore.filter_category"
     const val EXPLORE_FILTER_CONTINENT = "explore.filter_continent"

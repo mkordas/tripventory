@@ -63,6 +63,12 @@ NON_BENCHMARK_FILES = frozenset({
     "scripts/preflight.py",
     "scripts/tests/test_preflight.py",
     "scripts/tests/test_next_local.py",
+    # The browser launcher and its stubbed tests are not used by paired Gradle benchmarks.
+    "scripts/run-web-e2e.sh",
+    "scripts/tests/test_run_web_e2e.py",
+    # Git merge diagnostics and their fixture are exercised by ordinary JVM CI.
+    "scripts/pr-merge-matrix.py",
+    "scripts/tests/test_pr_merge_matrix.py",
 })
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured

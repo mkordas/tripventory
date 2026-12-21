@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() {
+  printf '%s\n' 'Usage: scripts/run-ios-xcode-tests.sh [-h|--help]' \
+    'Run Tripventory XCUITest on an iPhone Simulator with the pinned Xcode version.' \
+    'TRIPVENTORY_IOS_SIMULATOR_ID overrides automatic simulator selection.'
+}
+
+if (( $# > 0 )); then
+  if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+  fi
+  usage >&2
+  exit 2
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
