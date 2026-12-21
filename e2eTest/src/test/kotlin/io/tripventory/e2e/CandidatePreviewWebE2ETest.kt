@@ -188,8 +188,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.reload()
         val profile = page.locator("#editorial-sight-detail #sight-score-profile")
         assertThat(profile).containsText("rated places")
-        profile.scrollComposeInMainList()
-        captureEvidence("candidate-approved-score-phone")
+        if (evidenceRequested("candidate-approved-score-phone")) {
+            profile.scrollComposeInMainList()
+            captureEvidence("candidate-approved-score-phone")
+        }
     }
 
     @Test
@@ -274,8 +276,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
-        empty.scrollComposeInMainList()
-        captureEvidence("candidate-approved-score-filter")
+        if (evidenceRequested("candidate-approved-score-filter")) {
+            empty.scrollComposeInMainList()
+            captureEvidence("candidate-approved-score-filter")
+        }
     }
 
     @Test
