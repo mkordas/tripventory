@@ -558,14 +558,27 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
-        page.setViewportSize(390, 844)
         exerciseDeniedAroundMe(
             beforeToggle = {
                 assertThat(page.locator("#explore-search-placeholder")).hasText("Find a place")
                 captureEvidence("explore-lens-controls-phone")
             },
-            afterToggle = { captureEvidence("explore-around-fallback-phone") },
+            afterToggle = {
+                captureEvidence("explore-around-fallback-phone")
+                val expandRadius = page.locator("#explore-around-next-radius")
+                val initialRadius = page.locator("#explore-around-radius-0")
+                val expandedRadius = page.locator("#explore-around-radius-1")
+                assertThat(expandRadius).hasText("No places here — try 25 km")
+                assertThat(initialRadius).hasAttribute("aria-selected", "true")
+                expandRadius.tapCompose(bottomInset = 152.0)
+                assertThat(expandedRadius).hasAttribute("aria-selected", "true")
+                assertThat(initialRadius).hasAttribute("aria-selected", "false")
+                assertThat(page.locator("#explore-around-source"))
+                    .hasText("Location unavailable — using the map centre")
+            },
         )
     }
 
