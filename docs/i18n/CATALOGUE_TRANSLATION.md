@@ -2,9 +2,15 @@
 
 Use the existing TV-1079 seven-locale property packs for every feature. Keep the approved source and per-language state in Git. Google Cloud Translation Advanced v3 generates missing public text at build preparation time. The app, normal builds and CI never need credentials, a remote cache or a Google request.
 
+## Choose the workflow by content
+
+- **Small and simple:** Around 20 source keys is a guide, not a cutoff. Translate labels, buttons, hints and short standalone captions into all seven locales with the feature. Use existing UI resources or catalogue_i18n.py --plan and --apply for catalogue pairs (AGENT for agent-authored text). No Google policy, token or fetch is needed. Keep normal review and locale checks.
+- **Bulk:** Use the cached workflow below for large repeated descriptions. A shard of 20 out of 500 place descriptions is still part of the 500. Never split the catalogue to translate it with model tokens.
+- **Mixed:** For 18 filter labels and 300 attraction descriptions, finish the 18 labels in all locales now. Author the descriptions once in EN, optionally add PL, and route only the description prefixes to Google. Keep protected or sensitive copy under its existing review rules.
+
 ## Boundaries
 
-Write one concise English description. A feature can also author PL or other selected languages. Use this for attraction descriptions, public score explanations, airport amenities and low-traffic facts. Use structured values and existing localized labels for months, hours, prices and modifier codes. Preserve established local place names, user-facing UI strings, legal and safety copy, creative names and human edits under their existing editorial rules. Never send personal or trip data, imports, internal notes, citations or unlicensed text. A prefix is a public-data allowlist, not a way to sanitize inputs.
+For bulk copy, write one concise English description per item. A feature can also author PL or other selected languages. Use this for attraction descriptions, public score explanations, airport amenities and low-traffic facts. Use structured values and existing localized labels for months, hours, prices and modifier codes. Preserve established local place names, user-facing UI strings, legal and safety copy, creative names and human edits under their existing editorial rules. Never send personal or trip data, imports, internal notes, citations or unlicensed text. A prefix is a public-data allowlist, not a way to sanitize inputs.
 
 For ratings, maintain one stable key per subject, identity and field. A score-only change costs zero. An editor writes a publishable explanation once in English. Never pass a research TSV, raw calibration note, score vector or source URL to Google. The registered public-rationale-i18n root accepts shards with up to 1,200 characters per translation. TV-1164 connects approved explanations to the existing profile. TV-1163 covers shared offline presentation.
 

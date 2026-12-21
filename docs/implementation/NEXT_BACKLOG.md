@@ -11,8 +11,9 @@ Automatic `--next` and `--wave` dispatch stay inside this focus while it is acti
 Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator. The private 48-place calibration (TV-899, [#424](https://github.com/mkordas/tripventory/pull/424)) and repository-backed editorial ratings (TV-902, [#344](https://github.com/mkordas/tripventory/pull/344)) are already on `main`; neither is new work or deployment evidence. The editorial ratings are available by default to signed-in accounts without a manual import. Full-catalogue art expansion does not gate the first Explore handoff. A claim, docs PR, or preflight is not completion.
 
 ## Shared execution contract (applies to every ticket)
-- **Catalogue languages:** [Incremental Google translation](../i18n/CATALOGUE_TRANSLATION.md) applies to all public descriptive copy, including attractions, airports, sets and low-traffic facts. Author EN or EN plus selected editorial locales per unit. Never commission six LLM translations. Use the reviewed Google workflow for the rest. Preserve verified names, existing human text, UI string parity and publication checks. Keep internal notes and private data out.
-- **When a ticket requires seven locales**, this is the output requirement. Use `scripts/i18n/google_catalogue.py plan` for approved public prefixes, publisher-only `fetch` for misses and offline `apply` after attribution review (TV-1163). The older `catalogue_i18n.py --plan/--apply` handles editorial pairs only. This supersedes instructions to fill six locales manually, including TV-1036. Run `--check`, sample the result and report unresolved keys. Never fill gaps by copying EN or asking an LLM for the other languages.
+- **Small sets first:** Translate around 20 simple source strings directly into all seven locales in the same PR. This includes short catalogue labels and captions. No Google setup, credentials or separate translation ticket. Use judgment around 20. This rule takes precedence over bulk-copy guidance throughout the backlog.
+- **Bulk descriptions:** For hundreds of attraction descriptions, public explanations and similar repeated records, write EN plus optional editorial languages such as PL. Use the [Google cache](../i18n/CATALOGUE_TRANSLATION.md) for remaining languages. Never mass-translate with an LLM. A small shard of a large catalogue is still bulk. In a mixed feature, finish its labels now and batch only the descriptions. Preserve verified names, reviewed overrides, privacy and publication checks.
+- **Bulk workflow:** Seven locales are the output requirement. Use `scripts/i18n/google_catalogue.py plan` for approved public prefixes, publisher-only `fetch` for misses and offline `apply` after attribution review (TV-1163). The older `catalogue_i18n.py --plan/--apply` handles editorial pairs only. This supersedes instructions to fill six locales manually, including TV-1036. Run `--check`, sample the result and report unresolved keys. Never fill gaps by copying EN or asking an LLM for the other languages.
 - **Experience Intelligence (including TV-1038):** use existing codes for visit conditions, seasons, accessibility, interests and alternative reasons. Only exceptional public notes, variant descriptions and alternative explanations enter the Google cache. Reuse one key across previews, detail, offline and planning. Never send itineraries, recommendations personalized for a traveller or source evidence.
 - **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
 - **1-call dispatch:** Run `scripts/backlog-item.sh --next <low|med|high>` (or `--ready` / `--wave`). Low = work whose files, contracts, edge cases and acceptance are pinned, so the cheapest capable model can finish it without a design decision: data corrections, deterministic UI fixes, loaders and endpoints inside a written contract, refactors, imports, localization, CI and tests. Med = ordinary features within established contracts that still need local judgement. High = cross-module contracts, difficult algorithms, data correctness, security/privacy, migrations with semantic risk, or architectural decisions. Tier is reasoning/risk, not ticket size, priority, or model. Each actionable ticket names its model, effort and hard prerequisites with `- **Run:** <profile> · Needs: … · Why: …`, expanded from the [model guide](../agent/MODEL_GUIDE.md); automatic dispatch skips tickets without one, and `TRIPVENTORY_CAPS` hides tickets an agent cannot complete. Keep the same acceptance and CI gates at all tiers. Default `/next` is Med; an explicit tier never falls back to another. Escalate a misclassified ticket explicitly before coding rather than guessing; keep approval gates intact. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
@@ -3977,12 +3978,12 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
 - **Verify:** `scripts/check.sh backend '*Experience*'`.
 
-- **Catalogue copy:** Use codes first. For exceptional public notes, this replaces any six-locale fill instruction above. Use `catalogue_i18n.py --plan/--apply` only for editorial pairs (EN source, optional PL). Generate the rest via `google_catalogue.py plan`, publisher `fetch` and offline `apply`. No LLM translations.
+- **Catalogue copy:** Use codes first. Translate a small set of simple strings immediately in all seven locales. For bulk notes, the following replaces the six-locale fill instruction above. Use `catalogue_i18n.py --plan/--apply` only for editorial pairs (EN source, optional PL). Generate the rest via `google_catalogue.py plan`, publisher `fetch` and offline `apply`. No bulk LLM translations.
 
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -3990,7 +3991,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -3998,7 +3999,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4006,7 +4007,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4014,7 +4015,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4022,7 +4023,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4030,7 +4031,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480
 - **Run:** research · Needs: web-research · Why: as TV-1036.
-- **Catalogue copy:** Prefer codes. For exceptional public notes use EN or EN + PL, then the Google cache for remaining locales. No model translation or prose for code-only rows.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
@@ -4796,6 +4797,6 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P1 · Depends: TV-1163, TV-902 · Lanes: backend-places/public-rationale, compose-ui/explore/public-rationale, data/public-rationale
 - **Run:** code · Why: extend existing published score and explanation consumers without changing ranking arithmetic.
 - **Contract:** [Public source boundaries](../i18n/CATALOGUE_TRANSLATION.md). Reuse SightScoreProfile and registered public-rationale-i18n shards.
-- **Spec:** Use stable subject, place ID and field keys. Map reviewed English public rationales separately from internal research notes. Preserve optional editorial PL. Generate the remaining variants with the cache only. Start with two existing approved attractions. Share the same resolver for airport scores when available. Resolve locale at display, replacing the English-only label only when localized. Exclude research instructions, source URLs and provenance from translation.
+- **Spec:** Use stable subject, place ID and field keys. Map reviewed English public rationales separately from internal research notes. Preserve optional editorial PL. Use the cache for bulk explanations. Translate short interface labels directly in all seven locales. Start with two existing approved attractions. Share the same resolver for airport scores when available. Resolve locale at display, replacing the English-only label only when localized. Exclude research instructions, source URLs and provenance from translation.
 - **Accept:** Human override wins, stale or absent automatic text falls back to reviewed EN, absent public copy hides only the explanation. Keep source links, ratings and ordering unchanged. No translation request at read time or in CI.
 - **Verify:** Seed and snapshot parity, offline locale switching, and independent phone/wide review of the expanded explanation.
