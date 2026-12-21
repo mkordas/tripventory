@@ -57,9 +57,10 @@ expects one exact parent, verify the commit's header instead of interpreting
 that blank output as a root commit or repeating the fetch:
 
 ```sh
-git cat-file commit "$head" | sed -n '/^$/q; s/^parent //p'
+git --no-replace-objects cat-file commit "$head" | sed -n '/^$/q; s/^parent //p'
 ```
 
+The global option ensures local replacement refs do not substitute another object.
 Compare every returned parent with the expected full SHA(s). A parent header
 alone does not prove that the local parent object is available, nor that it is
 the live target branch tip; check both separately before using a merge result.
