@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:531": {
-      "owner": "dot-531-finalize-public-claim",
-      "key": "pr:531",
-      "operation": "fix-pr",
-      "expectedHead": "cb5d725ee4dba0a2a6134d5ec38150d2c51a19e6",
-      "baseHead": "d315d31d22ca2cc60fc5543365bb239f0cfeba22",
-      "acquiredAt": "2026-12-21T19:01:41.448Z",
-      "leaseUntil": "2026-12-21T19:21:41.448Z"
-    }
-  }
+  "leases": {}
 }
