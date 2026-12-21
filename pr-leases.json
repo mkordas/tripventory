@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:521": {
-      "owner": "visual-20261221-1234-521",
-      "key": "pr:521",
-      "operation": "edit-own-body",
-      "expectedHead": "63f1b67b1b1d4c72e5e7e8e3376f2a99cc2103fa",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:35:24.903Z",
-      "leaseUntil": "2026-12-21T11:55:24.903Z"
-    }
-  }
+  "leases": {}
 }
