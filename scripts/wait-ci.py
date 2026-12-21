@@ -227,9 +227,25 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 
 
 def gh(endpoint, paginate=False):
-    flags = ["--paginate", "--slurp"] if paginate else []
-    return json.loads(subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30))
+    flags = ["--paginate"] if paginate else []
+    output = subprocess.check_output(
+        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30)
+    if not paginate:
+        return json.loads(output)
+    # Older gh versions can paginate but do not support --slurp.
+    # Parse complete JSON values rather than assuming one page per line.
+    decoder = json.JSONDecoder()
+    pages = []
+    position = 0
+    while position < len(output):
+        while position < len(output) and output[position].isspace():
+            position += 1
+        if position < len(output):
+            value, position = decoder.raw_decode(output, position)
+            pages.append(value)
+    if not pages:
+        raise ValueError("empty GitHub pagination response")
+    return pages
 
 
 def get_pr(repo, number):
@@ -306,7 +322,11 @@ def wait(repo, opts):
         code, lines, failed = 2, [], []
         ready = None
         if pr.mergeable is False:
-            code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+            if pr.mergeable_state == "dirty":
+                code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+            else:
+                code, lines = 2, ["GitHub has not confirmed mergeability or a conflict for this revision; "
+                                  "no workflow evidence accepted yet."]
         else:
             pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
                        paginate=True)

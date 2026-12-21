@@ -168,6 +168,34 @@ class RunWebE2ETest(unittest.TestCase):
             self.assertIn("local Playwright disabled", result.stderr)
             self.assertFalse((root / "e2eTest").exists())
 
+    def test_invalid_workers_or_parallel_port_fail_before_postgis_bootstrap(self):
+        for workers, port, message in (
+            ("4", "8080", "TRIPVENTORY_E2E_WORKERS must be 1 or 2."),
+            ("2", "9090", "Two E2E workers require the standard loopback origins and ports."),
+        ):
+            with self.subTest(workers=workers, port=port), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "scripts/lib").mkdir(parents=True)
+                launcher = root / "scripts/run-web-e2e.sh"
+                shutil.copyfile(LAUNCHER, launcher)
+                (root / "scripts/lib/local-postgis.sh").write_text(
+                    "local_postgis_init() { :; }\ndocker_usable() { return 1; }\nlocal_postgis_stop() { :; }\n"
+                    "local_postgis_toolchain() { touch \"$BOOTSTRAP_MARKER\"; }\nlocal_postgis_start() { :; }\n"
+                )
+                (root / ".env").write_text(f"TRIPVENTORY_WEB_PORT={port}\n")
+                marker = root / "postgis-bootstrap"
+                result = subprocess.run(
+                    ["bash", str(launcher)], timeout=5, capture_output=True, text=True,
+                    env=dict(os.environ, DB_URL="", TRIPVENTORY_VERIFY_MODE="local",
+                             TRIPVENTORY_E2E_WORKERS=workers, TRIPVENTORY_WEB_PORT="8080",
+                             TRIPVENTORY_WEB_BASE_URL="http://127.0.0.1:8080",
+                             TRIPVENTORY_BACKEND_BASE_URL="http://127.0.0.1:8081",
+                             SERVER_PORT="8081", BOOTSTRAP_MARKER=str(marker)),
+                )
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(marker.exists(), "Invalid configuration started PostGIS bootstrap")
+
     def test_ci_failure_is_not_replayed_or_masked(self):
         self.launch(17, "true")
 
