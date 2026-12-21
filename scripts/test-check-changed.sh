@@ -128,7 +128,7 @@ probe_checkpoint_gate() (
   printf '%s
 ' '{"checkpoints":[["fixture-wide","desktop"]],"paths":[]}' > "$tmp/scripts/screenshot-views/fixture.json"
   printf '%s
-' 'fun test() { captureEvidence("fixture-wide") }' > "$tmp/$path"
+' 'class FixtureWebE2ETest { @Test fun test() { captureEvidence("fixture-wide") } }' > "$tmp/$path"
   cd "$tmp"
   printf '%s
 ' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > good 2>&1 || exit 1
@@ -141,9 +141,15 @@ probe_checkpoint_gate() (
   test "$status" -eq 1 || exit 1
   grep -Fq 'Capture checkpoints missing from registry' rejected || exit 1
   grep -Fq 'fixture-missing' rejected || exit 1
+  # The registered name exists in source, but a helper is not a JUnit owner.
+  printf '%s\n' 'class FixtureWebE2ETest { @Test fun test() { helper() } fun helper() { captureEvidence("fixture-wide") } }' > "$path"
+  status=0
+  printf '%s\n' "$path" | bash scripts/check-changed.sh --stdin --ci-only --digest-already-passed > unowned 2>&1 || status=$?
+  test "$status" -eq 1 || exit 1
+  grep -Fq 'No scenario for fixture-wide' unowned || exit 1
 )
 if probe_checkpoint_gate; then
-  echo 'ok   E2E checkpoint check blocks a missing registration'
+  echo 'ok   E2E checkpoint check blocks missing registration and JUnit ownership'
 else
   echo 'FAIL E2E checkpoint check did not validate the actual CI-only entry point'
   fail=1
