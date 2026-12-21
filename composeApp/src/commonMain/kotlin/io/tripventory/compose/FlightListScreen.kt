@@ -168,17 +168,46 @@ internal fun flightHistoryMonth(flight: SavedFlightOption): String? =
             (it.takeLast(2).toIntOrNull() ?: 0) in 1..12
     }
 
+internal data class FlightHistoryProjection(
+    val matchingCount: Int,
+    val monthGroups: List<Map.Entry<String?, List<SavedFlightOption>>>,
+)
+
+internal fun projectFlightHistory(
+    flights: List<SavedFlightOption>,
+    filter: SavedFlightFilter,
+    countryOf: (String) -> String?,
+): FlightHistoryProjection {
+    val shown = filter.apply(flights, countryOf)
+    return FlightHistoryProjection(
+        shown.size,
+        shown.groupBy(::flightHistoryMonth).entries.sortedByDescending { it.key.orEmpty() },
+    )
+}
+
+@Composable
+internal fun rememberFlightHistoryProjection(
+    flights: List<SavedFlightOption>,
+    filter: SavedFlightFilter,
+    airports: Map<String, AirportSnapshotEntryDto>,
+): FlightHistoryProjection {
+    // A catalogue refresh can affect membership only for a country filter.
+    val countries = if (filter.country != null) airports else emptyMap()
+    return remember(flights, filter, countries) {
+        projectFlightHistory(flights, filter) { countries[it]?.countryName }
+    }
+}
+
 internal fun LazyListScope.flightHistoryItems(
     flights: List<SavedFlightOption>,
     availability: FlightHistoryAvailability,
     airports: Map<String, AirportSnapshotEntryDto>,
     filter: SavedFlightFilter,
+    projection: FlightHistoryProjection,
     strings: UiStrings,
     onFilter: (SavedFlightFilter) -> Unit,
     onOpen: (String) -> Unit
 ) {
-    val countryOf = { iata: String -> airports[iata]?.countryName }
-    val shown = filter.apply(flights, countryOf)
     if (flights.isEmpty()) {
         if (flightHistoryStateKind(flights.size, availability) == ScreenStateKind.EMPTY) {
             item("flight-history-empty") {
@@ -190,13 +219,12 @@ internal fun LazyListScope.flightHistoryItems(
     item("flight-history-filters") { FlightListFilterBar(flights, filter, airports, strings, onFilter) }
     if (filter.hasActiveFilters) {
         item("flight-history-filter-count") {
-            Text(if (shown.isEmpty()) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED)
-            else strings.text(UiTextAviation.FLIGHT_TIMELINE_COUNT_SUMMARY, shown.size, flights.size),
+            Text(if (projection.matchingCount == 0) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED)
+            else strings.text(UiTextAviation.FLIGHT_TIMELINE_COUNT_SUMMARY, projection.matchingCount, flights.size),
                 style = MaterialTheme.typography.labelMedium)
         }
     }
-    val groups = shown.groupBy(::flightHistoryMonth).entries.sortedByDescending { it.key.orEmpty() }
-    groups.forEach { (month, entries) ->
+    projection.monthGroups.forEach { (month, entries) ->
         item("flight-month-${month ?: "unknown"}") {
             val label = if (month == null) strings.text(UiText.UNKNOWN_DATE)
                 else "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
