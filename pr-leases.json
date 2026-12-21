@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-prevention": {
-      "owner": "dot-defect-20261221T130600Z",
-      "key": "new:defect-prevention",
-      "operation": "Create draft documenting viewport and touch input separation",
-      "expectedHead": "3278be804dac78e2619d9d164fa6b7075ed0cdf6",
-      "baseHead": "3278be804dac78e2619d9d164fa6b7075ed0cdf6",
-      "acquiredAt": "2026-12-21T13:06:47.455Z",
-      "leaseUntil": "2026-12-21T13:26:47.455Z"
-    }
-  }
+  "leases": {}
 }
