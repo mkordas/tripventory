@@ -519,6 +519,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             page.keyboard().press("Control+c")
             page.waitForCondition { (page.evaluate("() => navigator.clipboard.readText()") as String).contains("00:10") }
+            val copied = page.evaluate("() => navigator.clipboard.readText()") as String
+            assertTrue(!copied.contains("Europe/Berlin") && !copied.contains("22:00"), "Only the selected text should be copied")
         }
     }
 

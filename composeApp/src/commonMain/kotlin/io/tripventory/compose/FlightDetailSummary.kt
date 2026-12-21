@@ -1,6 +1,15 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
@@ -113,11 +122,16 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
 private fun ScheduledValueColumn(
     label: String?, value: String?, arrival: FlightDetailMoment?, strings: UiStrings, modifier: Modifier, zone: String?,
 ) {
-    if (arrival == null || platformSupportsMouseTextSelection()) {
-        // Use the same selection container as departure. A focusable copy button here
-        // competes with the text selection for keyboard focus on Web.
-        val textTag = if (arrival == null) Modifier else Modifier.testTag("flight-detail-copy-scheduled-arrival")
-        ValueColumn(label, value, strings, modifier, detail = zone, valueModifier = textTag)
+    if (arrival == null || value == null) {
+        ValueColumn(label, value, strings, modifier, detail = zone)
+        return
+    }
+    if (platformSupportsMouseTextSelection()) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            SelectableArrival(value)
+            zone?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -129,6 +143,26 @@ private fun ScheduledValueColumn(
             ValueColumn(null, value, strings, Modifier, detail = zone, valueModifier = action)
         }
     }
+}
+
+/** Wasm draws text on a canvas. Keep a real selection range and copy only the highlighted substring. */
+@Composable
+private fun SelectableArrival(value: String) {
+    var field by remember(value) { mutableStateOf(TextFieldValue(value)) }
+    BasicTextField(
+        value = field,
+        onValueChange = { field = it },
+        readOnly = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+        modifier = Modifier.testTag("flight-detail-copy-scheduled-arrival").onPreviewKeyEvent { event ->
+            val range = field.selection
+            if (event.type == KeyEventType.KeyDown && event.key == Key.C &&
+                (event.isCtrlPressed || event.isMetaPressed) && !range.collapsed
+            ) {
+                platformCopyText(value.substring(range.min, range.max))
+            } else false
+        }
+    )
 }
 
 /** Aircraft type and registration are independent attributes, not scheduled/actual alternatives. */
