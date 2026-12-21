@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:521": {
-      "owner": "dot-review-20261221T110200Z-521",
-      "key": "pr:521",
-      "operation": "fast-forward-fix",
-      "expectedHead": "77b949783a32d892527026289dce58fbe81c7fef",
-      "baseHead": "5fe096cba96aa2405509db36c22d9716076c78a3",
-      "acquiredAt": "2026-12-21T11:04:06.965Z",
-      "leaseUntil": "2026-12-21T11:24:06.965Z"
-    }
-  }
+  "leases": {}
 }
