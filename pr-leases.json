@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-manual-ink-in-522",
-      "key": "pr:522",
-      "operation": "fix-pr",
-      "expectedHead": "35a2683d408b66eeb8b1b3b4ae67e30c408c9852",
-      "baseHead": "7d4ffe04bc8c1c3f83dd77731277a139e60c04e6",
-      "acquiredAt": "2026-12-21T19:55:04.315Z",
-      "leaseUntil": "2026-12-21T20:15:04.315Z"
-    }
-  }
+  "leases": {}
 }
