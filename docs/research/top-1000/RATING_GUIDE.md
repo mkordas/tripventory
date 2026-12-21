@@ -97,20 +97,20 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 - the v0.3 values where a seed existed
 - a note on what changed and why
 
-| Anchor | ID | Kind | v0.4 total | v0.3 total | Teaches |
-|---|---|---|---:|---:|---|
-| Victoria Falls | `victoria-falls` | attraction | 9.40 | 9.57 | World-benchmark nature; select a feasible season and actually operating viewpoints |
-| Sagrada Família | `sagrada-familia` | attraction | 9.32 | 9.55 | Managed timed entry still delivers; midday crowds lower Vibe |
-| Acropolis | `acropolis` | attraction | 9.22 | 9.54 | Significance benchmark; caps and heat closures lower Visit |
-| Matterhorn | `matterhorn` | attraction | 9.12 | 9.33 | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
-| Škocjan Caves | `skocjan-caves` | attraction | 9.07 | 9.60 | Separate the chamber’s sensory impact from time, guiding and photography limits on the route |
-| Upper Antelope Canyon | `upper-antelope-canyon` | attraction | 8.22 | 9.33 | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
-| Jungfraujoch | `jungfraujoch` | attraction | 7.95 | 8.97 | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
-| Dholavira | `dholavira` | attraction | 7.84 | — | High significance with modest visual impact. Remoteness is irrelevant |
-| Trevi Fountain | `trevi-fountain` | attraction | 7.13 | — | A famous icon whose reality is crowded |
-| Four Corners Monument | `four-corners` | attraction | 4.30 | — | Low anchor: a marker, not an experience |
-| Singapore Changi | `changi` | airport | 8.24 | — | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
-| Lukla (Tenzing-Hillary) | `lukla` | airport | 8.34 | — | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
+| Anchor | Kind | v0.4 total | v0.3 total | ID | Teaches |
+|---|---|---:|---:|---|---|
+| Victoria Falls | attraction | 9.40 | 9.57 | `victoria-falls` | World-benchmark nature; select a feasible season and actually operating viewpoints |
+| Sagrada Família | attraction | 9.32 | 9.55 | `sagrada-familia` | Managed timed entry still delivers; midday crowds lower Vibe |
+| Acropolis | attraction | 9.22 | 9.54 | `acropolis` | Significance benchmark; caps and heat closures lower Visit |
+| Matterhorn | attraction | 9.12 | 9.33 | `matterhorn` | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
+| Škocjan Caves | attraction | 9.07 | 9.60 | `skocjan-caves` | Separate the chamber’s sensory impact from time, guiding and photography limits on the route |
+| Upper Antelope Canyon | attraction | 8.22 | 9.33 | `upper-antelope-canyon` | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
+| Jungfraujoch | attraction | 7.95 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
+| Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
+| Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
+| Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
+| Singapore Changi | airport | 8.24 | — | `changi` | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
+| Lukla (Tenzing-Hillary) | airport | 8.34 | — | `lukla` | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
 
 Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
 

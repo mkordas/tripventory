@@ -297,7 +297,7 @@ class ManifestTest(unittest.TestCase):
                 legacy = ratings.display_total(row["v03_scores"].split("/")) if row["v03_scores"] else "—"
                 expected[anchor] = (row["kind"].lower(), total, legacy)
         actual = {}
-        for _, identifier, kind, current, legacy, _ in table("| Anchor | ID |"):
+        for _, kind, current, legacy, identifier, _ in table("| Anchor | Kind |"):
             anchor = identifier.strip("`")
             self.assertNotIn(anchor, actual)
             actual[anchor] = (kind, current, legacy)
