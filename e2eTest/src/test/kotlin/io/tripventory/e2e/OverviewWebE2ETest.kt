@@ -14,6 +14,9 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+// The same curated row gains an art-ready suffix when its miniature resolves.
+private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
+
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
@@ -361,7 +364,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.locator("#road-trip-city-search").waitFor()
-        captureResponsiveEvidence("trips-wide", "trips-phone", page.locator("#road-trip-city-search"))
+        // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
+        captureResponsiveEvidence(
+            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
+            restoreListGeometry = false,
+        )
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -561,11 +568,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val row = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        row.waitFor()
-        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
-        row.locator("#explore-place-open-$id").clickCompose()
+        assertThat(page.locator("#explore-place-list $CURATED_COLOSSEUM_RESULT")).isVisible()
+        // The precise Amphitheatre point and UNESCO result are distinct; this scenario
+        // needs the visit-capable catalogue result and its real detail navigation ID.
+        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
+            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        assertThat(catalogueRow).hasCount(1)
+        assertThat(catalogueRow).containsText("UNESCO")
+        val open = catalogueRow.locator("[id^='explore-place-open-']")
+        val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
+        open.clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
@@ -617,7 +629,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
-        row.locator("#explore-place-open-$id").clickCompose()
+        row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
@@ -656,11 +668,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
         // Open the settled result using its explicit detail affordance.
-        val result = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        result.waitFor()
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
+        val result = page.catalogueExploreResult("Colosseum")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -759,18 +769,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCollectedCountryFixtureSight() {
-        page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        // The global prefix also matches transient search suggestions and the new exact
-        // Amphitheatre point. These scenarios need the visit-capable UNESCO catalogue row.
-        assertThat(page.locator("#explore-counter-line")).containsText("0 of 2 here")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
-        val site = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        // These scenarios need a visit-capable fixture, not a particular map viewport.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
         val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
         assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
-        site.locator("#explore-place-open-$id").clickComposeInMainList()
+        // This is setup for two visit/country flows, not a second map-card pointer test.
+        // Start from the verified catalogue identity's public detail route.
+        page.navigate("$webBaseUrl/#/explore/$id")
+        assertThat(page.locator("#entity-name")).containsText("Colosseum")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
     }
 
@@ -883,7 +896,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        assertThat(page.locator("[id^='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
@@ -1043,7 +1056,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        val exactBasilica = page.locator("[id^='explore-result-sight:sagrada-familia']")
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
@@ -1082,7 +1095,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // A settling camera can dispose a previously visible Compose node. Resolve
         // the exposed pin and its actual pointer coordinates together on each frame.
-        data class ExposedPin(val id: String, val x: Double, val y: Double)
+        data class ExposedPin(val id: String, val x: Double, val y: Double, val label: String?)
         fun exposedPin(): ExposedPin? {
             val card = preview.boundingBox() ?: return null
             val frame = map.boundingBox() ?: return null
@@ -1095,14 +1108,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         if (box.width > 0 && box.height > 0 && x > 0 && x < innerWidth &&
                             y > 0 && y < innerHeight &&
                             x > mapLeft && x < mapRight && y > mapTop && y < mapBottom &&
-                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y];
+                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y, pin.getAttribute('aria-label')];
                     }
                     return null;
                 }""".trimIndent(),
                 listOf(card.x, card.y, card.x + card.width, card.y + card.height,
                     frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
             ) as? List<*> ?: return null
-            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble())
+            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble(), hit[3] as? String)
         }
         if (!phone && exposedPin() == null) {
             // The desktop card remains an overlay; retain the real drag if a point is hidden there.
@@ -1114,13 +1127,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.mouse().move(x, y - 45)
             page.mouse().up()
         }
+        val expectedParent = checkNotNull(preview.getAttribute("id"))
         var previous: ExposedPin? = null
         var stableFrames = 0
         page.waitForCondition {
             page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
             val current = exposedPin()
             val old = previous
-            stableFrames = if (current != null && old != null && current.id == old.id &&
+            stableFrames = if (current != null && old != null && current.id == old.id && current.label == old.label &&
                 kotlin.math.abs(current.x - old.x) < 1.0 && kotlin.math.abs(current.y - old.y) < 1.0
             ) stableFrames + 1 else 0
             previous = current
@@ -1128,9 +1142,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val point = checkNotNull(previous)
         // Pins preserve the parent preview. Its separate action opens the parent detail.
-        val expectedParent = checkNotNull(preview.getAttribute("id"))
         val parentId = expectedParent.removePrefix("explore-marker-preview-")
         assertTrue(point.id.startsWith("explore-component-$parentId-"))
+        val componentNumber = point.id.substringAfterLast('-').toInt() + 1
+        val componentLabel = checkNotNull(point.label) { "Sampled component ${point.id} must have an accessible label" }
+        assertTrue(
+            componentLabel.startsWith("Sagrada") && componentLabel.endsWith("location $componentNumber of 7"),
+            "The screen reader must distinguish the selected component: $componentLabel",
+        )
         if (phone) {
             page.touchscreen().tap(point.x, point.y)
         } else {
@@ -1382,9 +1401,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        val colosseumPoint = page.locator("$CURATED_COLOSSEUM_RESULT")
         assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
-        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
@@ -1651,13 +1670,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(savedBefore, page.locator("#overview-country-counted").innerText())
         // Bring the open panel to the top of the view so the evidence shows the panel, not only its toggle. The toggle is
         // scrolled to, not a tile: the tiles are recreated when the layout switches between side by side and stacked.
-        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
-        captureEvidence("country-compare-wide-dark")
+        if (evidenceRequested("country-compare-wide-dark")) {
+            page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+            captureEvidence("country-compare-wide-dark")
+        }
 
         // Phone width in the dark theme, the same open panel; wait for the stacked tiles to attach again before capturing.
         page.setViewportSize(390, 844)
         page.locator("#overview-country-compare-other").waitFor()
-        page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
-        captureEvidence("country-compare-phone-dark")
+        if (evidenceRequested("country-compare-phone-dark")) {
+            page.locator("#overview-country-compare-toggle").evaluate("el => el.scrollIntoView({ block: 'start' })")
+            captureEvidence("country-compare-phone-dark")
+        }
     }
 }

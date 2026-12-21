@@ -73,7 +73,7 @@ Updates use `INSERT ... ON CONFLICT (geo_entity_id) DO UPDATE` and replace
 all five criteria and supporting review metadata together. Withdrawal of a
 score is a controlled deletion; no score history is required.
 
-Use the operator-only `scripts/import-reviewed-sight-scores.sql` once an
+Repository seed-file PRs are the only publication path (TV-1092 removed the operator-only SQL import). Use an
 independent reviewer has approved the actual evidence. Run in a directory
 with the reviewed `reviewed-sight-scores.tsv` (header followed by UTF-8 TSV
 rows, no provisional candidates):
@@ -83,7 +83,7 @@ geo_entity_id  wow  uniqueness  significance  atmosphere  experience  rationale 
 ```
 
 Fields are tab-separated, in that exact order. Use the existing secure database
-connection and `psql -X -v ON_ERROR_STOP=1 -f /path/to/tripventory/scripts/import-reviewed-sight-scores.sql`.
+reviewed seed change in `backend/src/main/resources/catalogue/approved-sight-score-seeds.tsv` instead.
 The whole batch rolls back on malformed/duplicate rows or unpublished IDs.
 Never execute in production without editorial approval. Upserts update current
 values; omitted rows are retained. The importer does not verify factual claims,

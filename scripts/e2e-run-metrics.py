@@ -94,6 +94,19 @@ def summary(artifacts):
         lines.append(f"Tests measured: {len(timings)}; reset: {totals[0]:.1f}s (included in setup); "
                      f"setup: {totals[1]:.1f}s; body: {totals[2]:.1f}s; "
                      f"teardown: {totals[3]:.1f}s; summed lifecycles: {totals[4]:.1f}s (may overlap).")
+        classes = {}
+        for label, outcome, _, _, _, _, total in timings:
+            class_name, separator, method = label.partition(".")
+            if not (separator and method and class_name.isidentifier()):
+                continue
+            count, failures, elapsed = classes.get(class_name, (0, 0, 0))
+            classes[class_name] = (count + 1, failures + (outcome == "failed"), elapsed + total)
+        if classes:
+            lines.extend(["", "Largest test classes by summed lifecycle (not wall time):",
+                          "", "| Class | Tests | Failed | Sum (ms) |", "|---|---:|---:|---:|"])
+            ranked = sorted(classes.items(), key=lambda item: (-item[1][2], item[0]))
+            for name, (count, failures, elapsed) in ranked[:5]:
+                lines.append(f"| {name} | {count} | {failures} | {elapsed} |")
         lines.extend(["", "| Test | Outcome | Reset | Setup | Body | Teardown | Total (ms) |",
                       "|---|---|---:|---:|---:|---:|---:|"])
         for row in sorted(timings, key=lambda row: row[6], reverse=True)[:10]:

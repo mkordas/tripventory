@@ -60,16 +60,26 @@ def read_tsv(path, header):
     return [dict(zip(header, row)) for row in rows[1:]]
 
 
+class AnchorValues(dict):
+    """Score lookup with canonical identity for validating an alias of an anchor."""
+
+    def __init__(self):
+        super().__init__()
+        self.identities = {}
+
+
 def load_anchors(path):
     with path.open(encoding="utf-8") as file:
         rows = list(csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t"))
-    by_key = {}
+    by_key = AnchorValues()
     for row in rows:
         values = tuple(row[d] for d in DIMENSIONS)
-        by_key[row["place_key"]] = values
-        by_key[f"seed:{row['place_key']}"] = values
-        by_key[f"candidate:{row['anchor']}"] = values
-    return {row["anchor"] for row in rows}, by_key
+        for key in (row["place_key"], f"seed:{row['place_key']}", f"candidate:{row['anchor']}"):
+            if key in by_key and by_key.identities[key] != row["anchor"]:
+                raise RatingError(f"ambiguous rating anchor identity: {key}")
+            by_key[key] = values
+            by_key.identities[key] = row["anchor"]
+    return {row["anchor"]: row["kind"].lower() for row in rows}, by_key
 
 
 def load_manifest(path):
@@ -90,6 +100,40 @@ def load_manifest(path):
     return owner
 
 
+def load_known_seed_aliases(path, owner):
+    """Only explicit reviewed identities, never a fuzzy name or wider UNESCO property."""
+    aliases = {}
+    if not path.is_file():
+        return aliases
+    with path.open(encoding="utf-8", newline="") as file:
+        for seed in csv.DictReader(file, delimiter="\t"):
+            key = seed["place_key"]
+            target = f"seed:{key}"
+            if target not in owner:
+                continue
+            kind, slug = key.split(":", 1)
+            candidates = [seed.get("preview_id_override", "")]
+            if kind in {"curated", "candidate"}:
+                candidates.append(slug)
+            elif kind == "unesco":
+                candidates.append(f"unesco-{slug}")
+            for candidate in filter(None, candidates):
+                alias = f"candidate:{candidate}"
+                if alias not in owner:
+                    continue
+                if alias in aliases and aliases[alias] != target:
+                    raise RatingError(f"ambiguous explicit seed alias: {alias}")
+                aliases[alias] = target
+    return aliases
+
+
+def check_known_seed_alias(row, aliases):
+    target = aliases.get(row["place_key"])
+    if target and (row["status"] != "SEEDED" or
+                   SEED_KEY.findall(row["note"]) != [target]):
+        raise RatingError(f'{row["place_key"]}: exact reviewed identity must be SEEDED as {target}')
+
+
 def check_row(name, row, owner, anchor_ids, anchors):
     key, status = row["place_key"], row["status"]
     where = f"{name}: {key}"
@@ -108,16 +152,27 @@ def check_row(name, row, owner, anchor_ids, anchors):
             raise RatingError(f"{where}: {status} rows leave scores and total empty")
         if not row["note"].strip():
             raise RatingError(f"{where}: {status} rows explain themselves in the note")
-        if status == "SEEDED" and not SEED_KEY.search(row["note"]):
-            raise RatingError(f"{where}: SEEDED note must name its re-score key, seed:<seed key>")
+        if status == "SEEDED":
+            targets = SEED_KEY.findall(row["note"])
+            if len(targets) != 1:
+                raise RatingError(f"{where}: SEEDED note must name exactly one re-score key, seed:<seed key>")
+            target = targets[0]
+            if not key.startswith("candidate:") or not owner.get(target, "").startswith("reseed-"):
+                raise RatingError(f"{where}: SEEDED must be a shortlist alias of a manifest reseed key")
+            if key in anchors and anchors.identities.get(target) != anchors.identities[key]:
+                raise RatingError(f"{where}: a SEEDED anchor must point to its exact anchor re-score")
         return
     if not all(re.fullmatch(r"\d{1,4}", value or "") and int(value) <= 1000 for value in values):
         raise RatingError(f"{where}: scores are integers 0-1000")
     if row["total"] != display_total(values):
         raise RatingError(f"{where}: total {row['total']} should be {display_total(values)}")
-    compared = [item for item in row["compared_with"].split("|") if item]
+    compared = row["compared_with"].split("|")
     if not compared or any(item not in anchor_ids for item in compared):
         raise RatingError(f"{where}: compared_with must name rating anchors")
+    if any(anchor_ids[item] != subject for item in compared):
+        raise RatingError(f"{where}: compared_with must use {subject} anchors only")
+    if len(set(compared)) != len(compared):
+        raise RatingError(f"{where}: compared_with must not repeat anchors")
     sources = row["source"].split("|")
     if not row["source"] or any(not re.fullmatch(r"https://\S+", source) for source in sources):
         raise RatingError(f"{where}: sources are https URLs separated by |")
@@ -127,12 +182,15 @@ def check_row(name, row, owner, anchor_ids, anchors):
         raise RatingError(f"{where}: an anchor keeps its anchor values {'/'.join(anchors[key])}")
 
 
+def batch_files(ratings_dir):
+    # TV-1045 supplies screening candidates, not a scored batch.
+    return sorted(path for path in ratings_dir.glob("*.tsv")
+                  if path.name not in {"manifest.tsv", "airport-pool.tsv"})
+
+
 def load_batches(ratings_dir, owner, anchor_ids, anchors):
     rows, rubrics, seen = [], set(), {}
-    for path in sorted(ratings_dir.glob("*.tsv")):
-        # The airport screening pool is checked separately by test_export_airport_pool.py.
-        if path.name in {"manifest.tsv", "airport-pool.tsv"}:
-            continue
+    for path in batch_files(ratings_dir):
         name = path.stem
         if name not in set(owner.values()):
             raise RatingError(f"{path.name}: no manifest batch of that name")
@@ -175,18 +233,62 @@ def ranking(rows, owner, subject):
     return result
 
 
-def validate(root=ROOT):
+def validate(root=ROOT, seed_catalogue=None):
     anchor_ids, anchors = load_anchors(root / "rating-anchors-v04.tsv")
     owner = load_manifest(root / "ratings" / "manifest.tsv")
-    return owner, load_batches(root / "ratings", owner, anchor_ids, anchors)
+    rows = load_batches(root / "ratings", owner, anchor_ids, anchors)
+    if seed_catalogue is None and root == ROOT:
+        seed_catalogue = ROOT.parents[2] / "backend/src/main/resources/catalogue/approved-sight-score-seeds.tsv"
+    if seed_catalogue is not None:
+        aliases = load_known_seed_aliases(seed_catalogue, owner)
+        for row in rows:
+            check_known_seed_alias(row, aliases)
+    return owner, rows
+
+
+def check_batch_coverage(owner, rows, batch):
+    expected = {key for key, name in owner.items() if name == batch}
+    if not expected:
+        raise RatingError(f"{batch}: no manifest batch of that name")
+    missing = expected - {row["place_key"] for row in rows}
+    if missing:
+        sample = ", ".join(sorted(missing)[:5])
+        raise RatingError(f"{batch}: {len(missing)} missing manifest rows ({sample})")
+
+
+def rated_retired_scopes(rows, audit_path):
+    """Report already-retired broad keys for human review, never infer an alias."""
+    scope_header = ["previous_research_id", "subject_id", "previous_binding"]
+    retired = {}
+    for entry in read_tsv(audit_path, scope_header):
+        key = "candidate:" + entry["previous_research_id"]
+        if key in retired:
+            raise RatingError(f"{audit_path.name}: duplicate previous research key {key}")
+        retired[key] = entry["subject_id"]
+    return sorted(
+        (row["place_key"], retired[row["place_key"]])
+        for row in rows
+        if row["status"] == "RATED" and row["place_key"] in retired
+    )
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
+    mode.add_argument("--scope-audit", type=Path, help="list rated retired keys from the official sight scope audit TSV")
+    parser.add_argument("--batch", help="require complete coverage of one delivered manifest batch")
     args = parser.parse_args(argv)
     try:
         owner, rows = validate()
+        if args.batch:
+            check_batch_coverage(owner, rows, args.batch)
+        if args.scope_audit:
+            matches = rated_retired_scopes(rows, args.scope_audit)
+            print("rated_previous_key\tscoped_subject_for_review")
+            for key, subject in matches:
+                print(f"{key}\t{subject}")
+            return 0
         if args.rank:
             for rank, key, total in ranking(rows, owner, args.rank):
                 print(f"{rank}\t{key}\t{total}")

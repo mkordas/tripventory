@@ -12,28 +12,31 @@ import io.tripventory.compose.StatIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.HOLD_TO_COPY_HINT
+import io.tripventory.compose.HoldCopyFeedback
+import io.tripventory.compose.HoldToCopyCode
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
-import io.tripventory.compose.platformCopyText
 
 /** What an error banner shows: a user-facing message and, when the server issued one, the support code. */
 data class UserFacingError(val message: String, val supportCode: String? = null)
@@ -48,7 +51,7 @@ fun userFacingError(error: Throwable, fallback: String): UserFacingError {
     return UserFacingError(api.message.ifBlank { fallback }, api.requestId?.takeIf(String::isNotBlank))
 }
 
-/** Error card with the message, the support code and a "Copy code" action; [onDismiss] adds a dismiss button. */
+/** Error card with the message, a press-and-hold copyable support code; [onDismiss] adds a dismiss button. */
 @Composable
 fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) =
     ErrorBanner(error, modifier, quiet = false, onDismiss = onDismiss)
@@ -69,9 +72,6 @@ internal fun ErrorBanner(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val foreground = if (quiet) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer
-    @Suppress("DEPRECATION")
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    var copied by remember(error) { mutableStateOf(false) }
     Card(
         modifier = modifier.fillMaxWidth().testTag("error-banner"),
         shape = RoundedCornerShape(14.dp),
@@ -95,38 +95,33 @@ internal fun ErrorBanner(
                 onDismiss?.let { TextButton(onClick = it) { Text(strings.text(UiText.DISMISS)) } }
             }
             error.supportCode?.let { code ->
-                val copyAction: @Composable () -> Unit = {
-                    TextButton(
-                        onClick = {
-                            copied = platformCopyText(code) ||
-                                runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
-                        },
-                        modifier = Modifier.testTag("error-banner-copy")
-                    ) {
-                        Text(strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE), color = foreground)
+                HoldToCopyCode(code, strings.text(UiText.COPY_SUPPORT_CODE), "error-banner-support-code") { action, result ->
+                    // Text selection in the parent must not consume this touch hold.
+                    DisableSelection {
+                        Text(
+                            strings.text(UiText.SUPPORT_CODE, code),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = foreground,
+                            modifier = action.heightIn(min = 44.dp).wrapContentHeight(),
+                        )
                     }
-                }
-                val supportText: @Composable (Modifier) -> Unit = { modifier ->
-                    Text(
-                        strings.text(UiText.SUPPORT_CODE, code),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = foreground,
-                        modifier = modifier.testTag("error-banner-support-code")
-                    )
-                }
-                if (recoveryAction == null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        supportText(Modifier.weight(1f, fill = false))
-                        copyAction()
+                    if (recoveryAction != null) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().testTag("error-banner-actions"),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) { recoveryAction() }
                     }
-                } else {
-                    supportText(Modifier.fillMaxWidth())
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth().testTag("error-banner-actions"),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        recoveryAction()
-                        copyAction()
+                    result?.let { copied ->
+                        Text(
+                            strings.text(when (copied) {
+                                HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
+                                HoldCopyFeedback.Copied -> UiText.SUPPORT_CODE_COPIED
+                                HoldCopyFeedback.Failed -> UiText.COPY_SUPPORT_CODE_FAILED
+                            }),
+                            modifier = Modifier.testTag("error-banner-copy-status").semantics { liveRegion = LiveRegionMode.Polite },
+                            color = foreground,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                     }
                 }
             }

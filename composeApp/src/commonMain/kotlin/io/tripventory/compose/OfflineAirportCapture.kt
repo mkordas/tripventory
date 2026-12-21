@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,29 @@ private const val AIRPORT_REFRESH_TIMEOUT_MS = 90_000L
 internal fun rememberAirportCatalogue(api: FlightApi, preferences: Settings): AirportOfflineCatalogue = remember(api) {
     val store = AirportLocalStore(previewReferenceStorage(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences))))
     AirportOfflineCatalogue(store, AirportCatalogSync({ known -> api.airportSnapshot(known) }, store))
+}
+
+@Composable
+internal fun rememberAirportCatalogueRefresh(
+    catalogue: AirportOfflineCatalogue,
+    accountNamespace: String,
+    previewScoped: Boolean,
+    needed: Boolean,
+    immediateWhenMissing: Boolean
+): Boolean {
+    var pending by remember(catalogue, accountNamespace, previewScoped, needed, immediateWhenMissing) {
+        mutableStateOf(needed)
+    }
+    LaunchedEffect(catalogue, accountNamespace, previewScoped, needed, immediateWhenMissing) {
+        try {
+            if (needed && (!previewScoped || !catalogue.isAvailable())) {
+                catalogue.refreshInBackground(immediate = immediateWhenMissing && !catalogue.isAvailable())
+            }
+        } finally {
+            pending = false
+        }
+    }
+    return pending
 }
 
 /**
