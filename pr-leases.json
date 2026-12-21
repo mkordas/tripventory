@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:658": {
-      "owner": "fix-20261221T044300Z",
-      "key": "pr:658",
-      "operation": "merge-current-main-resolve-ci-selector-tests",
-      "expectedHead": "691422ed7be66e5661c6f1121950ea57248e6076",
-      "baseHead": "58612cbbe54676e1447772d55877100527371c80",
-      "acquiredAt": "2026-12-21T04:43:25.844Z",
-      "leaseUntil": "2026-12-21T05:03:25.844Z"
-    }
-  }
+  "leases": {}
 }
