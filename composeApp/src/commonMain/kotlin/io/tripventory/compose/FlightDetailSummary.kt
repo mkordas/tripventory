@@ -129,7 +129,8 @@ private fun ScheduledValueColumn(
     if (platformSupportsMouseTextSelection()) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            SelectableArrival(value)
+            // Keep the surrounding page selection from claiming a drag inside this field.
+            DisableSelection { SelectableArrival(value) }
             zone?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         return
@@ -154,7 +155,7 @@ private fun SelectableArrival(value: String) {
         onValueChange = { field = it },
         readOnly = true,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.testTag("flight-detail-copy-scheduled-arrival").onPreviewKeyEvent { event ->
+        modifier = Modifier.testTag(if (field.selection.collapsed) "flight-detail-select-scheduled-arrival" else "flight-detail-arrival-selected").onPreviewKeyEvent { event ->
             val range = field.selection
             if (event.type == KeyEventType.KeyDown && event.key == Key.C &&
                 (event.isCtrlPressed || event.isMetaPressed) && !range.collapsed

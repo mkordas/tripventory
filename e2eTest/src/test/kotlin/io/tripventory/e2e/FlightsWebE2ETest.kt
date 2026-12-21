@@ -504,7 +504,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
-            val arrival = page.locator("#flight-detail-copy-scheduled-arrival, #flight-detail-copy-scheduled-arrival-focused")
+            val arrival = page.locator("#flight-detail-select-scheduled-arrival")
             arrival.scrollComposeInMainList(verticalInset = 100.0)
             val bounds = checkNotNull(arrival.boundingBox())
             val y = bounds.y + bounds.height / 2.0
@@ -517,6 +517,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 page.mouse().up()
             }
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            page.locator("#flight-detail-arrival-selected").waitFor()
             page.keyboard().press("Control+c")
             page.waitForCondition { (page.evaluate("() => navigator.clipboard.readText()") as String).contains("00:10") }
             val copied = page.evaluate("() => navigator.clipboard.readText()") as String
