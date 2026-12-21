@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
@@ -214,9 +215,11 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        val flightId = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        // The manual-create fixture returns the response JSON, not the ID itself.
+        val created = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = JsonParser.parseString(created).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("[id^='flight-item-']").first().clickComposeInMainList()
+        page.locator("#flight-item-$flightId").clickComposeInMainList()
         page.locator("#flight-detail-number").waitFor()
         val support = page.locator("#error-banner-support-code")
         val viewport = requireNotNull(page.viewportSize())
