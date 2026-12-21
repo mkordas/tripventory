@@ -1413,6 +1413,41 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
     @Test
     @Tag("smoke")
+    @Tag("touch")
+    fun `phone airport passport copies only on hold and returns to search`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+            context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium",
+        )
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            page.setViewportSize(390, 844)
+            page.navigate("$webBaseUrl/#/flights")
+            page.locator("#flight-airport-tools").clickCompose()
+            page.fillCompose("Search airports", "EPKK")
+            page.locator("#airport-result-KRK").clickComposeInMainList()
+            val passport = page.locator("#airport-passport")
+            assertThat(passport).isVisible()
+
+            val code = page.locator("#airport-copy-iata, #airport-copy-iata-focused")
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            code.tapComposeInMainList()
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(code, touch = true, bottomInset = 104.0)
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK" }
+
+            page.locator("#airport-passport-details-toggle").clickComposeInMainList()
+            val passengers = page.locator("#airport-passenger-statistics")
+            passengers.scrollComposeInMainList(verticalInset = 104.0)
+            assertThat(passengers).containsText("Annual passengers")
+            captureEvidence("airport-details-phone")
+            page.locator("#airport-search-clear").clickComposeInMainList()
+            assertThat(page.locator("#airport-search")).isVisible()
+            assertThat(passport).hasCount(0)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
         // The weather line calls the live Open-Meteo API from the browser; CI shares one address and gets rate-limited, so stub it.
         page.route("https://api.open-meteo.com/**") { route ->

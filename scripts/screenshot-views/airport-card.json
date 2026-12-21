@@ -7,6 +7,10 @@
     [
       "airport-card-phone",
       "mobile"
+    ],
+    [
+      "airport-details-phone",
+      "mobile"
     ]
   ],
   "paths": [],
