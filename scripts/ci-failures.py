@@ -95,10 +95,6 @@ def xml_roots(contents, *, skip_bad_encoding=False):
                 raise
 
 
-def assertion_lines(contents):
-    return assertions_from_reports(xml_roots(contents))
-
-
 def assertions_from_reports(reports):
     seen = set()
     for root in reports:
@@ -208,14 +204,19 @@ def analyze(repo, run, jobs):
         try:
             before = len(lines)
             with tempfile.TemporaryFile() as output:
-                for finding in assertion_lines(read_artifact(repo, artifact, output)):
-                    if len(lines) == before and len(lines) + 1 < LIMIT:
-                        lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
-                    if len(lines) >= LIMIT:
-                        return lines
-                    lines.append(finding)
+                reports = (report for report in xml_roots(read_artifact(repo, artifact, output))
+                           if report.tag in {"testsuite", "testsuites"})
+                first = next(reports, None)
+                if first is not None:
+                    for finding in assertions_from_reports(chain((first,), reports)):
+                        if len(lines) == before and len(lines) + 1 < LIMIT:
+                            lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
+                        if len(lines) >= LIMIT:
+                            return lines
+                        lines.append(finding)
             if len(lines) == before:
-                lines.append(f"  No failed assertion extracted from {name}. Inspect job: {job_url}")
+                reason = "No parseable JUnit XML" if first is None else "JUnit contains no failed assertions"
+                lines.append(f"  {reason} in {name} (artifact ID {int(artifact['id'])}). Inspect job: {job_url}")
         except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
             lines.append(f"  Could not read current JUnit artifact {name}. Inspect job: {job_url}")
     return lines

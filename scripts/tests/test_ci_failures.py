@@ -130,6 +130,7 @@ else:
         for xml in (
             '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
             '<invalid',
+            '<unrelated/>',
         ):
             with self.subTest(xml=xml):
                 self.jobs[1:] = [{"id": 407, "name": "Web E2E (chromium)", "status": "completed",
@@ -142,10 +143,13 @@ else:
                     {"artifacts": [{"id": 8, "name": "web-e2e-chromium", "created_at": STARTED,
                                     "size_in_bytes": archive.stat().st_size}]}]
                 self.responses["actions/artifacts/8/zip"] = {"file": str(archive)}
-                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.calls_file.unlink(missing_ok=True)
+                result, calls = self.invoke(RUN, "--expect-head", HEAD)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
-                self.assertIn("No failed assertion extracted from web-e2e-chromium", result.stdout)
+                expected = "JUnit contains no failed assertions" if xml.startswith("<testsuite>") else "No parseable JUnit XML"
+                self.assertIn(f"{expected} in web-e2e-chromium (artifact ID 8)", result.stdout)
+                self.assertEqual(["actions/artifacts/8/zip"], [call for call in calls if call.endswith("/zip")])
                 self.assertIn(f"/actions/runs/{RUN}/job/407", result.stdout)
 
     def test_unavailable_artifact_paths_keep_exact_failed_job(self):
