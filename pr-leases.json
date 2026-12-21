@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-intelligence": {
-      "owner": "dot-defect-20261221T160600Z",
-      "key": "new:defect-intelligence",
-      "operation": "Create draft specifying compact controls occlusion regression proof",
-      "expectedHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "baseHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
-      "acquiredAt": "2026-12-21T16:08:52.845Z",
-      "leaseUntil": "2026-12-21T16:28:52.845Z"
-    }
-  }
+  "leases": {}
 }
