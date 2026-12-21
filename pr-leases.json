@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "agent-productivity-20261221T051800Z",
+      "key": "new:agent-productivity",
+      "operation": "create-draft-fix",
+      "expectedHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
+      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
+      "acquiredAt": "2026-12-21T05:19:41.797Z",
+      "leaseUntil": "2026-12-21T05:39:41.797Z"
+    }
+  }
 }
