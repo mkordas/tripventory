@@ -739,7 +739,11 @@ abstract class WebE2ESupport {
     }
 
     protected fun captureResponsiveEvidence(
-        wide: String, phone: String, ready: Locator, phoneBottomInset: Double = 10.0,
+        wide: String,
+        phone: String,
+        ready: Locator,
+        phoneBottomInset: Double = 10.0,
+        restoreListGeometry: Boolean = true,
     ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
@@ -764,7 +768,7 @@ abstract class WebE2ESupport {
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
-            if (originalListBounds != null) {
+            if (restoreListGeometry && originalListBounds != null) {
                 var stableFrames = 0
                 page.waitForCondition {
                     page.evaluate("() => new Promise(r => requestAnimationFrame(r))")

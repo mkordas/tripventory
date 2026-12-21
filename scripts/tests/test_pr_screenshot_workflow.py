@@ -253,6 +253,45 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotIn('"PATCH"', self.log.read_text())
 
 
+    def test_automatic_overflow_prescribes_a_narrower_request(self):
+        # Actual trusted publisher, real Git objects and PNGs; fake API only.
+        remote = self.root / "evidence.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+        self.env.update(FAKE_EVIDENCE_REMOTE=str(remote),
+                        GIT_CONFIG_COUNT="1",
+                        GIT_CONFIG_KEY_0=f"url.{remote.as_uri()}.insteadOf",
+                        GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
+                        GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"))
+        self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.data["manifests"] = {"overflow.json": json.dumps({
+            "checkpoints": [[f"overflow-phone-{i}", "mobile"] for i in range(13)],
+            "paths": ["composeApp/src/**/OverflowScreen.kt"],
+        })}
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/OverflowScreen.kt"}]
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto")
+        directory = self.command("/screenshots auto")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(len(plan["views"]), 12)
+        self.assertEqual(plan["unmapped"], ["Automatic selection exceeds image budget; specify affected views."])
+        for index, view in enumerate(plan["views"]):
+            (directory / (view + ".png")).write_bytes(self.fixture_png(390, 844, index))
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        published = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(published.returncode, 0, published.stderr)
+        comment = json.loads(self.state.read_text())["comments"][0]
+        self.assertIn("automatic selection exceeded the 12-image limit", comment["body"])
+        self.assertIn("Specify only the changed views", comment["body"])
+        self.assertNotIn("automatic mapping did not cover every changed UI path", comment["body"])
+
+    @staticmethod
+    def fixture_png(width, height, index):
+        def chunk(name, data):
+            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+        raw = (b"\x00" + bytes([index % 256, 20, 40]) * width) * height
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
     def test_published_png_manifest_locator_and_consumer_round_trip(self):
         # Actual trusted publisher, real Git objects and PNGs; fake API only.
         remote = self.root / "evidence.git"
@@ -267,13 +306,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         plan = json.loads((directory / "plan.json").read_text())
         self.assertTrue(plan["views"])
         pngs = {}
-        def chunk(name, data):
-            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
         for index, view in enumerate(plan["views"]):
             width, height = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}[plan["viewports"][view]]
-            raw = (b"\x00" + bytes([index % 256, 20, 40]) * width) * height
-            png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-                   + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+            png = self.fixture_png(width, height, index)
             (directory / (view + ".png")).write_bytes(png)
             pngs[view] = png
         digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
