@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:662": {
+      "owner": "dot-merge-20261221T035000Z-662",
+      "key": "pr:662",
+      "operation": "squash-merge",
+      "expectedHead": "735daa97abfb00e70dcf02fb10ddf560b14ee9ae",
+      "baseHead": "b99200acab043232d4f04bf5307406cc44e1dc71",
+      "acquiredAt": "2026-12-21T03:50:39.117Z",
+      "leaseUntil": "2026-12-21T04:10:39.117Z"
+    },
+    "merge:main": {
+      "owner": "dot-merge-20261221T035000Z-662",
+      "key": "merge:main",
+      "operation": "squash-merge",
+      "expectedHead": "735daa97abfb00e70dcf02fb10ddf560b14ee9ae",
+      "baseHead": "b99200acab043232d4f04bf5307406cc44e1dc71",
+      "acquiredAt": "2026-12-21T03:50:39.117Z",
+      "leaseUntil": "2026-12-21T04:10:39.117Z"
+    }
+  }
 }
