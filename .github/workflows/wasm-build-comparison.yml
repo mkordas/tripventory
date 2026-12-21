@@ -51,6 +51,7 @@ jobs:
           ORDER: ${{ inputs.order }}
         run: |
           report="$RUNNER_TEMP/wasm-build-comparison"
+          diagnostics="$RUNNER_TEMP/wasm-byte-diagnostics"
           mkdir -p "$report"
           export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
           dist=composeApp/build/dist/wasmJs/productionExecutable
@@ -94,6 +95,9 @@ jobs:
             wasm_bytes="$(find "$dist" -type f -name '*.wasm' -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
             wasm_hashes="$(find "$dist" -type f -name '*.wasm' -print0 | sort -z | xargs -0 sha256sum | awk '{print $1}' | paste -sd, -)"
             test -n "$wasm_hashes"
+            mkdir -p "$diagnostics/$mode"
+            (cd "$dist" && cp --parents -- composeApp.js "$diagnostics/$mode" &&
+              find . -type f -name '*.wasm' -size +0c -exec cp --parents -- '{}' "$diagnostics/$mode" \;)
             printf '| %s | %s | %s | %s | %s |\n' \
               "$mode" "$elapsed" \
               "$wasm_hashes" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
@@ -107,6 +111,7 @@ jobs:
             echo 'All delivered production files are byte-identical.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Production distributions differ; inspect the uploaded manifests before approval.' >> "$GITHUB_STEP_SUMMARY"
+            mv -- "$diagnostics" "$report/differing-output"
             cat "$report/distribution.diff"
             exit 1
           fi
