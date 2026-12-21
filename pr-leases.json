@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "owner": "review-2213-499",
-      "key": "pr:499",
-      "operation": "capture Wasm baseline byte instability diagnostics",
-      "expectedHead": "705230632cbcbb859d58d015e3dbdc0116a2c41b",
-      "baseHead": "b84009cc6779d60f57f84fc4a0c9e48c341cd730",
-      "acquiredAt": "2026-12-21T21:15:35.591Z",
-      "leaseUntil": "2026-12-21T21:35:35.591Z"
-    }
-  }
+  "leases": {}
 }
