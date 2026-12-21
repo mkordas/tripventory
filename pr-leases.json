@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:655": {
+      "owner": "dot-fix-2013-nearby-canary",
+      "key": "pr:655",
+      "operation": "update-pr-branch",
+      "expectedHead": "fa1f80de2a6f0d841918df40f99d2458c3053c3e",
+      "baseHead": "d315d31d22ca2cc60fc5543365bb239f0cfeba22",
+      "acquiredAt": "2026-12-21T19:15:21.875Z",
+      "leaseUntil": "2026-12-21T19:35:21.875Z"
+    }
+  }
 }
