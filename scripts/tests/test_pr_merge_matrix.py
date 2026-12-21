@@ -34,6 +34,22 @@ class MergeMatrixTest(unittest.TestCase):
             snapshot.write_text("".join(f"{n}\t{h}\t{base}\n" for n, h in enumerate((a, b, c, "f"*40), 1)))
             before = git("rev-parse", "HEAD")
             report = json.loads(subprocess.check_output([sys.executable, SCRIPT, snapshot], cwd=cwd))
+            roster = {"total": 4, "prs": [
+                {"number": n, "head": h, "base_sha": base, "base": "main", "draft": n == 4}
+                for n, h in enumerate((a, b, c, "f" * 40), 1)
+            ]}
+            command = [sys.executable, SCRIPT, "-", "--roster-json"]
+            actual = subprocess.check_output(command, cwd=cwd, input=json.dumps(roster), text=True)
+            self.assertEqual(report, json.loads(actual))
+            for invalid in (
+                {"total": 1, "prs": []},
+                {"total": 1, "prs": [{"number": True, "head": a, "base_sha": base}]},
+                {"total": 1, "prs": [{"number": 1, "head": a[:8], "base_sha": base}]},
+                {"total": 2, "prs": [roster["prs"][0]] * 2},
+            ):
+                failed = subprocess.run(command, cwd=cwd, input=json.dumps(invalid), text=True, capture_output=True)
+                self.assertEqual(2, failed.returncode)
+                self.assertEqual("", failed.stdout)
             self.assertEqual(["clean", "clean", "clean", "pending"], [
                 row["status"] for row in report["base_checks"]
             ])
