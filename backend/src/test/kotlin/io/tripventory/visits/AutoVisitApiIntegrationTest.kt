@@ -3,8 +3,12 @@ package io.tripventory.visits
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.VisitProfileCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.common.ConflictException
+import io.tripventory.visits.application.AutoVisitCommitService
+import io.tripventory.visits.application.AutoVisitConsentEpochCommand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -34,6 +38,7 @@ class AutoVisitApiIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var visitProfiles: VisitProfileCatalogLoader
+    @Autowired private lateinit var consent: AutoVisitCommitService
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -194,6 +199,37 @@ class AutoVisitApiIntegrationTest {
 
         registerConsent(UUID.randomUUID(), 2L)
         assertEquals(409, call("POST", "/api/v1/visits", receiptJson(epoch, 1, UUID.randomUUID())).statusCode())
+    }
+
+    @Test
+    fun `revoked epoch is terminal but repeating the same revocation is idempotent`() {
+        val epoch = UUID.randomUUID()
+        val enrolled = AutoVisitConsentEpochCommand(epoch, 1, standingForeground = true)
+        val revokedAt = Instant.parse("2026-01-01T10:00:00Z")
+        val revoked = enrolled.copy(revokedAt = revokedAt)
+        consent.upsertConsentEpoch(demoUser, enrolled)
+        consent.upsertConsentEpoch(demoUser, revoked)
+        consent.upsertConsentEpoch(demoUser, revoked)
+        assertThrows(ConflictException::class.java) { consent.upsertConsentEpoch(demoUser, enrolled) }
+        assertThrows(ConflictException::class.java) {
+            consent.upsertConsentEpoch(demoUser, enrolled.copy(epochRevision = 2))
+        }
+        assertEquals(revokedAt, jdbc.query(
+            "SELECT revoked_at FROM auto_visit_consent_epoch WHERE user_id = ? AND id = ?",
+            { rs, _ -> rs.getTimestamp(1).toInstant() }, demoUser, epoch,
+        ).single())
+        consent.upsertConsentEpoch(demoUser, enrolled.copy(epochId = UUID.randomUUID(), epochRevision = 2))
+    }
+
+    @Test
+    fun `delayed reset cannot lower an existing tombstone revision`() {
+        val detection = UUID.randomUUID()
+        consent.tombstoneDetection(demoUser, detection, 3)
+        consent.tombstoneDetection(demoUser, detection, 2)
+        assertEquals(3L, jdbc.query(
+            "SELECT epoch_revision FROM auto_visit_detection_tombstone WHERE user_id = ? AND detection_id = ?",
+            { rs, _ -> rs.getLong(1) }, demoUser, detection,
+        ).single())
     }
 
     @Test

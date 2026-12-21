@@ -2,6 +2,7 @@ package io.tripventory.visits.application
 
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.geography.application.VisitProfileCatalogLoader
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.explore.AutoVisitMode
@@ -32,6 +33,7 @@ class AutoVisitCommitService(
     private val jdbc: JdbcTemplate,
     private val visitProfiles: VisitProfileCatalogLoader,
     private val unesco: UnescoCatalogLoader,
+    private val timelineLock: UserTimelineLock,
 ) {
     @Transactional
     fun upsertConsentEpoch(userId: UUID, command: AutoVisitConsentEpochCommand) {
@@ -41,9 +43,18 @@ class AutoVisitCommitService(
             val end = requireNotNull(command.backgroundEndsAt) { "background interval needs an end" }
             require(!end.isBefore(start)) { "background interval end must not precede start" }
         }
+        // Match the lock taken by the automatic receipt transaction before validating consent.
+        timelineLock.lockIfExists(userId)
         val current = latestEpochRevision(userId)
-        require(command.epochRevision >= current) { "Consent epoch revision cannot roll backward" }
-        jdbc.update(
+        if (command.epochRevision < current) throw ConflictException("Consent epoch revision cannot roll backward.")
+        val revisionOwner = jdbc.query(
+            "SELECT id FROM auto_visit_consent_epoch WHERE user_id = ? AND epoch_revision = ?",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId, command.epochRevision,
+        ).firstOrNull()
+        if (revisionOwner != null && revisionOwner != command.epochId) {
+            throw ConflictException("Consent revision is already assigned to a different epoch.")
+        }
+        val updated = jdbc.update(
             """INSERT INTO auto_visit_consent_epoch(
                    id, user_id, epoch_revision, standing_foreground,
                    background_started_at, background_ends_at, revoked_at)
@@ -54,7 +65,14 @@ class AutoVisitCommitService(
                    background_started_at = EXCLUDED.background_started_at,
                    background_ends_at = EXCLUDED.background_ends_at,
                    revoked_at = EXCLUDED.revoked_at
-             WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id""".trimIndent(),
+             WHERE auto_visit_consent_epoch.user_id = EXCLUDED.user_id
+               AND auto_visit_consent_epoch.epoch_revision <= EXCLUDED.epoch_revision
+               AND (auto_visit_consent_epoch.revoked_at IS NULL OR (
+                    auto_visit_consent_epoch.epoch_revision = EXCLUDED.epoch_revision
+                    AND auto_visit_consent_epoch.revoked_at = EXCLUDED.revoked_at
+                    AND auto_visit_consent_epoch.standing_foreground = EXCLUDED.standing_foreground
+                    AND auto_visit_consent_epoch.background_started_at IS NOT DISTINCT FROM EXCLUDED.background_started_at
+                    AND auto_visit_consent_epoch.background_ends_at IS NOT DISTINCT FROM EXCLUDED.background_ends_at))""".trimIndent(),
             command.epochId,
             userId,
             command.epochRevision,
@@ -63,14 +81,17 @@ class AutoVisitCommitService(
             command.backgroundEndsAt?.let { java.sql.Timestamp.from(it) },
             command.revokedAt?.let { java.sql.Timestamp.from(it) },
         )
+        if (updated != 1) throw ConflictException("Consent epoch cannot be changed after revocation or reassigned.")
     }
 
     @Transactional
     fun tombstoneDetection(userId: UUID, detectionId: UUID, epochRevision: Long) {
+        timelineLock.lockIfExists(userId)
         jdbc.update(
             """INSERT INTO auto_visit_detection_tombstone(user_id, detection_id, epoch_revision)
                VALUES (?, ?, ?)
-               ON CONFLICT (user_id, detection_id) DO UPDATE SET epoch_revision = EXCLUDED.epoch_revision""".trimIndent(),
+               ON CONFLICT (user_id, detection_id) DO UPDATE
+                 SET epoch_revision = GREATEST(auto_visit_detection_tombstone.epoch_revision, EXCLUDED.epoch_revision)""".trimIndent(),
             userId, detectionId, epochRevision
         )
     }
