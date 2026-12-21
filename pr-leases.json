@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:517": {
-      "owner": "dot-polish-20261221T054100Z-517",
-      "key": "pr:517",
-      "operation": "overview-empty-visual-test",
-      "expectedHead": "1ae7c61bed82360664754d2fdc9caecb16e0f2b7",
-      "baseHead": "7ae2511a334c0fe00919663c7e6e40c5cb984d78",
-      "acquiredAt": "2026-12-21T05:41:42.313Z",
-      "leaseUntil": "2026-12-21T06:01:42.313Z"
-    }
-  }
+  "leases": {}
 }
