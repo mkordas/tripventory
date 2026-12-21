@@ -73,7 +73,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, details.getByText("Log visit").count())
         assertEquals(0, details.getByText("Want").count())
         captureEvidence("candidate-preview-detail-phone")
-        page.locator("#candidate-preview-detail-close").clickCompose()
+        details.locator("#candidate-preview-detail-close").clickComposeInMainList()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
@@ -260,11 +260,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
-        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        fun searchWithCanvasInput(query: String) {
+            val search = page.locator("#explore-omni-search")
+            // Keep the entire field clear of the sticky filters before focusing it.
+            search.scrollComposeInMainList(verticalInset = 140.0)
+            page.fillCompose("Search countries, cities, sights or airports", query)
+            assertThat(search).hasValue(query)
+        }
+        searchWithCanvasInput("Acropolis")
         page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
-        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
-        val empty = page.locator("#explore-empty-search-everywhere")
+        searchWithCanvasInput("Technik Museum Sinsheim")
+        val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
         empty.scrollComposeInMainList()

@@ -303,6 +303,14 @@ abstract class WebE2ESupport {
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
 
+    /** Touch the stable canvas coordinate without substituting a desktop mouse click. */
+    protected fun Locator.tapComposeInMainList(horizontalFraction: Double = 0.5) {
+        require(horizontalFraction in 0.0..1.0) { "Invalid horizontal tap fraction: $horizontalFraction" }
+        val target = settleInMainList(horizontalFraction)
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
+    }
+
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
     protected fun Locator.scrollComposeInMainList(verticalInset: Double = 8.0) {
         settleInMainList(verticalInset = verticalInset)
