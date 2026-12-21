@@ -170,6 +170,10 @@ def typed_job(repo, job):
         return f"  NOT_RUN {name} ({conclusion}; cause unverified)", None
     failed_step = next((step["name"] for step in steps if step.get("conclusion") == "failure"), "")
     match = TEST_STEPS.get(name)
+    if (conclusion == "failure" and name.startswith("Web E2E (") and match
+            and failed_step == "Verify the tested bundle revision"):
+        return (f"  BUNDLE_NOT_VERIFIED {name}: no browser test evidence; "
+                "inspect the bundle guard and producer revision before retrying."), None
     if conclusion == "failure" and match and failed_step == match[0] and job.get("started_at"):
         return f"  TEST_STEP_FAILED {name}: {failed_step}", (match[1], job["started_at"])
     return f"  {conclusion.upper()} {name}" + (f": {failed_step}" if failed_step else ""), None
