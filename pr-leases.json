@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:561": {
+      "owner": "direct-10-flight-evidence",
+      "key": "pr:561",
+      "operation": "Include existing seventh affected Flights scenario in hosted smoke",
+      "expectedHead": "eee472775c8f338c6527a56f2b8da03ede217f73",
+      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "acquiredAt": "2026-12-21T22:31:32.201Z",
+      "leaseUntil": "2026-12-21T22:51:32.201Z"
+    }
+  }
 }
