@@ -132,6 +132,14 @@ run_case "dependency snapshot mixed with native" "true false true true false" $'
 run_case "neighboring dependency workflow fails safe" "true true true true false" ".github/workflows/gradle-dependency-update.yml"
 run_case "workflow-lint selector only" "false false false false false" $'scripts/ci-workflow-lint-needed.sh'
 run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "GCP IaC workflow only" "false false false false false" ".github/workflows/gcp-iac-check.yml"
+run_case "GCP IaC scripts only" "false false false false false" $'scripts/validate-gcp-iac.sh\nscripts/test-gcp-iac.sh\nscripts/generate-gcp-cost-dossier.py'
+run_case "GCP IaC scripts plus Android" "true false true false false" $'scripts/validate-gcp-iac.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "GCP IaC inputs use dedicated workflow" "false false false false false" $'deploy/gcp/main.tf\ndeploy/gcp/variables.tf\ndeploy/gcp/outputs.tf\ndeploy/gcp/sample.tfvars\ndeploy/gcp/cost-inputs.json'
+run_case "GCP IaC inputs plus Web" "true true false false true" $'deploy/gcp/main.tf\ncomposeApp/src/wasmJsMain/kotlin/Main.kt'
+run_case "GCP IaC mock plan fixture uses dedicated workflow" "false false false false false" "deploy/gcp/tests/credential_free.tftest.hcl"
+run_case "unknown neighboring IaC fixture fails safe" "true true true true false" "deploy/gcp/tests/unrecognized.tftest.hcl"
+run_case "unknown deployment input fails safe" "true true true true false" "deploy/gcp/unknown.sh"
 run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
 run_case "head age fixtures only" "false false false false false" "scripts/tests/test_pr_head_age.py"
 run_case "head age with iOS" "true false false true false" $'scripts/pr-head-age.py\nshared/src/iosMain/kotlin/A.kt'
