@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** Trash (`#/trash`): deleted activities from the last 30 days, each with the day it was deleted, the days left and *Restore*. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ActivityTrashPage(
     api: TravelDataApi,
@@ -68,10 +71,11 @@ internal fun ActivityTrashPage(
     LaunchedEffect(api) { load() }
 
     Column(Modifier.fillMaxWidth().testTag("trash-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
+        FlowRow(
             modifier = if (backFocused) Modifier.testTag("trash-back-focus-ready") else Modifier,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(
                 onClick = onBack,
