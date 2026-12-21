@@ -27,6 +27,7 @@ jobs:
       DB_URL: jdbc:postgresql://127.0.0.1:5432/tripventory
       DB_USERNAME: postgres
       DB_PASSWORD: local
+      POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -46,6 +47,27 @@ jobs:
             --tripventory.ourairports.import.enabled=true \
             --tripventory.ourairports.import.airports-path="$RUNNER_TEMP/oa/airports.csv" \
             --tripventory.ourairports.import.runways-path="$RUNNER_TEMP/oa/runways.csv"
+          # Produce the reference-only replacement candidate from the same
+          # pinned import before the compatibility replay introduces demo data.
+          SERVER_PORT=8081 "${app[@]}" --spring.profiles.active=local --tripventory.local.demo-data.enabled=false > "$RUNNER_TEMP/reference-backend.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..120}; do
+            if curl -fs http://127.0.0.1:8081/actuator/health/readiness | grep -q '"UP"'; then
+              curl -fsS http://127.0.0.1:8081/api/v1/airports/snapshot -o "$RUNNER_TEMP/reference-snapshot.json"
+              break
+            fi
+            kill -0 "$pid" || break
+            sleep 2
+          done
+          test -s "$RUNNER_TEMP/reference-snapshot.json" || { tail -60 "$RUNNER_TEMP/reference-backend.log"; exit 1; }
+          demo_rows="$(docker exec "$POSTGRES_CONTAINER" psql -U postgres -d tripventory -v ON_ERROR_STOP=1 -Atc             "SELECT count(*) FROM airport_detail WHERE passengers_source = 'LOCAL_DEMO'")"
+          test "$demo_rows" = 0 || { echo "::error::Reference snapshot database contains demo passenger totals."; exit 1; }
+          python3 docs/research/top-1000/export_airport_pool.py --snapshot "$RUNNER_TEMP/reference-snapshot.json" -o "$RUNNER_TEMP/reference-pool.tsv"
+          kill "$pid" || true
+          wait "$pid" || true
+          trap - EXIT
+
           SERVER_PORT=8081 "${app[@]}" --spring.profiles.active=local --tripventory.local.demo-data.enabled=true > "$RUNNER_TEMP/backend.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
@@ -71,4 +93,5 @@ jobs:
           path: |
             ${{ runner.temp }}/snapshot.json
             ${{ runner.temp }}/replay.tsv
+            ${{ runner.temp }}/reference-pool.tsv
           retention-days: 7
