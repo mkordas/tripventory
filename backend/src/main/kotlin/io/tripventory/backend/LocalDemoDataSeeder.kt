@@ -70,7 +70,6 @@ class LocalDemoDataSeeder(
                 existingVisits >= demoVisits.size &&
                 existingTrips >= demoTrips.size
             ) {
-                seedPolishDemoCityNames(jdbc)
                 seedExtraAirports()
                 log.info("Local demo data ready: reused {} flights, {} visits, {} road trips", existingFlights, existingVisits, existingTrips)
                 return
@@ -79,7 +78,6 @@ class LocalDemoDataSeeder(
         val places = LocalDemoData.places()
         // Kraków is provided by LocalReferenceDataSeeder rather than demo-places.tsv.
         val cityIds = seedPlaces(if (preview) places + fixtureAirports.getValue("KRK") else places)
-        seedPolishDemoCityNames(jdbc)
         seedExtraAirports()
         val flightCount = seedFlights(places, demoFlights)
         val visitCount = seedVisits(cityIds, demoVisits)
