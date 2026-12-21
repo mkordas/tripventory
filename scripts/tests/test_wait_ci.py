@@ -48,6 +48,19 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_paginated_gh_does_not_require_slurp_or_line_delimiters(self):
+        replies = [pages(run(0)), pages(*green()[1:])]
+        output = "  " + json.dumps(replies[0], indent=2) + json.dumps(replies[1]) + "\n"
+        with patch.object(ci.subprocess, "check_output", return_value=output) as gh:
+            self.assertEqual(replies, ci.gh("example", paginate=True))
+        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30)
+
+    def test_paginated_gh_rejects_empty_or_truncated_evidence(self):
+        for output in ("   ", json.dumps(pages(*green())) + "{"):
+            with self.subTest(output=output), patch.object(ci.subprocess, "check_output", return_value=output):
+                with self.assertRaises(ValueError):
+                    ci.gh("example", paginate=True)
+
     def test_unavailable_evidence_always_emits_machine_status(self):
         launcher = ["bash", "scripts/wait-ci.sh"]
         with tempfile.TemporaryDirectory() as td:
@@ -266,6 +279,17 @@ class WaitCiTest(unittest.TestCase):
             self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
             self.assertIn("Merge conflict", show.call_args.args[1][0])
             gh.assert_not_called()
+
+    def test_false_without_confirmed_dirty_state_waits_without_accepting_workflows(self):
+        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for state in ("unknown", "blocked", "unstable"):
+            with self.subTest(state=state), \
+                 patch.object(ci, "get_pr", return_value=replace(PR, mergeable=False, mergeable_state=state)), \
+                 patch.object(ci, "gh") as gh, patch.object(ci, "show") as show:
+                self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
+                self.assertIn("not confirmed", show.call_args.args[1][0])
+                gh.assert_not_called()
 
     def test_live_performance_gate_needs_no_changed_file_listing(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],

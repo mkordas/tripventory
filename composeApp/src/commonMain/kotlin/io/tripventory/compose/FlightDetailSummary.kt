@@ -121,18 +121,29 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
             val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (sideBySide) 2 else 1, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), type, strings, Modifier.weight(1f))
-                if (row.showActual) ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), row.actualText, strings, Modifier.weight(1f), actual = true)
+                if (row.showActual) {
+                    val label = strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION)
+                    val registration = row.actualText?.trim()?.takeIf(String::isNotEmpty)
+                    if (registration == null) {
+                        ValueColumn(label, null, strings, Modifier.weight(1f), actual = true)
+                    } else {
+                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f)) { value, action ->
+                            ValueColumn(label, value, strings, Modifier, actual = true, valueModifier = action)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modifier: Modifier, actual: Boolean = false, detail: String? = null) {
+private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modifier: Modifier, actual: Boolean = false, detail: String? = null, valueModifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(
             value ?: strings.text(UiTextAviation.FLIGHT_DETAIL_NOT_RECORDED),
+            modifier = valueModifier,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (actual && value != null) FontWeight.SemiBold else FontWeight.Normal,
             color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface

@@ -53,6 +53,8 @@ data class StagedProposalDto(
     /** A flight still ahead needs local times before it can be planned. */
     val needsTimes: Boolean = false,
     val needsPassengerNameConfirmation: Boolean = false,
+    /** TV-354: MATCH, OTHER_NAME or NO_NAME when the proposal needs a passenger check; names are never returned. */
+    val passengerNameVerdict: String? = null,
     val overlappingActivityIds: List<String> = emptyList()
 )
 

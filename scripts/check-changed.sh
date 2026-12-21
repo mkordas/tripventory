@@ -35,7 +35,7 @@ unset TRIPVENTORY_VERIFY_MODE
 base="${CHECK_BASE:-origin/main}"
 if $use_stdin; then
   mb="$base"
-  files="$(cat | awk 'NF' | sort -u)"
+  paths="$(cat)" || { echo 'Cannot read changed paths from stdin.' >&2; exit 2; }
 else
   if ! base_commit="$(git rev-parse --verify -q --end-of-options "$base^{commit}")"; then
     # Fetching main cannot resolve an explicitly selected alternative base.
@@ -49,8 +49,15 @@ else
     }
   fi
   mb="$(git merge-base "$base_commit" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
-  files="$({ git diff --name-only --no-renames "$mb"; git ls-files --others --exclude-standard; } | awk 'NF' | sort -u)"
+  paths="$(git diff --name-only --no-renames "$mb" && git ls-files --others --exclude-standard)" || {
+    echo 'Cannot complete the changed-path scan; no checks were selected.' >&2
+    exit 2
+  }
 fi
+files="$(set -o pipefail; printf '%s\n' "$paths" | awk 'NF' | sort -u)" || {
+  echo 'Cannot normalize changed paths; no checks were selected.' >&2
+  exit 2
+}
 
 if [ -z "$files" ]; then echo "No changes vs $base; nothing to check."; exit 0; fi
 
@@ -77,6 +84,7 @@ need_wasm_cache_tests=false
 need_owner_decision=false
 need_art_registry=false
 need_approved_art=false
+need_catalogue_i18n=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -95,10 +103,17 @@ while IFS= read -r f; do
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
       ;;
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/catalogues.tsv|scripts/tests/test_catalogue_i18n.py)
+      need_catalogue_i18n=true
+      need_script_tests=true
+      ;;
+    docs/i18n/*)
+      need_catalogue_i18n=true
+      ;;
     scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py)
       need_ci_failure_tests=true
       ;;
-    scripts/next-local.zsh|scripts/tests/test_next_local.py)
+    scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/tests/test_next_local.py)
       need_local_next_tests=true
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
@@ -174,6 +189,14 @@ while IFS= read -r f; do
       need_backend=true
       need_backend_perf=true
       ;;
+    backend/src/main/resources/catalogue/*-i18n/*|backend/src/main/resources/catalogue/*/*-i18n/*)
+      need_catalogue_i18n=true
+      need_backend=true
+      ;;
+    composeApp/src/commonMain/composeResources/files/catalogue/*-i18n/*)
+      need_catalogue_i18n=true
+      need_compose=true
+      ;;
     backend/*)
       need_backend=true
       ;;
@@ -207,6 +230,10 @@ fi
 steps=()
 if $need_owner_decision; then
   steps+=("python3 scripts/owner-decision-doctor.py --self-test")
+fi
+if $need_catalogue_i18n; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py")
+  steps+=("python3 scripts/i18n/catalogue_i18n.py --check")
 fi
 if $need_approved_art; then
   approved_art_check="python3 scripts/check-approved-place-art.py"
