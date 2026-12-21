@@ -1,7 +1,7 @@
 {
   "pr": 648,
-  "head": "e1dbc7e0ecd19bbea086d6ff6b548b200b823a80",
-  "revision": "e1dbc7e0ecd19bbea086d6ff6b548b200b823a80",
+  "head": "e65766b4dd4a21c17fea0b6e420f57d95dfb5094",
+  "revision": "e65766b4dd4a21c17fea0b6e420f57d95dfb5094",
   "spec": "trash-same-day-flights-phone, trash-same-day-flights-wide",
   "views": [
     "trash-same-day-flights-phone",
@@ -12,5 +12,5 @@
     "trash-same-day-flights-phone": "mobile",
     "trash-same-day-flights-wide": "desktop"
   },
-  "key": "459a1416a5a9d491"
+  "key": "df897a1495fb8a27"
 }
