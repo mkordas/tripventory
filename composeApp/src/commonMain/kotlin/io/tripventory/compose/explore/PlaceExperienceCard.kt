@@ -163,32 +163,53 @@ internal fun PlaceExperienceCard(
     ) {
         if (freshProfile) {
             if (!optimizing) ExperienceSeasonChart(guide)
-            guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-            ExperienceHourWindowChart(allFactors)
-            if (guide.typicalDuration != null || guide.reliability != null) {
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    guide.typicalDuration?.let { duration ->
-                        ExperienceMetaChip(
-                            label = strings.text(UiTextExperience.DURATION),
-                            value = formatDurationRange(duration, strings),
-                            accent = MaterialTheme.colorScheme.primary,
-                            tag = "place-experience-timing",
-                        )
-                    }
-                    guide.reliability?.let { reliability ->
-                        ExperienceMetaChip(
-                            label = strings.text(UiTextExperience.RELIABILITY_LABEL),
-                            value = strings.text(UiTextExperience.reliabilityKey(reliability)),
-                            accent = MaterialTheme.colorScheme.secondary,
-                            tag = "place-experience-reliability",
-                        )
+            val timing: @Composable () -> Unit = {
+                if (guide.typicalDuration != null || guide.reliability != null) {
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        guide.typicalDuration?.let { duration ->
+                            ExperienceMetaChip(
+                                label = strings.text(UiTextExperience.DURATION),
+                                value = formatDurationRange(duration, strings),
+                                accent = MaterialTheme.colorScheme.primary,
+                                tag = "place-experience-timing",
+                            )
+                        }
+                        guide.reliability?.let { reliability ->
+                            ExperienceMetaChip(
+                                label = strings.text(UiTextExperience.RELIABILITY_LABEL),
+                                value = strings.text(UiTextExperience.reliabilityKey(reliability)),
+                                accent = MaterialTheme.colorScheme.secondary,
+                                tag = "place-experience-reliability",
+                            )
+                        }
                     }
                 }
             }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val daypart = guide.bestTimeOfDay
+                val hasTiming = guide.typicalDuration != null || guide.reliability != null
+                val width = maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                if (width >= 720f && daypart != null && hasTiming) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1.35f)) { ExperienceDaypartChart(daypart) }
+                        Column(Modifier.weight(1f)) { timing() }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        daypart?.let { ExperienceDaypartChart(it) }
+                        timing()
+                    }
+                }
+            }
+            ExperienceHourWindowChart(allFactors)
         }
 
         if (allFactors.isNotEmpty()) {

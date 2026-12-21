@@ -216,31 +216,31 @@ internal fun EntityDetailPage(
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
                     val coordinates: @Composable () -> Unit = {
-                            val latitude = card.latitude
-                            val longitude = card.longitude
-                            if (latitude != null && longitude != null) {
-                                val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        val latitude = card.latitude
+                        val longitude = card.longitude
+                        if (latitude != null && longitude != null) {
+                            val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                        .then(if (canCopy) Modifier.heightIn(min = 48.dp) else Modifier)
+                                        .padding(vertical = 4.dp).testTag("entity-location")
                                 ) {
-                                    // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                            .then(if (canCopy) Modifier.heightIn(min = 48.dp) else Modifier)
-                                            .padding(vertical = 4.dp).testTag("entity-location")
-                                    ) {
-                                        Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                        Text(
-                                            strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                        )
-                                    }
-                                    if (canCopy) {
-                                        PlaceCoordinateCopy(card.id, latitude, longitude)
-                                    }
+                                    Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                    )
+                                }
+                                if (canCopy) {
+                                    PlaceCoordinateCopy(card.id, latitude, longitude)
                                 }
                             }
+                        }
                     }
                     val sideMap = maxWidth >= (if (hasArt) 880.dp else 760.dp) && card.entityType == "ATTRACTION" && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
@@ -313,7 +313,9 @@ internal fun EntityDetailPage(
                                                         )
                                                     }
                                                 }
-                                                card.shortDescription?.takeIf { it.isNotBlank() }?.let {
+                                                val subtitle = card.shortDescription?.takeIf { it.isNotBlank() }
+                                                    ?: card.visitGuide(experienceGuide)?.takeUnless { it.stale }?.signatureExperience
+                                                subtitle?.takeIf { it.isNotBlank() }?.let {
                                                     Text(it, style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.testTag("entity-description"))
@@ -341,7 +343,10 @@ internal fun EntityDetailPage(
                                                     Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                                                 }
                                                 if (!sheetOpen && card.sightParts.isNotEmpty()) {
-                                                    VisitTargets(card.sightParts, placeCatalogue, exploreStore, onOpenEntity)
+                                                    VisitTargets(card.sightParts, placeCatalogue, exploreStore) {
+                                                        focus.clearFocus(force = true)
+                                                        onOpenEntity(it)
+                                                    }
                                                 }
                                                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
                                                 if (!sheetOpen) {
@@ -406,6 +411,7 @@ internal fun EntityDetailPage(
                                     }
                                     Column(Modifier.bringIntoViewRequester(checkInPosition).testTag("entity-visit-choice"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         PlaceChips(card.sightParts, "entity-visit-parts") {
+                                            focus.clearFocus(force = true)
                                             sheetOpen = false
                                             if (openCheckIn) onCheckInOpened()
                                             onOpenEntity(it)
@@ -414,9 +420,13 @@ internal fun EntityDetailPage(
                                             text = strings.text(UiTextEntity.MARK_VISITED) + " · " + card.name,
                                             icon = StatIcons.Place, filled = false,
                                             modifier = Modifier.testTag("entity-visit-overview"),
-                                            onClick = { overviewConfirmed = true },
+                                            onClick = { focus.clearFocus(force = true); overviewConfirmed = true },
                                         )
-                                        TextButton(onClick = { sheetOpen = false; if (openCheckIn) onCheckInOpened() }) {
+                                        TextButton(onClick = {
+                                            focus.clearFocus(force = true)
+                                            sheetOpen = false
+                                            if (openCheckIn) onCheckInOpened()
+                                        }) {
                                             Text(strings.text(UiTextEntity.CHECKIN_CANCEL))
                                         }
                                     }
