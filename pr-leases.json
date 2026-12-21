@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-sync": {
-      "owner": "backlog-sync-2026-12-21T01:08:00+00:00",
-      "key": "new:backlog-sync",
-      "operation": "create-draft:dot/tv217-trash-delivery-evidence",
-      "expectedHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "baseHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "acquiredAt": "2026-12-21T01:08:49.507Z",
-      "leaseUntil": "2026-12-21T01:28:49.507Z"
-    }
-  }
+  "leases": {}
 }
