@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:airport-pool-reference": {
+      "owner": "dot-2139-airport-audit",
+      "key": "new:airport-pool-reference",
+      "operation": "open reference-only airport pool audit",
+      "expectedHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "baseHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "acquiredAt": "2026-12-21T20:41:34.193Z",
+      "leaseUntil": "2026-12-21T21:01:34.193Z"
+    }
+  }
 }
