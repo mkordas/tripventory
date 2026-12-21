@@ -202,6 +202,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("mobile")
     @Tag("smoke")
+    @Tag("touch")
     fun `phone flight country stay exposes a support code and recovers after retry`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var unavailable = true
@@ -213,7 +214,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("[id^='flight-item-']").first().clickComposeInMainList()
         page.locator("#flight-detail-number").waitFor()
@@ -237,7 +238,12 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-stay-retry-phone")
 
         unavailable = false
-        page.locator("#screen-state-retry-action").clickComposeInMainList()
+        val retry = page.locator("#screen-state-retry-action")
+        val response = page.waitForResponse({ candidate ->
+            candidate.request().method() == "GET" &&
+                candidate.url().substringBefore('?').endsWith("/api/v1/flights/$flightId/country-stay")
+        }, { retry.tapCompose(bottomInset = 90.0) })
+        assertEquals(200, response.status(), "A single real retry must reload the seeded flight country stay")
         page.locator("#flight-detail-stay-counted").waitFor()
     }
 
