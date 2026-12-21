@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "agent-productivity-20261221-1248",
-      "key": "new:agent-productivity",
-      "operation": "Create draft diagnosing shallow compare with exact common ancestor",
-      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:50:36.815Z",
-      "leaseUntil": "2026-12-21T12:10:36.815Z"
-    }
-  }
+  "leases": {}
 }
