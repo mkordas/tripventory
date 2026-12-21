@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "dot-project-20261221T035900Z",
+      "key": "new:project-improvements",
+      "operation": "create-draft-fix",
+      "expectedHead": "1a02d9122936d8316d07f14886b933ebd2842f50",
+      "baseHead": "1a02d9122936d8316d07f14886b933ebd2842f50",
+      "acquiredAt": "2026-12-21T04:01:45.682Z",
+      "leaseUntil": "2026-12-21T04:21:45.682Z"
+    }
+  }
 }
