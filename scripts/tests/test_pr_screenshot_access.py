@@ -221,6 +221,23 @@ class AccessTest(unittest.TestCase):
                     self.assertEqual(0, code, out)
                     self.assertEqual(expected, collect.call_args.args[2])
 
+    def test_invalid_receipt_arguments_stop_before_metadata_lookup(self):
+        valid = f"{VIEW['id']}={VIEW['sha256']}"
+        for entries in (["missing-equals"], ["INVALID=" + "a" * 64],
+                        [f"{VIEW['id']}=short"], [valid, valid]):
+            with self.subTest(entries=entries), tempfile.TemporaryDirectory() as td:
+                target = Path(td) / "receipt.json"
+                argv = ["screenshots", "42", "--record-review", str(target),
+                        "--reviewer", "visual-review", "--evidence-key", KEY]
+                for entry in entries:
+                    argv.extend(["--inspected", entry])
+                with patch("sys.argv", argv), patch.object(a, "lookup") as lookup:
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr", new_callable=io.StringIO):
+                        a.main()
+                    self.assertEqual(error.exception.code, 2)
+                    lookup.assert_not_called()
+                self.assertFalse(target.exists())
+
     def test_receipt_cannot_be_recorded_for_incomplete_or_changed_evidence(self):
         with tempfile.TemporaryDirectory() as td:
             target = Path(td) / "receipt.json"

@@ -180,6 +180,9 @@ internal fun ExploreMapScreen(
             exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
+    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision) {
+        if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
+    }
 
     LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, active) {
         if (!active) return@LaunchedEffect
@@ -199,6 +202,9 @@ internal fun ExploreMapScreen(
     val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
     actionSession.onBeen = onCheckIn
     actionSession.afterChange = refreshOfflineQueue
+    LaunchedEffect(uiState.timeMachineActive) {
+        if (uiState.timeMachineActive) actionSession.stopSelecting()
+    }
 
     var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
     var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
@@ -251,7 +257,7 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val knownPlaceState = uiState.stateSnapshot.state.takeIf { uiState.stateKnown }
+    val knownPlaceState = uiState.effectiveExploreState.takeIf { uiState.stateKnown }
     val surpriseCandidates = remember(uiState.catalogue?.index, uiState.query.filter, knownPlaceState) {
         uncollectedPlaceIds(uiState.catalogue?.index, uiState.query.filter, knownPlaceState)
     }
@@ -267,13 +273,17 @@ internal fun ExploreMapScreen(
         TextFieldState(initialText = viewModel.uiState.value.query.filter.queryText.orEmpty())
     }
     LaunchedEffect(queryState, viewModel) {
-        snapshotFlow { queryState.text.toString() }.collect { viewModel.setQueryText(it) }
+        snapshotFlow { queryState.text.toString() }.collect { emitted ->
+            // Ignore an observation queued before a newer editor input or an explicit Clear/Undo.
+            if (emitted == queryState.text.toString()) viewModel.setQueryText(emitted)
+        }
     }
     fun clearSearchEditor() {
         focusManager.clearFocus(force = true)
         if (queryState.text.isNotEmpty()) queryState.edit { replace(0, length, "") }
     }
     val clearFilters = {
+        viewModel.setQueryText(queryState.text.toString())
         clearSearchEditor()
         viewModel.clearFilters()
     }
@@ -359,6 +369,14 @@ internal fun ExploreMapScreen(
             selected = aroundMeSession != null,
             compact = compact,
             onToggle = { toggleAroundMeLens() },
+        )
+        ExploreTimeMachineToggle(
+            active = uiState.timeMachineActive,
+            compact = compact,
+            onToggle = {
+                focusManager.clearFocus(force = true)
+                viewModel.setTimeMachineActive(!uiState.timeMachineActive)
+            },
         )
         SurpriseMe(
             candidateIds = surpriseCandidates,
@@ -450,8 +468,9 @@ internal fun ExploreMapScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // Keep search usable when the preview action is present beside the translated map controls.
-            val wideToolbar = if (onOpenCandidatePreview == null) 960.dp else 1120.dp
+            // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
+            // Switch to the two-row layout before it squeezes the search editor out of the toolbar.
+            val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
             // A wrapped toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
             if (maxWidth >= wideToolbar * fontScale) {
@@ -488,12 +507,21 @@ internal fun ExploreMapScreen(
             }
         }
 
+        if (uiState.timeMachineActive) {
+            ExploreTimeMachineBar(
+                uiState = uiState,
+                onYearChange = viewModel::setTimeMachineYear,
+                onClose = { viewModel.setTimeMachineActive(false) },
+                onRetryHistory = { scope.launch { exploreStore.ensureFullHistory(forceRetry = true) } },
+            )
+        }
+
         if (uiState.unescoBarVisible) {
             val unescoCounts = remember(
                 uiState.catalogue,
                 uiState.query,
                 uiState.isGlobalListScope,
-                uiState.stateSnapshot,
+                uiState.effectiveExploreState,
             ) {
                 viewModel.unescoKindCounts()
             }
@@ -568,6 +596,20 @@ internal fun ExploreMapScreen(
             }
         }
 
+        if (uiState.canUndoFilterClear) {
+            TextButton(
+                onClick = {
+                    val currentText = queryState.text.toString()
+                    // New actual typing wins even if its snapshotFlow emission has not arrived.
+                    if (currentText.isNotBlank()) viewModel.setQueryText(currentText)
+                    viewModel.undoFilterClear()?.let { restored ->
+                        queryState.edit { replace(0, length, restored) }
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-undo-filter-clear"),
+            ) { Text(strings.text(UiTextWorld.EXPLORE_FILTER_RESTORE)) }
+        }
+
         val retryLoad: () -> Unit = {
             scope.launch {
                 viewModel.loadCatalogue(placeCatalogue, strings.language.code, forceRefresh = true)
@@ -575,7 +617,8 @@ internal fun ExploreMapScreen(
             }
         }
 
-        CompositionLocalProvider(LocalExploreActions provides actionSession) {
+        // Don't expose live Want/Been actions on a historical map snapshot.
+        CompositionLocalProvider(LocalExploreActions provides actionSession.takeUnless { uiState.timeMachineActive }) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide) {
@@ -607,7 +650,7 @@ internal fun ExploreMapScreen(
                                     session = aroundSession,
                                     index = uiState.catalogue?.index,
                                     filter = uiState.query.filter,
-                                    state = uiState.stateSnapshot.state,
+                                    state = uiState.effectiveExploreState,
                                     stateKnown = uiState.stateKnown,
                                     onRadiusChange = { setAroundMeRadius(it) },
                                     onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -672,7 +715,7 @@ internal fun ExploreMapScreen(
                                         session = aroundSession,
                                         index = uiState.catalogue?.index,
                                         filter = uiState.query.filter,
-                                        state = uiState.stateSnapshot.state,
+                                        state = uiState.effectiveExploreState,
                                         stateKnown = uiState.stateKnown,
                                         onRadiusChange = { setAroundMeRadius(it) },
                                         onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -919,7 +962,7 @@ private fun PhoneExploreSheetLayout(
                             session = aroundSession,
                             index = uiState.catalogue?.index,
                             filter = uiState.query.filter,
-                            state = uiState.stateSnapshot.state,
+                            state = uiState.effectiveExploreState,
                             stateKnown = uiState.stateKnown,
                             onRadiusChange = onAroundMeRadiusChange,
                             onSelectPlace = viewModel::selectPlaceAndCenter,
@@ -959,7 +1002,7 @@ private fun ExploreInteractiveMapPane(
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
-    val state = uiState.stateSnapshot.state
+    val state = uiState.effectiveExploreState
     val metadata: (MapNode) -> MapNodeMetadata? = remember(index, state) {
         { node ->
             val id = when (node) {
@@ -1018,7 +1061,9 @@ private fun ExploreInteractiveMapPane(
         ExplorePlacePreview(
             place = place,
             detail = previewDetail,
-            snapshot = uiState.stateSnapshot,
+            snapshot = if (uiState.timeMachineActive) {
+                uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
+            } else uiState.stateSnapshot,
             distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds),
             onRetryDetail = if (previewFailed) {
                 {
@@ -1124,8 +1169,10 @@ private fun ExploreInteractiveMapPane(
                                         viewModel.selectPlace(selectedPlace.id)
                                         true
                                     }
-                                    contentDescription = "${selectedPlace.name} · " +
-                                        strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, selectedPlace.componentCount)
+                                    contentDescription = strings.text(
+                                        UiTextWorld.EXPLORE_COMPONENT_POSITION,
+                                        selectedPlace.name, componentIndex + 1, selectedPlace.componentCount,
+                                    )
                                 },
                         ) {
                             Canvas(Modifier.fillMaxSize()) {

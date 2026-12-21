@@ -36,6 +36,7 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#discovery-sight-card",
     "#flight-origin-focus-ready",
     "#motion-keyboard",
+    "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
 PLAYWRIGHT_ID_WAIT = re.compile(
@@ -94,8 +95,12 @@ def xml_roots(contents, *, skip_bad_encoding=False):
                 raise
 
 
-def assertion_lines(contents):
-    return assertions_from_reports(xml_roots(contents))
+def junit_roots(contents):
+    for root in xml_roots(contents, skip_bad_encoding=True):
+        if root.tag == "testsuite" or (
+            root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
+        ):
+            yield root
 
 
 def assertions_from_reports(reports):
@@ -207,12 +212,18 @@ def analyze(repo, run, jobs):
         try:
             before = len(lines)
             with tempfile.TemporaryFile() as output:
-                for finding in assertion_lines(read_artifact(repo, artifact, output)):
-                    if len(lines) >= LIMIT:
-                        return lines
-                    lines.append(finding)
+                reports = junit_roots(read_artifact(repo, artifact, output))
+                first = next(reports, None)
+                if first is not None:
+                    for finding in assertions_from_reports(chain((first,), reports)):
+                        if len(lines) == before and len(lines) + 1 < LIMIT:
+                            lines.append(f"  Evidence {name}: job {job_url}; artifact ID {int(artifact['id'])}")
+                        if len(lines) >= LIMIT:
+                            return lines
+                        lines.append(finding)
             if len(lines) == before:
-                lines.append(f"  No failed assertion extracted from {name}. Inspect job: {job_url}")
+                reason = "No parseable JUnit XML" if first is None else "JUnit contains no failed assertions"
+                lines.append(f"  {reason} in {name} (artifact ID {int(artifact['id'])}). Inspect job: {job_url}")
         except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
             lines.append(f"  Could not read current JUnit artifact {name}. Inspect job: {job_url}")
     return lines
@@ -291,12 +302,9 @@ def main():
             if ident is not None or args.expect_head or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
-            reports = (root for root in xml_roots(
-                (path.read_bytes() for path in files if path.stat().st_size <= MAX_XML),
-                skip_bad_encoding=True,
-            ) if root.tag == "testsuite" or (
-                root.tag == "testsuites" and next(root.iter("testsuite"), None) is not None
-            ))
+            reports = junit_roots(
+                path.read_bytes() for path in files if path.stat().st_size <= MAX_XML
+            )
             first = next(reports, None)
             if first is None:
                 print("CI evidence unavailable: no readable JUnit TEST-*.xml reports within the size limit.",

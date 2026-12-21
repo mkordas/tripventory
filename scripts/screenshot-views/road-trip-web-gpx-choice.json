@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "road-trip-web-gpx-choice-wide",
+      "desktop"
+    ],
+    [
+      "road-trip-web-gpx-choice-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/roadtripgpximportpanel.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*tv1003*"
+      ]
+    }
+  ]
+}
