@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "dot-visual-20261221T153400Z-522",
-      "key": "pr:522",
-      "operation": "integrate-navigation-overlap-fix",
-      "expectedHead": "3b93ecde590d5ef0bb1d8bc7149eb02093acc6b4",
-      "baseHead": "2c3f6db59cf7039e7f743576d6d863be120cb403",
-      "acquiredAt": "2026-12-21T15:40:59.828Z",
-      "leaseUntil": "2026-12-21T16:00:59.828Z"
-    }
-  }
+  "leases": {}
 }
