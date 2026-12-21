@@ -131,6 +131,8 @@ Scenarios:
 - preview/commit CSV, add visit episodes and observe dynamic collection progress;
 - keep primary controls visible at a mobile viewport.
 
+If a non-modal overlay or sticky control shares the compact shell with persistent navigation, test both on the same real mobile frame. Wait for settled layout, compare the affected control or overlay edge with the actual navigation edge, and exercise an action while the overlay is visible. A control can pass `isVisible` and fit inside the viewport while a different layer covers it. For a modal, assert its intended focus and dismissal instead; it is allowed to block the shell.
+
 Every test resets the local demo user's timeline and uses a fresh browser context.
 
 - Functional navigation and field readiness use stable Compose `testTag` DOM IDs (for example `#navigation-flights`, `#origin-airport-field`), not translated names. Keep text/role/accessible-name assertions for content, localization, accessibility and actual domain data.
