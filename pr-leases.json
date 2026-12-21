@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:727": {
-      "owner": "dot-fix-20261221T164300Z-727",
-      "key": "pr:727",
-      "operation": "checked-blob",
-      "expectedHead": "b7e71ab8235b39f9e1e12dff2e7a420db5961d99",
-      "baseHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
-      "acquiredAt": "2026-12-21T16:45:09.034Z",
-      "leaseUntil": "2026-12-21T17:05:09.034Z"
-    }
-  }
+  "leases": {}
 }
