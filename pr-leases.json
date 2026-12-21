@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "dot-app-20261221T125700Z",
+      "key": "new:app-performance",
+      "operation": "Create draft reusing the all-time non-flight visit counts",
+      "expectedHead": "3278be804dac78e2619d9d164fa6b7075ed0cdf6",
+      "baseHead": "3278be804dac78e2619d9d164fa6b7075ed0cdf6",
+      "acquiredAt": "2026-12-21T13:00:29.599Z",
+      "leaseUntil": "2026-12-21T13:20:29.599Z"
+    }
+  }
 }
