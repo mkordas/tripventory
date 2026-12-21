@@ -1,7 +1,7 @@
 {
   "pr": 657,
-  "head": "b722d302e4e263158053795e84f8d40a7ccf0123",
-  "revision": "b722d302e4e263158053795e84f8d40a7ccf0123",
+  "head": "46ec6d6d0cddcbfec3654548422d4e26399f9599",
+  "revision": "46ec6d6d0cddcbfec3654548422d4e26399f9599",
   "spec": "flight-copy-registration-wide, flight-copy-registration-phone",
   "views": [
     "flight-copy-registration-wide",
@@ -12,5 +12,5 @@
     "flight-copy-registration-wide": "desktop",
     "flight-copy-registration-phone": "mobile"
   },
-  "key": "824c25521285d244"
+  "key": "9a9d2c007fd0c711"
 }
