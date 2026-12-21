@@ -113,6 +113,7 @@ internal fun EntityDetailPage(
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
+    var experienceGuide by remember(entityId) { mutableStateOf<io.tripventory.shared.api.ExperienceGuideDto?>(null) }
     var cachedPlace by remember(entityId, placeCatalogue) {
         mutableStateOf<io.tripventory.shared.api.PlaceSnapshotEntryDto?>(null)
     }
@@ -153,6 +154,16 @@ internal fun EntityDetailPage(
             throw cancelled
         } catch (_: Exception) {
             loadFailed = true
+        }
+    }
+    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus) {
+        val loaded = entity
+        if (loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
+            experienceGuide = cancellableRunCatching {
+                api.experienceGuide(entityId, strings.language.code)
+            }.getOrNull()
+        } else {
+            experienceGuide = null
         }
     }
 
@@ -384,6 +395,9 @@ internal fun EntityDetailPage(
                         }
                         if (!sideMap) locationMap(Modifier.fillMaxWidth(), false)
                     }
+                }
+                experienceGuide?.takeIf { card.entityType == "ATTRACTION" && card.lifecycleStatus == "ACTIVE" && it.hasFreshContent }?.let { guide ->
+                    PlaceExperienceCard(guide)
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 if (card.ancestors.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {

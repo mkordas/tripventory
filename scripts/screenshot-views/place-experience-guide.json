@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    [
+      "place-experience-guide-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-guide-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/PlaceExperienceCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/PlaceExperienceWebE2ETest.kt"
+  ]
+}

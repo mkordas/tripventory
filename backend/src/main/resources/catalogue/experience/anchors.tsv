@@ -1,0 +1,11 @@
+place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliability	detour_worthiness	signature_experience	pro_tip	best_viewpoint	source	verified_on
+curated:acropolis	4-5,9-10	7-8	OPENING	90-120	CONSISTENT	WORLD_JOURNEY	exp.acropolis.sig	exp.acropolis.tip	exp.acropolis.view	https://whc.unesco.org/en/list/404/|https://www.culture.gov.gr/en/service/SitePages/view.aspx?iiD=2710	2026-12-21
+curated:colosseum	4-5,10	7-8	OPENING	75-90	CONSISTENT	WORLD_JOURNEY	exp.colosseum.sig	exp.colosseum.tip	exp.colosseum.view	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21
+curated:eiffel-tower	4-6,9-10		GOLDEN_HOUR	90-180	WEATHER_DEPENDENT	MAJOR_DETOUR	exp.eiffel.sig	exp.eiffel.tip	exp.eiffel.view	https://ticket.toureiffel.paris/en	2026-12-21
+curated:matterhorn	7-9,12-2	5-6	MORNING	180-360	WEATHER_DEPENDENT	WORLD_JOURNEY	exp.matterhorn.sig	exp.matterhorn.tip	exp.matterhorn.view	https://zermatt.swiss/en/info/weather|https://www.zermatt.ch/en/Media/Magazinbeitraege/zermatt-sonnenstube-schweiz	2026-12-21
+curated:sagrada-familia	1-12		OPENING	60-90	CONSISTENT	WORLD_JOURNEY	exp.sagrada.sig	exp.sagrada.tip	exp.sagrada.view	https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21
+curated:skocjan-caves	5-9		MORNING	120-180	CONSISTENT	MAJOR_DETOUR	exp.skocjan.sig	exp.skocjan.tip	exp.skocjan.view	https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21
+curated:taj-mahal	10-3	5-6	DAWN	90-150	SEASONAL	WORLD_JOURNEY	exp.taj.sig	exp.taj.tip	exp.taj.view	https://www.tajmahal.gov.in/visiting-hours.aspx|https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21
+curated:trevi-fountain	1-12		DAWN	15-30	CONSISTENT	IF_PASSING_BY	exp.trevi.sig	exp.trevi.tip	exp.trevi.view	https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols	2026-12-21
+curated:victoria-falls	5-7	10-11	MORNING	120-240	SEASONAL	WORLD_JOURNEY	exp.vicfalls.sig	exp.vicfalls.tip	exp.vicfalls.view	https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/|https://whc.unesco.org/en/list/509/	2026-12-21
+unesco:1645	11-2	4-6	MORNING	120-180	CONSISTENT	WORTH_A_STOP	exp.dholavira.sig	exp.dholavira.tip	exp.dholavira.view	https://whc.unesco.org/en/list/1645/	2026-12-21

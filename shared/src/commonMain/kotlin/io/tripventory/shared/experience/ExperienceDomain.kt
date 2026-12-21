@@ -1,0 +1,210 @@
+package io.tripventory.shared.experience
+
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.api.FactorPolarity
+import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.MonthRangeDto
+import io.tripventory.shared.api.PersonalSightWeights
+import io.tripventory.shared.api.SightScore
+
+/** Timing suitability verdict when comparing planned travel months against verified seasonal windows. */
+enum class SeasonTimingVerdict {
+    PEAK_WINDOW,
+    AVOID_WINDOW,
+    MIXED_CAUTION,
+    NEUTRAL,
+    UNKNOWN,
+}
+
+/** Pure KMP month-range grammar and 12-bit seasonal bitmask helpers (bit 0 = January .. bit 11 = December). */
+object MonthWindow {
+    private val SINGLE_OR_RANGE = Regex("^(\\d{1,2})(?:-(\\d{1,2}))?$")
+
+    /**
+     * Parses comma-separated month ranges such as `"4-5,9-10"` or wrap-around `"11-2"`.
+     * Rejects empty tokens, months outside `1..12`, and overlapping months.
+     */
+    fun parseRanges(spec: String): List<MonthRangeDto> {
+        val trimmed = spec.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val ranges = mutableListOf<MonthRangeDto>()
+        var seenMask = 0
+        for (token in trimmed.split(',')) {
+            val part = token.trim()
+            val match = SINGLE_OR_RANGE.matchEntire(part)
+                ?: throw IllegalArgumentException("Invalid month range token '$part'")
+            val start = match.groupValues[1].toIntOrNull()
+                ?: throw IllegalArgumentException("Invalid start month in '$part'")
+            val end = if (match.groupValues[2].isEmpty()) start else {
+                match.groupValues[2].toIntOrNull()
+                    ?: throw IllegalArgumentException("Invalid end month in '$part'")
+            }
+            val range = MonthRangeDto(start, end)
+            val mask = toBitmask(listOf(range))
+            require((seenMask and mask) == 0) { "Overlapping month range '$part' in '$spec'" }
+            seenMask = seenMask or mask
+            ranges += range
+        }
+        return ranges
+    }
+
+    /** Encodes month ranges into a 12-bit mask where bit `(month - 1)` is set for each covered month. */
+    fun toBitmask(ranges: List<MonthRangeDto>): Int {
+        var mask = 0
+        for (range in ranges) {
+            var month = range.startMonth
+            while (true) {
+                mask = mask or (1 shl (month - 1))
+                if (month == range.endMonth) break
+                month = if (month == 12) 1 else month + 1
+            }
+        }
+        return mask
+    }
+
+    /** Returns true when [month] (`1..12`) is set in [mask]. */
+    fun containsMonth(mask: Int, month: Int): Boolean {
+        require(month in 1..12) { "Month must be 1..12 (found $month)" }
+        return (mask and (1 shl (month - 1))) != 0
+    }
+
+    /** Compares [visitMonths] against verified [bestMask] and [avoidMask] without guessing when unknown. */
+    fun assessVisitMonths(bestMask: Int, avoidMask: Int, visitMonths: Set<Int>): SeasonTimingVerdict {
+        if (visitMonths.isEmpty() || (bestMask == 0 && avoidMask == 0)) return SeasonTimingVerdict.UNKNOWN
+        require(visitMonths.all { it in 1..12 }) { "All visit months must be 1..12" }
+        val hitsBest = visitMonths.any { containsMonth(bestMask, it) }
+        val hitsAvoid = visitMonths.any { containsMonth(avoidMask, it) }
+        return when {
+            hitsBest && hitsAvoid -> SeasonTimingVerdict.MIXED_CAUTION
+            hitsAvoid -> SeasonTimingVerdict.AVOID_WINDOW
+            hitsBest -> SeasonTimingVerdict.PEAK_WINDOW
+            else -> SeasonTimingVerdict.NEUTRAL
+        }
+    }
+}
+
+/** Projects a fresh [ExperienceGuideDto] down to the compact offline summary, or null when empty/all-stale. */
+fun ExperienceGuideDto.toCompactSummary(): ExperienceSummaryDto? {
+    if (!hasFreshContent) return null
+    val fresh = freshFactors()
+    val bestMask = if (stale) 0 else MonthWindow.toBitmask(bestMonths)
+    val avoidMask = if (stale) 0 else MonthWindow.toBitmask(avoidMonths)
+    val crowd = fresh.firstOrNull { it.code == ExperienceFactorCode.CROWD_PRESSURE }
+    val reservation = fresh.firstOrNull { it.code == ExperienceFactorCode.RESERVATION_DEMAND }
+    val mobility = fresh.firstOrNull { it.code == ExperienceFactorCode.WHEELCHAIR_MOBILITY }
+    val stepFree: Boolean? = mobility?.let {
+        when (it.polarity) {
+            FactorPolarity.ENHANCES -> true
+            FactorPolarity.DIMINISHES -> it.severity == FactorSeverity.LOW
+            FactorPolarity.CONDITION -> null
+        }
+    }
+    return ExperienceSummaryDto(
+        bestMonthsMask = bestMask,
+        avoidMonthsMask = avoidMask,
+        reliability = if (stale) null else reliability,
+        detourWorthiness = if (stale) null else detourWorthiness,
+        highCrowdRisk = crowd?.let {
+            it.polarity == FactorPolarity.DIMINISHES &&
+                (it.severity == FactorSeverity.HIGH || it.severity == FactorSeverity.CRITICAL)
+        } == true,
+        advanceBookingRequired = reservation?.let {
+            it.polarity != FactorPolarity.ENHANCES &&
+                (it.severity == FactorSeverity.HIGH || it.severity == FactorSeverity.CRITICAL)
+        } == true,
+        stepFreeAccessible = stepFree,
+    )
+}
+
+/**
+ * Interest presets for Personal Experience Fit.
+ * Re-weights the existing five dimensions without modifying the universal [SightScore] or rankings.
+ */
+enum class TravelerInterestPreset(
+    val rawImportance: List<Int>,
+    val relevantFactors: Set<ExperienceFactorCode>,
+) {
+    SPECTACLE_FIRST(
+        rawImportance = listOf(50, 20, 10, 12, 8),
+        relevantFactors = setOf(
+            ExperienceFactorCode.LIGHT_TIMING_SENSITIVITY,
+            ExperienceFactorCode.WEATHER_VISIBILITY,
+            ExperienceFactorCode.PHOTO_DRONE_POLICY,
+        ),
+    ),
+    RARE_AND_UNIQUE(
+        rawImportance = listOf(20, 50, 15, 10, 5),
+        relevantFactors = setOf(
+            ExperienceFactorCode.AUTHENTICITY_INTEGRITY,
+            ExperienceFactorCode.WILDLIFE_PROBABILITY,
+            ExperienceFactorCode.SEASONAL_VARIABILITY,
+        ),
+    ),
+    DEEP_STORY(
+        rawImportance = listOf(12, 18, 50, 10, 10),
+        relevantFactors = setOf(
+            ExperienceFactorCode.INTERPRETATION_QUALITY,
+            ExperienceFactorCode.GUIDE_POLICY,
+            ExperienceFactorCode.AUTHENTICITY_INTEGRITY,
+        ),
+    ),
+    CALM_ATMOSPHERE(
+        rawImportance = listOf(15, 15, 10, 45, 15),
+        relevantFactors = setOf(
+            ExperienceFactorCode.CROWD_PRESSURE,
+            ExperienceFactorCode.COMMERCIALIZATION_TOUTS,
+            ExperienceFactorCode.CLEANLINESS_AND_NOISE,
+        ),
+    ),
+    SMOOTH_LOGISTICS(
+        rawImportance = listOf(15, 10, 10, 20, 45),
+        relevantFactors = setOf(
+            ExperienceFactorCode.RESERVATION_DEMAND,
+            ExperienceFactorCode.VALUE_FOR_MONEY,
+            ExperienceFactorCode.TIME_LIMIT_INSIDE,
+            ExperienceFactorCode.TRANSPORT_REACHABILITY,
+        ),
+    ),
+    EASY_ACCESS(
+        rawImportance = listOf(20, 10, 10, 15, 45),
+        relevantFactors = setOf(
+            ExperienceFactorCode.WHEELCHAIR_MOBILITY,
+            ExperienceFactorCode.PHYSICAL_DEMAND,
+            ExperienceFactorCode.ALTITUDE_EXPOSURE,
+            ExperienceFactorCode.SUITABILITY_PACE,
+        ),
+    ),
+}
+
+/** Result of evaluating an attraction for a [TravelerInterestPreset]. */
+data class PersonalExperienceFit(
+    val preset: TravelerInterestPreset,
+    val personalScoreTenths: Int?,
+    val advisories: List<ExperienceFactorDto>,
+)
+
+/** Deterministic evaluator for Personal Experience Fit over canonical scores and fresh factors. */
+object ExperienceFitEvaluator {
+    fun evaluate(
+        preset: TravelerInterestPreset,
+        score: SightScore?,
+        guide: ExperienceGuideDto?,
+    ): PersonalExperienceFit {
+        val weights = PersonalSightWeights.normalize(preset.rawImportance)
+        val personalTenths = score?.let {
+            val total = it.personalTotalTenThousandths(weights)
+            (total + 500) / 1000
+        }
+        val advisories = guide?.freshFactors()
+            ?.filter { it.code in preset.relevantFactors }
+            .orEmpty()
+        return PersonalExperienceFit(
+            preset = preset,
+            personalScoreTenths = personalTenths,
+            advisories = advisories,
+        )
+    }
+}

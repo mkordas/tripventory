@@ -1,0 +1,165 @@
+package io.tripventory.shared.experience
+
+import io.tripventory.shared.api.DetourWorthiness
+import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.FactorPolarity
+import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.MonthRangeDto
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
+import io.tripventory.shared.api.VisitTimeOfDay
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ExperienceDomainTest {
+    @Test
+    fun parsesSingleMultipleAndWrapAroundMonthRanges() {
+        val ranges = MonthWindow.parseRanges("11-2, 5")
+        assertEquals(listOf(MonthRangeDto(11, 2), MonthRangeDto(5, 5)), ranges)
+        val mask = MonthWindow.toBitmask(ranges)
+        assertTrue(MonthWindow.containsMonth(mask, 11))
+        assertTrue(MonthWindow.containsMonth(mask, 12))
+        assertTrue(MonthWindow.containsMonth(mask, 1))
+        assertTrue(MonthWindow.containsMonth(mask, 2))
+        assertTrue(MonthWindow.containsMonth(mask, 5))
+        assertFalse(MonthWindow.containsMonth(mask, 3))
+        assertFalse(MonthWindow.containsMonth(mask, 10))
+        assertEquals(emptyList(), MonthWindow.parseRanges("  "))
+    }
+
+    @Test
+    fun rejectsInvalidOrOverlappingMonthRanges() {
+        assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("0-3") }
+        assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("1-13") }
+        assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("4-6,6-8") }
+        assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("11-2,1-3") }
+        assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("apr-may") }
+        assertFailsWith<IllegalArgumentException> { DurationRangeDto(0, 60) }
+        assertFailsWith<IllegalArgumentException> { DurationRangeDto(120, 60) }
+        assertFailsWith<IllegalArgumentException> { DurationRangeDto(60, 1441) }
+    }
+
+    @Test
+    fun assessesSeasonalTimingWithoutGuessingUnknowns() {
+        val best = MonthWindow.toBitmask(MonthWindow.parseRanges("4-5,9-10"))
+        val avoid = MonthWindow.toBitmask(MonthWindow.parseRanges("7-8"))
+        assertEquals(SeasonTimingVerdict.PEAK_WINDOW, MonthWindow.assessVisitMonths(best, avoid, setOf(4)))
+        assertEquals(SeasonTimingVerdict.AVOID_WINDOW, MonthWindow.assessVisitMonths(best, avoid, setOf(8)))
+        assertEquals(SeasonTimingVerdict.MIXED_CAUTION, MonthWindow.assessVisitMonths(best, avoid, setOf(5, 7)))
+        assertEquals(SeasonTimingVerdict.NEUTRAL, MonthWindow.assessVisitMonths(best, avoid, setOf(1)))
+        assertEquals(SeasonTimingVerdict.UNKNOWN, MonthWindow.assessVisitMonths(0, 0, setOf(4)))
+        assertEquals(SeasonTimingVerdict.UNKNOWN, MonthWindow.assessVisitMonths(best, avoid, emptySet()))
+    }
+
+    @Test
+    fun compactSummaryAndFreshFactorOrderingRespectStaleness() {
+        val guide = ExperienceGuideDto(
+            attractionId = "a1",
+            bestMonths = listOf(MonthRangeDto(4, 5)),
+            avoidMonths = listOf(MonthRangeDto(7, 8)),
+            bestTimeOfDay = VisitTimeOfDay.OPENING,
+            typicalDuration = DurationRangeDto(75, 120),
+            reliability = ExperienceReliability.CONSISTENT,
+            detourWorthiness = DetourWorthiness.WORLD_JOURNEY,
+            verifiedOn = "2026-12-21",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.WHEELCHAIR_MOBILITY,
+                    polarity = FactorPolarity.ENHANCES,
+                    severity = FactorSeverity.MODERATE,
+                    verifiedOn = "2026-12-21",
+                ),
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.CROWD_PRESSURE,
+                    polarity = FactorPolarity.DIMINISHES,
+                    severity = FactorSeverity.HIGH,
+                    verifiedOn = "2026-12-21",
+                ),
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.RENOVATION_CLOSURE,
+                    polarity = FactorPolarity.DIMINISHES,
+                    severity = FactorSeverity.CRITICAL,
+                    verifiedOn = "2024-01-01",
+                    stale = true,
+                ),
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.RESERVATION_DEMAND,
+                    polarity = FactorPolarity.CONDITION,
+                    severity = FactorSeverity.CRITICAL,
+                    verifiedOn = "2026-12-21",
+                ),
+            ),
+        )
+        assertTrue(guide.hasFreshContent)
+        val ordered = guide.freshFactors()
+        assertEquals(
+            listOf(
+                ExperienceFactorCode.RESERVATION_DEMAND,
+                ExperienceFactorCode.CROWD_PRESSURE,
+                ExperienceFactorCode.WHEELCHAIR_MOBILITY,
+            ),
+            ordered.map { it.code },
+        )
+        val summary = assertNotNull(guide.toCompactSummary())
+        assertTrue(MonthWindow.containsMonth(summary.bestMonthsMask, 4))
+        assertTrue(MonthWindow.containsMonth(summary.avoidMonthsMask, 8))
+        assertTrue(summary.highCrowdRisk)
+        assertTrue(summary.advanceBookingRequired)
+        assertEquals(true, summary.stepFreeAccessible)
+        assertEquals(DetourWorthiness.WORLD_JOURNEY, summary.detourWorthiness)
+
+        val staleOnly = ExperienceGuideDto(
+            attractionId = "a2",
+            bestMonths = listOf(MonthRangeDto(1, 2)),
+            stale = true,
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.CROWD_PRESSURE,
+                    polarity = FactorPolarity.DIMINISHES,
+                    severity = FactorSeverity.HIGH,
+                    verifiedOn = "2022-01-01",
+                    stale = true,
+                ),
+            ),
+        )
+        assertFalse(staleOnly.hasFreshContent)
+        assertNull(staleOnly.toCompactSummary())
+    }
+
+    @Test
+    fun personalFitReweightsWithoutMutatingOfficialScore() {
+        val score = SightScore(990, 990, 1000, 780, 740, "Giza", "catalogue:test", SightScoreStatus.REVIEWED, "0.4")
+        val guide = ExperienceGuideDto(
+            attractionId = "giza",
+            verifiedOn = "2026-12-21",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.COMMERCIALIZATION_TOUTS,
+                    polarity = FactorPolarity.DIMINISHES,
+                    severity = FactorSeverity.HIGH,
+                    verifiedOn = "2026-12-21",
+                ),
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.PHOTO_DRONE_POLICY,
+                    polarity = FactorPolarity.CONDITION,
+                    severity = FactorSeverity.MODERATE,
+                    verifiedOn = "2026-12-21",
+                ),
+            ),
+        )
+        val spectacle = ExperienceFitEvaluator.evaluate(TravelerInterestPreset.SPECTACLE_FIRST, score, guide)
+        val calm = ExperienceFitEvaluator.evaluate(TravelerInterestPreset.CALM_ATMOSPHERE, score, guide)
+        assertTrue(checkNotNull(spectacle.personalScoreTenths) > checkNotNull(calm.personalScoreTenths))
+        assertEquals(listOf(ExperienceFactorCode.COMMERCIALIZATION_TOUTS), calm.advisories.map { it.code })
+        assertEquals(93550, score.totalTenThousandths)
+    }
+}

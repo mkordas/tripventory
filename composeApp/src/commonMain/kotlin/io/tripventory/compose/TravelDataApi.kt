@@ -21,6 +21,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
+import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.MemoryHuntPageDto
 import io.tripventory.shared.api.ProfileDto
@@ -118,6 +119,8 @@ interface TravelDataApi {
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun editorialSights(): List<EditorialSightDto> = emptyList()
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
+    /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
+    suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
     /** Entities that would finish started, almost-complete sets (TV-335). */
@@ -363,6 +366,18 @@ class KtorTravelDataApi(
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
             if (error.response.status.value == 404) null else throw error
+        }
+    }
+
+    override suspend fun experienceGuide(entityId: String, languageTag: String?): ExperienceGuideDto? = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/places/$entityId/experience") {
+                auth(token)
+                languageTag?.takeIf { it.isNotBlank() }?.let { header(HttpHeaders.AcceptLanguage, it) }
+            }
+            if (response.status == HttpStatusCode.NoContent) null else response.body<ExperienceGuideDto>()
+        } catch (error: ClientRequestException) {
+            if (error.response.status == HttpStatusCode.NotFound) null else throw error
         }
     }
 

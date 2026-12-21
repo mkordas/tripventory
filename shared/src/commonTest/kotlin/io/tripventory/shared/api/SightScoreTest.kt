@@ -72,4 +72,32 @@ class SightScoreTest {
         assertEquals(100, weights.sum())
         assertEquals(score.totalTenThousandths, score.personalTotalTenThousandths(PersonalSightWeights.defaults))
     }
+
+    @Test
+    fun intrinsicAndRealisticViewsMatchRatingGuideFormula() {
+        // Giza recalibrated: 990 / 990 / 1000 / 780 / 740
+        val giza = SightScore(990, 990, 1000, 780, 740, "Giza fixture", "catalogue:test", SightScoreStatus.REVIEWED, "0.4")
+        assertEquals(74450, giza.intrinsicNumerator)
+        assertEquals(19100, giza.realisticNumerator)
+        assertEquals(99267, giza.intrinsicTenThousandths)
+        assertEquals(76400, giza.realisticTenThousandths)
+        assertEquals(99, giza.displayedIntrinsicTenths)
+        assertEquals(76, giza.displayedRealisticTenths)
+        assertEquals(22867, giza.realityGapTenThousandths)
+        assertEquals(true, giza.hasMaterialRealityGap)
+
+        // Balanced high-quality place: no material gap (< 1.2 points)
+        val balanced = SightScore(900, 880, 860, 840, 820, "Balanced", "catalogue:test", SightScoreStatus.REVIEWED, "0.4")
+        assertEquals(false, balanced.hasMaterialRealityGap)
+
+        // Boundary check: exact 0 and 1000
+        val zero = SightScore(0, 0, 0, 0, 0, "Zero", "catalogue:test")
+        assertEquals(0, zero.displayedIntrinsicTenths)
+        assertEquals(0, zero.displayedRealisticTenths)
+        assertEquals(false, zero.hasMaterialRealityGap)
+        val max = SightScore(1000, 1000, 1000, 1000, 1000, "Max", "catalogue:test")
+        assertEquals(100, max.displayedIntrinsicTenths)
+        assertEquals(100, max.displayedRealisticTenths)
+        assertEquals(0, max.realityGapTenThousandths)
+    }
 }

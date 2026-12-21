@@ -1,0 +1,103 @@
+"""Unit tests for scripts/validate-experience-intelligence.py."""
+import datetime
+import importlib.util
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts/validate-experience-intelligence.py"
+spec = importlib.util.spec_from_file_location("validate_experience_intelligence", SCRIPT)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+
+class ExperienceValidatorTest(unittest.TestCase):
+    def _make_fixture(self) -> Path:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "experience").mkdir()
+        (root / "experience-factors").mkdir()
+        (root / "experience-i18n/sample").mkdir(parents=True)
+        (root / "experience-identities.tsv").write_text(
+            "place_key\tgeo_entity_id\ncurated:alpha\t11111111-1111-1111-1111-111111111111\n",
+            encoding="utf-8",
+        )
+        (root / "experience/sample.tsv").write_text(
+            "\t".join(mod.PROFILE_HEADER) + "\n"
+            "curated:alpha\t4-5,9-10\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        (root / "experience-factors/sample.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        for loc in mod.LOCALES:
+            (root / f"experience-i18n/sample/{loc}.properties").write_text(
+                f"sig.a=Signature {loc}\nfac.a=Crowded {loc}\n",
+                encoding="utf-8",
+            )
+        return root
+
+    def test_shipped_catalogue_validates_with_coverage_report(self):
+        report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 21))
+        self.assertEqual(report["attractions_total"], 10)
+        self.assertEqual(report["profiles_total"], 10)
+        self.assertGreaterEqual(report["factors_total"], 25)
+
+    def test_valid_fixture_passes(self):
+        root = self._make_fixture()
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(report["attractions_total"], 1)
+        self.assertEqual(report["factors_fresh"], 1)
+
+    def test_rejects_overlapping_best_and_avoid_months(self):
+        root = self._make_fixture()
+        (root / "experience/sample.tsv").write_text(
+            "\t".join(mod.PROFILE_HEADER) + "\n"
+            "curated:alpha\t4-6\t6-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(mod.ExperienceError, "overlap"):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
+    def test_rejects_missing_locale_key_and_future_date(self):
+        root = self._make_fixture()
+        (root / "experience-i18n/sample/pl.properties").write_text("sig.a=Tylko podpis\n", encoding="utf-8")
+        with self.assertRaisesRegex(mod.ExperienceError, "keys differ"):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
+        root2 = self._make_fixture()
+        (root2 / "experience-factors/sample.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2027-01-01\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(mod.ExperienceError, "after"):
+            mod.validate(root2, today=datetime.date(2026, 12, 21))
+
+    def test_rejects_duplicate_factor_and_bad_source(self):
+        root = self._make_fixture()
+        (root / "experience-factors/sample.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(mod.ExperienceError, "duplicate factor"):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
+        root2 = self._make_fixture()
+        (root2 / "experience-factors/sample.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttp://insecure.example.org\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(mod.ExperienceError, "invalid https source"):
+            mod.validate(root2, today=datetime.date(2026, 12, 21))
+
+
+if __name__ == "__main__":
+    unittest.main()

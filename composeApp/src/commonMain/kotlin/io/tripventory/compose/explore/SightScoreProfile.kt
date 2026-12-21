@@ -77,6 +77,26 @@ internal fun SightScoreProfile(
                 style = MaterialTheme.typography.titleMedium)
             SightScoreBadge(score)
         }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                strings.text(
+                    io.tripventory.compose.UiTextExperience.SCORE_REALITY_SPLIT,
+                    strings.decimal(score.displayedIntrinsicTenths / 10.0, 1),
+                    strings.decimal(score.displayedRealisticTenths / 10.0, 1),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("sight-score-reality-split"),
+            )
+            if (score.hasMaterialRealityGap) {
+                Text(
+                    strings.text(io.tripventory.compose.UiTextExperience.SCORE_FRICTION_NOTE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = io.tripventory.compose.TripventorySemanticColors.warning,
+                    modifier = Modifier.testTag("sight-score-reality-gap-note"),
+                )
+            }
+        }
         SightScoreDimension.entries.forEach { dimension ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

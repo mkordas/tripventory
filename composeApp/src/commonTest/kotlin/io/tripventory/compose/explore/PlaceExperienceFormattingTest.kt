@@ -1,0 +1,117 @@
+package io.tripventory.compose.explore
+
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.UiTextExperience
+import io.tripventory.shared.api.DetourWorthiness
+import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.FactorPolarity
+import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.MonthRangeDto
+import io.tripventory.shared.api.VisitTimeOfDay
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class PlaceExperienceFormattingTest {
+    private val en = UiStrings(UiLanguages.fromTag("en"))
+    private val pl = UiStrings(UiLanguages.fromTag("pl"))
+
+    @Test
+    fun `formatMonthRanges handles single month, contiguous span, and year-wrap range`() {
+        assertEquals(en.shortMonthName(5), formatMonthRanges(listOf(MonthRangeDto(5, 5)), en))
+        assertEquals(
+            "${en.shortMonthName(4)}–${en.shortMonthName(5)}, ${en.shortMonthName(9)}–${en.shortMonthName(10)}",
+            formatMonthRanges(listOf(MonthRangeDto(4, 5), MonthRangeDto(9, 10)), en),
+        )
+        assertEquals(
+            "${pl.shortMonthName(11)}–${pl.shortMonthName(2)}",
+            formatMonthRanges(listOf(MonthRangeDto(11, 2)), pl),
+        )
+    }
+
+    @Test
+    fun `formatDurationRange renders concise minutes, hours, and mixed ranges`() {
+        assertEquals("45 min", formatDurationRange(DurationRangeDto(45, 45), en))
+        assertEquals("2 h", formatDurationRange(DurationRangeDto(120, 120), en))
+        assertEquals("2–4 h", formatDurationRange(DurationRangeDto(120, 240), en))
+        assertEquals("30–45 min", formatDurationRange(DurationRangeDto(30, 45), en))
+        assertEquals("90 min–2 h", formatDurationRange(DurationRangeDto(90, 120), en))
+    }
+
+    @Test
+    fun `visibleExperienceFactors filters stale entries, prioritizes impact, and caps collapsed view at four`() {
+        val factors = listOf(
+            ExperienceFactorDto(ExperienceFactorCode.CLEANLINESS_AND_NOISE, FactorPolarity.DIMINISHES, FactorSeverity.LOW, verifiedOn = "2026-12-01"),
+            ExperienceFactorDto(ExperienceFactorCode.RENOVATION_CLOSURE, FactorPolarity.DIMINISHES, FactorSeverity.CRITICAL, verifiedOn = "2020-01-01", stale = true),
+            ExperienceFactorDto(ExperienceFactorCode.CROWD_PRESSURE, FactorPolarity.DIMINISHES, FactorSeverity.CRITICAL, verifiedOn = "2026-12-01"),
+            ExperienceFactorDto(ExperienceFactorCode.VALUE_FOR_MONEY, FactorPolarity.ENHANCES, FactorSeverity.HIGH, verifiedOn = "2026-12-01"),
+            ExperienceFactorDto(ExperienceFactorCode.RESERVATION_DEMAND, FactorPolarity.DIMINISHES, FactorSeverity.HIGH, verifiedOn = "2026-12-01"),
+            ExperienceFactorDto(ExperienceFactorCode.GUIDE_POLICY, FactorPolarity.CONDITION, FactorSeverity.MODERATE, verifiedOn = "2026-12-01"),
+        )
+        val guide = ExperienceGuideDto(attractionId = "a1", factors = factors)
+
+        val collapsed = visibleExperienceFactors(guide, expanded = false)
+        assertEquals(4, collapsed.size)
+        assertEquals(ExperienceFactorCode.CROWD_PRESSURE, collapsed[0].code)
+        assertEquals(ExperienceFactorCode.RESERVATION_DEMAND, collapsed[1].code)
+        assertEquals(ExperienceFactorCode.VALUE_FOR_MONEY, collapsed[2].code)
+        assertEquals(ExperienceFactorCode.GUIDE_POLICY, collapsed[3].code)
+
+        val expanded = visibleExperienceFactors(guide, expanded = true)
+        assertEquals(5, expanded.size)
+        assertTrue(expanded.none { it.code == ExperienceFactorCode.RENOVATION_CLOSURE })
+    }
+
+    @Test
+    fun `all seven locales provide every experience enum and UI label`() {
+        val keys = buildList {
+            add(UiTextExperience.TITLE)
+            add(UiTextExperience.SCORE_INTRINSIC)
+            add(UiTextExperience.SCORE_REALISTIC)
+            add(UiTextExperience.SCORE_REALITY_SPLIT)
+            add(UiTextExperience.SCORE_FRICTION_NOTE)
+            add(UiTextExperience.BEST_MONTHS)
+            add(UiTextExperience.AVOID_MONTHS)
+            add(UiTextExperience.BEST_TIME)
+            add(UiTextExperience.DURATION)
+            add(UiTextExperience.DURATION_MINUTES)
+            add(UiTextExperience.DURATION_HOURS)
+            add(UiTextExperience.DURATION_HOURS_RANGE)
+            add(UiTextExperience.DURATION_MINUTES_RANGE)
+            add(UiTextExperience.DURATION_MIXED_RANGE)
+            add(UiTextExperience.RELIABILITY_LABEL)
+            add(UiTextExperience.BEST_VIEWPOINT)
+            add(UiTextExperience.PRO_TIP)
+            add(UiTextExperience.KEY_FACTORS)
+            add(UiTextExperience.SHOW_ALL_FACTORS)
+            add(UiTextExperience.SHOW_FEWER_FACTORS)
+            add(UiTextExperience.SOURCES_SHOW)
+            add(UiTextExperience.SOURCES_HIDE)
+            add(UiTextExperience.VERIFIED_ON)
+            VisitTimeOfDay.entries.forEach { add(UiTextExperience.timeOfDayKey(it)) }
+            ExperienceReliability.entries.forEach { add(UiTextExperience.reliabilityKey(it)) }
+            DetourWorthiness.entries.forEach { add(UiTextExperience.detourKey(it)) }
+            FactorPolarity.entries.forEach { add(UiTextExperience.polarityKey(it)) }
+            FactorSeverity.entries.forEach { add(UiTextExperience.severityKey(it)) }
+            ExperienceFactorCode.entries.forEach { add(UiTextExperience.factorKey(it)) }
+        }
+        UiLanguages.supported.forEach { locale ->
+            val raw = UiStrings(locale).ownTranslations()
+            keys.forEach { key ->
+                val value = raw[key]
+                assertTrue(!value.isNullOrBlank() && value != key, "Missing ${locale.code} translation for $key")
+            }
+        }
+    }
+
+    @Test
+    fun `polarityMarker stays distinct across all polarities for non-color readability`() {
+        val markers = FactorPolarity.entries.map(::polarityMarker).toSet()
+        assertEquals(3, markers.size)
+    }
+}

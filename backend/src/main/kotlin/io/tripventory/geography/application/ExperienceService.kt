@@ -1,0 +1,172 @@
+package io.tripventory.geography.application
+
+import io.tripventory.common.NotFoundException
+import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.ExperienceGuideDto
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Component
+import org.springframework.stereotype.Service
+import java.time.LocalDate
+import java.util.UUID
+
+/** True when [verifiedOn] is strictly older than [months] before [today]. */
+internal fun isStaleExperienceDate(verifiedOn: LocalDate, months: Long, today: LocalDate): Boolean =
+    verifiedOn.isBefore(today.minusMonths(months))
+
+/**
+ * Day-bound cache for packaged Experience Intelligence content.
+ * Content errors are remembered only for the day seen so future-dated rows re-check on later days;
+ * runtime errors (e.g., database failures) are never cached.
+ */
+internal class ShippedExperienceCache(private val load: (today: LocalDate) -> ExperienceCatalogue) {
+    private val lock = Any()
+    private var loaded: ExperienceCatalogue? = null
+    private var contentFailure: ExperienceContentException? = null
+    private var failedOn: LocalDate? = null
+
+    fun get(today: LocalDate): ExperienceCatalogue = synchronized(lock) {
+        loaded ?: run {
+            val failed = contentFailure
+            if (failed != null && failedOn == today) throw failed
+            try {
+                load(today).also {
+                    loaded = it
+                    contentFailure = null
+                    failedOn = null
+                }
+            } catch (e: ExperienceContentException) {
+                contentFailure = e
+                failedOn = today
+                throw e
+            }
+        }
+    }
+}
+
+/** Loads the shipped Experience Intelligence shards and canonical identity bindings from the classpath. */
+@Component
+class ExperienceCatalogueSource {
+    private val bindings: Map<String, UUID> by lazy {
+        val path = "catalogue/experience-identities.tsv"
+        val text = classpathText(path) ?: throw ExperienceContentException("Missing $path")
+        try {
+            ExperienceCatalogue.parseBindings(text)
+        } catch (e: IllegalArgumentException) {
+            throw ExperienceContentException("Invalid $path: ${e.message}", e)
+        }
+    }
+
+    private val keyByEntityId: Map<UUID, String> by lazy {
+        bindings.entries.associate { (key, id) -> id to key }
+    }
+
+    private val cache = ShippedExperienceCache { today ->
+        ExperienceCatalogue.loadShipped(
+            read = ::classpathText,
+            isKnownPlaceKey = { it in bindings },
+            today = today,
+            shards = discoverShippedShards(),
+        ).also { catalogue ->
+            if (catalogue.recordedPlaceKeys != bindings.keys) {
+                throw ExperienceContentException(
+                    "Experience Intelligence facts and identity bindings must cover the same place keys",
+                )
+            }
+        }
+    }
+
+    private fun discoverShippedShards(): List<String> {
+        val resolver = PathMatchingResourcePatternResolver(ExperienceCatalogueSource::class.java.classLoader)
+        val discovered = listOf(
+            "classpath*:catalogue/experience/*.tsv",
+            "classpath*:catalogue/experience-factors/*.tsv",
+        ).flatMap { pattern ->
+            resolver.getResources(pattern).mapNotNull { it.filename?.removeSuffix(".tsv") }
+        }
+        return (ExperienceCatalogue.SHIPPED_SHARDS + discovered).distinct().sorted()
+    }
+
+    fun catalogue(today: LocalDate): ExperienceCatalogue = cache.get(today)
+
+    internal fun buildGuide(
+        attractionId: UUID,
+        languageTag: String,
+        today: LocalDate,
+    ): ExperienceGuideDto? {
+        val cat = catalogue(today)
+        val placeKey = keyByEntityId[attractionId] ?: return null
+        val profile = cat.profileOf(placeKey)
+        val factors = cat.factorsOf(placeKey).map { rec ->
+            val stale = isStaleExperienceDate(rec.verifiedOn, rec.code.freshnessMonths.toLong(), today)
+            ExperienceFactorDto(
+                code = rec.code,
+                polarity = rec.polarity,
+                severity = rec.severity,
+                detail = if (stale) null else cat.localizedText(rec.shard, rec.detailKey, languageTag),
+                sourceUrls = rec.sourceUrls,
+                verifiedOn = rec.verifiedOn.toString(),
+                stale = stale,
+            )
+        }
+        val profileStale = profile != null &&
+            isStaleExperienceDate(profile.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
+        val dto = if (profile == null || profileStale) {
+            ExperienceGuideDto(
+                attractionId = attractionId.toString(),
+                sourceUrls = profile?.sourceUrls.orEmpty(),
+                verifiedOn = profile?.verifiedOn?.toString(),
+                stale = profileStale,
+                factors = factors,
+            )
+        } else {
+            ExperienceGuideDto(
+                attractionId = attractionId.toString(),
+                bestMonths = profile.bestMonths,
+                avoidMonths = profile.avoidMonths,
+                bestTimeOfDay = profile.bestTimeOfDay,
+                typicalDuration = profile.typicalDuration,
+                reliability = profile.reliability,
+                detourWorthiness = profile.detourWorthiness,
+                signatureExperience = cat.localizedText(profile.shard, profile.signatureExperienceKey, languageTag),
+                proTip = cat.localizedText(profile.shard, profile.proTipKey, languageTag),
+                bestViewpoint = cat.localizedText(profile.shard, profile.bestViewpointKey, languageTag),
+                sourceUrls = profile.sourceUrls,
+                verifiedOn = profile.verifiedOn.toString(),
+                stale = false,
+                factors = factors,
+            )
+        }
+        return dto.takeIf { it.hasFreshContent }
+    }
+
+    private fun classpathText(path: String): String? =
+        ExperienceCatalogueSource::class.java.classLoader.getResourceAsStream(path)
+            ?.use { String(it.readBytes(), Charsets.UTF_8) }
+}
+
+/** Read interface used by [io.tripventory.geography.api.PlaceExperienceController] and fake-backed tests. */
+interface ExperienceGuideReader {
+    fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto?
+}
+
+/** Indexed PK lookup for entity type/lifecycle, then O(1) read of packaged Experience Intelligence. */
+@Service
+class ExperienceService(
+    private val jdbc: JdbcTemplate,
+    private val source: ExperienceCatalogueSource,
+) : ExperienceGuideReader {
+    override fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto? {
+        val row = jdbc.query(
+            """SELECT entity_type, lifecycle_status FROM geo_entity
+                WHERE id = ? AND lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
+            { rs, _ -> rs.getString("entity_type") to rs.getString("lifecycle_status") },
+            attractionId,
+        ).firstOrNull() ?: throw NotFoundException("Place not found")
+
+        val (entityType, lifecycle) = row
+        if (entityType != "ATTRACTION" || lifecycle != "ACTIVE") return null
+        return source.buildGuide(attractionId, language.baseTag, today)
+    }
+}

@@ -1,0 +1,82 @@
+package io.tripventory.geography.api
+
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.testing.SharedPostgisContainer
+import org.hamcrest.Matchers.containsString
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.web.context.WebApplicationContext
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.UUID
+
+/** Real PostGIS HTTP integration test for `GET /api/v1/places/{id}/experience`. */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+@Import(PlaceExperienceIntegrationTest.FixedClock::class)
+class PlaceExperienceIntegrationTest {
+    @TestConfiguration(proxyBeanMethods = false)
+    class FixedClock {
+        @Bean
+        @Primary
+        fun fixedClock(): Clock =
+            Clock.fixed(LocalDate.of(2026, 12, 21).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    }
+
+    @Autowired private lateinit var context: WebApplicationContext
+
+    private val mockMvc: MockMvc by lazy {
+        MockMvcBuilders.webAppContextSetup(context).build()
+    }
+
+    @Test
+    fun `serves localized Colosseum experience guide and 204 for unseeded active attraction`() {
+        val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "en"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.attractionId").value(colosseumId.toString()))
+            .andExpect(jsonPath("$.typicalDuration.minMinutes").value(75))
+            .andExpect(jsonPath("$.factors[?(@.code=='TIME_LIMIT_INSIDE')]").isNotEmpty)
+
+        mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "pl"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.proTip", containsString("75 minut")))
+
+        // UNESCO ref 10 (Lalibela / active unseeded attraction) returns 204 No Content.
+        val unseededId = UnescoCatalogLoader.entityId("10")
+        mockMvc.perform(get("/api/v1/places/$unseededId/experience"))
+            .andExpect(status().isNoContent)
+
+        mockMvc.perform(get("/api/v1/places/${UUID.randomUUID()}/experience"))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code").value("not_found"))
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_place_experience_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}
