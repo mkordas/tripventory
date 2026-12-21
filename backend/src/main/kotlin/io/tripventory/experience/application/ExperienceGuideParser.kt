@@ -53,32 +53,36 @@ object ExperienceGuideParser {
      * Parses every shard. [shards] maps shard base name (for example `anchors`) to its text, in file-name order.
      * A place may appear in only one row across all shards; a duplicate names both shards.
      */
-    fun parse(shards: Map<String, String>, today: LocalDate = LocalDate.now(ZoneOffset.UTC)): Map<String, ExperienceRecord> {
+    fun parse(shards: Map<String, String>, today: LocalDate = LocalDate.now(ZoneOffset.UTC)): Map<String, ExperienceRecord> =
+        parseCatalogue(shards, today).records
+
+    internal data class CatalogueRows(val owners: Map<String, String>, val records: Map<String, ExperienceRecord>)
+
+    internal fun parseCatalogue(
+        shards: Map<String, String>,
+        today: LocalDate = LocalDate.now(ZoneOffset.UTC),
+    ): CatalogueRows {
         val result = linkedMapOf<String, ExperienceRecord>()
-        val owner = hashMapOf<String, String>()
+        val owner = linkedMapOf<String, String>()
         shards.forEach { (shard, text) ->
             require(text.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) { "Shard $shard exceeds 512 KB" }
             val lines = text.lines().filter { it.isNotBlank() }
             require(lines.firstOrNull() == HEADER) { "Unexpected header in $shard.tsv" }
             lines.drop(1).forEach { line ->
-                val record = parseRow(shard, line, today)
-                if (record != null) {
-                    val previous = owner.putIfAbsent(record.attractionKey, shard)
-                    require(previous == null) {
-                        "Attraction '${record.attractionKey}' appears in both $previous.tsv and $shard.tsv"
-                    }
-                    result[record.attractionKey] = record
-                }
+                val cols = line.split('\t')
+                require(cols.size == COLUMNS) { "Expected $COLUMNS columns in $shard.tsv: '$line'" }
+                val id = cols[0]
+                require(id.matches(ID)) { "Invalid attraction_id '$id' in $shard.tsv" }
+                val previous = owner.putIfAbsent(id, shard)
+                require(previous == null) { "Attraction '$id' appears in both $previous.tsv and $shard.tsv" }
+                parseRow(shard, cols, today)?.let { result[id] = it }
             }
         }
-        return result
+        return CatalogueRows(owner, result)
     }
 
-    private fun parseRow(shard: String, line: String, today: LocalDate): ExperienceRecord? {
-        val cols = line.split('\t')
-        require(cols.size == COLUMNS) { "Expected $COLUMNS columns in $shard.tsv: '$line'" }
+    private fun parseRow(shard: String, cols: List<String>, today: LocalDate): ExperienceRecord? {
         val id = cols[0]
-        require(id.matches(ID)) { "Invalid attraction_id '$id' in $shard.tsv" }
         val fields = cols.subList(1, 13)
         // A row with no data field is no verified information and is skipped (the place answers 204).
         if (fields.all { it.isEmpty() }) return null

@@ -94,14 +94,28 @@ class ExperienceCatalogueTest {
         assertEquals(listOf(id, id), checked, "No database lookup is needed for an entity without guide data")
     }
 
-    private fun fixture(id: String, key: String = ""): String {
+    private fun fixture(id: String, key: String = "", weather: String = "LOW"): String {
         val columns = MutableList(15) { "" }
         columns[0] = id
         columns[5] = key
-        columns[7] = "LOW"
+        columns[7] = weather
         columns[13] = "https://example.test/"
         columns[14] = "2025-01-01"
         return ExperienceGuideParser.HEADER + "\n" + columns.joinToString("\t")
+    }
+
+    @Test
+    fun `empty facts still require a unique known canonical attraction`() {
+        val blank = fixture("skocjan-caves", weather = "")
+        catalogue.validate(mapOf("one" to blank), emptyMap())
+        assertThrows(IllegalArgumentException::class.java) {
+            catalogue.validate(mapOf("one" to fixture("unknown-sight", weather = "")), emptyMap())
+        }
+        listOf("skocjan-caves", "unesco-390").forEach { duplicate ->
+            assertThrows(IllegalArgumentException::class.java) {
+                catalogue.validate(mapOf("one" to blank, "two" to fixture(duplicate)), emptyMap())
+            }
+        }
     }
 
     @Test

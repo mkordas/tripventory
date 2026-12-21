@@ -32,7 +32,7 @@ class ExperienceCatalogue(
     private class Entry(val record: ExperienceRecord, val texts: Map<String, Map<String, String>>)
 
     private val resolver = PathMatchingResourcePatternResolver()
-    private val entries: Map<UUID, Entry> = load()
+    private val entries: Map<UUID, Entry?> = load()
 
     internal val entityIds: Set<UUID> get() = entries.keys
 
@@ -60,7 +60,7 @@ class ExperienceCatalogue(
         )
     }
 
-    private fun load(): Map<UUID, Entry> {
+    private fun load(): Map<UUID, Entry?> {
         val shards = resolver.getResources("classpath*:$SHARD_DIR/*.tsv")
             .sortedBy { it.filename }
             .associate { res ->
@@ -71,6 +71,7 @@ class ExperienceCatalogue(
         val resources = resolver.getResources("classpath*:$I18N_DIR/*/*")
         val localizedShards = resources.map { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }.toSet()
         requireKnownExperienceShards(shards.keys, localizedShards)
+        resources.filter { it.filename?.endsWith(".tsv") == true }.forEach { readBounded(it) }
         val locales = resources.filter { it.filename?.endsWith(".properties") == true }
             .groupBy { it.url.path.substringAfterLast("/$I18N_DIR/").substringBefore('/') }
             .mapValues { (_, files) ->
@@ -97,10 +98,10 @@ class ExperienceCatalogue(
     private fun index(
         shards: Map<String, String>,
         copy: Map<String, Map<String, Map<String, String>>>,
-    ): Map<UUID, Entry> {
+    ): Map<UUID, Entry?> {
         requireKnownExperienceShards(shards.keys, copy.keys)
-        val records = ExperienceGuideParser.parse(shards)
-        val byEntity = hashMapOf<UUID, Entry>()
+        val (owners, records) = ExperienceGuideParser.parseCatalogue(shards)
+        val byEntity = hashMapOf<UUID, Entry?>()
         val keysByShard = records.values.groupBy({ it.shard }, { listOfNotNull(it.signatureExperienceKey, it.photoTipKey) })
             .mapValues { (_, keys) -> keys.flatten().toSet() }
         requireUniqueExperienceCopyKeys(keysByShard)
@@ -119,12 +120,13 @@ class ExperienceCatalogue(
                 }
             }
         }
-        records.values.forEach { record ->
-            val entityId = resolveAttraction(record.attractionKey)
-            val previous = byEntity.put(entityId, Entry(record, copy[record.shard].orEmpty()))
-            require(previous == null) {
-                "Duplicate attraction $entityId in ${previous?.record?.shard}.tsv and ${record.shard}.tsv"
-            }
+        val canonicalOwners = hashMapOf<UUID, String>()
+        owners.forEach { (key, shard) ->
+            val entityId = resolveAttraction(key)
+            val previous = canonicalOwners.putIfAbsent(entityId, shard)
+            require(previous == null) { "Duplicate attraction $entityId in $previous.tsv and $shard.tsv" }
+            // Empty rows still own their canonical ID and participate in the database integrity check.
+            byEntity[entityId] = records[key]?.let { Entry(it, copy[shard].orEmpty()) }
         }
         return byEntity
     }
