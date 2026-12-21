@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:690": {
-      "owner": "polish-0811-690-infra",
-      "key": "pr:690",
-      "operation": "retry-infra-single-job",
-      "expectedHead": "c69e23ae4383acb75299ee2af228740ae10fd380",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T07:19:18.804Z",
-      "leaseUntil": "2026-12-21T07:39:18.804Z"
-    }
-  }
+  "leases": {}
 }
