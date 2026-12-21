@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:506": {
-      "owner": "dot-deep-1002-506",
-      "key": "pr:506",
-      "operation": "integrate-shared-registration-test",
-      "expectedHead": "437b62f66ad611ed695d2c0bb7f50e56c32f570f",
-      "baseHead": "3f6f1d8a31f045b48889dbf3d9a976bb10ca354c",
-      "acquiredAt": "2026-12-21T09:06:10.711Z",
-      "leaseUntil": "2026-12-21T09:26:10.711Z"
-    }
-  }
+  "leases": {}
 }
