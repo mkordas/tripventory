@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci/screenshot-fixture-parallelism": {
+      "owner": "dot-ci-20261221T155500Z-screenshot-fixture",
+      "key": "new:ci/screenshot-fixture-parallelism",
+      "operation": "Create draft parallelizing synthetic screenshot contract checks",
+      "expectedHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
+      "baseHead": "12fce3269f49ef47d682e57c187bfbcb45170515",
+      "acquiredAt": "2026-12-21T15:57:22.816Z",
+      "leaseUntil": "2026-12-21T16:17:22.816Z"
+    }
+  }
 }
