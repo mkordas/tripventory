@@ -4,7 +4,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -90,14 +89,24 @@ internal fun HoldToCopyCode(
             }
             .pointerInput(code) {
                 val holdMillis = viewConfiguration.longPressTimeoutMillis
+                val slop = viewConfiguration.touchSlop
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    val up = waitForUpOrCancellation()
-                    // Touch clipboard access needs the trusted release on the web.
-                    // Neither a cancelled drag nor an ordinary tap is a copy.
-                    if (up != null && up.uptimeMillis - down.uptimeMillis >= holdMillis) {
-                        up.consume()
-                        currentCopy()
+                    while (true) {
+                        val change = awaitPointerEvent().changes.singleOrNull() ?: break
+                        if (change.id != down.id || change.isConsumed ||
+                            (change.position - down.position).getDistance() > slop ||
+                            change.position.x !in 0f..size.width.toFloat() ||
+                            change.position.y !in 0f..size.height.toFloat()
+                        ) break
+                        if (!change.pressed) {
+                            // Browser clipboard access needs the trusted release on touch.
+                            if (change.uptimeMillis - down.uptimeMillis >= holdMillis) {
+                                change.consume()
+                                currentCopy()
+                            }
+                            break
+                        }
                     }
                 }
             },
