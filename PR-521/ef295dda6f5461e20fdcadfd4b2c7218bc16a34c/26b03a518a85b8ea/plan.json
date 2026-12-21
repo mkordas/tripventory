@@ -1,7 +1,7 @@
 {
   "pr": 521,
-  "head": "1d85a78ce869412a8af9a967dd9016a95d381c11",
-  "revision": "1d85a78ce869412a8af9a967dd9016a95d381c11",
+  "head": "ef295dda6f5461e20fdcadfd4b2c7218bc16a34c",
+  "revision": "ef295dda6f5461e20fdcadfd4b2c7218bc16a34c",
   "spec": "candidate-approved-score-phone, official-score-comparison-phone, candidate-legacy-unranked-score-phone",
   "views": [
     "candidate-approved-score-phone",
@@ -14,5 +14,5 @@
     "candidate-approved-score-phone": "mobile",
     "official-score-comparison-phone": "mobile"
   },
-  "key": "d91c6016d502a960"
+  "key": "26b03a518a85b8ea"
 }
