@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import io.tripventory.backend.abuse.AiParseGlobalLimitException
+import io.tripventory.backend.abuse.TooManyRequestsException
 import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -37,6 +39,15 @@ class ApiExceptionHandler {
     @ExceptionHandler(ServiceUnavailableException::class)
     fun unavailable(error: ServiceUnavailableException, request: HttpServletRequest?) =
         problem(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.UNAVAILABLE, request, error.message)
+
+    @ExceptionHandler(TooManyRequestsException::class)
+    fun tooManyRequests(error: TooManyRequestsException, request: HttpServletRequest?) =
+        tooManyRequests(error.retryAfterSeconds, request, error.message)
+
+    @ExceptionHandler(AiParseGlobalLimitException::class)
+    fun aiParseGlobalLimit(request: HttpServletRequest?): ResponseEntity<ProblemDetail> =
+        ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(problem(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.AI_PARSE_GLOBAL_LIMIT, request, reason = null))
 
     @ExceptionHandler(IllegalArgumentException::class)
     fun badRequest(error: IllegalArgumentException, request: HttpServletRequest?) =
@@ -81,6 +92,17 @@ class ApiExceptionHandler {
         status.value() == HttpStatus.SERVICE_UNAVAILABLE.value() -> ApiErrorCode.UNAVAILABLE
         status.is5xxServerError -> ApiErrorCode.UNEXPECTED
         else -> ApiErrorCode.BAD_REQUEST
+    }
+
+    fun tooManyRequests(
+        retryAfterSeconds: Long,
+        request: HttpServletRequest?,
+        reason: String?,
+    ): ResponseEntity<ProblemDetail> {
+        val body = problem(HttpStatus.TOO_MANY_REQUESTS, ApiErrorCode.TOO_MANY_REQUESTS, request, reason)
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+            .header(HttpHeaders.RETRY_AFTER, retryAfterSeconds.coerceAtLeast(1L).toString())
+            .body(body)
     }
 
     private fun problem(status: HttpStatusCode, code: ApiErrorCode, request: HttpServletRequest?, reason: String?) =

@@ -262,7 +262,7 @@ internal fun ExplorePlaceList(
                             ExplorePlaceRow(
                                 place = place,
                                 snapshot = uiState.stateSnapshot,
-                                inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                                inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
                                 onRowClick = {
@@ -285,7 +285,7 @@ internal fun ExplorePlaceList(
                         ExplorePlaceRow(
                             place = place,
                             snapshot = uiState.stateSnapshot,
-                            inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                            inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                             stateKnown = uiState.stateKnown,
                             isSelected = isSelected,
                             unmapped = isGlobal && place.id in globalUnmapped,
@@ -321,7 +321,7 @@ internal fun ExplorePlaceList(
                             ExplorePlaceRow(
                                 place = place,
                                 snapshot = uiState.stateSnapshot,
-                                inkState = uiState.stateSnapshot.state.inkStateOf(place.id),
+                                inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
                                 onRowClick = {

@@ -471,6 +471,67 @@ class ExploreIndex(
     }
 
     /**
+     * Bounded-memory nearest query. It scans the already-loaded index but retains at most [limit] hits,
+     * deterministic by distance then ID.
+     */
+    fun nearest(
+        center: GeoPoint,
+        radiusM: Double,
+        limit: Int,
+        filter: (ExplorePlace) -> Boolean = { true },
+    ): List<Hit> {
+        require(limit >= 0) { "limit must be non-negative" }
+        if (!center.isValid || !radiusM.isFinite() || radiusM < 0.0 || limit == 0) return emptyList()
+
+        val kept = ArrayList<Hit>(min(limit, 16))
+        val latMarginDeg = (radiusM / Geodesic.EARTH_RADIUS_M) * 180.0 / kotlin.math.PI + 1e-9
+        val minLat = (center.lat - latMarginDeg).coerceAtLeast(-90.0)
+        val maxLat = (center.lat + latMarginDeg).coerceAtMost(90.0)
+        for (entry in entries) {
+            if (!entry.mappable || !filter(entry.place)) continue
+            if (entry.maxLat < minLat || entry.minLat > maxLat) continue
+
+            var bestDist = Double.POSITIVE_INFINITY
+            var bestPoint: GeoPoint? = null
+            entry.forEachPoint { pt ->
+                val distance = Geodesic.distanceMeters(center, pt)
+                if (distance < bestDist) {
+                    bestDist = distance
+                    bestPoint = pt
+                }
+            }
+            val matched = bestPoint ?: continue
+            if (bestDist > radiusM) continue
+            val hit = Hit(
+                placeId = entry.place.id,
+                distanceMeters = bestDist,
+                initialBearingDegrees = Geodesic.initialBearingDegrees(center, matched),
+                matchedPoint = matched,
+            )
+            if (kept.size < limit) {
+                insertNearest(kept, hit)
+            } else {
+                val worst = kept.last()
+                if (compareBy<Hit> { it.distanceMeters }.thenBy { it.placeId }.compare(hit, worst) < 0) {
+                    kept.removeAt(kept.lastIndex)
+                    insertNearest(kept, hit)
+                }
+            }
+        }
+        return kept
+    }
+
+    private fun insertNearest(kept: MutableList<Hit>, hit: Hit) {
+        var index = 0
+        while (index < kept.size &&
+            compareBy<Hit> { it.distanceMeters }.thenBy { it.placeId }.compare(kept[index], hit) <= 0
+        ) {
+            index++
+        }
+        kept.add(index, hit)
+    }
+
+    /**
      * Geodesic corridor query along a polyline [path] with half-width [halfWidthM] meters (inclusive).
      * Handles antimeridian-crossing segments via 3D unit-vector spherical arc distance.
      * Each matching place appears at most once (closest verified point to the closest segment).

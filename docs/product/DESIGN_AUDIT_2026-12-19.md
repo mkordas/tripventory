@@ -130,6 +130,7 @@ New views come from TV-1002: `settings-phone`, `settings-wide`, `settings-privac
 | D20 | The flight list hero shows an unlabelled "3" | `flight-list-phone` | The count carries its noun with plural forms ("3 flights") in all locales. | TV-1026 |
 | D21 | An `ARRIVED` live-status chip appears on 2020 history | `flight-list-phone` | A live-status chip appears only within 48 h after scheduled arrival. Older flights show no live chip. | TV-1026 |
 | D22 | Global chrome competes with flight detail on phones | `flight-detail-phone-dark` | The TV-894 acceptance. | TV-894 |
+| D23 | The "Create Trophy link" label wraps mid-word inside a circular button, unlike the pill "Create Wrapped link" beside it. Pre-existing; first seen in the `settings-privacy-phone` capture of PR #504 at head `85289848` | `settings-privacy-phone` | Both share-link buttons use the same shape. Each label fits on one line at 390 dp with no mid-word break. | TV-1021 |
 | C3 | "0.0 %" shows false precision | `dark-only-overview-phone` | Positive values below 1 % show "<1 %"; zero shows "0 %". | TV-1003 |
 
 ## Checked and not bugs
