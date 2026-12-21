@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:748": {
+      "owner": "dot-visual-748-2404",
+      "key": "pr:748",
+      "operation": "publish distinct desktop airport disclosure evidence",
+      "expectedHead": "936f6f2c8d5fe5f86685876f94c40e40b1127c96",
+      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
+      "acquiredAt": "2026-12-21T23:07:52.017Z",
+      "leaseUntil": "2026-12-21T23:27:52.017Z"
+    }
+  }
 }
