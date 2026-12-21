@@ -90,6 +90,16 @@ save_status "IMPLEMENTED" "$claim_block"
 git -C "$repo" commit -qm 'changed model in status' || exit 1
 case_history "legacy redaction rejects unchanged public body" 1 "$preamble$old_block" "$fixture_base"
 case_history "legacy joint model-only redaction" 0 "$preamble$claim_block" "$fixture_base"
+redacted_sha="$(git -C "$repo" rev-parse HEAD)"
+save_status "IMPLEMENTED" "$old_block"
+git -C "$repo" commit -qm 'attempt to restore a previously redacted legacy model' || exit 1
+case_history "joint edits cannot restore a redacted legacy model" 1 "$preamble$old_block" "$fixture_base"
+git -C "$repo" commit --allow-empty -qm 'unrelated work after unmask attempt' || exit 1
+case_history "unrelated work cannot erase legacy redaction" 1 "$preamble$old_block" "$fixture_base"
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'return to the valid redacted state' || exit 1
+case_history "previous invalid restore does not block a corrected public claim" 0 "$preamble$claim_block" "$fixture_base"
+git -C "$repo" checkout -q --detach "$redacted_sha" || exit 1
 save_status "IMPLEMENTED" "${claim_block/tier: \`med\`/tier: \`low\`}"
 git -C "$repo" commit -qm 'redacted model and unrelated field edit' || exit 1
 case_history "joint redaction cannot change tier" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
