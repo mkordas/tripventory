@@ -117,7 +117,14 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         val summary = page.locator("#explore-compact-filter-summary")
         assertThat(summary).containsText("World Icons")
         assertThat(summary).containsText("Not been")
+        // The collection handoff can retain the Compose scroll position on a phone.
+        // Frame the visible toolbar first: Playwright cannot scroll the clipped HTML
+        // overlay back into the Compose viewport on its own.
+        page.locator("#explore-search-placeholder").scrollComposeInMainList()
+        val search = page.locator("#explore-omni-search")
+        assertThat(search).isVisible()
         page.fillCompose("Search sights and UNESCO places", "Colosseum", testTagOverride = "explore-omni-search")
+        assertThat(search).hasValue("Colosseum")
         val searchClear = page.locator("#explore-search-clear")
         assertThat(searchClear).isVisible()
         page.locator("#explore-filter-clear").clickComposeInMainList()
