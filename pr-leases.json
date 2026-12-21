@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-test-impact-matrix": {
+      "owner": "ci-C-20261221T045500Z",
+      "key": "new:ci-test-impact-matrix",
+      "operation": "create-draft-fix",
+      "expectedHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
+      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
+      "acquiredAt": "2026-12-21T04:57:02.353Z",
+      "leaseUntil": "2026-12-21T05:17:02.353Z"
+    }
+  }
 }
