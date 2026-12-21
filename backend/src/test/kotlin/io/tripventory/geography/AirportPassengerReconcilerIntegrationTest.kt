@@ -45,7 +45,7 @@ class AirportPassengerReconcilerIntegrationTest {
         importer.import(
             """
             ident,type,name,latitude_deg,longitude_deg,elevation_ft,iso_country,municipality,scheduled_service,iata_code,gps_code
-            TVP-FMN,small_airport,Passenger Fixture Fort Myers,26.58,-81.86,10,US,Fort Myers,yes,FMN,KFMN
+            KFMN,small_airport,Passenger Fixture Four Corners,36.7412,-108.2300,5506,US,Farmington,yes,FMN,KFMN
             TVP-ATL,large_airport,Passenger Fixture Atlanta,33.64,-84.43,1026,US,Atlanta,yes,ATL,KATL
             """.trimIndent()
         )
@@ -66,6 +66,19 @@ class AirportPassengerReconcilerIntegrationTest {
         assertEquals(atl.passengers, (total["annual_passengers"] as Number).toLong())
         assertEquals(atl.year, total["passengers_year"])
         assertNull(total["annual_enplanements"])
+    }
+
+    @Test
+    fun `FAA figure does not follow an IATA code to a different source ident`() {
+        seedAirports()
+        jdbc.update("UPDATE airport_detail SET source_ident = 'TVP-WRONG-FMN' WHERE current_iata_code = 'FMN'")
+        try {
+            reconciler.reconcile()
+            assertNull(row("FMN")["annual_enplanements"])
+        } finally {
+            jdbc.update("UPDATE airport_detail SET source_ident = 'KFMN' WHERE current_iata_code = 'FMN'")
+            reconciler.reconcile()
+        }
     }
 
     @Test

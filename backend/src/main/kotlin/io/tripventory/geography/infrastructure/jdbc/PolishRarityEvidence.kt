@@ -44,7 +44,7 @@ internal object PolishRarityEvidence {
         val boardings = inputs.annualEnplanements
         val passengers = when {
             total != null -> "pasażerowie rocznie: ${count(total)}"
-            boardings != null -> "szacunek ${count(boardings * 2)} pasażerów rocznie na podstawie ${count(boardings)} odlotów (nie zweryfikowana liczba)"
+            boardings != null -> "szacunek ${count(boardings * 2)} pasażerów rocznie na podstawie ${count(boardings)} pasażerów odprawionych do odlotu (liczba niezweryfikowana)"
             else -> "brak danych o liczbie pasażerów"
         }
         return when (explanation) {

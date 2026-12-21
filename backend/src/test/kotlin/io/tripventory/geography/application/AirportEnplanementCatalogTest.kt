@@ -28,8 +28,8 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `one airport may carry a total and an enplanement count as separate figures`() {
         val rows = AirportPassengerCatalog.parse(
-            header + "XYZ\t1000\t2025\thttps://example.org/total\tTOTAL_PASSENGERS\n" +
-                "XYZ\t400\t2025\t$faa\tENPLANEMENTS\n",
+            header + "EUF\t1000\t2025\thttps://example.org/total\tTOTAL_PASSENGERS\n" +
+                "EUF\t400\t2025\t$faa\tENPLANEMENTS\n",
         )
         assertEquals(setOf(PassengerMetric.TOTAL_PASSENGERS, PassengerMetric.ENPLANEMENTS), rows.map { it.metric }.toSet())
     }
@@ -47,7 +47,7 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `a zero enplanement count requires a direct source like a zero total`() {
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "XYZ\t0\t2025\twikidata\tENPLANEMENTS\n") }
-        assertEquals(0L, AirportPassengerCatalog.parse(header + "XYZ\t0\t2025\t$faa\tENPLANEMENTS\n").single().passengers)
+        assertEquals(0L, AirportPassengerCatalog.parse(header + "EUF\t0\t2025\t$faa\tENPLANEMENTS\n").single().passengers)
     }
 
     @Test
@@ -65,17 +65,20 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `shipped catalogue has an explicit metric on every row and exactly the reinstated FAA enplanements`() {
         val enplanements = shipped.filter { it.metric == PassengerMetric.ENPLANEMENTS }
-        assertEquals(31, enplanements.size)
+        assertEquals(30, enplanements.size)
         assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every enplanement row is FAA CY2025")
-        // The 31 codes whose FAA CY2025 locid, city and airport name were checked against the FAA PDF.
+        // The 30 locations independently bound to specific airports in the pinned catalogue.
         assertEquals(
             setOf(
-                "AST", "ATS", "AXV", "BGE", "BTL", "CKU", "DVN", "EKX", "EMT", "ANP", "BFK", "CNO", "FKN", "AXX", "BCE",
+                "AST", "ATS", "AXV", "BGE", "BTL", "CKU", "DVN", "EKX", "EMT", "ANP", "CNO", "FKN", "AXX", "BCE",
                 "BPI", "CBF", "DYL", "ADM", "AKO", "ARA", "CLS", "CNW", "CUB", "FMN", "CBE", "CHP", "CKM", "DNL", "EUF", "FFT",
             ),
             enplanements.map { it.iataCode }.toSet(),
         )
         assertEquals(7643L, enplanements.single { it.iataCode == "FMN" }.passengers)
+        assertEquals("KFMN", enplanements.single { it.iataCode == "FMN" }.faaSourceIdent)
+        assertEquals("CKU", enplanements.single { it.iataCode == "CKU" }.faaSourceIdent)
+        assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "BFK\t430\t2025\t$faa\tENPLANEMENTS\n") }
     }
 
     @Test

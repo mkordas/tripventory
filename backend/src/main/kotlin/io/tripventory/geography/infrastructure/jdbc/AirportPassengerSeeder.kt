@@ -35,7 +35,16 @@ class AirportPassengerReconciler(
         figures.forEach { f ->
             val known = lineage[f.iataCode].orEmpty()
             val physicalIcao = f.physicalIcao
-            val id = (if (physicalIcao != null) {
+            val faaIdent = f.faaSourceIdent
+            val id = (if (faaIdent != null) {
+                // FAA location IDs belong to a physical airport, not to whichever record now carries the IATA code.
+                jdbc.query(
+                    """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                        WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'
+                          AND upper(a.source_ident) = ?""",
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, f.iataCode, faaIdent
+                ).singleOrNull()
+            } else if (physicalIcao != null) {
                 // Match both the pinned physical identity and current codes; never fall back to IATA alone.
                 if (known.isNotEmpty()) return@forEach
                 jdbc.query(

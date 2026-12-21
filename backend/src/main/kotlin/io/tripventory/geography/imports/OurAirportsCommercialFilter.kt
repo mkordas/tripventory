@@ -36,9 +36,8 @@ object OurAirportsCommercialFilter {
     /** IATA codes with a verified commercial enplanement count (FAA CY reporting year), from the reviewed catalogue. */
     private val verifiedEnplanementIata by lazy {
         AirportPassengerCatalog.parse(read("airport-passengers.tsv"))
-            .filter { it.metric == PassengerMetric.ENPLANEMENTS }
-            .map { it.iataCode.uppercase() }
-            .toSet()
+            .filter { it.metric == PassengerMetric.ENPLANEMENTS && it.passengers > 0L }
+            .associateBy { it.iataCode }
     }
 
     /**
@@ -46,8 +45,11 @@ object OurAirportsCommercialFilter {
      * verified commercial enplanements for its IATA code. The code must be unique in the whole CSV, so admitting the row
      * cannot strip the IATA code from an existing airport in the importer's duplicate check.
      */
-    internal fun hasVerifiedCommercialTraffic(type: String, iata: String, iataUniqueInCsv: Boolean): Boolean =
-        type.equals("small_airport", true) && iataUniqueInCsv && iata.uppercase() in verifiedEnplanementIata
+    internal fun hasVerifiedCommercialTraffic(type: String, iata: String, ident: String, iataUniqueInCsv: Boolean): Boolean {
+        if (!type.equals("small_airport", true) || !iataUniqueInCsv) return false
+        val figure = verifiedEnplanementIata[iata.uppercase()] ?: return false
+        return figure.faaSourceIdent?.equals(ident, ignoreCase = true) ?: true
+    }
 
     fun commercialAirportsCsv(csv: String): String {
         val records = Rfc4180Parser.parse(csv)
@@ -70,7 +72,8 @@ object OurAirportsCommercialFilter {
             val type = row.values.getOrNull(typeIndex)?.trim()?.lowercase().orEmpty()
             val scheduled = row.values.getOrNull(scheduledIndex)?.trim()?.equals("yes", ignoreCase = true) == true
             val iata = row.values.getOrNull(iataIndex)?.trim()?.uppercase().orEmpty()
-            val verifiedTraffic = hasVerifiedCommercialTraffic(type, iata, iataCounts[iata] == 1)
+            val ident = row.values.getOrNull(identIndex)?.trim().orEmpty()
+            val verifiedTraffic = hasVerifiedCommercialTraffic(type, iata, ident, iataCounts[iata] == 1)
             val historic = type == "closed" && historicAirports.any { (ident, name) ->
                 (ident != null && (ident.equals(row.values.getOrNull(identIndex)?.trim(), true) ||
                     ident.equals(row.values.getOrNull(gpsIndex)?.trim(), true))) ||

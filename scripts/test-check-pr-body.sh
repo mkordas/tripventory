@@ -32,7 +32,7 @@ status="$repo/docs/implementation/status/TV-392.md"
 preamble=$'## What you can try\n\nExample change.\n\n'
 claim_block='## Claim metadata
 - agent: `codex`
-- model: `withheld`
+- model: `example`
 - tier: `med`
 - reasoning_effort: `medium`
 - session_id: `tv-claim-0123456789abcdef0123456789abcdef`'
@@ -62,8 +62,7 @@ git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_bl
 claim_sha="$(git -C "$repo" rev-parse HEAD)"
 case_history "initial structured claim" 0 "$preamble$claim_block" "$fixture_base"
 case_history "missing body metadata" 1 "$preamble" "$fixture_base"
-case_history "changed body metadata" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
-case_history "routed model named in body is refused" 1 "$preamble${claim_block/withheld/example}" "$fixture_base"
+case_history "changed body metadata" 1 "$preamble${claim_block/example/other}" "$fixture_base"
 case_history "duplicate body metadata" 1 "$preamble$claim_block"$'\n\n'"$claim_block" "$fixture_base"
 case_history "raw session identifier is rejected" 1 "$preamble${claim_block/tv-claim-/raw-session-}" "$fixture_base"
 
@@ -71,7 +70,7 @@ save_status "IMPLEMENTED" "$claim_block"
 git -C "$repo" commit -qm 'implementation' || exit 1
 implementation_sha="$(git -C "$repo" rev-parse HEAD)"
 case_history "implemented claim retains provenance" 0 "$preamble$claim_block" "$fixture_base"
-save_status "IMPLEMENTED" "${claim_block/tier: \`med\`/tier: \`low\`}"
+save_status "IMPLEMENTED" "${claim_block/example/other}"
 git -C "$repo" commit -qm 'accidental provenance edit' || exit 1
 case_history "status metadata no longer matches claim" 1 "$preamble$claim_block" "$fixture_base"
 case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_block" "$fixture_base" --head "$implementation_sha"

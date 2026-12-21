@@ -16,6 +16,7 @@ data class AirportPassengerFigure(
     val source: String,
     val metric: PassengerMetric = PassengerMetric.TOTAL_PASSENGERS,
 ) {
+    val faaSourceIdent: String? get() = AirportPassengerCatalog.faaSourceIdent(iataCode, source, year, metric)
     val eurostatIcao: String? get() = AirportPassengerCatalog.eurostatIcao(source, year)
     /** These source observations name a specific physical airport; never attach them to a code-only match. */
     val physicalIcao: String? get() = eurostatIcao ?: AirportPassengerCatalog.reviewedPhysicalIcao(iataCode, source)
@@ -34,6 +35,22 @@ object AirportPassengerCatalog {
             "BSL" -> "LFSB"
             "LUG" -> "LSZA"
             else -> null
+        } else null
+
+    private const val FAA_CY2025 = "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf"
+
+    // FAA location IDs are not necessarily IATA codes. This crosswalk was verified against the
+    // FAA city and airport names and pinned OurAirports records; BFK is deliberately absent.
+    private val faa2025DomesticIdents = setOf(
+        "ADM", "AKO", "ANP", "ARA", "AST", "ATS", "AXV", "AXX", "BCE", "BGE", "BPI", "BTL",
+        "CBE", "CBF", "CKM", "CLS", "CNO", "CNW", "CUB", "DNL", "DVN", "DYL", "EKX", "EMT",
+        "EUF", "FFT", "FKN", "FMN",
+    ).associateWith { "K$it" } + mapOf("CHP" to "CHP", "CKU" to "CKU")
+
+    internal fun faaSourceIdent(iata: String, source: String, year: Int, metric: PassengerMetric): String? =
+        if (source == FAA_CY2025 && metric == PassengerMetric.ENPLANEMENTS) {
+            require(year == 2025) { "FAA CY2025 enplanements must state year 2025" }
+            requireNotNull(faa2025DomesticIdents[iata]) { "Unverified FAA CY2025 IATA identity: $iata" }
         } else null
 
     private const val EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa"
@@ -93,6 +110,7 @@ object AirportPassengerCatalog {
             require(metric == PassengerMetric.TOTAL_PASSENGERS || eurostatIcao(source, year) == null) {
                 "airport-passengers.tsv row $lineNo: Eurostat sources report total passengers only"
             }
+            faaSourceIdent(iata, source, year, metric)
             AirportPassengerFigure(iata, passengers, year, source, metric)
         }
     }

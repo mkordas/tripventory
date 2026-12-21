@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.Request
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -96,6 +97,49 @@ class LogbookWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `quick capture still opens after returning from a flight with no basemap`() = withFailureArtifact {
+        seedHistory()
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val flight = page.locator("[id='logbook-entry']")
+            .filter(Locator.FilterOptions().setHasText("LH1364"))
+        assertThat(flight).hasCount(1)
+        // The anniversary section loads independently and can shift the timeline.
+        assertThat(page.locator("#logbook-on-this-day-entry").first()).containsText("LH1363")
+
+        val basemap = Pattern.compile(".*/composeResources/[^/]+/files/map/world_territories\\.bin(?:\\?.*)?$")
+        var missingBasemapResponses = 0
+        val otherMissingResources = mutableListOf<String>()
+        page.onResponse { response ->
+            if (response.status() == 404) {
+                if (basemap.matcher(response.url()).matches()) missingBasemapResponses++
+                else otherMissingResources += response.url()
+            }
+        }
+        // The browser logs HTTP 404 itself. All other 404s and uncaught page errors still fail.
+        allowedConsoleErrorFragments += "the server responded with a status of 404"
+        page.route(basemap) { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(404).setBody(""))
+        }
+
+        flight.clickComposeInMainList(horizontalFraction = 0.25)
+        assertThat(page.locator("#flight-detail-number")).hasText("LH1364")
+        page.waitForCondition { missingBasemapResponses > 0 }
+        assertThat(page.locator("#flight-map-label-FRA").first()).isVisible()
+        assertThat(page.locator("#flight-map-label-KRK").first()).isVisible()
+        page.locator("#flight-detail-back").clickCompose()
+        assertThat(page.locator("#flight-detail-number")).hasCount(0)
+        val header = page.locator("#logbook-header")
+        assertThat(header.locator("#logbook-title")).hasText("Travel log")
+        assertThat(page.locator("#quick-capture-sheet")).hasCount(0)
+        header.locator("#global-quick-capture").clickCompose()
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+        assertThat(page.locator("#quick-capture-add-flight")).isVisible()
+        assertTrue(otherMissingResources.isEmpty(), "Unexpected missing resources: $otherMissingResources")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `one retry recovers both history regions after a shared failure`() = withFailureArtifact {
         seedHistory()
         val endpoints = Pattern.compile(".*/api/v1/logbook(?:/on-this-day)?(?:\\?.*)?$")
@@ -123,4 +167,47 @@ class LogbookWebE2ETest : WebE2ESupport() {
         page.locator("#logbook-on-this-day-entry").first().waitFor()
         assertThat(page.locator("#error-banner-retry")).hasCount(0)
     }
+    @Test
+    @Tag("smoke")
+    fun `a pending older page does not block pagination after an era switch`() = withFailureArtifact {
+        val pages = Pattern.compile(".*/api/v1/logbook(?:\\?.*)?$")
+        var pendingOldPage: Request? = null
+        var oldPageCancelled = false
+        page.onRequestFailed { request ->
+            if (request === pendingOldPage) {
+                oldPageCancelled = request.failure() in setOf("net::ERR_ABORTED", "Load request cancelled", "NS_BINDING_ABORTED")
+            }
+        }
+        fun reply(route: Route, json: String) {
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(json))
+        }
+        page.route(pages) { route ->
+            val url = route.request().url()
+            when {
+                "cursor=all-next" in url -> {
+                    check(pendingOldPage == null) { "Unexpected duplicate request for the old page" }
+                    pendingOldPage = route.request()
+                }
+                "cursor=era-next" in url -> reply(route, """{"entries":[{"activityId":"era-second","kind":"FLIGHT","title":"Era second page"}]}""")
+                "year=2020" in url -> reply(route, """{"entries":[{"activityId":"era-first","kind":"FLIGHT","title":"Era first page"}],"nextCursor":"era-next"}""")
+                else -> reply(route, """{"entries":[{"activityId":"all-first","kind":"FLIGHT","title":"All years page"}],"eras":[{"year":2020,"items":2,"cumulativeItems":2}],"nextCursor":"all-next"}""")
+            }
+        }
+
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val older = page.locator("#logbook-load-more")
+        assertThat(page.getByText("All years page")).isVisible()
+        older.clickComposeInMainList()
+        page.waitForCondition { pendingOldPage != null }
+        assertThat(older).isDisabled()
+        assertTrue(!oldPageCancelled, "The old request must still be pending before the era switch")
+        page.locator("#logbook-eras").getByText("2020 · 2").clickCompose()
+        page.waitForCondition { oldPageCancelled }
+        assertThat(page.getByText("Era first page")).isVisible()
+        assertThat(older).isEnabled()
+        older.clickComposeInMainList()
+        assertThat(page.getByText("Era second page")).isVisible()
+        assertThat(page.getByText("All years page")).hasCount(0)
+    }
+
 }

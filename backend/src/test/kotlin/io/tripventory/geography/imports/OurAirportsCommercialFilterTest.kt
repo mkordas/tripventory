@@ -84,7 +84,8 @@ class OurAirportsCommercialFilterTest {
         val csv = listOf(
             header,
             "1,\"KFMN\",\"small_airport\",\"Four Corners Regional\",36.7,-108.6,\"no\",\"FMN\"",
-            "2,\"KXYZ\",\"small_airport\",\"Unverified small\",1.0,1.0,\"no\",\"XYZ\""
+            "2,\"KXYZ\",\"small_airport\",\"Unverified small\",1.0,1.0,\"no\",\"XYZ\"",
+            "3,\"KABC\",\"small_airport\",\"Incorrect IATA holder\",1.0,1.0,\"no\",\"DNL\""
         ).joinToString("\n")
         assertEquals(listOf("KFMN"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
     }
@@ -94,12 +95,12 @@ class OurAirportsCommercialFilterTest {
         val codes = AirportPassengerCatalog.parse(
             requireNotNull(javaClass.classLoader.getResourceAsStream("catalogue/airport-passengers.tsv"))
                 .bufferedReader(Charsets.UTF_8).use { it.readText() }
-        ).filter { it.metric == PassengerMetric.ENPLANEMENTS }.map { it.iataCode }
+        ).filter { it.metric == PassengerMetric.ENPLANEMENTS }
         assertTrue(codes.isNotEmpty())
-        val csv = (listOf(header) + codes.mapIndexed { index, code ->
-            "${index + 1},\"K$code\",\"small_airport\",\"Synthetic $code\",1.0,1.0,\"no\",\"$code\""
+        val csv = (listOf(header) + codes.mapIndexed { index, figure ->
+            "${index + 1},\"${requireNotNull(figure.faaSourceIdent)}\",\"small_airport\",\"Synthetic ${figure.iataCode}\",1.0,1.0,\"no\",\"${figure.iataCode}\""
         }).joinToString("\n")
-        assertEquals(codes.map { "K$it" }, idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+        assertEquals(codes.map { it.faaSourceIdent }, idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
     }
 
     @Test

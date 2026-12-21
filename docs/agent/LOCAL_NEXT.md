@@ -2,25 +2,36 @@
 
 The optional launcher preserves the existing interactive setup: OpenCode Go/GLM for LOW/MED, ChatGPT sign-in for HIGH, and one non-iCloud worktree per invocation. It does not configure credentials, install Codex, run Docker, select another ticket, or merge.
 
-After the reviewed change is on `main`, from your trusted Tripventory checkout:
+After this change is merged, install the small bootstrap once from the trusted clone:
 
 ```sh
-git fetch origin main
-mkdir -p "$HOME/.local/bin"
-umask 077
-launcher=$(mktemp "$HOME/.local/bin/.tripventory-next.XXXXXXXX") &&
-  git show origin/main:scripts/next-local.zsh > "$launcher" &&
-  zsh -n "$launcher" &&
-  chmod 700 "$launcher" &&
+(
+  set -e
+  cd "$HOME/GitHub/tripventory"
+  git fetch origin main
+  mkdir -p "$HOME/.local/bin"
+  umask 077
+  launcher=$(mktemp "$HOME/.local/bin/.tripventory-next.XXXXXXXX")
+  trap 'rm -f -- "$launcher"' EXIT
+  GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 \
+    git cat-file blob refs/remotes/origin/main:scripts/tripventory-bootstrap.sh > "$launcher"
+  sh -n "$launcher"
+  chmod 700 "$launcher"
   mv -f "$launcher" "$HOME/.local/bin/tripventory-next"
+)
 ```
 
-Your existing `tripventory` shell function can keep calling `~/.local/bin/tripventory-next`. The launcher expects the existing clone at `~/GitHub/tripventory` and the existing OpenCode Go and Homebrew JDK 21 setups; `TRIPVENTORY_CODEX_BIN` and `TRIPVENTORY_JAVA_HOME` may point to alternate local installs. Only update the installed launcher from a reviewed revision.
+Your existing `tripventory` shell function can still call `~/.local/bin/tripventory-next`. The bootstrap verifies the clone's origin, pins its **local** `refs/remotes/origin/main` commit once per invocation, and runs that revision of `scripts/next-local.zsh`. It never executes a script from the checked-out task, fetches before choosing a runner, or falls back to another revision. Use the reviewed main branch to update the runner; this is a local trust boundary, not signature verification. The canonical runner still performs its existing fetch when it prepares a new worktree.
+
+`/ci` loads its helpers from the same commit as the runner. If the normal fetch for `/next` or `/check` brings down a different runner, the current invocation stops before selecting or claiming a task. Run the same command once more to use the new runner; unrelated changes on main don't require another invocation.
+
+Routing defaults and claim policy live in the repo. OpenCode Go profile/credentials and ChatGPT sign-in stay in your local Codex setup, and `TRIPVENTORY_CODEX_BIN` and `TRIPVENTORY_JAVA_HOME` may point to alternate local installs. Do not copy a home config or API key into the repo.
 
 - `tripventory /next low|med|high`: fetch main, create a local linked worktree, select exactly one ticket and save its bounded packet and model/effort. Before starting a model, the launcher probes the actual Codex sandbox with the configured permissions, then performs the existing canonical claim under its local claim lock. It starts the model only after the claim and draft are verified. No eligible ticket, failure, or collision starts a replacement. The agent validates scope before editing, reports blockers on the existing draft and never claims again. One session lock prevents concurrent local sessions on the same worktree. Push explicitly to the existing draft branch without setting upstream.
 - **No approvals.** The launcher always uses `--ask-for-approval never`. It passes a session-local named permission profile derived from `:workspace` with write access to this worktree's actual Git directory and the repository's shared objects, refs and logs (not the whole repository, other worktree metadata, Git config or hooks). Network is enabled for Git/GitHub and the task's tools. Shared refs/objects remain shared Git state; this is not per-branch isolation. The existing claim lock, canonical remote claim checks and explicit branch/refspec rules remain authoritative. There is no global Codex config change, broad HOME write access, or full-access fallback. The probe must succeed before a claim or model starts; if Codex or a managed policy rejects it, stop and report rather than requesting approval.
-- The launcher records its real client, routed model, selected tier and reasoning effort when creating the claim. The public `session_id` is a new claim correlation ID, never a provider session ID, private URL or credential. Keep the claim metadata in the final PR body and ticket status. The published `model` field always reads `withheld`: the routed model is used only by the private claim gate and is never written to a status doc, PR body or claim commit message.
-- `tripventory /ci <pr> <full-pushed-sha>`: read the current CI verdict once, with bounded diagnostics if red. No Codex process, no retry, no merge. An unavailable hosted runner is infrastructure, not a test failure. Refresh `origin/main` manually when updating the installed tools.
+- For GLM Low/Med, public HTTPS links already supplied by the ticket, repository, CI or owner remain usable. Tasks requiring live source discovery (`Needs: web`) or image interpretation (`Needs: vision`) are not offered to GLM, even if those capabilities are in the terminal environment. An essential blocked link is a blocker, not a reason to bypass policy or guess.
+- The launcher records its real client, routed model, selected tier and reasoning effort when creating the claim. The public `session_id` is a new claim correlation ID, never a provider session ID, private URL or credential. Keep the claim metadata in the final PR body and ticket status.
+- `tripventory /ci <pr> <full-pushed-sha>`: read the current CI verdict once, with bounded diagnostics if red. No Codex process, no retry, no merge. An unavailable hosted runner is infrastructure, not a test failure. Refresh the trusted clone's `origin/main` to use a newer runner; no reinstall is needed.
 - `tripventory /resume low|med|high <worktree>`: retains the recorded model/provider and effort, checks the existing branch/PR, does not reselect and never retries a consumed claim. An older clean detached worktree with an intact pinned packet/runtime and no claim-attempt marker can finish its one claim and start a fresh conversation, so stale approval/claim instructions cannot return. An already claimed worktree resumes the last session scoped to that worktree, using current instructions and the same permissions profile; it does not pass `--add-dir` (Codex 0.179 resume regression). Pre-migration worktrees without a pinned packet can resume a verified existing PR only. CI-only resume refuses worktrees without the current verification guards before starting Codex; preserve uncommitted changes and integrate reviewed `origin/main` according to the branch-update policy (no rebase or force-push), then resume. Alternatively explicitly use `TRIPVENTORY_VERIFY_MODE=local tripventory /resume med|high <worktree>` if local builds are acceptable. The launcher never updates the existing worktree itself.
 
 
@@ -33,3 +44,6 @@ From a trusted checkout:
 - `bash scripts/next-workflow.sh plan med` selects once and prints the same bounded packet as the Mac launcher. It needs GitHub read access and the canonical Tripventory `origin` for current PR and branch-only claim checks. `plan --ticket TV-123` prepares a named packet only; it does not select or reserve work.
 - `bash scripts/next-workflow.sh ci 123 <full-pushed-sha>` checks the exact head once, with bounded diagnosis only when red. It needs GitHub read access; it does not run tests, a model or a retry. The Mac `/ci` exports the helper scripts from its reviewed `origin/main` rather than running a dirty checkout.
 - Platform launch, model credentials and session resume remain local. Claim and publication still use the existing authorised workflow; no credential transfer or second claim path is introduced.
+
+
+When adding a new highest backlog ticket, run `bash scripts/check-digest.sh --context-only` for a quick check that the epic index mentions it. This editor check does not replace full preflight or CI.

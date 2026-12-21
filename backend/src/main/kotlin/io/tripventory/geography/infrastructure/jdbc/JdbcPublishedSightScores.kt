@@ -7,7 +7,7 @@ import io.tripventory.shared.api.SightScoreStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import java.util.UUID
 
-/** Read-only projection. Nothing auto-promotes candidates or derives new visits or memberships. */
+/** Read-only projection. Only repository-managed rows rank in `current_sight_score`. */
 internal class JdbcPublishedSightScores(
     private val jdbc: JdbcTemplate,
     private val editorial: EditorialCandidateScores,
@@ -17,11 +17,8 @@ internal class JdbcPublishedSightScores(
         val official = editorial.forCanonicalEntities(ids)
         val remaining = ids.filterNot { it in official || editorial.isRetiredCanonical(it) }
         if (remaining.isEmpty()) return official
-        // Preserve separately approved exact scores, not stale repository-managed or explicitly retired scopes.
         return official + jdbc.query(
-            """SELECT s.* FROM current_sight_score s
-                JOIN sight_score origin ON origin.geo_entity_id = s.geo_entity_id
-                WHERE s.geo_entity_id = ANY(?) AND origin.repository_managed IS NOT TRUE""".trimIndent(),
+            """SELECT s.* FROM current_sight_score s WHERE s.geo_entity_id = ANY(?)""".trimIndent(),
             { rs, _ ->
                 rs.getObject("geo_entity_id", UUID::class.java) to PublishedSightScore(
                     score = SightScore(
@@ -32,7 +29,6 @@ internal class JdbcPublishedSightScores(
                     ),
                     rank = rs.getInt("score_rank"), ordinal = rs.getInt("score_ordinal"),
                     rankedCount = rs.getInt("ranked_count"), reviewedOn = rs.getString("reviewed_on"),
-                    officialRank = false,
                 )
             },
             remaining.toTypedArray(),

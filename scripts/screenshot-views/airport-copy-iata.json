@@ -1,0 +1,8 @@
+{
+  "checkpoints": [["airport-copy-iata-wide", "desktop"], ["airport-copy-iata-phone", "mobile"]],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/HoldToCopyCode.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportPassport.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AirportCopyIataWebE2ETest.kt"
+  ]
+}
