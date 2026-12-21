@@ -121,7 +121,17 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
             val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (sideBySide) 2 else 1, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), type, strings, Modifier.weight(1f))
-                if (row.showActual) ValueColumn(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), row.actualText, strings, Modifier.weight(1f), actual = true)
+                if (row.showActual) {
+                    val label = strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION)
+                    val registration = row.actualText?.trim()?.takeIf(String::isNotEmpty)
+                    if (registration == null) {
+                        ValueColumn(label, null, strings, Modifier.weight(1f), actual = true)
+                    } else {
+                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f)) {
+                            ValueColumn(label, it, strings, Modifier, actual = true)
+                        }
+                    }
+                }
             }
         }
     }

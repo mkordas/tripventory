@@ -466,6 +466,7 @@ object UiTextWorld {
     const val OVERVIEW_SECTION_MONTHLY_CHART = "overview.section_monthly_chart"
     const val OVERVIEW_SECTION_MARGIN_NOTE = "overview.section_margin_note"
     const val OVERVIEW_WORLD_SETS_EMPTY = "overview.world_sets_empty"
+    const val OVERVIEW_WORLD_SETS_EMPTY_SETTLED = "overview.world_sets_empty_settled"
     const val OVERVIEW_RARITY_VAULT_UNAVAILABLE = "overview.rarity_vault_unavailable"
     const val EXPLORE_SEARCH_LABEL = "explore.search_label"
     const val EXPLORE_SEARCH_HINT = "explore.search_hint"

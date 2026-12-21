@@ -53,6 +53,8 @@ while IFS= read -r f; do
     # The independent fixture comparator is exercised by the JVM script suite.
     scripts/compare-fixture-art.sh) jvm=true ;;
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
+    # Protected-main admission does not start a preview; its fixture runs in verify-jvm.
+    scripts/preview-main-preflight.sh|scripts/preview-main-admission.sh) jvm=true ;;
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
     .github/workflows/ci.yml)

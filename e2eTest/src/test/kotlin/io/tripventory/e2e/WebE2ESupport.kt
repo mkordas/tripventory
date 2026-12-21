@@ -419,7 +419,7 @@ abstract class WebE2ESupport {
         )
         locator("#flight-history-header").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
@@ -702,7 +702,9 @@ abstract class WebE2ESupport {
         }
     }
 
-    protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
+    protected fun captureResponsiveEvidence(
+        wide: String, phone: String, ready: Locator, phoneBottomInset: Double = 10.0,
+    ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
             captureEvidence(wide)
@@ -722,7 +724,7 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            ready.scrollComposeIntoView()
+            ready.scrollComposeIntoView(bottomInset = phoneBottomInset)
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()

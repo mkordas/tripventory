@@ -3,6 +3,9 @@ package io.tripventory.compose
 /** Flight, airport, CSV import and flight-quality UI string keys (TV-201 split of `UiText`). */
 object UiTextAviation {
     const val FLIGHT_COUNT = "app.flight_count"
+    const val FLIGHT_COUNT_ONE = "flight.list_count_one"
+    const val FLIGHT_COUNT_FEW = "flight.list_count_few"
+    const val FLIGHT_COUNT_MANY = "flight.list_count_many"
     const val FLIGHT_ADDED = "flight.added"
     const val FLIGHT_ADD = "flight.add"
     const val FLIGHT_HELP = "flight.help"
@@ -269,6 +272,7 @@ object UiTextAviation {
     const val FLIGHTD_PLANE_TITLE = "flightd.plane_title"
     const val FLIGHTD_PLANE_TYPE = "flightd.plane_type"
     const val FLIGHTD_PLANE_REGISTRATION = "flightd.plane_registration"
+    const val FLIGHTD_PLANE_COPY_REGISTRATION = "flightd.plane_copy_registration"
     const val FLIGHTD_PLANE_UNKNOWN = "flightd.plane_unknown"
     const val FLIGHTD_NUMBER_UNKNOWN = "flightd.number_unknown"
     const val FLIGHTD_DATE_ONLY_NOTE = "flightd.date_only_note"
