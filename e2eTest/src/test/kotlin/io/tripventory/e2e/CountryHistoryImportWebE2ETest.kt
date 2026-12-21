@@ -89,7 +89,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                         200,
                         """[
                             ${if (confirmedRequest == null) """{"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},""" else ""}
-                            ${if (dismissed) "" else """{"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},"""}
+                            ${if (dismissed || selectedCandidateRequest == null) "" else """{"id":"p2","country":{"id":"c3","name":"Republic of the Congo","isoAlpha2":"CG"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"},"""}
                             {"id":"p3","country":{"id":"c6","name":"Croatia","isoAlpha2":"HR"},"precision":"YEAR","startsOn":"2018-01-01","endsOn":"2018-12-31"}
                         ]"""
                     )
@@ -174,8 +174,9 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
         assertThat(page.locator("#country-history-result-1")).containsText("2. Congo")
-        // Both proposal IDs can already be visible from the earlier staging attempt.
-        // Wait for this candidate's proposal refresh, not just for its outgoing request.
+        // The ambiguous suggestion is not a staged proposal until its real action is used.
+        assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
+        // Wait for the refreshed proposal list, not just the candidate POST.
         val refreshed = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
             { page.locator("#country-history-candidate-c3").clickComposeInMainList() },
