@@ -20,6 +20,20 @@ if appropriate; do not allow unrelated histories to turn this result into a pass
 Obtain missing objects before claiming an omitted or pending pair was checked. This is a text-merge diagnostic, not CI
 or proof that independently merging changes preserve both behaviours.
 
+For a shallow checkout already holding both exact tips, use GitHub’s compare of
+those **full SHAs** to recover the common commit without deepening both branches.
+Fetch only that commit, then use an explicit base for a one-off diagnosis:
+
+```sh
+common=$(gh api "repos/$repo/compare/$base...$head" --jq .merge_base_commit.sha)
+[[ "$common" =~ ^[0-9a-f]{40}$ ]] || exit 1
+git fetch --depth=1 --no-tags origin "$common"
+git merge-tree --write-tree --merge-base="$common" "$base" "$head"
+```
+
+This is a base-vs-PR diagnostic; use a full graph for ambiguous ancestry or peer
+merges. Missing commits/objects remain pending. A clean tree is not CI evidence.
+
 Use `--focus-pr` after a single PR moves or its conflict is repaired. Keep the
 same snapshot of peers, refreshed for any moved refs. The command then checks
 only that PR against its base and same-base overlapping peers. Other-base peers
