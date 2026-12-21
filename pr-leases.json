@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering-2026-12-21T01:15:00+00:00",
-      "key": "new:test-engineering",
-      "operation": "create-draft:dot/wrapped-geography-real-visit-fixture",
-      "expectedHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "baseHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
-      "acquiredAt": "2026-12-21T01:16:11.257Z",
-      "leaseUntil": "2026-12-21T01:36:11.257Z"
-    }
-  }
+  "leases": {}
 }
