@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:675": {
-      "owner": "polish-20261221T051100Z",
-      "key": "pr:675",
-      "operation": "cover-focused-matrix-revision-boundaries",
-      "expectedHead": "8d6c9532e5bd52f56be84f3b7e1ad1dfc1567c21",
-      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
-      "acquiredAt": "2026-12-21T05:12:54.966Z",
-      "leaseUntil": "2026-12-21T05:32:54.966Z"
-    }
-  }
+  "leases": {}
 }
