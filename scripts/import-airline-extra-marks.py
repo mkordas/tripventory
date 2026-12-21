@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """One-time, explicit owner-approved supplemental logo acquisition; no runtime network."""
+# Validate CLI arguments before importing Pillow or initializing the acquisition tools.
+# This importer takes no arguments; a typo must not trigger the write/download path.
+if __name__ == "__main__":
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import csv
 import datetime
 import hashlib

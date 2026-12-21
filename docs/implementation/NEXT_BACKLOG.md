@@ -8,7 +8,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 Automatic `--next` and `--wave` dispatch stay inside this focus while it is active; hard prerequisites, tier and lane checks still apply. `--ready` remains a full inventory and direct claims retain existing rules for regressions and explicitly authorized exceptions. Outside Explore, fix confirmed regressions; do not start new product scope. Replace this sprint list only with the next owner priority.
 
-Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator, and the private 48-place rating pilot. The pilot and full-catalogue art expansion do not gate the first Explore handoff. TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)) ships reviewed editorial ratings in the repository from the first implementation; any signed-in app account can see them without a manual import. This is separate from TV-899's private 48-place calibration and is not deployment evidence. A claim, docs PR, or preflight is not completion.
+Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator. The private 48-place calibration (TV-899, [#424](https://github.com/mkordas/tripventory/pull/424)) and repository-backed editorial ratings (TV-902, [#344](https://github.com/mkordas/tripventory/pull/344)) are already on `main`; neither is new work or deployment evidence. The editorial ratings are available by default to signed-in accounts without a manual import. Full-catalogue art expansion does not gate the first Explore handoff. A claim, docs PR, or preflight is not completion.
 
 ## Shared execution contract (applies to every ticket)
 - **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
@@ -2326,7 +2326,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-897 - Show Explore marker previews and serial components
-**PLANNED** · Med · M · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview, file/explore-map-screen, file/explore-view-model
+**IMPLEMENTED** · Med · M · Depends: TV-809
+- **Delivered:** [PR #317](https://github.com/mkordas/tripventory/pull/317) and [TV-897 status](status/TV-897.md). Component accessibility follow-ups do not reopen the original feature.
 - **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
 - **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons from TV-809, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
@@ -2684,7 +2685,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check-changed.sh` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-899 - Calibrate attraction ratings privately on 48 places
-**PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/attraction-rating-calibration
+**IMPLEMENTED** · Med · M · Depends: none
+- **Delivered:** [PR #424](https://github.com/mkordas/tripventory/pull/424), [TV-899 status](status/TV-899.md). The private calibration is complete; keep the archived procedure as reference, not as instructions to repeat it. TV-902 delivered the public product scores independently.
 - **Contract:** OD-58 and [existing pilot dossier](../research/top-1000/scoring-calibration-pilot.md). Reuse prior single-editor research as a baseline only, not as calibrated/approved ratings.
 - **Spec:** Pin 48 distinct canonical non-ambiguous place IDs across type, region and strength. Two independent blinded passes on the same anonymized ordering; each scoped onsite experience has dated factual anchors and concise distinct reasons per provisional criterion (such as WOW). Compare disagreement, overlap and top-10/rank sensitivity under provisional options; flag duplicate reasons or confounding by fame, access or season.
 - **Accept:** Exactly 48 identities and two independent judgments each; owner receives the private evidence packet and recommendation. Public repo may contain the protocol, not the raw calibration scores, worksheets or private packet. This does not prohibit the distinct reviewed editorial dataset under TV-902. An optional owner-only local UI may present only the frozen 48-place pilot with private data outside the repository and outside staging or production; it must not be included in deployed builds. No final names/weights, public rating/ranking, public UI, product schema/API, staging catalogue, pins, visit credit or achievements. Final rubric and publication require separate owner approval. This is not a release prerequisite.
@@ -3138,7 +3140,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** CI native jobs; owner-run store validation.
 
 ### TV-1011 - Verify low-passenger airport outliers, IATA A–F
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/a-f
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/a-f, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Contract:** data-doctor `PASSENGER_LOW_OUTLIERS`; `backend/src/main/resources/catalogue/airport-passengers.tsv`. Rarity rules stay unchanged.
 - **Spec:** For each row with 1–10 annual passengers and IATA starting A–F (78 rows): confirm metric and service from an operator, national statistics or regulator report; correct the figure and year with a direct URL; or remove the row so the airport becomes unknown rather than Mythic. Never estimate.
@@ -3147,22 +3149,23 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 scripts/data-doctor.py --json`; `scripts/check.sh backend '*Passenger*'`.
 
 ### TV-1012 - Verify low-passenger airport outliers, IATA G–M
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/g-m
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/g-m, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Spec:** TV-1011 contract and rules for IATA G–M (69 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
 
 ### TV-1013 - Verify low-passenger airport outliers, IATA N–S
-**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/n-s
+**PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/n-s, file/airport-passengers
 - **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
 - **Spec:** TV-1011 contract and rules for IATA N–S (57 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
 
 ### TV-1014 - Verify low-passenger airport outliers, IATA T–Z
-**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/airport-passengers/t-z
-- **Run:** verify · Why: one figure per row from a primary report, or an honest removal; the procedure is fixed.
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/airport-passengers/t-z, file/airport-passengers
+- **Run:** source-research · Needs: web-research · Why: discover and read operator or authority reports; a known-URL fetch is not enough.
+- **Sequencing:** The four shards edit the same passenger TSV. Read-only research can happen in parallel, but the shared lane allows just one claimed writer; finish the started shards before publishing T–Z. FAA boardings and estimated totals are not verified annual passenger counts.
 - **Spec:** TV-1011 contract and rules for IATA T–Z (35 rows).
 - **Accept:** As TV-1011 for this shard.
 - **Verify:** As TV-1011.
@@ -3992,24 +3995,25 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Implement the contract exactly, including the shard layout (`catalogue/airport-knowledge/*.tsv` and `airport-knowledge-i18n/<shard>/`, with Changi in `anchors.tsv`), with an injected clock for the 24-month staleness rule. No OSM-derived value unless the register (TV-1008) records ODbL handling.
 - **Accept:** A missing row is unknown; a fact verified 24 months and 1 day before the pinned date returns `stale = true`; each loader failure has a negative test; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
+- **Data and sequencing:** TV-1040 covers the loader, read API and two verified Changi anchors delivered by [PR #506](https://github.com/mkordas/tripventory/pull/506). The foundation is implemented on main ([`5db7af3f`](https://github.com/mkordas/tripventory/commit/5db7af3f27932f568005277bd17e443222f18baf)); it does not wait for research. Top-200 coverage remains incomplete until TV-1041, TV-1042 and TV-1086 each deliver their separate shard. Each lane needs `web-research` in the actual client and the existing dependencies below.
 
 ### TV-1041 - Research airport knowledge for the 50 busiest airports
-**PLANNED** · Low · M · P1 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-001-050
-- **Run:** verify · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
-- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, localized with `scripts/i18n/catalogue_i18n.py`. Write only this batch's shard, named after its lane (`catalogue/airport-knowledge/top-001-050.tsv` and its i18n directory); TV-1042 and TV-1086 do the same with their lane names.
-- **Accept:** Validator green; reviewer spot check of 10 facts.
+**PLANNED** · Low · M · P1 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-001-050, file/airport-knowledge-identities
+- **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
+- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, localized with `scripts/i18n/catalogue_i18n.py`. Write the assigned fact shard (`catalogue/airport-knowledge/top-001-050.tsv`) and its i18n directory only, plus the corresponding new physical bindings in the shared `backend/src/main/resources/catalogue/airport-knowledge-identities.tsv`; TV-1042 and TV-1086 use their own shard names. For every IATA newly carrying facts, verify its canonical ACTIVE physical identity and commit the facts and matching binding together. Do not copy a binding for a reassigned code or add bindings for airports with no recorded facts. Batches: write at most 10 airports per commit on one claim branch and one open PR per lane. Keep that PR open until its shard is verified and complete; do not merge a partial batch or open competing PRs for the same shard. Fact shards are disjoint, so read-only source research may run in parallel without claiming or pushing batches. The shared `file/airport-knowledge-identities` lane serializes claim and publication of batch PRs; do not remove it or open a second writing batch before the active one lands.
+- **Accept:** Before claiming, pass the client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) without supplied URLs. In the PR include the preflight evidence plus an airport-by-airport coverage summary (sources checked and unknown fact groups); inaccessible pages and search snippets are not facts. Hosted `AirportKnowledgeIntegrationTest` must exercise the packaged catalogue and a newly bound airport; the identity set must equal the recorded fact IATA set. Independent reviewer opens the official sources and checks 10 facts.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
 
 ### TV-1042 - Research airport knowledge for airports 51–100
-**PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-051-100
-- **Run:** verify · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
+**PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-051-100, file/airport-knowledge-identities
+- **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
 - **Spec:** TV-1041 rules for ranks 51–100.
 - **Accept:** As TV-1041.
 - **Verify:** As TV-1041.
 
 ### TV-1086 - Research airport knowledge for airports 101–200 and every Crown Jewel
-**PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079, TV-1044 · Lanes: data/airport-knowledge/top-101-200
-- **Run:** verify · Why: as TV-1041.
+**PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079, TV-1044 · Lanes: data/airport-knowledge/top-101-200, file/airport-knowledge-identities
+- **Run:** source-research · Needs: web-research · Why: as TV-1041.
 - **Spec:** TV-1041 rules for passenger ranks 101–200, plus every Crown Jewels member outside ranks 1–200, so no fact lands in two shards.
 - **Accept:** As TV-1041; every Crown Jewels member has at least the transit and rest groups researched, or a note that the official site states none.
 - **Verify:** As TV-1041.

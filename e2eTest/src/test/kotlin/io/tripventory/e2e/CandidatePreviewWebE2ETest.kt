@@ -19,9 +19,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
+        // The photo contract is independent of the map viewport. Use the public global list
+        // instead of trying to scroll a nested desktop result pane via the outer map gutter.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
-        page.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).isVisible()
+        fullList.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).containsText(Pattern.compile("Iguaz", Pattern.CASE_INSENSITIVE))
         val photo = page.locator("#approved-place-photo")
         assertThat(photo).isVisible()
         photo.scrollComposeIntoView(bottomInset = 112.0)
@@ -68,7 +73,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, details.getByText("Log visit").count())
         assertEquals(0, details.getByText("Want").count())
         captureEvidence("candidate-preview-detail-phone")
-        page.locator("#candidate-preview-detail-close").clickCompose()
+        details.locator("#candidate-preview-detail-close").clickComposeInMainList()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
@@ -255,11 +260,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
-        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        fun searchWithCanvasInput(query: String) {
+            val search = page.locator("#explore-omni-search")
+            // Keep the entire field clear of the sticky filters before focusing it.
+            search.scrollComposeInMainList(verticalInset = 140.0)
+            page.fillCompose("Search countries, cities, sights or airports", query)
+            assertThat(search).hasValue(query)
+        }
+        searchWithCanvasInput("Acropolis")
         page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
-        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
-        val empty = page.locator("#explore-empty-search-everywhere")
+        searchWithCanvasInput("Technik Museum Sinsheim")
+        val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
         empty.scrollComposeInMainList()
@@ -298,7 +310,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun saveReviewedScoreCard() {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+        val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
+        assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
+        assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
         // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
         val member = page.locator("[id^='world-set-member-unesco-sights-']")

@@ -58,6 +58,7 @@ object UiText {
     const val GENERIC_ERROR = "error.generic"
     const val SUPPORT_CODE = "error.support_code"
     const val COPY_SUPPORT_CODE = "error.copy_support_code"
+    const val COPY_SUPPORT_CODE_FAILED = "error.copy_support_code_failed"
     const val SUPPORT_CODE_COPIED = "error.copied_support_code"
     const val CHECK_SEARCH = "error.check_search"
     const val RECORD_CURRENT = "road.record_current"

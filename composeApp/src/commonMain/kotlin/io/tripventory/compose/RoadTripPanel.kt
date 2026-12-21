@@ -883,7 +883,8 @@ fun RoadTripPanel(
         }
 
         // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
-        val listed = trips.filter { it.id != draft.tripId }
+        val tripList = rememberSavedTripList(trips, draft.tripId, tripSort)
+        val listed = tripList.trips
         if (listed.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -896,7 +897,7 @@ fun RoadTripPanel(
                 FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                groupTrips(listed, tripSort).forEach { group ->
+                tripList.groups.forEach { group ->
                     val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
                     if (group.showHeading) Text(
                         (group.year ?: strings.text(UiTextWorld.ROAD_UNDATED)) + km,
