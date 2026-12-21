@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "owner": "wasm499-web-original-first-1797889528",
-      "key": "pr:499",
-      "operation": "dispatch web-only Wasm diagnostic original-first",
-      "expectedHead": "a7dafdaa09bdd058a9968ff866947fa0208d9248",
-      "baseHead": "d8ab61686e93ebaa9d7b9c1a99815ce94afba116",
-      "acquiredAt": "2026-12-21T21:45:32Z",
-      "leaseUntil": "2026-12-21T22:05:32Z"
-    }
-  }
+  "leases": {}
 }
