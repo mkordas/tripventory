@@ -61,7 +61,6 @@ internal fun PlaceActions(
     onRetryConflict: (String) -> Unit,
     onDiscardConflict: (String) -> Unit,
     modifier: Modifier = Modifier,
-    primary: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -208,6 +207,7 @@ private fun ActionButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    primary: Boolean = false,
 ) {
     val buttonModifier = modifier
         .heightIn(min = 48.dp)

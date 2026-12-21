@@ -79,7 +79,6 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun closeVariantsAndOpenOptimizer() {
         page.locator("#experience-variants-toggle").clickComposeInMainList()
-        page.locator("#experience-variant-arena").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
@@ -88,6 +87,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun closeOptimizerAndOpenFit() {
+        page.locator("#experience-variant-arena").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
