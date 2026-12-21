@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "awards-heading-wide",
+      "desktop"
+    ],
+    [
+      "awards-heading-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/achievements/AchievementsScreen.kt"
+  ],
+  "rules": []
+}

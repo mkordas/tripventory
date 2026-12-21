@@ -488,6 +488,14 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["attraction_achievement_confirmation"] = jdbc.update(
             "DELETE FROM attraction_achievement_confirmation WHERE user_id = ?", userId
         )
+        counts["auto_visit_receipt"] = jdbc.update(
+            "DELETE FROM auto_visit_receipt WHERE user_id = ?", userId
+        )
+        counts["auto_visit_suppression"] = jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", userId)
+        counts["auto_visit_detection_tombstone"] = jdbc.update(
+            "DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", userId
+        )
+        counts["auto_visit_consent_epoch"] = jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", userId)
         counts["place_want_operation"] = jdbc.update("DELETE FROM place_want_operation WHERE user_id = ?", userId)
         counts["place_want_revision"] = jdbc.update("DELETE FROM place_want_revision WHERE user_id = ?", userId)
         counts["place_want_episode"] = jdbc.update("DELETE FROM place_want_episode WHERE user_id = ?", userId)

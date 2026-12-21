@@ -48,6 +48,7 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "scripts/run-ios-xcode-tests.sh", "scripts/check-changed.sh",
                      "scripts/test-check-changed.sh", "scripts/test-check-help.sh",
                      "scripts/test-run-local-demo-options.sh", "scripts/e2e-run-metrics.py",
+                     "scripts/place-art.sh",
                      ".github/workflows/pr-title.yml",
                      ".github/workflows/pr-body.yml", ".github/workflows/backlog-doctor.yml",
                      ".github/workflows/wasm-build-comparison.yml"):

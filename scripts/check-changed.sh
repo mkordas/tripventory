@@ -35,7 +35,7 @@ unset TRIPVENTORY_VERIFY_MODE
 base="${CHECK_BASE:-origin/main}"
 if $use_stdin; then
   mb="$base"
-  files="$(cat | awk 'NF' | sort -u)"
+  paths="$(cat)" || { echo 'Cannot read changed paths from stdin.' >&2; exit 2; }
 else
   if ! base_commit="$(git rev-parse --verify -q --end-of-options "$base^{commit}")"; then
     # Fetching main cannot resolve an explicitly selected alternative base.
@@ -49,8 +49,15 @@ else
     }
   fi
   mb="$(git merge-base "$base_commit" HEAD)" || { echo "No merge-base with $base" >&2; exit 2; }
-  files="$({ git diff --name-only --no-renames "$mb"; git ls-files --others --exclude-standard; } | awk 'NF' | sort -u)"
+  paths="$(git diff --name-only --no-renames "$mb" && git ls-files --others --exclude-standard)" || {
+    echo 'Cannot complete the changed-path scan; no checks were selected.' >&2
+    exit 2
+  }
 fi
+files="$(set -o pipefail; printf '%s\n' "$paths" | awk 'NF' | sort -u)" || {
+  echo 'Cannot normalize changed paths; no checks were selected.' >&2
+  exit 2
+}
 
 if [ -z "$files" ]; then echo "No changes vs $base; nothing to check."; exit 0; fi
 

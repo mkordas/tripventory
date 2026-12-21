@@ -2,6 +2,7 @@
 import hashlib
 import os
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
@@ -67,7 +68,7 @@ class FixtureSheetRowsTest(unittest.TestCase):
 
 
 class FixtureComparisonVerdictTest(unittest.TestCase):
-    def run_comparison(self, changed, proof_changed=False, invalid_base=False):
+    def run_comparison(self, changed, proof_changed=False, invalid_base=False, portable=False):
         script = pathlib.Path(__file__).resolve().parents[1] / "compare-fixture-art.sh"
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp) / "repo"
@@ -99,11 +100,27 @@ class FixtureComparisonVerdictTest(unittest.TestCase):
             git("add", ".")
             git("commit", "--allow-empty", "-qm", "revision")
             revision = git("rev-parse", "HEAD")
+            env = {**os.environ, "PROOF_CHANGED": str(proof_changed).lower()}
+            if portable:
+                tools = pathlib.Path(tmp) / "bin"
+                tools.mkdir()
+                for name in ("bash", "git", "mkdir", "mktemp", "cp", "rm", "cmp", "cat", "shasum"):
+                    source = shutil.which(name)
+                    if source is None:
+                        self.skipTest(f"portable PATH fixture requires {name}")
+                    (tools / name).symlink_to(source)
+                env["PATH"] = str(tools)
             result = subprocess.run(
                 ["bash", str(script), base, revision, str(out)], cwd=root,
-                env={**os.environ, "PROOF_CHANGED": str(proof_changed).lower()},
+                env=env,
                 capture_output=True, text=True
             )
+            if portable:
+                digests = (out / "sha256.txt").read_text().splitlines()
+                self.assertEqual(
+                    [f"{hashlib.sha256((out / name).read_bytes()).hexdigest()}  {name}"
+                     for name in ("base.png", "revision.png")], digests, result.stderr
+                )
             return result.returncode, (out / "report.txt").read_text()
 
     def test_identical_diagnostic_passes(self):
@@ -115,6 +132,14 @@ class FixtureComparisonVerdictTest(unittest.TestCase):
         code, report = self.run_comparison(changed=True)
         self.assertNotEqual(0, code)
         self.assertIn("result=DIFFERENT_PNG_BYTES", report)
+
+    def test_stock_macos_hashing_preserves_diagnostics_and_verdicts(self):
+        for changed in (False, True):
+            with self.subTest(changed=changed):
+                code, report = self.run_comparison(changed=changed, portable=True)
+                self.assertEqual(1 if changed else 0, code)
+                verdict = "DIFFERENT_PNG_BYTES" if changed else "IDENTICAL_PNG_BYTES"
+                self.assertIn(f"result={verdict}", report)
 
     def test_missing_changed_proof_fails_even_for_identical_images(self):
         code, report = self.run_comparison(changed=False, proof_changed=True)
