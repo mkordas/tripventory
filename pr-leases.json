@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:542": {
+      "owner": "airport509-fix542",
+      "key": "pr:542",
+      "operation": "Integrate main's comparison search fixture fix",
+      "expectedHead": "9c7cb972ffb414da20647f4a437e4617f68c758a",
+      "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
+      "acquiredAt": "2026-12-21T23:57:15.678Z",
+      "leaseUntil": "2026-12-22T00:17:15.678Z"
+    }
+  }
 }
