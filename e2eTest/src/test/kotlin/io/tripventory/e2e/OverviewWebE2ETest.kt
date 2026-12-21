@@ -873,17 +873,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-day-1").clickComposeInMainList()
         assertThat(page.locator("#checkin-summary")).containsText(Pattern.compile("^1 Jan \\d{4}$"))
         assertThat(saveVisit).isEnabled()
+        val beforeDuplicateConsole = consoleErrors.size
         val repeatedVisit = page.waitForResponse(
             { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
         ) { saveVisit.clickComposeInMainList() }
         assertEquals(409, repeatedVisit.status(), "A repeated direct visit must not change history")
         assertThat(page.locator("#checkin-failed")).isVisible()
         assertThat(moment).hasCount(0)
-        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
         page.reload()
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
         assertThat(visits).hasCount(1)
         assertThat(moment).hasCount(0)
+        // The real 409 was asserted above. Chromium may omit the HTTP reason
+        // phrase; consume at most the one matching diagnostic from this action.
+        val expectedConflictPrefix = "Failed to load resource: the server responded with a status of 409"
+        val expectedConflict = consoleErrors.indices.firstOrNull { index ->
+            index >= beforeDuplicateConsole && consoleErrors[index] in setOf(
+                "$expectedConflictPrefix ()", "$expectedConflictPrefix (Conflict)",
+            )
+        }
+        expectedConflict?.let { consoleErrors.removeAt(it) }
     }
 
     @Test
