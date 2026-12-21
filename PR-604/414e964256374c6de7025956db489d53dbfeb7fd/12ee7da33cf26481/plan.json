@@ -1,7 +1,7 @@
 {
   "pr": 604,
-  "head": "9ce1cf4fed07c576621098fc26b9d2ab505d84e9",
-  "revision": "9ce1cf4fed07c576621098fc26b9d2ab505d84e9",
+  "head": "414e964256374c6de7025956db489d53dbfeb7fd",
+  "revision": "414e964256374c6de7025956db489d53dbfeb7fd",
   "spec": "trip-copy-dates-phone, trip-copy-dates-wide",
   "views": [
     "trip-copy-dates-phone",
@@ -12,5 +12,5 @@
     "trip-copy-dates-phone": "mobile",
     "trip-copy-dates-wide": "desktop"
   },
-  "key": "50fd9edef0fbf03c"
+  "key": "12ee7da33cf26481"
 }
