@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:665": {
-      "owner": "dot-product-20261221T042800Z-665",
-      "key": "pr:665",
-      "operation": "adapt-trash-heading-for-large-text",
-      "expectedHead": "ef3091201c20370ec3b235de702ad1eb4a315f39",
-      "baseHead": "58612cbbe54676e1447772d55877100527371c80",
-      "acquiredAt": "2026-12-21T04:30:45.867Z",
-      "leaseUntil": "2026-12-21T04:50:45.867Z"
-    }
-  }
+  "leases": {}
 }
