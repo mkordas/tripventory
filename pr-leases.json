@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:project-improvements": {
-      "owner": "project-0759-extra-marks-help",
-      "key": "new:project-improvements",
-      "operation": "create-draft-fix",
-      "expectedHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
-      "acquiredAt": "2026-12-21T07:04:28.968Z",
-      "leaseUntil": "2026-12-21T07:24:28.968Z"
-    }
-  }
+  "leases": {}
 }
