@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:748": {
-      "owner": "dot-visual-748-selector",
-      "key": "pr:748",
-      "operation": "select distinct airport disclosure screenshot",
-      "expectedHead": "1f014c64745395847a47f61b475421fb9d050728",
-      "baseHead": "7e34fbeba868ea25f5bfdbfbf6c338a95b2a1861",
-      "acquiredAt": "2026-12-21T23:08:57.659Z",
-      "leaseUntil": "2026-12-21T23:28:57.659Z"
-    }
-  }
+  "leases": {}
 }
