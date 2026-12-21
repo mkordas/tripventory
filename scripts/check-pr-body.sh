@@ -65,8 +65,6 @@ def block(text):
 
 
 def require_block(text, expected, location):
-    # The canonical writer emits withheld for new claims. The validator verifies
-    # provenance, including older claims which must remain unchanged.
     if block(text) != expected:
         raise ValueError(f"{location} does not match the original Claim metadata")
 
@@ -100,8 +98,14 @@ def validate():
             raise ValueError("submitted Claim metadata has no provenance-bearing claim commit")
         return
     path, expected = source
-    require_block(git("show", f"{head}:{path}"), expected, "Current ticket status")
-    require_block(submitted, expected, "PR body")
+    # The original commit and its initial status remain exact. Only the two
+    # published copies may jointly redact the model, never substitute a name.
+    redacted = expected[:2] + ("- model: `withheld`",) + expected[3:]
+    current = block(git("show", f"{head}:{path}"))
+    if current not in (expected, redacted):
+        raise ValueError("Current ticket status does not match the original Claim metadata or its model-only redaction")
+    if block(submitted) != current:
+        raise ValueError("PR body does not match the public ticket status Claim metadata")
 
 
 try:

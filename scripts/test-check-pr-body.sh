@@ -79,7 +79,7 @@ case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_bloc
 git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
 git -C "$repo" rm -q "$status" && git -C "$repo" commit -qm 'accidental status removal' || exit 1
 case_history "missing status file on head" 1 "$preamble$claim_block" "$fixture_base"
-# A branch already claimed before rollout must retain the original value.
+# Legacy claims can redact only the public model field in both copies.
 git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
 old_block="${claim_block/withheld/legacy-model}"
 save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
@@ -88,6 +88,21 @@ case_history "pre-rollout named claim stays valid unchanged" 0 "$preamble$old_bl
 case_history "pre-rollout body cannot rewrite model" 1 "$preamble$claim_block" "$fixture_base"
 save_status "IMPLEMENTED" "$claim_block"
 git -C "$repo" commit -qm 'changed model in status' || exit 1
-case_history "pre-rollout status cannot rewrite model" 1 "$preamble$old_block" "$fixture_base"
+case_history "legacy redaction rejects unchanged public body" 1 "$preamble$old_block" "$fixture_base"
+case_history "legacy joint model-only redaction" 0 "$preamble$claim_block" "$fixture_base"
+save_status "IMPLEMENTED" "${claim_block/tier: \`med\`/tier: \`low\`}"
+git -C "$repo" commit -qm 'redacted model and unrelated field edit' || exit 1
+case_history "joint redaction cannot change tier" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
+save_status "IMPLEMENTED" "${old_block/legacy-model/replacement-model}"
+git -C "$repo" commit -qm 'substituted model name' || exit 1
+case_history "legacy named model cannot be substituted" 1 "$preamble${old_block/legacy-model/replacement-model}" "$fixture_base"
+git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
+case_history "joint redaction cannot repair initial provenance" 1 "$preamble$claim_block" "$fixture_base"
+git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
+save_status "IMPLEMENTED" "$old_block"
+git -C "$repo" commit -qm 'attempt to disclose masked model' || exit 1
+case_history "joint edits cannot unmask an originally withheld model" 1 "$preamble$old_block" "$fixture_base"
 
 exit "$fail"
