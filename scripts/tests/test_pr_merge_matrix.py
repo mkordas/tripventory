@@ -47,6 +47,24 @@ class MergeMatrixTest(unittest.TestCase):
             self.assertEqual({"base_checks": report["base_checks"][:1],
                               "overlap_checks": report["overlap_checks"],
                               "unavailable_path_lists": [4], "omitted_pairs": 2}, focused)
+            # A different-base peer can have the same changed path and even a conflicting
+            # tree. It and its missing peer must both be visibly omitted, not inspected.
+            with snapshot.open("a") as out:
+                out.write(f"5\t{b}\t{c}\n6\t{'e' * 40}\t{c}\n")
+            cross_base = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "1"], cwd=cwd,
+            ))
+            self.assertEqual({"base_checks": report["base_checks"][:1],
+                              "overlap_checks": report["overlap_checks"],
+                              "unavailable_path_lists": [4], "omitted_pairs": 4}, cross_base)
+            pending = json.loads(subprocess.check_output(
+                [sys.executable, SCRIPT, snapshot, "--focus-pr", "4"], cwd=cwd,
+            ))
+            self.assertEqual([report["base_checks"][3]], pending["base_checks"])
+            self.assertEqual("pending", pending["base_checks"][0]["status"])
+            self.assertEqual([], pending["overlap_checks"])
+            self.assertEqual([4], pending["unavailable_path_lists"])
+            self.assertEqual(5, pending["omitted_pairs"])
             self.assertEqual(2, subprocess.run(
                 [sys.executable, SCRIPT, snapshot, "--focus-pr", "99"], cwd=cwd, capture_output=True,
             ).returncode)
