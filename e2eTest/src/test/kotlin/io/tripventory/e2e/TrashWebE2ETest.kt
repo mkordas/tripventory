@@ -194,7 +194,9 @@ class TrashWebE2ETest : WebE2ESupport() {
             "flightSummary":{"originCode":"KRK","destinationCode":"CDG","departureDay":"2025-05-01","flightNumber":"AF1879"}}"""
         val fra = """{"activityId":"$expired","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
             "flightSummary":{"originCode":"KRK","destinationCode":"FRA","departureDay":"2025-05-01","flightNumber":"LH1363"}}"""
-        page.route(listPath) { route -> reply(route, 200, if (restored) "[$fra]" else "[$fra,$cdg]") }
+        val recurring = """{"activityId":"00000000-0000-4000-8000-000000000003","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"CDG","departureDay":"2025-05-03","flightNumber":"AF1879"}}"""
+        page.route(listPath) { route -> reply(route, 200, if (restored) "[$fra,$recurring]" else "[$fra,$recurring,$cdg]") }
         val restore = "**/api/v1/activities/$available/restore"
         page.route(restore) { route ->
             assertEquals("POST", route.request().method())
@@ -204,7 +206,7 @@ class TrashWebE2ETest : WebE2ESupport() {
         try {
             page.navigate("$webBaseUrl/#/trash")
             assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → FRA"))).isVisible()
-            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).isVisible()
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).hasCount(2)
             block()
             assertEquals(true, restored)
         } finally {
@@ -215,12 +217,16 @@ class TrashWebE2ETest : WebE2ESupport() {
 
     private fun restoreOneSameDayFlight() {
         val rows = page.locator("#trash-row")
-        val target = rows.filter(Locator.FilterOptions().setHasText("KRK → CDG"))
-        assertThat(target).containsText("AF1879")
-        assertThat(rows.getByLabel("Restore: KRK → FRA · LH1363", Locator.GetByLabelOptions().setExact(true))).isVisible()
-        target.getByLabel("Restore: KRK → CDG · AF1879", Locator.GetByLabelOptions().setExact(true)).clickComposeInMainList()
-        assertThat(rows).hasCount(1)
-        assertThat(rows.first()).containsText("KRK → FRA")
+        val target = rows.getByLabel("Restore: KRK → CDG · AF1879 · May 1, 2025", Locator.GetByLabelOptions().setExact(true))
+        val recurring = rows.getByLabel("Restore: KRK → CDG · AF1879 · May 3, 2025", Locator.GetByLabelOptions().setExact(true))
+        val otherRoute = rows.getByLabel("Restore: KRK → FRA · LH1363 · May 1, 2025", Locator.GetByLabelOptions().setExact(true))
+        assertThat(otherRoute).isVisible()
+        assertThat(recurring).isVisible()
+        target.clickComposeInMainList()
+        assertThat(rows).hasCount(2)
+        assertThat(target).hasCount(0)
+        assertThat(recurring).isVisible()
+        assertThat(otherRoute).isVisible()
         assertThat(page.locator("#trash-notice")).containsText("Restored")
     }
 

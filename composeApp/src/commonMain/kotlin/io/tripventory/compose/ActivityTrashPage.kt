@@ -160,11 +160,12 @@ private fun TrashRow(
     val type = strings.text(ActivityTrashLogic.typeKey(item.activityType))
     val heading = route ?: flight?.flightNumber ?: type
     val restore = strings.text(UiTextTrash.RESTORE)
-    val flightContext = listOfNotNull(route, flight?.flightNumber).joinToString(" · ")
+    val departureDate = flight?.departureDay?.let(strings::date)
+    val flightContext = listOfNotNull(route, flight?.flightNumber, departureDate).joinToString(" · ")
     val details = listOfNotNull(
         type.takeIf { heading != type },
         flight?.flightNumber?.takeIf { it != heading },
-        flight?.departureDay?.let(strings::date),
+        departureDate,
     ).joinToString(" · ")
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
         Row(
