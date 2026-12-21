@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-wait-status-benchmark-scope": {
-      "owner": "dot-ci-20261221T062500Z-C",
-      "key": "new:ci-wait-status-benchmark-scope",
-      "operation": "create-draft-fix",
-      "expectedHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
-      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
-      "acquiredAt": "2026-12-21T06:25:06.595Z",
-      "leaseUntil": "2026-12-21T06:45:06.595Z"
-    }
-  }
+  "leases": {}
 }
