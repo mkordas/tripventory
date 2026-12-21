@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:509": {
-      "owner": "dot-509-faa-exact-identity",
-      "key": "pr:509",
-      "operation": "fix-pr",
-      "expectedHead": "0a0646e40f17ddabbf4dbd131835c6025b168f04",
-      "baseHead": "d315d31d22ca2cc60fc5543365bb239f0cfeba22",
-      "acquiredAt": "2026-12-21T19:04:34.845Z",
-      "leaseUntil": "2026-12-21T19:24:34.845Z"
-    }
-  }
+  "leases": {}
 }
