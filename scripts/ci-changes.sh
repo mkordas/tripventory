@@ -44,6 +44,7 @@ while IFS= read -r f; do
     # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
+    scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
     scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
