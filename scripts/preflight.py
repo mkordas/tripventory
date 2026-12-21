@@ -79,6 +79,29 @@ def checkout_unchanged(head):
     return True
 
 
+def oversized_changed_kotlin(common, head, tested_tree):
+    names = git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=AMRT", common, head).split("\0")
+    paths = [
+        path for path in names
+        if re.fullmatch(r"[^/]+/src/(?:[^/]*Main|main)/.+\.kt", path)
+        and not {"build", ".gradle"}.intersection(path.split("/"))
+    ]
+    if not paths:
+        return None, []
+    build = git("cat-file", "blob", f"{tested_tree}:build.gradle.kts")
+    limits = re.findall(r"^\s*val maxKotlinBytes = ([0-9_]+)L\s*$", build, re.MULTILINE)
+    if len(limits) != 1:
+        # Keep Gradle authoritative if its declaration stops being a single literal.
+        return None, []
+    limit = int(limits[0].replace("_", ""))
+    oversized = []
+    for path in paths:
+        size = int(git("cat-file", "-s", f"{tested_tree}:{path}"))
+        if size > limit:
+            oversized.append((path, size))
+    return limit, oversized
+
+
 def verify(output, ci_integration=False, ci_only=False, compile_only=False):
     try:
         if git("status", "--porcelain", "--untracked-files=normal"):
@@ -120,6 +143,11 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             report("FAIL", "diff whitespace or conflict markers")
             return 1
         report("PASS", "diff integrity")
+        kotlin_limit, oversized_kotlin = oversized_changed_kotlin(common, head, tested_tree)
+        if oversized_kotlin:
+            for path, size in oversized_kotlin:
+                report("FAIL", f"{path} is {size} bytes in the tested integration; Kotlin source limit is {kotlin_limit}.")
+            return 1
         paths = git("diff", "--name-only", "--no-renames", common, head)
         if not paths:
             report("PASS", "no changes relative to main; no local tests applicable.")
@@ -133,10 +161,15 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             output.failure(flags_result.stderr, "change classification")
             report("FAIL", "change classification")
             return 1
-        flags = dict(line.split("=", 1) for line in flags_result.stdout.splitlines()
-                     if "=" in line)
-        if set(flags) != {"jvm", "web", "android", "ios", "ui"} or any(
-                value not in {"true", "false"} for value in flags.values()):
+        expected_flags = {"jvm", "web", "android", "ios", "ui"}
+        flags = {}
+        for line in flags_result.stdout.splitlines():
+            key, separator, value = line.partition("=")
+            if not separator or key not in expected_flags or key in flags or value not in {"true", "false"}:
+                report("FAIL", "invalid change classification")
+                return 1
+            flags[key] = value
+        if flags.keys() != expected_flags:
             report("FAIL", "invalid change classification")
             return 1
         report("PASS", "scope " + " ".join(f"{key}={value}" for key, value in flags.items()))

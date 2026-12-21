@@ -68,6 +68,7 @@ import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.VisitEpisodeDto
@@ -109,6 +110,7 @@ internal fun EntityDetailPage(
     officialScore: io.tripventory.shared.api.PublishedSightScore? = null,
 ) {
     val strings = LocalUiStrings.current
+    val inkInMoment = LocalInkInMoment.current
     val scope = rememberCoroutineScope()
     val openMap = rememberOpenMapPoint()
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
@@ -367,9 +369,27 @@ internal fun EntityDetailPage(
                                         onConfirm = { dates, countryIds ->
                                             scope.launch {
                                                 saving = true; saveFailed = null
+                                                val wasVisited = card.visited
+                                                val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(card.id)
                                                 try {
-                                                    api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                    val visit = api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
                                                         countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
+                                                    enqueueInkInMoment(
+                                                        controller = inkInMoment,
+                                                        entityType = card.entityType,
+                                                        placeId = card.id,
+                                                        placeName = card.name,
+                                                        artKey = card.artKey,
+                                                        categoryCode = card.categoryCode,
+                                                        visit = visit,
+                                                        dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
+                                                        priorInk = priorInk,
+                                                        wasVisited = wasVisited,
+                                                        afterUndo = { notice = null; reload++; onChanged() },
+                                                        undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
+                                                        todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
+                                                        monthName = strings::shortMonthName,
+                                                    )
                                                     cancellableRunCatching { exploreStore?.refresh() }
                                                     sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
                                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
