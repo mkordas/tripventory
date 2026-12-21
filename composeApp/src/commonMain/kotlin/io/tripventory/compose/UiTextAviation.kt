@@ -269,6 +269,7 @@ object UiTextAviation {
     const val FLIGHTD_PLANE_TITLE = "flightd.plane_title"
     const val FLIGHTD_PLANE_TYPE = "flightd.plane_type"
     const val FLIGHTD_PLANE_REGISTRATION = "flightd.plane_registration"
+    const val FLIGHTD_PLANE_COPY_REGISTRATION = "flightd.plane_copy_registration"
     const val FLIGHTD_PLANE_UNKNOWN = "flightd.plane_unknown"
     const val FLIGHTD_NUMBER_UNKNOWN = "flightd.number_unknown"
     const val FLIGHTD_DATE_ONLY_NOTE = "flightd.date_only_note"

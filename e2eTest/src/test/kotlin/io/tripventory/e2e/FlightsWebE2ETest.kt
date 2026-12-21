@@ -574,6 +574,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val departure = page.locator("#airport-card-KRK")
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -615,6 +616,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
         revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
+        revealBelow(page.locator("#flight-actual-registration"), frame = false)
+        page.fillCompose("Aircraft registration (optional)", "D-AIZX")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
@@ -656,6 +659,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK → CDG" }
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(routeResult).hasText("Route copied.")
             captureResponsiveEvidence("flight-copy-route-wide", "flight-copy-route-phone", routeResult)
+            val registration = page.locator("#flight-detail-aircraft-registration")
+            assertThat(registration).containsText("D-AIZX")
+            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
+                .clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
+            captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone", registration)
         }
         // A longer non-English locale must still fit a normal phone route.
         page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
