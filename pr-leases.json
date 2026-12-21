@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:686": {
-      "owner": "dot-fix-20261221T061300Z-686",
-      "key": "pr:686",
-      "operation": "clarify-achievement-ui-delivery",
-      "expectedHead": "7ce30ccf8bb83474e13cb9fe406c863e3f9d74b1",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T06:15:18.084Z",
-      "leaseUntil": "2026-12-21T06:35:18.084Z"
-    }
-  }
+  "leases": {}
 }
