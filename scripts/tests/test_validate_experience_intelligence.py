@@ -84,6 +84,20 @@ class ExperienceValidatorTest(unittest.TestCase):
         with self.assertRaises(mod.ExperienceError):
             mod.validate_measurement("LOCAL_MINUTE_OF_DAY:540:1441", "test")
 
+    def test_factor_specific_measurement_units(self):
+        root = self._make_fixture()
+        path = root / "experience-factors/sample.tsv"
+        for code, measure in [
+            ("ADMISSION_PRICE", "METRES:10:20"),
+            ("PHOTO_PROHIBITED", "CURRENCY_MINOR:100:100:EUR:2"),
+            ("QUIET_HOUR_WINDOW", "MINUTES:540:600"),
+        ]:
+            with self.subTest(code=code, measure=measure):
+                row = f"curated:alpha\t{code}\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\t{measure}\n"
+                path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row, encoding="utf-8")
+                with self.assertRaisesRegex(mod.ExperienceError, "measurement unit .* not valid for factor"):
+                    mod.validate(root, today=datetime.date(2026, 12, 21))
+
     def test_partial_locale_pack_is_rejected(self):
         root = self._make_fixture()
         (root / "experience-i18n/sample/pl.properties").unlink()

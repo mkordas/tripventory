@@ -287,6 +287,10 @@ data class PersonalExperienceFit(
     val advisories: List<ExperienceFactorDto>,
 )
 
+/** An explicitly absent or inapplicable fact cannot be presented as an actual visit advisory. */
+private fun ExperienceFactorDto.isApplicableAdvisory(): Boolean =
+    factState != FactorFactState.ABSENT && factState != FactorFactState.NOT_APPLICABLE
+
 /** Deterministic evaluator for Personal Experience Fit over canonical scores and fresh factors. */
 object ExperienceFitEvaluator {
     fun evaluate(
@@ -300,7 +304,7 @@ object ExperienceFitEvaluator {
             (total + 500) / 1000
         }
         val advisories = guide?.freshFactors()
-            ?.filter { it.code in preset.relevantFactors }
+            ?.filter { it.isApplicableAdvisory() && it.code in preset.relevantFactors }
             .orEmpty()
         return PersonalExperienceFit(
             preset = preset,
@@ -322,7 +326,7 @@ fun ExperienceFitEvaluator.evaluateCombined(
     val factors = presets.flatMap { it.relevantFactors }.toSet()
     return PersonalExperienceFitCombined(
         score?.let { (it.personalTotalTenThousandths(weights) + 500) / 1000 },
-        guide?.freshFactors()?.filter { it.code in factors }.orEmpty(),
+        guide?.freshFactors()?.filter { it.isApplicableAdvisory() && it.code in factors }.orEmpty(),
     )
 }
 
@@ -339,7 +343,7 @@ fun ExperienceGuideDto.optimizeVisit(month: Int): ExperienceVisitPlan {
     val summary = toCompactSummary()
     return ExperienceVisitPlan(
         MonthWindow.assessVisitMonths(summary?.bestMonthsMask ?: 0, summary?.avoidMonthsMask ?: 0, setOf(month)),
-        freshFactors().filter { it.polarity != FactorPolarity.ENHANCES && it.severity >= FactorSeverity.HIGH },
+        freshFactors().filter { it.isApplicableAdvisory() && it.polarity != FactorPolarity.ENHANCES && it.severity >= FactorSeverity.HIGH },
     )
 }
 

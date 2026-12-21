@@ -152,6 +152,21 @@ class ExperienceDomainTest {
     }
 
     @Test
+    fun explicitAbsentOrInapplicableFactorsNeverAppearAsAdvisories() {
+        val template = ExperienceFactorDto(ExperienceFactorCode.PHOTO_PROHIBITED, FactorPolarity.DIMINISHES,
+            FactorSeverity.HIGH, verifiedOn = "2026-12-21", factState = FactorFactState.PRESENT)
+        val guide = ExperienceGuideDto(attractionId = "a", factors = listOf(
+            template.copy(factState = FactorFactState.ABSENT),
+            template.copy(code = ExperienceFactorCode.DRONE_PROHIBITED, factState = FactorFactState.NOT_APPLICABLE),
+            template.copy(code = ExperienceFactorCode.TRIPOD_PROHIBITED),
+        ))
+        val expected = listOf(ExperienceFactorCode.TRIPOD_PROHIBITED)
+        assertEquals(expected, guide.optimizeVisit(4).keyConditions.map { it.code })
+        assertEquals(expected, ExperienceFitEvaluator.evaluate(TravelerInterestPreset.SPECTACLE_FIRST, null, guide).advisories.map { it.code })
+        assertEquals(expected, ExperienceFitEvaluator.evaluateCombined(setOf(TravelerInterestPreset.SPECTACLE_FIRST), null, guide).advisories.map { it.code })
+    }
+
+    @Test
     fun budgetAndTimeFitUseVerifiedRangesOnly() {
         val guide = ExperienceGuideDto(attractionId = "a", typicalDuration = DurationRangeDto(60, 120))
         assertEquals(ConstraintFit.MAY_EXCEED, guide.durationFit(90))

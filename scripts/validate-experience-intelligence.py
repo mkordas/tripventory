@@ -184,6 +184,18 @@ FACTOR_FRESHNESS = {
     "AUDIOGUIDE_LANGUAGES": 12,
 }
 
+# Keep in lockstep with ExperienceFactorCode.acceptsMeasurement in shared API.
+MEASURABLE_FACTORS_BY_UNIT = {
+    "CURRENCY_MINOR": {"ADMISSION_PRICE", "GUIDE_COST", "TRANSPORT_COST", "PARKING_COST", "PAID_EXTRAS", "HIDDEN_FEES"},
+    "MINUTES": {"TIME_LIMIT_INSIDE", "QUEUE_TIME", "LONG_TRANSFER", "LONG_WALK", "BOOKING_LEAD_TIME"},
+    "DAYS": {"BOOKING_LEAD_TIME", "LIFT_BOOKING_OPENS_AHEAD", "STAIRS_BOOKING_OPENS_AHEAD"},
+    "METRES": {"ELEVATION_GAIN", "ALTITUDE_EXPOSURE", "LONG_WALK"},
+    "COUNT": {"MANY_STAIRS", "AUDIOGUIDE_LANGUAGES", "AVAILABILITY_CAP"},
+    "LOCAL_MINUTE_OF_DAY": {"QUIET_HOUR_WINDOW", "ADMISSION_CHARGE_WINDOW"},
+    "PERCENT": {"WILDLIFE_PROBABILITY"},
+}
+
+
 
 class ExperienceError(ValueError):
     pass
@@ -518,6 +530,9 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     if state in {"ABSENT", "NOT_APPLICABLE"}:
                         raise ExperienceError(f"{where}: absent or inapplicable factor cannot carry a measurement")
                     validate_measurement(measurement, where)
+                    unit = measurement.split(':', 1)[0]
+                    if code not in MEASURABLE_FACTORS_BY_UNIT.get(unit, set()):
+                        raise ExperienceError(f"{where}: measurement unit {unit} is not valid for factor {code}")
                 if pk not in bindings:
                     raise ExperienceError(f"{where}: unbound place_key '{pk}'")
                 if code not in FACTOR_FRESHNESS:
