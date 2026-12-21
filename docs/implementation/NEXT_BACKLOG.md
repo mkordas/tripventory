@@ -3920,56 +3920,57 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1036 - Research Experience Intelligence for the Top Sights 1–60
 **PLANNED** · Med · M · P1 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-001-060
-- **Run:** research · Needs: web · Why: sourced facts; no invention.
+- **Run:** research · Needs: web-research · Why: discover and read place-specific evidence, then apply editorial judgement without inventing fields.
 - **Spec:** Fill the contract fields for the first 60 places of the Top Sights collection order, one source per non-empty field, `verified_on` = research date. Leave unknown fields empty. Write localized keys in English, then fill the six other locales with `scripts/i18n/catalogue_i18n.py --plan` and `--apply`, so only this batch's keys change. Write only this batch's shard, named after its lane (`catalogue/experience/top-001-060.tsv` and `catalogue/experience-i18n/top-001-060/`); later batches follow the same rule with their own lane name.
+- **Evidence:** Before claim, pass the full web-research client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) with three assigned sights and no pre-supplied URLs. Open evidence for the exact attraction and visitor state; prioritize operators or managing authorities for access, booking, closures, and photography rules. Keep unconfirmed or inaccessible fields empty. A snippet, nearby attraction, or idealized condition is not evidence. These rules apply to every shard.
 - **Accept:** Validator green; `catalogue_i18n.py --check` green; spot check of 10 rows by a reviewer with the cited URLs, plus the sampled translation review of the contract.
 - **Verify:** `scripts/check.sh backend '*Experience*'`.
 
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
 
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480
-- **Run:** research · Needs: web · Why: as TV-1036.
+- **Run:** research · Needs: web-research · Why: as TV-1036.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Verify:** As TV-1036.
