@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-sync": {
+      "owner": "backlog-sync-2026-12-21T01:38:00+00:00",
+      "key": "new:backlog-sync",
+      "operation": "create-draft:dot/visit-trash-delivery-chain-receipts",
+      "expectedHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
+      "baseHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
+      "acquiredAt": "2026-12-21T01:39:11.673Z",
+      "leaseUntil": "2026-12-21T01:59:11.673Z"
+    }
+  }
 }
