@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-fix-2113-pr522-body",
+      "key": "pr:522",
+      "operation": "synchronize manual visit acceptance wording",
+      "expectedHead": "adfb3e75f6b4d89ae8e3bd23c13ac571d23ef357",
+      "baseHead": "a1c076aa47f693f783724d1b7dd2dd34251e4385",
+      "acquiredAt": "2026-12-21T20:16:18.640Z",
+      "leaseUntil": "2026-12-21T20:36:18.640Z"
+    }
+  }
 }
