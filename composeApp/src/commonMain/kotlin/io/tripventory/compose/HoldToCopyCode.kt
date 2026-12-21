@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+
+internal enum class HoldCopyFeedback { HoldHint, Copied, Failed }
+
+internal const val HOLD_TO_COPY_HINT = "common.holdToCopyHint"
 
 /** Short taps do not copy; keyboard and assistive actions don't require a timed gesture. */
 @Composable
@@ -40,15 +46,21 @@ internal fun HoldToCopyCode(
     action: String,
     tag: String,
     sensitive: Boolean = false,
-    content: @Composable (Modifier, Boolean?) -> Unit,
+    content: @Composable (Modifier, HoldCopyFeedback?) -> Unit,
 ) {
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val sensitiveClipboard = if (sensitive) rememberSensitiveBookingClipboard() else null
     val scope = rememberCoroutineScope()
-    var result by remember(code) { mutableStateOf<Boolean?>(null) }
+    var result by remember(code) { mutableStateOf<HoldCopyFeedback?>(null) }
     var busy by remember(code) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(code, result) {
+        if (result == HoldCopyFeedback.HoldHint) {
+            delay(3_000)
+            if (result == HoldCopyFeedback.HoldHint) result = null
+        }
+    }
     val copy: () -> Unit = {
         if (!busy) {
             busy = true
@@ -56,8 +68,9 @@ internal fun HoldToCopyCode(
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     // A confirmed refusal is not an invitation to try another clipboard path.
-                    result = sensitiveClipboard?.invoke(code) ?: platformCopyTextConfirmed(code)
+                    val copied = sensitiveClipboard?.invoke(code) ?: platformCopyTextConfirmed(code)
                         ?: runCatching { clipboard.setText(AnnotatedString(code)); true }.getOrDefault(false)
+                    result = if (copied) HoldCopyFeedback.Copied else HoldCopyFeedback.Failed
                 } finally {
                     busy = false
                 }
@@ -104,6 +117,8 @@ internal fun HoldToCopyCode(
                             if (change.uptimeMillis - down.uptimeMillis >= holdMillis) {
                                 change.consume()
                                 currentCopy()
+                            } else if (!busy && result == null) {
+                                result = HoldCopyFeedback.HoldHint
                             }
                             break
                         }

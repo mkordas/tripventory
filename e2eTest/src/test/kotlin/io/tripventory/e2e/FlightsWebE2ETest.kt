@@ -514,6 +514,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
             copyNumber.tapComposeInMainList()
             assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            assertThat(copyNumber).hasAccessibleName("Copy flight number. Hold to copy")
             holdCopyCode(copyNumber, touch = true, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
 

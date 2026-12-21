@@ -609,7 +609,11 @@ private fun HoldFlightCode(
     var focused by remember { mutableStateOf(false) }
     HoldToCopyCode(value, action, tag, sensitive) { gesture, result ->
         val feedback = result?.let {
-            strings.text(if (it) UiTextAviation.FLIGHTD_CHECK_IN_COPIED else UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED)
+            strings.text(when (it) {
+                HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
+                HoldCopyFeedback.Copied -> UiTextAviation.FLIGHTD_CHECK_IN_COPIED
+                HoldCopyFeedback.Failed -> UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED
+            })
         }
         // Keep feedback below the value so the neighboring booking editor does not move sideways.
         Column(if (sensitive) Modifier.width(92.dp) else Modifier) {
@@ -624,7 +628,11 @@ private fun HoldFlightCode(
             }
             feedback?.let {
                 Text(it, style = MaterialTheme.typography.labelSmall,
-                    color = if (result == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    color = when (result) {
+                        HoldCopyFeedback.Copied -> MaterialTheme.colorScheme.primary
+                        HoldCopyFeedback.Failed -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     modifier = Modifier.clearAndSetSemantics {})
             }
         }

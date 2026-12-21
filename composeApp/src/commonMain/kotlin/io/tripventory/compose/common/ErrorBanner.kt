@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.HOLD_TO_COPY_HINT
+import io.tripventory.compose.HoldCopyFeedback
 import io.tripventory.compose.HoldToCopyCode
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
@@ -111,7 +113,11 @@ internal fun ErrorBanner(
                     }
                     result?.let { copied ->
                         Text(
-                            strings.text(if (copied) UiText.SUPPORT_CODE_COPIED else UiText.COPY_SUPPORT_CODE_FAILED),
+                            strings.text(when (copied) {
+                                HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
+                                HoldCopyFeedback.Copied -> UiText.SUPPORT_CODE_COPIED
+                                HoldCopyFeedback.Failed -> UiText.COPY_SUPPORT_CODE_FAILED
+                            }),
                             modifier = Modifier.testTag("error-banner-copy-status").semantics { liveRegion = LiveRegionMode.Polite },
                             color = foreground,
                             style = MaterialTheme.typography.labelMedium,
