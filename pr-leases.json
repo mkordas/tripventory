@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:592": {
-      "owner": "dot-owner-current-evidence-body-592",
-      "key": "pr:592",
-      "operation": "edit-own-body",
-      "expectedHead": "64895df7c3cf4a91a2115a5cbe981c87d20f3e90",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:28:27.814Z",
-      "leaseUntil": "2026-12-21T08:48:27.814Z"
-    }
-  }
+  "leases": {}
 }
