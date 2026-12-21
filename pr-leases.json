@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-sync": {
+      "owner": "dot-backlog-20261221T123800Z",
+      "key": "new:backlog-sync",
+      "operation": "Create draft specifying research for Crown Jewels edition curation",
+      "expectedHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
+      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
+      "acquiredAt": "2026-12-21T12:41:07.061Z",
+      "leaseUntil": "2026-12-21T13:01:07.061Z"
+    }
+  }
 }
