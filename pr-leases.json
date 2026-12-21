@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:preview-airport-collections": {
+      "owner": "preview-airports-dot",
+      "key": "new:preview-airport-collections",
+      "operation": "fix(preview): load airport collections on first Overview",
+      "expectedHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
+      "acquiredAt": "2026-12-21T22:27:19.135Z",
+      "leaseUntil": "2026-12-21T22:47:19.135Z"
+    }
+  }
 }
