@@ -711,16 +711,28 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
         }
         type?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), (if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it) }
         registration?.let { value ->
-            Row(
-                Modifier.fillMaxWidth().testTag("flight-detail-aircraft-registration"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), value, Modifier.weight(1f))
-                FlightValueCopyAction(
-                    value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
-                    "flight-detail-copy-aircraft-registration",
-                )
+            FlightAircraftRegistrationCopyRow(value, strings, Modifier.fillMaxWidth()) {
+                FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it)
             }
+        }
+    }
+}
+
+/** Shared by timed and date-only detail without adding a second aircraft section. */
+@Composable
+internal fun FlightAircraftRegistrationCopyRow(
+    value: String,
+    strings: UiStrings,
+    modifier: Modifier = Modifier,
+    valueContent: @Composable (String) -> Unit,
+) {
+    Row(modifier.testTag("flight-detail-aircraft-registration"), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { valueContent(value) }
+        androidx.compose.runtime.key(value) {
+            FlightValueCopyAction(
+                value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
+                "flight-detail-copy-aircraft-registration",
+            )
         }
     }
 }
