@@ -53,6 +53,8 @@ jobs:
       - name: Tested PR merge [sha=${{ github.sha }}]
         if: github.event_name == 'pull_request'
         run: "true"
+      - name: Check context index before routing builds
+        run: bash scripts/check-digest.sh --context-only
       - name: Select workflows for static validation
         id: workflow-lint
         env:
