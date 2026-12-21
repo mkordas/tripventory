@@ -203,7 +203,8 @@ internal fun EntityGeometryMap(
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = if (dark) Color(0xFFE0EDF5) else Color(0xFF24384E))
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
+        val height = if (sidePanel) 248.dp else if (closeLinks && linked.size > 1) 228.dp
+            else if (landmarkAnchor != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -303,7 +304,10 @@ internal fun EntityGeometryMap(
                             // text bounds before allowing any secondary or country labels to draw.
                             val gap = 6.dp.toPx()
                             var count = 0
-                            for (place in (linked + landmarks).distinctBy { it.lon to it.lat }) {
+                            // Give the outer point first choice of its own side. A near-coincident
+                            // point can then use the opposite side without crossing its neighbour.
+                            val outerFirst = linked.sortedByDescending { (screen(it.lon, it.lat) - center).getDistance() }
+                            for (place in (outerFirst + landmarks).distinctBy { it.lon to it.lat }) {
                                 val dot = screen(place.lon, place.lat)
                                 if (dot.x !in gap..(size.width - gap) || dot.y !in gap..(size.height - gap)) continue
                                 val label = labelMeasurer.measure(place.name, style = labelStyle, maxLines = 1, softWrap = false)
@@ -313,8 +317,8 @@ internal fun EntityGeometryMap(
                                 val right = dot.x + gap
                                 val left = dot.x - w - gap
                                 val top = dot.y - h / 2
-                                val above = center.y - 36.dp.toPx() - h
-                                val below = center.y + 36.dp.toPx()
+                                val above = minOf(center.y - 36.dp.toPx(), dot.y - 10.dp.toPx()) - h
+                                val below = maxOf(center.y + 36.dp.toPx(), dot.y + 10.dp.toPx())
                                 val candidates = mutableListOf<Offset>()
                                 if (!near) {
                                     candidates.add(Offset(right, top))
