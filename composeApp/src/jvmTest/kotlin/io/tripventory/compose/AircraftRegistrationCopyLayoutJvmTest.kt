@@ -43,7 +43,7 @@ class AircraftRegistrationCopyLayoutJvmTest {
     }
 
     @Test
-    fun `copy control stays distinct and clickable at 200 percent Polish text`() {
+    fun `registration itself remains readable and copyable at 200 percent Polish text`() {
         val width = 360
         val height = 220
         val strings = UiStrings(UiLanguages.fromTag("pl"))
@@ -63,10 +63,10 @@ class AircraftRegistrationCopyLayoutJvmTest {
         val scene = ImageComposeScene(width = width, height = height, density = density) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalDensity provides density, LocalClipboardManager provides clipboard) {
-                    FlightAircraftRegistrationCopyRow(registration, strings, Modifier.fillMaxWidth().padding(16.dp)) { value ->
+                    FlightAircraftRegistrationCopyRow(registration, strings, Modifier.fillMaxWidth().padding(16.dp)) { value, action ->
                         Column {
                             Text(label, style = MaterialTheme.typography.labelSmall)
-                            Text(value, style = MaterialTheme.typography.bodyMedium)
+                            Text(value, modifier = action, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -91,11 +91,11 @@ class AircraftRegistrationCopyLayoutJvmTest {
             assertTrue(target.width >= 44f && target.height >= 44f, "Copy touch target is undersized: $target")
             assertTrue(target.left >= 0f && target.top >= 0f &&
                 target.right <= width.toFloat() && target.bottom <= height.toFloat(), "Copy touch target is clipped: $target")
-            assertTrue(labelBounds.right <= control.left && valueBounds.right <= control.left,
-                "The localized label or registration overlaps the copy target")
+            assertTrue(labelBounds.bottom <= valueBounds.top, "The label overlaps the copyable registration")
+            assertEquals(valueBounds, control, "The registration itself is the copy target")
 
-            scene.sendPointerEvent(PointerEventType.Press, control.center, type = PointerType.Touch)
-            scene.sendPointerEvent(PointerEventType.Release, control.center, type = PointerType.Touch)
+            scene.sendPointerEvent(PointerEventType.Press, control.center, timeMillis = 1_000L, type = PointerType.Touch)
+            scene.sendPointerEvent(PointerEventType.Release, control.center, timeMillis = 1_800L, type = PointerType.Touch)
             scene.render(64_000_000L).close()
             assertEquals(registration, clipboard.getText()?.text)
         } finally {

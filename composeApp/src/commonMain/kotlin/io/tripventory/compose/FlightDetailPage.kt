@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
@@ -63,7 +65,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -91,7 +92,6 @@ import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -266,14 +266,18 @@ private fun FlightHeaderCard(
                         itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("flight-detail-number"))
-                                flight.flightNumber.filterNot(Char::isWhitespace).takeIf { it.isNotBlank() }?.let { number ->
+                            val number = flight.flightNumber.filterNot(Char::isWhitespace)
+                            Box(Modifier.testTag("flight-detail-number")) {
+                                if (number.isBlank()) {
+                                    Text(strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN),
+                                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                } else {
                                     key(flight.id, number) {
-                                        FlightValueCopyAction(
-                                            number, strings, UiTextAviation.FLIGHTD_COPY_NUMBER,
-                                            "flight-detail-copy-number"
-                                        )
+                                        HoldFlightCode(number, strings, UiTextAviation.FLIGHTD_COPY_NUMBER,
+                                            "flight-detail-copy-number") { action ->
+                                            Text(flight.flightNumber, modifier = action,
+                                                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }
@@ -564,10 +568,15 @@ private fun BookingCodeRow(
                     Text(strings.text(UiTextAviation.FLIGHTD_BOOKING), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     key(flightId, value) {
-                        FlightValueCopyAction(
+                        HoldFlightCode(
                             value, strings, UiTextAviation.FLIGHTD_COPY_BOOKING,
-                            "flight-detail-copy-booking", masked = true
-                        )
+                            "flight-detail-copy-booking", sensitive = true,
+                        ) { action ->
+                            Box(action.padding(horizontal = 10.dp)) {
+                                Text("••••••", style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.clearAndSetSemantics {})
+                            }
+                        }
                     }
                 }
             }
@@ -590,86 +599,34 @@ private fun BookingCodeRow(
     }
 }
 
-/** Copy one flight value; masked booking codes stay out of the display and accessibility tree. */
+/** One visible value, with confirmation as text rather than a second copy control. */
 @Composable
-private fun FlightValueCopyAction(
-    value: String, strings: UiStrings, actionKey: String, tag: String, masked: Boolean = false
+private fun HoldFlightCode(
+    value: String, strings: UiStrings, actionKey: String, tag: String, sensitive: Boolean = false,
+    content: @Composable (Modifier) -> Unit,
 ) {
-    @Suppress("DEPRECATION")
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    val sensitiveClipboard = if (masked) rememberSensitiveBookingClipboard() else null
-    val scope = rememberCoroutineScope()
-    var result by remember { mutableStateOf<Boolean?>(null) }
-    var busy by remember { mutableStateOf(false) }
     val action = strings.text(actionKey)
-    val copiedLabel = strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPIED)
-    val failedLabel = strings.text(UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED)
-    val feedback = when (result) {
-        true -> copiedLabel
-        false -> failedLabel
-        null -> null
-    }
-    LaunchedEffect(result) {
-        if (result != null) {
-            delay(2_500)
-            result = null
-        }
-    }
     var focused by remember { mutableStateOf(false) }
-    val semantics = Modifier.onFocusChanged { focused = it.isFocused }
-        .testTag(if (focused) "$tag-focused" else tag)
-        .semantics {
-            contentDescription = feedback?.let { "$action. $it" } ?: action
-            liveRegion = LiveRegionMode.Polite
+    HoldToCopyCode(value, action, tag, sensitive) { gesture, result ->
+        val feedback = result?.let {
+            strings.text(if (it) UiTextAviation.FLIGHTD_CHECK_IN_COPIED else UiTextAviation.FLIGHTD_CHECK_IN_COPY_FAILED)
         }
-    val copy: () -> Unit = {
-        if (!busy) {
-            result = null
-            busy = true
-            // Invoke the Web clipboard in the click's activation before suspending.
-            scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                try {
-                    result = sensitiveClipboard?.invoke(value) ?: platformCopyTextConfirmed(value)
-                        ?: runCatching { clipboard.setText(AnnotatedString(value)); true }.getOrDefault(false)
-                } finally {
-                    busy = false
+        // Keep feedback below the value so the neighboring booking editor does not move sideways.
+        Column(if (sensitive) Modifier.width(92.dp) else Modifier) {
+            val accessibility = Modifier.onFocusChanged { focused = it.isFocused }
+                .then(if (focused) Modifier.testTag("$tag-focused") else Modifier)
+                .semantics {
+                    contentDescription = feedback?.let { "$action. $it" } ?: action
+                    liveRegion = LiveRegionMode.Polite
                 }
+            DisableSelection {
+                content(accessibility.then(gesture).heightIn(min = 44.dp).wrapContentHeight())
             }
-        }
-    }
-    val glyph = when (result) {
-        true -> StatIcons.CheckCircle
-        false -> Icons.Filled.Close
-        null -> StatIcons.Copy
-    }
-    val tint = when (result) {
-        true -> MaterialTheme.colorScheme.primary
-        false -> MaterialTheme.colorScheme.error
-        null -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    if (masked) {
-        OutlinedButton(onClick = copy, modifier = semantics,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)) {
-            Text("••••••", style = MaterialTheme.typography.labelMedium, modifier = Modifier.clearAndSetSemantics {})
-            Icon(glyph, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(18.dp), tint = tint)
-            // Reserve the widest translated state so a repeat tap cannot land on the Edit button.
-            Box(Modifier.padding(start = 6.dp).clearAndSetSemantics {}) {
-                listOf(action, copiedLabel, failedLabel).distinct().forEach { label ->
-                    val visible = label == (feedback ?: action)
-                    Text(
-                        label,
-                        color = when {
-                            !visible -> Color.Transparent
-                            result == false -> MaterialTheme.colorScheme.error
-                            else -> MaterialTheme.colorScheme.onSurface
-                        },
-                    )
-                }
+            feedback?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall,
+                    color = if (result == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.clearAndSetSemantics {})
             }
-        }
-    } else {
-        IconButton(onClick = copy, modifier = semantics) {
-            Icon(glyph, contentDescription = null, modifier = Modifier.size(18.dp), tint = tint)
         }
     }
 }
@@ -710,26 +667,30 @@ private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, na
             Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         type?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), (if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it) }
-        // Date-only history has no actual-flight correction path; retain any legacy display value.
-        registration?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it) }
+        // A date-only row can display and copy a recorded value without an edit path.
+        registration?.let { value ->
+            FlightAircraftRegistrationCopyRow(value, strings) { display, action ->
+                Column {
+                    Text(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(display, modifier = action, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
     }
 }
 
-/** Copy a recorded registration in the timed-flight summary. */
 @Composable
 internal fun FlightAircraftRegistrationCopyRow(
     value: String,
     strings: UiStrings,
     modifier: Modifier = Modifier,
-    valueContent: @Composable (String) -> Unit,
+    valueContent: @Composable (String, Modifier) -> Unit,
 ) {
-    Row(modifier.testTag("flight-detail-aircraft-registration"), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { valueContent(value) }
-        androidx.compose.runtime.key(value) {
-            FlightValueCopyAction(
-                value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
-                "flight-detail-copy-aircraft-registration",
-            )
+    Box(modifier.testTag("flight-detail-aircraft-registration")) {
+        key(value) {
+            HoldFlightCode(value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
+                "flight-detail-copy-aircraft-registration") { action -> valueContent(value, action) }
         }
     }
 }

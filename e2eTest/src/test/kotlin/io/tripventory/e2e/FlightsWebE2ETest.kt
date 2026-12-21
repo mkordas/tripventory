@@ -499,6 +499,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("touch")
     fun `check-in copy sends only the selected value and keeps the booking code private`() {
         org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         withFailureArtifact {
@@ -510,7 +511,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val copyNumber = page.locator("#flight-detail-copy-number, #flight-detail-copy-number-focused")
             copyNumber.waitFor()
             assertEquals(0, page.locator("#flight-detail-copy-booking").count(), "No booking code must not offer a copy action")
-            copyNumber.clickComposeInMainList()
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            copyNumber.tapComposeInMainList()
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(copyNumber, touch = true, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
 
             page.locator("#flight-detail-booking-edit").clickCompose()
@@ -523,7 +527,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             copyBooking.scrollComposeInMainList()
             val editBooking = page.locator("#flight-detail-booking-edit")
             val editX = checkNotNull(editBooking.boundingBox()).x
-            copyBooking.clickComposeInMainList()
+            holdCopyCode(copyBooking, touch = true, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "Q7X5Z9" }
             assertThat(copyBooking).hasAccessibleName("Copy booking code. Copied")
             assertEquals(editX, checkNotNull(editBooking.boundingBox()).x, 1.0)
@@ -554,7 +558,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     });
                 }
             """.trimIndent())
-            copyBooking.clickComposeInMainList()
+            holdCopyCode(copyBooking)
             page.waitForFunction("() => window.__bookingCopyRejected === 1")
             assertThat(copyBooking).hasAccessibleName("Copy booking code. Couldn’t copy")
             assertEquals("LH1363", page.evaluate("() => navigator.clipboard.readText()"))

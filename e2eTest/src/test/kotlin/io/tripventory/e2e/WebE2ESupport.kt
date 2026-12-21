@@ -1,5 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserContext
 import com.microsoft.playwright.Page
@@ -309,6 +312,39 @@ abstract class WebE2ESupport {
         val target = settleInMainList(horizontalFraction)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
+    }
+
+    /** A timed, real input gesture. Do not retry or replace the touch with a DOM click. */
+    protected fun holdCopyCode(code: Locator, touch: Boolean = false, bottomInset: Double = 8.0) {
+        val box = code.settleInMainList(verticalInset = bottomInset)
+        val x = box.x + box.width / 2
+        val y = box.y + box.height / 2
+        val holdMs = 800L
+        if (!touch) {
+            page.mouse().click(x, y, Mouse.ClickOptions().setDelay(holdMs.toDouble()))
+            return
+        }
+        val devtools = context.newCDPSession(page)
+        try {
+            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", "touchStart")
+                add("touchPoints", JsonArray().apply {
+                    add(JsonObject().apply {
+                        addProperty("x", x)
+                        addProperty("y", y)
+                    })
+                })
+            })
+            // The interval is the press duration, not a sleep for application state.
+            val start = System.nanoTime()
+            page.waitForCondition { System.nanoTime() - start >= holdMs * 1_000_000L }
+            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", "touchEnd")
+                add("touchPoints", JsonArray())
+            })
+        } finally {
+            devtools.detach()
+        }
     }
 
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
