@@ -4,6 +4,7 @@ import json
 import sys
 import importlib.util
 import pathlib
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -448,21 +449,39 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve(["unknown-view"])
 
+    def test_inventory_accepts_multiline_literal_capture_arguments(self):
+        kotlin = '''
+            captureEvidence(
+                "example-single",
+            )
+            captureResponsiveEvidence(
+                "example-wide",
+                "example-phone",
+                target, phoneBottomInset = 104.0,
+            )
+        '''
+        self.assertEqual(["example-single", "example-wide", "example-phone"], source_capture_ids(kotlin))
+
+
     def test_catalogue_has_unique_checkpoint_names(self):
         ids = [name for views in screens.VIEWS.values() for name, _ in views]
         self.assertEqual(len(ids), len(set(ids)))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         code = "\n".join(f.read_text() for f in root.glob("*.kt"))
-        import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', code)
-        for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
-            checkpoints.extend([wide, phone])
+        checkpoints = source_capture_ids(code)
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
         self.assertEqual(set(ids) - set(checkpoints), set(), "Registered views without a capture")
         self.assertEqual(set(checkpoints) - set(ids), set(), "Capture checkpoints missing from registry")
         # The fast preflight also checks what the actual renderer can select. A literal
         # inside an ordinary helper passes the source inventory but has no JUnit owner.
         screens.filters_from_owners(screens.scenario_owners(root), ids)
+
+def source_capture_ids(code):
+    checkpoints = re.findall(r'captureEvidence\(\s*"([a-z0-9-]+)"\s*(?:,|\))', code)
+    for wide, phone in re.findall(r'captureResponsiveEvidence\(\s*"([a-z0-9-]+)"\s*,\s*"([a-z0-9-]+)"', code):
+        checkpoints.extend([wide, phone])
+    return checkpoints
+
 
 if __name__ == "__main__":
     unittest.main()
