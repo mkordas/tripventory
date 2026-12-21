@@ -5,6 +5,7 @@ import io.tripventory.shared.api.AirportKnowledgeDto
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import java.util.UUID
 
 /** A fact is stale when it was verified more than 24 months before [today]; stale facts render as unknown. */
 internal fun isStaleFact(verifiedOn: LocalDate, today: LocalDate): Boolean =
@@ -54,12 +55,33 @@ internal class ShippedCatalogueCache(private val load: (today: LocalDate) -> Air
 /** Loads the shipped catalogue from the classpath, once per successful load. */
 @Component
 class AirportKnowledgeCatalogueSource(private val catalog: AirportCatalog) {
+    private val bindings by lazy {
+        val path = "catalogue/airport-knowledge-identities.tsv"
+        val text = classpathText(path) ?: throw AirportKnowledgeContentException("Missing $path")
+        try {
+            parseAirportKnowledgeBindings(text)
+        } catch (e: IllegalArgumentException) {
+            throw AirportKnowledgeContentException("Invalid $path: ${e.message}", e)
+        }
+    }
+
     private val cache = ShippedCatalogueCache { today ->
         AirportKnowledgeCatalogue.loadShipped(
             read = ::classpathText,
             isActiveIata = { iata -> catalog.findByIataCode(iata)?.lifecycleStatus == "ACTIVE" },
             today = today,
-        )
+        ).also {
+            if (it.recordedIataCodes != bindings.keys) {
+                throw AirportKnowledgeContentException("Airport knowledge facts and identity bindings must cover the same IATA codes")
+            }
+        }
+    }
+
+    internal fun factsFor(iata: String, airportId: UUID, today: LocalDate): List<AirportFactRecord> {
+        val facts = catalogue(today)
+        // IATA codes can change hands: only the verified physical airport may inherit these facts.
+        if (bindings[iata] != airportId) return emptyList()
+        return facts.factsOf(iata)
     }
 
     /** The catalogue as of [today]; shipped rows verified after [today] are rejected as packaged content. */
@@ -82,7 +104,28 @@ class AirportKnowledgeService(
 ) : AirportKnowledgeReader {
     /** The facts of an airport as of [today]. An airport without recorded facts returns an empty list (all unknown). */
     override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
-        val iata = requireNotNull(airports.requireByIataCode(identifier).iataCode)
-        return AirportKnowledgeDto(source.catalogue(today).factsOf(iata).map { it.toDto(today) })
+        val airport = airports.requireByIataCode(identifier)
+        val iata = requireNotNull(airport.iataCode)
+        if (airport.lifecycleStatus != "ACTIVE") return AirportKnowledgeDto(emptyList())
+        return AirportKnowledgeDto(source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today) })
     }
+}
+
+internal fun parseAirportKnowledgeBindings(text: String): Map<String, UUID> {
+    val lines = text.removePrefix("\uFEFF").lineSequence().toList()
+    require(lines.firstOrNull() == "iata\tgeo_entity_id") { "Wrong identity-binding header" }
+    val bindings = linkedMapOf<String, UUID>()
+    val seenIds = mutableSetOf<UUID>()
+    for ((index, line) in lines.drop(1).withIndex()) {
+        if (line.isEmpty()) continue
+        val columns = line.split('\t')
+        val where = "line ${index + 2}"
+        require(columns.size == 2 && columns[0].matches(Regex("[A-Z0-9]{3}"))) { "$where: invalid IATA binding" }
+        val airportId = UUID.fromString(columns[1])
+        require(airportId.toString() == columns[1]) { "$where: expected a canonical geo-entity UUID" }
+        require(seenIds.add(airportId) && bindings.putIfAbsent(columns[0], airportId) == null) {
+            "$where: duplicate IATA or airport identity"
+        }
+    }
+    return bindings
 }

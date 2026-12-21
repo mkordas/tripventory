@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -57,6 +58,8 @@ class AirportKnowledgeIntegrationTest {
         fun fixedClock(): Clock = Clock.fixed(LocalDate.of(2026, 12, 20).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     }
 
+    private val changi = UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))
+
     @Autowired private lateinit var source: AirportKnowledgeCatalogueSource
     @Autowired private lateinit var knowledge: AirportKnowledgeService
     @Autowired private lateinit var context: WebApplicationContext
@@ -67,7 +70,7 @@ class AirportKnowledgeIntegrationTest {
         // The local profile's reference seed does not include SIN, so it is added only when absent. Both inserts are
         // idempotent, so a partial earlier run cannot leave a primary-key conflict behind.
         if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SIN'", Int::class.java) == 0) {
-            val id = UUID.fromString("929942cf-89e2-459b-91dd-bf647b6bdc2c")
+            val id = changi
             jdbc.update(
                 "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE') ON CONFLICT (id) DO NOTHING",
                 id, "Singapore Changi Airport",
@@ -112,6 +115,26 @@ class AirportKnowledgeIntegrationTest {
         val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 20)).facts
         assertEquals(setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK"), facts.map { it.code }.toSet())
         assertTrue(facts.all { !it.stale && it.value == "YES" && it.sourceUrls.single().startsWith("https://www.changiairport.com/") })
+    }
+
+    @Test
+    @Transactional
+    fun `a reassigned IATA code does not inherit Changi facts from the cache`() {
+        val date = LocalDate.of(2026, 12, 20)
+        assertTrue(knowledge.knowledge("SIN", date).facts.isNotEmpty())
+        assertEquals(1, jdbc.update("UPDATE airport_detail SET current_iata_code = NULL WHERE geo_entity_id = ?", changi))
+
+        val differentAirport = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Different airport', 'ACTIVE')",
+            differentAirport,
+        )
+        jdbc.update(
+            "INSERT INTO airport_detail(geo_entity_id, current_iata_code, timezone_id) VALUES (?, 'SIN', 'Asia/Singapore')",
+            differentAirport,
+        )
+
+        assertTrue(knowledge.knowledge("SIN", date).facts.isEmpty())
     }
 
     @Test

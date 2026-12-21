@@ -2,6 +2,7 @@ package io.tripventory.geography.application
 
 import io.tripventory.shared.api.AirportFactDto
 import java.time.LocalDate
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -31,6 +32,19 @@ class AirportKnowledgeCatalogueTest {
     )
 
     private fun row(vararg columns: String) = columns.joinToString("\t")
+
+    @Test
+    fun `physical bindings reject ambiguous airport assignments`() {
+        val changi = UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))
+        val header = "iata\tgeo_entity_id\n"
+        assertEquals(mapOf("SIN" to changi), parseAirportKnowledgeBindings(header + "SIN\t$changi\n"))
+        assertFailsWith<IllegalArgumentException> {
+            parseAirportKnowledgeBindings(header + "SIN\t$changi\nSIN\t${UUID.randomUUID()}\n")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            parseAirportKnowledgeBindings(header + "SIN\t$changi\nCDG\t$changi\n")
+        }
+    }
 
     @Test
     fun `the shipped anchors shard parses with its verified Changi rows`() {

@@ -52,6 +52,8 @@ data class AirportKnowledgeShard(val name: String, val text: String)
 class AirportKnowledgeCatalogue private constructor(
     private val factsByIata: Map<String, Map<AirportFactCode, AirportFactRecord>>,
 ) {
+    internal val recordedIataCodes: Set<String> get() = factsByIata.keys
+
     /** The recorded facts of an airport, in fact-code order. Empty when nothing is recorded. */
     fun factsOf(iata: String): List<AirportFactRecord> =
         factsByIata[iata].orEmpty().values.sortedBy { it.code.ordinal }
