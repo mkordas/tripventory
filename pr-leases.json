@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:695": {
-      "owner": "dot-owner-1006-hint695",
-      "key": "pr:695",
-      "operation": "add-gesture-hint",
-      "expectedHead": "f521e311f48c3e542d7d582714ae6a0a68713a3b",
-      "baseHead": "366b7c21a2bf262340ad48fc9a9a4e35d44ca847",
-      "acquiredAt": "2026-12-21T09:28:01.140Z",
-      "leaseUntil": "2026-12-21T09:48:01.140Z"
-    }
-  }
+  "leases": {}
 }
