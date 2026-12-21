@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:580": {
+      "owner": "fix-20261221T134300Z-pr580",
+      "key": "pr:580",
+      "operation": "merge-main additive backlog conflict",
+      "expectedHead": "87700bfbaf7c4b5f06054450cc0b85c0165697c7",
+      "baseHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "acquiredAt": "2026-12-21T13:43:20.571Z",
+      "leaseUntil": "2026-12-21T14:03:20.571Z"
+    }
+  }
 }
