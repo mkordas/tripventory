@@ -167,4 +167,60 @@ class TrashWebE2ETest : WebE2ESupport() {
             captureEvidence("trash-expired-restore-wide")
         }
     }
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone can choose the right flight among same-day Trash rows`() = withFailureArtifact {
+        withSameDayFlights {
+            captureEvidence("trash-same-day-flights-phone")
+            restoreOneSameDayFlight()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop can choose the right flight among same-day Trash rows`() = withFailureArtifact {
+        withSameDayFlights {
+            captureEvidence("trash-same-day-flights-wide")
+            restoreOneSameDayFlight()
+        }
+    }
+
+    private fun withSameDayFlights(block: () -> Unit) {
+        val deleted = Instant.now().minus(1, ChronoUnit.DAYS)
+        val purge = deleted.plus(30, ChronoUnit.DAYS)
+        var restored = false
+        val cdg = """{"activityId":"$available","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"CDG","departureDay":"2025-05-01","flightNumber":"AF1879"}}"""
+        val fra = """{"activityId":"$expired","activityType":"FLIGHT","deletedAt":"$deleted","purgeAfter":"$purge",
+            "flightSummary":{"originCode":"KRK","destinationCode":"FRA","departureDay":"2025-05-01","flightNumber":"LH1363"}}"""
+        page.route(listPath) { route -> reply(route, 200, if (restored) "[$fra]" else "[$fra,$cdg]") }
+        val restore = "**/api/v1/activities/$available/restore"
+        page.route(restore) { route ->
+            assertEquals("POST", route.request().method())
+            restored = true
+            reply(route, 200, cdg)
+        }
+        try {
+            page.navigate("$webBaseUrl/#/trash")
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → FRA"))).isVisible()
+            assertThat(page.locator("#trash-row").filter(Locator.FilterOptions().setHasText("KRK → CDG"))).isVisible()
+            block()
+            assertEquals(true, restored)
+        } finally {
+            page.unroute(restore)
+            page.unroute(listPath)
+        }
+    }
+
+    private fun restoreOneSameDayFlight() {
+        val rows = page.locator("#trash-row")
+        val target = rows.filter(Locator.FilterOptions().setHasText("KRK → CDG"))
+        assertThat(target).containsText("AF1879")
+        target.locator("#trash-restore").clickComposeInMainList()
+        assertThat(rows).hasCount(1)
+        assertThat(rows.first()).containsText("KRK → FRA")
+        assertThat(page.locator("#trash-notice")).containsText("Restored")
+    }
+
 }

@@ -7,6 +7,14 @@
     [
       "trash-expired-restore-wide",
       "desktop"
+    ],
+    [
+      "trash-same-day-flights-phone",
+      "mobile"
+    ],
+    [
+      "trash-same-day-flights-wide",
+      "desktop"
     ]
   ],
   "paths": [

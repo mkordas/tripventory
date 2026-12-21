@@ -129,6 +129,54 @@ class VisitTrashApiIntegrationTest {
     }
 
     @Test
+    fun `trash distinguishes same-day flights and never lists another owner's route`() {
+        val otherUser = UUID.randomUUID()
+        val ids = List(3) { UUID.randomUUID() }
+        val day = java.time.LocalDate.of(2025, 5, 1)
+        fun airport(code: String): UUID = requireNotNull(jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE trim(current_iata_code) = ?", UUID::class.java, code,
+        ))
+        fun seed(id: UUID, owner: UUID, from: String, to: String, number: String) {
+            jdbc.update(
+                """INSERT INTO activity(id, user_id, activity_type, status, deleted_at, status_before_delete)
+                   VALUES (?, ?, 'FLIGHT', 'SOFT_DELETED', now(), 'COMPLETED')""".trimIndent(),
+                id, owner,
+            )
+            jdbc.update(
+                """INSERT INTO flight_activity(activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                     origin_airport_id, destination_airport_id, scheduled_departure_date, scheduled_arrival_date,
+                     time_precision, flight_status)
+                   VALUES (?, ?, 'MANUAL', ?, ?, ?, ?, ?, ?, 'DATE_ONLY', 'COMPLETED')""".trimIndent(),
+                id, owner, id.toString(), number, airport(from), airport(to), day, day,
+            )
+        }
+        try {
+            jdbc.update("INSERT INTO app_user(id) VALUES (?)", otherUser)
+            seed(ids[0], demoUser, "KRK", "FRA", "LH1363")
+            seed(ids[1], demoUser, "KRK", "CDG", "AF1879")
+            seed(ids[2], otherUser, "FRA", "CDG", "LH1020")
+            val trash = call("GET", "/api/v1/activities/trash")
+            assertEquals(200, trash.statusCode(), trash.body())
+            val rows = mapper.readTree(trash.body()).associateBy { it["activityId"].asString() }
+            assertEquals(ids.take(2).map(UUID::toString).toSet(), rows.keys)
+            val summary = requireNotNull(rows[ids[0].toString()])["flightSummary"]
+            assertEquals("KRK", summary["originCode"].asString())
+            assertEquals("FRA", summary["destinationCode"].asString())
+            assertEquals("2025-05-01", summary["departureDay"].asString())
+            assertEquals("LH1363", summary["flightNumber"].asString())
+            assertEquals("CDG", requireNotNull(rows[ids[1].toString()])["flightSummary"]["destinationCode"].asString())
+            assertEquals(404, call("POST", "/api/v1/activities/${ids[2]}/restore").statusCode())
+            assertEquals(200, call("POST", "/api/v1/activities/${ids[1]}/restore").statusCode())
+            val remaining = mapper.readTree(call("GET", "/api/v1/activities/trash").body())
+            assertEquals(listOf(ids[0].toString()), remaining.map { it["activityId"].asString() })
+        } finally {
+            for (id in ids) jdbc.update("DELETE FROM flight_activity WHERE activity_id = ?", id)
+            for (id in ids) jdbc.update("DELETE FROM activity WHERE id = ?", id)
+            jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser)
+        }
+    }
+
+    @Test
     fun `CORS preflight allows PATCH and DELETE for the local web origin`() {
         for (method in listOf("PATCH", "DELETE")) {
             val response = client.send(

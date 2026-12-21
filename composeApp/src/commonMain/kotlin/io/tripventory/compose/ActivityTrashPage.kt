@@ -154,6 +154,15 @@ private fun TrashRow(
 ) {
     val daysLeft = ActivityTrashLogic.daysLeft(item.purgeAfter, Clock.System.now())
     val day = ActivityTrashLogic.deletedDay(item.deletedAt)?.let(strings::date)
+    val flight = item.flightSummary.takeIf { item.activityType == "FLIGHT" }
+    val route = flight?.let { summary -> summary.originCode?.let { origin -> summary.destinationCode?.let { "$origin → $it" } } }
+    val type = strings.text(ActivityTrashLogic.typeKey(item.activityType))
+    val heading = route ?: flight?.flightNumber ?: type
+    val details = listOfNotNull(
+        type.takeIf { heading != type },
+        flight?.flightNumber?.takeIf { it != heading },
+        flight?.departureDay?.let(strings::date),
+    ).joinToString(" · ")
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("trash-row")) {
         Row(
             Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
@@ -161,7 +170,8 @@ private fun TrashRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(strings.text(ActivityTrashLogic.typeKey(item.activityType)), fontWeight = FontWeight.SemiBold)
+                Text(heading, fontWeight = FontWeight.SemiBold)
+                if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall)
                 day?.let { Text(strings.text(UiTextTrash.DELETED_ON, it), style = MaterialTheme.typography.bodySmall) }
                 daysLeft?.let {
                     Text(
