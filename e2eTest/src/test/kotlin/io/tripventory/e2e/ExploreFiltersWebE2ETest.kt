@@ -96,16 +96,20 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone can undo clearing collection filters and current search`() = withFailureArtifact {
-        exerciseUndoFilterClear("explore-undo-filters-phone")
+        clearCollectionFiltersForUndo()
+        captureEvidence("explore-undo-filters-phone")
+        restoreClearedCollectionFilters()
     }
 
     @Test
     @Tag("smoke")
     fun `desktop can undo clearing collection filters and current search`() = withFailureArtifact {
-        exerciseUndoFilterClear("explore-undo-filters-wide")
+        clearCollectionFiltersForUndo()
+        captureEvidence("explore-undo-filters-wide")
+        restoreClearedCollectionFilters()
     }
 
-    private fun exerciseUndoFilterClear(evidenceId: String) {
+    private fun clearCollectionFiltersForUndo() {
         page.navigate("$webBaseUrl/#/explore/collections")
         page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
         page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
@@ -121,11 +125,12 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(undo).isVisible()
         assertThat(summary).isHidden()
         assertThat(searchClear).hasCount(0)
-        if (evidenceId == "explore-undo-filters-phone") {
-            captureEvidence("explore-undo-filters-phone")
-        } else {
-            captureEvidence("explore-undo-filters-wide")
-        }
+    }
+
+    private fun restoreClearedCollectionFilters() {
+        val undo = page.locator("#explore-undo-filter-clear")
+        val summary = page.locator("#explore-compact-filter-summary")
+        val searchClear = page.locator("#explore-search-clear")
         undo.clickComposeInMainList()
         assertThat(undo).hasCount(0)
         assertThat(summary).containsText("World Icons")
