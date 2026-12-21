@@ -389,11 +389,11 @@ internal fun EntityDetailPage(
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE)) {
                         SightScoreProfile(
                             score = published.score,
-                            heading = strings.text(
+                            heading = if (published.officialRank) strings.text(
                                 UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
-                            ),
+                            ) else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }
