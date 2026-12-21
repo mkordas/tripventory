@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:499": {
+      "owner": "dot-ci-499-webpack-2425",
+      "key": "pr:499",
+      "operation": "ci(wasm): compare scoped builds with identical webpack defaults",
+      "expectedHead": "a7dafdaa09bdd058a9968ff866947fa0208d9248",
+      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
+      "acquiredAt": "2026-12-21T23:27:58.008Z",
+      "leaseUntil": "2026-12-21T23:47:58.008Z"
+    }
+  }
 }
