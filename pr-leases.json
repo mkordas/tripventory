@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:product-trash-header-accessibility": {
-      "owner": "product-0328-trash-header-accessibility",
-      "key": "new:product-trash-header-accessibility",
-      "operation": "create-draft-fix",
-      "expectedHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "baseHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "acquiredAt": "2026-12-21T03:28:22.015Z",
-      "leaseUntil": "2026-12-21T03:48:22.015Z"
-    }
-  }
+  "leases": {}
 }
