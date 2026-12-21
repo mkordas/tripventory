@@ -103,6 +103,12 @@ run_case "unknown workflow" "true true true true false" $'.github/workflows/new-
 run_case "preflight fixture only uses required digest" "false false false false false" "scripts/tests/test_preflight.py"
 run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
+run_case "protected-main preflight launcher only" "true false false false false" "scripts/preview-main-preflight.sh"
+run_case "protected-main admission only" "true false false false false" "scripts/preview-main-admission.sh"
+run_case "protected-main scripts plus their JVM fixture" "true false false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-admission.sh\nscripts/tests/test_preview_main_admission.py'
+run_case "protected-main admission plus browser E2E" "true true false false true" $'scripts/preview-main-admission.sh\ne2eTest/src/test/kotlin/A.kt'
+run_case "protected-main preflight plus Android" "true false true false false" $'scripts/preview-main-preflight.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "protected-main preflight plus unclassified preview sibling" "true true false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-experimental.sh'
 run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "performance comparator only" "false false false false false" $'scripts/performance_compare.py'
 run_case "performance comparator test only" "false false false false false" $'scripts/tests/test_performance_compare.py'
