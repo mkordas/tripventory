@@ -108,6 +108,7 @@ class EditorialCandidateScores(
             JOIN geo_entity e ON e.id = x.geo_entity_id
                 AND e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
             LEFT JOIN current_sight_score s ON s.geo_entity_id = e.id
+            WHERE NOT EXISTS (SELECT 1 FROM standalone_sight st WHERE st.geo_entity_id = e.id AND NOT st.active)
             """.trimIndent(),
             { row, _ ->
                 val published = row.getObject("score_id", UUID::class.java)?.let {

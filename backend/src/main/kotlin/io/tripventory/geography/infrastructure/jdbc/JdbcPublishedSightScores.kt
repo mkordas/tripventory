@@ -18,7 +18,8 @@ internal class JdbcPublishedSightScores(
         val remaining = ids.filterNot { it in official || editorial.isRetiredCanonical(it) }
         if (remaining.isEmpty()) return official
         return official + jdbc.query(
-            """SELECT s.* FROM current_sight_score s WHERE s.geo_entity_id = ANY(?)""".trimIndent(),
+            """SELECT s.* FROM current_sight_score s WHERE s.geo_entity_id = ANY(?)
+               AND NOT EXISTS (SELECT 1 FROM standalone_sight st WHERE st.geo_entity_id = s.geo_entity_id AND NOT st.active)""".trimIndent(),
             { rs, _ ->
                 rs.getObject("geo_entity_id", UUID::class.java) to PublishedSightScore(
                     score = SightScore(

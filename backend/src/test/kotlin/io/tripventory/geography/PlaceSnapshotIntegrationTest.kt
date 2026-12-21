@@ -340,6 +340,11 @@ class PlaceSnapshotIntegrationTest {
 
             val standalone = io.tripventory.sights.application.CuratedSightCatalogLoader().standaloneEntries
             assertTrue(standalone.isNotEmpty())
+            fun prominence(slug: String): Int {
+                val id = io.tripventory.sights.application.CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+                return byId.getValue(id.toString()).path("explore").path("prominence").asInt()
+            }
+            assertTrue(prominence("jungfraujoch") in 1 until prominence("jungfrau"))
             standalone.forEach { sight ->
                 val item = byId.getValue(sight.geoEntityId.toString())
                 assertEquals(0, item["worldSetCodes"].size(), sight.slug)

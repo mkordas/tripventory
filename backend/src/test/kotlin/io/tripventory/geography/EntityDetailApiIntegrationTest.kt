@@ -310,6 +310,16 @@ class EntityDetailApiIntegrationTest {
         assertFalse(id("jungfrau") in links("jungfraujoch", "cascade"))
         assertTrue(id("jungfraujoch") in links("jungfrau", "relatedSights"))
         assertTrue(card("four-corners-monument").path("publishedScore").isObject)
+        val upperId = sights.getValue(upper).geoEntityId
+        try {
+            jdbc.update("UPDATE standalone_sight SET active = FALSE WHERE geo_entity_id = ?", upperId)
+            assertEquals(listOf(id(lower)), links(parent, "sightParts"))
+            assertTrue(links(upper, "sightParents").isEmpty())
+            assertFalse(card(upper).path("publishedScore").isObject)
+            assertEquals(204, call("GET", "/api/v1/places/$upperId/experience").statusCode())
+        } finally {
+            jdbc.update("UPDATE standalone_sight SET active = TRUE WHERE geo_entity_id = ?", upperId)
+        }
         val known = sights.values.map { it.geoEntityId }.toSet()
         assertTrue(known.containsAll(io.tripventory.geography.infrastructure.jdbc.SightLinks.byId.keys))
     }
