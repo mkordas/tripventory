@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:517": {
-      "owner": "interaction-20261221T050700Z",
-      "key": "pr:517",
-      "operation": "verify-real-retry-read-for-history-states",
-      "expectedHead": "58f79241c03d0d97d89400b24740856899e09d97",
-      "baseHead": "fe811a99e876ba7fe6cca8ec916b0ac8107b42ee",
-      "acquiredAt": "2026-12-21T05:07:22.255Z",
-      "leaseUntil": "2026-12-21T05:27:22.255Z"
-    }
-  }
+  "leases": {}
 }
