@@ -54,8 +54,14 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-sets-empty-wide")
 
             page.setViewportSize(390, 844)
-            empty.scrollComposeIntoView(bottomInset = 100.0)
+            // Reserve room for both the fixed Add to history action and the bottom navigation.
+            val phoneObstructionInset = 180.0
+            empty.scrollComposeIntoView(bottomInset = phoneObstructionInset)
             assertThat(empty).isVisible()
+            val phoneCopy = checkNotNull(empty.boundingBox())
+            val phoneViewport = checkNotNull(page.viewportSize())
+            assertTrue(phoneCopy.y >= 0.0 && phoneCopy.y + phoneCopy.height <= phoneViewport.height - phoneObstructionInset,
+                "The settled copy must be fully above the phone action bar")
             captureEvidence("airport-sets-empty-phone")
         } finally {
             pending?.resume()
