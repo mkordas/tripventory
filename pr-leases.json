@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "backlog-20261221T043800Z",
-      "key": "new:backlog-readiness",
-      "operation": "create-draft-fix",
-      "expectedHead": "58612cbbe54676e1447772d55877100527371c80",
-      "baseHead": "58612cbbe54676e1447772d55877100527371c80",
-      "acquiredAt": "2026-12-21T04:38:32.434Z",
-      "leaseUntil": "2026-12-21T04:58:32.434Z"
-    }
-  }
+  "leases": {}
 }
