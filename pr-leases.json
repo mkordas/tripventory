@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "productivity-20261221T134800Z-repeat-ci",
+      "key": "new:agent-productivity",
+      "operation": "Create draft consolidating repeat CI failure diagnosis",
+      "expectedHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "baseHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "acquiredAt": "2026-12-21T13:49:19.358Z",
+      "leaseUntil": "2026-12-21T14:09:19.358Z"
+    }
+  }
 }
