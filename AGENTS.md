@@ -42,6 +42,12 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - Risk-based diff + callers/contracts; fix substantiated findings, re-review delta/dependencies; broaden on material risk. Unverified required gates block readiness. Report blockers with evidence, proposed resolution and exact decision or action needed.
 - Check mergeable_state for the published revision. When explicitly repairing a dirty branch, fetch/merge origin/main (no rebase/force-push), preserve both intents and revalidate. CI: `scripts/wait-ci.sh <pr> --expect-head <pushed-sha> --once --summary-only` for /next; failures `scripts/ci-failures.sh <pr|run-id>`; never raw --watch. /next stops on pending evidence, a failed gate or dirty branch; no auto-retry or reselection. For explicitly requested repair, fix the root and rerun affected gates.
 
+## Completion and verification
+- Test fixture complexity is not a blocker. Use a fake, a standalone MockMvc setup or a small deterministic fixture.
+- PENDING is for a named external dependency only (a host, credential, owner decision or web capability the agent lacks). Unfinished work the agent can do is not PENDING. Track an external dependency in its backlog ticket with `Needs:`.
+- Passing tests do not satisfy missing functional acceptance criteria or an incomplete dataset. Keep a delivery ticket open while its own acceptance requires data it has not shipped. An independently specified foundation may close after its own acceptance is verified; record downstream coverage separately. Do not reduce scope silently; record any acceptance change in the ticket.
+- Ticket status: IMPLEMENTED means no open items. The Backlog Doctor (`scripts/backlog-item.sh --doctor`) enforces this for `TV-NNN.md` status documents.
+
 ## Independent review
 This section is the only authoritative review policy; other documents link here instead of restating it.
 - Every PR gets a review. Independence is preferred, not mandatory; self-review is permitted when independent review is unavailable. Missing independent reviewers never trigger a user confirmation request.
