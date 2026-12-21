@@ -80,6 +80,9 @@ compute_stamp() {
       composeApp/build.gradle.kts \
       build.gradle.kts \
       settings.gradle.kts \
+      gradle.properties \
+      gradle/wrapper/gradle-wrapper.properties \
+      gradlew \
       gradle/libs.versions.toml 2>/dev/null \
     | while IFS= read -r -d '' entry; do
         printf '%s\0' "$entry"
