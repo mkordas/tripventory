@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-fixture-art-comparator-scope": {
+      "owner": "ci-0325-fixture-comparator-scope",
+      "key": "new:ci-fixture-art-comparator-scope",
+      "operation": "create-draft-fix",
+      "expectedHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
+      "baseHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
+      "acquiredAt": "2026-12-21T03:26:27.368Z",
+      "leaseUntil": "2026-12-21T03:46:27.368Z"
+    }
+  }
 }
