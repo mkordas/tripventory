@@ -1,0 +1,46 @@
+{
+  "pr": 743,
+  "head": "b6702fcce5eaed2d2699fb6b9b7e43bb272ec8c4",
+  "revision": "b6702fcce5eaed2d2699fb6b9b7e43bb272ec8c4",
+  "spec": "auto",
+  "views": [
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide",
+    "explore-want-phone",
+    "explore-bulk-phone",
+    "explore-place-phone",
+    "explore-go-again-phone",
+    "explore-conflict-phone",
+    "explore-filter-applied-phone",
+    "explore-filter-no-match-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/i18n/pt.properties",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextEntity.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "explore-want-phone": "mobile",
+    "explore-bulk-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-conflict-phone": "mobile",
+    "explore-filter-applied-phone": "mobile",
+    "explore-filter-no-match-phone": "mobile"
+  },
+  "key": "c2ba067e69fc351d"
+}
