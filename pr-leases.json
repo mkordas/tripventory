@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "review-2202-742",
+      "key": "pr:742",
+      "operation": "repair PR 742 catalogue fixture",
+      "expectedHead": "55bb3d8a72cc46ddb343dc0f4f03fd54bc9bfd06",
+      "baseHead": "b84009cc6779d60f57f84fc4a0c9e48c341cd730",
+      "acquiredAt": "2026-12-21T21:08:14.187Z",
+      "leaseUntil": "2026-12-21T21:28:14.187Z"
+    }
+  }
 }
