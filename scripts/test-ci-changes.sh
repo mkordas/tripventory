@@ -103,6 +103,12 @@ run_case "unknown workflow" "true true true true false" $'.github/workflows/new-
 run_case "preflight fixture only uses required digest" "false false false false false" "scripts/tests/test_preflight.py"
 run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
+run_case "protected-main preflight launcher only" "true false false false false" "scripts/preview-main-preflight.sh"
+run_case "protected-main admission only" "true false false false false" "scripts/preview-main-admission.sh"
+run_case "protected-main scripts plus their JVM fixture" "true false false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-admission.sh\nscripts/tests/test_preview_main_admission.py'
+run_case "protected-main admission plus browser E2E" "true true false false true" $'scripts/preview-main-admission.sh\ne2eTest/src/test/kotlin/A.kt'
+run_case "protected-main preflight plus Android" "true false true false false" $'scripts/preview-main-preflight.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "protected-main preflight plus unclassified preview sibling" "true true false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-experimental.sh'
 run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "performance comparator only" "false false false false false" $'scripts/performance_compare.py'
 run_case "performance comparator test only" "false false false false false" $'scripts/tests/test_performance_compare.py'
@@ -127,7 +133,7 @@ run_case "unknown sibling of head age reporter" "true true true true false" $'sc
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
-run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
+run_case "scripts edit"       "true true true true false"     $'scripts/unclassified-source.sh'
 run_case "fixture comparator isolated" "true false false false false" $'scripts/compare-fixture-art.sh\nscripts/tests/test_fixture_sheet_rows.py'
 run_case "fixture comparator with actual native files" "true false true true false" $'scripts/compare-fixture-art.sh\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
 run_case "fixture comparator unknown sibling fails safe" "true true true true false" "scripts/compare-fixture-art-experimental.sh"
@@ -141,6 +147,8 @@ run_case "check help PR exact scope" "true true false false false" $'scripts/che
 run_case "demo options PR exact scope" "true true false false false" $'scripts/run-local-demo.sh\nscripts/test-run-local-demo-options.sh\nscripts/tests/test_run_local_demo_options.py'
 run_case "shell fixtures retain Python discovery" "true false false false false" $'scripts/test-check-help.sh\nscripts/test-run-local-demo-options.sh'
 run_case "shell fixture plus Android" "true false true false false" $'scripts/test-check-help.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "standalone GeoNames import and local fixture stay JVM only" "true false false false false" $'scripts/import-geonames.sh\nscripts/tests/test_import_geonames_cli.py\nREADME.md'
+run_case "GeoNames launcher does not suppress changed mobile sources" "true false true false true" $'scripts/import-geonames.sh\ncomposeApp/src/androidMain/kotlin/Platform.kt'
 run_case "shell fixture plus iOS" "true false false true false" $'scripts/test-run-local-demo-options.sh\niosApp/Tripventory/App.swift'
 run_case "unclassified shell test still fail-safe" "true true true true false" $'scripts/test-new-tool.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'

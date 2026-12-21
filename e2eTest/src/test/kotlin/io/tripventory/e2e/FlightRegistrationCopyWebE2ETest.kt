@@ -41,10 +41,13 @@ class FlightRegistrationCopyWebE2ETest : WebE2ESupport() {
         page.evaluate("() => navigator.clipboard.writeText('keep until tap')")
         assertEquals("keep until tap", page.evaluate("() => navigator.clipboard.readText()"))
         val copy = registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
-        copy.tapCompose(bottomInset = 104.0)
-        page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
+        // Settle inside the actual main list before one real touch. The generic canvas
+        // helper can briefly see the overlay target while wheel scrolling is still settling.
+        copy.scrollComposeInMainList(verticalInset = 104.0)
+        copy.tapComposeInMainList()
         assertThat(registration.getByLabel(
             "Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true),
         )).isVisible()
+        page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
     }
 }

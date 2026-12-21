@@ -322,7 +322,11 @@ def wait(repo, opts):
         code, lines, failed = 2, [], []
         ready = None
         if pr.mergeable is False:
-            code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+            if pr.mergeable_state == "dirty":
+                code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
+            else:
+                code, lines = 2, ["GitHub has not confirmed mergeability or a conflict for this revision; "
+                                  "no workflow evidence accepted yet."]
         else:
             pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
                        paginate=True)
