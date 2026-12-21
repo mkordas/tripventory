@@ -21,24 +21,28 @@ log = Path(os.environ["FAKE_LOG"])
 with log.open("a") as out:
     out.write(json.dumps(args) + "\n")
 if args[:2] == ["run", "download"]:
-    name = args[args.index("--name") + 1]
-    destination = Path(args[args.index("--dir") + 1])
-    destination.mkdir(parents=True, exist_ok=True)
-    if name == "web-e2e-revision":
-        (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
-    elif name == "web-e2e-backend-jar":
-        (destination / "backend-demo.jar").write_bytes(b"jar")
-    elif name == "web-e2e-wasm-dist":
-        (destination / "index.html").touch()
-        (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    elif name.startswith("screenshot-head-v1-"):
-        (destination / "revision.txt").write_text(state["bundle_revision"])
-        (destination / "backend.jar").write_bytes(b"jar")
-        (destination / "web").mkdir()
-        (destination / "web" / "index.html").touch()
-        (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    else:
-        raise SystemExit(2)
+    names = [args[i + 1] for i, arg in enumerate(args) if arg == "--name"]
+    root = Path(args[args.index("--dir") + 1])
+    for name in names:
+        if name == state.get("missing_bundle_artifact"):
+            continue
+        destination = root / name if len(names) > 1 else root
+        destination.mkdir(parents=True, exist_ok=True)
+        if name == "web-e2e-revision":
+            (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
+        elif name == "web-e2e-backend-jar":
+            (destination / "backend-demo.jar").write_bytes(b"jar")
+        elif name == "web-e2e-wasm-dist":
+            (destination / "index.html").touch()
+            (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        elif name.startswith("screenshot-head-v1-"):
+            (destination / "revision.txt").write_text(state["bundle_revision"])
+            (destination / "backend.jar").write_bytes(b"jar")
+            (destination / "web").mkdir()
+            (destination / "web" / "index.html").touch()
+            (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        else:
+            raise SystemExit(2)
     raise SystemExit(0)
 if args == ["auth", "setup-git"]:
     raise SystemExit(0)
@@ -457,14 +461,27 @@ class ScreenshotWorkflowTest(unittest.TestCase):
 
     def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
         self.env.update(BUNDLE_RUN="123", REVISION=REV)
-        for bundle_revision, mode, succeeds in [("e" * 40, "production-v1", False),
-                                               (REV, "development-v1", False), (REV, "production-v1", True)]:
-            with self.subTest(bundle_revision=bundle_revision, mode=mode):
-                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode)
+        for bundle_revision, mode, missing_artifact, succeeds in [
+            ("e" * 40, "production-v1", None, False),
+            (REV, "development-v1", None, False),
+            (REV, "production-v1", "web-e2e-wasm-dist", False),
+            (REV, "production-v1", "web-e2e-backend-jar", False),
+            (REV, "production-v1", None, True),
+        ]:
+            with self.subTest(bundle_revision=bundle_revision, mode=mode, missing_artifact=missing_artifact):
+                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode,
+                                 missing_bundle_artifact=missing_artifact)
                 self.prepare({"action": "created"})
                 env_file = Path(self.env["GITHUB_ENV"])
                 env_file.unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
                 result = self.run_script("reuse-screenshot-bundle.sh")
+                calls = [json.loads(line) for line in self.log.read_text().splitlines()]
+                names = [[args[i + 1] for i, arg in enumerate(args) if arg == "--name"] for args in calls]
+                expected = [["web-e2e-revision"]]
+                if bundle_revision == REV:
+                    expected.append(["web-e2e-backend-jar", "web-e2e-wasm-dist"])
+                self.assertEqual(names, expected)
                 self.assertEqual(result.returncode == 0, succeeds, result.stderr)
                 self.assertEqual(env_file.exists(), succeeds)
                 if succeeds:

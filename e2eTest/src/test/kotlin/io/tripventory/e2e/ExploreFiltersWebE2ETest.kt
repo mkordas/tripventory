@@ -94,6 +94,64 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone can undo clearing collection filters and current search`() = withFailureArtifact {
+        clearCollectionFiltersForUndo()
+        captureEvidence("explore-undo-filters-phone")
+        restoreClearedCollectionFilters()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop can undo clearing collection filters and current search`() = withFailureArtifact {
+        clearCollectionFiltersForUndo()
+        captureEvidence("explore-undo-filters-wide")
+        restoreClearedCollectionFilters()
+    }
+
+    private fun clearCollectionFiltersForUndo() {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+        // The collection handoff can retain the Compose scroll position on a phone.
+        // Frame the visible toolbar first: Playwright cannot scroll the clipped HTML
+        // overlay back into the Compose viewport on its own.
+        page.locator("#explore-search-placeholder").scrollComposeInMainList()
+        val search = page.locator("#explore-omni-search")
+        assertThat(search).isVisible()
+        page.fillCompose("Search sights and UNESCO places", "Colosseum", testTagOverride = "explore-omni-search")
+        assertThat(search).hasValue("Colosseum")
+        val searchClear = page.locator("#explore-search-clear")
+        assertThat(searchClear).isVisible()
+        page.locator("#explore-filter-clear").clickComposeInMainList()
+        val undo = page.locator("#explore-undo-filter-clear")
+        assertThat(undo).containsText("Restore filters")
+        assertThat(undo).isVisible()
+        assertThat(summary).isHidden()
+        assertThat(searchClear).hasCount(0)
+    }
+
+    private fun restoreClearedCollectionFilters() {
+        val undo = page.locator("#explore-undo-filter-clear")
+        val summary = page.locator("#explore-compact-filter-summary")
+        val searchClear = page.locator("#explore-search-clear")
+        undo.clickComposeInMainList()
+        assertThat(undo).hasCount(0)
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+        assertThat(searchClear).isVisible()
+        assertThat(
+            page.locator("#explore-place-list [id^='explore-result-']")
+                .filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum")).first()
+        ).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()

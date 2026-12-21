@@ -64,20 +64,20 @@ jobs:
           if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
           enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-go@v6
-        if: steps.workflow-lint.outputs.enabled == 'true'
-        with:
-          go-version: '1.26.x'
-          cache: false
       - name: Validate GitHub Actions workflow syntax and expressions
         if: steps.workflow-lint.outputs.enabled == 'true'
-        env:
-          GOBIN: ${{ runner.temp }}/workflow-lint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl --fail --silent --show-error --location --retry 1 --max-time 30 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$archive" | sha256sum --check
+          tar -xOzf "$archive" actionlint > "$RUNNER_TEMP/tripventory-actionlint"
+          chmod 0755 "$RUNNER_TEMP/tripventory-actionlint"
           # v1.7.12 predates GitHub's concurrency.queue field. The exception
           # is limited to that diagnostic; runner labels are configured separately.
-          "$GOBIN/actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+          "$RUNNER_TEMP/tripventory-actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then
@@ -448,21 +448,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Select and verify Xcode 27.2 toolchain
+        id: ios-toolchain
         run: |
           sudo xcode-select --switch /Applications/Xcode_27.2.app
-          xcodebuild -version
+          selected="$(xcodebuild -version)"
+          printf '%s\n' "$selected"
           xcrun simctl list runtimes
-          xcodebuild -version | grep -q "^Xcode 27.2$"
+          grep -qx "Xcode 27.2" <<< "$selected"
+          build="$(sed -n 's/^Build version \([A-Za-z0-9][A-Za-z0-9]*\)$/\1/p' <<< "$selected")"
+          [[ "$build" =~ ^[A-Za-z0-9]+$ ]]
+          printf 'version=27.2-%s\n' "$build" >> "$GITHUB_OUTPUT"
       - name: Cache prebuilt iOS ComposeApp framework
         id: ios-framework-cache
-        # Exact-match only: when shared + composeApp + Gradle inputs are unchanged, skip Java/Gradle/konan
-        # cache restores and the Kotlin/Native link step completely.
+        # Exact match across simulator production inputs. Android, JVM, Web and test sources
+        # cannot feed the iosSimOnly framework. Unrecognized source sets remain in the key.
         uses: actions/cache@v5
         with:
           path: |
             composeApp/build/xcode-frameworks
             composeApp/build/compose-resources-cache
-          key: ${{ runner.os }}-ios-framework-v1-${{ hashFiles('shared/src/**', 'composeApp/src/**', 'gradle/libs.versions.toml', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ios-framework-v2-${{ steps.ios-toolchain.outputs.version }}-${{ hashFiles('shared/src/**', 'composeApp/src/**', '!shared/src/androidMain/**', '!shared/src/jvmMain/**', '!shared/src/wasmJsMain/**', '!shared/src/commonTest/**', '!shared/src/jvmTest/**', '!composeApp/src/androidMain/**', '!composeApp/src/jvmMain/**', '!composeApp/src/wasmJsMain/**', '!composeApp/src/commonTest/**', '!composeApp/src/jvmTest/**', 'gradle/**', 'gradlew', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties', 'buildSrc/**', 'build-logic/**', 'scripts/run-ios-xcode-tests.sh') }}
       - name: Cache SwiftPM source packages
         uses: actions/cache@v5
         with:

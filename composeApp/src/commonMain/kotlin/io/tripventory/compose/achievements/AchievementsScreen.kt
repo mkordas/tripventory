@@ -144,7 +144,6 @@ private fun AccountAchievementsScreen(
         return
     }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(strings.text(UiTextAchievements.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         toasts.firstOrNull()?.let { trophy ->
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),

@@ -112,6 +112,40 @@ class ComparisonTest(unittest.TestCase):
 
 
 class ScopeTest(unittest.TestCase):
+    def test_ci_status_reader_does_not_select_product_benchmarks(self):
+        reader, fixture = "scripts/wait-ci.py", "scripts/tests/test_wait_ci.py"
+        for paths in ([reader], [fixture], [reader, fixture]):
+            self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks([reader, fixture, "backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "scripts/wait-ci-experimental.py"]))
+
+    def test_protected_main_preview_admission_does_not_select_product_benchmarks(self):
+        paths = ["scripts/preview-main-preflight.sh", "scripts/preview-main-admission.sh",
+                 "scripts/tests/test_preview_main_admission.py"]
+        for exact in ([paths[0]], [paths[1]], [paths[2]], paths):
+            self.assertEqual(set(), perf.select_benchmarks(exact))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/preview-main-experimental.sh"]))
+
+    def test_merge_matrix_diagnostics_do_not_select_product_benchmarks(self):
+        diagnostic = "scripts/pr-merge-matrix.py"
+        fixture = "scripts/tests/test_pr_merge_matrix.py"
+        paths = [diagnostic, fixture, "docs/agent/PR_MERGE_MATRIX.md"]
+        for exact in ([diagnostic], [fixture], paths):
+            self.assertEqual(set(), perf.select_benchmarks(exact))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/pr-merge-matrix-extra.py"]))
+
+    def test_browser_launcher_changes_do_not_select_product_benchmarks(self):
+        paths = ["scripts/run-web-e2e.sh", "scripts/tests/test_run_web_e2e.py"]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/lib/local-postgis.sh"]))
+
     def test_wrapped_and_motion_only_keep_backend(self):
         self.assertEqual({"backend"}, perf.select_benchmarks([
             "shared/src/commonMain/kotlin/io/tripventory/shared/domain/wrapped/WrappedDeckBuilder.kt",
@@ -130,6 +164,12 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
+
+    def test_preflight_only_does_not_run_product_benchmarks(self):
+        paths = ["scripts/preflight.py", "scripts/tests/test_preflight.py"]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/preflight_other.py"]))
 
     def test_local_launcher_and_its_fixture_do_not_launch_product_benchmarks(self):
         launcher = "scripts/next-local.zsh"

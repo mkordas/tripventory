@@ -38,7 +38,7 @@
       ],
       "anchors": [
         {
-          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/App.kt",
+          "path": "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
           "anchor": "if (route == AppRoute.FlightImport) {",
           "after": 27
         },
