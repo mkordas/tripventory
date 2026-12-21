@@ -55,6 +55,7 @@ while IFS= read -r f; do
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
     # Protected-main admission does not start a preview; its fixture runs in verify-jvm.
     scripts/preview-main-preflight.sh|scripts/preview-main-admission.sh) jvm=true ;;
+    scripts/import-airline-extra-marks.py) jvm=true ;; # standalone maintainer importer; airline brand workflow still verifies the pack
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
     scripts/run-ios-xcode-tests.sh) ios=true ;;
     .github/workflows/ci.yml)

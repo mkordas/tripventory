@@ -104,6 +104,9 @@ run_case "preflight fixture only uses required digest" "false false false false 
 run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
 run_case "protected-main preflight launcher only" "true false false false false" "scripts/preview-main-preflight.sh"
+run_case "supplemental airline importer alone keeps JVM and no browser or native builds" "true false false false false" "scripts/import-airline-extra-marks.py"
+run_case "supplemental airline importer plus changed native source still builds Android" "true false true false true" $'scripts/import-airline-extra-marks.py\ncomposeApp/src/androidMain/kotlin/Platform.kt'
+run_case "unknown neighboring airline importer retains broad checks" "true true true true false" "scripts/import-airline-extra-marks-experimental.py"
 run_case "protected-main admission only" "true false false false false" "scripts/preview-main-admission.sh"
 run_case "protected-main scripts plus their JVM fixture" "true false false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-admission.sh\nscripts/tests/test_preview_main_admission.py'
 run_case "protected-main admission plus browser E2E" "true true false false true" $'scripts/preview-main-admission.sh\ne2eTest/src/test/kotlin/A.kt'
