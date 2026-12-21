@@ -182,11 +182,15 @@ def check_row(name, row, owner, anchor_ids, anchors):
         raise RatingError(f"{where}: an anchor keeps its anchor values {'/'.join(anchors[key])}")
 
 
+def batch_files(ratings_dir):
+    # TV-1045 supplies screening candidates, not a scored batch.
+    return sorted(path for path in ratings_dir.glob("*.tsv")
+                  if path.name not in {"manifest.tsv", "airport-pool.tsv"})
+
+
 def load_batches(ratings_dir, owner, anchor_ids, anchors):
     rows, rubrics, seen = [], set(), {}
-    for path in sorted(ratings_dir.glob("*.tsv")):
-        if path.name == "manifest.tsv":
-            continue
+    for path in batch_files(ratings_dir):
         name = path.stem
         if name not in set(owner.values()):
             raise RatingError(f"{path.name}: no manifest batch of that name")

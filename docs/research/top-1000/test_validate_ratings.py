@@ -1,4 +1,5 @@
 """Rating batches: exact totals, anchor parity, one rubric, frozen ownership and no partial ranking."""
+import csv
 import shutil
 import tempfile
 import unittest
@@ -261,9 +262,8 @@ class ManifestTest(unittest.TestCase):
     def test_committed_manifest_and_batches_validate(self):
         owner, rows = ratings.validate(ROOT)
         # Every delivered batch is complete; absent future files are allowed until ranking.
-        for path in (ROOT / "ratings").glob("*.tsv"):
-            if path.name != "manifest.tsv":
-                ratings.check_batch_coverage(owner, rows, path.stem)
+        for path in ratings.batch_files(ROOT / "ratings"):
+            ratings.check_batch_coverage(owner, rows, path.stem)
         batches = {}
         for key, batch in owner.items():
             batches.setdefault(batch, []).append(key)
@@ -275,6 +275,33 @@ class ManifestTest(unittest.TestCase):
         self.assertTrue(all(key.startswith("seed:") for i in (1, 2, 3) for key in batches[f"reseed-0{i}"]))
         self.assertIn("airport:SIN", batches["airports-01"])
         self.assertLess((ROOT / "ratings" / "manifest.tsv").stat().st_size, 512 * 1024)
+
+    def test_guide_weights_and_anchor_totals_match_rating_inputs(self):
+        guide = (ROOT / "RATING_GUIDE.md").read_text(encoding="utf-8")
+
+        def table(header):
+            section = next(t for t in guide.split("\n\n") if t.startswith(header))
+            for line in section.splitlines()[2:]:
+                yield [cell.strip() for cell in line.strip("|").split("|")]
+
+        weights = [(row[0].split("`")[1], row[1].replace(" ", "")) for row in table("| Key (display) |")]
+        self.assertEqual(list(zip(ratings.DIMENSIONS, [f"{w}%" for w in ratings.WEIGHTS], strict=True)), weights)
+
+        expected = {}
+        with (ROOT / "rating-anchors-v04.tsv").open(encoding="utf-8") as file:
+            for row in csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t"):
+                anchor = row["anchor"]
+                self.assertNotIn(anchor, expected)
+                total = ratings.display_total([row[d] for d in ratings.DIMENSIONS])
+                self.assertEqual(total, row["total"], anchor)
+                legacy = ratings.display_total(row["v03_scores"].split("/")) if row["v03_scores"] else "—"
+                expected[anchor] = (row["kind"].lower(), total, legacy)
+        actual = {}
+        for _, kind, current, legacy, identifier, _ in table("| Anchor | Kind |"):
+            anchor = identifier.strip("`")
+            self.assertNotIn(anchor, actual)
+            actual[anchor] = (kind, current, legacy)
+        self.assertEqual(expected, actual)
 
     def test_guide_names_the_current_rubric_and_validator(self):
         guide = (ROOT / "RATING_GUIDE.md").read_text(encoding="utf-8")
