@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:604": {
+      "owner": "dot-review-20261221T133200Z",
+      "key": "pr:604",
+      "operation": "integrate main and preserve the two independent backlog entries",
+      "expectedHead": "414e964256374c6de7025956db489d53dbfeb7fd",
+      "baseHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "acquiredAt": "2026-12-21T13:35:00.423Z",
+      "leaseUntil": "2026-12-21T13:55:00.423Z"
+    }
+  }
 }
