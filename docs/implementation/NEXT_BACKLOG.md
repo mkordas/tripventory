@@ -3192,7 +3192,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** As TV-1015.
 
 ### TV-1018 - Verify sight coordinates, slugs a–f
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/a-f
+**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/a-f, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
 - **Contract:** `scripts/data/coordinate-provenance.json` (301 records; 296 `UNVERIFIED`), data-doctor `COORDINATE_VERIFICATION`.
 - **Spec:** For slugs a–f (86 records): compare with the official site, UNESCO WHC page or Wikidata P625 with its reference; set `VERIFIED` with source and distance, or correct the canonical coordinate with evidence. Flag > 2 km differences for review instead of silently moving pins.
@@ -3201,14 +3201,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 scripts/data-doctor.py --json`.
 
 ### TV-1019 - Verify sight coordinates, slugs g–o
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/g-o
+**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/g-o, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
 - **Spec:** TV-1018 rules for slugs g–o (111 records).
 - **Accept:** As TV-1018 for this shard.
 - **Verify:** As TV-1018.
 
 ### TV-1020 - Verify sight coordinates, slugs p–z
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/p-z
+**PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/p-z, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
 - **Spec:** TV-1018 rules for slugs p–z (104 records).
 - **Accept:** As TV-1018 for this shard.
