@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "app-perf-0827-unfiltered-flights",
-      "key": "new:app-performance",
-      "operation": "create-draft-fix",
-      "expectedHead": "41642315f4a7a7bad186010fa2ea3805de511964",
-      "baseHead": "41642315f4a7a7bad186010fa2ea3805de511964",
-      "acquiredAt": "2026-12-21T07:36:16.035Z",
-      "leaseUntil": "2026-12-21T07:56:16.035Z"
-    }
-  }
+  "leases": {}
 }
