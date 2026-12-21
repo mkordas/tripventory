@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:screenshot-inventory-multiline": {
+      "owner": "defect-0306-screenshot-inventory-multiline",
+      "key": "new:screenshot-inventory-multiline",
+      "operation": "create-draft-fix",
+      "expectedHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
+      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
+      "acquiredAt": "2026-12-21T03:07:40.707Z",
+      "leaseUntil": "2026-12-21T03:27:40.707Z"
+    }
+  }
 }
