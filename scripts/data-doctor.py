@@ -542,6 +542,13 @@ def audit(root, as_of):
     record("PASSENGER_PROVENANCE", direct_sources == len(passengers),
            f"{len(passengers) - direct_sources} rows lack a direct report URL; a URL alone does not certify scope or airport identity", review=True)
 
+    approved_scores = tsv(cat / "approved-sight-score-seeds.tsv")
+    unique(approved_scores, lambda r: r["place_key"], "APPROVED_SIGHT_SCORE_KEY")
+    # The repository seed is authoritative, not fixed to its initial size.
+    record("SIGHT_SCORE_OPERATOR_IMPORT", not (root / "scripts/import-reviewed-sight-scores.sql").exists(),
+           "Operator sight-score import script must not ship beside repository seeds")
+    metrics["approved_sight_score_seeds"] = len(approved_scores)
+
     aircraft = tsv(cat / "aircraft-types.tsv")
     airlines = tsv(cat / "airlines.tsv")
     unique(aircraft, lambda r: r["icao"], "AIRCRAFT_ID")

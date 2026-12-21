@@ -5,6 +5,11 @@ on:
   # the production PR invocation without saving or reusing the bundle cache.
   workflow_dispatch:
     inputs:
+      order:
+        description: "Run both orders across two dispatches before interpreting a speed difference"
+        type: choice
+        options: [original-first, candidate-first]
+        default: original-first
       comparison:
         description: "Repeat the original build, or compare the webOnly task graph"
         type: choice
@@ -43,6 +48,7 @@ jobs:
         shell: bash
         env:
           COMPARISON: ${{ inputs.comparison }}
+          ORDER: ${{ inputs.order }}
         run: |
           report="$RUNNER_TEMP/wasm-build-comparison"
           mkdir -p "$report"
@@ -53,15 +59,17 @@ jobs:
             echo
             echo "Revision: $(git rev-parse HEAD)"
             echo
-            echo 'Fresh project outputs for both modes; Gradle build and configuration caches remain enabled. The original always uses the canonical full Kotlin target graph.'
+            echo 'Fresh project outputs and disabled Gradle task/configuration caches for both modes. External dependencies may warm during the first build.'
             echo "Comparison: $COMPARISON"
-            echo 'Original first; the candidate either repeats the original or prunes to webOnly. The candidate is a distribution-cache miss that may reuse unchanged Gradle task outputs; timings are directional.'
+            echo 'Reverse the order in a second dispatch on the same revision; timings remain directional until both orders agree.'
             echo
             echo '| Mode | Gradle wall time (s) | Profile total | Distribution task | FROM-CACHE tasks | Wasm SHA-256 | Distribution bytes | Wasm bytes |'
             echo '|---|---:|---:|---:|---:|---|---:|---:|'
           } >> "$GITHUB_STEP_SUMMARY"
           printf 'mode\twall_seconds\tprofile_total\tdistribution_task\tcache_tasks\twasm_sha256\tdistribution_bytes\twasm_bytes\n' > "$report/measurements.tsv"
-          for mode in original candidate; do
+          modes=(original candidate)
+          if [[ "$ORDER" == candidate-first ]]; then modes=(candidate original); fi
+          for mode in "${modes[@]}"; do
             # This is an isolated CI checkout. Retain only external tool/dependency caches.
             rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
             tasks=(:backend:bootJar :e2eTest:testClasses)
@@ -71,7 +79,7 @@ jobs:
               tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
             fi
             SECONDS=0
-            ./gradlew --no-daemon --profile --stacktrace "${scope[@]}" "${tasks[@]}"
+            ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace "${scope[@]}" "${tasks[@]}"
             elapsed=$SECONDS
             profile_file="$(find build/reports/profile -type f -name 'profile-*.html' -print -quit)"
             profile_metrics="$(python3 - "$profile_file" <<'PY'

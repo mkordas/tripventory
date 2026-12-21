@@ -9,6 +9,14 @@ class SightScoreTest {
     private val score = SightScore(1000, 900, 800, 700, 600, "Editorial fixture", "catalogue:test")
 
     @Test
+    fun supportedMethodologyLabels() {
+        assertEquals("0.3", SightScoreMethodology.DEFAULT)
+        assertEquals(setOf("0.3", "0.4"), SightScoreMethodology.SUPPORTED)
+        score.copy(methodology = "0.4")
+        assertFailsWith<IllegalArgumentException> { score.copy(methodology = "0.2") }
+    }
+
+    @Test
     fun exactWeightedTotalAndDimensions() {
         assertEquals(85000, score.totalTenThousandths)
         assertEquals(60000, score.orderedValue(SightScoreDimension.EXPERIENCE))

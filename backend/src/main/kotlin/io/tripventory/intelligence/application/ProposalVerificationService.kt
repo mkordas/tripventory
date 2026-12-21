@@ -8,6 +8,7 @@ import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalReposit
 import io.tripventory.roadtrips.application.RoadTripClock
 import io.tripventory.roadtrips.application.RoadTripRules
 import io.tripventory.shared.domain.ActivityId
+import io.tripventory.shared.domain.NameMatchVerdict
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
 import io.tripventory.shared.domain.ActivityStatus
@@ -29,11 +30,17 @@ class ProposalVerificationService(
     private val timelineLock: UserTimelineLock
 ) {
     @Transactional
-    fun stage(userId: UUID, details: ProposalDetails, source: ProposalSource, confidence: Double? = null): ProposalReview {
+    fun stage(
+        userId: UUID,
+        details: ProposalDetails,
+        source: ProposalSource,
+        confidence: Double? = null,
+        passengerNameVerdict: NameMatchVerdict? = null
+    ): ProposalReview {
         require(confidence == null || confidence in 0.0..1.0) { "Proposal confidence must be between zero and one" }
         val interval = timedRange(details)
         requireCanonicalEntities(details)
-        val proposal = proposals.insert(userId, details, source, confidence)
+        val proposal = proposals.insert(userId, details, source, confidence, passengerNameVerdict)
         val existing = if (interval == null) emptyList() else timeline.findActiveTimelineIntervals(userId)
         return ProposalReview(proposal, overlaps(userId, proposal, interval, existing))
     }
@@ -58,7 +65,13 @@ class ProposalVerificationService(
     fun takeForConfirmation(userId: UUID, id: UUID, passengerNameConfirmation: PassengerNameConfirmation? = null): StagedProposal {
         timelineLock.lock(userId)
         val proposal = proposals.lock(userId, id) ?: throw NotFoundException("Proposal was not found")
-        if (proposal.needsPassengerNameConfirmation && passengerNameConfirmation != PassengerNameConfirmation.MATCHES) {
+        val needsPassengerAnswer = proposal.source == ProposalSource.BOOKING || proposal.details is FlightProposal
+        val passengerAccepted = when (passengerNameConfirmation) {
+            PassengerNameConfirmation.MATCHES -> true
+            PassengerNameConfirmation.DOES_NOT_MATCH -> false
+            null -> proposal.bookingPassengerNameVerdict == NameMatchVerdict.MATCH
+        }
+        if (needsPassengerAnswer && !passengerAccepted) {
             throw ConflictException("Confirm that the passenger name matches yours before adding this proposal")
         }
 

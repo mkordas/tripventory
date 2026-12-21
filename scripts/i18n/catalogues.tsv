@@ -1,0 +1,13 @@
+root	field_cap	layout
+backend/src/main/resources/catalogue/achievements-i18n	140	flat
+backend/src/main/resources/catalogue/attraction-achievements-i18n	140	flat
+backend/src/main/resources/catalogue/errors-i18n	140	flat
+backend/src/main/resources/catalogue/marginalia-i18n	140	flat
+backend/src/main/resources/catalogue/motion-facts-i18n	140	flat
+backend/src/main/resources/catalogue/sets-i18n	140	flat
+backend/src/main/resources/catalogue/standalone-sights-i18n	140	flat
+backend/src/main/resources/catalogue/territories-i18n	80	flat
+backend/src/main/resources/catalogue/sets/unesco-i18n	80	flat
+backend/src/main/resources/catalogue/experience-i18n	140	sharded
+backend/src/main/resources/catalogue/airport-knowledge-i18n	140	sharded
+composeApp/src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1-i18n	140	flat

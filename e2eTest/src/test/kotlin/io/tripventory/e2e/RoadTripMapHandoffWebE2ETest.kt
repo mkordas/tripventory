@@ -18,8 +18,8 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
             externalRequests += route.request().url()
             route.fulfill(Route.FulfillOptions().setBody("Local map fixture"))
         }
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-road_trips").clickCompose()
+        // Test the map handoff without first loading the unrelated Overview dashboard.
+        page.navigate("$webBaseUrl/#/trips")
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2000-07-01")
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
@@ -30,10 +30,12 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         val done = page.locator("#road-trip-done")
         done.clickComposeInMainList()
         assertThat(done).hasCount(0)
-        page.locator("#road-trip-sort-added").scrollComposeInMainList()
-        page.locator("[id^='road-trip-item-']")
+        val tripRow = page.locator("[id^='road-trip-item-']")
             .filter(Locator.FilterOptions().setHasText("Paris → Frankfurt"))
-            .clickComposeInMainList(horizontalFraction = 0.25)
+        // The click helper already settles and scrolls a mounted row. Keep the
+        // sort-header anchor only when the lazy list has not materialized it.
+        if (tripRow.count() == 0) page.locator("#road-trip-sort-added").scrollComposeInMainList()
+        tripRow.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
 
         page.locator("#road-trip-map-handoff").clickComposeInMainList()
