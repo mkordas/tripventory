@@ -172,7 +172,7 @@ class ExperienceCatalogueTest {
             "catalogue/experience-factors/anchors.tsv" to "${ExperienceCatalogue.FACTOR_HEADER}\n" +
                 "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
             "catalogue/experience/extra.tsv" to "${ExperienceCatalogue.PROFILE_HEADER}\n" +
-                "curated:beta\t6-8\t\tMORNING\t30-60\tSEASONAL\tWORTH_A_STOP\t\t\thttps://example.org/b\t2026-12-01\n",
+                "curated:beta\t6-8\t\tMORNING\t30-60\tSEASONAL\tWORTH_A_STOP\t\t\t\thttps://example.org/b\t2026-12-01\n",
         )
         ExperienceCatalogue.SHIPPED_LOCALES.forEach { loc ->
             resources["catalogue/experience-i18n/anchors/$loc.properties"] = "sig.a=Sig $loc\nfac.a=Fac $loc\n"
