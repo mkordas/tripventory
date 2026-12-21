@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "test-engineering-20261221-1315",
-      "key": "new:test-engineering",
-      "operation": "Create draft consolidating the real airport clipboard hold fixture",
-      "expectedHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "baseHead": "0fe4a78134b4639d556b8e367b0ac9fb3c22faea",
-      "acquiredAt": "2026-12-21T12:16:14.388Z",
-      "leaseUntil": "2026-12-21T12:36:14.388Z"
-    }
-  }
+  "leases": {}
 }
