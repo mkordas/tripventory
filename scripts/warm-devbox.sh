@@ -2,6 +2,21 @@
 # Optional pre-warm script for fresh cloud/devbox sessions:
 # compiles JVM classes under -Ptripventory.jvmOnly=true and pre-pulls PostGIS/Ryuk Docker images.
 set -euo pipefail
+
+usage() {
+  printf '%s\n' 'Usage: scripts/warm-devbox.sh [-h|--help]' \
+    'Warm JVM test classes and cache the PostGIS/Ryuk images when Docker is available.'
+}
+
+if (( $# > 0 )); then
+  if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+  fi
+  usage >&2
+  exit 2
+fi
+
 cd "$(dirname "$0")/.."
 
 echo "Warming Gradle JVM caches and test classes (-Ptripventory.jvmOnly=true)..."

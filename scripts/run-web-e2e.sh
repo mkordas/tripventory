@@ -68,16 +68,6 @@ if [[ -f .env ]]; then
   set +a
 fi
 
-if ! $USE_DOCKER && [[ -z "${DB_URL:-}" ]]; then
-  printf 'Docker is not usable; starting PostGIS without it (scripts/lib/local-postgis.sh)...\n'
-  local_postgis_toolchain
-  local_postgis_start
-fi
-
-export DB_URL="${DB_URL:-jdbc:postgresql://127.0.0.1:5432/tripventory}"
-export DB_USERNAME="${DB_USERNAME:-tripventory}"
-export DB_PASSWORD="${DB_PASSWORD:-${POSTGRES_PASSWORD:-tripventory-local-only}}"
-export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$DB_PASSWORD}"
 export SERVER_PORT="${SERVER_PORT:-8081}"
 export TRIPVENTORY_WEB_BASE_URL="${TRIPVENTORY_WEB_BASE_URL:-http://127.0.0.1:8080}"
 export TRIPVENTORY_BACKEND_BASE_URL="${TRIPVENTORY_BACKEND_BASE_URL:-http://127.0.0.1:8081}"
@@ -99,6 +89,18 @@ case "$TRIPVENTORY_E2E_WORKERS" in
     ;;
   *) echo "TRIPVENTORY_E2E_WORKERS must be 1 or 2." >&2; exit 1 ;;
 esac
+
+# Reject invalid worker/port combinations before bootstrapping local services.
+if ! $USE_DOCKER && [[ -z "${DB_URL:-}" ]]; then
+  printf 'Docker is not usable; starting PostGIS without it (scripts/lib/local-postgis.sh)...\n'
+  local_postgis_toolchain
+  local_postgis_start
+fi
+
+export DB_URL="${DB_URL:-jdbc:postgresql://127.0.0.1:5432/tripventory}"
+export DB_USERNAME="${DB_USERNAME:-tripventory}"
+export DB_PASSWORD="${DB_PASSWORD:-${POSTGRES_PASSWORD:-tripventory-local-only}}"
+export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$DB_PASSWORD}"
 
 WEB_PORT="${TRIPVENTORY_WEB_PORT:-}"
 if [[ -z "$WEB_PORT" ]]; then

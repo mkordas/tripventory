@@ -25,10 +25,12 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Guard-only runs have neither exact-merge completion marker. A
-          # calibration-only PR needs the A/A + A/B proof, not a product comparison.
+          set -o pipefail
+          # Reuse only an exact merge, never just a green workflow. Keep scope N/A
+          # distinct from actual product benchmarks and from harness calibration.
           proof="Complete paired performance comparison [merge=$GITHUB_SHA]"
           calibration_proof="Complete benchmark calibration only [merge=$GITHUB_SHA]"
+          scope_proof="Complete benchmark scope only [merge=$GITHUB_SHA]"
           endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/performance.yml/runs?event=pull_request&status=completed&head_sha=$HEAD_SHA&per_page=100"
           if ! runs="$(gh api --paginate "$endpoint" | jq -sr \
             --argjson pr "$PR" --arg head "$HEAD_SHA" '
@@ -41,11 +43,14 @@ jobs:
           while IFS=$'\t' read -r run attempt conclusion; do
             [[ -n "$run" && -n "$attempt" ]] || continue
             [[ "$conclusion" == success ]] || break
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/attempts/$attempt/jobs" |
-              jq -e --arg proof "$proof" --arg calibration "$calibration_proof" '
-                any(.jobs[]? | .steps[]?;
-                  (.name == $proof or .name == $calibration) and .conclusion == "success")' >/dev/null; then
-              echo "Reusing passing benchmark run $run for merge $GITHUB_SHA."
+            if kind="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/attempts/$attempt/jobs" |
+              jq -er --arg proof "$proof" --arg calibration "$calibration_proof" --arg scope "$scope_proof" '
+                [.jobs[]? | .steps[]? | select(.conclusion == "success") | .name] as $steps |
+                if ($steps | index($proof)) != null then "paired benchmark"
+                elif ($steps | index($calibration)) != null then "harness calibration"
+                elif ($steps | index($scope)) != null then "N/A: no affected benchmark suite"
+                else empty end')"; then
+              echo "Reusing $kind from run $run for merge $GITHUB_SHA."
               echo "passed=true" >> "$GITHUB_OUTPUT"
               break
             fi
@@ -96,6 +101,7 @@ jobs:
         working-directory: candidate
         run: python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'
       - name: Compare exact base and proposed merge on one runner
+        id: compare-scope
         if: steps.reuse.outputs.passed != 'true'
         env:
           TRIPVENTORY_PERF_ALIAS_ROWS: '200000'
@@ -122,6 +128,13 @@ jobs:
           steps.reuse.outputs.passed != 'true' &&
           steps.calibration.outcome == 'success' &&
           steps.scope.outputs.selected == 'false'
+        run: "true"
+      - name: Complete benchmark scope only [merge=${{ github.sha }}]
+        if: >-
+          steps.reuse.outputs.passed != 'true' &&
+          steps.scope.outputs.selected == 'false' &&
+          steps.scope.outputs.calibrate == 'false' &&
+          steps.compare-scope.outcome == 'success'
         run: "true"
       - uses: actions/upload-artifact@v5
         if: always() && steps.reuse.outputs.passed != 'true'
