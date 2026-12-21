@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:dev-codespaces-help-no-launch": {
-      "owner": "project-0329-codespaces-help-no-launch",
-      "key": "new:dev-codespaces-help-no-launch",
-      "operation": "create-draft-fix",
-      "expectedHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "baseHead": "90331178a5d8bb9d60251aa72941cf12a7adc1df",
-      "acquiredAt": "2026-12-21T03:31:14.300Z",
-      "leaseUntil": "2026-12-21T03:51:14.300Z"
-    }
-  }
+  "leases": {}
 }
