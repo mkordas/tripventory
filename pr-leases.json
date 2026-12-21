@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:nearby-state-evidence": {
+      "owner": "fix-0743-nearby-evidence",
+      "key": "new:nearby-state-evidence",
+      "operation": "create-draft-fix",
+      "expectedHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
+      "baseHead": "a291f2544bc35ceb56ae6cc34cd924a7fa291643",
+      "acquiredAt": "2026-12-21T06:46:22.561Z",
+      "leaseUntil": "2026-12-21T07:06:22.561Z"
+    }
+  }
 }
