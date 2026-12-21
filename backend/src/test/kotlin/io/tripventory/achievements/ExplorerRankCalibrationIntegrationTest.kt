@@ -174,11 +174,11 @@ class ExplorerRankCalibrationIntegrationTest {
     }
 
     @Test
-    fun `all 40 calibration fixtures match real PostGIS AchievementService resolution`() {
+    fun `all 41 calibration fixtures match real PostGIS AchievementService resolution`() {
         val fixtures = calibration["fixtures"]
-        assertEquals(40, fixtures.size())
-        assertEquals(40, fixtures.map { it["id"].asText() }.toSet().size)
-        assertEquals((0..20).toSet(), fixtures.map { it["expected"]["rank"]["stage"].asInt() }.toSet())
+        assertEquals(41, fixtures.size())
+        assertEquals(41, fixtures.mapTo(mutableSetOf()) { it["id"].asText() }.size)
+        assertEquals((0..20).toSet(), fixtures.mapTo(mutableSetOf()) { it["expected"]["rank"]["stage"].asInt() })
 
         for (fx in fixtures) {
             val id = fx["id"].asText()
@@ -257,7 +257,10 @@ class ExplorerRankCalibrationIntegrationTest {
             assertTrue(stages[i].minTp < stages[i + 1].minTp)
             val gap = stages[i + 1].minTp - stages[i].minTp
             assertEquals(gap, stages[i].gapToNext)
-            if (i > 0) assertTrue(gap >= stages[i - 1].gapToNext!!)
+            if (i > 0) {
+                val previous = stages[i - 1].gapToNext!!
+                assertTrue(gap >= previous && gap * 100 <= previous * 145)
+            }
         }
         assertNull(stages.last().gapToNext)
 
@@ -276,14 +279,14 @@ class ExplorerRankCalibrationIntegrationTest {
         }
         assertEquals("LIVING_ATLAS", rankFor(Int.MAX_VALUE).code)
 
-        // Dynamic revocation: removing the last UNESCO sight lowers TP and rank monotonically.
+        // Dynamic revocation: removing the last UNESCO sight reduces progress within First Steps.
         val witnessNode = calibration["fixtures"].first { it["id"].asText() == "local_road_weekend" }
         val full = toInputs(witnessNode["inputs"])
         val fullTp = achievementService.achievements(full).totalTp.total
         val reduced = full.copy(placeIds = full.placeIds.take(1).toSet())
         val reducedTp = achievementService.achievements(reduced).totalTp.total
         assertEquals(35, fullTp)
-        assertEquals(2, rankFor(fullTp).stage)
+        assertEquals(1, rankFor(fullTp).stage)
         assertEquals(35, reducedTp, "Removing 1 of 2 UNESCO sites still keeps UNESCO tier 1 (threshold 1)")
         val zeroSitesTp = achievementService.achievements(full.copy(placeIds = emptySet())).totalTp.total
         assertEquals(10, zeroSitesTp)
@@ -302,9 +305,14 @@ class ExplorerRankCalibrationIntegrationTest {
         assertEquals(30, total("first_type_confirmed"))
         assertEquals(75, total("first_trip_confirmed"))
         assertEquals(105, total("second_trip"))
-        assertEquals(2, rankFor(20).stage)
-        assertEquals(3, rankFor(75).stage)
-        assertEquals(55, rankFor(20).tpToNext)
+        assertEquals(1, rankFor(20).stage)
+        assertEquals(1, rankFor(75).stage)
+        assertEquals(80, rankFor(20).tpToNext)
+        assertEquals(2, rankFor(105).stage)
+        val second = toInputs(calibration["fixtures"].first { it["id"].asText() == "second_trip" }["inputs"])
+        val corrected = achievementService.achievements(second.copy(aircraftTypeIds = emptySet())).totalTp.total
+        assertEquals(85, corrected)
+        assertEquals(1, rankFor(corrected).stage)
     }
 
     @Test
@@ -312,7 +320,7 @@ class ExplorerRankCalibrationIntegrationTest {
         val growth = calibration["sensitivity"]["tpGrowth"]
         listOf("-50%", "-25%", "-10%", "+10%", "+25%", "+50%").forEach { key ->
             val pct = key.trimStart('+').trimEnd('%').toInt()
-            assertEquals(39, growth[key].size())
+            assertEquals(40, growth[key].size())
             growth[key].forEach { row ->
                 val base = row["baseTp"].asInt()
                 val expectedNew = (base * (100 + pct) + 50) / 100

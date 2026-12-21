@@ -32,7 +32,7 @@ CHECK_NO_RETRY=1 scripts/check.sh backend '*ExplorerRankCalibration*'
 CHECK_NO_RETRY=1 scripts/check.sh shared '*ExplorerRank*'
 ```
 
-Current revision: offline verification passed for all 40 scenarios. PostGIS and shared checks must be rerun on this revision.
+Current revision: offline verification passed for all 41 scenarios. PostGIS and shared checks must be rerun on this revision.
 
 ---
 
@@ -101,7 +101,7 @@ The manifest currently defines **`24` families** (`18` six-tier + `6` UNESCO one
 
 **Decision for TV-408.** Keep one canonical TP total. Adopt the proposed opening bands independently of the scoring decision. Test the balanced policy below before freezing the higher bands. A threshold adjustment alone cannot reverse two travellers' order. Changing the TP economy requires explicit approval and a separate implementation in the canonical calculator with matching receipts, corrections and exports. TV-409 must never apply a hidden multiplier.
 
-**Baseline.** For each of 40 synthetic histories, remove countries, sights, aircraft, airports and all aviation separately and rerun the resolver, including trophies. These are controlled attribution experiments. Holding sights fixed while removing country IDs isolates a scoring domain and does not model visit propagation. The comparison uses the same thresholds in every column. No real user data, route feasibility inference or population percentiles.
+**Baseline.** For each of 41 synthetic histories, remove countries, sights, aircraft, airports and all aviation separately and rerun the resolver, including trophies. These are controlled attribution experiments. Holding sights fixed while removing country IDs isolates a scoring domain and does not model visit propagation. The comparison uses the same thresholds in every column. No real user data, route feasibility inference or population percentiles.
 
 **Candidate.** Let G be the recomputed total with no aviation, A the difference from today's total, C distinct confirmed ISO entities and P distinct canonical sights in these sets. Merge mapped slugs and UNESCO references before counting. The candidate total is
 
@@ -111,29 +111,30 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 
 | Profile | Current TP / stage | Balanced TP / stage |
 |---|---:|---:|
-| `local_road_weekend` | 35 / 2 | 95 / 3 |
-| `ordinary_european_holiday` | 165 / 3 | 465 / 5 |
+| `local_road_weekend` | 35 / 1 | 95 / 1 |
+| `ordinary_european_holiday` | 165 / 2 | 465 / 4 |
 | `frequent_hub_flyer_transit` | 1,530 / 7 | 3,036 / 8 |
-| `non_flying_rail_road_explorer` | 1,590 / 7 | 4,590 / 9 |
+| `non_flying_rail_road_explorer` | 1,590 / 7 | 4,590 / 10 |
 | `unesco_city_specialist` | 2,790 / 8 | 10,300 / 12 |
-| `multi_continent_generalist` | 4,435 / 9 | 8,845 / 11 |
+| `multi_continent_generalist` | 4,435 / 10 | 8,845 / 12 |
 | `non_flight_overland_veteran` | 5,665 / 10 | 18,805 / 14 |
 | `island_territory_collector` | 14,965 / 13 | 12,820 / 13 |
-| `historical_vaulted_specialist` | 14,755 / 13 | 11,755 / 12 |
-| `rare_airport_aircraft_collector` | 22,615 / 15 | 11,447 / 12 |
+| `historical_vaulted_specialist` | 14,755 / 13 | 11,755 / 13 |
+| `rare_airport_aircraft_collector` | 22,615 / 15 | 11,447 / 13 |
 | `experienced_near_un_completion` | 43,050 / 18 | 44,605 / 18 |
 | `long_term_broad_collector` | 80,385 / 20 | 75,426 / 20 |
-| `first_flight_unknown_type` | 20 / 2 | 20 / 2 |
-| `beginner_5` | 165 / 3 | 305 / 4 |
-| `family_8` | 325 / 4 | 765 / 5 |
-| `holiday_15` | 510 / 5 | 1,540 / 7 |
+| `first_flight_unknown_type` | 20 / 1 | 20 / 1 |
+| `beginner_5` | 165 / 2 | 305 / 3 |
+| `family_8` | 325 / 3 | 765 / 5 |
+| `holiday_15` | 510 / 4 | 1,540 / 7 |
+| `city_breaks_20` | 700 / 5 | 2,310 / 8 |
 | `weekends_30` | 1,130 / 6 | 3,720 / 9 |
-| `europe_45` | 3,355 / 8 | 8,045 / 11 |
+| `europe_45` | 3,355 / 9 | 8,045 / 11 |
 | `backpacker_70` | 3,760 / 9 | 10,750 / 12 |
-| `advanced_100` | 5,975 / 10 | 15,803 / 13 |
+| `advanced_100` | 5,975 / 10 | 15,803 / 14 |
 | `independent_133` | 9,920 / 12 | 22,902 / 15 |
-| `collector_160` | 15,970 / 13 | 31,513 / 16 |
-| `collector_170` | 19,970 / 14 | 36,013 / 17 |
+| `collector_160` | 15,970 / 14 | 31,513 / 16 |
+| `collector_170` | 19,970 / 15 | 36,013 / 17 |
 | `un_193` | 41,370 / 18 | 60,052 / 20 |
 | `crew_60` | 7,045 / 11 | 7,726 / 11 |
 | `photographer_80` | 5,930 / 10 | 16,600 / 14 |
@@ -149,7 +150,7 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 
 **Finale.** Compare 60,000 alone, 60,000 with 100 UN members and five continents, and 60,000 with either that breadth or 500 UNESCO properties or 200 World Icons. The JSON uses positive country witnesses for a conservative continent lower bound. False means unproven, never a production exclusion. Check boundary cases at 59,999/60,000, 99/100, four/five continents, 499/500 UNESCO and 199/200 icons. Prefer TP alone under the standing contract. The extra gates can strand a traveller at full progress and would require an explicit rule change.
 
-**Coverage.** The 14 original cases below are supplemented by 26 profiles including empty, outbound, return, corrections via paired snapshots, occupation of every rank, specialists and matched histories without extreme airports or historic aircraft. The complete JSON includes six uniform shocks (±10%, ±25%, ±50%) for each non-duplicate baseline, 11 save/import transitions and all domain comparisons. The [first sessions contract](EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) uses the current TP policy. A two-airport first flight gets 20 TP and reaches II. A duplicate route earns no duplicate credit. A local weekend gets 35 TP and also reaches II.
+**Coverage.** The 14 original cases below are supplemented by 27 profiles including empty, outbound, return, corrections via paired snapshots, occupation of every rank, specialists and matched histories without extreme airports or historic aircraft. The complete JSON includes six uniform shocks (±10%, ±25%, ±50%) for each non-duplicate baseline, 11 save/import transitions and all domain comparisons. The [first sessions contract](EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) uses the current TP policy.
 
 
 ### Original 14 fixtures
@@ -158,25 +159,25 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 
 | # | Fixture ID | Countries (ISO-249) | Airports (Active / Closed*) | Aircraft | UNESCO / Icons / Nature | Entity TP (C / Ap / Ac) | Trophy TP | Total TP | Stage & Code | Progress | Gap to Next |
 |---:|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|
-| 1 | `first_record_entry` | 1 | 0 / 0 | 0 | 0 / 0 / 0 | 10 *(10 / 0 / 0)* | 0 | **10** | I `FIRST_STEPS` | 47.4% | 10 |
-| 2 | `local_road_weekend` | 1 | 0 / 0 | 0 | 2 / 2 / 0 | 10 *(10 / 0 / 0)* | 25 | **35** | II `WANDERER` | 27.3% | 40 |
-| 3 | `ordinary_european_holiday` | 4 | 3 / 0 | 2 | 5 / 8 / 1 | 90 *(40 / 30 / 20)* | 75 | **165** | III `TRAVELLER` | 85.7% | 15 |
-| 4 | `frequent_hub_flyer_transit` | 18 | 35 / 0 | 14 | 22 / 24 / 7 | 1,205 *(180 / 645 / 380)* | 325 | **1,530** | VII `VOYAGER` | 3.3% | 870 |
-| 5 | `non_flying_rail_road_explorer` | 25 | 0 / 0 | 0 | 46 / 40 / 12 | 1,265 *(1,265 / 0 / 0)* | 325 | **1,590** | VII `VOYAGER` | 10.0% | 810 |
-| 6 | `unesco_city_specialist` | 42 | 15 / 0 | 5 | 142 / 93 / 23 | 1,740 *(1,510 / 150 / 80)* | 1,050 | **2,790** | VIII `TRAILBLAZER` | 35.5% | 710 |
-| 7 | `multi_continent_generalist` | 55 | 65 / 0 | 22 | 83 / 73 / 26 | 3,285 *(845 / 1,805 / 635)* | 1,150 | **4,435** | IX `NAVIGATOR` | 62.3% | 565 |
-| 8 | `non_flight_overland_veteran` | 85 | 0 / 0 | 0 | 224 / 138 / 50 | 3,165 *(3,165 / 0 / 0)* | 2,500 | **5,665** | X `SEASONED_TRAVELLER` | 33.2% | 1,335 |
-| 9 | `island_territory_collector` | 40 | 38 / 0 | 16 | 19 / 15 / 20 | 13,865 *(6,745 / 6,425 / 695)* | 1,100 | **14,965** | XIII `WORLD_COLLECTOR` | 70.4% | 1,035 |
-| 10 | `historical_vaulted_specialist` | 40 | 65 / 4* | 45 | 76 / 50 / 18 | 12,555 *(2,685 / 2,850 / 7,020)* | 2,200 | **14,755** | XIII `WORLD_COLLECTOR` | 64.4% | 1,245 |
-| 11 | `rare_airport_aircraft_collector` | 40 | 90 / 0 | 50 | 34 / 36 / 16 | 19,615 *(1,785 / 12,655 / 5,175)* | 3,000 | **22,615** | XV `LEGENDARY_EXPLORER` | 52.3% | 2,385 |
-| 12 | `experienced_near_un_completion` | 192 | 170 / 0 | 42 | 205 / 142 / 50 | 37,750 *(16,880 / 18,075 / 2,795)* | 5,300 | **43,050** | XVIII `MYTHIC_EXPLORER` | 30.5% | 6,950 |
+| 1 | `first_record_entry` | 1 | 0 / 0 | 0 | 0 / 0 / 0 | 10 *(10 / 0 / 0)* | 0 | **10** | I `FIRST_STEPS` | 9.1% | 90 |
+| 2 | `local_road_weekend` | 1 | 0 / 0 | 0 | 2 / 2 / 0 | 10 *(10 / 0 / 0)* | 25 | **35** | I `FIRST_STEPS` | 34.3% | 65 |
+| 3 | `ordinary_european_holiday` | 4 | 3 / 0 | 2 | 5 / 8 / 1 | 90 *(40 / 30 / 20)* | 75 | **165** | II `WANDERER` | 46.4% | 75 |
+| 4 | `frequent_hub_flyer_transit` | 18 | 35 / 0 | 14 | 22 / 24 / 7 | 1,205 *(180 / 645 / 380)* | 325 | **1,530** | VII `VOYAGER` | 4.6% | 620 |
+| 5 | `non_flying_rail_road_explorer` | 25 | 0 / 0 | 0 | 46 / 40 / 12 | 1,265 *(1,265 / 0 / 0)* | 325 | **1,590** | VII `VOYAGER` | 13.8% | 560 |
+| 6 | `unesco_city_specialist` | 42 | 15 / 0 | 5 | 142 / 93 / 23 | 1,740 *(1,510 / 150 / 80)* | 1,050 | **2,790** | VIII `TRAILBLAZER` | 71.1% | 260 |
+| 7 | `multi_continent_generalist` | 55 | 65 / 0 | 22 | 83 / 73 / 26 | 3,285 *(845 / 1,805 / 635)* | 1,150 | **4,435** | X `SEASONED_TRAVELLER` | 7.9% | 1,565 |
+| 8 | `non_flight_overland_veteran` | 85 | 0 / 0 | 0 | 224 / 138 / 50 | 3,165 *(3,165 / 0 / 0)* | 2,500 | **5,665** | X `SEASONED_TRAVELLER` | 80.3% | 335 |
+| 9 | `island_territory_collector` | 40 | 38 / 0 | 16 | 19 / 15 / 20 | 13,865 *(6,745 / 6,425 / 695)* | 1,100 | **14,965** | XIII `WORLD_COLLECTOR` | 96.4% | 135 |
+| 10 | `historical_vaulted_specialist` | 40 | 65 / 4* | 45 | 76 / 50 / 18 | 12,555 *(2,685 / 2,850 / 7,020)* | 2,200 | **14,755** | XIII `WORLD_COLLECTOR` | 90.9% | 345 |
+| 11 | `rare_airport_aircraft_collector` | 40 | 90 / 0 | 50 | 34 / 36 / 16 | 19,615 *(1,785 / 12,655 / 5,175)* | 3,000 | **22,615** | XV `LEGENDARY_EXPLORER` | 49.4% | 2,885 |
+| 12 | `experienced_near_un_completion` | 192 | 170 / 0 | 42 | 205 / 142 / 50 | 37,750 *(16,880 / 18,075 / 2,795)* | 5,300 | **43,050** | XVIII `MYTHIC_EXPLORER` | 32.1% | 6,450 |
 | 13 | `long_term_broad_collector` | 210 | 230 / 0 | 62 | 524 / 221 / 117 | 66,285 *(24,840 / 34,950 / 6,495)* | 14,100 | **80,385** | XX `LIVING_ATLAS` | — | 0 |
-| 14 | `bulk_import_multi_band_jump` | 55 | 65 / 0 | 22 | 83 / 73 / 26 | 3,285 *(845 / 1,805 / 635)* | 1,150 | **4,435** | IX `NAVIGATOR` *(I → IX)* | 62.3% | 565 |
+| 14 | `bulk_import_multi_band_jump` | 55 | 65 / 0 | 22 | 83 / 73 / 26 | 3,285 *(845 / 1,805 / 635)* | 1,150 | **4,435** | X `SEASONED_TRAVELLER` *(I → X)* | 7.9% | 1,565 |
 
 \* All `4` closed vaulted airports (`IL-0021, KH-0003, VC-0001, MS-0001`) are passed in `airportIds`, yielding `0` entity TP and `0` `vaulted_time_traveller` progress under current resolver behavior. All `10` unresolved manifest families report `resolved = false` across every fixture.
 **Transit isolation verified:** `frequent_hub_flyer_transit` places `DOH, DXB, IST, SIN, AUH, HKG` in `airportIds` only; `QA, AE, TR, SG, HK` are excluded from `countryIds`.
 **Deduplication verified:** `ordinary_european_holiday` passes both `colosseum` and UNESCO ref `91`; PostGIS resolves both to one canonical UUID.
-**Original subset occupancy across stages 1–20** *(excluding `bulk_import_multi_band_jump`)*: I (1), II (1), III (1), VII (2), VIII (1), IX (1), X (1), XIII (2), XV (1), XVIII (1), XX (1).
+**Coverage across all 41 profiles** includes the empty journal and every one of the 20 stages. See `fixtureOccupancyByStage` for counts excluding the repeated import destination.
 
 ---
 
@@ -184,37 +185,41 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 
 All five chapters (`4 / 4 / 5 / 4 / 3`) and the owner-endorsed seven-stage finale (XIV–XX) are preserved unchanged. Every one of the `19` promotion gaps is strictly non-decreasing.
 
+**Pacing decision.** A first entry earns a title. The first promotion marks a growing collection. Previous gaps of 19 → 55 → 105 TP more than doubled the first hurdle. The revised gaps start at 99 → 140 → 190 → 260 TP. Each successive gap grows by at most 45%, checked across chapter boundaries too. This is a design constraint for this proposal, not measured traveller effort. The last two gaps are 9,500 and 10,500 TP.
+
+Check both policies on the same histories. KRK → FCO, its return and a confirmed A320 stay in I. The local weekend stays in I at 35 or 95 TP. Adding two confirmed countries and the Colosseum to the flight produces 75 TP today or 105 under discovery weighting. The next trip reaches II under both. A rare airport or an import can still cross bands immediately. Never suppress legitimate TP or delay a promotion based on session count.
+
 | Stage | Chapter | Code | EN Title | Provisional D Min | **Calibrated Min TP** | Inclusive Range | Gap to Next |
 |---:|---|---|---|---:|---:|---:|---:|
-| I | Discovery | `FIRST_STEPS` | First Steps | 1 | **1** | 1–19 | 19 |
-| II | Discovery | `WANDERER` | Wanderer | 50 | **20** | 20–74 | 55 |
-| III | Discovery | `TRAVELLER` | Traveller | 100 | **75** | 75–179 | 105 |
-| IV | Discovery | `ADVENTURER` | Adventurer | 200 | **180** | 180–399 | 220 |
-| V | Exploration | `EXPLORER` | Explorer | 400 | **400** | 400–799 | 400 |
-| VI | Exploration | `PATHFINDER` | Pathfinder | 700 | **800** | 800–1,499 | 700 |
-| VII | Exploration | `VOYAGER` | Voyager | 1,200 | **1,500** | 1,500–2,399 | 900 |
-| VIII | Exploration | `TRAILBLAZER` | Trailblazer | 1,800 | **2,400** | 2,400–3,499 | 1,100 |
-| IX | The Wider World | `NAVIGATOR` | Navigator | 3,000 | **3,500** | 3,500–4,999 | 1,500 |
-| X | The Wider World | `SEASONED_TRAVELLER` | Seasoned Traveller | 4,500 | **5,000** | 5,000–6,999 | 2,000 |
-| XI | The Wider World | `GLOBETROTTER` | Globetrotter | 7,000 | **7,000** | 7,000–9,499 | 2,500 |
-| XII | The Wider World | `HORIZON_CHASER` | Horizon Chaser | 10,000 | **9,500** | 9,500–12,499 | 3,000 |
-| XIII | The Wider World | `WORLD_COLLECTOR` | World Collector | 15,000 | **12,500** | 12,500–15,999 | 3,500 |
-| XIV | Legends *(endorsed)* | `GRAND_EXPLORER` | Grand Explorer | 22,000 | **16,000** | 16,000–19,999 | 4,000 |
-| XV | Legends *(endorsed)* | `LEGENDARY_EXPLORER` | Legendary Explorer | 30,000 | **20,000** | 20,000–24,999 | 5,000 |
-| XVI | Legends *(endorsed)* | `TRAVEL_LEGEND` | Travel Legend | 45,000 | **25,000** | 25,000–31,999 | 7,000 |
+| I | Discovery | `FIRST_STEPS` | First Steps | 1 | **1** | 1–99 | 99 |
+| II | Discovery | `WANDERER` | Wanderer | 50 | **100** | 100–239 | 140 |
+| III | Discovery | `TRAVELLER` | Traveller | 100 | **240** | 240–429 | 190 |
+| IV | Discovery | `ADVENTURER` | Adventurer | 200 | **430** | 430–689 | 260 |
+| V | Exploration | `EXPLORER` | Explorer | 400 | **690** | 690–1,039 | 350 |
+| VI | Exploration | `PATHFINDER` | Pathfinder | 700 | **1,040** | 1,040–1,499 | 460 |
+| VII | Exploration | `VOYAGER` | Voyager | 1,200 | **1,500** | 1,500–2,149 | 650 |
+| VIII | Exploration | `TRAILBLAZER` | Trailblazer | 1,800 | **2,150** | 2,150–3,049 | 900 |
+| IX | The Wider World | `NAVIGATOR` | Navigator | 3,000 | **3,050** | 3,050–4,299 | 1,250 |
+| X | The Wider World | `SEASONED_TRAVELLER` | Seasoned Traveller | 4,500 | **4,300** | 4,300–5,999 | 1,700 |
+| XI | The Wider World | `GLOBETROTTER` | Globetrotter | 7,000 | **6,000** | 6,000–8,299 | 2,300 |
+| XII | The Wider World | `HORIZON_CHASER` | Horizon Chaser | 10,000 | **8,300** | 8,300–11,299 | 3,000 |
+| XIII | The Wider World | `WORLD_COLLECTOR` | World Collector | 15,000 | **11,300** | 11,300–15,099 | 3,800 |
+| XIV | Legends *(endorsed)* | `GRAND_EXPLORER` | Grand Explorer | 22,000 | **15,100** | 15,100–19,799 | 4,700 |
+| XV | Legends *(endorsed)* | `LEGENDARY_EXPLORER` | Legendary Explorer | 30,000 | **19,800** | 19,800–25,499 | 5,700 |
+| XVI | Legends *(endorsed)* | `TRAVEL_LEGEND` | Travel Legend | 45,000 | **25,500** | 25,500–31,999 | 6,500 |
 | XVII | Legends *(endorsed)* | `LIVING_LEGEND` | Living Legend | 60,000 | **32,000** | 32,000–39,999 | 8,000 |
-| XVIII | Beyond Legend *(endorsed)* | `MYTHIC_EXPLORER` | Mythic Explorer | 75,000 | **40,000** | 40,000–49,999 | 10,000 |
-| XIX | Beyond Legend *(endorsed)* | `ETERNAL_VOYAGER` | Eternal Voyager | 90,000 | **50,000** | 50,000–59,999 | 10,000 |
+| XVIII | Beyond Legend *(endorsed)* | `MYTHIC_EXPLORER` | Mythic Explorer | 75,000 | **40,000** | 40,000–49,499 | 9,500 |
+| XIX | Beyond Legend *(endorsed)* | `ETERNAL_VOYAGER` | Eternal Voyager | 90,000 | **49,500** | 49,500–59,999 | 10,500 |
 | XX | Beyond Legend *(endorsed)* | `LIVING_ATLAS` | Living Atlas | 100,000 | **60,000** | 60,000+ | — |
 
 ### Why 60,000 TP (instead of provisional 100,000 TP)
 
-- **Early first promotion:** `1` country (`10 TP`, Stage I) plus `1`–`2` UNESCO sites (`+25 TP` Common trophy) hits **`35 TP` (Stage II)** on a single local weekend — no flight required.
+- **Early progression.** One Common country and two UNESCO sites total 35 TP (I). Two Common airports yield 20 TP (I), with 80 remaining to Wanderer. The two-trip example reaches 105 TP (II).
 - **Non-flight reach and mathematical ceiling:**
   - `non_flying_rail_road_explorer` (`25` countries, `0` flights) reaches **Stage VII `VOYAGER`** (`1,590 TP`).
   - `non_flight_overland_veteran` (`85` countries, `0` flights) reaches **Stage X `SEASONED_TRAVELLER`** (`5,665 TP`).
   - Absolute non-flight ceiling (all `249` ISO territories including uninhabited reserves + all `1,273` UNESCO sites + `250` World Icons + `179` nature sights): `54,425` entity TP + `21,600` trophy TP = **`76,025 TP`**. Provisional `100,000 TP` was **mathematically impossible without flights**.
-- **Bulk import multi-band jump:** `bulk_import_multi_band_jump` imports `multi_continent_generalist` onto `first_record_entry` (`+4,425 TP`, **Stage I → Stage IX**, `8` bands crossed). Per `EXPLORER_RANK_PROPOSAL.md`, the reveal presents the single final title (`Navigator`), never sequential animations.
+- **Bulk import multi-band jump:** `bulk_import_multi_band_jump` imports `multi_continent_generalist` onto `first_record_entry` (`+4,425 TP`, **Stage I → Stage X**, `9` bands crossed). Per `EXPLORER_RANK_PROPOSAL.md`, the reveal presents the single final title (`Seasoned Traveller`), never sequential animations.
 - **Plausible top-rank witness (`long_term_broad_collector`):** **`80,385 TP`** (`+20,385 TP` margin above `60,000 TP`) using `210` countries/territories (`182` UN + `28` non-UN; excludes uninhabited reserves `BV, HM, IO, UM, AQ, GS, TF` and the listed extreme/closed/active-war zones `KP, AF, SO, SS, YE, SY, LY, SD, TD, CF, UA, PS, EH, PN` — note that some travel-restricted/affected countries remain in the 182 UN set), `230` active `scheduled_service=yes` commercial airports (`40` C, `50` U, `55` R, `40` E, `35` L, `10` extremity-promoted Mythic), `62` commercial passenger aircraft (`1` retired classic `CONC`; zero cargo/military/prototypes), `524` UNESCO sites, `221` World Icons, and `117` nature sights. Even dropping `~20,000 TP` (e.g., fewer rare airports or territories) still clears Stage XX cleanly.
 
 ---
@@ -228,13 +233,13 @@ All five chapters (`4 / 4 / 5 / 4 / 3`) and the owner-endorsed seven-stage final
 | Fixture | Base TP (Stage) | +10% TP (Stage) | +25% TP (Stage) | +50% TP (Stage) |
 |---|---:|---:|---:|---:|
 | `first_record_entry` | 10 (I) | 11 (I) | 13 (I) | 15 (I) |
-| `local_road_weekend` | 35 (II) | 39 (II) | 44 (II) | 53 (II) |
-| `ordinary_european_holiday` | 165 (III) | 182 (IV) | 206 (IV) | 248 (IV) |
-| `frequent_hub_flyer_transit` | 1,530 (VII) | 1,683 (VII) | 1,913 (VII) | 2,295 (VII) |
-| `non_flying_rail_road_explorer` | 1,590 (VII) | 1,749 (VII) | 1,988 (VII) | 2,385 (VII) |
-| `unesco_city_specialist` | 2,790 (VIII) | 3,069 (VIII) | 3,488 (VIII) | 4,185 (IX) |
-| `multi_continent_generalist` | 4,435 (IX) | 4,879 (IX) | 5,544 (X) | 6,653 (X) |
-| `non_flight_overland_veteran` | 5,665 (X) | 6,232 (X) | 7,081 (XI) | 8,498 (XI) |
+| `local_road_weekend` | 35 (I) | 39 (I) | 44 (I) | 53 (I) |
+| `ordinary_european_holiday` | 165 (II) | 182 (II) | 206 (II) | 248 (III) |
+| `frequent_hub_flyer_transit` | 1,530 (VII) | 1,683 (VII) | 1,913 (VII) | 2,295 (VIII) |
+| `non_flying_rail_road_explorer` | 1,590 (VII) | 1,749 (VII) | 1,988 (VII) | 2,385 (VIII) |
+| `unesco_city_specialist` | 2,790 (VIII) | 3,069 (IX) | 3,488 (IX) | 4,185 (IX) |
+| `multi_continent_generalist` | 4,435 (X) | 4,879 (X) | 5,544 (X) | 6,653 (XI) |
+| `non_flight_overland_veteran` | 5,665 (X) | 6,232 (XI) | 7,081 (XI) | 8,498 (XII) |
 | `island_territory_collector` | 14,965 (XIII) | 16,462 (XIV) | 18,706 (XIV) | 22,448 (XV) |
 | `historical_vaulted_specialist` | 14,755 (XIII) | 16,231 (XIV) | 18,444 (XIV) | 22,133 (XV) |
 | `rare_airport_aircraft_collector` | 22,615 (XV) | 24,877 (XV) | 28,269 (XVI) | 33,923 (XVII) |

@@ -22,28 +22,28 @@ Natural everyday travel titles first, increasingly aspirational titles later. Th
 
 | Stage | Candidate code / EN | PL *(refined)* | Calibrated TP *(TV-410, pending TV-408)* | Provisional D Min | Distinct vector silhouette | EN title line |
 |---|---|---|---:|---:|---|---|
-| I | FIRST_STEPS / First Steps | Pierwsze kroki | 1–19 | 1 | single footprint and contour ring | Every journey starts somewhere. |
-| II | WANDERER / Wanderer | Wędrowiec | 20–74 | 50 | winding path | The road is calling. |
-| III | TRAVELLER / Traveller | Podróżnik | 75–179 | 100 | folded map and pin | A new page in your story. |
-| IV | ADVENTURER / Adventurer | Poszukiwacz przygód | 180–399 | 200 | mountain and rising sun | Adventure awaits. |
-| V | EXPLORER / Explorer | Odkrywca | 400–799 | 400 | four-point compass | The world opens up. |
-| VI | PATHFINDER / Pathfinder | Tropiciel szlaków | 800–1,499 | 700 | route through an arch | Find your own way. |
-| VII | VOYAGER / Voyager | Wędrowiec świata | 1,500–2,399 | 1,200 | sail-shaped route over horizon | New horizons await. |
-| VIII | TRAILBLAZER / Trailblazer | Pionier | 2,400–3,499 | 1,800 | branching route and north star | Make the journey your own. |
-| IX | NAVIGATOR / Navigator | Nawigator | 3,500–4,999 | 3,000 | sextant silhouette | Find your bearings. |
-| X | SEASONED_TRAVELLER / Seasoned Traveller | Doświadczony podróżnik | 5,000–6,999 | 4,500 | well-worn passport-shaped travel journal with route | Every journey adds experience. |
-| XI | GLOBETROTTER / Globetrotter | Obieżyświat | 7,000–9,499 | 7,000 | globe with sweeping route | The world has many chapters. |
-| XII | HORIZON_CHASER / Horizon Chaser | Łowca horyzontów | 9,500–12,499 | 10,000 | layered horizon and sun | There is always another horizon. |
-| XIII | WORLD_COLLECTOR / World Collector | Kolekcjoner świata | 12,500–15,999 | 15,000 | open atlas with three map markers | A world of memories. |
-| XIV | GRAND_EXPLORER / Grand Explorer | Wielki odkrywca | 16,000–19,999 | 22,000 | eight-point compass in an octagonal seal | Your atlas has come a long way. |
-| XV | LEGENDARY_EXPLORER / Legendary Explorer | Legendarny odkrywca | 20,000–24,999 | 30,000 | compass star with an open laurel wreath | A legendary chapter begins. |
-| XVI | TRAVEL_LEGEND / Travel Legend | Legenda podróży | 25,000–31,999 | 45,000 | globe in a radiant medallion | Every journey adds to the legend. |
+| I | FIRST_STEPS / First Steps | Pierwsze kroki | 1–99 | 1 | single footprint and contour ring | Every journey starts somewhere. |
+| II | WANDERER / Wanderer | Wędrowiec | 100–239 | 50 | winding path | The road is calling. |
+| III | TRAVELLER / Traveller | Podróżnik | 240–429 | 100 | folded map and pin | A new page in your story. |
+| IV | ADVENTURER / Adventurer | Poszukiwacz przygód | 430–689 | 200 | mountain and rising sun | Adventure awaits. |
+| V | EXPLORER / Explorer | Odkrywca | 690–1,039 | 400 | four-point compass | The world opens up. |
+| VI | PATHFINDER / Pathfinder | Tropiciel szlaków | 1,040–1,499 | 700 | route through an arch | Find your own way. |
+| VII | VOYAGER / Voyager | Wędrowiec świata | 1,500–2,149 | 1,200 | sail-shaped route over horizon | New horizons await. |
+| VIII | TRAILBLAZER / Trailblazer | Pionier | 2,150–3,049 | 1,800 | branching route and north star | Make the journey your own. |
+| IX | NAVIGATOR / Navigator | Nawigator | 3,050–4,299 | 3,000 | sextant silhouette | Find your bearings. |
+| X | SEASONED_TRAVELLER / Seasoned Traveller | Doświadczony podróżnik | 4,300–5,999 | 4,500 | well-worn passport-shaped travel journal with route | Every journey adds experience. |
+| XI | GLOBETROTTER / Globetrotter | Obieżyświat | 6,000–8,299 | 7,000 | globe with sweeping route | The world has many chapters. |
+| XII | HORIZON_CHASER / Horizon Chaser | Łowca horyzontów | 8,300–11,299 | 10,000 | layered horizon and sun | There is always another horizon. |
+| XIII | WORLD_COLLECTOR / World Collector | Kolekcjoner świata | 11,300–15,099 | 15,000 | open atlas with three map markers | A world of memories. |
+| XIV | GRAND_EXPLORER / Grand Explorer | Wielki odkrywca | 15,100–19,799 | 22,000 | eight-point compass in an octagonal seal | Your atlas has come a long way. |
+| XV | LEGENDARY_EXPLORER / Legendary Explorer | Legendarny odkrywca | 19,800–25,499 | 30,000 | compass star with an open laurel wreath | A legendary chapter begins. |
+| XVI | TRAVEL_LEGEND / Travel Legend | Legenda podróży | 25,500–31,999 | 45,000 | globe in a radiant medallion | Every journey adds to the legend. |
 | XVII | LIVING_LEGEND / Living Legend | Żywa legenda | 32,000–39,999 | 60,000 | globe with rising wings of map contours | The legend is still being written. |
-| XVIII | MYTHIC_EXPLORER / Mythic Explorer | Mityczny odkrywca | 40,000–49,999 | 75,000 | armillary sphere and constellation | Beyond the familiar horizons. |
-| XIX | ETERNAL_VOYAGER / Eternal Voyager | Wieczny wędrowiec | 50,000–59,999 | 90,000 | globe encircled by an infinity route | The journey never ends. |
+| XVIII | MYTHIC_EXPLORER / Mythic Explorer | Mityczny odkrywca | 40,000–49,499 | 75,000 | armillary sphere and constellation | Beyond the familiar horizons. |
+| XIX | ETERNAL_VOYAGER / Eternal Voyager | Wieczny wędrowiec | 49,500–59,999 | 90,000 | globe encircled by an infinity route | The journey never ends. |
 | XX | LIVING_ATLAS / Living Atlas | Żywy Atlas | 60,000+ | 100,000 | open atlas with celestial globe and north star | Your atlas is a living story. |
 
-Calibrated example: `4,435 TP` (`multi_continent_generalist`) = Navigator, `62.3%` through `[3,500, 5,000)`, `565 TP` to Seasoned Traveller. At `5,000 TP` the new band begins at `0%`. All `19` promotion gaps (`19 … 10,000`, strictly non-decreasing) are calibrated against real PostGIS catalogue data in [EXPLORER_RANK_CALIBRATION.md](EXPLORER_RANK_CALIBRATION.md), including non-flight collections (`non_flight_overland_veteran` Stage X; non-flight ceiling `76,025 TP`) and a plausible top-rank witness (`long_term_broad_collector` at `80,385 TP`). In bulk import show final rank, not sequential animations.
+Calibrated example: `4,435 TP` (`multi_continent_generalist`) = Seasoned Traveller, `7.9%` through `[4,300, 6,000)`, `1,565 TP` to Globetrotter. At `6,000 TP` the new band begins at `0%`. All `19` promotion gaps (`99 … 10,500`, non-decreasing) are documented in [EXPLORER_RANK_CALIBRATION.md](EXPLORER_RANK_CALIBRATION.md).
 
 ### Celestial Cartography — visual identity
 
@@ -122,7 +122,7 @@ Editorial longlist for owner selection (not new ranks): First Light, First Foots
 
 ## Calibration: what is known, what remains to prove
 
-Source: the branch's `backend/src/main/resources/catalogue/achievements.json` contains **`24` families** (`18` six-tier + `6` UNESCO one-shots). Their **formal manifest trophy ceiling** is `18 × 3,250 + 7,350 = 65,850 TP` (assuming every family resolves and reaches its final tier); it is not an achievable bound, not total TP, and excludes separate future awards. In the current resolver (`11` resolved sets, `14` resolved families, `10` unresolved families), the **achievable trophy ceiling is `28,100 TP`** (`29,350 TP` if the `4` closed vaulted matches in OurAirports `b025de8` were resolved — currently `0` due to null `current_iata_code` filtered by `JdbcAirportCatalog.findByIds` and `AirportSnapshotService.airportsByIds`; `islands_nature` caps at `179 < 250`). See [EXPLORER_RANK_CALIBRATION.md](EXPLORER_RANK_CALIBRATION.md) and [explorer-rank-calibration-fixtures.json](explorer-rank-calibration-fixtures.json) for the catalogue census, `40` calibration fixtures, non-flight ceiling (`76,025 TP`), and top-rank witness (`80,385 TP`). Declared closed set totals: UN `193`, ISO `249`, UNESCO `1,273` (`991` Cultural, `240` Natural, `42` Mixed), capitals `193`, World Icons `250`, Top Cities `250`, polar/hemisphere marks `6`, mega hubs `30`.
+Source: the branch's `backend/src/main/resources/catalogue/achievements.json` contains **`24` families** (`18` six-tier + `6` UNESCO one-shots). Their **formal manifest trophy ceiling** is `18 × 3,250 + 7,350 = 65,850 TP` (assuming every family resolves and reaches its final tier); it is not an achievable bound, not total TP, and excludes separate future awards. In the current resolver (`11` resolved sets, `14` resolved families, `10` unresolved families), the **achievable trophy ceiling is `28,100 TP`** (`29,350 TP` if the `4` closed vaulted matches in OurAirports `b025de8` were resolved — currently `0` due to null `current_iata_code` filtered by `JdbcAirportCatalog.findByIds` and `AirportSnapshotService.airportsByIds`; `islands_nature` caps at `179 < 250`). See [EXPLORER_RANK_CALIBRATION.md](EXPLORER_RANK_CALIBRATION.md) and [explorer-rank-calibration-fixtures.json](explorer-rank-calibration-fixtures.json) for the catalogue census, `41` calibration fixtures, non-flight ceiling (`76,025 TP`), and top-rank witness (`80,385 TP`). Declared closed set totals: UN `193`, ISO `249`, UNESCO `1,273` (`991` Cultural, `240` Natural, `42` Mixed), capitals `193`, World Icons `250`, Top Cities `250`, polar/hemisphere marks `6`, mega hubs `30`.
 
 Known family examples (conditional, not entire user score): 5/25/60/100/150/193 UN members yield 25/75/200/500/1,250/3,250 trophy TP respectively. UNESCO's 1/10/50/150/500/1,200 thresholds use the same cumulative amounts. Five qualifying rare airports imply at least 300 entity TP if distinct, independently TP-eligible and not already scored; the airport-rarity family at five members contributes 75 TP. Do not add overlapping families' member counts as entities. For a newly unlocked Common-through-Rare family, two new Rare entities plus all three unlocked tiers contribute 120 + 200 = 320; if only the Rare tier is newly unlocked, the incremental bonus is 125 (245 total delta under those assumptions).
 
@@ -141,7 +141,7 @@ Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arith
 | Extensive atlas | 150/120/100/70/30/6 | 6,6,5,5,4,4,3,3 | 39,000 | 10,400 | 49,400 | VIII | VII | X | XVI |
 | High-volume stress | 400/300/250/180/80/20 | 12 families at 6 | 105,500 | 39,000 | 144,500 | X | VIII | XII | XX |
 
-Edition D now proposes 1, 20 and 75 TP. Two Common airports reach II even when the aircraft is unknown. The earlier comparison table uses provisional thresholds only.
+Edition D proposes 1, 100 and 240 TP. The first saved route earns First Steps. In a Common-only flight log, ten distinct airports or nine and a confirmed aircraft type earn Wanderer. Return legs still enrich the map. The earlier comparison table uses provisional thresholds only.
 
 ### Required TV-410 calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
 
@@ -165,17 +165,19 @@ Use the existing saved-flight confirmation and Achievements header. One quiet li
 | Confirmed change | Visible result in Polish | Optional action |
 |---|---|---|
 | Empty journal | „Od czego zaczęła się Twoja podróż?” | Add a past flight, mark a visit or import. No empty progress meter. |
-| First Common country | „Polska otwiera Twój atlas · 10 TP do rangi Wędrowiec” | View the country. No need to fly. |
-| Local weekend, two Polish UNESCO sites | „2 miejsca UNESCO · Wędrowiec · 40 TP do rangi Podróżnik” | View both entries. The first tier pays once. |
-| KRK → FCO, unknown aircraft | „Pierwsza trasa w atlasie · 2 nowe lotniska · Wędrowiec” | Open route. Keep aircraft unknown and visits unconfirmed. |
+| First Common country | „Polska otwiera Twój atlas · 90 TP do rangi Wędrowiec” | View the country. No need to fly. |
+| Local weekend, two Polish UNESCO sites | „2 miejsca UNESCO · Pierwsze kroki · 65 TP do rangi Wędrowiec” | View both entries. The first tier pays once. |
+| KRK → FCO, unknown aircraft | „Pierwsza trasa w atlasie · 2 nowe lotniska · Pierwsze kroki” | Open route. Keep aircraft unknown and visits unconfirmed. |
 | FCO → KRK, same two airports | „Podróż w obie strony · Trasa zapisana” | Revisit the map. Show this only for an actual paired return. No zero-point warning. |
 | First confirmed A320 | „Airbus A320 w Twojej kolekcji · +10 TP” | Open the aircraft. Never ask the user to guess. |
-| Confirmed PL, IT and Colosseum | „Koloseum w Twoim atlasie · Podróżnik” | Open the sight. UNESCO 91 and Colosseum are one place. |
-| Second trip, KRK → BCN with ES and B738 confirmed | „Nowe lotnisko · Barcelona · +30 TP” | Expand the breakdown. Only 10 of the 30 TP come from BCN. |
+| Confirmed PL, IT and Colosseum | „Koloseum w Twoim atlasie · 25 TP do rangi Wędrowiec” | Open the sight. UNESCO 91 and Colosseum are one place. |
+| Second trip, KRK → BCN with ES and B738 confirmed | „Wędrowiec · Nowe lotnisko w kolekcji · Barcelona” | Expand the breakdown. Only 10 of the 30 TP come from BCN. |
 
 Use localized entity names, existing message/plural resources and seven locales. These are sample strings. Show the most personal verified fact first. If route pairing or a name is uncertain, fall back to the saved flight. Avoid an empty meter immediately after promotion by leading with the new title and exact remaining TP. The meter, if shown, starts at its true 0%. Never display 100% before promotion.
 
-- After one successful save or committed import, compare pre/post snapshots once. A jump I → IX reveals Navigator once and offers the summary. Retry, refresh, undo, correction, cancelled import, background sync and login never replay a celebration. At XX omit the next goal. Failed saves preserve the draft.
+Between ranks, surface the latest real change in the collection (a new route, first aircraft type, or next verified trophy milestone) in the same compact header. At a long gap, prioritize that nearer goal while keeping the exact rank gap accessible. No extra currency or intermediate titles. A first title is an introduction, not a promotion animation.
+
+- After one successful save or committed import, compare pre/post snapshots once. A jump I → X reveals Seasoned Traveller once and offers the summary. Retry, refresh, undo, correction, cancelled import, background sync and login never replay a celebration. At XX omit the next goal. Failed saves preserve the draft.
 - On return, let the user reopen their last confirmed route or place privately. When an existing what-if result is available, offer one dismissible idea from the user's history. Never suggest logging an unvisited place, taking an extra flight or filling unknown data for points.
 - Use one polite accessibility announcement, a static alternative for reduced motion, and wrapping at 200% text. No automatic sharing, countdowns, streak losses, variable rewards or unsolicited reminders. Users can skip the reveal and continue logging immediately.
 - Check empty → save → return → edit → undo and preview → commit → retry with keyboard and touch. Verify that users can explain their next goal and why a repeated route still matters. These are design hypotheses. No measured retention claim or new tracking.

@@ -62,23 +62,23 @@ STAGES = [
         "en": "First Steps", "pl": "Pierwsze kroki", "de": "Erste Schritte",
         "es": "Primeros pasos", "fr": "Premiers pas", "it": "Primi passi", "pt": "Primeiros passos",
     }),
-    (2, "Discovery", "WANDERER", 20, 50, {
+    (2, "Discovery", "WANDERER", 100, 50, {
         "en": "Wanderer", "pl": "Wędrowiec", "de": "Wanderer",
         "es": "Caminante", "fr": "Arpenteur", "it": "Viandante", "pt": "Caminhante",
     }),
-    (3, "Discovery", "TRAVELLER", 75, 100, {
+    (3, "Discovery", "TRAVELLER", 240, 100, {
         "en": "Traveller", "pl": "Podróżnik", "de": "Reisender",
         "es": "Viajero", "fr": "Voyageur", "it": "Viaggiatore", "pt": "Viajante",
     }),
-    (4, "Discovery", "ADVENTURER", 180, 200, {
+    (4, "Discovery", "ADVENTURER", 430, 200, {
         "en": "Adventurer", "pl": "Poszukiwacz przygód", "de": "Abenteurer",
         "es": "Aventurero", "fr": "Aventurier", "it": "Avventuriero", "pt": "Aventureiro",
     }),
-    (5, "Exploration", "EXPLORER", 400, 400, {
+    (5, "Exploration", "EXPLORER", 690, 400, {
         "en": "Explorer", "pl": "Odkrywca", "de": "Entdecker",
         "es": "Explorador", "fr": "Explorateur", "it": "Esploratore", "pt": "Explorador",
     }),
-    (6, "Exploration", "PATHFINDER", 800, 700, {
+    (6, "Exploration", "PATHFINDER", 1040, 700, {
         "en": "Pathfinder", "pl": "Tropiciel szlaków", "de": "Wegefinder",
         "es": "Abrecaminos", "fr": "Éclaireur", "it": "Apripista", "pt": "Desbravador",
     }),
@@ -87,43 +87,43 @@ STAGES = [
         "es": "Viajero de largo recorrido", "fr": "Grand voyageur",
         "it": "Viaggiatore di lungo corso", "pt": "Viajante de longo curso",
     }),
-    (8, "Exploration", "TRAILBLAZER", 2400, 1800, {
+    (8, "Exploration", "TRAILBLAZER", 2150, 1800, {
         "en": "Trailblazer", "pl": "Pionier", "de": "Wegbereiter",
         "es": "Pionero", "fr": "Pionnier", "it": "Pioniere", "pt": "Pioneiro",
     }),
-    (9, "The Wider World", "NAVIGATOR", 3500, 3000, {
+    (9, "The Wider World", "NAVIGATOR", 3050, 3000, {
         "en": "Navigator", "pl": "Nawigator", "de": "Navigator",
         "es": "Navegante", "fr": "Navigateur", "it": "Navigatore", "pt": "Navegador",
     }),
-    (10, "The Wider World", "SEASONED_TRAVELLER", 5000, 4500, {
+    (10, "The Wider World", "SEASONED_TRAVELLER", 4300, 4500, {
         "en": "Seasoned Traveller", "pl": "Doświadczony podróżnik", "de": "Erfahrener Reisender",
         "es": "Viajero experimentado", "fr": "Voyageur chevronné",
         "it": "Viaggiatore esperto", "pt": "Viajante experiente",
     }),
-    (11, "The Wider World", "GLOBETROTTER", 7000, 7000, {
+    (11, "The Wider World", "GLOBETROTTER", 6000, 7000, {
         "en": "Globetrotter", "pl": "Obieżyświat", "de": "Weltenbummler",
         "es": "Trotamundos", "fr": "Globe-trotteur", "it": "Giramondo", "pt": "Globetrotter",
     }),
-    (12, "The Wider World", "HORIZON_CHASER", 9500, 10000, {
+    (12, "The Wider World", "HORIZON_CHASER", 8300, 10000, {
         "en": "Horizon Chaser", "pl": "Łowca horyzontów", "de": "Horizontjäger",
         "es": "Cazador de horizontes", "fr": "Chasseur d’horizons",
         "it": "Cacciatore di orizzonti", "pt": "Caçador de horizontes",
     }),
-    (13, "The Wider World", "WORLD_COLLECTOR", 12500, 15000, {
+    (13, "The Wider World", "WORLD_COLLECTOR", 11300, 15000, {
         "en": "World Collector", "pl": "Kolekcjoner świata", "de": "Weltsammler",
         "es": "Coleccionista del mundo", "fr": "Collectionneur du monde",
         "it": "Collezionista del mondo", "pt": "Colecionador do mundo",
     }),
-    (14, "Legends", "GRAND_EXPLORER", 16000, 22000, {
+    (14, "Legends", "GRAND_EXPLORER", 15100, 22000, {
         "en": "Grand Explorer", "pl": "Wielki odkrywca", "de": "Großer Entdecker",
         "es": "Gran explorador", "fr": "Grand explorateur", "it": "Grande esploratore", "pt": "Grande explorador",
     }),
-    (15, "Legends", "LEGENDARY_EXPLORER", 20000, 30000, {
+    (15, "Legends", "LEGENDARY_EXPLORER", 19800, 30000, {
         "en": "Legendary Explorer", "pl": "Legendarny odkrywca", "de": "Legendärer Entdecker",
         "es": "Explorador legendario", "fr": "Explorateur légendaire",
         "it": "Esploratore leggendario", "pt": "Explorador lendário",
     }),
-    (16, "Legends", "TRAVEL_LEGEND", 25000, 45000, {
+    (16, "Legends", "TRAVEL_LEGEND", 25500, 45000, {
         "en": "Travel Legend", "pl": "Legenda podróży", "de": "Reiselegende",
         "es": "Leyenda de los viajes", "fr": "Légende du voyage",
         "it": "Leggenda dei viaggi", "pt": "Lenda das viagens",
@@ -137,7 +137,7 @@ STAGES = [
         "es": "Explorador mítico", "fr": "Explorateur mythique",
         "it": "Esploratore mitico", "pt": "Explorador mítico",
     }),
-    (19, "Beyond Legend", "ETERNAL_VOYAGER", 50000, 90000, {
+    (19, "Beyond Legend", "ETERNAL_VOYAGER", 49500, 90000, {
         "en": "Eternal Voyager", "pl": "Wieczny wędrowiec", "de": "Ewiger Weltreisender",
         "es": "Viajero eterno", "fr": "Voyageur éternel", "it": "Viaggiatore eterno", "pt": "Viajante eterno",
     }),
@@ -917,11 +917,11 @@ def build_fixtures(cat_data: dict, oa_data: dict) -> list[dict]:
         "unescoRefs": [],
     })
 
-    # 2. local_road_weekend (35 TP -> Stage II)
+    # 2. local_road_weekend (35 TP -> Stage I)
     fixtures_spec.append({
         "id": "local_road_weekend",
         "label": "Local road weekend",
-        "notes": "Poland plus two Polish cultural UNESCO properties (Kraków Historic Centre 29, Wieliczka & Bochnia 32). Reaches Stage II (35 TP).",
+        "notes": "Poland plus two Polish cultural UNESCO properties (Kraków Historic Centre 29, Wieliczka & Bochnia 32). Progress within Stage I (35 TP).",
         "countries": ["PL"],
         "airports": [],
         "closedVaultedAirports": [],
@@ -930,7 +930,7 @@ def build_fixtures(cat_data: dict, oa_data: dict) -> list[dict]:
         "unescoRefs": ["29", "32"],
     })
 
-    # 3. ordinary_european_holiday (Stage III Traveller)
+    # 3. ordinary_european_holiday (Stage II Wanderer)
     f3_c = ["PL", "IT", "FR", "VA"]
     f3_u = ["29", "32", "91", "286", "600"]
     f3_s = ["colosseum", "eiffel-tower", "notre-dame-paris", "trevi-fountain", "louvre", "sicily"]
@@ -1012,7 +1012,7 @@ def build_fixtures(cat_data: dict, oa_data: dict) -> list[dict]:
         "unescoRefs": f6_u,
     })
 
-    # 7. multi_continent_generalist (Stage IX-X)
+    # 7. multi_continent_generalist (Stage X)
     f7_c = sorted(set(
         ["PL", "DE", "FR", "IT", "ES", "AT", "CZ", "CH", "NL", "BE", "PT", "GR", "HR", "GB", "IE", "SE", "NO", "DK", "FI", "IS", "HU", "RO", "BG", "SI", "SK", "MT", "CY", "LU"]
         + ["US", "CA", "MX", "CR", "PE", "BR", "AR", "CL"]
@@ -1047,7 +1047,7 @@ def build_fixtures(cat_data: dict, oa_data: dict) -> list[dict]:
         "unescoRefs": f7_u,
     })
 
-    # 8. non_flight_overland_veteran (0 airports, 0 aircraft -> Stage XII-XIII)
+    # 8. non_flight_overland_veteran (0 airports, 0 aircraft -> Stage X)
     f8_c = sorted(set(
         europe_core
         + ["TR", "GE", "AM", "AZ", "KZ", "UZ", "KG", "MN", "CN", "VN", "LA", "KH", "TH", "MY", "SG", "IN", "NP", "MA", "TN", "EG", "JO", "OM", "AE", "SA", "US", "CA", "MX", "GT", "BZ", "HN", "NI", "CR", "PA", "CO", "EC", "PE", "BO", "CL", "AR", "UY", "BR", "PY", "ZA"]
@@ -1492,6 +1492,7 @@ def extra_profiles(cat, airports, base):
     # Country breadth, airport count, type count, curated visits and UNESCO evidence.
     for key, n, hubs, types, icons, refs in [
         ("beginner_5", 5, 3, 1, 2, 1), ("family_8", 8, 6, 3, 4, 4), ("holiday_15", 15, 10, 4, 8, 8),
+        ("city_breaks_20", 20, 20, 5, 15, 15),
         ("weekends_30", 30, 25, 6, 22, 24), ("europe_45", 45, 28, 8, 42, 55),
         ("backpacker_70", 70, 24, 6, 60, 75), ("advanced_100", 100, 80, 12, 85, 100),
         ("independent_133", 133, 115, 16, 110, 150), ("collector_160", 160, 140, 16, 130, 195),
@@ -1578,7 +1579,7 @@ def starter_journeys(fixtures):
         ("first_flight_unknown_type", "first_type_confirmed", "edit"),
         ("first_type_confirmed", "first_trip_confirmed", "save"),
         ("first_trip_confirmed", "second_trip", "save"),
-        ("first_trip_confirmed", "first_type_confirmed", "correction"),
+        ("second_trip", "first_trip_confirmed", "correction"),
         ("first_record_entry", "bulk_import_multi_band_jump", "import"),
         ("bulk_import_multi_band_jump", "bulk_import_multi_band_jump", "replay"),
         ("broad_no_mythic_or_fleet", "long_term_broad_collector", "import"),
@@ -1589,6 +1590,8 @@ def starter_journeys(fixtures):
         promoted = final["stage"] > old["rank"]["stage"]
         if action in ("replay", "correction") or delta < 0:
             feedback = "quiet"
+        elif old["rank"]["stage"] == 0 and final["stage"] == 1:
+            feedback = "first_title"
         elif promoted:
             feedback = "final_title"
         elif delta > 0:
@@ -1609,6 +1612,13 @@ def verify_balance(data, errors):
     if not (score("empty_log") == 0 and score("first_flight_unknown_type") == score("return_same_airports") == 20
             and score("first_type_confirmed") == 30 and score("local_road_weekend", "current") == 35):
         errors.append("Starter, duplicate or local progress regression")
+    for variant in ("current", "balanced"):
+        for key in ("first_record_entry", "first_flight_unknown_type", "first_type_confirmed",
+                    "return_same_airports", "local_road_weekend"):
+            if rows[key][variant]["stage"] != 1:
+                errors.append(f"{key}: preserve First Steps under {variant}")
+        if rows["second_trip"][variant]["stage"] != 2:
+            errors.append(f"Expected Wanderer by the second confirmed example under {variant}")
     if not (score("non_flight_overland_veteran") > score("rare_airport_aircraft_collector")
             and score("broad_regular_only") >= score("broad_no_aviation") >= 60000):
         errors.append("Discovery balance or top-rank reach regression")
@@ -1840,8 +1850,8 @@ def verify(oa_dir: pathlib.Path | None) -> int:
         print(f"MISSING {OUT_JSON}", file=sys.stderr)
         return 1
     data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-    if len(data["fixtures"]) != 40:
-        return calibration_error("Expected 40 scenarios")
+    if len(data["fixtures"]) != 41:
+        return calibration_error("Expected 41 scenarios")
     if data.get("explorerRankFlagEnabled") is not False:
         errors.append("explorerRankFlagEnabled must remain false")
 
@@ -1859,6 +1869,10 @@ def verify(oa_dir: pathlib.Path | None) -> int:
     if minima != sorted(set(minima)) or minima[0] != 1:
         errors.append(f"Minima not strictly ascending starting at 1: {minima}")
     gaps = [minima[i + 1] - minima[i] for i in range(19)]
+    # Limit abrupt increases in effort throughout the ladder, including chapter transitions.
+    for index, (previous, following) in enumerate(zip(gaps, gaps[1:]), start=2):
+        if following * 100 > previous * 145:
+            errors.append(f"Stage {index} gap grows by more than 45%")
     if gaps != sorted(gaps):
         errors.append(f"Promotion gaps not non-decreasing: {gaps}")
     for i, s in enumerate(stages):
@@ -1890,7 +1904,7 @@ def verify(oa_dir: pathlib.Path | None) -> int:
     else:
         verify_balance(data, errors)
     journeys = starter_journeys(fixtures)
-    if journeys != data.get("starterJourneys") or [r["reveals"] for r in journeys] != [1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1]:
+    if journeys != data.get("starterJourneys") or [r["reveals"] for r in journeys] != [0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1]:
         errors.append("Unexpected first-use, correction or replay feedback")
     for stage in stages[1:]:
         before = stage_for_tp(stage["minTp"] - 1)
