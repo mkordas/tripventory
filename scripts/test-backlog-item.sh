@@ -802,10 +802,10 @@ echo "status rule tests passed"
 # A delivery prerequisite opens the research lanes; incomplete lane coverage does not reopen it.
 cat >>"$rules/backlog.md" <<'EOT'
 ### TV-210 - Airport research fixture
-**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-fixture
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-fixture, file/airport-knowledge-identities
 - **Run:** source-research · Needs: web-research · Why: independently finds official sources.
 ### TV-211 - Later airport research fixture
-**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-later
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-later, file/airport-knowledge-identities
 - **Run:** source-research · Needs: web-research · Why: independently finds official sources.
 EOT
 research_ready() {
@@ -850,4 +850,13 @@ if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain 
 grep -Fq 'web-research' "$rules/out"
 research_metadata web-research >"$rules/out"
 grep -Fq 'claude-sonnet-5-5' "$rules/out"
+rm -f "$rules/status/TV-211.md"
+wave="$(research_route web-research claude-sonnet-5-5)"
+[[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }
+if BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="TV-210 - Airport research fixture" \
+    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=claude-sonnet-5-5 \
+    bash "$root/scripts/backlog-item.sh" --claimable TV-211 >"$rules/out" 2>&1; then
+  echo "FAIL shared identity lane allowed a second claim"; exit 1
+fi
+grep -Fq "busy write lane" "$rules/out"
 echo "airport research dependency tests passed"
