@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:516": {
-      "owner": "dot-polish-20261221T061100Z-516",
-      "key": "pr:516",
-      "operation": "verify-real-gpx-chooser-and-localized-empty-states",
-      "expectedHead": "bdb08d80428cbfe497e2a3f80ff3a3cc02b510c4",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T06:13:14.709Z",
-      "leaseUntil": "2026-12-21T06:33:14.709Z"
-    }
-  }
+  "leases": {}
 }
