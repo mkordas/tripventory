@@ -42,6 +42,20 @@ class PlaceArtShellTest(unittest.TestCase):
             self.assertTrue((root / "gradle-started").exists())
 
     def test_build_configuration_edits_invalidate_the_cached_classpath(self):
+        self.assert_cache_tracks_config_changes()
+
+    def test_stock_macos_hash_tool_can_read_and_invalidate_cache(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)
+            for name in ("awk", "bash", "dirname", "git", "mkdir", "shasum"):
+                command = shutil.which(name)
+                if command is None:
+                    self.skipTest(f"Restricted PATH fixture requires {name}")
+                (path / name).symlink_to(command)
+            self.assertIsNone(shutil.which("sha256sum", path=work))
+            self.assert_cache_tracks_config_changes(path_override=work)
+
+    def assert_cache_tracks_config_changes(self, path_override=None):
         launcher = Path(__file__).resolve().parents[1] / "place-art.sh"
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
@@ -69,10 +83,14 @@ class PlaceArtShellTest(unittest.TestCase):
                  "commit", "-qm", "fixture"], cwd=root, check=True,
             )
 
+            env = dict(os.environ, TRIPVENTORY_VERIFY_MODE="", PLACE_ART_REBUILD="0")
+            if path_override is not None:
+                env["PATH"] = path_override
+
             def builds():
                 subprocess.run(
                     ["bash", "scripts/place-art.sh", "validate", "--shard", "golden"],
-                    cwd=root, env=dict(os.environ, TRIPVENTORY_VERIFY_MODE="", PLACE_ART_REBUILD="0"),
+                    cwd=root, env=env,
                     capture_output=True, text=True, check=True,
                 )
                 return (root / "build-count").read_text().splitlines().count("build")

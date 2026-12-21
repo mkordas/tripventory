@@ -67,6 +67,16 @@ JAVA_BIN_FILE="$CACHE_DIR/java-bin.txt"
 STAMP_FILE="$CACHE_DIR/inputs.stamp"
 CLASSES_DIR="$ROOT_DIR/composeApp/build/classes/kotlin/jvm/main"
 
+# GNU coreutils are not required on a stock Mac developer machine.
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256_command=(sha256sum)
+elif command -v shasum >/dev/null 2>&1; then
+  sha256_command=(shasum -a 256)
+else
+  printf '%s\n' 'Cannot check the place-art cache: install sha256sum or shasum.' >&2
+  exit 2
+fi
+
 compute_stamp() {
   local head status_hash
   head="$(git rev-parse HEAD 2>/dev/null || echo nogit)"
@@ -92,10 +102,10 @@ compute_stamp() {
           IFS= read -r -d '' _orig || true
         fi
         if [[ -f "$file" ]]; then
-          sha256sum "$file"
+          "${sha256_command[@]}" < "$file"
         fi
       done
-  } | sha256sum | awk '{print $1}')"
+  } | "${sha256_command[@]}" | awk '{print $1}')"
   printf '%s:%s\n' "$head" "$status_hash"
 }
 
