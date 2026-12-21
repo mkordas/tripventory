@@ -38,10 +38,12 @@ import io.tripventory.shared.experience.admissionFit
 /** On-demand planning; no live weather or booking availability is implied. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScore?, currentMonth: Int, exploreStore: ExploreStateStore?) {
+internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScore?, currentMonth: Int, exploreStore: ExploreStateStore?,
+    optimizing: Boolean, onToggleOptimizer: () -> Unit,
+) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    var optimizing by remember(guide.attractionId) { mutableStateOf(false) }
+
     var selectedMonth by remember(guide.attractionId, currentMonth) { mutableStateOf(currentMonth) }
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
@@ -59,26 +61,26 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         stale = false, factors = variant.factors, variants = emptyList(),
     )
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ExperienceDisclosure(strings.text(UiTextExperience.OPTIMIZER), io.tripventory.compose.StatIcons.CalendarMonth, optimizing, "experience-optimizer-toggle") {
             if (optimizing) focus.clearFocus(force = true)
-            optimizing = !optimizing
+            onToggleOptimizer()
         }
-        if (optimizing) {
-            if (guide.variants.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = selectedVariant == null, onClick = { selectedVariant = null },
-                        label = { Text(strings.text(UiTextExperience.TITLE)) }, modifier = Modifier.heightIn(min = 48.dp))
-                    guide.variants.forEach { variant ->
-                        FilterChip(
-                            selected = selectedVariant == variant.variantId,
-                            onClick = { selectedVariant = variant.variantId },
-                            label = { Text(strings.text(UiTextExperience.variantKey(variant.kind))) },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        )
-                    }
+        if ((optimizing || fitting) && guide.variants.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = selectedVariant == null, onClick = { selectedVariant = null },
+                    label = { Text(strings.text(UiTextExperience.TITLE)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("experience-variant-default"))
+                guide.variants.forEach { variant ->
+                    FilterChip(
+                        selected = selectedVariant == variant.variantId,
+                        onClick = { selectedVariant = variant.variantId },
+                        label = { Text(strings.text(UiTextExperience.variantKey(variant.kind))) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("experience-variant-${variant.variantId}"),
+                    )
                 }
             }
+        }
+        if (optimizing) {
             val plan = scoped.optimizeVisit(selectedMonth)
             ExperienceSeasonChart(scoped, selectedMonth) { selectedMonth = it }
             Text(strings.text(UiTextExperience.timingKey(plan.timing)), style = MaterialTheme.typography.titleSmall)
@@ -97,7 +99,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         }
         if (fitting) {
             if (interests.isEmpty()) Text(strings.text(UiTextExperience.PERSONAL_FIT_EMPTY), style = MaterialTheme.typography.bodySmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TravelerInterestPreset.entries.forEach { preset ->
                     FilterChip(
                         selected = preset in interests,
@@ -128,7 +130,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             }
 
             Text(strings.text(UiTextExperience.AVAILABLE_TIME), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(60, 120, 240).forEach { minutes ->
                     FilterChip(
                         selected = timeBudget == minutes,

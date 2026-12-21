@@ -61,6 +61,7 @@ internal fun PlaceActions(
     onRetryConflict: (String) -> Unit,
     onDiscardConflict: (String) -> Unit,
     modifier: Modifier = Modifier,
+    primary: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -91,6 +92,7 @@ internal fun PlaceActions(
             ActionButton(
                 text = beenLabel,
                 selected = beenKnown,
+            primary = detailed,
                 icon = if (beenKnown) StatIcons.CheckCircle else StatIcons.Place,
                 activeColor = TripventorySemanticColors.success,
                 enabled = enabled,
@@ -221,7 +223,13 @@ private fun ActionButton(
     }
     val padding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
     val shape = RoundedCornerShape(12.dp)
-    if (selected) {
+    if (primary && !selected) {
+        androidx.compose.material3.Button(
+            onClick = onClick, enabled = enabled, shape = shape,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            modifier = buttonModifier, content = label,
+        )
+    } else if (selected) {
         FilledTonalButton(
             onClick = onClick,
             enabled = enabled,

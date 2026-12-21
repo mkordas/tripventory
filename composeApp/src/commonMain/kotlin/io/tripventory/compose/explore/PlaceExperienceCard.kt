@@ -119,6 +119,7 @@ internal fun PlaceExperienceCard(
     var showNotes by remember(guide.attractionId) { mutableStateOf(false) }
 
     val freshProfile = !guide.stale
+    var optimizing by remember(guide.attractionId) { mutableStateOf(false) }
     val allFactors = guide.freshFactors()
     val shownFactors = visibleExperienceFactors(guide, showAllFactors)
     val sources = remember(guide) {
@@ -161,7 +162,7 @@ internal fun PlaceExperienceCard(
         trailing = detourChip,
     ) {
         if (freshProfile) {
-            ExperienceSeasonChart(guide)
+            if (!optimizing) ExperienceSeasonChart(guide)
             guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
             ExperienceHourWindowChart(allFactors)
             if (guide.typicalDuration != null || guide.reliability != null) {
@@ -255,7 +256,7 @@ internal fun PlaceExperienceCard(
             }
         }
 
-        ExperiencePlanningTools(guide, score, currentMonth, exploreStore)
+        ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
 
         if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
             ExperienceDisclosure(strings.text(UiTextExperience.LOCAL_NOTES), StatIcons.Info, showNotes, "place-experience-notes-toggle") {
@@ -322,7 +323,6 @@ private fun ExperienceMetaChip(
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
         modifier = Modifier.testTag(tag),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -364,7 +364,12 @@ internal fun sourceDisplayLabel(url: String): String {
 private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
     if (factors.isEmpty()) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
-        val columns = if (maxWidth >= 640.dp) 2 else 1
+        val columns = when {
+            factors.size == 1 -> 1
+            maxWidth >= 864.dp && factors.size == 3 -> 3
+            maxWidth >= 640.dp -> 2
+            else -> 1
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             factors.chunked(columns).forEach { line ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -373,7 +378,6 @@ private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: Ui
                             Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceContainer,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                         ) {
                             androidx.compose.foundation.layout.Box(Modifier.padding(10.dp)) { ExperienceFactorRow(factor, strings) }
                         }
@@ -403,7 +407,6 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
         Surface(
             shape = RoundedCornerShape(6.dp),
             color = accent.copy(alpha = 0.16f),
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
             modifier = Modifier.padding(top = 2.dp),
         ) {
             Column(Modifier.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -412,20 +415,15 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     factorLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
                 )
                 Text(
-                    severityLabel,
+                    strings.text(UiTextExperience.SEVERITY_PREFIX, severityLabel),
                     style = MaterialTheme.typography.labelSmall,
                     color = accent,
                 )

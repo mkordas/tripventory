@@ -129,7 +129,7 @@ internal fun ExperienceSeasonChart(guide: ExperienceGuideDto, selected: Int? = n
                                     }
                                 }
                                 if (onSelect == null) Surface(modifier = tile, shape = shape, color = bg, border = border, content = content)
-                                else Surface(onClick = { onSelect(month) }, modifier = tile, shape = shape, color = bg, border = border, content = content)
+                                else Surface(selected = highlighted, onClick = { onSelect(month) }, modifier = tile, shape = shape, color = bg, border = border, content = content)
                             }
                         }
                     }
@@ -254,7 +254,7 @@ internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, onSe
                                 val chosen = selected == month
                                 val tint = if (chosen) MaterialTheme.colorScheme.primary else TripventorySemanticColors.success
                                 Surface(
-                                    onClick = { onSelect(month) },
+                                    selected = chosen, onClick = { onSelect(month) },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("experience-month-$month"),
                                     shape = RoundedCornerShape(8.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHighest,

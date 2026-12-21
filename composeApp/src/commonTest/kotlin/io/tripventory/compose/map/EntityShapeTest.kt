@@ -10,6 +10,21 @@ import kotlin.test.assertTrue
 
 class EntityShapeTest {
     @Test
+    fun `a local official component preserves city scale without borrowing the art marker`() {
+        val primary = GeoPointDto(41.8902, 12.4922)
+        val shape = EntityShape.of(EntityGeometryDto(
+            points = listOf(primary), components = listOf(GeoPointDto(41.90, 12.48)),
+        ))
+        assertNull(shape.singleLandmarkAnchor())
+        assertEquals(shape.points.single(), shape.localAnchor())
+        for ((w, h) in listOf(318f to 196f, 434f to 248f)) {
+            val view = shape.fitViewport(w, h, attractionContext = true)
+            assertFits(shape, view, w, h)
+            assertTrue(view.zoom > 400f)
+        }
+    }
+
+    @Test
     fun `curated Taj Mahal and nearby official component use a single landmark anchor`() {
         val shape = EntityShape.of(EntityGeometryDto(
             points = listOf(GeoPointDto(27.1751, 78.0421)),

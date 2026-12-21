@@ -64,20 +64,27 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
         (it.minOf { point -> point.longitude } + it.maxOf { point -> point.longitude }) / 2
     }
 
-    /**
-     * Keep a regional minimum span for attraction maps even when the shape is too complex
-     * for a single signature-art marker. Larger serial sites retain their full extent.
-     */
+    // Compact sites get local context even when a separate official point prevents a single art glyph.
+    fun localAnchor(): UnwrappedPoint? {
+        val primary = points.firstOrNull() ?: return singleLandmarkAnchor()
+        return primary.takeIf {
+            points.size == 1 && components.size <= 1 && all.all { vertex ->
+                kotlin.math.abs(vertex.latitude - primary.latitude) <= 0.06 &&
+                    kotlin.math.abs(vertex.longitude - primary.longitude) <= 0.09
+            }
+        }
+    }
+
     fun fitViewport(width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false): FlightRouteViewport {
         if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
         val minLat = all.minOf { it.latitude }
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
-        val local = attractionContext && singleLandmarkAnchor() != null
-        val close = local && closeLinks
-        val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.36 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
-        val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.6 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
+        val local = attractionContext && localAnchor() != null
+        val close = local && (closeLinks || singleLandmarkAnchor() == null)
+        val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
+        val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
         val cLat = (minLat + maxLat) / 2
         val cLon = (minLon + maxLon) / 2
         val corners = listOf(cLon - halfLon, cLon + halfLon).flatMap { lon ->
@@ -152,7 +159,7 @@ internal fun EntityGeometryMap(
     val attractionContext = shape.all.isNotEmpty() && (placeLabel != null || !artKey.isNullOrBlank())
     val contextCenterLon = shape.centerLongitude.takeIf { attractionContext }
     // Eligibility for a single art glyph is intentionally narrower than geographic context.
-    val landmarkAnchor = shape.singleLandmarkAnchor().takeIf { attractionContext }
+    val landmarkAnchor = shape.localAnchor().takeIf { attractionContext }
     val linked = remember(links, landmarkAnchor) {
         if (landmarkAnchor == null) emptyList() else links.mapNotNull { ref ->
             val p = ref.mapPoint ?: return@mapNotNull null
@@ -175,7 +182,7 @@ internal fun EntityGeometryMap(
             }.getOrNull().orEmpty()
         }
     }
-    val markerPoint = landmarkAnchor.takeIf { !artKey.isNullOrBlank() }
+    val markerPoint = shape.singleLandmarkAnchor()?.takeIf { attractionContext }?.takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
@@ -200,7 +207,7 @@ internal fun EntityGeometryMap(
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = if (dark) Color(0xFFE0EDF5) else Color(0xFF24384E))
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.42f).coerceIn(168.dp, 208.dp)
+        val height = if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.6f).coerceIn(196.dp, 240.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -276,19 +283,16 @@ internal fun EntityGeometryMap(
                                     }
                                 }
                             }
-                            // Geographic graticule gives inland detail maps reference lines even
-                            // when no coastline or boundary intersects the viewport.
-                            val step = if (closeLinks) 0.05 else 0.25
-                            val grid = ink.copy(alpha = 0.105f)
-                            for (i in -12..12) {
-                                val meridian = (kotlin.math.round(lon / step) + i) * step
-                                val parallel = (kotlin.math.round(lat / step) + i) * step
-                                if (parallel in -90.0..90.0) {
-                                    drawLine(grid, screen(lon - 40, parallel), screen(lon + 40, parallel), 0.8.dp.toPx())
+                            // Use the scale of the projected parallel for distance guides, never synthetic terrain.
+                            if (kmPerDegree > 1.0) {
+                                val unit = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
+                                val interval = listOf(1, 2, 5, 10, 20, 50).firstOrNull { it * unit >= 40.dp.toPx() }
+                                if (interval != null) {
+                                    for (i in 1..3) drawCircle(
+                                        ink.copy(alpha = 0.12f), unit * interval * i, center,
+                                        style = Stroke(width = 1.dp.toPx()),
+                                    )
                                 }
-                                val bottom = (lat - step * 6).coerceAtLeast(-90.0)
-                                val top = (lat + step * 6).coerceAtMost(90.0)
-                                drawLine(grid, screen(meridian, bottom), screen(meridian, top), 0.8.dp.toPx())
                             }
                             if (markerDrawing == null) {
                                 drawCircle(accent.copy(alpha = 0.16f), 19.dp.toPx(), center)
@@ -321,6 +325,8 @@ internal fun EntityGeometryMap(
                                     val x = (dot.x - w / 2).coerceIn(gap, (size.width - w - gap).coerceAtLeast(gap))
                                     candidates.add(Offset(x, if (dot.y > center.y) below else above))
                                     candidates.add(Offset(x, if (dot.y > center.y) above else below))
+                                    candidates.add(Offset(x, gap))
+                                    candidates.add(Offset(x, size.height - h - 48.dp.toPx()))
                                 }
                                 val position = candidates.firstOrNull { pos ->
                                     val bounds = Rect(pos.x - gap, pos.y - gap, pos.x + w + gap, pos.y + h + gap)
@@ -423,4 +429,4 @@ private const val CONTEXT_HALF_SPAN_LON = 5.0
 private const val CONTEXT_HALF_SPAN_LAT = 3.5
 private const val MIN_HALF_SPAN_LON = 0.4
 private const val MIN_HALF_SPAN_LAT = 0.25
-private const val MAX_ZOOM = 600f
+private const val MAX_ZOOM = 1800f

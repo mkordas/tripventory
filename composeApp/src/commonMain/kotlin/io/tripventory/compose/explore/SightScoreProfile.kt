@@ -77,30 +77,48 @@ internal fun SightScoreProfile(
                 style = MaterialTheme.typography.titleMedium)
             SightScoreBadge(score)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            ExperienceScorePair(score)
-            if (score.hasMaterialRealityGap) {
-                Text(
-                    strings.text(io.tripventory.compose.UiTextExperience.SCORE_FRICTION_NOTE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = io.tripventory.compose.TripventorySemanticColors.warning,
-                    modifier = Modifier.testTag("sight-score-reality-gap-note"),
-                )
-            }
-        }
-        SightScoreDimension.entries.forEach { dimension ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelLarge)
-                    Text(score.display(strings, dimension), fontWeight = FontWeight.SemiBold)
-                }
-                Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                    Box {
-                        Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
-                            color = accents[dimension.ordinal], shape = RoundedCornerShape(5.dp)) {}
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= 680.dp
+            val summary: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ExperienceScorePair(score)
+                    if (score.hasMaterialRealityGap) {
+                        Text(
+                            strings.text(io.tripventory.compose.UiTextExperience.SCORE_FRICTION_NOTE),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = io.tripventory.compose.TripventorySemanticColors.warning,
+                            modifier = Modifier.testTag("sight-score-reality-gap-note"),
+                        )
                     }
+                }
+            }
+            val criteria: @Composable () -> Unit = {
+                SightScoreDimension.entries.forEach { dimension ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelLarge)
+                            Text(score.display(strings, dimension), fontWeight = FontWeight.SemiBold)
+                        }
+                        Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Box {
+                                Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
+                                    color = accents[dimension.ordinal], shape = RoundedCornerShape(5.dp)) {}
+                            }
+                        }
+                    }
+                }
+            }
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                    Column(Modifier.weight(1f)) { summary() }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { criteria() }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    summary()
+                    criteria()
                 }
             }
         }

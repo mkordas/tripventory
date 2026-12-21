@@ -79,9 +79,11 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun closeVariantsAndOpenOptimizer() {
         page.locator("#experience-variants-toggle").clickComposeInMainList()
+        page.locator("#experience-variant-arena").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
+        assertThat(page.locator("#experience-season-chart")).hasCount(0)
         page.locator("#experience-optimizer-season-chart").scrollComposeInMainList()
     }
 
@@ -89,6 +91,12 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
+        assertThat(page.locator("#experience-variant-arena")).isVisible()
+        page.locator("#experience-time-budget-60").clickComposeInMainList()
+        assertThat(page.locator("#experience-time-fit-result")).containsText("Not enough verified data")
+        page.locator("#experience-variant-default").clickComposeInMainList()
+        assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
+        page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()

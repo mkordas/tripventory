@@ -45,6 +45,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -202,23 +204,51 @@ internal fun EntityDetailPage(
                 val tier = card.rarityTier?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val artStore = LocalPlaceArtStore.current
-                    var publishedArt by remember(card.artKey, artStore) {
-                        mutableStateOf(card.artKey?.let { artStore.cachedOrNull(it) } != null)
+                    val heroKey = card.artKey ?: cachedPlace?.explore?.artKey
+                    var publishedArt by remember(heroKey, artStore) {
+                        mutableStateOf(heroKey?.let { artStore.cachedOrNull(it) } != null)
                     }
-                    var artResolved by remember(card.artKey, artStore) { mutableStateOf(card.artKey == null || publishedArt) }
-                    LaunchedEffect(card.artKey, artStore) {
-                        publishedArt = artStore.get(card.artKey) != null
+                    var artResolved by remember(heroKey, artStore) { mutableStateOf(heroKey == null || publishedArt) }
+                    LaunchedEffect(heroKey, artStore) {
+                        publishedArt = artStore.get(heroKey) != null
                         artResolved = true
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
+                    val coordinates: @Composable () -> Unit = {
+                            val latitude = card.latitude
+                            val longitude = card.longitude
+                            if (latitude != null && longitude != null) {
+                                val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                            .then(if (canCopy) Modifier.heightIn(min = 48.dp) else Modifier)
+                                            .padding(vertical = 4.dp).testTag("entity-location")
+                                    ) {
+                                        Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Text(
+                                            strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
+                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
+                                        )
+                                    }
+                                    if (canCopy) {
+                                        PlaceCoordinateCopy(card.id, latitude, longitude)
+                                    }
+                                }
+                            }
+                    }
                     val sideMap = maxWidth >= (if (hasArt) 880.dp else 760.dp) && card.entityType == "ATTRACTION" && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
                         card.geometry?.let { geometry ->
                             EntityGeometryMap(
                                 geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name),
                                 modifier = mapModifier,
-                                artKey = card.artKey.takeIf { card.entityType == "ATTRACTION" },
+                                artKey = heroKey.takeIf { card.entityType == "ATTRACTION" },
                                 artState = if (card.visited) InkState.INKED else InkState.GHOST,
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                                 sidePanel = side,
@@ -243,15 +273,15 @@ internal fun EntityDetailPage(
                                     BoxWithConstraints(summaryModifier) {
                                         val wide = maxWidth >= 460.dp
                                         val baseArtSize = when {
-                                            maxWidth >= 640.dp -> 176.dp
-                                            wide -> 144.dp
-                                            else -> 112.dp
+                                            maxWidth >= 640.dp -> 200.dp
+                                            wide -> 164.dp
+                                            else -> 144.dp
                                         }
                                         // Match the optical weight of the slim tower to the broader landmark silhouettes.
                                         val artSize = if (card.artKey == "sight-eiffel-tower") baseArtSize * 1.10f else baseArtSize
                                         val artwork: @Composable () -> Unit = {
                                             androidx.compose.foundation.layout.Box(Modifier.testTag("entity-place-art")) {
-                                                PlaceArt(card.artKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
+                                                PlaceArt(heroKey, CollectibleCategory.fromPlaceCode(card.categoryCode),
                                                     if (card.visited) InkState.INKED else InkState.GHOST, artSize,
                                                     readyTestTag = "entity-place-art-ready", plateBackground = false,
                                                     showMissingArt = card.unescoKind != null)
@@ -266,7 +296,23 @@ internal fun EntityDetailPage(
                                                     )
                                                 }
                                                 unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
-                                                Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                                FlowRow(
+                                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                                    card.publishedScore?.let { published ->
+                                                        Text(
+                                                            published.score.display(strings),
+                                                            style = MaterialTheme.typography.headlineMedium,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.primary,
+                                                            modifier = Modifier.testTag("entity-hero-score").semantics {
+                                                                contentDescription = strings.text(UiTextWorld.SIGHT_SCORE_TITLE) + " " + published.score.display(strings)
+                                                            },
+                                                        )
+                                                    }
+                                                }
                                                 card.shortDescription?.takeIf { it.isNotBlank() }?.let {
                                                     Text(it, style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -275,7 +321,7 @@ internal fun EntityDetailPage(
                                                 if (tier != null) {
                                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                         RarityBadge(tier)
-                                                        card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
+                                                        card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("entity-tp")) }
                                                         if (!card.rarityBecause.isNullOrBlank()) {
                                                             IconToggleButton(
                                                                 checked = showRarityDetails,
@@ -294,30 +340,8 @@ internal fun EntityDetailPage(
                                                 } else {
                                                     Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                                                 }
-                                                val latitude = card.latitude
-                                                val longitude = card.longitude
-                                                if (latitude != null && longitude != null) {
-                                                    val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
-                                                    FlowRow(
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                    ) {
-                                                        // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                                                        Row(
-                                                            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                                                .then(if (canCopy) Modifier.heightIn(min = 48.dp) else Modifier)
-                                                                .padding(vertical = 4.dp).testTag("entity-location")
-                                                        ) {
-                                                            Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                                            Text(
-                                                                strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                                            )
-                                                        }
-                                                        if (canCopy) {
-                                                            PlaceCoordinateCopy(card.id, latitude, longitude)
-                                                        }
-                                                    }
+                                                if (!sheetOpen && card.sightParts.isNotEmpty()) {
+                                                    VisitTargets(card.sightParts, placeCatalogue, exploreStore, onOpenEntity)
                                                 }
                                                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
                                                 if (!sheetOpen) {
@@ -363,7 +387,10 @@ internal fun EntityDetailPage(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         summary(Modifier.weight(if (hasArt) 1.55f else 1.12f))
-                                        locationMap(Modifier.weight(1f), true)
+                                        Column(Modifier.weight(1f)) {
+                                            locationMap(Modifier.fillMaxWidth(), true)
+                                            coordinates()
+                                        }
                                     }
                                 } else {
                                     summary(Modifier.fillMaxWidth())
@@ -371,12 +398,34 @@ internal fun EntityDetailPage(
                                 if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
                                     ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
-                                if (sheetOpen) {
+                                var overviewConfirmed by remember(card.id, sheetOpen) { mutableStateOf(false) }
+                                if (sheetOpen && card.sightParts.isNotEmpty() && !overviewConfirmed) {
+                                    LaunchedEffect(card.id) {
+                                        androidx.compose.runtime.withFrameNanos { }
+                                        checkInPosition.bringIntoView()
+                                    }
+                                    Column(Modifier.bringIntoViewRequester(checkInPosition).testTag("entity-visit-choice"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PlaceChips(card.sightParts, "entity-visit-parts") {
+                                            sheetOpen = false
+                                            if (openCheckIn) onCheckInOpened()
+                                            onOpenEntity(it)
+                                        }
+                                        ActionPill(
+                                            text = strings.text(UiTextEntity.MARK_VISITED) + " · " + card.name,
+                                            icon = StatIcons.Place, filled = false,
+                                            modifier = Modifier.testTag("entity-visit-overview"),
+                                            onClick = { overviewConfirmed = true },
+                                        )
+                                        TextButton(onClick = { sheetOpen = false; if (openCheckIn) onCheckInOpened() }) {
+                                            Text(strings.text(UiTextEntity.CHECKIN_CANCEL))
+                                        }
+                                    }
+                                } else if (sheetOpen) {
                                     LaunchedEffect(openCheckIn) {
-                                        if (openCheckIn) {
+                                        if (openCheckIn || overviewConfirmed) {
                                             androidx.compose.runtime.withFrameNanos { }
                                             checkInPosition.bringIntoView()
-                                            onCheckInOpened()
+                                            if (openCheckIn) onCheckInOpened()
                                         }
                                     }
                                     HumanCheckInSheet(
@@ -403,7 +452,10 @@ internal fun EntityDetailPage(
                                 }
                             }
                         }
-                        if (!sideMap) locationMap(Modifier.fillMaxWidth(), false)
+                        if (!sideMap) {
+                            locationMap(Modifier.fillMaxWidth(), false)
+                            coordinates()
+                        }
                     }
                 }
                 card.visitGuide(experienceGuide)?.let { guide ->
@@ -411,10 +463,10 @@ internal fun EntityDetailPage(
                 }
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
-                val children = (card.sightParts + card.children).distinctBy { it.id }
+                val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
                 val relations = listOf(
                     Triple(strings.text(UiTextEntity.PART_OF), parents, "entity-parents"),
-                    Triple(strings.text(insideKey(card.entityType)), children, "entity-children"),
+                    Triple(strings.text(insideKey(card.entityType)), children, if (card.sightParts.isEmpty()) "entity-children" else "entity-other-children"),
                     Triple(strings.text(UiTextEntity.RELATED_SIGHTS), card.relatedSights, "entity-related-sights"),
                 ).filter { it.second.isNotEmpty() }
                 if (relations.isNotEmpty()) {
@@ -425,8 +477,13 @@ internal fun EntityDetailPage(
                             relations.chunked(columns).forEach { group ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                     group.forEach { (title, items, tag) ->
-                                        EntitySection(title, Modifier.weight(1f)) {
-                                            PlaceChips(items, tag, onOpenEntity)
+                                        if (card.entityType == "ATTRACTION") {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                PlaceChips(items, tag, onOpenEntity)
+                                            }
+                                        } else {
+                                            EntitySection(title, Modifier.weight(1f)) { PlaceChips(items, tag, onOpenEntity) }
                                         }
                                     }
                                 }
@@ -649,4 +706,49 @@ private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
     visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
     else -> "${visit.startsOn} – ${visit.endsOn}"
+}
+
+@Composable
+private fun VisitTargets(
+    parts: List<io.tripventory.shared.api.EntityRefDto>,
+    catalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
+    store: ExploreStateStore?,
+    onOpen: (String) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val snapshot = store?.snapshot?.collectAsState()?.value
+    val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
+    Text(strings.text(UiTextEntity.INSIDE), style = MaterialTheme.typography.titleSmall)
+    Column(Modifier.fillMaxWidth().testTag("entity-children"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        parts.forEach { part ->
+            var entry by remember(part.id, catalogue, revision) {
+                mutableStateOf<io.tripventory.shared.api.PlaceSnapshotEntryDto?>(null)
+            }
+            LaunchedEffect(part.id, catalogue, revision) {
+                entry = cancellableRunCatching { catalogue?.findById(part.id) }.getOrNull()
+            }
+            val meta = entry?.takeIf { it.lifecycleStatus == "ACTIVE" }?.explore?.takeIf { it.cataloguePublished }
+            Surface(
+                onClick = { onOpen(part.id) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(entityTypeIcon(part.entityType), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(part.name, style = MaterialTheme.typography.titleSmall)
+                        meta?.localizedDescriptions?.get(strings.language.code)?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (snapshot != null && !snapshot.editionMismatch && !snapshot.isStale &&
+                            snapshot.state.project(part.id).isBeen) {
+                            Text(strings.text(UiTextEntity.VISITED), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    meta?.publishedScore?.let { SightScoreBadge(it.score) }
+                }
+            }
+        }
+    }
 }
