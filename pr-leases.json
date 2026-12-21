@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:648": {
-      "owner": "quality-2026-12-21T01:41:00+00:00-648",
-      "key": "pr:648",
-      "operation": "quality",
-      "expectedHead": "aeabb870e9c0debf7f3cca5c84e9dfd303c942b1",
-      "baseHead": "0d0f88473f292521e80b86df1e12ae3e5d91b5a3",
-      "acquiredAt": "2026-12-21T01:42:57.966Z",
-      "leaseUntil": "2026-12-21T02:02:57.966Z"
-    }
-  }
+  "leases": {}
 }
