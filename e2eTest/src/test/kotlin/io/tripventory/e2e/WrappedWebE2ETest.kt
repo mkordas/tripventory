@@ -420,7 +420,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
             )).build()
         val visit = httpClient.send(visitRequest, HttpResponse.BodyHandlers.ofString())
         assertEquals(201, visit.statusCode(), "Country visit must be stored: ${visit.body()}")
-        page.navigate("$webBaseUrl/#/achievements")
+        // A stored visit does not prove that the browser's offline-first country projection
+        // has hydrated. See the same visit in Collections before opening the studio in-app.
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.fillCompose("Search country or territory", "France")
+        assertThat(page.getByLabel("France, France flag, Visited")).isVisible()
+        page.locator("#navigation-achievements").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/achievements") }
         page.getByText("Create Travel Wrapped").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
