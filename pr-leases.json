@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:581": {
-      "owner": "dot-owner-all-pr-0902-581",
-      "key": "pr:581",
-      "operation": "reconcile-app-extraction-with-current-main",
-      "expectedHead": "17c9c16987027ac4cacf65e9e5d566873a90c93a",
-      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
-      "acquiredAt": "2026-12-21T08:13:24.207Z",
-      "leaseUntil": "2026-12-21T08:33:24.207Z"
-    }
-  }
+  "leases": {}
 }
