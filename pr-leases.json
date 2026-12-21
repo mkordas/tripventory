@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance": {
+      "owner": "ci-20261221T142500Z-balance-catalogue",
+      "key": "new:ci-performance",
+      "operation": "Create draft rebalancing Catalogue smoke test load",
+      "expectedHead": "6987c73ae1e55d093dec8a04849a57b4a35d06d6",
+      "baseHead": "6987c73ae1e55d093dec8a04849a57b4a35d06d6",
+      "acquiredAt": "2026-12-21T14:26:36.647Z",
+      "leaseUntil": "2026-12-21T14:46:36.647Z"
+    }
+  }
 }
