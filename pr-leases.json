@@ -1,4 +1,32 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "dot-2138-three-direct-fixes",
+      "key": "pr:522",
+      "operation": "sync PR 522, 737 and 499",
+      "expectedHead": "b70facbe62357fb98a1b0976b2e9c4ec6faca708",
+      "baseHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "acquiredAt": "2026-12-21T20:39:36.706Z",
+      "leaseUntil": "2026-12-21T20:59:36.706Z"
+    },
+    "pr:737": {
+      "owner": "dot-2138-three-direct-fixes",
+      "key": "pr:737",
+      "operation": "sync PR 522, 737 and 499",
+      "expectedHead": "dc11bb5cc1fc3806fb6dfdb976b9be2eb58edf57",
+      "baseHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "acquiredAt": "2026-12-21T20:39:36.706Z",
+      "leaseUntil": "2026-12-21T20:59:36.706Z"
+    },
+    "pr:499": {
+      "owner": "dot-2138-three-direct-fixes",
+      "key": "pr:499",
+      "operation": "sync PR 522, 737 and 499",
+      "expectedHead": "a699e585b4437f76074ec65301e96055261db933",
+      "baseHead": "b7ba909222dfb658c95c8405d56a4dd39d1d2a25",
+      "acquiredAt": "2026-12-21T20:39:36.706Z",
+      "leaseUntil": "2026-12-21T20:59:36.706Z"
+    }
+  }
 }
