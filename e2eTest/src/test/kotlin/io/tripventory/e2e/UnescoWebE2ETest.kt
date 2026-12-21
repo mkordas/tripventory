@@ -691,13 +691,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
             try {
                 assertThat(nearby).containsText("Closest unvisited place")
             } catch (failure: AssertionError) {
-                val rows = runCatching {
-                    page.locator("#explore-around-results [id^='explore-around-place-']")
-                        .allTextContents().take(6).joinToString(" | ") { it.replace('\n', ' ') }
-                }.getOrDefault("unavailable")
+                val summary = runCatching {
+                    val results = page.locator("#explore-around-results")
+                    val rows = results.locator("[id^='explore-around-place-']:visible").count()
+                    val badges = results.getByText("Closest unvisited place").count()
+                    "visibleRows=$rows, targetRows=${nearby.count()}, badges=$badges"
+                }.getOrDefault("resultCounts=unavailable")
                 failure.addSuppressed(AssertionError(
                     "Nearby fixture: emptyStateReplies=$stateReplies, " +
-                        "nonEmptyBeforeOverride=$nonEmptyServerReplies, pending=${held.size}, visibleRows=$rows"
+                        "nonEmptyBeforeOverride=$nonEmptyServerReplies, pending=${held.size}, $summary"
                 ))
                 throw failure
             }
