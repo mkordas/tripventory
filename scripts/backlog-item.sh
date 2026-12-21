@@ -254,7 +254,7 @@ for line in lines:
 if cur:
     items.append(cur)
 
-NEEDS = ("web", "vision", "render", "docker", "device", "owner")
+NEEDS = ("web", "web-research", "vision", "render", "docker", "device", "owner")
 # Needs the model itself must satisfy; a client cannot add them to a text-only model.
 MODEL_NEEDS = ("vision",)
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "fixed")
@@ -461,7 +461,10 @@ def parse_caps(raw):
         problem = f"unknown {', '.join(bad)}" if bad else "duplicate entries"
         sys.stderr.write(f"Invalid TRIPVENTORY_CAPS ({problem}); use none or a comma list of {', '.join(NEEDS)}.\n")
         sys.exit(2)
-    return set(names)
+    result = set(names)
+    if "web-research" in result:
+        result.add("web")
+    return result
 
 agent_caps = parse_caps(os.environ.get("TRIPVENTORY_CAPS"))
 def parse_models(raw):
@@ -496,7 +499,10 @@ if raw_fixed_effort is not None and (not agent_models or
     sys.exit(2)
 
 def caps_ok(it):
-    return agent_caps is None or set(effective_needs(it)) <= agent_caps
+    needs = set(effective_needs(it))
+    if "web-research" in needs and not agent_caps:
+        return False
+    return agent_caps is None or needs <= agent_caps
 
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
@@ -1009,7 +1015,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} has an invalid or unavailable Run: profile; claim refused.\n")
         sys.exit(4)
     if not caps_ok(by_id[tid]):
-        missing = sorted(set(effective_needs(by_id[tid])) - agent_caps)
+        missing = sorted(set(effective_needs(by_id[tid])) - (agent_caps or set()))
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):

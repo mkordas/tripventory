@@ -52,7 +52,8 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 
 | Need | Meaning | Not satisfied by |
 |---|---|---|
-| `web` | Live internet research with real, cited URLs | Memory, a cached dossier, guessed URLs |
+| `web` | Read live web sources at known URLs or use a fixed source list, with citations | Memory, a cached dossier, guessed URLs |
+| `web-research` | Independently discover primary sources with live search, open their contents and extract verifiable evidence across relevant domains | Known-URL fetch only, a fixed domain allowlist that excludes relevant authorities, search snippets without the source page |
 | `vision` | The **model** opens and judges PNG/JPEG screenshots or renders | Reading test names, alt text, hashes, or a text-only model whose client can download images |
 | `render` | The **environment** can produce current rendered UI: `scripts/screenshots.sh <PR>`, a CI capture or a running demo | A passing CI job or an old PR's images |
 | `docker` | Local Docker for Testcontainers/PostGIS | CI-only verification (then use CI and say so) |
@@ -70,6 +71,12 @@ art, overflow at 200 % text) needs `vision`, which a model either has or lacks. 
 satisfy `vision`, so the doctor rejects a profile or ticket that would hand vision work to one.
 
 ### Declaring an agent
+
+- `web-research` includes `web`, not the other way round. Declare it only after the actual model and client,
+  without supplied URLs, have found and opened official pages for three in-scope airports across distinct
+  operator domains and verified a fact on each. Record the URLs, checked facts and date in the PR evidence.
+  If the runtime cannot discover or inspect adequate official sources, do not claim. Never infer this capability
+  from a model name, a tool listing, `curl` to a known URL or one reachable host. No source access means unknown.
 
 - `TRIPVENTORY_CAPS`: `none` or a comma list from the vocabulary (for example `web,vision,render`).
   Any other value (unknown names, empty entries, duplicates) is rejected with exit 2, including during
@@ -148,6 +155,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
 | research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet 5.5 | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high | Claude Opus 5.5 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet 5.5 · medium |
+| source-research | Low or Med: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · high; Gemini 4 Neon · medium | Claude Opus 5.5 · high |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet 5.5 | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
 | ops | CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; Gemini Helium · high; Gemini 4 Hydrogen · high; GPT-6.1 Terra · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
 | review | Independent review, UI included; use a different family from the implementer | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet 5.5 · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |

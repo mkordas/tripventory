@@ -3992,25 +3992,25 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Implement the contract exactly, including the shard layout (`catalogue/airport-knowledge/*.tsv` and `airport-knowledge-i18n/<shard>/`, with Changi in `anchors.tsv`), with an injected clock for the 24-month staleness rule. No OSM-derived value unless the register (TV-1008) records ODbL handling.
 - **Accept:** A missing row is unknown; a fact verified 24 months and 1 day before the pinned date returns `stale = true`; each loader failure has a negative test; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
-- **Data and sequencing:** TV-1040 covers the loader, read API and two verified Changi anchors delivered by [PR #506](https://github.com/mkordas/tripventory/pull/506). Mark this foundation implemented only once it is merged and verified; it does not wait for research. Top-200 coverage remains incomplete until TV-1041, TV-1042 and TV-1086 each deliver their separate shard. Each lane needs `web` and the existing dependencies below.
+- **Data and sequencing:** TV-1040 covers the loader, read API and two verified Changi anchors delivered by [PR #506](https://github.com/mkordas/tripventory/pull/506). Mark this foundation implemented only once it is merged and verified; it does not wait for research. Top-200 coverage remains incomplete until TV-1041, TV-1042 and TV-1086 each deliver their separate shard. Each lane needs `web-research` in the actual client and the existing dependencies below.
 
 ### TV-1041 - Research airport knowledge for the 50 busiest airports
 **PLANNED** · Low · M · P1 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-001-050
-- **Run:** verify · Needs: web · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
+- **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
 - **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, localized with `scripts/i18n/catalogue_i18n.py`. Write only this batch's shard, named after its lane (`catalogue/airport-knowledge/top-001-050.tsv` and its i18n directory); TV-1042 and TV-1086 do the same with their lane names. Batches: write at most 10 airports per commit on one claim branch and one open PR per lane. Keep that PR open until its shard is verified and complete; do not merge a partial batch or open competing PRs for the same shard. The lanes of TV-1041, TV-1042 and TV-1086 are disjoint, so the three run in parallel.
-- **Accept:** Validator green; reviewer spot check of 10 facts.
+- **Accept:** Before claiming, pass the client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) without supplied URLs. In the PR include the preflight evidence plus an airport-by-airport coverage summary (sources checked and unknown fact groups); inaccessible pages and search snippets are not facts. Validator green; independent reviewer opens the official sources and checks 10 facts.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
 
 ### TV-1042 - Research airport knowledge for airports 51–100
 **PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-051-100
-- **Run:** verify · Needs: web · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
+- **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
 - **Spec:** TV-1041 rules for ranks 51–100.
 - **Accept:** As TV-1041.
 - **Verify:** As TV-1041.
 
 ### TV-1086 - Research airport knowledge for airports 101–200 and every Crown Jewel
 **PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079, TV-1044 · Lanes: data/airport-knowledge/top-101-200
-- **Run:** verify · Needs: web · Why: as TV-1041.
+- **Run:** source-research · Needs: web-research · Why: as TV-1041.
 - **Spec:** TV-1041 rules for passenger ranks 101–200, plus every Crown Jewels member outside ranks 1–200, so no fact lands in two shards.
 - **Accept:** As TV-1041; every Crown Jewels member has at least the transit and rest groups researched, or a note that the official site states none.
 - **Verify:** As TV-1041.

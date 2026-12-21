@@ -799,10 +799,10 @@ echo "status rule tests passed"
 cat >>"$rules/backlog.md" <<'EOT'
 ### TV-210 - Airport research fixture
 **PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-fixture
-- **Run:** verify · Needs: web · Why: needs official sources.
+- **Run:** source-research · Needs: web-research · Why: independently finds official sources.
 ### TV-211 - Later airport research fixture
 **PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-later
-- **Run:** verify · Needs: web · Why: needs official sources.
+- **Run:** source-research · Needs: web-research · Why: independently finds official sources.
 EOT
 research_ready() {
   BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS=web \
@@ -824,5 +824,26 @@ if research_claim "" >"$rules/out" 2>&1; then
   exit 1
 fi
 grep -qi 'web' "$rules/out" || { echo "FAIL research rejected for a reason other than web"; cat "$rules/out"; exit 1; }
-research_claim "web"
+if research_claim "web" >"$rules/out" 2>&1; then
+  echo "FAIL known-URL web claimed a source discovery ticket"
+  exit 1
+fi
+grep -Fq 'web-research' "$rules/out"
+research_claim "web-research"
+research_route() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    TRIPVENTORY_MODELS="$2" bash "$root/scripts/backlog-item.sh" --wave low
+}
+[[ "$(research_route web claude-sonnet-5-5)" != *TV-210* ]]
+[[ "$(research_route web-research glm-5.3)" != *TV-210* ]]
+[[ "$(research_route web-research claude-sonnet-5-5)" == *TV-210* ]]
+research_metadata() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
+    bash "$root/scripts/backlog-item.sh" --claim-metadata TV-210 --direct
+}
+if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
+grep -Fq 'web-research' "$rules/out"
+research_metadata web-research >"$rules/out"
+grep -Fq 'claude-sonnet-5-5' "$rules/out"
 echo "airport research dependency tests passed"
