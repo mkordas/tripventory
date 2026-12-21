@@ -56,7 +56,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun showGuide(phone: Boolean) {
         openColosseumAndVerifyGuide()
         val season = page.locator("#experience-season-chart")
-        season.scrollIntoViewIfNeeded()
+        season.scrollComposeInMainList()
         if (phone) page.waitForCondition {
             val box = season.boundingBox()
             val nav = page.locator("#navigation-explore").boundingBox()
@@ -67,14 +67,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun showConditions() {
         val grid = page.locator("#experience-factor-grid")
         assertThat(grid).isVisible()
-        grid.scrollIntoViewIfNeeded()
+        grid.scrollComposeInMainList()
     }
 
     private fun openVariants() {
         val toggle = page.locator("#experience-variants-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
-        toggle.scrollIntoViewIfNeeded()
+        toggle.scrollComposeInMainList()
     }
 
     private fun closeVariantsAndOpenOptimizer() {
@@ -82,7 +82,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
-        page.locator("#experience-optimizer-season-chart").scrollIntoViewIfNeeded()
+        page.locator("#experience-optimizer-season-chart").scrollComposeInMainList()
     }
 
     private fun closeOptimizerAndOpenFit() {
@@ -92,16 +92,17 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
-        toggle.scrollIntoViewIfNeeded()
+        toggle.scrollComposeInMainList()
     }
 
     private fun verifyConstraints() {
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
+        page.locator("#experience-admission-budget").scrollComposeInMainList()
         page.fillCompose("Admission budget (whole amount)", "20", testTagOverride = "experience-admission-budget")
         val priceFit = page.locator("#experience-price-fit-result")
         assertThat(priceFit).containsText("Not enough verified data")
-        priceFit.scrollIntoViewIfNeeded()
+        priceFit.scrollComposeInMainList()
     }
 
     private fun closeFitAndVerifyNotesAndSources() {
@@ -122,14 +123,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
-        calendar.scrollIntoViewIfNeeded()
+        calendar.scrollComposeInMainList()
     }
 
     private fun openVerifiedHours() {
-        page.navigate("$webBaseUrl#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
+        page.navigate("$webBaseUrl/#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
         val hours = page.locator("#experience-hour-windows")
         assertThat(hours).containsText("09:00–10:00")
-        hours.scrollIntoViewIfNeeded()
+        hours.scrollComposeInMainList()
     }
 
     private fun openColosseumAndVerifyGuide() {
