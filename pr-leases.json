@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:689": {
+      "owner": "interaction-0807-689-country",
+      "key": "pr:689",
+      "operation": "verify-airport-country-cache",
+      "expectedHead": "c59ee576368482cb8511853af27938d1f06b930d",
+      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
+      "acquiredAt": "2026-12-21T07:17:32.300Z",
+      "leaseUntil": "2026-12-21T07:37:32.300Z"
+    }
+  }
 }
