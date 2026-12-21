@@ -27,7 +27,6 @@ jobs:
       DB_URL: jdbc:postgresql://127.0.0.1:5432/tripventory
       DB_USERNAME: postgres
       DB_PASSWORD: local
-      POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,6 +37,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Import pinned airport catalogue and reproduce snapshot
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           source scripts/lib/ourairports-offline.sh
           ourairports_fetch "$RUNNER_TEMP/oa"
