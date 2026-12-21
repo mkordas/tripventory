@@ -26,11 +26,13 @@ class LocalReferenceDataSeeder(
                 jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", id)
             }
         }
+        // The sequential catalogue UUIDs include real territories (…0004 is Montserrat).
+        val fixtureUsId = UUID.nameUUIDFromBytes("LOCAL_FIXTURE:COUNTRY:US".toByteArray()).toString()
         val countries = listOf(
             CountrySeed("10000000-0000-4000-8000-000000000001", "Poland", "PL", "POL", 52.0, 19.0),
             CountrySeed("10000000-0000-4000-8000-000000000002", "Germany", "DE", "DEU", 51.0, 10.0),
             CountrySeed("10000000-0000-4000-8000-000000000003", "France", "FR", "FRA", 46.0, 2.0),
-            CountrySeed("10000000-0000-4000-8000-000000000004", "United States", "US", "USA", 39.8, -98.6)
+            CountrySeed(fixtureUsId, "United States", "US", "USA", 39.8, -98.6)
         )
         val countryIds = HashMap<String, UUID>() // fixture id -> id actually in the database
         countries.forEach { country ->
@@ -95,7 +97,7 @@ class LocalReferenceDataSeeder(
             AirportSeed("30000000-0000-4000-8000-000000000002", "FRA", "EDDF", "Frankfurt Airport", "20000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000002", 50.0379, 8.5622, "Europe/Berlin"),
             AirportSeed("30000000-0000-4000-8000-000000000003", "CDG", "LFPG", "Paris Charles de Gaulle Airport", "20000000-0000-4000-8000-000000000003", "10000000-0000-4000-8000-000000000003", 49.0097, 2.5479, "Europe/Paris"),
             // Enplanement-only fixture: FAA boardings are set by LocalReferenceEnplanementSeeder, with no passenger total.
-            AirportSeed("30000000-0000-4000-8000-000000000005", "FMN", "KFMN", "Four Corners Regional Airport", "20000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000004", 36.7412, -108.2300, "America/Denver")
+            AirportSeed("30000000-0000-4000-8000-000000000005", "FMN", "KFMN", "Four Corners Regional Airport", "20000000-0000-4000-8000-000000000004", fixtureUsId, 36.7412, -108.2300, "America/Denver")
         )
         airports.forEach { airport ->
             // The local demo's one-time OurAirports import may already own this IATA code under its own id (airport_detail
