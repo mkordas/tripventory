@@ -76,9 +76,11 @@ class AircraftRegistrationCopyLayoutJvmTest {
             scene.render(0L).close()
             scene.render(32_000_000L).close()
             val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
-            val control = nodes.single {
+            val button = nodes.single {
                 it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(action) == true
-            }.boundsInRoot
+            }
+            val control = button.boundsInRoot
+            val target = button.touchBoundsInRoot
             val labelBounds = nodes.single {
                 it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true
             }.boundsInRoot
@@ -86,9 +88,9 @@ class AircraftRegistrationCopyLayoutJvmTest {
                 it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == registration } == true
             }.boundsInRoot
 
-            assertTrue(control.width >= 44f && control.height >= 44f, "Copy target is undersized: $control")
-            assertTrue(control.left >= 0f && control.top >= 0f &&
-                control.right <= width.toFloat() && control.bottom <= height.toFloat(), "Copy target is clipped: $control")
+            assertTrue(target.width >= 44f && target.height >= 44f, "Copy touch target is undersized: $target")
+            assertTrue(target.left >= 0f && target.top >= 0f &&
+                target.right <= width.toFloat() && target.bottom <= height.toFloat(), "Copy touch target is clipped: $target")
             assertTrue(labelBounds.right <= control.left && valueBounds.right <= control.left,
                 "The localized label or registration overlaps the copy target")
 
