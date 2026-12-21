@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:575": {
+      "owner": "backlog-0808-575-export-path",
+      "key": "pr:575",
+      "operation": "edit-own-body",
+      "expectedHead": "809a47a8f5085ecc69710a9443bf02af3ec0372b",
+      "baseHead": "c5119bad84199bbbcb521e9f3a0b51f80a7fb06e",
+      "acquiredAt": "2026-12-21T07:18:08.424Z",
+      "leaseUntil": "2026-12-21T07:38:08.424Z"
+    }
+  }
 }
