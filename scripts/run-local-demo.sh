@@ -373,9 +373,15 @@ if [[ -n "$CITIES" ]]; then
       die "download.geonames.org is not reachable. Use the default --cities=cities500 (offline copy) or rerun with --no-cities."
     fi
     if $CITY_NAMES; then
-      fetch_gn alternateNamesV2.zip
-      ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
-    else
+      if fetch_gn alternateNamesV2.zip; then
+        ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
+      else
+        rm -f "$GN_DIR/alternateNamesV2.zip.part"
+        echo "WARNING: failed to download alternateNamesV2.zip; continuing with canonical names only." >&2
+        CITY_NAMES=false
+      fi
+    fi
+    if ! $CITY_NAMES; then
       # Canonical names only: an empty alternate-names file keeps the import to a minute or two.
       ALT_ZIP="$GN_DIR/alternateNames-empty.zip"
       if [[ ! -s "$ALT_ZIP" ]]; then
