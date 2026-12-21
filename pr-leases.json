@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:736": {
+      "owner": "dot-unified-20261221T163200Z-736",
+      "key": "pr:736",
+      "operation": "checked-blob",
+      "expectedHead": "f142bb3e1fd169cfe682278b0cf465f11f82c8e6",
+      "baseHead": "5f10f380d512c5d2e5c215f54be05ac9838649fe",
+      "acquiredAt": "2026-12-21T16:32:45.902Z",
+      "leaseUntil": "2026-12-21T16:52:45.902Z"
+    }
+  }
 }
