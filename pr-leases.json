@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:528": {
-      "owner": "dot-fix-528-identity-1113",
-      "key": "pr:528",
-      "operation": "coordinate-shared-airport-identity-bindings",
-      "expectedHead": "5abd1419bbcc7fefb47007fffe0ac4096b452970",
-      "baseHead": "1680786d7c083d91a6069a1f7cf309f77c1cae7d",
-      "acquiredAt": "2026-12-21T10:16:26.099Z",
-      "leaseUntil": "2026-12-21T10:36:26.099Z"
-    }
-  }
+  "leases": {}
 }
