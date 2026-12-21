@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() {
+  printf '%s\n' 'Usage: scripts/import-geonames.sh [-h|--help]' \
+    'Download any missing GeoNames extracts and run the PostGIS catalogue import.' \
+    'GEONAMES_DATA_DIR sets the cache directory (default: data/geonames/).'
+}
+
+if (( $# > 0 )); then
+  if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+  fi
+  usage >&2
+  exit 2
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_DIR="${GEONAMES_DATA_DIR:-$ROOT_DIR/data/geonames}"
 mkdir -p "$DATA_DIR"

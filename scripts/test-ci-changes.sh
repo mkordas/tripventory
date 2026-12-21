@@ -15,6 +15,9 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "catalogue translation tooling only" "true false false false false" $'scripts/i18n/catalogue_i18n.py\nscripts/tests/test_catalogue_i18n.py'
+run_case "catalogue translation tooling with native input keeps native build" "true false false true false" $'scripts/i18n/catalogue_i18n.py\niosApp/App.swift'
+run_case "catalogue translator does not exempt unknown adjacent tooling" "true true true true false" $'scripts/i18n/catalogue_i18n.py\nscripts/i18n/other.py'
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
@@ -65,9 +68,9 @@ run_case "iosMain"            "true false false true true"    $'composeApp/src/i
 run_case "iosApp"             "true false false true false"   $'iosApp/Tripventory/App.swift'
 run_case "wasmJsMain"         "true true false false true"    $'composeApp/src/wasmJsMain/kotlin/A.kt'
 run_case "Web smoke shard table only" "false true false false false" "e2eTest/ci-shards.tsv"
-run_case "Web smoke shard contract only" "false true false false false" "scripts/tests/test_e2e_shards.py"
+run_case "Pure Web smoke shard contract fixture" "false false false false false" "scripts/tests/test_e2e_shards.py"
 run_case "Web smoke shard table and backend change" "true true false false false" $'e2eTest/ci-shards.tsv\nbackend/src/main/kotlin/A.kt'
-run_case "Web smoke shard contract and native change" "true true false true false" $'scripts/tests/test_e2e_shards.py\niosApp/App.swift'
+run_case "Web smoke shard contract and native change" "true false false true false" $'scripts/tests/test_e2e_shards.py\niosApp/App.swift'
 run_case "Neighboring Web smoke shard table" "true true false false true" "e2eTest/ci-shards-experimental.tsv"
 run_case "E2E Kotlin test only" "false true false false true" $'e2eTest/src/test/kotlin/io/tripventory/e2e/ExampleWebE2ETest.kt'
 run_case "E2E Kotlin plus backend" "true true false false true" $'e2eTest/src/test/kotlin/A.kt\nbackend/src/main/kotlin/B.kt'
@@ -103,6 +106,15 @@ run_case "unknown workflow" "true true true true false" $'.github/workflows/new-
 run_case "preflight fixture only uses required digest" "false false false false false" "scripts/tests/test_preflight.py"
 run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
+run_case "protected-main preflight launcher only" "true false false false false" "scripts/preview-main-preflight.sh"
+run_case "supplemental airline importer alone keeps JVM and no browser or native builds" "true false false false false" "scripts/import-airline-extra-marks.py"
+run_case "supplemental airline importer plus changed native source still builds Android" "true false true false true" $'scripts/import-airline-extra-marks.py\ncomposeApp/src/androidMain/kotlin/Platform.kt'
+run_case "unknown neighboring airline importer retains broad checks" "true true true true false" "scripts/import-airline-extra-marks-experimental.py"
+run_case "protected-main admission only" "true false false false false" "scripts/preview-main-admission.sh"
+run_case "protected-main scripts plus their JVM fixture" "true false false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-admission.sh\nscripts/tests/test_preview_main_admission.py'
+run_case "protected-main admission plus browser E2E" "true true false false true" $'scripts/preview-main-admission.sh\ne2eTest/src/test/kotlin/A.kt'
+run_case "protected-main preflight plus Android" "true false true false false" $'scripts/preview-main-preflight.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "protected-main preflight plus unclassified preview sibling" "true true false false false" $'scripts/preview-main-preflight.sh\nscripts/preview-main-experimental.sh'
 run_case "preflight tooling" "true false false false false" $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
 run_case "performance comparator only" "false false false false false" $'scripts/performance_compare.py'
 run_case "performance comparator test only" "false false false false false" $'scripts/tests/test_performance_compare.py'
@@ -120,6 +132,14 @@ run_case "dependency snapshot mixed with native" "true false true true false" $'
 run_case "neighboring dependency workflow fails safe" "true true true true false" ".github/workflows/gradle-dependency-update.yml"
 run_case "workflow-lint selector only" "false false false false false" $'scripts/ci-workflow-lint-needed.sh'
 run_case "workflow-lint selector plus Android" "true false true false false" $'scripts/ci-workflow-lint-needed.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "GCP IaC workflow only" "false false false false false" ".github/workflows/gcp-iac-check.yml"
+run_case "GCP IaC scripts only" "false false false false false" $'scripts/validate-gcp-iac.sh\nscripts/test-gcp-iac.sh\nscripts/generate-gcp-cost-dossier.py'
+run_case "GCP IaC scripts plus Android" "true false true false false" $'scripts/validate-gcp-iac.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "GCP IaC inputs use dedicated workflow" "false false false false false" $'deploy/gcp/main.tf\ndeploy/gcp/variables.tf\ndeploy/gcp/outputs.tf\ndeploy/gcp/sample.tfvars\ndeploy/gcp/cost-inputs.json'
+run_case "GCP IaC inputs plus Web" "true true false false true" $'deploy/gcp/main.tf\ncomposeApp/src/wasmJsMain/kotlin/Main.kt'
+run_case "GCP IaC mock plan fixture uses dedicated workflow" "false false false false false" "deploy/gcp/tests/credential_free.tftest.hcl"
+run_case "unknown neighboring IaC fixture fails safe" "true true true true false" "deploy/gcp/tests/unrecognized.tftest.hcl"
+run_case "unknown deployment input fails safe" "true true true true false" "deploy/gcp/unknown.sh"
 run_case "head age reporter only" "false false false false false" "scripts/pr-head-age.py"
 run_case "head age fixtures only" "false false false false false" "scripts/tests/test_pr_head_age.py"
 run_case "head age with iOS" "true false false true false" $'scripts/pr-head-age.py\nshared/src/iosMain/kotlin/A.kt'
@@ -127,7 +147,10 @@ run_case "unknown sibling of head age reporter" "true true true true false" $'sc
 run_case "workflow edit"      "true true true true false"     $'.github/workflows/ci.yml'
 run_case "non-ci workflow"    "false false false false false" $'.github/workflows/devcontainer.yml\n.github/workflows/pr-title.yml\n.github/workflows/pr-body.yml\n.github/workflows/backlog-doctor.yml\n.github/workflows/pr-preview.yml\n.github/workflows/performance.yml\n.github/workflows/preview-runtime-image.yml'
 run_case "devcontainer only"  "false false false false false" $'.devcontainer/Dockerfile\n.devcontainer/devcontainer.json'
-run_case "scripts edit"       "true true true true false"     $'scripts/import-geonames.sh'
+run_case "scripts edit"       "true true true true false"     $'scripts/unclassified-source.sh'
+run_case "fixture comparator isolated" "true false false false false" $'scripts/compare-fixture-art.sh\nscripts/tests/test_fixture_sheet_rows.py'
+run_case "fixture comparator with actual native files" "true false true true false" $'scripts/compare-fixture-art.sh\nandroidApp/src/main/AndroidManifest.xml\niosApp/Tripventory/App.swift'
+run_case "fixture comparator unknown sibling fails safe" "true true true true false" "scripts/compare-fixture-art-experimental.sh"
 run_case "jvm tool scripts"   "true false false false false"  $'scripts/check-changed.sh\nscripts/place-art.sh\nscripts/generate-art-registry.py'
 run_case "owner-decision checker plus docs" "false false false false false" $'scripts/owner-decision-doctor.py\ndocs/architecture/OWNER_DECISIONS.md'
 run_case "owner-decision checker with production code" "true true false false false" $'scripts/owner-decision-doctor.py\nbackend/src/main/kotlin/Service.kt'
@@ -138,10 +161,13 @@ run_case "check help PR exact scope" "true true false false false" $'scripts/che
 run_case "demo options PR exact scope" "true true false false false" $'scripts/run-local-demo.sh\nscripts/test-run-local-demo-options.sh\nscripts/tests/test_run_local_demo_options.py'
 run_case "shell fixtures retain Python discovery" "true false false false false" $'scripts/test-check-help.sh\nscripts/test-run-local-demo-options.sh'
 run_case "shell fixture plus Android" "true false true false false" $'scripts/test-check-help.sh\nandroidApp/src/main/AndroidManifest.xml'
+run_case "standalone GeoNames import and local fixture stay JVM only" "true false false false false" $'scripts/import-geonames.sh\nscripts/tests/test_import_geonames_cli.py\nREADME.md'
+run_case "GeoNames launcher does not suppress changed mobile sources" "true false true false true" $'scripts/import-geonames.sh\ncomposeApp/src/androidMain/kotlin/Platform.kt'
 run_case "shell fixture plus iOS" "true false false true false" $'scripts/test-run-local-demo-options.sh\niosApp/Tripventory/App.swift'
 run_case "unclassified shell test still fail-safe" "true true true true false" $'scripts/test-new-tool.sh'
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
-run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
+run_case "Mac bootstrap uses required digest only" "false false false false false" "scripts/tripventory-bootstrap.sh"
+run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tripventory-bootstrap.sh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
 run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
 run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"
 run_case "Flyway digest plus backend" "true true false false false" $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql'

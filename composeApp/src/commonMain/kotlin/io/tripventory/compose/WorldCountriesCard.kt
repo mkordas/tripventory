@@ -233,7 +233,6 @@ internal fun WorldCountriesCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(strings.text(UiTextWorld.COUNTRY_LOG), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (loading && progress == null) {
                 LoadingState(tag = "explore-countries-loading")
             } else {
@@ -247,8 +246,7 @@ internal fun WorldCountriesCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        strings.text(UiTextWorld.COUNTRY_TOTAL, progress?.visitedCount ?: 0)
-                            .substringBeforeLast(":"),
+                        strings.text(UiTextWorld.COUNTRY_TOTAL),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 4.dp)

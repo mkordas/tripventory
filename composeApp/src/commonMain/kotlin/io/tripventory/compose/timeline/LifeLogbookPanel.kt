@@ -53,6 +53,7 @@ import io.tripventory.shared.api.LogbookEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -110,16 +111,24 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     var state by memory::logbookState
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
+    var appendJob by remember { mutableStateOf<Job?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var generation by remember { mutableStateOf(0) }
     var wrapExpanded by remember { mutableStateOf(false) }
     var wrapFrom by remember { mutableStateOf("") }
     var wrapTo by remember { mutableStateOf("") }
 
+    fun resetAppend() {
+        generation++
+        appendJob?.cancel()
+        appendJob = null
+        loadingMore = false
+    }
+
     fun retryFirstPage() {
+        resetAppend()
         error = null
         state = state.copy(loaded = false)
-        generation++
         attempt++
     }
 
@@ -166,7 +175,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.eras.forEach { era ->
-                    FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; generation++; state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
+                    FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; resetAppend(); state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
                 }
             }
             val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
@@ -207,7 +216,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
                     val forYear = state.year
                     val forGeneration = generation
                     loadingMore = true
-                    scope.launch {
+                    appendJob = scope.launch {
                         try {
                             val page = api.page(cursor, forYear)
                             currentCoroutineContext().ensureActive()
@@ -222,7 +231,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
                                 error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
                             }
                         } finally {
-                            loadingMore = false
+                            if (generation == forGeneration) loadingMore = false
                         }
                     }
                 },

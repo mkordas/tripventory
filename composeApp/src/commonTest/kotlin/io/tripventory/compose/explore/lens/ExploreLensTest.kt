@@ -110,6 +110,29 @@ class ExploreLensTest {
     }
 
     @Test
+    fun `around me reuses eligible ids across radii and invalidates on filters or state`() {
+        val index = exploreIndex(
+            place("near", lat = 0.01, lon = 0.0),
+            place("far", lat = 0.10, lon = 0.0),
+            place("other-category", lat = 0.005, lon = 0.0, categoryCode = "NATURAL_SITE"),
+        )
+        val origin = GeoPoint(0.0, 0.0)
+        val filter = ExploreFilter(categories = setOf("LANDMARK"))
+        val state = ExploreState()
+        val eligible = aroundMeEligibleIds(index, filter, state)
+        assertEquals(listOf("near"), aroundMeHits(index, eligible, origin, 5_000.0).map { it.placeId })
+        assertEquals(listOf("near", "far"), aroundMeHits(index, eligible, origin, 20_000.0).map { it.placeId })
+        assertEquals(aroundMeHits(index, filter, state, origin, 20_000.0),
+            aroundMeHits(index, eligible, origin, 20_000.0))
+
+        val collectedFilter = filter.copy(status = ExploreStatusFilter.BEEN)
+        val collectedState = ExploreState(footprintBeenIds = setOf("far"))
+        val refreshed = aroundMeEligibleIds(index, collectedFilter, collectedState)
+        assertEquals(listOf("far"), aroundMeHits(index, refreshed, origin, 20_000.0).map { it.placeId })
+        assertTrue(aroundMeHits(index, refreshed, null, 20_000.0).isEmpty())
+    }
+
+    @Test
     fun `around me offers the next radius when the current one is empty`() {
         val index = exploreIndex(place("distant", lat = 12.0, lon = 0.0))
 
