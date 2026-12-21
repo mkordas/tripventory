@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:697": {
+      "owner": "dot-owner-review-697-1054",
+      "key": "pr:697",
+      "operation": "fix-pr-697",
+      "expectedHead": "1498e2d6add253b2f89225334cdadf6e493d5359",
+      "baseHead": "5db7af3f27932f568005277bd17e443222f18baf",
+      "acquiredAt": "2026-12-21T09:56:37.209Z",
+      "leaseUntil": "2026-12-21T10:16:37.209Z"
+    }
+  }
 }
