@@ -199,7 +199,7 @@ internal fun EntityDetailPage(
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
-                    val sideMap = maxWidth >= 880.dp && hasArt && card.geometry != null
+                    val sideMap = maxWidth >= (if (hasArt) 880.dp else 760.dp) && card.entityType == "ATTRACTION" && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
                         card.geometry?.let { geometry ->
                             EntityGeometryMap(
@@ -209,6 +209,8 @@ internal fun EntityDetailPage(
                                 artState = if (card.visited) InkState.INKED else InkState.GHOST,
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
                                 sidePanel = side,
+                                catalogue = placeCatalogue,
+                                entityId = card.id,
                                 priorityCountryNames = card.countrySides.ifEmpty {
                                     card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
                                 }.map { it.name }.toSet(),
@@ -251,6 +253,11 @@ internal fun EntityDetailPage(
                                                 }
                                                 unescoKind(card.unescoKind)?.let { UnescoKindLabel(it, Modifier.testTag("entity-unesco-kind")) }
                                                 Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                                card.shortDescription?.takeIf { it.isNotBlank() }?.let {
+                                                    Text(it, style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.testTag("entity-description"))
+                                                }
                                                 if (tier != null) {
                                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                         RarityBadge(tier)
@@ -341,7 +348,7 @@ internal fun EntityDetailPage(
                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        summary(Modifier.weight(1.55f))
+                                        summary(Modifier.weight(if (hasArt) 1.55f else 1.12f))
                                         locationMap(Modifier.weight(1f), true)
                                     }
                                 } else {
@@ -388,14 +395,27 @@ internal fun EntityDetailPage(
                 if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
                 val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
                 val children = (card.sightParts + card.children).distinctBy { it.id }
-                if (parents.isNotEmpty()) EntitySection(strings.text(UiTextEntity.PART_OF)) {
-                    PlaceChips(parents, "entity-parents", onOpenEntity)
-                }
-                if (children.isNotEmpty()) EntitySection(strings.text(insideKey(card.entityType))) {
-                    PlaceChips(children, "entity-children", onOpenEntity)
-                }
-                if (card.relatedSights.isNotEmpty()) EntitySection(strings.text(UiTextEntity.RELATED_SIGHTS)) {
-                    PlaceChips(card.relatedSights, "entity-related-sights", onOpenEntity)
+                val relations = listOf(
+                    Triple(strings.text(UiTextEntity.PART_OF), parents, "entity-parents"),
+                    Triple(strings.text(insideKey(card.entityType)), children, "entity-children"),
+                    Triple(strings.text(UiTextEntity.RELATED_SIGHTS), card.relatedSights, "entity-related-sights"),
+                ).filter { it.second.isNotEmpty() }
+                if (relations.isNotEmpty()) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val columns = if (card.entityType == "ATTRACTION" && maxWidth >= 760.dp &&
+                            relations.all { it.second.size <= 4 }) minOf(relations.size, if (maxWidth >= 920.dp) 3 else 2) else 1
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            relations.chunked(columns).forEach { group ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    group.forEach { (title, items, tag) ->
+                                        EntitySection(title, Modifier.weight(1f)) {
+                                            PlaceChips(items, tag, onOpenEntity)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
                     EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
@@ -418,11 +438,6 @@ internal fun EntityDetailPage(
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }
-                }
-                card.shortDescription?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("entity-description"))
                 }
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
