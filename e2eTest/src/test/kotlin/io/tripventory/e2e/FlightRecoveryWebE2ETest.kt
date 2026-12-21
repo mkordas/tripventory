@@ -160,6 +160,68 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `support copy reports denied browser clipboard access and lets the user retry`() = withFailureArtifact {
+        openFailedImport("csv", "date,flight_number,origin,destination")
+        context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+        page.evaluate("() => navigator.clipboard.writeText('unchanged')")
+        try {
+            page.evaluate("""
+                () => {
+                    window.testSupportCopy = { attempts: 0 };
+                    navigator.clipboard.writeText = () => {
+                        window.testSupportCopy.attempts++;
+                        return new Promise((resolve, reject) => {
+                            window.testSupportCopy.deny = () => reject(new DOMException('Denied', 'NotAllowedError'));
+                        });
+                    };
+                }
+            """.trimIndent())
+            val copy = page.locator("#error-banner-copy")
+            val status = page.locator("#error-banner-copy-status")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasAttribute("aria-live", "polite")
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
+            val pendingCopyBounds = checkNotNull(copy.boundingBox())
+            page.mouse().click(pendingCopyBounds.x + pendingCopyBounds.width / 2, pendingCopyBounds.y + pendingCopyBounds.height / 2)
+            assertEquals(1, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
+            page.evaluate("() => { window.testSupportCopy.deny(); }")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasText("Couldn’t copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasAttribute("aria-live", "polite")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isEnabled()
+            assertEquals("unchanged", page.evaluate("() => navigator.clipboard.readText()"))
+            captureEvidence("flight-support-copy-denied-wide")
+
+            page.setViewportSize(390, 844)
+            page.locator("#error-banner").scrollComposeIntoView(bottomInset = 100.0)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isVisible()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).isVisible()
+            captureEvidence("flight-support-copy-denied-phone")
+
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isDisabled()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            assertEquals(2, (page.evaluate("() => window.testSupportCopy.attempts") as Number).toInt())
+            page.evaluate("() => { window.testSupportCopy.deny(); }")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasText("Couldn’t copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasAttribute("aria-live", "polite")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Copy code")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).isEnabled()
+
+            page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            copy.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(copy).hasText("Support code copied")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(status).hasCount(0)
+            assertEquals("TEST-RECOVERY", page.evaluate("() => navigator.clipboard.readText()"))
+        } finally {
+            page.evaluate("() => { delete navigator.clipboard.writeText; delete window.testSupportCopy; }")
+            page.evaluate("() => navigator.clipboard.writeText('')")
+            context.clearPermissions()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `failed ICS revocation stays blocked after a row review returns old consent`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var confirmations = 0
