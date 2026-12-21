@@ -1636,6 +1636,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-passenger-statistics")).hasCount(1)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
             .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
+        if (evidenceRequested("airport-verified-phone")) {
+            val passengers = page.locator("#airport-passenger-statistics")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passengers).containsText("Annual passengers")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-KRK")).hasCount(0)
+            passengers.scrollComposeInMainList(verticalInset = 104.0)
+            captureEvidence("airport-verified-phone")
+            revealBelow(detailsToggle)
+        }
         detailsToggle.clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
 

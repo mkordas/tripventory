@@ -7,6 +7,10 @@
     [
       "airport-estimate-phone",
       "mobile"
+    ],
+    [
+      "airport-verified-phone",
+      "mobile"
     ]
   ],
   "paths": [
