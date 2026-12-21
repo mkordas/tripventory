@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "dot-backlog-20261221T183800Z-scope-receipts",
+      "key": "new:backlog-readiness",
+      "operation": "Create draft with scoped experience and airport merge receipts",
+      "expectedHead": "d6a96745412d53da6031dd077e2940d1203bc961",
+      "baseHead": "d6a96745412d53da6031dd077e2940d1203bc961",
+      "acquiredAt": "2026-12-21T18:39:08.314Z",
+      "leaseUntil": "2026-12-21T18:59:08.314Z"
+    }
+  }
 }
