@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:527": {
+      "owner": "dot-privacy-observation-527",
+      "key": "pr:527",
+      "operation": "fix-pr",
+      "expectedHead": "38df2a23ea0f1620733ab1402d5b4726bac1bba2",
+      "baseHead": "7d4ffe04bc8c1c3f83dd77731277a139e60c04e6",
+      "acquiredAt": "2026-12-21T19:49:33.122Z",
+      "leaseUntil": "2026-12-21T20:09:33.122Z"
+    }
+  }
 }
