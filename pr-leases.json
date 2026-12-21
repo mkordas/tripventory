@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "owner": "wasm499-webpack-original-first-1797895739",
-      "key": "pr:499",
-      "operation": "dispatch original-first Web-only preserving webpack defaults",
-      "expectedHead": "a65cd9f2a3593fd3cdb8670d04e8434390cf307e",
-      "baseHead": "95fa3040c70b3794aa48cd328ab36c1a070494d0",
-      "acquiredAt": "2026-12-21T23:29:01Z",
-      "leaseUntil": "2026-12-21T23:49:01Z"
-    }
-  }
+  "leases": {}
 }
