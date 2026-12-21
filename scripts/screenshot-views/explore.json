@@ -71,6 +71,14 @@
     [
       "explore-basemap-synthetic-phone",
       "mobile"
+    ],
+    [
+      "explore-undo-filters-phone",
+      "mobile"
+    ],
+    [
+      "explore-undo-filters-wide",
+      "desktop"
     ]
   ],
   "paths": [],

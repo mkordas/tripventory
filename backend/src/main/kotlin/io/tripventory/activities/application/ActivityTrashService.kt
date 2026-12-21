@@ -7,21 +7,57 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
-data class TrashedActivity(val activityId: UUID, val activityType: String, val deletedAt: Instant, val purgeAfter: Instant)
+data class TrashedFlightSummary(
+    val originCode: String?,
+    val destinationCode: String?,
+    val departureDay: String?,
+    val flightNumber: String?,
+)
+
+data class TrashedActivity(
+    val activityId: UUID,
+    val activityType: String,
+    val deletedAt: Instant,
+    val purgeAfter: Instant,
+    val flightSummary: TrashedFlightSummary? = null,
+)
 
 /** Universal 30-day Trash over soft-deleted activities (OD-08). Rows are never purged here; they just age out of the list. */
 @Service
 class ActivityTrashService(private val jdbc: JdbcTemplate, private val timelineLock: UserTimelineLock) {
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<TrashedActivity> = jdbc.query(
-        """SELECT id, activity_type, deleted_at FROM activity
-            WHERE user_id = ? AND status = 'SOFT_DELETED' AND deleted_at > now() - make_interval(days => ?)
-            ORDER BY deleted_at DESC""".trimIndent(),
+        """SELECT a.id, a.activity_type, a.deleted_at, f.activity_id AS flight_id, f.flight_number,
+                  CASE WHEN f.time_precision IN ('EXACT_INSTANT', 'DATE_ONLY')
+                       THEN COALESCE(f.scheduled_departure_date, f.scheduled_departure_local::date)
+                  END AS departure_day,
+                  COALESCE(airport_iata_on(f.origin_airport_id, COALESCE(f.scheduled_departure_date, f.scheduled_departure_local::date)),
+                           origin.current_iata_code, origin.current_icao_code) AS origin_code,
+                  COALESCE(airport_iata_on(f.destination_airport_id, COALESCE(f.scheduled_arrival_date, f.scheduled_arrival_local::date)),
+                           destination.current_iata_code, destination.current_icao_code) AS destination_code
+             FROM activity a
+             LEFT JOIN flight_activity f ON f.activity_id = a.id AND f.user_id = a.user_id AND a.activity_type = 'FLIGHT'
+             LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
+             LEFT JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+            WHERE a.user_id = ? AND a.status = 'SOFT_DELETED' AND a.deleted_at > now() - make_interval(days => ?)
+            ORDER BY a.deleted_at DESC, a.id""".trimIndent(),
         { rs, _ ->
             val deletedAt = rs.getTimestamp("deleted_at").toInstant()
-            TrashedActivity(rs.getObject("id", UUID::class.java), rs.getString("activity_type"), deletedAt, deletedAt.plusSeconds(RETENTION_DAYS * 86_400))
+            val flightSummary = if (rs.getObject("flight_id") != null) {
+                TrashedFlightSummary(
+                    originCode = rs.getString("origin_code")?.trim()?.takeIf(String::isNotEmpty),
+                    destinationCode = rs.getString("destination_code")?.trim()?.takeIf(String::isNotEmpty),
+                    departureDay = rs.getObject("departure_day", LocalDate::class.java)?.toString(),
+                    flightNumber = rs.getString("flight_number")?.trim()?.takeIf(String::isNotEmpty),
+                )
+            } else null
+            TrashedActivity(
+                rs.getObject("id", UUID::class.java), rs.getString("activity_type"), deletedAt,
+                deletedAt.plusSeconds(RETENTION_DAYS * 86_400), flightSummary,
+            )
         }, userId, RETENTION_DAYS.toInt()
     )
 

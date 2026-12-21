@@ -38,6 +38,8 @@ data class SavedFlightFilter(
 
     /** [countryOf] maps an IATA code to its country name, or null when unknown. */
     fun apply(flights: List<SavedFlightOption>, countryOf: (String) -> String? = { null }): List<SavedFlightOption> {
+        // The default history does not need to visit or copy every saved flight.
+        if (!hasActiveFilters) return flights
         val needle = query.trim().uppercase()
         val nextDepartures = if (airportVisitKind == null) emptyMap() else airportNextDepartures(flights)
         return flights.filter { flight ->

@@ -682,3 +682,181 @@ printf 'Execution profile tests passed\n'
 )
 bash "$root/scripts/test-claim-integration.sh"
 echo "OK backlog-item self-test passed"
+
+# Ticket status documents follow the completion rules (AGENTS.md "Completion and verification"); the doctor enforces
+# them for TV-NNN.md only, with its own fixture so the rules are tested in isolation.
+rules="$tmp/status-rules"
+mkdir -p "$rules/status"
+cat >"$rules/backlog.md" <<'EOF2'
+### TV-200 - Rules fixture
+**PLANNED** · Low · XS · Depends: none · Lanes: rules-fixture
+- **Run:** code · Why: fixture.
+EOF2
+doctor_rules() { BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" bash "$root/scripts/backlog-item.sh" --doctor; }
+expect_rules() {
+  local want="$1" got=0
+  if doctor_rules >"$rules/out" 2>&1; then got=0; else got=$?; fi
+  [ "$got" = "$want" ] || { echo "FAIL status rules expected $want got $got:"; cat "$rules/out"; exit 1; }
+}
+rm -f "$rules/status"/*
+expect_rules 0
+printf '# TV-201\n\n**Status:** IMPLEMENTED\n\n## Data coverage\n- two rows entered\n' >"$rules/status/TV-201.md"
+expect_rules 0
+printf '# TV-202\n\n**Status:** IMPLEMENTED\n\n## Open\n- rows still to enter\n' >"$rules/status/TV-202.md"
+expect_rules 2
+grep -q "TV-202: IMPLEMENTED but 'Open' lists open items" "$rules/out" || { echo "FAIL missing open-items message"; exit 1; }
+rm -f "$rules/status/TV-202.md"
+printf '# TV-203\n\n**Status:** IN_PROGRESS\n\nPENDING tests\n' >"$rules/status/TV-203.md"
+expect_rules 2
+grep -q "TV-203: line 5: PENDING without a named external dependency" "$rules/out" || { echo "FAIL missing PENDING message"; exit 1; }
+rm -f "$rules/status/TV-203.md"
+printf '# TV-204\n\n**Status:** IN_PROGRESS\n\nPENDING: owner decision OD-13 review\n' >"$rules/status/TV-204.md"
+expect_rules 0
+rm -f "$rules/status/TV-204.md"
+printf '# TV-206\n\n**Status:** IN_PROGRESS\n\n- A prose mention of PENDING is not a declaration.\n' >"$rules/status/TV-206.md"
+expect_rules 0
+rm -f "$rules/status/TV-206.md"
+printf '# TV-207\n\n**Status:** IN_PROGRESS\n\n- PENDING: owner\n' >"$rules/status/TV-207.md"
+expect_rules 2
+grep -q "TV-207: line 5: PENDING without a named external dependency" "$rules/out" || { echo "FAIL generic owner accepted"; exit 1; }
+rm -f "$rules/status/TV-207.md"
+printf '# TV-208\n\n**Status:** PENDING (Needs: web)\n' >"$rules/status/TV-208.md"
+expect_rules 0
+rm -f "$rules/status/TV-208.md"
+printf '# TV-209\n\n**Status:** PENDING: TV-209\n' >"$rules/status/TV-209.md"
+expect_rules 2
+grep -q "TV-209: line 3: PENDING without a named external dependency" "$rules/out" || { echo "FAIL self-reference accepted"; exit 1; }
+printf '# TV-209\n\n**Status:** PENDING (Needs: TV-209)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: [status](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md#open)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: [status](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-208.md)\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: TV-209 awaits TV-208\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209.\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: `TV-209`\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: **TV-209**\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209-\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: [TV-209](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: .\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: ..\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: [status](https://other.example/docs/implementation/status/TV-209.md)\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209, TV-208\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209, .\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209, TV-209\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209 and web\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/mkordas/tripventory/blob/main/docs/implementation/NEXT_BACKLOG.md#tv-209\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: TV-0209\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/other/repo/blob/main/docs/implementation/NEXT_BACKLOG.md#tv-209\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-0209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://github.com/mkordas/tripventory/blob/main/docs/other/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 0
+printf '# TV-209\n\n**Status:** PENDING: needs: **https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md**\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: `https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md`\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: _https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md_\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: (https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md)\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: http://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: https://www.github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: [x](https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md "status")\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: <https://github.com/mkordas/tripventory/blob/main/docs/implementation/status/TV-209.md>\n' >"$rules/status/TV-209.md"
+expect_rules 2
+printf '# TV-209\n\n**Status:** PENDING: needs: [x](https://other.example/docs/implementation/status/TV-209.md "status")\n' >"$rules/status/TV-209.md"
+expect_rules 0
+rm -f "$rules/status/TV-209.md"
+printf '# TV-205\n\nNo status line here.\n' >"$rules/status/TV-205.md"
+expect_rules 2
+rm -f "$rules/status/TV-205.md"
+printf '# TV-205\n\n**Status:**\n\n## Verification\n- Local command passed\n' >"$rules/status/TV-205.md"
+expect_rules 2
+grep -Fq 'TV-205: missing **Status:** line' "$rules/out"
+rm -f "$rules/status/TV-205.md"
+printf '**Status:** IMPLEMENTED\n\n## Open\n- not a ticket document\n' >"$rules/status/README.md"
+expect_rules 0
+echo "status rule tests passed"
+# A delivery prerequisite opens the research lanes; incomplete lane coverage does not reopen it.
+cat >>"$rules/backlog.md" <<'EOT'
+### TV-210 - Airport research fixture
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-fixture, file/airport-knowledge-identities
+- **Run:** source-research · Needs: web-research · Why: independently finds official sources.
+### TV-211 - Later airport research fixture
+**PLANNED** · Low · XS · Depends: TV-200 · Lanes: research-later, file/airport-knowledge-identities
+- **Run:** source-research · Needs: web-research · Why: independently finds official sources.
+EOT
+research_ready() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS=web \
+    bash "$root/scripts/backlog-item.sh" --ready low
+}
+printf '**Status:** IN_PROGRESS\n' >"$rules/status/TV-200.md"
+[[ "$(research_ready)" != *TV-210* ]] || { echo "FAIL research opened before foundation"; exit 1; }
+printf '**Status:** IMPLEMENTED\n' >"$rules/status/TV-200.md"
+ready="$(research_ready)"
+[[ "$ready" == *TV-210* && "$ready" == *TV-211* ]] || { echo "FAIL research not ready after foundation"; exit 1; }
+printf '**Status:** IN_PROGRESS\n' >"$rules/status/TV-211.md"
+[[ "$(research_ready)" == *TV-210* ]] || { echo "FAIL unfinished sibling blocked research"; exit 1; }
+research_claim() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    bash "$root/scripts/backlog-item.sh" --claimable TV-210
+}
+if research_claim "" >"$rules/out" 2>&1; then
+  echo "FAIL research claimed without web"
+  exit 1
+fi
+grep -qi 'web' "$rules/out" || { echo "FAIL research rejected for a reason other than web"; cat "$rules/out"; exit 1; }
+if research_claim "web" >"$rules/out" 2>&1; then
+  echo "FAIL known-URL web claimed a source discovery ticket"
+  exit 1
+fi
+grep -Fq 'web-research' "$rules/out"
+research_claim "web-research"
+research_route() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    TRIPVENTORY_MODELS="$2" bash "$root/scripts/backlog-item.sh" --wave low
+}
+[[ "$(research_route web claude-sonnet-5-5)" != *TV-210* ]]
+[[ "$(research_route web-research glm-5.3)" != *TV-210* ]]
+[[ "$(research_route web-research claude-sonnet-5-5)" == *TV-210* ]]
+research_metadata() {
+  BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
+    bash "$root/scripts/backlog-item.sh" --claim-metadata TV-210 --direct
+}
+if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
+grep -Fq 'web-research' "$rules/out"
+research_metadata web-research >"$rules/out"
+grep -Fq 'claude-sonnet-5-5' "$rules/out"
+rm -f "$rules/status/TV-211.md"
+wave="$(research_route web-research claude-sonnet-5-5)"
+[[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }
+if BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="TV-210 - Airport research fixture" \
+    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=claude-sonnet-5-5 \
+    bash "$root/scripts/backlog-item.sh" --claimable TV-211 >"$rules/out" 2>&1; then
+  echo "FAIL shared identity lane allowed a second claim"; exit 1
+fi
+grep -Fq "busy write lane" "$rules/out"
+echo "airport research dependency tests passed"
