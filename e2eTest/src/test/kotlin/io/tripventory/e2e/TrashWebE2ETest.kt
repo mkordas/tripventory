@@ -1,8 +1,10 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.AriaRole
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -210,10 +212,13 @@ class TrashWebE2ETest : WebE2ESupport() {
             val heading = page.locator("#trash-heading")
             val back = page.locator("#trash-back")
             assertThat(heading).hasText("Trash")
+            assertThat(page.getByRole(AriaRole.HEADING, Page.GetByRoleOptions().setName("Trash").setExact(true))).isVisible()
             page.waitForCondition {
+                val viewport = page.viewportSize() ?: return@waitForCondition false
                 val backBounds = back.boundingBox() ?: return@waitForCondition false
                 val headingBounds = heading.boundingBox() ?: return@waitForCondition false
-                headingBounds.x >= backBounds.x + backBounds.width + 8.0
+                headingBounds.x >= backBounds.x + backBounds.width + 8.0 &&
+                    headingBounds.x + headingBounds.width <= viewport.width + 1.0
             }
             block()
             assertEquals(true, restored)
