@@ -1562,6 +1562,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-wide")
         }
 
+        if (evidenceRequested("airport-details-wide")) {
+            val wideDetailsToggle = page.locator("#airport-passport-details-toggle")
+            revealBelow(wideDetailsToggle)
+            wideDetailsToggle.clickCompose()
+            val widePassengers = page.locator("#airport-passenger-statistics")
+            revealBelow(widePassengers)
+            assertThat(widePassengers).containsText("Annual passengers")
+            assertThat(weatherPrivacy).isVisible()
+            captureEvidence("airport-details-wide")
+            revealBelow(wideDetailsToggle)
+            wideDetailsToggle.clickCompose()
+            assertThat(widePassengers).hasCount(0)
+        }
+
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
         revealBelow(header)
