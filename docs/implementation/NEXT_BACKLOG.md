@@ -8,7 +8,7 @@ Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a t
 
 Automatic `--next` and `--wave` dispatch stay inside this focus while it is active; hard prerequisites, tier and lane checks still apply. `--ready` remains a full inventory and direct claims retain existing rules for regressions and explicitly authorized exceptions. Outside Explore, fix confirmed regressions; do not start new product scope. Replace this sprint list only with the next owner priority.
 
-Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator, and the private 48-place rating pilot. The pilot and full-catalogue art expansion do not gate the first Explore handoff. TV-902 ([#344](https://github.com/mkordas/tripventory/pull/344)) ships reviewed editorial ratings in the repository from the first implementation; any signed-in app account can see them without a manual import. This is separate from TV-899's private 48-place calibration and is not deployment evidence. A claim, docs PR, or preflight is not completion.
+Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator. The private 48-place calibration (TV-899, [#424](https://github.com/mkordas/tripventory/pull/424)) and repository-backed editorial ratings (TV-902, [#344](https://github.com/mkordas/tripventory/pull/344)) are already on `main`; neither is new work or deployment evidence. The editorial ratings are available by default to signed-in accounts without a manual import. Full-catalogue art expansion does not gate the first Explore handoff. A claim, docs PR, or preflight is not completion.
 
 ## Shared execution contract (applies to every ticket)
 - **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
@@ -2326,7 +2326,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*Explore*'` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-897 - Show Explore marker previews and serial components
-**PLANNED** · Med · M · P0 · Depends: TV-809 · Lanes: compose-ui/explore/preview, file/explore-map-screen, file/explore-view-model
+**IMPLEMENTED** · Med · M · Depends: TV-809
+- **Delivered:** [PR #317](https://github.com/mkordas/tripventory/pull/317) and [TV-897 status](status/TV-897.md). Component accessibility follow-ups do not reopen the original feature.
 - **Contract:** [Map, Tap a marker](../product/EXPLORE_LIVING_ATLAS.md#map)
 - **Touch:** New `composeApp/.../explore/ExplorePlacePreview.kt`, `map/EntityGeometryMap.kt` (reuse), `TravelDataApi` (existing entity detail).
 - **Spec:** Compact preview card: canonical art key, name, country, rarity, official UNESCO kind independently of attraction category, up to three set names, distance when a location is known, Been/Want buttons from TV-809, link to the entity page. For `componentCount > 1` load components from the existing entity detail and draw them from zoom 10; they select the parent property. No visit from proximity, no summit inference.
@@ -2684,7 +2685,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check-changed.sh` && `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`
 
 ### TV-899 - Calibrate attraction ratings privately on 48 places
-**PLANNED** · Med · M · P1 · Depends: none · Lanes: docs/attraction-rating-calibration
+**IMPLEMENTED** · Med · M · Depends: none
+- **Delivered:** [PR #424](https://github.com/mkordas/tripventory/pull/424), [TV-899 status](status/TV-899.md). The private calibration is complete; keep the archived procedure as reference, not as instructions to repeat it. TV-902 delivered the public product scores independently.
 - **Contract:** OD-58 and [existing pilot dossier](../research/top-1000/scoring-calibration-pilot.md). Reuse prior single-editor research as a baseline only, not as calibrated/approved ratings.
 - **Spec:** Pin 48 distinct canonical non-ambiguous place IDs across type, region and strength. Two independent blinded passes on the same anonymized ordering; each scoped onsite experience has dated factual anchors and concise distinct reasons per provisional criterion (such as WOW). Compare disagreement, overlap and top-10/rank sensitivity under provisional options; flag duplicate reasons or confounding by fame, access or season.
 - **Accept:** Exactly 48 identities and two independent judgments each; owner receives the private evidence packet and recommendation. Public repo may contain the protocol, not the raw calibration scores, worksheets or private packet. This does not prohibit the distinct reviewed editorial dataset under TV-902. An optional owner-only local UI may present only the frozen 48-place pilot with private data outside the repository and outside staging or production; it must not be included in deployed builds. No final names/weights, public rating/ranking, public UI, product schema/API, staging catalogue, pins, visit credit or achievements. Final rubric and publication require separate owner approval. This is not a release prerequisite.

@@ -574,6 +574,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val departure = page.locator("#airport-card-KRK")
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -615,6 +616,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
         revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
         page.fillCompose("Actual arrival UTC offset", "+02:00")
+        revealBelow(page.locator("#flight-actual-registration"), frame = false)
+        page.fillCompose("Aircraft registration (optional)", "D-AIZX", testTagOverride = "flight-actual-registration")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
         page.fillCompose("Actual destination IATA, only if diverted", "CDG")
@@ -634,6 +637,38 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-duration").waitFor()
         page.getByText("2h 10m", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.locator("#flight-detail-booking").waitFor()
+        if (context.browser()?.browserType()?.name() == "chromium") {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val registration = page.locator("#flight-detail-aircraft-registration")
+            assertThat(registration).containsText("D-AIZX")
+            registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
+                .clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
+            assertThat(registration.getByLabel("Copy aircraft registration. Copied", Locator.GetByLabelOptions().setExact(true))).isVisible()
+            captureResponsiveEvidence("flight-copy-registration-wide", "flight-copy-registration-phone",
+                registration, phoneBottomInset = 104.0,
+            )
+            val copyRoute = page.locator("#flight-detail-copy-route")
+            val routeResult = page.locator("#flight-detail-copy-route-result")
+            page.evaluate("() => navigator.clipboard.writeText('keep this clipboard text')")
+            page.evaluate("""
+                () => Object.defineProperty(navigator.clipboard, 'writeText', {
+                    configurable: true,
+                    value: () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+                })
+            """.trimIndent())
+            try {
+                copyRoute.clickComposeInMainList()
+                assertThat(routeResult).hasText("Couldn’t copy the route.")
+                assertEquals("keep this clipboard text", page.evaluate("() => navigator.clipboard.readText()"))
+            } finally {
+                page.evaluate("() => { delete navigator.clipboard.writeText; }")
+            }
+            copyRoute.clickComposeInMainList()
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK → CDG" }
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(routeResult).hasText("Route copied.")
+            captureResponsiveEvidence("flight-copy-route-wide", "flight-copy-route-phone", routeResult)
+        }
         // A longer non-English locale must still fit a normal phone route.
         page.evaluate("localStorage.setItem('tripventory.ui.language', 'de')")
         page.setViewportSize(390, 844)
@@ -670,6 +705,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#airport-card-KRK").count())
         revealBelow(page.locator("#flight-detail-date-only-note"))
         assertEquals(0, page.locator("#flight-actual-toggle").count())
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
     }
 
     @Test
@@ -1064,7 +1100,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `confirmed empty history shows zero and add action`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-empty").waitFor()
-        assertEquals("0", page.locator("#flight-history-total").textContent().orEmpty().trim())
+        assertEquals("0 flights", page.locator("#flight-history-total").textContent().orEmpty().trim())
         assertEquals(0, page.locator("#flight-history-availability").count())
         page.locator("#open-flight-editor").waitFor()
     }
@@ -1126,7 +1162,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             Page.GetByRoleOptions().setName("Add TV1001 to my flights")).clickCompose()
 
         page.getByText("Flight TV1001 added to your travel log").waitFor()
-        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).count())
+        openSeededFlight(expectedStatus = "SCHEDULED", number = "TV1001")
         assertTrue(page.getByText("KRK", Page.GetByTextOptions().setExact(true)).count() > 0)
     }
 
@@ -1160,7 +1197,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.reload()
         page.getByText("My flights").waitFor()
         page.getByText("TV1001", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertEquals(0, page.getByText("SCHEDULED", Page.GetByTextOptions().setExact(true)).count())
+        openSeededFlight(expectedStatus = "SCHEDULED", number = "TV1001")
     }
 
     @Test
@@ -1367,7 +1405,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // the actual saved flight count and a row before clicking, not just for the shell.
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#flight-history-total")
-        ).hasText("4")
+        ).hasText("4 flights")
         page.locator("[id^='flight-item-']").first().waitFor()
         page.locator("#flight-airport-tools").clickComposeInMainList()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")

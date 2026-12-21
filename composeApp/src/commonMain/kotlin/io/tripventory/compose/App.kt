@@ -442,12 +442,10 @@ fun App(
 
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    val needsFlightAirportNames = selectedDestination == AppDestination.FLIGHTS
-    LaunchedEffect(airportCatalogue, accountNamespace, needsOfflineCatalogue, needsFlightAirportNames) {
-        if (needsOfflineCatalogue && (!previewScoped || !airportCatalogue.isAvailable())) {
-            airportCatalogue.refreshInBackground(immediate = needsFlightAirportNames && !airportCatalogue.isAvailable())
-        }
-    }
+    val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
+        airportCatalogue, accountNamespace, previewScoped, needsOfflineCatalogue,
+        selectedDestination == AppDestination.FLIGHTS
+    )
     LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
         if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
@@ -467,6 +465,7 @@ fun App(
         overviewPrefsStore = overviewPrefsStore,
         showDeveloperBadge = api == null && platformIsDevEnvironment(),
         airportCatalogue = airportCatalogue,
+        airportCatalogueRefreshPending = airportCatalogueRefreshPending,
         airportCounters = airportCounters,
         airportsByIata = airportsByIata,
         controller = controller,

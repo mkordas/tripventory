@@ -62,6 +62,25 @@ class E2eRunMetricsTest(unittest.TestCase):
             self.assertLess(report.index("slow/case"), report.index("| fast |"))
             self.assertIn("Uncompressed evidence size", report)
 
+    def test_summary_ranks_class_workload_without_replacing_individual_timings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "timing.tsv").write_text(
+                "HeavyTest.first\tpassed\t5\t20\t400\t10\t430\n"
+                "HeavyTest.second\tfailed\t5\t20\t300\t10\t330\n"
+                "SlowTest.single\tpassed\t5\t20\t500\t10\t530\n"
+                "unclassified\tpassed\t5\t20\t20\t10\t50\n"
+            )
+            output = root / "summary.md"
+            subprocess.run([sys.executable, str(SCRIPT), "summary", "--artifacts", str(root),
+                            "--output", str(output)], check=True)
+            report = output.read_text()
+            self.assertIn("Largest test classes by summed lifecycle (not wall time)", report)
+            self.assertLess(report.index("| HeavyTest | 2 | 1 | 760 |"), report.index("| SlowTest | 1 | 0 | 530 |"))
+            self.assertLess(report.index("| SlowTest.single |"), report.index("| HeavyTest.first |"))
+            self.assertIn("| unclassified | passed |", report)
+            self.assertNotIn("| unclassified | 1 |", report)
+
 
 if __name__ == "__main__":
     unittest.main()

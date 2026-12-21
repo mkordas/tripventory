@@ -63,6 +63,19 @@ NON_BENCHMARK_FILES = frozenset({
     "scripts/preflight.py",
     "scripts/tests/test_preflight.py",
     "scripts/tests/test_next_local.py",
+    # The browser launcher and its stubbed tests are not used by paired Gradle benchmarks.
+    "scripts/run-web-e2e.sh",
+    "scripts/tests/test_run_web_e2e.py",
+    # Git merge diagnostics and their fixture are exercised by ordinary JVM CI.
+    "scripts/pr-merge-matrix.py",
+    "scripts/tests/test_pr_merge_matrix.py",
+    # Protected-main admission does not exercise app/runtime code; JVM CI runs its fixture.
+    "scripts/preview-main-preflight.sh",
+    "scripts/preview-main-admission.sh",
+    "scripts/tests/test_preview_main_admission.py",
+    # The CI result reader is tested by the regular digest and never runs the measured app.
+    "scripts/wait-ci.py",
+    "scripts/tests/test_wait_ci.py",
 })
 # Comparator code and policy fixtures are validated by Python tests and the
 # controlled same-revision calibration. They do not change the app measured

@@ -104,12 +104,13 @@ else:
         archive = self.directory / "report.zip"
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as out:
+            out.writestr("build/TEST-bad-encoding.xml", '<?xml version="1.0" encoding="invalid-codec"?><testsuite/>')
             out.writestr("build/TEST-map.xml", xml)
         archive.write_bytes(data.getvalue())
         self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
             {"artifacts": [{"id": artifact_id, "name": name, "created_at": date, "size_in_bytes": 100}
                            for artifact_id, name, date in (
-                               (1, "web-e2e-chromium", "2026-12-16T17:00:00Z"),
+                               (1, "web-e2e-chromium", "2026-12-17T16:59:59Z"),
                                (2, "jvm-test-reports", STARTED),
                                (3, "web-e2e-chromium", STARTED),
                            )]}]
@@ -118,12 +119,21 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
+        self.assertIn(
+            f"Evidence web-e2e-chromium: job https://github.com/mkordas/tripventory/actions/runs/{RUN}/job/405; artifact ID 3",
+            result.stdout,
+        )
+        self.assertNotIn("artifact ID 1", result.stdout)
+        self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
     def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
         for xml in (
             '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
             '<invalid',
+            '<unrelated/>',
+            '<testsuites/>',
+            '<testsuites><unrelated/></testsuites>',
         ):
             with self.subTest(xml=xml):
                 self.jobs[1:] = [{"id": 407, "name": "Web E2E (chromium)", "status": "completed",
@@ -136,10 +146,13 @@ else:
                     {"artifacts": [{"id": 8, "name": "web-e2e-chromium", "created_at": STARTED,
                                     "size_in_bytes": archive.stat().st_size}]}]
                 self.responses["actions/artifacts/8/zip"] = {"file": str(archive)}
-                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.calls_file.unlink(missing_ok=True)
+                result, calls = self.invoke(RUN, "--expect-head", HEAD)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
-                self.assertIn("No failed assertion extracted from web-e2e-chromium", result.stdout)
+                expected = "JUnit contains no failed assertions" if xml.startswith("<testsuite>") else "No parseable JUnit XML"
+                self.assertIn(f"{expected} in web-e2e-chromium (artifact ID 8)", result.stdout)
+                self.assertEqual(["actions/artifacts/8/zip"], [call for call in calls if call.endswith("/zip")])
                 self.assertIn(f"/actions/runs/{RUN}/job/407", result.stdout)
 
     def test_unavailable_artifact_paths_keep_exact_failed_job(self):

@@ -622,7 +622,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
-        row.locator("#explore-place-open-$id").clickCompose()
+        row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
@@ -764,18 +764,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCollectedCountryFixtureSight() {
-        page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        // The global prefix also matches transient search suggestions and the new exact
-        // Amphitheatre point. These scenarios need the visit-capable UNESCO catalogue row.
-        assertThat(page.locator("#explore-counter-line")).containsText("0 of 2 here")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
-        val site = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        // These scenarios need a visit-capable fixture, not a particular map viewport.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
+        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
         val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
         assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
-        site.locator("#explore-place-open-$id").clickComposeInMainList()
+        // This is setup for two visit/country flows, not a second map-card pointer test.
+        // Start from the verified catalogue identity's public detail route.
+        page.navigate("$webBaseUrl/#/explore/$id")
+        assertThat(page.locator("#entity-name")).containsText("Colosseum")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
     }
 
@@ -1087,7 +1090,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // A settling camera can dispose a previously visible Compose node. Resolve
         // the exposed pin and its actual pointer coordinates together on each frame.
-        data class ExposedPin(val id: String, val x: Double, val y: Double)
+        data class ExposedPin(val id: String, val x: Double, val y: Double, val label: String?)
         fun exposedPin(): ExposedPin? {
             val card = preview.boundingBox() ?: return null
             val frame = map.boundingBox() ?: return null
@@ -1100,14 +1103,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         if (box.width > 0 && box.height > 0 && x > 0 && x < innerWidth &&
                             y > 0 && y < innerHeight &&
                             x > mapLeft && x < mapRight && y > mapTop && y < mapBottom &&
-                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y];
+                            (x < left || x > right || y < top || y > bottom)) return [pin.id, x, y, pin.getAttribute('aria-label')];
                     }
                     return null;
                 }""".trimIndent(),
                 listOf(card.x, card.y, card.x + card.width, card.y + card.height,
                     frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
             ) as? List<*> ?: return null
-            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble())
+            return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble(), hit[3] as? String)
         }
         if (!phone && exposedPin() == null) {
             // The desktop card remains an overlay; retain the real drag if a point is hidden there.
@@ -1119,13 +1122,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.mouse().move(x, y - 45)
             page.mouse().up()
         }
+        val expectedParent = checkNotNull(preview.getAttribute("id"))
         var previous: ExposedPin? = null
         var stableFrames = 0
         page.waitForCondition {
             page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
             val current = exposedPin()
             val old = previous
-            stableFrames = if (current != null && old != null && current.id == old.id &&
+            stableFrames = if (current != null && old != null && current.id == old.id && current.label == old.label &&
                 kotlin.math.abs(current.x - old.x) < 1.0 && kotlin.math.abs(current.y - old.y) < 1.0
             ) stableFrames + 1 else 0
             previous = current
@@ -1133,9 +1137,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val point = checkNotNull(previous)
         // Pins preserve the parent preview. Its separate action opens the parent detail.
-        val expectedParent = checkNotNull(preview.getAttribute("id"))
         val parentId = expectedParent.removePrefix("explore-marker-preview-")
         assertTrue(point.id.startsWith("explore-component-$parentId-"))
+        val componentNumber = point.id.substringAfterLast('-').toInt() + 1
+        val componentLabel = checkNotNull(point.label) { "Sampled component ${point.id} must have an accessible label" }
+        assertTrue(
+            componentLabel.startsWith("Sagrada") && componentLabel.endsWith("location $componentNumber of 7"),
+            "The screen reader must distinguish the selected component: $componentLabel",
+        )
         if (phone) {
             page.touchscreen().tap(point.x, point.y)
         } else {

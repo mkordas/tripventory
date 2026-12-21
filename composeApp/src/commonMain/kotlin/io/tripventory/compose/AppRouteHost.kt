@@ -89,6 +89,7 @@ internal fun AppRouteHost(
     overviewPrefsStore: OverviewSectionPrefsStore,
     showDeveloperBadge: Boolean,
     airportCatalogue: AirportOfflineCatalogue,
+    airportCatalogueRefreshPending: Boolean,
     airportCounters: Map<String, AirportCounters>,
     airportsByIata: Map<String, AirportSnapshotEntryDto>,
     controller: AppSessionController,
@@ -338,6 +339,7 @@ internal fun AppRouteHost(
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             onYearSelected = controller::selectRecapYear,
                             onOpenSettings = { showOptionsDialog = true },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
