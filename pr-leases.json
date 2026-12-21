@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:757": {
+      "owner": "dot-0050-757",
+      "key": "pr:757",
+      "operation": "Squash PR 757",
+      "expectedHead": "87a6855bfb1baad716c1bf118a32160094aaeee3",
+      "baseHead": "ebe5c23d94a92788043e2635cc52a87fe43ee9f1",
+      "acquiredAt": "2026-12-21T23:53:20.458Z",
+      "leaseUntil": "2026-12-22T00:13:20.458Z"
+    },
+    "merge:main": {
+      "owner": "dot-0050-757",
+      "key": "merge:main",
+      "operation": "Squash PR 757",
+      "expectedHead": "87a6855bfb1baad716c1bf118a32160094aaeee3",
+      "baseHead": "ebe5c23d94a92788043e2635cc52a87fe43ee9f1",
+      "acquiredAt": "2026-12-21T23:53:20.458Z",
+      "leaseUntil": "2026-12-22T00:13:20.458Z"
+    }
+  }
 }
