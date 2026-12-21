@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -93,12 +94,15 @@ internal fun ErrorBanner(
             }
             error.supportCode?.let { code ->
                 HoldToCopyCode(code, strings.text(UiText.COPY_SUPPORT_CODE), "error-banner-support-code") { action, result ->
-                    Text(
-                        strings.text(UiText.SUPPORT_CODE, code),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = foreground,
-                        modifier = action.heightIn(min = 44.dp).wrapContentHeight(),
-                    )
+                    // Text selection in the parent must not consume this touch hold.
+                    DisableSelection {
+                        Text(
+                            strings.text(UiText.SUPPORT_CODE, code),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = foreground,
+                            modifier = action.heightIn(min = 44.dp).wrapContentHeight(),
+                        )
+                    }
                     if (recoveryAction != null) {
                         FlowRow(
                             modifier = Modifier.fillMaxWidth().testTag("error-banner-actions"),
