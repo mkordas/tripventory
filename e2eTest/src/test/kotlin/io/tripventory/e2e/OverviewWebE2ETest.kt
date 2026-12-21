@@ -14,6 +14,9 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+// The same curated row gains an art-ready suffix when its miniature resolves.
+private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
+
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
@@ -259,26 +262,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 return row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
+            fun shelfSettled(): Boolean {
+                if (!shelfInViewport()) return false
+                // A wheel step and responsive layout can keep moving after the first visible frame.
+                // Recheck the same viewport and FAB clearance before handing the shelf to the assertions.
+                repeat(if (clearFloatingAction) 3 else 1) {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    if (!shelfInViewport()) return false
+                }
+                return true
+            }
             for (step in 1..35) {
-                if (clearFloatingAction && shelfInViewport()) return
+                if (clearFloatingAction && shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
                 // Once the last card is laid out, move only as far as necessary to clear the FAB.
                 val last = if (clearFloatingAction && rows.count() > 0) rows.last().boundingBox() else null
                 val fab = if (clearFloatingAction) page.locator("#global-quick-capture").boundingBox() else null
                 val delta = if (last != null && fab != null) {
-                    (last.y + last.height - fab.y + 16.0).coerceIn(24.0, 300.0)
+                    val clearBottom = minOf(viewport.y + viewport.height, fab.y - 8.0)
+                    if (last.y < viewport.y) (last.y - viewport.y - 8.0).coerceIn(-300.0, -24.0)
+                    else (last.y + last.height - clearBottom + 8.0).coerceIn(24.0, 300.0)
                 } else 800.0
                 page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
-                if (revealed) {
-                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    if (shelfInViewport()) return
-                }
+                if (revealed && shelfSettled()) return
             }
-            assertTrue(shelfInViewport(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
+            assertTrue(shelfSettled(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
         }
         revealShelf()
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
@@ -361,7 +373,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.locator("#road-trip-city-search").waitFor()
-        captureResponsiveEvidence("trips-wide", "trips-phone", page.locator("#road-trip-city-search"))
+        // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
+        captureResponsiveEvidence(
+            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
+            restoreListGeometry = false,
+        )
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -561,10 +577,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
+        assertThat(page.locator("#explore-place-list $CURATED_COLOSSEUM_RESULT")).isVisible()
         // The precise Amphitheatre point and UNESCO result are distinct; this scenario
         // needs the visit-capable catalogue result and its real detail navigation ID.
-        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
         assertThat(catalogueRow).containsText("UNESCO")
@@ -661,11 +677,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
         // Open the settled result using its explicit detail affordance.
-        val result = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        result.waitFor()
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
+        val result = page.catalogueExploreResult("Colosseum")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -769,7 +783,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
@@ -888,10 +902,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Explore intentionally keeps its filters across navigation and viewport changes.
         // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
         // Clicking an already selected kind simply sets that same kind again.
+        // Dismiss the serial preview first, then let the main-list controls settle.
+        // On this path the Clear node can briefly disappear without clearing the facet.
+        wideSerialPreview.locator("[id^='explore-preview-close-']").clickComposeInMainList()
+        wideSerialPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
+        val basilica = page.locator("[id='explore-result-sight:sagrada-familia'], " +
+            "[id^='explore-result-sight:sagrada-familia-art-ready-']")
+        assertThat(basilica).containsText("Sagrada Família Basilica")
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
@@ -1051,7 +1071,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        val exactBasilica = page.locator("[id^='explore-result-sight:sagrada-familia']")
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
@@ -1396,9 +1416,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        val colosseumPoint = page.locator("$CURATED_COLOSSEUM_RESULT")
         assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
-        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
@@ -1598,7 +1618,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-flag-IT").clickCompose()
+        val flag = page.locator("#overview-flag-IT")
+        val evidence = listOf("overview-flag-shelf-filter-wide" to (1440 to 1000), "overview-flag-shelf-filter-phone" to (390 to 844))
+        for ((view, viewport) in evidence) {
+            if (!evidenceRequested(view)) continue
+            val original = checkNotNull(page.viewportSize())
+            val phone = viewport.first < 520
+            val safeInset = if (phone) 104.0 else 10.0
+            page.setViewportSize(viewport.first, viewport.second)
+            val shelf = page.locator("#overview-flag-collection")
+            val tier = shelf.locator("#overview-flag-tier-common")
+            // This is a multi-viewport capture in the same desktop context.
+            // Keep real pointer input; changing its size does not enable touchscreen.
+            fun selectTier() = tier.clickComposeInMainList()
+            fun selected() = tier.getAttribute("aria-selected") == "true" || tier.getAttribute("aria-checked") == "true"
+            shelf.scrollComposeIntoView(safeInset)
+            selectTier()
+            page.waitForCondition { selected() && flag.count() == 1 }
+            flag.scrollComposeIntoView(safeInset)
+            page.waitForCondition {
+                val shelfBox = shelf.boundingBox() ?: return@waitForCondition false
+                val flagBox = flag.boundingBox() ?: return@waitForCondition false
+                shelfBox.y >= 0.0 && flagBox.y + flagBox.height <= viewport.second - safeInset
+            }
+            if (phone) captureEvidence("overview-flag-shelf-filter-phone") else captureEvidence("overview-flag-shelf-filter-wide")
+            selectTier()
+            page.waitForCondition { !selected() && flag.count() == 1 }
+            page.setViewportSize(original.width, original.height)
+        }
+        flag.clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
         val factsToggle = page.locator("#overview-country-facts-toggle")

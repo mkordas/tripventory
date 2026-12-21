@@ -21,6 +21,8 @@ NO_RUNNER = "The job was not acquired by Runner of type hosted even after multip
 BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
 TEST_STEPS = {
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
+    "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
+    "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")

@@ -75,10 +75,11 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
     val tag = "flight-detail-${row.field.name.lowercase()}-$flightId"
     val scheduled = row.scheduledMoment?.format(strings, referenceDate) ?: row.scheduledText
     val actual = row.actualMoment?.format(strings, referenceDate) ?: row.actualText
+    val scheduledArrival = row.scheduledMoment.takeIf { row.field == FlightDetailField.ARRIVAL }
     if (wide) {
         Row(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(0.65f))
-            ValueColumn(null, scheduled, strings, Modifier.weight(1f), detail = row.scheduledMoment?.zoneId)
+            ScheduledValueColumn(null, scheduled, scheduledArrival, strings, Modifier.weight(1f), row.scheduledMoment?.zoneId)
             if (row.showActual) ValueColumn(null, actual, strings, Modifier.weight(1f), actual = true, detail = row.actualMoment?.zoneId)
             else if (showActualColumn) Spacer(Modifier.weight(1f))
         }
@@ -94,11 +95,31 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, strings, Modifier.weight(1f), detail = row.scheduledMoment?.zoneId)
+                ScheduledValueColumn(
+                    strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, scheduledArrival,
+                    strings, Modifier.weight(1f), row.scheduledMoment?.zoneId,
+                )
                 if (row.showActual) {
                     ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), actual, strings, Modifier.weight(1f), actual = true, detail = row.actualMoment?.zoneId)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ScheduledValueColumn(
+    label: String?, value: String?, arrival: FlightDetailMoment?, strings: UiStrings, modifier: Modifier, zone: String?,
+) {
+    if (arrival == null) {
+        ValueColumn(label, value, strings, modifier, detail = zone)
+        return
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        val payload = "${arrival.localDateTime.replace('T', ' ')} (${arrival.zoneId})"
+        HoldFlightCode(payload, strings, UiTextAviation.FLIGHTD_COPY_SCHEDULED_ARRIVAL, "flight-detail-copy-scheduled-arrival") { action ->
+            ValueColumn(null, value, strings, Modifier, detail = zone, valueModifier = action)
         }
     }
 }

@@ -48,6 +48,8 @@ class PreflightTest(unittest.TestCase):
         self.write("scripts/ci-changes.sh", "printf 'jvm=true\\nweb=false\\nandroid=false\\nios=false\\nui=false\\n'\n")
         self.write("scripts/check-digest.sh", "echo digest-executed\n")
         self.write("scripts/check-changed.sh", 'if [ "$1" = --dry-run ]; then echo "would run: scripts/check.sh shared"; else echo local-checks-executed; fi\n'.replace('"$1"', '"'+chr(36)+'{1:-}"'))
+        # The integration tree contains the same Kotlin byte-limit declaration as the real build.
+        self.write("build.gradle.kts", "val maxKotlinBytes = 65_536L\n")
         self.write("file.txt", "original\n")
         self.write("docs/implementation/NEXT_BACKLOG.md", "\n".join(f"stable line {n}" for n in range(20)) + "\n")
         self.commit("base")
@@ -99,6 +101,33 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("PASS local preflight", output)
         self.assertIn("local-checks-executed", output)
         self.assertIn("digest-executed", output)
+
+    def test_rejects_duplicate_platform_flag_before_local_checks(self):
+        self.write("scripts/ci-changes.sh",
+                   "printf 'jvm=true\\nweb=false\\nandroid=false\\nios=false\\nui=false\\njvm=false\\n'\n")
+        self.commit("make classifier emit conflicting JVM flags")
+        output = self.preflight(1)
+        self.assertIn("FAIL invalid change classification", output)
+        self.assertNotIn("digest-executed", output)
+        self.assertNotIn("local-checks-executed", output)
+
+    def test_rejects_malformed_platform_scope_before_local_checks(self):
+        required = ["jvm=true", "web=false", "android=false", "ios=false", "ui=false"]
+        cases = {
+            "missing platform": required[:-1],
+            "unknown platform": required + ["desktop=false"],
+            "non-boolean value": required[:-1] + ["ui=maybe"],
+            "malformed output": required + ["unexpected diagnostic"],
+        }
+        for name, lines in cases.items():
+            with self.subTest(case=name):
+                output_lines = "\n".join(lines) + "\n"
+                self.write("scripts/ci-changes.sh", f"printf '{output_lines}'\n")
+                self.commit(f"make classifier emit {name}")
+                output = self.preflight(1)
+                self.assertIn("FAIL invalid change classification", output)
+                self.assertNotIn("digest-executed", output)
+                self.assertNotIn("local-checks-executed", output)
 
     def test_summary_retains_full_log_and_disables_reruns(self):
         self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
