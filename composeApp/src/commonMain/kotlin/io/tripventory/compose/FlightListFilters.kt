@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 
@@ -49,6 +50,14 @@ internal fun rememberFlightFilterOptions(flights: List<SavedFlightOption>): Flig
         )
     }
 
+@Composable
+internal fun rememberFlightFilterCountries(
+    airportIds: List<String>,
+    airports: Map<String, AirportSnapshotEntryDto>,
+): List<String> = remember(airportIds, airports) {
+    airportIds.mapNotNull { airports[it]?.countryName }.distinct().sorted()
+}
+
 /**
  * Filters at the top of "My flights": free-text search plus year, airline, from, to, any airport, country, status and
  * aircraft. They narrow the flights already on the device, so they work offline and need no request.
@@ -58,7 +67,7 @@ internal fun rememberFlightFilterOptions(flights: List<SavedFlightOption>): Flig
 internal fun FlightListFilterBar(
     flights: List<SavedFlightOption>,
     filter: SavedFlightFilter,
-    countryOf: (String) -> String?,
+    airports: Map<String, AirportSnapshotEntryDto>,
     strings: UiStrings,
     onChange: (SavedFlightFilter) -> Unit
 ) {
@@ -97,9 +106,7 @@ internal fun FlightListFilterBar(
         }
         if (expanded) {
             val options = rememberFlightFilterOptions(flights)
-            val countries = remember(options.airports, countryOf) {
-                options.airports.mapNotNull(countryOf).distinct().sorted()
-            }
+            val countries = rememberFlightFilterCountries(options.airports, airports)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_YEAR), filter.year, options.years, all, "flight-filter-year") { onChange(filter.copy(year = it)) }
                 FilterDropdown(strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_AIRLINE), filter.airline, options.airlines, all, "flight-filter-airline") { onChange(filter.copy(airline = it)) }

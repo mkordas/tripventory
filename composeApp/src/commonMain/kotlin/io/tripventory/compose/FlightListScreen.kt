@@ -187,10 +187,7 @@ internal fun LazyListScope.flightHistoryItems(
         }
         return
     }
-    item("flight-history-filters") {
-        val stableCountryOf = remember(airports) { countryOf }
-        FlightListFilterBar(flights, filter, stableCountryOf, strings, onFilter)
-    }
+    item("flight-history-filters") { FlightListFilterBar(flights, filter, airports, strings, onFilter) }
     if (filter.hasActiveFilters) {
         item("flight-history-filter-count") {
             Text(if (shown.isEmpty()) strings.text(UiTextAviation.FLIGHT_TIMELINE_EMPTY_FILTERED)
