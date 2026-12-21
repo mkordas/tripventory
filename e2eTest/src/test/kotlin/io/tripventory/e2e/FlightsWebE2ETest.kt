@@ -500,6 +500,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("touch")
+    fun `scheduled arrival copies its local date time and destination zone only after holding`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
+            page.setViewportSize(390, 844)
+            openSeededFlight("SCHEDULED")
+            val copy = page.locator("#flight-detail-copy-scheduled-arrival, #flight-detail-copy-scheduled-arrival-focused")
+            copy.scrollComposeInMainList()
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            copy.tapComposeInMainList()
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(copy, touch = true, bottomInset = 104.0)
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "2020-05-02 00:10 (Europe/Berlin)" }
+            assertThat(copy).hasAccessibleName("Copy scheduled arrival time. Copied")
+            captureEvidence("flight-scheduled-arrival-copy-phone")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("touch")
     fun `check-in copy sends only the selected value and keeps the booking code private`() {
         org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         withFailureArtifact {
