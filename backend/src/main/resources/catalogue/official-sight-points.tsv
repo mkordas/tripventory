@@ -143,7 +143,7 @@ sight:three-dikgosi-monument	Three Dikgosi Monument	BWA	LANDMARK	-24.64489	25.90
 sight:tikal-temple-of-the-great-jaguar	Temple of the Great Jaguar (Tikal Temple I)	GTM	LANDMARK	17.22205	-89.62306	https://mapcarta.com/fr/W157387708
 sight:timgad-arch-of-trajan	Arch of Trajan, Timgad	DZA	LANDMARK	35.48504	6.46717	https://mapcarta.com/N5434161242
 sight:trier-porta-nigra	Porta Nigra	DEU	LANDMARK	49.75956	6.64422	https://mapcarta.com/38467832
-sight:upper-antelope-canyon	Upper Antelope Canyon	USA	NATURAL_SITE	36.861892	-111.374326	https://www.visitantelopecanyons.com/en/upper-antelope-canyon.php
+curated:upper-antelope-canyon	Upper Antelope Canyon	USA	NATURAL_SITE	36.861892	-111.374326	https://www.visitantelopecanyons.com/en/upper-antelope-canyon.php
 sight:upper-belvedere	Upper Belvedere	AUT	LANDMARK	48.19154	16.38090	https://mapcarta.com/W5887599
 sight:valdes-punta-norte-lighthouse	Punta Norte Lighthouse, Valdés	ARG	LANDMARK	-42.0754	-63.7735	https://www.marineradar.com/lighthouse/punta-norte-12771
 sight:vitaleta-chapel	Vitaleta Chapel	ITA	LANDMARK	43.07084	11.63438	https://mapcarta.com/W98583345
@@ -161,4 +161,4 @@ sight:yosemite-tunnel-view	Tunnel View	USA	NATURAL_SITE	37.71557	-119.67689	http
 sight:yucatan-cenote-xcanche	Cenote X-Canché	MEX	NATURAL_SITE	20.88826	-88.12041	https://mapcarta.com/W208968837
 sight:zeithaus-museum-wolfsburg	ZeitHaus Museum	DEU	LANDMARK	52.4318	10.79079	https://mapcarta.com/W24974773
 sight:zhangjiajie-yellow-dragon-cave	Yellow Dragon Cave, Zhangjiajie	CHN	NATURAL_SITE	29.36803	110.61467	https://mapcarta.com/N2694283944
-sight:four-corners-monument	Four Corners Monument	USA	LANDMARK	36.99898	-109.04517	https://en.wikipedia.org/wiki/Four_Corners_Monument
+curated:four-corners-monument	Four Corners Monument	USA	LANDMARK	36.99898	-109.04517	https://en.wikipedia.org/wiki/Four_Corners_Monument

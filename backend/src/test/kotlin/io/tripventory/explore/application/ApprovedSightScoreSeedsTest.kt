@@ -16,7 +16,9 @@ class ApprovedSightScoreSeedsTest {
         val byResearchId = entries.associateBy { it.researchId }
         assertEquals(322, entries.size)
         listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
-            assertEquals(slug, byResearchId.getValue(slug).binding?.externalId)
+            val entry = byResearchId.getValue(slug)
+            assertEquals("curated:$slug", entry.subjectId)
+            assertEquals(slug, entry.binding?.externalId)
         }
         assertEquals(300, byResearchId.getValue("four-corners-monument").score.wow)
         assertEquals(entries.size, byResearchId.size)

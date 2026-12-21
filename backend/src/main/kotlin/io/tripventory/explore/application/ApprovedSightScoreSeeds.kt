@@ -23,18 +23,19 @@ internal object ApprovedSightScoreSeeds {
         val additions = ClassPathResource("catalogue/standalone-score-anchors.tsv").inputStream
             .bufferedReader(Charsets.UTF_8).use { it.readLines() }
         require(additions.first() == HEADER)
-        val reviewed = setOf("sight:jungfraujoch", "sight:upper-antelope-canyon", "sight:four-corners-monument")
-        val rows = parse(original + additions.drop(1)).mapIndexed { index, entry ->
+        // A linked visitor subject must be curated before ranking, including tie-breaks and serialization.
+        val promoted = mapOf(
+            "candidate:jungfraujoch" to "curated:jungfraujoch",
+            "sight:upper-antelope-canyon" to "curated:upper-antelope-canyon",
+        )
+        val canonical = original.map { line ->
+            val key = line.substringBefore('\t')
+            promoted[key]?.let { it + line.removePrefix(key) } ?: line
+        }
+        parse(canonical + additions.drop(1)).mapIndexed { index, entry ->
             if (index < original.size - 1) entry else entry.copy(
                 reviewedOn = "2026-12-21", reviewReference = "Owner-approved standalone identity, v0.4 calibration anchor",
             )
-        }
-        require(rows.filter { it.subjectId in reviewed }.size == reviewed.size)
-        rows.map { row ->
-            if (row.subjectId !in reviewed) row else row.copy(binding = Binding(
-                "TRIPVENTORY_CURATED_SIGHT", row.researchId,
-                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${row.researchId}"),
-            ))
         }
     }
 

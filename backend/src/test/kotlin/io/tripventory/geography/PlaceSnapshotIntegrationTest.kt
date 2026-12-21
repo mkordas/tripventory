@@ -76,6 +76,11 @@ class PlaceSnapshotIntegrationTest {
             val updatedPreview = editorialScores.current()
             assertEquals(startingPreview.getValue("matterhorn").rationale, updatedPreview.getValue("matterhorn").rationale)
             val official = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
+            for (slug in listOf("upper-antelope-canyon", "jungfraujoch", "four-corners-monument")) {
+                val visitor = official.single { it.subjectId == "curated:$slug" }
+                assertEquals(visitor.subjectId, visitor.place.canonicalIdentity)
+                assertTrue(visitor.canRecordVisit)
+            }
             val ratedMatterhorn = official.single { it.subjectId == "curated:matterhorn" }
             assertEquals(matterhorn.toString(), ratedMatterhorn.canonicalEntityId)
             assertTrue(ratedMatterhorn.canRecordVisit)
