@@ -15,7 +15,13 @@ internal data class FlightRouteViewport(val zoom: Float, val translateX: Float, 
         }
 
         /** Same framing for points already projected to normalized map coordinates (may lie past 0..1 for a route over the antimeridian). */
-        fun fitProjected(projected: List<Pair<Float, Float>>, viewportWidth: Float, viewportHeight: Float, maxZoom: Float = MAX_ZOOM): FlightRouteViewport {
+        fun fitProjected(
+            projected: List<Pair<Float, Float>>,
+            viewportWidth: Float,
+            viewportHeight: Float,
+            maxZoom: Float = MAX_ZOOM,
+            minimumSpanPx: Float = 1f,
+        ): FlightRouteViewport {
             if (projected.isEmpty() || viewportWidth <= 0f || viewportHeight <= 0f) return FlightRouteViewport(1f, 0f, 0f)
             val baseW = viewportWidth
             val baseH = viewportWidth / WorldMapProjection.ASPECT_RATIO
@@ -23,8 +29,8 @@ internal data class FlightRouteViewport(val zoom: Float, val translateX: Float, 
             val maxX = projected.maxOf { it.first } * baseW
             val minY = projected.minOf { it.second } * baseH
             val maxY = projected.maxOf { it.second } * baseH
-            val spanX = (maxX - minX).coerceAtLeast(1f)
-            val spanY = (maxY - minY).coerceAtLeast(1f)
+            val spanX = (maxX - minX).coerceAtLeast(minimumSpanPx)
+            val spanY = (maxY - minY).coerceAtLeast(minimumSpanPx)
             val zoom = min(viewportWidth * FILL / spanX, viewportHeight * FILL / spanY).coerceIn(1f, maxZoom)
             val centerX = (minX + maxX) / 2f
             val centerY = (minY + maxY) / 2f

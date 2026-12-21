@@ -87,7 +87,10 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
         // Robinson is not rectangular in geographic coordinates. Include the actual vertices
         // as well, so a curved outline or an antimeridian-spanning site never gets cropped.
         val projected = corners + all.map { WorldMapProjection.projectUnwrapped(it.longitude, it.latitude) }
-        return FlightRouteViewport.fitProjected(projected, width, height, maxZoom = MAX_ZOOM)
+        // Nearby sights may occupy less than a pixel on the unzoomed world canvas.
+        // Preserve the flight map's original pixel floor for non-local shapes.
+        return FlightRouteViewport.fitProjected(projected, width, height, maxZoom = MAX_ZOOM,
+            minimumSpanPx = if (local) 0.01f else 1f)
     }
 
     /** A non-serial place may have both a curated primary and a nearby official component point. */
