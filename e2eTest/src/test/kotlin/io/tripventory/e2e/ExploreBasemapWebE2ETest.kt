@@ -130,15 +130,20 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         // No modifier or button click. A wheel must move the camera far enough for the
         // synthetic basemap to appear, rather than scrolling the surrounding page.
         repeat(8) { page.mouse().wheel(0.0, -120.0) }
+        // Locator.screenshot scrolls the target into view. Verify the surrounding
+        // geometry using only the actual wheel and its resulting tile requests first.
+        page.waitForCondition { requests.isNotEmpty() }
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        val afterWheel = checkNotNull(map.boundingBox())
+        assertTrue(kotlin.math.abs(afterWheel.x - before.x) <= 2 && kotlin.math.abs(afterWheel.y - before.y) <= 2,
+            "The map must stay in place while the wheel zooms its camera: before=$before after=$afterWheel")
         page.waitForCondition { magentaFraction() > 0.2 }
-        val box = checkNotNull(map.boundingBox())
-        assertTrue(kotlin.math.abs(box.x - before.x) <= 2 && kotlin.math.abs(box.y - before.y) <= 2,
-            "The map must stay in place while the wheel zooms its camera")
         assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
         captureEvidence("explore-basemap-synthetic-wide")
 
         val seen = synchronized(requests) { requests.map { it.url() }.toSet().size }
+        val box = checkNotNull(map.boundingBox())
         val y = box.y + box.height / 2
         page.mouse().move(box.x + box.width * 0.8, y)
         page.mouse().down()
