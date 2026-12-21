@@ -32,7 +32,7 @@ CHECK_NO_RETRY=1 scripts/check.sh backend '*ExplorerRankCalibration*'
 CHECK_NO_RETRY=1 scripts/check.sh shared '*ExplorerRank*'
 ```
 
-Current revision: offline verification passed for all 41 scenarios. PostGIS and shared checks must be rerun on this revision.
+Current revision: offline verification passed for all 42 scenarios. PostGIS and shared checks must be rerun on this revision.
 
 ---
 
@@ -101,7 +101,7 @@ The manifest currently defines **`24` families** (`18` six-tier + `6` UNESCO one
 
 **Decision for TV-408.** Keep one canonical TP total. Adopt the proposed opening bands independently of the scoring decision. Test the balanced policy below before freezing the higher bands. A threshold adjustment alone cannot reverse two travellers' order. Changing the TP economy requires explicit approval and a separate implementation in the canonical calculator with matching receipts, corrections and exports. TV-409 must never apply a hidden multiplier.
 
-**Baseline.** For each of 41 synthetic histories, remove countries, sights, aircraft, airports and all aviation separately and rerun the resolver, including trophies. These are controlled attribution experiments. Holding sights fixed while removing country IDs isolates a scoring domain and does not model visit propagation. The comparison uses the same thresholds in every column. No real user data, route feasibility inference or population percentiles.
+**Baseline.** For each of 42 synthetic histories, remove countries, sights, aircraft, airports and all aviation separately and rerun the resolver, including trophies. These are controlled attribution experiments. Holding sights fixed while removing country IDs isolates a scoring domain and does not model visit propagation. The comparison uses the same thresholds in every column. No real user data, route feasibility inference or population percentiles.
 
 **Candidate.** Let G be the recomputed total with no aviation, A the difference from today's total, C distinct confirmed ISO entities and P distinct canonical sights in these sets. Merge mapped slugs and UNESCO references before counting. The candidate total is
 
@@ -150,7 +150,7 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 
 **Finale.** Compare 60,000 alone, 60,000 with 100 UN members and five continents, and 60,000 with either that breadth or 500 UNESCO properties or 200 World Icons. The JSON uses positive country witnesses for a conservative continent lower bound. False means unproven, never a production exclusion. Check boundary cases at 59,999/60,000, 99/100, four/five continents, 499/500 UNESCO and 199/200 icons. Prefer TP alone under the standing contract. The extra gates can strand a traveller at full progress and would require an explicit rule change.
 
-**Coverage.** The 14 original cases below are supplemented by 27 profiles including empty, outbound, return, corrections via paired snapshots, occupation of every rank, specialists and matched histories without extreme airports or historic aircraft. The complete JSON includes six uniform shocks (±10%, ±25%, ±50%) for each non-duplicate baseline, 11 save/import transitions and all domain comparisons. The [first sessions contract](EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) uses the current TP policy.
+**Coverage.** The 14 original cases below are supplemented by 28 profiles including empty, outbound, return, corrections via paired snapshots, occupation of every rank, specialists and matched histories without extreme airports or historic aircraft. The complete JSON includes six uniform shocks (±10%, ±25%, ±50%) for each non-duplicate baseline, 12 save/import transitions and all domain comparisons. The [first sessions contract](EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) uses the current TP policy.
 
 
 ### Original 14 fixtures
@@ -177,7 +177,7 @@ The first 1,000 aviation TP retain full value. Later aviation discoveries still 
 \* All `4` closed vaulted airports (`IL-0021, KH-0003, VC-0001, MS-0001`) are passed in `airportIds`, yielding `0` entity TP and `0` `vaulted_time_traveller` progress under current resolver behavior. All `10` unresolved manifest families report `resolved = false` across every fixture.
 **Transit isolation verified:** `frequent_hub_flyer_transit` places `DOH, DXB, IST, SIN, AUH, HKG` in `airportIds` only; `QA, AE, TR, SG, HK` are excluded from `countryIds`.
 **Deduplication verified:** `ordinary_european_holiday` passes both `colosseum` and UNESCO ref `91`; PostGIS resolves both to one canonical UUID.
-**Coverage across all 41 profiles** includes the empty journal and every one of the 20 stages. See `fixtureOccupancyByStage` for counts excluding the repeated import destination.
+**Coverage across all 42 profiles** includes the empty journal and every one of the 20 stages. See `fixtureOccupancyByStage` for counts excluding the repeated import destination.
 
 ---
 

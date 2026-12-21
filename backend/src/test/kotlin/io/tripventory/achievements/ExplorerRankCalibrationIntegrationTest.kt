@@ -174,10 +174,10 @@ class ExplorerRankCalibrationIntegrationTest {
     }
 
     @Test
-    fun `all 41 calibration fixtures match real PostGIS AchievementService resolution`() {
+    fun `all 42 calibration fixtures match real PostGIS AchievementService resolution`() {
         val fixtures = calibration["fixtures"]
-        assertEquals(41, fixtures.size())
-        assertEquals(41, fixtures.mapTo(mutableSetOf()) { it["id"].asText() }.size)
+        assertEquals(42, fixtures.size())
+        assertEquals(42, fixtures.mapTo(mutableSetOf()) { it["id"].asText() }.size)
         assertEquals((0..20).toSet(), fixtures.mapTo(mutableSetOf()) { it["expected"]["rank"]["stage"].asInt() })
 
         for (fx in fixtures) {

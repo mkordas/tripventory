@@ -141,7 +141,7 @@ Counts C/U/R/E/L/M; family values are highest unlocked tiers; all rows are arith
 | Extensive atlas | 150/120/100/70/30/6 | 6,6,5,5,4,4,3,3 | 39,000 | 10,400 | 49,400 | VIII | VII | X | XVI |
 | High-volume stress | 400/300/250/180/80/20 | 12 families at 6 | 105,500 | 39,000 | 144,500 | X | VIII | XII | XX |
 
-Edition D proposes 1, 100 and 240 TP. The first saved route earns First Steps. In a Common-only flight log, ten distinct airports or nine and a confirmed aircraft type earn Wanderer. Return legs still enrich the map. The earlier comparison table uses provisional thresholds only.
+Edition D proposes 1, 100 and 240 TP. A typical first route between two Common airports earns First Steps. A higher-value first record may land further up the same canonical ladder; do not cap its score or replay intermediate ranks. In a Common-only flight log, ten distinct airports or nine and a confirmed aircraft type earn Wanderer. Return legs still enrich the map. The earlier comparison table uses provisional thresholds only.
 
 ### Required TV-410 calibration deliverable (TV-408 gate; TV-409 must not silently choose bands)
 
@@ -156,7 +156,7 @@ Run a reproducible offline/integration audit using the real seeded catalogue and
 
 **Core TV-409 (proposed acceptance extension, no extra navigation):** existing Achievements TP header becomes a compact rank title with distinct emblem, total and entity/trophy breakdown, current-band progress, next rank name and exact TP remaining. Expand into a simple Rank Atlas list inside the same screen: earned/current/future with semantic state (not irreversible unlock). At top rank show actual total and “Your atlas keeps growing”; no made-up progress bar, prestige reset or infinite ranks. Zero has “Every atlas starts somewhere” + existing capture/import action; feature off hides rank UI entirely; load/error never pretend to be zero. Unknown server code falls back to TP without crashing, never invents a rank client-side.
 
-Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for A: 2,840 TP = Trailblazer, 91.1% of its band, 160 TP to Seasoned Traveller. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
+Progress = (TP − currentMin)/(nextMin − currentMin), clamped, using safe numeric conversion, not TP/nextMin; text “X TP to [rank]”; exact boundary starts the new band at 0%. Example for proposed Edition D: 4,435 TP = Seasoned Traveller, 7.9% of its band, 1,565 TP to Globetrotter. Never round a non-complete band to 100%. Rank list can render future titles without disclosing any hidden Curiosities. No new milestone TP.
 
 ### First sessions and returning travellers (TV-409 acceptance)
 
@@ -168,6 +168,7 @@ Use the existing saved-flight confirmation and Achievements header. One quiet li
 | First Common country | „Polska otwiera Twój atlas · 90 TP do rangi Wędrowiec” | View the country. No need to fly. |
 | Local weekend, two Polish UNESCO sites | „2 miejsca UNESCO · Pierwsze kroki · 65 TP do rangi Wędrowiec” | View both entries. The first tier pays once. |
 | KRK → FCO, unknown aircraft | „Pierwsza trasa w atlasie · 2 nowe lotniska · Pierwsze kroki” | Open route. Keep aircraft unknown and visits unconfirmed. |
+| Exceptional first record, ATH → JNX | „Wędrowiec · 185 TP · 55 TP do następnej rangi” | One final title only, no separate First Steps reveal. Keep unknown aircraft and visits unconfirmed. |
 | FCO → KRK, same two airports | „Podróż w obie strony · Trasa zapisana” | Revisit the map. Show this only for an actual paired return. No zero-point warning. |
 | First confirmed A320 | „Airbus A320 w Twojej kolekcji · +10 TP” | Open the aircraft. Never ask the user to guess. |
 | Confirmed PL, IT and Colosseum | „Koloseum w Twoim atlasie · 25 TP do rangi Wędrowiec” | Open the sight. UNESCO 91 and Colosseum are one place. |
@@ -175,7 +176,7 @@ Use the existing saved-flight confirmation and Achievements header. One quiet li
 
 Use localized entity names, existing message/plural resources and seven locales. These are sample strings. Show the most personal verified fact first. If route pairing or a name is uncertain, fall back to the saved flight. Avoid an empty meter immediately after promotion by leading with the new title and exact remaining TP. The meter, if shown, starts at its true 0%. Never display 100% before promotion.
 
-Between ranks, surface the latest real change in the collection (a new route, first aircraft type, or next verified trophy milestone) in the same compact header. At a long gap, prioritize that nearer goal while keeping the exact rank gap accessible. No extra currency or intermediate titles. A first title is an introduction, not a promotion animation.
+Between ranks, surface the latest real change in the collection (a new route, first aircraft type, or next verified trophy milestone) in the same compact header. At a long gap, prioritize that nearer goal while keeping the exact rank gap accessible. No extra currency or intermediate titles. An ordinary First Steps introduction is quiet. If verified evidence earns a higher first title, show only the actual final title once; do not cap TP or animate skipped titles.
 
 - After one successful save or committed import, compare pre/post snapshots once. A jump I → X reveals Seasoned Traveller once and offers the summary. Retry, refresh, undo, correction, cancelled import, background sync and login never replay a celebration. At XX omit the next goal. Failed saves preserve the draft.
 - On return, let the user reopen their last confirmed route or place privately. When an existing what-if result is available, offer one dismissible idea from the user's history. Never suggest logging an unvisited place, taking an extra flight or filling unknown data for points.

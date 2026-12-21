@@ -32,6 +32,16 @@
       "remaining": 80
     },
     {
+      "source": "empty_log",
+      "target": "first_flight_epic_airport",
+      "action": "save",
+      "deltaTp": 185,
+      "feedback": "final_title",
+      "reveals": 1,
+      "title": "WANDERER",
+      "remaining": 55
+    },
+    {
       "source": "first_flight_unknown_type",
       "target": "return_same_airports",
       "action": "save",
@@ -647,7 +657,7 @@
   "fixtureOccupancyByStage": {
     "0": 1,
     "1": 6,
-    "2": 3,
+    "2": 4,
     "3": 1,
     "4": 1,
     "5": 1,
@@ -6215,6 +6225,72 @@
         "countryTierCounts": {},
         "airportTierCounts": {
           "COMMON": 2
+        },
+        "aircraftTierCounts": {}
+      }
+    },
+    {
+      "id": "first_flight_epic_airport",
+      "label": "First flight epic airport",
+      "notes": "Synthetic recorded evidence, not an itinerary or a population estimate.",
+      "inputs": {
+        "countries": [],
+        "airports": [
+          "ATH",
+          "JNX"
+        ],
+        "closedVaultedAirports": [],
+        "aircraft": [],
+        "sightSlugs": [],
+        "unescoRefs": []
+      },
+      "expected": {
+        "entityTp": 160,
+        "entityTpByDomain": {
+          "countries": 0,
+          "airports": 160,
+          "aircraft": 0,
+          "sights": 0
+        },
+        "trophyTp": 25,
+        "totalTp": 185,
+        "rank": {
+          "stage": 2,
+          "code": "WANDERER",
+          "chapter": "Discovery",
+          "minTp": 100,
+          "nextCode": "TRAVELLER",
+          "nextMinTp": 240,
+          "tpToNext": 55,
+          "progressPercent": 60.7
+        },
+        "unlockedFamilies": {
+          "airport_rarity": {
+            "collected": 1,
+            "highest": "COMMON",
+            "tp": 25
+          }
+        },
+        "unresolvedFamilyCount": 10,
+        "counts": {
+          "countriesIso249": 0,
+          "countriesUn193": 0,
+          "airportsActive": 2,
+          "airportsClosedVaultedUncredited": 0,
+          "airportsRarePlus": 1,
+          "aircraftTypes": 0,
+          "aircraftRarePlus": 0,
+          "unescoTotal": 0,
+          "unescoCultural": 0,
+          "unescoNatural": 0,
+          "unescoMixed": 0,
+          "worldIcons": 0,
+          "islandsAndNature": 0
+        },
+        "countryTierCounts": {},
+        "airportTierCounts": {
+          "COMMON": 1,
+          "EPIC": 1
         },
         "aircraftTierCounts": {}
       }
@@ -18974,6 +19050,14 @@
           "deltaStages": 0
         },
         {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 93,
+          "oldStage": 2,
+          "newStage": 1,
+          "deltaStages": -1
+        },
+        {
           "id": "return_same_airports",
           "baseTp": 20,
           "newTp": 10,
@@ -19293,6 +19377,14 @@
           "newTp": 15,
           "oldStage": 1,
           "newStage": 1,
+          "deltaStages": 0
+        },
+        {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 139,
+          "oldStage": 2,
+          "newStage": 2,
           "deltaStages": 0
         },
         {
@@ -19618,6 +19710,14 @@
           "deltaStages": 0
         },
         {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 167,
+          "oldStage": 2,
+          "newStage": 2,
+          "deltaStages": 0
+        },
+        {
           "id": "return_same_airports",
           "baseTp": 20,
           "newTp": 18,
@@ -19937,6 +20037,14 @@
           "newTp": 22,
           "oldStage": 1,
           "newStage": 1,
+          "deltaStages": 0
+        },
+        {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 204,
+          "oldStage": 2,
+          "newStage": 2,
           "deltaStages": 0
         },
         {
@@ -20262,6 +20370,14 @@
           "deltaStages": 0
         },
         {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 231,
+          "oldStage": 2,
+          "newStage": 2,
+          "deltaStages": 0
+        },
+        {
           "id": "return_same_airports",
           "baseTp": 20,
           "newTp": 25,
@@ -20582,6 +20698,14 @@
           "oldStage": 1,
           "newStage": 1,
           "deltaStages": 0
+        },
+        {
+          "id": "first_flight_epic_airport",
+          "baseTp": 185,
+          "newTp": 278,
+          "oldStage": 2,
+          "newStage": 3,
+          "deltaStages": 1
         },
         {
           "id": "return_same_airports",
@@ -21703,6 +21827,55 @@
         "balanced": {
           "tp": 20,
           "stage": 1
+        }
+      }
+    },
+    {
+      "id": "first_flight_epic_airport",
+      "uniquePlaces": 0,
+      "aviationTp": 185,
+      "confirmedContinentLowerBound": 0,
+      "demonstratedFinalePaths": {
+        "tpOnly": false,
+        "breadth": false,
+        "multiplePaths": false
+      },
+      "variants": {
+        "current": {
+          "tp": 185,
+          "stage": 2
+        },
+        "noCountries": {
+          "tp": 185,
+          "stage": 2
+        },
+        "noSights": {
+          "tp": 185,
+          "stage": 2
+        },
+        "noAirports": {
+          "tp": 0,
+          "stage": 0
+        },
+        "noAircraft": {
+          "tp": 185,
+          "stage": 2
+        },
+        "noAviation": {
+          "tp": 0,
+          "stage": 0
+        },
+        "aviationTaper": {
+          "tp": 185,
+          "stage": 2
+        },
+        "sightsOnlyChange": {
+          "tp": 185,
+          "stage": 2
+        },
+        "balanced": {
+          "tp": 185,
+          "stage": 2
         }
       }
     },

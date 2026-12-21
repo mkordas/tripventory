@@ -1468,6 +1468,7 @@ def extra_profiles(cat, airports, base):
 
     add("empty_log")
     add("first_flight_unknown_type", (), ["KRK", "FCO"])
+    add("first_flight_epic_airport", (), ["ATH", "JNX"])
     add("return_same_airports", (), ["KRK", "FCO", "FCO", "KRK"])
     add("first_type_confirmed", (), ["KRK", "FCO"], ["A320"])
     add("first_trip_confirmed", ["PL", "IT"], ["KRK", "FCO"], ["A320"], ["colosseum"], ["91"])
@@ -1575,6 +1576,7 @@ def starter_journeys(fixtures):
         ("empty_log", "first_record_entry", "save"),
         ("first_record_entry", "local_road_weekend", "save"),
         ("empty_log", "first_flight_unknown_type", "save"),
+        ("empty_log", "first_flight_epic_airport", "save"),
         ("first_flight_unknown_type", "return_same_airports", "save"),
         ("first_flight_unknown_type", "first_type_confirmed", "edit"),
         ("first_type_confirmed", "first_trip_confirmed", "save"),
@@ -1850,8 +1852,8 @@ def verify(oa_dir: pathlib.Path | None) -> int:
         print(f"MISSING {OUT_JSON}", file=sys.stderr)
         return 1
     data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-    if len(data["fixtures"]) != 41:
-        return calibration_error("Expected 41 scenarios")
+    if len(data["fixtures"]) != 42:
+        return calibration_error("Expected 42 scenarios")
     if data.get("explorerRankFlagEnabled") is not False:
         errors.append("explorerRankFlagEnabled must remain false")
 
@@ -1904,8 +1906,12 @@ def verify(oa_dir: pathlib.Path | None) -> int:
     else:
         verify_balance(data, errors)
     journeys = starter_journeys(fixtures)
-    if journeys != data.get("starterJourneys") or [r["reveals"] for r in journeys] != [0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1]:
+    if journeys != data.get("starterJourneys") or [r["reveals"] for r in journeys] != [0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1]:
         errors.append("Unexpected first-use, correction or replay feedback")
+    first_epic = next(row for row in journeys if row["target"] == "first_flight_epic_airport")
+    if (first_epic["deltaTp"], first_epic["title"], first_epic["remaining"],
+            first_epic["feedback"], first_epic["reveals"]) != (185, "WANDERER", 55, "final_title", 1):
+        errors.append("An exceptional first record must preserve its canonical final title with one reveal")
     for stage in stages[1:]:
         before = stage_for_tp(stage["minTp"] - 1)
         if before["progressPercent"] >= 100 or before["tpToNext"] != 1:
