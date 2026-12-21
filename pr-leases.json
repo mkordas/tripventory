@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:648": {
+      "owner": "recovery-0253-648",
+      "key": "pr:648",
+      "operation": "update-exact-head",
+      "expectedHead": "e1dbc7e0ecd19bbea086d6ff6b548b200b823a80",
+      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
+      "acquiredAt": "2026-12-21T02:56:04.911Z",
+      "leaseUntil": "2026-12-21T03:16:04.911Z"
+    }
+  }
 }
