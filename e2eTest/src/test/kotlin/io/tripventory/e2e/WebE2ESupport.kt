@@ -515,7 +515,12 @@ abstract class WebE2ESupport {
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
-    protected fun Page.fillCompose(label: String, value: String, testTagOverride: String? = null) {
+    protected fun Page.fillCompose(
+        label: String,
+        value: String,
+        testTagOverride: String? = null,
+        inMainList: Boolean = false,
+    ) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
         val testTag = testTagOverride ?: when (label) {
             "Origin airport" -> "origin-airport-field"
@@ -542,6 +547,7 @@ abstract class WebE2ESupport {
         val expected = value.trim()
         if (field.evaluate("element => element instanceof HTMLInputElement") == true) {
             if (field.inputValue().trim() == expected) return
+            if (inMainList) field.scrollComposeInMainList()
             field.click()
             keyboard().press("ControlOrMeta+A")
             keyboard().insertText(value)
@@ -551,7 +557,7 @@ abstract class WebE2ESupport {
         val browserName = context().browser()?.browserType()?.name()
         for (attempt in 1..3) {
             if (field.textContent().orEmpty().trim() == expected) return
-            field.clickCompose()
+            if (inMainList) field.clickComposeInMainList() else field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             val existing = field.textContent().orEmpty()
             if (existing.isNotEmpty()) {
