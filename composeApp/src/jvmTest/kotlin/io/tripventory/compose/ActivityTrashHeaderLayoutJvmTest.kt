@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
@@ -18,6 +19,9 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
@@ -52,6 +56,7 @@ class ActivityTrashHeaderLayoutJvmTest {
         val density = Density(1f, 2f)
         val strings = UiStrings(UiLanguages.fromTag("de"))
         var backActions = 0
+        var fullWidthTitle: TextLayoutResult? = null
         val http = HttpClient(MockEngine { request ->
             assertEquals("/api/v1/activities/trash", request.url.encodedPath)
             respond("[]", headers = headersOf(HttpHeaders.ContentType, "application/json"))
@@ -61,6 +66,14 @@ class ActivityTrashHeaderLayoutJvmTest {
             val scene = ImageComposeScene(width = width, height = height, density = density) {
                 TripventoryTheme {
                     CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        // Compare with the real font in this environment, not a hard-coded
+                        // line count: font fallbacks at 200% differ across runners.
+                        val usableWidth = width - 2 * with(density) { 16.dp.roundToPx() }
+                        fullWidthTitle = rememberTextMeasurer().measure(
+                            text = strings.text(UiTextTrash.TITLE),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            constraints = Constraints(maxWidth = usableWidth),
+                        )
                         Box(Modifier.fillMaxWidth().padding(16.dp)) {
                             ActivityTrashPage(api, strings, onBack = { backActions += 1 })
                         }
@@ -82,8 +95,15 @@ class ActivityTrashHeaderLayoutJvmTest {
                     titleBounds.top >= 0f && titleBounds.bottom <= height.toFloat(), "Trash heading clipped: $titleBounds")
                 val layouts = mutableListOf<TextLayoutResult>()
                 assertTrue(title.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
-                assertEquals(1, layouts.single().lineCount, "The single-word heading should stay on one line")
-                assertTrue(!layouts.single().hasVisualOverflow)
+                val actual = layouts.single()
+                val reference = checkNotNull(fullWidthTitle)
+                assertEquals(reference.lineCount, actual.lineCount,
+                    "Back must not add wrapping beyond the full-width heading: actual=${actual.size}, reference=${reference.size}")
+                assertTrue(!actual.hasVisualOverflow, "The entire heading must remain readable")
+                if (reference.lineCount > 1) {
+                    assertTrue(titleBounds.top - backBounds.bottom >= 7f,
+                        "A heading that naturally wraps must receive its own row below Back")
+                }
                 val separated = titleBounds.left - backBounds.right >= 8f || titleBounds.top - backBounds.bottom >= 7f
                 assertTrue(separated, "Heading and Back are not distinct")
                 assertTrue(touch.width >= 44f && touch.height >= 44f && touch.left >= 0f &&
