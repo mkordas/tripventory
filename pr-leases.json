@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:657": {
+      "owner": "visual-0304-657-registry-capture",
+      "key": "pr:657",
+      "operation": "update-exact-head",
+      "expectedHead": "1384797d91c9ebd19ca12a2b776bc88ee1511c07",
+      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
+      "acquiredAt": "2026-12-21T03:06:11.506Z",
+      "leaseUntil": "2026-12-21T03:26:11.506Z"
+    }
+  }
 }
