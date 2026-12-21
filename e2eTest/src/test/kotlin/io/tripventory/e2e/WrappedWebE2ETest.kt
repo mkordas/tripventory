@@ -416,7 +416,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         val visitRequest = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(
-                """{"geoEntityId":"$countryId","precision":"YEAR","startsOn":"2025-01-01","endsOn":"2025-12-31","firstVisitOnly":true}""",
+                """{"geoEntityId":"$countryId","precision":"YEAR","startsOn":"2025-01-01","endsOn":"2025-12-31"}""",
             )).build()
         val visit = httpClient.send(visitRequest, HttpResponse.BodyHandlers.ofString())
         assertEquals(201, visit.statusCode(), "Country visit must be stored: ${visit.body()}")
