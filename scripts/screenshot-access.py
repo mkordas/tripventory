@@ -445,7 +445,7 @@ def main():
     parser.add_argument("--view", action="append", default=[])
     parser.add_argument("--comment-id", type=int, help="Reuse a known evidence comment ID")
     parser.add_argument("--previous", action="store_true", help="Allow retained images for triage only")
-    parser.add_argument("--reviewer", help="stable private review identity; use distinct IDs for independent reviewers")
+    parser.add_argument("--reviewer", help="stable private review-pass identity; use a distinct ID for each reviewer or separate pass")
     parser.add_argument("--evidence-key", help="exact key from the already inspected original screenshot output")
     parser.add_argument("--inspected", action="append", default=[], metavar="VIEW=SHA256")
     parser.add_argument("--reuse-view", action="append", default=[], metavar="ID",
@@ -459,6 +459,13 @@ def main():
     if args.record_review and (not args.evidence_key or not KEY.fullmatch(args.evidence_key)
                                or not args.inspected or args.reuse_view or args.view):
         parser.error("record requires --evidence-key and explicit --inspected VIEW=SHA256 pairs")
+    if args.record_review:
+        seen = set()
+        for entry in args.inspected:
+            name, sep, digest = entry.partition("=")
+            if not sep or not VIEW.fullmatch(name) or not HASH.fullmatch(digest) or name in seen:
+                parser.error("--inspected needs unique VIEW=SHA256 pairs (lowercase hexadecimal hashes)")
+            seen.add(name)
     if args.since_review and (args.evidence_key or args.inspected or not args.reuse_view):
         parser.error("delta requires explicit --reuse-view IDs")
     if args.registry is not None:

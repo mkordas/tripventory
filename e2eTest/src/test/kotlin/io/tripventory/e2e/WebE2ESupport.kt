@@ -1,5 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserContext
 import com.microsoft.playwright.Page
@@ -102,6 +105,7 @@ abstract class WebE2ESupport {
     protected val consoleErrors = mutableListOf<String>()
     protected val failedApiRequests = mutableListOf<String>()
     protected val serverErrorResponses = mutableListOf<String>()
+    private val apiConflicts = ApiConflictDiagnostics()
     protected var allowExpectedConflictConsoleError = false
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
@@ -120,6 +124,7 @@ abstract class WebE2ESupport {
         consoleErrors.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
+        apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
         val hiDpi = "hidpi" in testInfo.tags
@@ -203,7 +208,10 @@ abstract class WebE2ESupport {
             // Read the live diagnostic lists only after all browser operations have completed.
             assertTrue(pageErrors.isEmpty(), "Uncaught browser page errors: ${pageErrors.joinToString(" | ")}")
             val unexpected = unexpectedConsoleErrors()
-            assertTrue(unexpected.isEmpty(), "Browser console errors: ${unexpected.joinToString(" | ")}")
+            assertTrue(
+                unexpected.isEmpty(),
+                "Browser console errors: ${unexpected.joinToString(" | ")}${apiConflicts.suffix()}",
+            )
             assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
             assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
             if (!evidence.retain(failed)) {
@@ -298,6 +306,47 @@ abstract class WebE2ESupport {
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
 
+    /** Touch the stable canvas coordinate without substituting a desktop mouse click. */
+    protected fun Locator.tapComposeInMainList(horizontalFraction: Double = 0.5) {
+        require(horizontalFraction in 0.0..1.0) { "Invalid horizontal tap fraction: $horizontalFraction" }
+        val target = settleInMainList(horizontalFraction)
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
+    }
+
+    /** A timed, real input gesture. Do not retry or replace the touch with a DOM click. */
+    protected fun holdCopyCode(code: Locator, touch: Boolean = false, bottomInset: Double = 8.0) {
+        val box = code.settleInMainList(verticalInset = bottomInset)
+        val x = box.x + box.width / 2
+        val y = box.y + box.height / 2
+        val holdMs = 800L
+        if (!touch) {
+            page.mouse().click(x, y, Mouse.ClickOptions().setDelay(holdMs.toDouble()))
+            return
+        }
+        val devtools = context.newCDPSession(page)
+        try {
+            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", "touchStart")
+                add("touchPoints", JsonArray().apply {
+                    add(JsonObject().apply {
+                        addProperty("x", x)
+                        addProperty("y", y)
+                    })
+                })
+            })
+            // The interval is the press duration, not a sleep for application state.
+            val start = System.nanoTime()
+            page.waitForCondition { System.nanoTime() - start >= holdMs * 1_000_000L }
+            devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", "touchEnd")
+                add("touchPoints", JsonArray())
+            })
+        } finally {
+            devtools.detach()
+        }
+    }
+
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
     protected fun Locator.scrollComposeInMainList(verticalInset: Double = 8.0) {
         settleInMainList(verticalInset = verticalInset)
@@ -328,7 +377,8 @@ abstract class WebE2ESupport {
                 val top = viewport.y + verticalInset
                 val bottom = viewport.y + viewport.height - verticalInset
                 val clickX = target.x + target.width * horizontalFraction
-                lastBounds = "target=$target, list=$viewport"
+                lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
+                    "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
                 if (target.width > 0 && target.height > 0 &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
@@ -405,7 +455,7 @@ abstract class WebE2ESupport {
         )
         locator("#flight-history-header").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
@@ -584,6 +634,7 @@ abstract class WebE2ESupport {
             }
         }
         targetPage.onResponse { response ->
+            if (response.status() == 409) apiConflicts.record(response.request().method(), response.url())
             if (response.url().contains("/api/") && response.status() >= 500) {
                 val detail = "${response.status()} ${response.request().method()} ${response.url()}"
                 serverErrorResponses += detail
@@ -687,7 +738,9 @@ abstract class WebE2ESupport {
         }
     }
 
-    protected fun captureResponsiveEvidence(wide: String, phone: String, ready: Locator) {
+    protected fun captureResponsiveEvidence(
+        wide: String, phone: String, ready: Locator, phoneBottomInset: Double = 10.0,
+    ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
             captureEvidence(wide)
@@ -707,7 +760,7 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            ready.scrollComposeIntoView()
+            ready.scrollComposeIntoView(bottomInset = phoneBottomInset)
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()

@@ -38,7 +38,12 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    // These OIDC assertions share one loopback address and a Spring context; test rate limits separately.
+    properties = ["tripventory.abuse-limits.auth-sessions.capacity=1000"],
+)
 @ActiveProfiles("test")
 @Import(ProductionOidcSecurityIntegrationTest.FakeIssuerConfiguration::class)
 class ProductionOidcSecurityIntegrationTest {

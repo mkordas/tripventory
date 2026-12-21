@@ -7,6 +7,14 @@
     [
       "rarest-finds-phone-dark",
       "mobile"
+    ],
+    [
+      "airport-sets-empty-wide",
+      "desktop"
+    ],
+    [
+      "airport-sets-empty-phone",
+      "mobile"
     ]
   ],
   "paths": [],

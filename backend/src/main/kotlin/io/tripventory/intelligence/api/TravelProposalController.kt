@@ -47,16 +47,19 @@ class TravelProposalController(
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping("/travel-text/status")
-    fun status() = TravelParserStatusDto(parsing.isAvailable(), flightLookup.isAvailable())
+    fun status() = TravelParserStatusDto(
+        parsing.isAvailable() && !parsing.quotaLimited(),
+        flightLookup.isAvailable()
+    )
 
     @PostMapping("/travel-text")
     @ResponseStatus(HttpStatus.CREATED)
     fun parse(@Valid @RequestBody request: ParseTravelTextRequestDto): ParseTravelTextResponseDto {
         require(request.optedIn) { "Parsing pasted text needs your explicit opt-in" }
-        val source = if (request.booking) ProposalSource.BOOKING else ProposalSource.TRAVEL_NOTE
         val audio = request.audioBase64?.takeIf { it.isNotBlank() }?.let {
             io.tripventory.intelligence.application.AudioClip(request.audioMimeType.orEmpty().substringBefore(';').trim().lowercase(), it)
         }
+        val source = if (request.booking && audio == null) ProposalSource.BOOKING else ProposalSource.TRAVEL_NOTE
         val outcome = parsing.parse(currentUser.requireUserId(), request.text, source, audio)
         return ParseTravelTextResponseDto(toDtos(outcome.proposals), outcome.skipped, outcome.skippedItems, outcome.transcript)
     }
@@ -148,6 +151,7 @@ class TravelProposalController(
                 !it.yearUnknown && !it.dayUnknown && !it.dateUnknown && it.departure == null && it.arrivalDate.isAfter(LocalDate.now(java.time.ZoneOffset.UTC))
             } == true,
             needsPassengerNameConfirmation = proposal.needsPassengerNameConfirmation,
+            passengerNameVerdict = proposal.bookingPassengerNameVerdict?.name,
             overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString)
         )
     }

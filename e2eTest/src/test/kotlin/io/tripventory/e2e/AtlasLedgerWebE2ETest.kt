@@ -1,0 +1,192 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.ScreenshotScale
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.io.ByteArrayInputStream
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.UUID
+import java.util.regex.Pattern
+import javax.imageio.ImageIO
+
+class AtlasLedgerWebE2ETest : WebE2ESupport() {
+
+    private fun seedLedgerFixtures(): Triple<String, String, String> {
+        val client = httpClient
+        val snapshot = client.send(
+            backendRequest("/api/v1/places/snapshot")
+                .timeout(Duration.ofSeconds(15))
+                .GET()
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, snapshot.statusCode(), "Places snapshot must load for ledger seed")
+        @Suppress("UNCHECKED_CAST")
+        val ids = page.evaluate(
+            """raw => {
+                const body = JSON.parse(raw);
+                const attractions = (body.places || body.entries || []).filter(e =>
+                    e.entityType === 'ATTRACTION' &&
+                    e.lifecycleStatus === 'ACTIVE' &&
+                    e.latitude != null &&
+                    e.longitude != null &&
+                    e.rarityTier != null
+                );
+                return attractions.slice(0, 3).map(e => e.geoEntityId);
+            }""",
+            snapshot.body(),
+        ) as List<String>
+        assertEquals(3, ids.size, "Expected at least 3 active attractions with coordinates and rarity")
+
+        fun seedVisit(entityId: String, day: String) {
+            val res = client.send(
+                backendRequest("/api/v1/visits")
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .POST(
+                        HttpRequest.BodyPublishers.ofString(
+                            """{"geoEntityId":"$entityId","precision":"EXACT_DAY","startsOn":"$day","endsOn":"$day"}"""
+                        )
+                    )
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(201, res.statusCode(), "Visit seed failed for $entityId: ${res.body()}")
+        }
+
+        seedVisit(ids[0], "2021-06-15")
+        seedVisit(ids[1], "2024-09-20")
+
+        // The demo reset can retain version history even when it clears travel data.
+        // Use the canonical server revision, exactly as the production Want action does.
+        val state = client.send(
+            backendRequest("/api/v1/explore/state").timeout(Duration.ofSeconds(10)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, state.statusCode(), "Explore state must load before the Want fixture")
+        val revision = JsonParser.parseString(state.body()).asJsonObject.getAsJsonArray("places")
+            .map { it.asJsonObject }
+            .singleOrNull { it.get("geoEntityId").asString == ids[2] }
+            ?.get("intentRevision")?.asString ?: "0"
+        val wantRes = client.send(
+            backendRequest("/api/v1/explore/want/${ids[2]}")
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .PUT(
+                    HttpRequest.BodyPublishers.ofString(
+                        """{"operationId":"${UUID.randomUUID()}","expectedIntentRevision":"$revision","action":"SET","clientOccurredAt":"2025-01-10T12:00:00Z"}"""
+                    )
+                )
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, wantRes.statusCode(), "Want seed failed for ${ids[2]}: ${wantRes.body()}")
+        return Triple(ids[0], ids[1], ids[2])
+    }
+
+    private fun hasVisibleAtlasLand(): Boolean {
+        val box = page.locator("#explore-sight-map").boundingBox() ?: return false
+        val bytes = page.screenshot(Page.ScreenshotOptions().setScale(ScreenshotScale.CSS))
+        val image = ImageIO.read(ByteArrayInputStream(bytes))
+        val left = kotlin.math.ceil(box.x).toInt().coerceIn(0, image.width)
+        val top = kotlin.math.ceil(box.y).toInt().coerceIn(0, image.height)
+        val right = kotlin.math.floor(box.x + box.width).toInt().coerceIn(0, image.width)
+        val bottom = kotlin.math.floor(box.y + box.height).toInt().coerceIn(0, image.height)
+        var land = 0
+        for (y in top until bottom step 3) {
+            for (x in left until right step 3) {
+                val rgb = image.getRGB(x, y) and 0xffffff
+                // Atlas unvisited land in dark/light themes; neither color is ocean or grid.
+                if (rgb == 0x304454 || rgb == 0xF3EFE6) {
+                    if (++land >= 24) return true
+                }
+            }
+        }
+        return false
+    }
+
+    private fun verifyLedgerAndTimeMachineFlow(
+        captureLedger: () -> Unit,
+        captureTimeMachine: () -> Unit,
+        useTouch: Boolean = false,
+    ) {
+        fun activate(id: String, horizontalFraction: Double = 0.5) {
+            val control = page.locator("#$id")
+            if (useTouch) control.tapComposeInMainList(horizontalFraction)
+            else control.clickComposeInMainList(horizontalFraction)
+        }
+
+        seedLedgerFixtures()
+        page.navigate("$webBaseUrl/#/explore/ledger")
+        assertThat(page.locator("#explore-ledger-screen")).isVisible()
+        assertThat(page.locator("#explore-ledger-header")).isVisible()
+        assertThat(page.locator("#explore-ledger-era-slider")).isVisible()
+        assertThat(page.locator("#explore-ledger-era-label")).hasText("All time")
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)2 /"))
+        assertThat(page.locator("#explore-ledger-kpi-2")).containsText(Pattern.compile("(?<!\\d)1(?!\\d)"))
+        assertThat(page.locator("#explore-ledger-rarest")).isVisible()
+        assertThat(page.locator("#explore-ledger-longest-dream")).isVisible()
+        assertThat(page.locator("#explore-ledger-rarity")).isVisible()
+        assertThat(page.locator("#explore-ledger-continent")).isVisible()
+        assertThat(page.locator("#explore-ledger-category")).isVisible()
+        assertThat(page.locator("#explore-ledger-sets")).isVisible()
+        captureLedger()
+
+        // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
+        activate("explore-ledger-era-slider", 0.05)
+        assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
+        assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)1 /"))
+
+        // Open on map carries the selected 2021 cutoff straight into Time Machine bar.
+        activate("explore-ledger-open-map")
+        val bar = page.locator("#explore-time-machine-bar")
+        assertThat(bar).isVisible()
+        assertThat(page.locator("#explore-time-machine-era-slider")).isVisible()
+        assertThat(page.locator("#explore-time-machine-era-label")).containsText("2021")
+        assertThat(page.locator("#explore-time-machine-summary")).containsText("1")
+        assertThat(page.locator("#explore-bulk-select")).hasCount(0)
+        assertThat(page.locator("#explore-bulk-bar")).hasCount(0)
+        // The slider can be ready before Atlas has drawn its independently loaded geometry.
+        // Sample only the on-screen map; locator.screenshot() would scroll the bar out of frame.
+        page.waitForCondition { hasVisibleAtlasLand() }
+        captureTimeMachine()
+
+        // Scrub Time Machine slider back to All time and verify count restores to 2.
+        activate("explore-time-machine-era-slider", 0.95)
+        assertThat(page.locator("#explore-time-machine-era-label")).hasText("All time")
+        assertThat(page.locator("#explore-time-machine-summary")).containsText("2")
+
+        activate("explore-time-machine-close")
+        assertThat(bar).hasCount(0)
+        if (requireNotNull(page.viewportSize()).width >= 840) {
+            assertThat(page.locator("#explore-bulk-select")).isVisible()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `atlas ledger renders seeded stats and scrubs time machine on desktop`() = withFailureArtifact {
+        verifyLedgerAndTimeMachineFlow(
+            captureLedger = { captureEvidence("explore-ledger-wide") },
+            captureTimeMachine = { captureEvidence("explore-time-machine-wide") },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `atlas ledger and time machine work cleanly on seeded phone viewport`() = withFailureArtifact {
+        verifyLedgerAndTimeMachineFlow(
+            captureLedger = { captureEvidence("explore-ledger-phone") },
+            captureTimeMachine = { captureEvidence("explore-time-machine-phone") },
+            useTouch = true,
+        )
+    }
+}

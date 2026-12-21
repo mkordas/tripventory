@@ -83,11 +83,17 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val flight = openAirportExplorer()
         val failure = page.locator("#lost-to-time-error")
         assertThat(failure).isVisible()
-        failure.scrollComposeIntoView(bottomInset = 88.0)
-        captureEvidence("lost-to-time-error-phone")
-        page.setViewportSize(1440, 1000)
-        failure.scrollComposeIntoView()
-        captureEvidence("lost-to-time-error-wide")
+        if (evidenceRequested("lost-to-time-error-phone")) {
+            failure.scrollComposeIntoView(bottomInset = 88.0)
+            captureEvidence("lost-to-time-error-phone")
+        }
+        if (evidenceRequested("lost-to-time-error-wide") || evidenceRequested("lost-to-time-recovered-wide")) {
+            page.setViewportSize(1440, 1000)
+            if (evidenceRequested("lost-to-time-error-wide")) {
+                failure.scrollComposeIntoView()
+                captureEvidence("lost-to-time-error-wide")
+            }
+        }
         assertEquals(1, requests, "The shelf must wait for an explicit retry")
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
             page.locator("#lost-to-time-retry").clickComposeInMainList()
