@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:707": {
-      "owner": "recovery-20261221-1253-707",
-      "key": "pr:707",
-      "operation": "checked-blob",
-      "expectedHead": "4372a1a38af7bea95edb2d095492a164b796760b",
-      "baseHead": "a65361e8d333a16cb048a9192d669a31a4151524",
-      "acquiredAt": "2026-12-21T11:55:18.147Z",
-      "leaseUntil": "2026-12-21T12:15:18.147Z"
-    }
-  }
+  "leases": {}
 }
