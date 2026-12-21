@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-readiness": {
-      "owner": "dot-backlog-readiness-2438",
-      "key": "new:backlog-readiness",
-      "operation": "docs(backlog): record merged manual ink-in for TV-881",
-      "expectedHead": "6410b6140db36782ae9c7586e2f162350d7f14ac",
-      "baseHead": "6410b6140db36782ae9c7586e2f162350d7f14ac",
-      "acquiredAt": "2026-12-21T23:39:58.815Z",
-      "leaseUntil": "2026-12-21T23:59:58.815Z"
-    }
-  }
+  "leases": {}
 }
