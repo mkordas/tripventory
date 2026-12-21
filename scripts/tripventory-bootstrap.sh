@@ -12,7 +12,7 @@ repo_git() {
 }
 origin=$(repo_git config --local --get remote.origin.url) || fail 'Nie można odczytać origin z lokalnego repozytorium.'
 case "$origin" in
-  https://github.com/mkordas/tripventory|https://github.com/mkordas/tripventory.git|git@github.com:mkordas/tripventory|git@github.com:mkordas/tripventory.git|ssh://git@github.com/mkordas/tripventory|ssh://git@github.com/mkordas/tripventory.git) ;;
+  https://github.com/mkordas/tripventory|https://github.com/mkordas/tripventory.git|git@github.com:mkordas/tripventory.git) ;;
   *) fail 'Origin nie jest kanonicznym repozytorium Tripventory.' ;;
 esac
 revision=$(repo_git rev-parse --verify 'refs/remotes/origin/main^{commit}') ||
@@ -24,4 +24,5 @@ runner=$(repo_git cat-file blob "$revision:scripts/next-local.zsh") ||
 
 # A caller's working-tree override must not leak into the canonical runner.
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export TRIPVENTORY_BOOTSTRAP_SHA="$revision"
 exec /bin/zsh -f -c "$runner" "$0" "$@"

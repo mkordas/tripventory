@@ -233,6 +233,44 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
     def events(self):
         return self.log.read_text().splitlines()
 
+    def commit_workflow_fixture(self, message):
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "commit", "-qm", message)
+        return self.git("rev-parse", "HEAD")
+
+    def test_bootstrapped_ci_uses_the_same_revision_as_its_runner(self):
+        pinned = self.git("rev-parse", "HEAD")
+        self.write("scripts/next-workflow.sh", "echo wrong-newer-workflow; exit 97\n")
+        newer = self.commit_workflow_fixture("Change CI workflow")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/ci", "300", "a" * 40, TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertEqual(2, result.returncode, result.stderr + result.stdout)
+        self.assertEqual("STATUS PENDING", result.stdout.strip())
+        self.assertNotIn("wrong-newer-workflow", result.stdout)
+
+    def test_changed_runner_after_fetch_stops_before_selection_or_claim(self):
+        self.write("scripts/next-local.zsh", "# earlier runner\n")
+        pinned = self.commit_workflow_fixture("Earlier runner")
+        self.write("scripts/next-local.zsh", "# newer runner\n")
+        newer = self.commit_workflow_fixture("Change runner")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertNotEqual(0, result.returncode, result.stdout)
+        self.assertIn("uruchom ponownie", result.stderr)
+        self.assertEqual([], list(self.root.iterdir()))
+        self.assertFalse(self.log.exists())
+
+    def test_worktree_can_use_newer_main_with_the_same_runner_blob(self):
+        self.write("scripts/next-local.zsh", "# unchanged runner\n")
+        pinned = self.commit_workflow_fixture("Add runner")
+        self.write("scripts/unrelated-fixture", "new worktree data\n")
+        newer = self.commit_workflow_fixture("Unrelated script")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("packet --next med", self.events())
+
     def run_events(self):
         run_log = self.log.with_name(self.log.name + ".run")
         return run_log.read_text().splitlines() if run_log.exists() else []
@@ -547,6 +585,7 @@ class LocalBootstrapTest(unittest.TestCase):
         self.runner.write_text(
             "#!/bin/zsh -f\n"
             '[[ -z "${GIT_DIR+x}" ]] || exit 99\n'
+            '[[ "$TRIPVENTORY_BOOTSTRAP_SHA" == "$EXPECTED_BOOTSTRAP_SHA" ]] || exit 98\n'
             'printf "trusted:<%s>\\n" "$@"\n'
         )
         self.git("add", "scripts/next-local.zsh")
@@ -564,7 +603,9 @@ class LocalBootstrapTest(unittest.TestCase):
     def launch(self, *args, **env):
         return subprocess.run(
             ["/bin/sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh")), *args],
-            cwd=self.home, env={**os.environ, "HOME": str(self.home), **env},
+            cwd=self.home, env={**os.environ, "HOME": str(self.home),
+                                "EXPECTED_BOOTSTRAP_SHA": self.git("rev-parse", "--verify", "HEAD~0").strip(),
+                                **env},
             text=True, capture_output=True, timeout=5,
         )
 
@@ -594,6 +635,6 @@ class LocalBootstrapTest(unittest.TestCase):
         self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
                  "commit", "-qm", "Alternate runner")
         self.git("replace", trusted, "HEAD")
-        result = self.launch("/quit")
+        result = self.launch("/quit", EXPECTED_BOOTSTRAP_SHA=trusted)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "trusted:</quit>\n")

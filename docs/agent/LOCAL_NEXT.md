@@ -5,18 +5,25 @@ The optional launcher preserves the existing interactive setup: OpenCode Go/GLM 
 After this change is merged, install the small bootstrap once from the trusted clone:
 
 ```sh
-cd "$HOME/GitHub/tripventory"
-git fetch origin main
-mkdir -p "$HOME/.local/bin"
-umask 077
-launcher=$(mktemp "$HOME/.local/bin/.tripventory-next.XXXXXXXX") &&
-  git show refs/remotes/origin/main:scripts/tripventory-bootstrap.sh > "$launcher" &&
-  sh -n "$launcher" &&
-  chmod 700 "$launcher" &&
+(
+  set -e
+  cd "$HOME/GitHub/tripventory"
+  git fetch origin main
+  mkdir -p "$HOME/.local/bin"
+  umask 077
+  launcher=$(mktemp "$HOME/.local/bin/.tripventory-next.XXXXXXXX")
+  trap 'rm -f -- "$launcher"' EXIT
+  GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 \
+    git cat-file blob refs/remotes/origin/main:scripts/tripventory-bootstrap.sh > "$launcher"
+  sh -n "$launcher"
+  chmod 700 "$launcher"
   mv -f "$launcher" "$HOME/.local/bin/tripventory-next"
+)
 ```
 
 Your existing `tripventory` shell function can still call `~/.local/bin/tripventory-next`. The bootstrap verifies the clone's origin, pins its **local** `refs/remotes/origin/main` commit once per invocation, and runs that revision of `scripts/next-local.zsh`. It never executes a script from the checked-out task, fetches before choosing a runner, or falls back to another revision. Use the reviewed main branch to update the runner; this is a local trust boundary, not signature verification. The canonical runner still performs its existing fetch when it prepares a new worktree.
+
+`/ci` loads its helpers from the same commit as the runner. If the normal fetch for `/next` or `/check` brings down a different runner, the current invocation stops before selecting or claiming a task. Run the same command once more to use the new runner; unrelated changes on main don't require another invocation.
 
 Routing defaults and claim policy live in the repo. OpenCode Go profile/credentials and ChatGPT sign-in stay in your local Codex setup, and `TRIPVENTORY_CODEX_BIN` and `TRIPVENTORY_JAVA_HOME` may point to alternate local installs. Do not copy a home config or API key into the repo.
 

@@ -101,17 +101,27 @@ case "$repo_origin" in
   https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
   *) die 'origin nie jest repozytorium Tripventory.' ;;
 esac
+# The bootstrap pins the local runner revision. Read its Git objects without
+# inheriting the caller's repository overrides, replacement refs or lazy fetch.
+bootstrap_sha="${TRIPVENTORY_BOOTSTRAP_SHA-}"
+unset TRIPVENTORY_BOOTSTRAP_SHA
+[[ -z "$bootstrap_sha" || "$bootstrap_sha" =~ '^[0-9a-f]{40}$' ]] ||
+  die 'nieprawidłowa rewizja bootstrapu.'
+repo_local_git() {
+  /usr/bin/env -i HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
+}
 # Read the verified scripts from the locally fetched main, never from a dirty checkout.
 if [[ "$cmd" == /ci ]]; then
   (
-    revision="$(git -C "$repo" rev-parse --verify 'origin/main^{commit}')"
-    git -C "$repo" cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
+    revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+    repo_local_git cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
       die 'origin/main nie zawiera wspólnego /ci. Odśwież przejrzane origin/main i spróbuj ponownie.'
     scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
     trap 'rm -rf -- "$scratch"' EXIT
     mkdir "$scratch/scripts"
     for script in next-workflow.sh wait-ci.py ci-failures.sh ci-failures.py; do
-      git -C "$repo" show "${revision}:scripts/$script" > "$scratch/scripts/$script"
+      repo_local_git cat-file blob "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
     bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
   )
@@ -226,7 +236,15 @@ check_model_access() {
 if [[ "$cmd" != /resume ]]; then
   zsystem flock -t 45 -f checkout_fd "$coord/checkout.lock" || die 'nie można zająć blokady przygotowania checkoutu.'
   git -C "$repo" fetch --quiet origin main
-  revision="$(git -C "$repo" rev-parse origin/main)"
+  revision="$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')"
+  if [[ -n "$bootstrap_sha" && "$bootstrap_sha" != "$revision" ]]; then
+    before="$(repo_local_git rev-parse --verify "${bootstrap_sha}:scripts/next-local.zsh")" ||
+      die 'brak przypiętego runnera; uruchom ponownie Tripventory.'
+    after="$(repo_local_git rev-parse --verify "${revision}:scripts/next-local.zsh")" ||
+      die 'brak runnera w zaktualizowanym origin/main.'
+    [[ "$before" == "$after" ]] ||
+      die 'runner zmienił się po odświeżeniu origin/main; uruchom ponownie Tripventory. Nie wybrano ani nie zarezerwowano zadania.'
+  fi
   git -C "$repo" cat-file -e "${revision}:.agents/skills/next/SKILL.md"
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
