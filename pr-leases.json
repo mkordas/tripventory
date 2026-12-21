@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance": {
+      "owner": "dot-ci-20261221T132500Z",
+      "key": "new:ci-performance",
+      "operation": "Create draft isolating manual-only Wasm benchmark definition from product builds",
+      "expectedHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "baseHead": "faf4b5cf2af0e367c83a7378228d3af0618f4370",
+      "acquiredAt": "2026-12-21T13:27:39.915Z",
+      "leaseUntil": "2026-12-21T13:47:39.915Z"
+    }
+  }
 }
