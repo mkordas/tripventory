@@ -27,6 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportProfileDto
@@ -167,46 +170,60 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-header")
     ) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = accent.copy(alpha = 0.12f),
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
-                modifier = Modifier.testTag("airport-passport-stamp")
-            ) {
+        val header: @Composable (Modifier, Boolean?) -> Unit = { codeAction, copied ->
+            Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = accent.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
+                    modifier = Modifier.testTag("airport-passport-stamp")
+                ) {
+                    Text(
+                        airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: "—",
+                        codeAction.padding(horizontal = 14.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(airport.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    data?.airport?.let { AirportRarityBadge(it) }
+                    val facts = data?.facts
+                    if (facts?.firstVisitOn != null && facts.latestVisitOn != null) {
+                        Text(
+                            strings.text(UiTextAviation.AIRPORT_PASSPORT_DATES, strings.date(facts.firstVisitOn.toString()), strings.date(facts.latestVisitOn.toString())),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("airport-passport-dates")
+                        )
+                    }
+                    facts?.personalOrdinal?.let { ordinal ->
+                        Text(
+                            strings.text(UiTextAviation.AIRPORT_PASSPORT_ORDINAL, ordinal),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.testTag("airport-passport-ordinal")
+                        )
+                    }
+                }
+            }
+            copied?.let { result ->
                 Text(
-                    airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: "—",
-                    Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                    strings.text(if (result) UiTextAviation.AIRPORT_IATA_COPIED else UiTextAviation.AIRPORT_IATA_COPY_FAILED),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (result) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
+                        .testTag("airport-copy-iata-result").semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(airport.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                data?.airport?.let { AirportRarityBadge(it) }
-                val facts = data?.facts
-                if (facts?.firstVisitOn != null && facts.latestVisitOn != null) {
-                    Text(
-                        strings.text(UiTextAviation.AIRPORT_PASSPORT_DATES, strings.date(facts.firstVisitOn.toString()), strings.date(facts.latestVisitOn.toString())),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("airport-passport-dates")
-                    )
-                }
-                facts?.personalOrdinal?.let { ordinal ->
-                    Text(
-                        strings.text(UiTextAviation.AIRPORT_PASSPORT_ORDINAL, ordinal),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.testTag("airport-passport-ordinal")
-                    )
-                }
-            }
         }
-        airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }?.let { code ->
-            androidx.compose.runtime.key(airport.geoEntityId, code) {
-                AirportIataCopyButton(code, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp))
+        val iata = airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }
+        if (iata == null) {
+            header(Modifier, null)
+        } else {
+            androidx.compose.runtime.key(airport.geoEntityId, iata) {
+                HoldToCopyCode(iata, strings.text(UiTextAviation.AIRPORT_COPY_IATA), "airport-copy-iata", content = header)
             }
         }
     }
