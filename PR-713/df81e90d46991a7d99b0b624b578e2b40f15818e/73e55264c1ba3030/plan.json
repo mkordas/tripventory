@@ -1,7 +1,7 @@
 {
   "pr": 713,
-  "head": "77c1a2921b37dc8a4b76ac98e3afec54263211fe",
-  "revision": "77c1a2921b37dc8a4b76ac98e3afec54263211fe",
+  "head": "df81e90d46991a7d99b0b624b578e2b40f15818e",
+  "revision": "df81e90d46991a7d99b0b624b578e2b40f15818e",
   "spec": "auto",
   "views": [
     "airport-copy-iata-wide",
@@ -24,5 +24,5 @@
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop"
   },
-  "key": "2b8c2bda9726150a"
+  "key": "73e55264c1ba3030"
 }
