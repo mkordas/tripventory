@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:continuous-feature-delivery": {
-      "owner": "continuous-feature-20261221-1152-tv1162",
-      "key": "new:continuous-feature-delivery",
-      "operation": "Create draft TV-1162 scheduled arrival copy",
-      "expectedHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "baseHead": "651d53135a01fda25b52954adbdb75b955349a94",
-      "acquiredAt": "2026-12-21T11:43:34.679Z",
-      "leaseUntil": "2026-12-21T12:03:34.679Z"
-    }
-  }
+  "leases": {}
 }
