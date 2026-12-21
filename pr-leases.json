@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:project-improvements": {
+      "owner": "project-improvements-2026-12-21T00:59:00+00:00",
+      "key": "new:project-improvements",
+      "operation": "create-draft:dot/place-art-classpath-build-inputs",
+      "expectedHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
+      "baseHead": "40c9682e9ad9e96a84a2a3cb88a76255c53e3d0d",
+      "acquiredAt": "2026-12-21T01:02:19.323Z",
+      "leaseUntil": "2026-12-21T01:22:19.323Z"
+    }
+  }
 }
