@@ -120,6 +120,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
+                   "assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
                    "with open(os.environ['EVENTS'], 'a') as f: f.write('packet ' + ' '.join(sys.argv[1:]) + '\\n')\n"
                    "if os.environ.get('RECORD_CAPS'):\n"
                    " with open(os.environ['EVENTS'], 'a') as f: f.write('plan caps ' + os.environ['TRIPVENTORY_CAPS'] + '\\n')\n"
@@ -130,6 +131,11 @@ if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
   printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS medium}"
+  exit
+fi
+if [[ $1 == --claimable ]]; then
+  printf 'claimable %s caps=%s\n' "$2" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS"
+  if [[ ${PINNED_NEEDS_WEB:-} == 1 && ",$TRIPVENTORY_CAPS," != *,web,* ]]; then exit 4; fi
   exit
 fi
 if [[ $1 == --claim ]]; then
@@ -187,7 +193,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
                         TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
-        for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS"):
+        for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS", "TRIPVENTORY_FIXED_EFFORT"):
             self.env.pop(inherited, None)
 
     def git(self, *args):
@@ -226,6 +232,44 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
 
     def events(self):
         return self.log.read_text().splitlines()
+
+    def commit_workflow_fixture(self, message):
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "commit", "-qm", message)
+        return self.git("rev-parse", "HEAD")
+
+    def test_bootstrapped_ci_uses_the_same_revision_as_its_runner(self):
+        pinned = self.git("rev-parse", "HEAD")
+        self.write("scripts/next-workflow.sh", "echo wrong-newer-workflow; exit 97\n")
+        newer = self.commit_workflow_fixture("Change CI workflow")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/ci", "300", "a" * 40, TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertEqual(2, result.returncode, result.stderr + result.stdout)
+        self.assertEqual("STATUS PENDING", result.stdout.strip())
+        self.assertNotIn("wrong-newer-workflow", result.stdout)
+
+    def test_changed_runner_after_fetch_stops_before_selection_or_claim(self):
+        self.write("scripts/next-local.zsh", "# earlier runner\n")
+        pinned = self.commit_workflow_fixture("Earlier runner")
+        self.write("scripts/next-local.zsh", "# newer runner\n")
+        newer = self.commit_workflow_fixture("Change runner")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertNotEqual(0, result.returncode, result.stdout)
+        self.assertIn("uruchom ponownie", result.stderr)
+        self.assertEqual([], list(self.root.iterdir()))
+        self.assertFalse(self.log.exists())
+
+    def test_worktree_can_use_newer_main_with_the_same_runner_blob(self):
+        self.write("scripts/next-local.zsh", "# unchanged runner\n")
+        pinned = self.commit_workflow_fixture("Add runner")
+        self.write("scripts/unrelated-fixture", "new worktree data\n")
+        newer = self.commit_workflow_fixture("Unrelated script")
+        self.git("update-ref", "refs/remotes/origin/main", newer)
+        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("packet --next med", self.events())
 
     def run_events(self):
         run_log = self.log.with_name(self.log.name + ".run")
@@ -290,7 +334,8 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         self.assertIn('model_provider="openai"', self.events()[-1])
 
     def test_low_uses_same_approval_free_path(self):
-        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision")
+        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
+                             TRIPVENTORY_FIXED_EFFORT="fixed")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
         self.assertEqual("packet --next low", self.events()[0])
@@ -336,13 +381,26 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
                 self.assertEqual([], list(self.root.iterdir()))
 
     def test_model_capability_gate_applies_before_local_selection_and_claim(self):
-        declared = "web, ViSiOn ,render,vision"
+        declared = " WeB , ViSiOn ,render,vision"
         env = dict(RECORD_CAPS="1", TRIPVENTORY_CAPS=declared)
         med = self.launch("/next", "med", **env)
         self.assertEqual(0, med.returncode, med.stderr)
         cap_events = [line for line in self.events() if " caps " in line]
-        self.assertEqual(["plan caps web,render", "claim caps web,render"], cap_events)
-        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=web,render"] * 2, self.run_events())
+        self.assertEqual(["plan caps render", "claim caps render"], cap_events)
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"] * 2, self.run_events())
+
+        self.assertIn("network = {enabled = true}", self.events()[-1])
+        self.assertIn("you may fetch exact public URLs", self.events()[-1])
+        self.assertIn("Do not perform independent source discovery", self.events()[-1])
+
+    def test_old_web_required_resume_keeps_one_attempt_unused(self):
+        worktree, _, attempt = self.new_claim_worktree()
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             TRIPVENTORY_CAPS="web,vision", PINNED_NEEDS_WEB="1")
+        self.assertEqual(1, denied.returncode, denied.stderr)
+        self.assertIn("claimable TV-27 caps=", self.events())
+        self.assertFalse(attempt.exists())
+        self.assertFalse(any(line.startswith("claim ") or "already claimed" in line for line in self.events()))
 
     def test_high_retains_vision_capability(self):
         declared = "web,vision,render"
@@ -510,3 +568,73 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         result = self.launch("/ci", "300", sha, RED="1", TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual(f"diagnosis 50312345678 --expect-head {sha}", self.events()[-1])
+
+
+@unittest.skipUnless(Path("/usr/bin/git").is_file() and Path("/bin/zsh").is_file(), "Mac bootstrap tools required")
+class LocalBootstrapTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="tripventory bootstrap ")
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name)
+        self.repo = self.home / "GitHub" / "tripventory"
+        self.repo.mkdir(parents=True)
+        self.git("init", "-q")
+        self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
+        self.runner = self.repo / "scripts" / "next-local.zsh"
+        self.runner.parent.mkdir()
+        self.runner.write_text(
+            "#!/bin/zsh -f\n"
+            '[[ -z "${GIT_DIR+x}" ]] || exit 99\n'
+            '[[ "$TRIPVENTORY_BOOTSTRAP_SHA" == "$EXPECTED_BOOTSTRAP_SHA" ]] || exit 98\n'
+            'printf "trusted:<%s>\\n" "$@"\n'
+        )
+        self.git("add", "scripts/next-local.zsh")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Trusted runner")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        # A dirty checkout must not replace the script resolved from the trusted ref.
+        self.runner.write_text('echo untrusted; exit 97\n')
+
+    def git(self, *args):
+        return subprocess.run(
+            ["/usr/bin/git", "-C", str(self.repo), *args], check=True, text=True, capture_output=True
+        ).stdout
+
+    def launch(self, *args, **env):
+        return subprocess.run(
+            ["/bin/sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh")), *args],
+            cwd=self.home, env={**os.environ, "HOME": str(self.home),
+                                "EXPECTED_BOOTSTRAP_SHA": self.git("rev-parse", "--verify", "HEAD~0").strip(),
+                                **env},
+            text=True, capture_output=True, timeout=5,
+        )
+
+    def test_runs_cached_trusted_ref_without_fetch_and_preserves_args(self):
+        # The origin is a real URL but the fixture commit exists only locally.
+        result = self.launch("/resume", "med", "my worktree; not shell", GIT_DIR=str(self.home / "absent"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "trusted:</resume>\ntrusted:<med>\ntrusted:<my worktree; not shell>\n")
+
+    def test_ref_does_not_fall_back_to_checkout(self):
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        result = self.launch("/next", "low")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("origin/main", result.stderr)
+        self.assertNotIn("untrusted", result.stdout)
+
+    def test_wrong_origin_blocks_execution(self):
+        self.git("remote", "set-url", "origin", "https://github.com/someone/tripventory.git")
+        result = self.launch("/check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("kanonicznym", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_git_replace_ref_cannot_redirect_runner(self):
+        trusted = self.git("rev-parse", "refs/remotes/origin/main").strip()
+        self.git("add", "scripts/next-local.zsh")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Alternate runner")
+        self.git("replace", trusted, "HEAD")
+        result = self.launch("/quit", EXPECTED_BOOTSTRAP_SHA=trusted)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "trusted:</quit>\n")

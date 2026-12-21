@@ -52,6 +52,64 @@ private class ExploreVmTestStorage : OfflineCacheStorage {
 }
 
 class ExploreViewModelTest {
+    @Test
+    fun `undo clear restores collection search and camera once without affecting another account`() {
+        val vm = ExploreViewModel("account-a")
+        vm.camera.updateViewport(IntSize(900, 600))
+        vm.onViewportMeasured(900f)
+        assertTrue(vm.applySystemSetScope("WORLD_ICONS_250", SetMemberFilter.MISSING))
+        vm.setQueryText("Colosseum")
+        vm.camera.moveTo(GeoPoint(41.89, 12.49), 8.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val filtered = vm.uiState.value
+        val center = vm.camera.center
+        val zoom = vm.camera.zoom
+
+        vm.clearFilters()
+        assertTrue(vm.uiState.value.canUndoFilterClear)
+        assertFalse(vm.uiState.value.hasActiveFilters)
+        assertNull(ExploreViewModel("account-b").undoFilterClear())
+        assertEquals("Colosseum", vm.undoFilterClear())
+        assertEquals(filtered.query.filter, vm.uiState.value.query.filter)
+        assertEquals(filtered.systemSetScope, vm.uiState.value.systemSetScope)
+        assertEquals(SetMemberFilter.MISSING, vm.uiState.value.systemSetMemberFilter)
+        assertEquals(center, vm.camera.center)
+        assertEquals(zoom, vm.camera.zoom)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+        assertNull(vm.undoFilterClear())
+    }
+
+    @Test
+    fun `a newer filter edit wins over undo`() {
+        val vm = ExploreViewModel("account-a")
+        vm.setQueryText("Paris")
+        vm.clearFilters()
+        vm.setQueryText("Rome")
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+        assertNull(vm.undoFilterClear())
+        assertEquals("Rome", vm.uiState.value.query.filter.queryText)
+    }
+
+    @Test
+    fun `undo restores filters without overwriting newer view choices`() {
+        val vm = ExploreViewModel("account-a")
+        vm.setQueryText("Paris")
+        vm.toggleUnescoBarVisible()
+        vm.clearFilters()
+
+        vm.setShowUnmapped(true)
+        vm.toggleUnescoBarVisible()
+        vm.toggleUnescoBarVisible()
+        assertTrue(vm.uiState.value.canUndoFilterClear)
+        assertTrue(vm.uiState.value.showUnmapped)
+        assertFalse(vm.uiState.value.unescoBarVisible)
+
+        assertEquals("Paris", vm.undoFilterClear())
+        assertEquals("Paris", vm.uiState.value.query.filter.queryText)
+        assertTrue(vm.uiState.value.showUnmapped)
+        assertFalse(vm.uiState.value.unescoBarVisible)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+    }
 
     private fun attraction(
         id: String,

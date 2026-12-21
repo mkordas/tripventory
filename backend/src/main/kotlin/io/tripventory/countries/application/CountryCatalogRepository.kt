@@ -53,7 +53,7 @@ data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUI
 
 data class CountryFlightOverview(
     val landings: List<FlightLanding>,
-    val timedFlights: List<TimedFlightRead>,
+    val flights: List<OverviewFlightRead>,
     val footprintAirportIds: Set<String>,
     val contacts: List<AirportContactRead> = emptyList(),
 )
@@ -65,11 +65,12 @@ data class FlightAirportRead(
     val longitude: Double?,
 )
 
-data class TimedFlightRead(
-    val departure: Instant,
-    val arrival: Instant,
-    val origin: FlightAirportRead,
-    val destination: FlightAirportRead,
+data class OverviewFlightRead(
+    val departure: Instant?,
+    val arrival: Instant?,
+    val departureDate: LocalDate,
+    val origin: FlightAirportRead?,
+    val destination: FlightAirportRead?,
     val carrier: String?,
     val scheduledDepartureDate: LocalDate,
 )

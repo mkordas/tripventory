@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -43,17 +45,31 @@ internal data class EraStops(val years: List<Int>) {
 }
 
 /** Drag or tap a year: the map, the flags and the tiles above then show everything reached up to and including that year. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OverviewEraScrubber(stops: EraStops, through: Int?, onThroughChange: (Int?) -> Unit) {
+internal fun OverviewEraScrubber(
+    stops: EraStops,
+    through: Int?,
+    onThroughChange: (Int?) -> Unit,
+    title: String? = null,
+    throughLabel: ((Int) -> String)? = null,
+    hint: String? = null,
+    tagPrefix: String = "overview-era",
+) {
     if (stops.years.isEmpty()) return
     val strings = LocalUiStrings.current
     val index = stops.indexOf(through)
-    val label = through?.let { strings.text(UiTextWorld.OVERVIEW_ERA_THROUGH, it.toString()) } ?: strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
-    Column(Modifier.fillMaxWidth().testTag("overview-era"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.text(UiTextWorld.OVERVIEW_ERA_TITLE), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    val label = through?.let { throughLabel?.invoke(it) ?: strings.text(UiTextWorld.OVERVIEW_ERA_THROUGH, it.toString()) }
+        ?: strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
+    Column(Modifier.fillMaxWidth().testTag(tagPrefix), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(title ?: strings.text(UiTextWorld.OVERVIEW_ERA_TITLE), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f).testTag("overview-era-label"))
+                modifier = Modifier.testTag("$tagPrefix-label"))
         }
         // A SliderState fixes its range and steps when created, so it is rebuilt whenever the number of stops changes.
         key(stops.allTimeIndex) {
@@ -70,18 +86,18 @@ internal fun OverviewEraScrubber(stops: EraStops, through: Int?, onThroughChange
                     val next = value.roundToInt().coerceIn(0, stops.allTimeIndex)
                     if (next != index) onThroughChange(stops.throughAt(next))
                 },
-                modifier = Modifier.fillMaxWidth().testTag("overview-era-slider").semantics { stateDescription = label }
+                modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-slider").semantics { stateDescription = label }
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stops.years.first().toString(), style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).testTag("overview-era-first-year"))
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).testTag("$tagPrefix-first-year"))
             Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f).testTag("overview-era-all-time"))
+                modifier = Modifier.weight(1f).testTag("$tagPrefix-all-time"))
         }
-        Text(strings.text(UiTextWorld.OVERVIEW_ERA_HINT), style = MaterialTheme.typography.labelSmall,
+        Text(hint ?: strings.text(UiTextWorld.OVERVIEW_ERA_HINT), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().testTag("overview-era-hint"))
+            modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-hint"))
     }
 }

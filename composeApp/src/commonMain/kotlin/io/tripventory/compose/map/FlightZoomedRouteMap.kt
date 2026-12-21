@@ -37,15 +37,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.abs
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import org.jetbrains.compose.resources.MissingResourceException
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteStyle
 import io.tripventory.shared.domain.GeoCoordinate
+
+/** Treat only unavailable decoration as optional. Do not cache the fallback or hide decoding failures. */
+internal suspend fun loadFlightRouteBasemap(
+    load: suspend () -> List<WorldMapRing> = WorldMapData::ensureLoaded
+): List<WorldMapRing> = try {
+    load()
+} catch (_: MissingResourceException) {
+    // The Web resource reader can report a missing asset after this screen leaves composition.
+    currentCoroutineContext().ensureActive()
+    emptyList()
+}
 
 /** The route of one flight, zoomed in so both airports and the great-circle arc fill the card. Offline, like the world map. */
 @Composable
 internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false) {
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
-    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
+    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val land = if (dark) Color(0xFF34465E) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091321) else Color(0xFFEAF4FB)
@@ -80,33 +94,64 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     }
                 }
             }
-            if (allRings.isNotEmpty()) {
-                // Place labels next to the real projected endpoints; never fabricate a location.
-                // Very short/overlapping routes keep their dots and omit the labels.
-                val points = map.airports.map { (iata, coordinate) ->
-                    val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
-                    iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
-                }
-                val labelWidth = 56.dp * density.fontScale.coerceAtLeast(1f)
-                val minGap = with(density) { (labelWidth + 8.dp).toPx() }
-                val separated = points.size == 2 && labelWidth <= contentWidth / 2 && (abs(points[0].second.x - points[1].second.x) >= minGap || abs(points[0].second.y - points[1].second.y) >= minGap)
-                if (separated) points.forEach { (iata, point) ->
-                    val x = with(density) { point.x.toDp() }
-                    val y = with(density) { point.y.toDp() }
-                    Surface(
-                        modifier = Modifier.offset(
-                            x = (x - labelWidth / 2).coerceIn(0.dp, (contentWidth - labelWidth).coerceAtLeast(0.dp)),
-                            y = (y + 8.dp).coerceIn(0.dp, (height - 32.dp * density.fontScale.coerceAtLeast(1f)).coerceAtLeast(0.dp))
-                        ).width(labelWidth).testTag("flight-map-label-$iata"),
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
-                    ) {
-                        Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
+            // Place labels next to the real projected endpoints; never fabricate a location.
+            // Very short/overlapping routes keep their dots and omit the labels.
+            val points = map.airports.map { (iata, coordinate) ->
+                val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
+                iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
+            }
+            val fontScale = density.fontScale.coerceAtLeast(1f)
+            val labelWidth = 56.dp * fontScale
+            val positions = with(density) {
+                flightEndpointLabelPositions(
+                    points.map { it.second }, widthPx, heightPx, labelWidth.toPx(),
+                    (32.dp * fontScale).toPx(), 8.dp.toPx()
+                )
+            }
+            positions.forEachIndexed { index, position ->
+                val iata = points[index].first
+                Surface(
+                    modifier = Modifier.offset(
+                        x = with(density) { position.x.toDp() },
+                        y = with(density) { position.y.toDp() }
+                    ).width(labelWidth).testTag("flight-map-label-$iata"),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                ) {
+                    Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }
     } }
+}
+
+/** Reject collisions after clamping, at the same positions used by the label overlays. */
+internal fun flightEndpointLabelPositions(
+    points: List<Offset>,
+    contentWidthPx: Float,
+    contentHeightPx: Float,
+    labelWidthPx: Float,
+    labelHeightPx: Float,
+    insetPx: Float
+): List<Offset> {
+    if (points.size != 2 || labelWidthPx > contentWidthPx / 2 || labelHeightPx > contentHeightPx) return emptyList()
+    val minEndpointGap = labelWidthPx + insetPx
+    if (abs(points[0].x - points[1].x) < minEndpointGap &&
+        abs(points[0].y - points[1].y) < minEndpointGap
+    ) return emptyList()
+
+    val positions = points.map { point ->
+        Offset(
+            (point.x - labelWidthPx / 2).coerceIn(0f, contentWidthPx - labelWidthPx),
+            (point.y + insetPx).coerceIn(0f, contentHeightPx - labelHeightPx)
+        )
+    }
+    val (first, second) = positions
+    return if (abs(first.x - second.x) >= labelWidthPx || abs(first.y - second.y) >= labelHeightPx) {
+        positions
+    } else {
+        emptyList()
+    }
 }
 
 /** A single segment has a known direction, unlike an aggregated bidirectional map.

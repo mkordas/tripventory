@@ -2,6 +2,7 @@ explore	OverviewWebE2ETest
 explore	ExploreHistoryWebE2ETest
 flights	FlightsWebE2ETest
 flights	AirportLocalTimeWebE2ETest
+flights	AirportCopyIataWebE2ETest
 flights	QuickCaptureWebE2ETest
 wrapped	WrappedWebE2ETest
 wrapped	AirlineArtworkGlobal3xWebE2ETest

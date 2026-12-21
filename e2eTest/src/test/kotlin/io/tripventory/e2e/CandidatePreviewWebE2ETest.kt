@@ -17,11 +17,59 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `a legacy entity score remains visible without an official rank`() = withFailureArtifact {
+        val id = "73281a41-c847-6d9f-a427-62aa7b2efd28"
+        val entityPath = "**/api/v1/entities/$id"
+        val officialPath = "**/api/v1/explore/editorial-sights"
+        page.route(officialPath) { route ->
+            if (route.request().method() == "GET") {
+                route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("[]"))
+            } else route.resume()
+        }
+        page.route(entityPath) { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            val response = route.fetch()
+            check(response.ok()) { "Canonical entity fixture returned ${response.status()}" }
+            val card = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            // A mixed-version client can receive a score but no official ranking entry.
+            card.add("publishedScore", com.google.gson.JsonParser.parseString("""{
+                "score":{"wow":860,"uniqueness":860,"significance":860,"atmosphere":860,"experience":860,
+                         "rationale":"Synthetic compatibility fixture","source":"test:legacy-entity-score","status":"REVIEWED"},
+                "rank":1,"ordinal":1,"rankedCount":1,"reviewedOn":"2026-01-01","officialRank":false
+            }"""))
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(card.toString()))
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore")
+            page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
+            page.locator("#explore-place-open-$id").clickComposeInMainList()
+            assertThat(page.locator("#entity-name")).isVisible()
+            val score = page.locator("#sight-score-profile")
+            assertThat(score).isVisible()
+            assertThat(page.getByText("Tripventory Score", Page.GetByTextOptions().setExact(true))).hasCount(1)
+            assertThat(page.locator("#sight-score-unranked-total")).containsText("8.6")
+            assertThat(score.getByText(Pattern.compile("Rank [0-9]+ of"))).hasCount(0)
+            score.scrollComposeInMainList()
+            captureEvidence("candidate-legacy-unranked-score-phone")
+        } finally {
+            page.unroute(entityPath)
+            page.unroute(officialPath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
+        // The photo contract is independent of the map viewport. Use the public global list
+        // instead of trying to scroll a nested desktop result pane via the outer map gutter.
+        page.locator("#explore-toggle-map").clickCompose()
+        val fullList = page.locator("#explore-full-list-mode")
+        assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
-        page.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).isVisible()
+        fullList.locator("#explore-place-open-73281a41-c847-6d9f-a427-62aa7b2efd28").clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).containsText(Pattern.compile("Iguaz", Pattern.CASE_INSENSITIVE))
         val photo = page.locator("#approved-place-photo")
         assertThat(photo).isVisible()
         photo.scrollComposeIntoView(bottomInset = 112.0)
@@ -68,7 +116,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(0, details.getByText("Log visit").count())
         assertEquals(0, details.getByText("Want").count())
         captureEvidence("candidate-preview-detail-phone")
-        page.locator("#candidate-preview-detail-close").clickCompose()
+        details.locator("#candidate-preview-detail-close").clickComposeInMainList()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(page.locator("#candidate-preview-item-sagrada-familia")).isVisible()
     }
@@ -255,11 +303,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
-        page.fillCompose("Search countries, cities, sights or airports", "Acropolis")
+        fun searchWithCanvasInput(query: String) {
+            val search = page.locator("#explore-omni-search")
+            // Keep the entire field clear of the sticky filters before focusing it.
+            search.scrollComposeInMainList(verticalInset = 140.0)
+            page.fillCompose("Search countries, cities, sights or airports", query)
+            assertThat(search).hasValue(query)
+        }
+        searchWithCanvasInput("Acropolis")
         page.locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
-        page.fillCompose("Search countries, cities, sights or airports", "Technik Museum Sinsheim")
-        val empty = page.locator("#explore-empty-search-everywhere")
+        searchWithCanvasInput("Technik Museum Sinsheim")
+        val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
         empty.scrollComposeInMainList()
@@ -298,7 +353,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun saveReviewedScoreCard() {
         page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+        val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
+        assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
+        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
+        assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
         // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
         val member = page.locator("[id^='world-set-member-unesco-sights-']")
