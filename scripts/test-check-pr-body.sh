@@ -115,4 +115,19 @@ save_status "IMPLEMENTED" "$old_block"
 git -C "$repo" commit -qm 'attempt to disclose masked model' || exit 1
 case_history "joint edits cannot unmask an originally withheld model" 1 "$preamble$old_block" "$fixture_base"
 
+
+# A redaction committed on a side branch must survive a later restore and merge.
+git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$old_block" || exit 1
+side_claim_sha="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" checkout -q -b side-redaction || exit 1
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'redact legacy model on side branch' || exit 1
+save_status "IMPLEMENTED" "$old_block"
+git -C "$repo" commit -qm 'restore legacy model on side branch' || exit 1
+git -C "$repo" checkout -q --detach "$side_claim_sha" || exit 1
+git -C "$repo" merge -q --no-ff --no-edit side-redaction || exit 1
+case_history "side-branch redaction cannot be restored by merge" 1 "$preamble$old_block" "$fixture_base"
+
 exit "$fail"
