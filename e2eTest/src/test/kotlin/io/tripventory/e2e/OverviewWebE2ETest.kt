@@ -999,26 +999,53 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("memory-hunt-wide-dark")
 
         // Skip is only a hide: one row fewer, nothing saved.
-        page.locator("[id^='memory-hunt-skip-']").first().clickCompose()
-        page.waitForCondition { rows.count() == before - 1 }
+        val skip = page.locator("[id^='memory-hunt-skip-']").first()
+        val skippedId = checkNotNull(skip.getAttribute("id")).removePrefix("memory-hunt-skip-")
+        val skippedRow = page.locator("#memory-hunt-mark-$skippedId")
+        skip.clickCompose()
+        assertThat(skippedRow).hasCount(0)
+        assertThat(rows).hasCount(before - 1)
 
-        // Saving one place opens the normal check-in inline, removes only that row and keeps the rest of the list.
-        val savedName = page.locator("#memory-hunt-name").first().innerText()
-        rows.first().clickCompose()
-        page.locator("#checkin-sheet").waitFor()
-        val sides = page.locator("[id^='checkin-side-']")
-        if (sides.count() > 0) sides.first().clickCompose()
-        page.locator("#checkin-confirm").clickCompose()
-        page.locator("#memory-hunt-notice").waitFor()
-        page.waitForCondition { rows.count() == before - 2 }
+        val savedId = checkNotNull(rows.first().getAttribute("id"))
+        val savedRow = page.locator("[id='$savedId']")
+        fun saveSelectedPlace() {
+            savedRow.clickCompose()
+            page.locator("#checkin-sheet").waitFor()
+            val sides = page.locator("[id^='checkin-side-']")
+            if (sides.count() > 0) sides.first().clickCompose()
+            val created = page.waitForResponse(
+                { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+            ) { page.locator("#checkin-confirm").clickCompose() }
+            assertTrue(created.ok(), "Memory Hunt save returned ${created.status()}")
+            assertThat(page.locator("#memory-hunt-notice")).isVisible()
+            assertThat(page.locator("#ink-in-moment")).isVisible()
+            assertThat(savedRow).hasCount(0)
+            assertThat(rows).hasCount(before - 2)
+        }
+
+        // Real Undo must restore only this place, keep the skip and clear the save notice.
+        saveSelectedPlace()
+        val moment = page.locator("#ink-in-moment")
+        val undo = moment.locator("#ink-in-undo")
+        assertThat(undo).isEnabled()
+        val deleted = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().contains("/api/v1/visits/") && it.ok() },
+        ) { undo.clickCompose() }
+        assertTrue(deleted.ok())
+        assertThat(moment).hasCount(0)
+        assertThat(savedRow).hasCount(1)
+        assertThat(skippedRow).hasCount(0)
+        assertThat(rows).hasCount(before - 1)
+        assertThat(page.locator("#memory-hunt-notice")).hasCount(0)
+
+        // The same first-visit-only save can succeed after Undo, and stays saved when reopened.
+        saveSelectedPlace()
         continueInkInMoment()
-
-        // Closing and reopening fetches again (skips are forgotten); the saved place stays gone.
         page.locator("#memory-hunt-close").clickCompose()
         page.locator("#memory-hunt-start").clickCompose()
-        page.locator("#memory-hunt-list").waitFor()
-        rows.first().waitFor()
-        assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText(savedName)).count())
+        assertThat(page.locator("#memory-hunt-list")).isVisible()
+        assertThat(skippedRow).hasCount(1)
+        assertThat(savedRow).hasCount(0)
 
         // Evidence for the phone layout in the dark theme, taken last so the flow above is unaffected.
         page.setViewportSize(390, 844)
