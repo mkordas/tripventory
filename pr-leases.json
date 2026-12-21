@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:657": {
+      "owner": "dot-quality-20261221T040000Z-657",
+      "key": "pr:657",
+      "operation": "add-real-compose-layout-test",
+      "expectedHead": "46ec6d6d0cddcbfec3654548422d4e26399f9599",
+      "baseHead": "1a02d9122936d8316d07f14886b933ebd2842f50",
+      "acquiredAt": "2026-12-21T04:03:52.903Z",
+      "leaseUntil": "2026-12-21T04:23:52.903Z"
+    }
+  }
 }
