@@ -317,15 +317,22 @@ class ExplorerRankCalibrationIntegrationTest {
 
     @Test
     fun `sensitivity growth scenarios match calibrated table`() {
+        // The bulk import repeats the generalist history and only tests the transition.
+        val baseline = calibration["fixtures"].asSequence()
+            .filterNot { it["id"].asText() == "bulk_import_multi_band_jump" }
+            .associate { it["id"].asText() to it["expected"]["totalTp"].asInt() }
         val growth = calibration["sensitivity"]["tpGrowth"]
         listOf("-50%", "-25%", "-10%", "+10%", "+25%", "+50%").forEach { key ->
             val pct = key.trimStart('+').trimEnd('%').toInt()
-            assertEquals(40, growth[key].size())
+            assertEquals(baseline.size, growth[key].size(), "$key row count")
+            assertEquals(baseline.keys, growth[key].mapTo(mutableSetOf()) { it["id"].asText() }, "$key profile IDs")
             growth[key].forEach { row ->
-                val base = row["baseTp"].asInt()
+                val id = row["id"].asText()
+                val base = baseline.getValue(id)
+                assertEquals(base, row["baseTp"].asInt(), "$key $id baseTp")
                 val expectedNew = (base * (100 + pct) + 50) / 100
-                assertEquals(expectedNew, row["newTp"].asInt(), "$key ${row["id"].asText()} newTp")
-                assertEquals(rankFor(expectedNew).stage, row["newStage"].asInt(), "$key ${row["id"].asText()} newStage")
+                assertEquals(expectedNew, row["newTp"].asInt(), "$key $id newTp")
+                assertEquals(rankFor(expectedNew).stage, row["newStage"].asInt(), "$key $id newStage")
             }
         }
     }
