@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:522": {
-      "owner": "direct-10-522",
-      "key": "pr:522",
-      "operation": "Verify Memory Hunt Undo with real re-save on PR 522",
-      "expectedHead": "bcea66edae8c59b4f4f3de890f4e44b83bd56a30",
-      "baseHead": "3c8096f5dafa1d7f1534ffe1822203f3c01e277a",
-      "acquiredAt": "2026-12-21T22:25:15.104Z",
-      "leaseUntil": "2026-12-21T22:45:15.104Z"
-    }
-  }
+  "leases": {}
 }
