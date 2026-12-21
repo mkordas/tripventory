@@ -230,10 +230,10 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual model and effort in the claim metadata. Do not quote invented rates.
+- Record the actual effort in claim metadata; keep the routed model private for new claims. Do not rewrite original claim provenance; for public copies, the sole exception is the one-way model redaction documented in AGENTS.md or quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
-  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. It reports, per
-  profile, model and effort:
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
+  show the model as `withheld`, so new reports group by profile and effort under that label; they do not get per-model cost estimates. Historical attribution is available only for legacy claims that named the model. It reports, per profile, model and effort:
   - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
     after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
   - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
