@@ -2431,10 +2431,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P0 · Depends: TV-818 · IntegratesWith: TV-333 · Lanes: compose-ui/place-art/moment
 - **Run:** ui · Needs: vision, render · Why: collection moment judged on captures.
 - **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
-- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after `HumanCheckInSheet` success and after an automatic-visit receipt.
-- **Spec:** On a new first Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Postcard" (TV-835) and "Undo". One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
-- **Accept:** Fires once per newly inked place, never for repeat visits or on reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
-- **Verify:** `scripts/check.sh composeApp '*InkIn*'`
+- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after successful manual `HumanCheckInSheet` on detail and Memory Hunt. Automatic receipt trigger is owned by TV-822/824 and the postcard action by TV-835.
+- **Spec:** On the first confirmed manual Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Continue" and "Undo" for a single manual visit. Do not display a postcard placeholder. One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
+- **Accept:** Fires once when a manual visit inks a previously unvisited place; a second visit persists without replaying the animation, even after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm a real second check-in and failed/retried Undo, with exact phone and desktop captures without the postcard control.
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
@@ -2489,6 +2489,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
 - **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
+- **Ink-in handoff:** Connect the first accepted automatic receipt to the existing TV-881 hook after sync; suppress replay and duplicate events. Keep automatic Undo/suppression in TV-824.
 - **Accept:** Offline qualified receipt sync after expiry, revoke cancels, foreground and background consent distinct, sparse movement rearm, reboot/force-stop/denied/approximate permissions, account switch, no silent always-on tracking.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 

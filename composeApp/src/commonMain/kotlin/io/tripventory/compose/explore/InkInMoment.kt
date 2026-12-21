@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.UiTextWorld
@@ -370,14 +369,6 @@ internal fun InkInMomentOverlay(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ActionPill(
-                        text = strings.text(UiTextWorld.EXPLORE_INK_IN_POSTCARD),
-                        icon = StatIcons.Landscape,
-                        filled = false,
-                        enabled = false,
-                        modifier = Modifier.testTag("ink-in-postcard"),
-                        onClick = {},
-                    )
                     val afterUndo = primary.afterUndo
                     if (!controller.summaryMode && afterUndo != null) {
                         TextButton(

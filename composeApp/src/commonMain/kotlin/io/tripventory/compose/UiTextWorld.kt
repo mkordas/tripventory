@@ -476,7 +476,6 @@ object UiTextWorld {
     const val EXPLORE_INK_IN_SUMMARY_TITLE = "explore.ink_in_summary_title"
     const val EXPLORE_INK_IN_ANNOUNCED = "explore.ink_in_announced"
     const val EXPLORE_INK_IN_ART = "explore.ink_in_art"
-    const val EXPLORE_INK_IN_POSTCARD = "explore.ink_in_postcard"
     const val EXPLORE_INK_IN_UNDO = "explore.ink_in_undo"
     const val EXPLORE_INK_IN_CONTINUE = "explore.ink_in_continue"
     const val EXPLORE_CAT_ALL = "explore.cat_all"

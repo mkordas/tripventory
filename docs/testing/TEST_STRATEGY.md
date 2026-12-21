@@ -131,11 +131,14 @@ Scenarios:
 - preview/commit CSV, add visit episodes and observe dynamic collection progress;
 - keep primary controls visible at a mobile viewport.
 
+If a non-modal overlay or sticky control shares the compact shell with persistent navigation, test both on the same real mobile frame. Wait for settled layout, compare the affected control or overlay edge with the actual navigation edge, and exercise an action while the overlay is visible. A control can pass `isVisible` and fit inside the viewport while a different layer covers it. For a modal, assert its intended focus and dismissal instead; it is allowed to block the shell.
+
 Every test resets the local demo user's timeline and uses a fresh browser context.
 
 - Functional navigation and field readiness use stable Compose `testTag` DOM IDs (for example `#navigation-flights`, `#origin-airport-field`), not translated names. Keep text/role/accessible-name assertions for content, localization, accessibility and actual domain data.
 - `@Tag("mobile")` starts the context at 390 × 844 CSS px, DPR 1; `@Tag("hidpi")` uses the same viewport at DPR 3. Default desktop remains 1440 × 1000. Use a fresh mobile context for single-viewport scenarios, not a resize of an already-created desktop page.
 - Resize only for explicit responsive assertions or registered multi-viewport evidence; retain checkpoint names and wait for actual Compose canvas/semantics geometry before pointer actions. Reuse shared Compose interaction helpers rather than adding sleeps or force clicks.
+- After clearing a filter, dismissing an overlay or changing viewports, wait for a positive marker of the destination state before asserting absence or capturing evidence. Compose may briefly unmount a control without applying the action. For example, after clearing the UNESCO facet, first verify the specific previously excluded basilica row returns, then check that the Clear button is gone. For nested lists, prove the intended row is visible inside that list and activate it before checking its detail. Do not retry toggles to make the test pass.
 
 - For a clear, dismiss, cancel, or account-change action that invalidates work, test the race, not just the settled screen: hold the old request with an explicit fixture signal, perform the real action while the request is pending, then verify either cancellation or the effect of deliberately releasing a late response. In both paths, assert the visible state after the request settles; no arbitrary sleeps. For batch changes, assert the actual request contains only surviving visible IDs; a successful mocked response alone does not establish that contract.
 
@@ -196,6 +199,8 @@ Coverage is measured with Kover. Coverage percentages are diagnostic and should 
 | Writes/retry | Changed atomic operation: rollback on invalid dependent input, duplicate/retry/concurrency, preserved date/side, repeat visits, offline replay/conflict when applicable. |
 | Async/state | Changed request lifecycle: stale response, duplicate click, error/retry, entity/account switch, skipped vs empty, affected local/global refresh. |
 | User journey | New/changed interaction: extend an existing Compose Web Playwright test or add one representative path with stable tags, persistence/refresh and relevant error behavior. Pure visual leaf: existing interaction smoke + visual capture; no redundant E2E. |
+
+If a successful write must refresh shared state, do not dismiss the component that owns the refresh coroutine before it completes. Alternatively, give the refresh a stable account-scoped owner that outlives that component. When the dismissal can dispose the owner, hold the real refresh response in one existing regression and check the affected shared state without a page reload. This differs from cancelling a superseded read, where a late response must not be applied.
 
 Use independent expected facts, existing fixture helpers, fakes and PostGIS. Run focused tests and normal changed-code/CI gates; avoid repeated full suites locally. Cite existing test names/results, not lengthy N/A checklists. Failed/skipped/unexecuted required gates remain pending.
 

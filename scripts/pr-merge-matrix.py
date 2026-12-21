@@ -53,15 +53,33 @@ def main():
     parser.add_argument("snapshot", type=argparse.FileType("r"),
                         help="TSV: PR number, exact head SHA, exact base tip SHA; one PR per line")
     parser.add_argument("--focus-pr", type=int, help="check only this PR against its base and possible peers")
+    parser.add_argument("--roster-json", action="store_true",
+                        help="read the JSON emitted by pr-head-age.py --roster-only instead of TSV")
     args = parser.parse_args()
     rows = []
-    for line in args.snapshot:
-        fields = line.rstrip("\n").split("\t")
-        if len(fields) != 3 or not re.fullmatch(r"[1-9][0-9]*", fields[0]) or any(
-            not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in fields[1:]
-        ):
-            parser.error("expected a PR number and two full lowercase Git SHAs per row")
-        rows.append((int(fields[0]), fields[1], fields[2]))
+    if args.roster_json:
+        try:
+            snapshot = json.load(args.snapshot)
+            records = snapshot["prs"]
+            if not isinstance(records, list) or type(snapshot["total"]) is not int or snapshot["total"] != len(records):
+                raise ValueError("roster total does not match rows")
+            for record in records:
+                number, head, base = record["number"], record["head"], record["base_sha"]
+                if type(number) is not int or number < 1 or any(
+                    not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (head, base)
+                ):
+                    raise ValueError("invalid PR number or SHA")
+                rows.append((number, head, base))
+        except (ValueError, KeyError, TypeError):
+            parser.error("invalid roster JSON; expected pr-head-age.py --roster-only output")
+    else:
+        for line in args.snapshot:
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) != 3 or not re.fullmatch(r"[1-9][0-9]*", fields[0]) or any(
+                not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in fields[1:]
+            ):
+                parser.error("expected a PR number and two full lowercase Git SHAs per row")
+            rows.append((int(fields[0]), fields[1], fields[2]))
     if len({r[0] for r in rows}) != len(rows):
         parser.error("duplicate PR number")
     rows.sort()
