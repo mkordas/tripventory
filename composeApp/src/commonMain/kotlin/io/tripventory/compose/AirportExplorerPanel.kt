@@ -137,28 +137,30 @@ fun AirportExplorerPanel(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(strings.text(UiTextAviation.AIRPORT_INTELLIGENCE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            OutlinedTextField(
-                value = query,
-                onValueChange = ::setDirectoryQuery,
-                modifier = Modifier.fillMaxWidth().focusRequester(airportSearchFocus).testTag("airport-search"),
-                trailingIcon = if (query.isNotEmpty()) {
-                    {
-                        IconButton(
-                            onClick = {
-                                setDirectoryQuery("")
-                                airportSearchFocus.requestFocus()
-                            },
-                            modifier = Modifier.testTag("airport-search-clear"),
-                        ) {
-                            Icon(Icons.Filled.Close, contentDescription = strings.text("airport.search_clear"))
+            if (selected == null) {
+                Text(strings.text(UiTextAviation.AIRPORT_INTELLIGENCE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = ::setDirectoryQuery,
+                    modifier = Modifier.fillMaxWidth().focusRequester(airportSearchFocus).testTag("airport-search"),
+                    trailingIcon = if (query.isNotEmpty()) {
+                        {
+                            IconButton(
+                                onClick = {
+                                    setDirectoryQuery("")
+                                    airportSearchFocus.requestFocus()
+                                },
+                                modifier = Modifier.testTag("airport-search-clear"),
+                            ) {
+                                Icon(Icons.Filled.Close, contentDescription = strings.text("airport.search_clear"))
+                            }
                         }
-                    }
-                } else null,
-                label = { Text(strings.text(UiTextAviation.AIRPORT_QUERY)) },
-                placeholder = { Text("KRK · EPKK · Kraków · Heathrow") },
-                singleLine = true
-            )
+                    } else null,
+                    label = { Text(strings.text(UiTextAviation.AIRPORT_QUERY)) },
+                    placeholder = { Text("KRK · EPKK · Kraków · Heathrow") },
+                    singleLine = true
+                )
+            }
             results.forEach { airport ->
                 TextButton(
                     onClick = {
@@ -193,11 +195,8 @@ fun AirportExplorerPanel(
             if (selected == null) LostToTimeShelf(api, accountNamespace, onOpenFlight)
 
             if (selected != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text(strings.text(UiTextAviation.AIRPORT_PROFILE), fontWeight = FontWeight.SemiBold)
-                    TextButton(onClick = { selected = null; profile = null; query = ""; message = null }) {
-                        Text(strings.text(UiTextAviation.AIRPORT_BACK))
-                    }
+                TextButton(onClick = { setDirectoryQuery("") }, modifier = Modifier.testTag("airport-search-clear")) {
+                    Text(strings.text(UiTextAviation.AIRPORT_BACK))
                 }
             }
 
@@ -220,6 +219,7 @@ fun AirportExplorerPanel(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AirportProfileContent(
     profile: AirportProfileDto,
@@ -231,9 +231,12 @@ private fun AirportProfileContent(
 ) {
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AirportPassport(profile, collectorView, onOpenFlights)
-        // Provenance is not part of the equal-height identity/weather header.
-        AirportPassengerStatisticsCard(profile, onOpenUrl)
+        AirportPassport(profile, collectorView, onOpenFlights, extraDetails = {
+            AirportPassengerStatisticsCard(profile, onOpenUrl)
+            profile.flightBoard?.delayIndex?.methodology?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        })
 
         val board = profile.flightBoard
         if (board != null) {
@@ -267,21 +270,21 @@ private fun AirportProfileContent(
                         delay.averageDelayMinutes?.let {
                             Text(strings.text(UiTextAviation.AIRPORT_AVERAGE_DELAY, it), style = MaterialTheme.typography.bodySmall)
                         }
-                        Text(delay.methodology, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-            } ?: InfoCard(
-                title = strings.text(UiTextAviation.AIRPORT_DELAY_INDEX),
-                body = strings.text(UiTextAviation.AIRPORT_DELAY_UNAVAILABLE)
-            )
+            }
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(strings.text(UiTextAviation.AIRPORT_FLIGHT_BOARD), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) boardContent@{
+                    var showBoard by remember(profile.airport.geoEntityId) { mutableStateOf(false) }
+                    AirportDisclosure(strings.text(UiTextAviation.AIRPORT_FLIGHT_BOARD), "airport-board-toggle", showBoard) {
+                        showBoard = it
+                    }
+                    if (!showBoard) return@boardContent
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (selectedBoardTab == "DEPARTURES") Button(onClick = { onBoardTabChanged("DEPARTURES") }) {
                             Text(strings.text(UiTextAviation.AIRPORT_DEPARTURES))
                         } else OutlinedButton(onClick = { onBoardTabChanged("DEPARTURES") }) {
@@ -373,20 +376,6 @@ private fun airportBoardTime(value: String?): String? {
     if (value.isNullOrBlank()) return null
     val time = if ('T' in value) value.substringAfter('T') else value.substringAfter(' ', value)
     return time.take(5)
-}
-
-@Composable
-private fun InfoCard(title: String, body: String) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(body, style = MaterialTheme.typography.bodySmall)
-        }
-    }
 }
 
 /** Where the explorer finds the user's own airport history: the on-device catalogue, cached flights/visits and the pending queue. */

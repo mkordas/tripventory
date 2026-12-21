@@ -1,6 +1,9 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -110,7 +113,8 @@ internal fun AirportPassport(
     onOpenFlights: ((SavedFlightFilter) -> Unit)?,
     score: (@Composable () -> Unit)? = null,
     crownJewel: (@Composable () -> Unit)? = null,
-    knowledge: (@Composable () -> Unit)? = null
+    knowledge: (@Composable () -> Unit)? = null,
+    extraDetails: (@Composable () -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     Card(
@@ -151,7 +155,7 @@ internal fun AirportPassport(
                         knowledge?.invoke()
                     }
                 }
-                AirportPassportDetails(profile, strings)
+                AirportPassportDetails(profile, strings, extraDetails)
             }
         }
     }
@@ -174,26 +178,36 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
     ) {
         val iata = airport.iataCode?.takeIf { it.length == 3 && it.all { letter -> letter in 'A'..'Z' } }
         val header: @Composable (Modifier, HoldCopyFeedback?) -> Unit = { codeAction, copied ->
-            Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(accent.copy(alpha = 0.16f), MaterialTheme.colorScheme.surface))
+                ).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = accent.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
                     modifier = Modifier.testTag("airport-passport-stamp")
                 ) {
                     val stamp: @Composable () -> Unit = {
                         Text(
                             airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: "—",
                             codeAction.padding(horizontal = 14.dp, vertical = 10.dp),
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                         )
                     }
                     // The surrounding app allows text selection. The actionable stamp owns this hold.
                     if (iata == null) stamp() else DisableSelection { stamp() }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(airport.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    val location = listOfNotNull(airport.cityName, airport.countryName)
+                        .filter { it.isNotBlank() && !it.equals(airport.name, ignoreCase = true) }
+                        .distinct().joinToString(" · ")
+                    if (location.isNotEmpty()) {
+                        Text(location, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(airport.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     data?.airport?.let { AirportRarityBadge(it) }
                     val facts = data?.facts
                     if (facts?.firstVisitOn != null && facts.latestVisitOn != null) {
@@ -329,8 +343,8 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
 }
 
 @Composable
-private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiStrings) {
-    var expanded by remember(profile.airport.geoEntityId) { mutableStateOf(false) }
+private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiStrings, extraDetails: (@Composable () -> Unit)?) {
+    var showDetails by remember(profile.airport.geoEntityId) { mutableStateOf(false) }
     val airport = profile.airport
     Card(
         shape = MaterialTheme.shapes.large,
@@ -338,12 +352,12 @@ private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiString
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-details")
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            TextButton(
-                onClick = { expanded = !expanded },
-                modifier = Modifier.testTag("airport-passport-details-toggle")
-            ) { Text(strings.text(UiTextSightAchievements.DETAILS)) }
-            if (expanded) {
+            AirportDisclosure(strings.text(UiTextSightAchievements.DETAILS), "airport-passport-details-toggle", showDetails) {
+                showDetails = it
+            }
+            if (showDetails) {
                 Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    extraDetails?.invoke()
                     airport.timeZoneId?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Text(
                         localizedAirportLifecycleStatus(strings, airport.lifecycleStatus),
@@ -375,3 +389,16 @@ private data class AirportPassportVisit(
     val count: Int,
     val filter: SavedFlightFilter?
 )
+
+@Composable
+internal fun AirportDisclosure(label: String, tag: String, open: Boolean, onChange: (Boolean) -> Unit) {
+    TextButton(
+        onClick = { onChange(!open) },
+        modifier = Modifier.fillMaxWidth().testTag(tag).semantics {
+            if (open) collapse { onChange(false); true } else expand { onChange(true); true }
+        }
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        Text(if (open) "−" else "+", style = MaterialTheme.typography.titleLarge)
+    }
+}
