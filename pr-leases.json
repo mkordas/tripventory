@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:phone-capture-occlusion-proof": {
-      "owner": "dot-prevention-20261221T060600Z",
-      "key": "new:phone-capture-occlusion-proof",
-      "operation": "create-draft-fix",
-      "expectedHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "baseHead": "291f963f747b3f2549d3cbd5e62b1f0fdc9dbe3c",
-      "acquiredAt": "2026-12-21T06:08:51.996Z",
-      "leaseUntil": "2026-12-21T06:28:51.996Z"
-    }
-  }
+  "leases": {}
 }
