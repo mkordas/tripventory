@@ -199,8 +199,7 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             path in nature_set_paths or path.startswith("backend/src/main/resources/catalogue/sets-i18n/")
             for path in paths.splitlines()
         ):
-            command = ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts/tests",
-                       "-p", "test_generate_curated_nature_sets.py"]
+            command = ["python3", "-B", "scripts/tests/test_generate_curated_nature_sets.py"]
             if not output.checked(command, env=env):
                 report("FAIL", "curated nature sets differ from generator output")
                 return 1
