@@ -15,6 +15,55 @@ import java.util.regex.Pattern
 class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `Overview replaces catalogue loading with settled empty airport sets`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        val snapshotPath = "**/api/v1/airports/snapshot"
+        var pending: Route? = null
+        page.route(snapshotPath) { route -> pending = route }
+        try {
+            page.navigate("$webBaseUrl/#/overview")
+            val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+            val empty = page.getByText("No airport sets yet", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+            page.waitForCondition { pending != null }
+            assertThat(loading).isVisible()
+            assertThat(empty).hasCount(0)
+
+            val route = checkNotNull(pending)
+            val response = route.fetch()
+            assertEquals(200, response.status(), "The real airport fixture must load before testing its empty sets")
+            val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            // Keep a real, nonpolar active airport, but without traffic, special-approach traits or vaulted status.
+            val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
+            krakow.remove("annualPassengers")
+            krakow.remove("passengersYear")
+            krakow.add("aviationTraits", com.google.gson.JsonArray())
+            krakow.addProperty("isVaulted", false)
+            snapshot.add("airports", com.google.gson.JsonArray().apply { add(krakow) })
+            snapshot.addProperty("version", "overview-no-sets")
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+            pending = null
+
+            empty.waitFor()
+            assertThat(loading).hasCount(0)
+            empty.scrollComposeIntoView()
+            captureEvidence("airport-sets-empty-wide")
+
+            page.setViewportSize(390, 844)
+            empty.scrollComposeIntoView(bottomInset = 100.0)
+            assertThat(empty).isVisible()
+            captureEvidence("airport-sets-empty-phone")
+        } finally {
+            pending?.resume()
+            page.unroute(snapshotPath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `Discovery Inbox shows the loaded ghost miniature for a nearby wonder`() = withFailureArtifact {
         // Use the canonical bundled Matterhorn asset; verify a loaded drawing, not the fallback category emblem.
         page.route(Pattern.compile("""/api/v1/flights/discovery-prompts(?:\?.*)?$""")) { route ->
