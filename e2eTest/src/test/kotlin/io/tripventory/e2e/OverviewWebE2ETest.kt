@@ -668,11 +668,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
         // Open the settled result using its explicit detail affordance.
-        val result = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        result.waitFor()
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
+        val result = page.catalogueExploreResult("Colosseum")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -898,7 +896,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
+        assertThat(page.locator("[id^='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
@@ -1058,7 +1056,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        val exactBasilica = page.locator("[id^='explore-result-sight:sagrada-familia']")
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
