@@ -4696,6 +4696,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
 
+### TV-1155 - Copy only the dates of a saved trip
+**IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
+- **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.
+- **Contract:** [Product Vision](../product/PRODUCT_VISION.md), History is the input and single-player privacy first. A traveller can reuse recorded dates in a message without disclosing the route or copying the whole trip summary.
+- **Scope:** One Copy trip dates action below the existing date in saved Trip detail. Reuse the shown localized date label and confirmed platform clipboard; no action for undated trips. The feature adds no endpoint, network write, share link, new date facts, or change to the full summary export. Depends only on the existing Trip detail and clipboard bridge.
+- **Accept:** Phone and desktop press the action to copy exactly the displayed date or range (no title, notes, identifiers, times, or stops). Failure is reported without a false success; no known date means no action. Seven existing locales maintain parity.
+- **Verify:** Real Chromium clipboard interaction and exact phone/wide captures from TripDateCopyWebE2ETest, then review the specific control and feedback on both widths.
+
 ### TV-1162 - Copy scheduled arrival time from flight details
 **IMPLEMENTED** · Med · S · P2 · Depends: none · Lanes: compose-ui/flight-arrival-copy
 - **Contract:** [Product vision — logbook](../product/PRODUCT_VISION.md#3-five-reinforcing-product-systems). Share one useful flight detail without sharing the itinerary or booking.
