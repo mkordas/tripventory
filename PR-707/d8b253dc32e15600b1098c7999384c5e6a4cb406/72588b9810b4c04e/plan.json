@@ -1,7 +1,7 @@
 {
   "pr": 707,
-  "head": "4372a1a38af7bea95edb2d095492a164b796760b",
-  "revision": "4372a1a38af7bea95edb2d095492a164b796760b",
+  "head": "d8b253dc32e15600b1098c7999384c5e6a4cb406",
+  "revision": "d8b253dc32e15600b1098c7999384c5e6a4cb406",
   "spec": "flight-scheduled-arrival-copy-phone",
   "views": [
     "flight-scheduled-arrival-copy-phone"
@@ -10,5 +10,5 @@
   "viewports": {
     "flight-scheduled-arrival-copy-phone": "mobile"
   },
-  "key": "7ad21e50dfe85835"
+  "key": "72588b9810b4c04e"
 }
