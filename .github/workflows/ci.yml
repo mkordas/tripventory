@@ -199,6 +199,19 @@ jobs:
       - uses: actions/checkout@v5
       - name: Verify agent context digest is current
         run: bash scripts/check-digest.sh
+      - name: Observe privacy findings on the PR head
+        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+        env:
+          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
+          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=100 origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
+          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
+          rmdir "$worktree"
+          cleanup() { git worktree remove --force "$worktree" || true; }
+          trap cleanup EXIT
+          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
+          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
 
   verify-jvm:
     name: JVM, shared and backend
