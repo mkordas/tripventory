@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:683": {
-      "owner": "dot-recovery-0923-registration-683",
-      "key": "pr:683",
-      "operation": "integrate-confirmed-shared-touch-fix",
-      "expectedHead": "65f700c39fea1d9867839161f571c4790ebcf3ca",
-      "baseHead": "c7fe0d1a691bab488785e1a5fea3981363b2dbd2",
-      "acquiredAt": "2026-12-21T08:33:44.348Z",
-      "leaseUntil": "2026-12-21T08:53:44.348Z"
-    }
-  }
+  "leases": {}
 }
