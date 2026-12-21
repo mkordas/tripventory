@@ -1,7 +1,7 @@
 {
   "pr": 516,
-  "head": "ddbc979b64f3859bd31106e96c733ba911ebe4ab",
-  "revision": "ddbc979b64f3859bd31106e96c733ba911ebe4ab",
+  "head": "fb4be52ef93907c7965eacb78127a105a77dfac7",
+  "revision": "fb4be52ef93907c7965eacb78127a105a77dfac7",
   "spec": "collections-phone, wrapped-studio-cards-phone, wrapped-studio-cards-wide, dark-only-overview-phone, road-trip-web-gpx-choice-phone, trips-phone",
   "views": [
     "collections-phone",
@@ -20,5 +20,5 @@
     "wrapped-studio-cards-wide": "desktop",
     "wrapped-studio-cards-phone": "mobile"
   },
-  "key": "0eacaa06b4cde9a7"
+  "key": "a90af00694a0d9a8"
 }
