@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-sync": {
+      "owner": "backlog-6b24713b71608191abbbfbdc6e94f26c-0238",
+      "key": "new:backlog-sync",
+      "operation": "create-draft:docs-tv223-airport-lineage-ci-receipt",
+      "expectedHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "baseHead": "30bab70a5f1785a75d2c3ff5b4607e73c8eff1c2",
+      "acquiredAt": "2026-12-21T02:40:03.216Z",
+      "leaseUntil": "2026-12-21T03:00:03.216Z"
+    }
+  }
 }
