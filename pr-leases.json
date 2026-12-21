@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:portable-fixture-art-digest": {
-      "owner": "project-0259-portable-fixture-art-digest",
-      "key": "new:portable-fixture-art-digest",
-      "operation": "create-draft-fix",
-      "expectedHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
-      "baseHead": "957329f5d8b944879e7d18f7cc7ee6afc5e71528",
-      "acquiredAt": "2026-12-21T03:01:49.941Z",
-      "leaseUntil": "2026-12-21T03:21:49.941Z"
-    }
-  }
+  "leases": {}
 }
