@@ -1,13 +1,13 @@
 {
   "pr": 748,
-  "head": "936f6f2c8d5fe5f86685876f94c40e40b1127c96",
-  "revision": "936f6f2c8d5fe5f86685876f94c40e40b1127c96",
-  "spec": "airport-card-phone, airport-card-wide, airport-weather-phone, airport-weather-wide, airport-details-phone",
+  "head": "1f014c64745395847a47f61b475421fb9d050728",
+  "revision": "1f014c64745395847a47f61b475421fb9d050728",
+  "spec": "airport-card-phone, airport-card-wide, airport-weather-phone, airport-details-wide, airport-details-phone",
   "views": [
     "airport-card-phone",
     "airport-card-wide",
     "airport-weather-phone",
-    "airport-weather-wide",
+    "airport-details-wide",
     "airport-details-phone"
   ],
   "unmapped": [],
@@ -15,8 +15,8 @@
     "airport-card-wide": "desktop",
     "airport-card-phone": "mobile",
     "airport-details-phone": "mobile",
-    "airport-weather-wide": "desktop",
+    "airport-details-wide": "desktop",
     "airport-weather-phone": "mobile"
   },
-  "key": "0990dc1ac04766f6"
+  "key": "cdae5afc1ed59e48"
 }
