@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - '.github/workflows/airport-pool-replay.yml'
+      - 'docs/research/top-1000/export_airport_pool.py'
+      - 'docs/research/top-1000/ratings/airport-pool.tsv'
+concurrency:
+  group: airport-pool-replay-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -56,7 +61,8 @@ jobs:
           cd docs/research/top-1000
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["version"],len(d["airports"]))' "$RUNNER_TEMP/snapshot.json"
           sha256sum "$RUNNER_TEMP/snapshot.json"
-          python3 export_airport_pool.py --snapshot "$RUNNER_TEMP/snapshot.json" --date 2026-12-21 -o "$RUNNER_TEMP/replay.tsv"
+          python3 export_airport_pool.py --snapshot "$RUNNER_TEMP/snapshot.json" -o "$RUNNER_TEMP/replay.tsv"
+          # Fresh imports may generate different entity IDs. Compare all exported fields.
           diff -u <(grep -v '^#' ratings/airport-pool.tsv) <(grep -v '^#' "$RUNNER_TEMP/replay.tsv")
       - uses: actions/upload-artifact@v4
         if: always()
