@@ -264,9 +264,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         threshold.clickComposeInMainList()
         fun searchWithCanvasInput(query: String) {
             val search = page.locator("#explore-omni-search")
-            // Keep the entire field clear of the sticky filters before focusing it.
+            // Use the Compose viewport for the pointer hit; a DOM auto-scroll can
+            // shift the backing input behind the sticky filters after framing it.
             search.scrollComposeInMainList(verticalInset = 140.0)
-            page.fillCompose("Search countries, cities, sights or airports", query)
+            search.clickComposeInMainList()
+            page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
+            page.keyboard().press("ControlOrMeta+A")
+            page.keyboard().insertText(query)
             assertThat(search).hasValue(query)
         }
         searchWithCanvasInput("Acropolis")
