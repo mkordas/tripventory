@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-productivity-20261221T124800Z",
+      "key": "new:agent-productivity",
+      "operation": "Create draft documenting shallow Git fetch coordination",
+      "expectedHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
+      "baseHead": "ad0675d3f1c11e8a46129b287ecc5534cf075fcd",
+      "acquiredAt": "2026-12-21T12:49:30.982Z",
+      "leaseUntil": "2026-12-21T13:09:30.982Z"
+    }
+  }
 }
