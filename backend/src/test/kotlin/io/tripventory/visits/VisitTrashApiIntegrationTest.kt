@@ -131,6 +131,7 @@ class VisitTrashApiIntegrationTest {
     @Test
     fun `trash distinguishes same-day flights and never lists another owner's route`() {
         val otherUser = UUID.randomUUID()
+        val lineageId = UUID.randomUUID()
         val ids = List(3) { UUID.randomUUID() }
         val day = java.time.LocalDate.of(2025, 5, 1)
         fun airport(code: String): UUID = requireNotNull(jdbc.queryForObject(
@@ -155,21 +156,42 @@ class VisitTrashApiIntegrationTest {
             seed(ids[0], demoUser, "KRK", "FRA", "LH1363")
             seed(ids[1], demoUser, "KRK", "CDG", "AF1879")
             seed(ids[2], otherUser, "FRA", "CDG", "LH1020")
+            // The one-day alias matches the recorded local day, but not the previous UTC day.
+            jdbc.update(
+                """INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, valid_from, valid_to)
+                   VALUES (?, ?, 'IATA_LINEAGE', 'QZZ', ?, ?)""".trimIndent(),
+                lineageId, airport("KRK"), day, day,
+            )
+            jdbc.update(
+                """UPDATE flight_activity SET time_precision = 'EXACT_INSTANT',
+                     scheduled_departure_date = NULL, scheduled_arrival_date = NULL,
+                     scheduled_departure_local = TIMESTAMP '2025-05-01 00:30:00',
+                     scheduled_departure_zone = 'Europe/Warsaw', scheduled_departure_offset = '+02:00',
+                     scheduled_departure_at = TIMESTAMPTZ '2025-04-30 22:30:00+00',
+                     scheduled_arrival_local = TIMESTAMP '2025-05-01 02:10:00',
+                     scheduled_arrival_zone = 'Europe/Berlin', scheduled_arrival_offset = '+02:00',
+                     scheduled_arrival_at = TIMESTAMPTZ '2025-05-01 00:10:00+00'
+                   WHERE activity_id = ? AND user_id = ?""".trimIndent(),
+                ids[0], demoUser,
+            )
             val trash = call("GET", "/api/v1/activities/trash")
             assertEquals(200, trash.statusCode(), trash.body())
             val rows = mapper.readTree(trash.body()).associateBy { it["activityId"].asString() }
             assertEquals(ids.take(2).map(UUID::toString).toSet(), rows.keys)
             val summary = requireNotNull(rows[ids[0].toString()])["flightSummary"]
-            assertEquals("KRK", summary["originCode"].asString())
+            assertEquals("QZZ", summary["originCode"].asString(), "Use the historical code on the local departure day")
             assertEquals("FRA", summary["destinationCode"].asString())
             assertEquals("2025-05-01", summary["departureDay"].asString())
             assertEquals("LH1363", summary["flightNumber"].asString())
-            assertEquals("CDG", requireNotNull(rows[ids[1].toString()])["flightSummary"]["destinationCode"].asString())
+            val datedSummary = requireNotNull(rows[ids[1].toString()])["flightSummary"]
+            assertEquals("CDG", datedSummary["destinationCode"].asString())
+            assertEquals("2025-05-01", datedSummary["departureDay"].asString())
             assertEquals(404, call("POST", "/api/v1/activities/${ids[2]}/restore").statusCode())
             assertEquals(200, call("POST", "/api/v1/activities/${ids[1]}/restore").statusCode())
             val remaining = mapper.readTree(call("GET", "/api/v1/activities/trash").body())
             assertEquals(listOf(ids[0].toString()), remaining.map { it["activityId"].asString() })
         } finally {
+            jdbc.update("DELETE FROM geo_entity_identifier WHERE id = ?", lineageId)
             for (id in ids) jdbc.update("DELETE FROM flight_activity WHERE activity_id = ?", id)
             for (id in ids) jdbc.update("DELETE FROM activity WHERE id = ?", id)
             jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser)
