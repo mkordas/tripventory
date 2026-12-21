@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:513": {
+      "owner": "dot-backlog-0908-513",
+      "key": "pr:513",
+      "operation": "edit-own-body",
+      "expectedHead": "a699aa43ff3d94b2179620e2f42cc280cfa35bac",
+      "baseHead": "d5c52e1b30a24eaffc24801540c7ae42f5bf10c2",
+      "acquiredAt": "2026-12-21T08:19:16.364Z",
+      "leaseUntil": "2026-12-21T08:39:16.364Z"
+    }
+  }
 }
