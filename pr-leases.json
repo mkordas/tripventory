@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:518": {
-      "owner": "dot-final-explorer-rank-518",
-      "key": "pr:518",
-      "operation": "fix-pr",
-      "expectedHead": "0c1ea7bcac4155aafda32027039708384b69cea9",
-      "baseHead": "7d4ffe04bc8c1c3f83dd77731277a139e60c04e6",
-      "acquiredAt": "2026-12-21T19:45:51.259Z",
-      "leaseUntil": "2026-12-21T20:05:51.259Z"
-    }
-  }
+  "leases": {}
 }
