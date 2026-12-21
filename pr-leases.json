@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:522": {
+      "owner": "review-2232-522",
+      "key": "pr:522",
+      "operation": "align first-visit acceptance with verified duplicate behavior",
+      "expectedHead": "c5a88b6402bcea75507116d8fb9935cd327abf61",
+      "baseHead": "d8ab61686e93ebaa9d7b9c1a99815ce94afba116",
+      "acquiredAt": "2026-12-21T21:32:52.094Z",
+      "leaseUntil": "2026-12-21T21:52:52.094Z"
+    }
+  }
 }
