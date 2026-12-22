@@ -219,7 +219,7 @@ class EndToEndTests(unittest.TestCase):
         The first commit is the base and gets the branch name base-ref.
         """
         repo = pathlib.Path(tempfile.mkdtemp())
-        self._git(repo, "init", "-q")
+        self._git(repo, "init", "-q", "-b", "fixture-root")
         for index, files in enumerate(commits):
             files = dict(files)
             message = files.pop("__message__", f"change {index}")
