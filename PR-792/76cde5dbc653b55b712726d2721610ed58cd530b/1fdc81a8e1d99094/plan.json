@@ -1,7 +1,7 @@
 {
   "pr": 792,
-  "head": "32f652181e8508749f04d0991e94728502e838d7",
-  "revision": "32f652181e8508749f04d0991e94728502e838d7",
+  "head": "76cde5dbc653b55b712726d2721610ed58cd530b",
+  "revision": "76cde5dbc653b55b712726d2721610ed58cd530b",
   "spec": "connect-settings-off-phone, connect-settings-off-wide",
   "views": [
     "connect-settings-off-phone",
@@ -12,5 +12,5 @@
     "connect-settings-off-phone": "mobile",
     "connect-settings-off-wide": "desktop"
   },
-  "key": "76d9c20e53665136"
+  "key": "1fdc81a8e1d99094"
 }
