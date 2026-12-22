@@ -64,6 +64,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val trophy = page.locator("#trophy-world_icons-rare")
         val locked = page.locator("#trophy-world_icons-epic")
         locked.waitFor()
+        locked.locator("#trophy-art-world_icons").waitFor()
+        trophy.locator("#trophy-art-world_icons").waitFor()
         locked.locator("#trophy-progress-world_icons-epic").waitFor()
         assertThat(locked).containsText("2 / 3")
         assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
