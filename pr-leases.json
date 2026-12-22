@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:793": {
-      "owner": "dot-direct-2319-793",
-      "key": "pr:793",
-      "operation": "Fix actual stale Explore results found in #793 CI",
-      "expectedHead": "4934161a67772768e27d621ac915668e86e50b68",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:20:23.835Z",
-      "leaseUntil": "2026-12-22T23:40:23.835Z"
-    }
-  }
+  "leases": {}
 }
