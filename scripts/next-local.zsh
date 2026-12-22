@@ -48,8 +48,8 @@ visual_marker="$base/google-ai-ultra.enabled"
 if [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
   visual_enabled=1
 fi
-opencode_bin="/opt/homebrew/bin/opencode"
-visual_agent_config=".opencode/opencode.json"
+opencode_bin="${TRIPVENTORY_OPENCODE_BIN:-/opt/homebrew/bin/opencode}"
+visual_agent_config=".opencode/agents/tripventory-visual.md"
 # Pre-profile worktrees have no recorded run; resume them with the effort their tier used then.
 legacy_run_for() {
   local model
