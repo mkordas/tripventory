@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:748": {
-      "key": "pr:748",
-      "owner": "dot-fix-board-label-748-1797913487867",
-      "operation": "fix-board-label",
-      "expectedHead": "48bf8f6bba222dc215004f97f0671e2216078f9a",
-      "baseHead": "09311182ee35dceaaacf26fada21efc5b0b45348",
-      "acquiredAt": "2026-12-22T04:24:50.340Z",
-      "leaseUntil": "2026-12-22T04:44:50.340Z"
-    }
-  }
+  "leases": {}
 }
