@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:719": {
-      "key": "pr:719",
-      "owner": "dot-recovery-0123",
-      "operation": "Resolve isolated selector-test collision with current main",
-      "expectedHead": "1f381c9ca66ececa468c9e05f3153fd752fd2785",
-      "baseHead": "a21d355e83168f6ac26f14298b9078d8e835f5b4",
-      "acquiredAt": "2026-12-22T01:28:23.127Z",
-      "leaseUntil": "2026-12-22T01:48:23.127Z"
-    }
-  }
+  "leases": {}
 }
