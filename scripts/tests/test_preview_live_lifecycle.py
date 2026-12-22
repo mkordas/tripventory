@@ -2,10 +2,12 @@
 
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
 import tarfile
+import time
 import tempfile
 import unittest
 import zipfile
@@ -20,8 +22,6 @@ GUARDS = (
     "db/migration/V1093_4__isolate_live_tracking_by_provider.sql",
     "io/tripventory/aviation/infrastructure/aerodatabox/JdbcAeroDataBoxJourneyBudget.class",
     "io/tripventory/aviation/infrastructure/aerodatabox/AeroDataBoxLiveFlightTrackingProvider.class",
-    "io/tripventory/aviation/application/LivePreviewFlightSelection.class",
-    "io/tripventory/backend/LivePreviewFlightConfiguration.class",
 )
 
 
@@ -84,6 +84,86 @@ class PreviewLiveLifecycleTest(unittest.TestCase):
                     entry.type = entry_type
                     entry.linkname = "/outside"
                     self.assertNotEqual(self.verify(path, self.archive(path, extra=entry)).returncode, 0)
+
+    def test_static_fixture_allows_only_one_exact_flight(self):
+        fixture = json.loads("{\"schema\":1,\"manualFlight\":{\"clientMutationId\":\"b7097d50-c352-4fb8-b4ba-faf9a2174226\",\"flight\":{\"flightNumber\":\"AA123\",\"originIata\":\"KRK\",\"destinationIata\":\"CAG\",\"departure\":{\"localDateTime\":\"2026-12-22T22:10\",\"utcOffset\":\"+01:00\"},\"arrival\":{\"localDateTime\":\"2026-12-23T00:40\",\"utcOffset\":\"+01:00\"},\"status\":\"PLANNED\",\"timePrecision\":\"EXACT_INSTANT\"}},\"syntheticFlights\":[{\"clientMutationId\":\"a4c9f46a-c018-483e-9f35-28484cb041c6\",\"flight\":{\"flightNumber\":null,\"originIata\":\"KRK\",\"destinationIata\":\"FRA\",\"departure\":{\"localDateTime\":\"2019-03-16\"},\"arrival\":{\"localDateTime\":\"2019-03-16\"},\"status\":\"COMPLETED\",\"timePrecision\":\"DATE_ONLY\"}},{\"clientMutationId\":\"cb783a49-422f-4efb-965b-616931132ee8\",\"flight\":{\"flightNumber\":null,\"originIata\":\"FRA\",\"destinationIata\":\"CDG\",\"departure\":{\"localDateTime\":\"2019-03-17\"},\"arrival\":{\"localDateTime\":\"2019-03-17\"},\"status\":\"COMPLETED\",\"timePrecision\":\"DATE_ONLY\"}}],\"scheduledDepartureUtc\":\"2026-12-22T21:10:00Z\",\"scheduledArrivalUtc\":\"2026-12-22T23:40:00Z\",\"earliestPaidOpenUtc\":\"2026-12-22T18:10:00Z\",\"latestPaidOpenUtc\":\"2026-12-23T01:10:00Z\",\"expectedPaidRequest\":{\"method\":\"GET\",\"path\":\"/flights/number/AA123/2026-12-22\",\"query\":{\"dateLocalRole\":\"Departure\",\"withAircraftImage\":\"false\",\"withLocation\":\"true\",\"withFlightPlan\":\"false\"}},\"publicScheduleSources\":[]}")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.json"
+            def verify_fixture():
+                path.write_bytes(json.dumps(fixture).encode())
+                return subprocess.run(["bash", str(LAUNCH), "verify-fixture", str(path)],
+                                      capture_output=True, text=True, check=False)
+
+            result = verify_fixture()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            fixture["syntheticFlights"][0]["flight"]["flightNumber"] = "AA124"
+            self.assertNotEqual(verify_fixture().returncode, 0)
+            fixture["syntheticFlights"][0]["flight"]["flightNumber"] = None
+            fixture["expectedPaidRequest"]["path"] = "/flights/number/AA124/2026-12-22"
+            self.assertNotEqual(verify_fixture().returncode, 0)
+
+    def cleanup(self, action, **overrides):
+        # Both the CLI and its timeout wrapper are Bash functions in this subprocess.
+        # An unexpected invocation fails rather than falling through to a real binary.
+        setup = r'''
+timeout() {
+    if [[ "$1" == -k ]]; then shift 2; fi
+    shift
+    "$@"
+}
+gh() {
+    case "$*" in
+        'api user --jq .login') printf 'fixture-owner\n' ;;
+        'api --include user') printf 'x-oauth-scopes: codespace\n\n' ;;
+        *'repos/fixture-owner/tripventory/codespaces?per_page=100'*)
+            if [[ "${MOCK_MACHINE_STATE:-}" != missing ]]; then printf 'fixture-space\n'; fi ;;
+        'api user/codespaces/fixture-space')
+            local owner=fixture-owner
+            if [[ "${MOCK_MACHINE_STATE:-}" == wrong-owner ]]; then owner=other; fi
+            printf '{"repository":{"full_name":"fixture-owner/tripventory"},"owner":{"login":"%s"},"devcontainer_path":".devcontainer/preview-cached/devcontainer.json","display_name":"TV Live Journey 42 aaaaaaaaaaaa","machine":{"cpus":2},"idle_timeout_minutes":5,"state":"Available"}\n' "$owner" ;;
+        'api --silent -X POST user/codespaces/fixture-space/stop') printf 'STOP_CONFIRMED\n' ;;
+        *) printf 'UNEXPECTED_CLI\n'; return 96 ;;
+    esac
+}
+export -f timeout gh
+exec bash "$@"
+'''
+        env = os.environ.copy()
+        for key in ("PREVIEW_LIVE_CODESPACE", "PREVIEW_LIVE_MARKER", "TRIPVENTORY_AERODATABOX_API_KEY"):
+            env.pop(key, None)
+        env.update({
+            "GITHUB_REPOSITORY": "fixture-owner/tripventory", "GITHUB_REPOSITORY_OWNER": "fixture-owner",
+            "GITHUB_ACTOR": "fixture-owner", "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ID": "42",
+            "GH_TOKEN": "ghp_synthetic_no_access", "PREVIEW_LIVE_HEAD": HEAD,
+        })
+        env.update(overrides)
+        return subprocess.run(
+            ["bash", "-c", setup, "mocked-cleanup", str(LAUNCH), action],
+            capture_output=True, text=True, env=env, check=False,
+        )
+
+    def test_stop_finds_exact_machine_even_without_start_outputs(self):
+        result = self.cleanup("stop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("STOP_CONFIRMED", result.stdout)
+
+    def test_wrong_owner_or_expected_marker_never_stops(self):
+        for overrides in ({"MOCK_MACHINE_STATE": "wrong-owner"}, {"PREVIEW_LIVE_MARKER": "wrong"}):
+            result = self.cleanup("stop", **overrides)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("STOP_CONFIRMED", result.stdout)
+
+    def test_missing_machine_is_already_clean(self):
+        result = self.cleanup("stop", MOCK_MACHINE_STATE="missing")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("STOP_CONFIRMED", result.stdout)
+
+    def test_independent_reaper_refuses_to_act_before_expiry(self):
+        result = self.cleanup("reap", PREVIEW_LIVE_REAP_RUN_ID="42",
+                              PREVIEW_LIVE_EXPIRES_AT=str(int(time.time()) + 600))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("STOP_CONFIRMED", result.stdout)
+        self.assertNotIn("UNEXPECTED_CLI", result.stdout)
 
     def test_scripts_parse_without_using_a_preview_or_credentials(self):
         for script in (LAUNCH, RUNTIME):
