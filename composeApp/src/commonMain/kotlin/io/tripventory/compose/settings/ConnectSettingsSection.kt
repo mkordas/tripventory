@@ -83,11 +83,6 @@ fun ConnectSettingsSection(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold
         )
-        Text(
-            text = strings.text(UiTextConnect.SECTION_INTRO),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
 
         if (loading && overview == null) {
             Text(
@@ -109,6 +104,12 @@ fun ConnectSettingsSection(
         val current = overview
         if (current != null) {
             if (current.enabled) {
+                Text(
+                    text = strings.text(UiTextConnect.SECTION_INTRO),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("connect-intro")
+                )
                 Text(
                     text = strings.text(UiTextConnect.PREVIEW_READ_ONLY),
                     style = MaterialTheme.typography.bodySmall,
@@ -158,54 +159,59 @@ fun ConnectSettingsSection(
                 )
             }
 
-            HorizontalDivider()
-
-            Text(
-                text = strings.text(UiTextConnect.ACTIVE_TITLE),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium
-            )
-
             val active = current.connections.filter { it.status == "ACTIVE" }
-            if (active.isEmpty()) {
+            // Existing connections remain revocable even when new connections
+            // are disabled. An empty off state needs no duplicate empty section.
+            if (current.enabled || active.isNotEmpty()) {
+                HorizontalDivider()
+
                 Text(
-                    text = strings.text(UiTextConnect.ACTIVE_EMPTY),
+                    text = strings.text(UiTextConnect.ACTIVE_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium
+                )
+
+                if (active.isEmpty()) {
+                    Text(
+                        text = strings.text(UiTextConnect.ACTIVE_EMPTY),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("connect-active-empty")
+                    )
+                } else {
+                    active.forEach { conn ->
+                        ActiveConnectionCard(
+                            connection = conn,
+                            confirming = pendingRevokeId == conn.id,
+                            busy = revokingId == conn.id,
+                            onRequestRevoke = { pendingRevokeId = conn.id },
+                            onCancelRevoke = { pendingRevokeId = null },
+                            onConfirmRevoke = {
+                                revokingId = conn.id
+                                errorMessage = null
+                                scope.launch {
+                                    runCatching { api.revokeConnectConnection(conn.id) }
+                                        .onSuccess {
+                                            pendingRevokeId = null
+                                            reload()
+                                        }
+                                        .onFailure {
+                                            errorMessage = strings.text(UiTextConnect.REVOKE_FAILED)
+                                        }
+                                    revokingId = null
+                                }
+                            }
+                        )
+                    }
+                }
+
+                Text(
+                    text = strings.text(UiTextConnect.DATA_PRIVACY_NOTE),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("connect-active-empty")
+                    modifier = Modifier.testTag("connect-privacy-note")
                 )
-            } else {
-                active.forEach { conn ->
-                    ActiveConnectionCard(
-                        connection = conn,
-                        confirming = pendingRevokeId == conn.id,
-                        busy = revokingId == conn.id,
-                        onRequestRevoke = { pendingRevokeId = conn.id },
-                        onCancelRevoke = { pendingRevokeId = null },
-                        onConfirmRevoke = {
-                            revokingId = conn.id
-                            errorMessage = null
-                            scope.launch {
-                                runCatching { api.revokeConnectConnection(conn.id) }
-                                    .onSuccess {
-                                        pendingRevokeId = null
-                                        reload()
-                                    }
-                                    .onFailure {
-                                        errorMessage = strings.text(UiTextConnect.REVOKE_FAILED)
-                                    }
-                                revokingId = null
-                            }
-                        }
-                    )
-                }
             }
-
-            Text(
-                text = strings.text(UiTextConnect.DATA_PRIVACY_NOTE),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

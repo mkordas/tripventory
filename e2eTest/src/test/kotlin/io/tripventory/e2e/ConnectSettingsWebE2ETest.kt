@@ -30,12 +30,15 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
         val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
         check(!payload.get("enabled").asBoolean) { "This scenario requires the default-off test environment" }
+        check(payload.getAsJsonArray("connections").none { it.asJsonObject.get("status").asString == "ACTIVE" })
         check(payload.getAsJsonArray("availableScopes").none { it.asJsonObject.get("isWrite").asBoolean })
         val status = page.locator("#connect-disabled")
         assertThat(status).containsText("Tripventory Connect is off.")
         assertThat(page.locator("#connect-copy-url")).hasCount(0)
         assertThat(page.locator("#connect-toggle-chatgpt")).hasCount(0)
-        assertThat(page.locator("#connect-active-empty")).isVisible()
+        assertThat(page.locator("#connect-active-empty")).hasCount(0)
+        assertThat(page.locator("#connect-intro")).hasCount(0)
+        assertThat(page.locator("#connect-privacy-note")).hasCount(0)
         status.scrollComposeIntoView(bottomInset = 220.0)
         page.waitForCondition {
             val bounds = status.boundingBox()
