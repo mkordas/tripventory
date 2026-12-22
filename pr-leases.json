@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:748": {
+      "key": "pr:748",
+      "owner": "dot-recovery-748-local-clock-20261222T0934Z",
+      "operation": "fix local clock E2E on exact PR #748 current head",
+      "expectedHead": "0b4b388fc059141826a83540e4ff5d05c0388f2e",
+      "baseHead": "b7f4a2a8cc76315b0e5804376425fce0284cf27d",
+      "acquiredAt": "2026-12-22T09:34:35.677Z",
+      "leaseUntil": "2026-12-22T09:54:35.677Z"
+    }
+  }
 }
