@@ -1,5 +1,8 @@
 package io.tripventory.backend.config
 
+import io.tripventory.connect.application.ConnectOAuthService
+import io.tripventory.connect.domain.ConnectProperties
+import io.tripventory.connect.security.ConnectBearerAuthenticationFilter
 import io.tripventory.identity.application.FirstPartySessionService
 import io.tripventory.identity.security.FirstPartySessionAuthenticationFilter
 import org.springframework.context.annotation.Bean
@@ -21,9 +24,16 @@ class SecurityConfiguration {
     @Bean
     @Order(0)
     @Profile("local")
-    fun localApiSecurity(http: HttpSecurity): SecurityFilterChain {
+    fun localApiSecurity(
+        http: HttpSecurity,
+        connectOAuth: ConnectOAuthService,
+        connectProperties: ConnectProperties,
+        objectMapper: ObjectMapper
+    ): SecurityFilterChain {
+        val connectFilter = ConnectBearerAuthenticationFilter(connectOAuth, connectProperties, objectMapper)
         http
             .csrf { it.disable() }
+            .addFilterBefore(connectFilter, BearerTokenAuthenticationFilter::class.java)
             .authorizeHttpRequests { it.anyRequest().permitAll() }
         return http.build()
     }
@@ -34,13 +44,17 @@ class SecurityConfiguration {
     fun productionApiSecurity(
         http: HttpSecurity,
         sessions: FirstPartySessionService,
+        connectOAuth: ConnectOAuthService,
+        connectProperties: ConnectProperties,
         objectMapper: ObjectMapper
     ): SecurityFilterChain {
+        val connectFilter = ConnectBearerAuthenticationFilter(connectOAuth, connectProperties, objectMapper)
         val sessionFilter = FirstPartySessionAuthenticationFilter(sessions, objectMapper)
         http
             .cors(Customizer.withDefaults())
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .addFilterBefore(connectFilter, BearerTokenAuthenticationFilter::class.java)
             .addFilterBefore(sessionFilter, BearerTokenAuthenticationFilter::class.java)
             .authorizeHttpRequests {
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -52,6 +66,22 @@ class SecurityConfiguration {
                     "/api/v1/auth/sessions/logout"
                 ).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**").permitAll()
+                it.requestMatchers(
+                    HttpMethod.GET,
+                    "/.well-known/oauth-protected-resource",
+                    "/.well-known/oauth-protected-resource/**",
+                    "/.well-known/oauth-authorization-server",
+                    "/.well-known/openid-configuration",
+                    "/oauth2/authorize"
+                ).permitAll()
+                it.requestMatchers(
+                    HttpMethod.POST,
+                    "/oauth2/register",
+                    "/oauth2/token",
+                    "/oauth2/revoke"
+                ).permitAll()
+                it.requestMatchers(HttpMethod.GET, "/mcp").permitAll()
+                it.requestMatchers(HttpMethod.DELETE, "/mcp").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2ResourceServer { it.jwt(Customizer.withDefaults()) }

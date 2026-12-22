@@ -417,6 +417,14 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         self.assertIn("NOT_RUN some selected tests", output)
         self.assertNotIn("PASS local preflight", output)
 
+    def test_no_executed_local_tests_remains_not_run(self):
+        self.write("scripts/check-changed.sh", "echo 'NOT_RUN :backend:test - no executed tests'\nexit 2\n")
+        self.commit("tests did not execute")
+        output = self.preflight(2)
+        self.assertIn("NOT_RUN some selected tests had no executed results", output)
+        self.assertNotIn("PASS selected local checks", output)
+        self.assertNotIn("FAIL selected local checks", output)
+
     def test_ui_smoke_and_native_deferred(self):
         self.write("scripts/ci-changes.sh", "printf 'jvm=true\\nweb=true\\nandroid=true\\nios=true\\nui=true\\n'\n")
         self.write("scripts/run-web-e2e.sh", "echo smoke-executed\n")

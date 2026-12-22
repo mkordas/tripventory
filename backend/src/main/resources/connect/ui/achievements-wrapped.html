@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripventory Achievements &amp; Wrapped</title>
+<style>
+:root{--bg:#101522;--surface:#202A3C;--brand:#879CF3;--ok:#48B591;--gold:#DEB878;--text:#E6EAF2;--muted:#9AA7C0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:16px}
+.card{background:var(--surface);border-radius:16px;padding:16px}
+h1{font-size:1.1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.7rem;color:var(--gold);background:rgba(222,184,120,.16);padding:3px 8px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:rgba(16,21,34,.45);border-radius:12px;padding:10px}
+.val{font-size:1.3rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}.lbl{font-size:.75rem;color:var(--muted)}
+.fam{margin-bottom:10px}.famTop{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}.bar>div{height:100%;background:var(--gold)}
+.meta{font-size:.78rem;color:var(--muted)}
+a.btn{display:inline-block;margin-top:8px;color:var(--brand);font-size:.82rem;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root" class="card"><h1><span>Achievements &amp; Wrapped</span><span class="tag">Tripventory</span></h1><p class="meta">Waiting for data…</p></div>
+<script>
+(function(){
+  const root = document.getElementById('root');
+  function el(t, c, x){ const n = document.createElement(t); if(c) n.className = c; if(x !== undefined && x !== null) n.textContent = String(x); return n; }
+  function render(raw){
+    root.textContent = '';
+    const d = raw && raw.structuredContent ? raw.structuredContent : (raw || {});
+    const isWrapped = !!d.stats;
+    const h = el('h1'); h.appendChild(el('span', '', isWrapped ? 'Travel Wrapped · ' + (d.scope || '') : 'Achievements')); h.appendChild(el('span', 'tag', 'Tripventory')); root.appendChild(h);
+    if (isWrapped) {
+      const s = d.stats; const g = el('div', 'grid');
+      [['Countries', s.visitedCountries ?? 0], ['Flights', s.flights ?? 0], ['Distance', Math.round(s.distanceKm || 0) + ' km'], ['Airports', s.airports ?? 0], ['Airlines', s.airlines ?? 0]].forEach(function(p){
+        const st = el('div', 'stat'); st.appendChild(el('div', 'val', p[1])); st.appendChild(el('div', 'lbl', p[0])); g.appendChild(st);
+      });
+      root.appendChild(g);
+    } else if (Array.isArray(d.families)) {
+      d.families.slice(0, 10).forEach(function(f){
+        const wrap = el('div', 'fam');
+        const top = el('div', 'famTop');
+        top.appendChild(el('span', '', f.familyId));
+        top.appendChild(el('span', 'meta', (f.collected ?? 0) + ' / ' + (f.total ?? '?')));
+        wrap.appendChild(top);
+        const bar = el('div', 'bar'); const fill = el('div');
+        const pct = (f.total && f.total > 0) ? Math.min(100, Math.round(((f.collected || 0) / f.total) * 100)) : 0;
+        fill.style.width = pct + '%'; bar.appendChild(fill); wrap.appendChild(bar);
+        root.appendChild(wrap);
+      });
+    }
+    if (d.deepLink) { const a = el('a', 'btn', 'Open in Tripventory →'); a.href = d.deepLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; root.appendChild(a); }
+  }
+  window.addEventListener('message', function(ev){ const m = ev.data; if (m && m.method === 'ui/notifications/tool-result' && m.params) render(m.params); });
+  try { window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { appInfo: { name: 'tripventory-wrapped', version: '1.0.0' } } }, '*'); } catch(_) {}
+  if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput);
+})();
+</script>
+</body>
+</html>

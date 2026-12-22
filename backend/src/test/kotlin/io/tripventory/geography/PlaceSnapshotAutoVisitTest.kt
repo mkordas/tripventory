@@ -54,7 +54,8 @@ class PlaceSnapshotAutoVisitTest {
         },
         WorldSetCatalogLoader(),
         cacheSeconds = 0,
-        visitProfiles = loader
+        visitProfiles = loader,
+        transactionManager = snapshotTestTransactionManager(),
     )
 
     @Test

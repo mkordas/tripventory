@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripventory Flight Import Preview</title>
+<style>
+:root{--bg:#101522;--surface:#202A3C;--brand:#879CF3;--ok:#48B591;--warn:#FFB96D;--text:#E6EAF2;--muted:#9AA7C0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:16px}
+.card{background:var(--surface);border-radius:16px;padding:16px}
+h1{font-size:1.1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.7rem;color:var(--warn);background:rgba(255,185,109,.16);padding:3px 8px;border-radius:999px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.86rem}
+.row:last-child{border-bottom:0}.meta{font-size:.76rem;color:var(--muted)}
+.badge{font-size:.7rem;padding:2px 7px;border-radius:6px;background:rgba(135,156,243,.18);color:var(--brand)}
+.badge.dup{background:rgba(255,185,109,.18);color:var(--warn)}
+.notice{margin-top:12px;font-size:.8rem;color:var(--muted);background:rgba(16,21,34,.45);padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<div id="root" class="card"><h1><span>Flight Import Preview</span><span class="tag">Review Required</span></h1><p class="meta">Waiting for import preview…</p></div>
+<script>
+(function(){
+  const root = document.getElementById('root');
+  function el(t, c, x){ const n = document.createElement(t); if(c) n.className = c; if(x !== undefined && x !== null) n.textContent = String(x); return n; }
+  function render(raw){
+    root.textContent = '';
+    const d = raw && raw.structuredContent ? raw.structuredContent : (raw || {});
+    const h = el('h1'); h.appendChild(el('span', '', 'Import Preview')); h.appendChild(el('span', 'tag', (d.newSegments ?? 0) + ' new · ' + (d.duplicateSegments ?? 0) + ' duplicate')); root.appendChild(h);
+    (d.segments || []).forEach(function(s){
+      const r = el('div', 'row');
+      const left = el('div');
+      left.appendChild(el('div', '', (s.flightNumber ? s.flightNumber + ' · ' : '') + s.originIata + ' → ' + s.destinationIata));
+      left.appendChild(el('div', 'meta', s.departureDate + (s.departureTime ? ' ' + s.departureTime : '') + ' · ' + s.status));
+      r.appendChild(left);
+      r.appendChild(el('span', 'badge' + (s.duplicate ? ' dup' : ''), s.duplicate ? 'Duplicate' : 'New'));
+      root.appendChild(r);
+    });
+    root.appendChild(el('div', 'notice', 'Nothing has been saved yet. Confirm explicitly in chat to commit these flights (duplicates will be skipped automatically).'));
+  }
+  window.addEventListener('message', function(ev){ const m = ev.data; if (m && m.method === 'ui/notifications/tool-result' && m.params) render(m.params); });
+  try { window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { appInfo: { name: 'tripventory-import-preview', version: '1.0.0' } } }, '*'); } catch(_) {}
+  if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput);
+})();
+</script>
+</body>
+</html>

@@ -301,4 +301,60 @@ SH
   rm "$git_shim/$command"
 done
 
+# Drive the real step selector/executor. Only the individual Gradle wrapper is stubbed.
+driver_repo="$git_shim/driver"
+mkdir -p "$driver_repo/scripts"
+cp "$root/scripts/check-changed.sh" "$root/scripts/ci-changes.sh" "$driver_repo/scripts/"
+cat > "$driver_repo/scripts/check.sh" <<'SH'
+#!/usr/bin/env bash
+case "$1:${TASK:-}" in
+  shared:)
+    if [ "${CHECK_FIXTURE_MODE:-}" = shared_failure ]; then
+      echo 'FAILED :shared:jvmTest (exit 2)'
+      exit 2
+    fi
+    if [ "${CHECK_FIXTURE_MODE:-}" = mixed ]; then
+      echo 'OK :shared:jvmTest (2 tests, 1 skipped)'
+      echo 'WARNING: 1 test(s) were skipped - not verified locally.'
+      exit 0
+    fi
+    echo 'NOT_RUN :shared:jvmTest (1 tests, 1 skipped) - no executed tests'
+    exit 2 ;;
+  backend:testClasses)
+    echo 'OK :backend:testClasses'
+    exit 0 ;;
+  backend:)
+    if [ "${CHECK_FIXTURE_MODE:-}" = shared_failure ]; then
+      echo 'NOT_RUN :backend:test (1 tests, 1 skipped) - no executed tests'
+      exit 2
+    fi
+    echo 'FAILED :backend:test (exit 2)'
+    exit 2 ;;
+  *) exit 99 ;;
+esac
+SH
+chmod +x "$driver_repo/scripts/check.sh" "$driver_repo/scripts/ci-changes.sh"
+
+run_driver() { # label status marker files mode followed by extra options
+  local label="$1" expected="$2" marker="$3" paths="$4" mode="$5" status=0 output
+  shift 5
+  output="$(cd "$driver_repo" && printf '%s\n' "$paths" |
+    CHECK_FIXTURE_MODE="$mode" bash scripts/check-changed.sh --stdin --digest-already-passed "$@" 2>&1)" || status=$?
+  if [ "$status" -eq "$expected" ] && [[ "$output" == *"$marker"* ]]; then
+    echo "ok   $label"
+  else
+    echo "FAIL $label: $status [$output]"
+    fail=1
+  fi
+}
+
+shared_fixture='shared/src/commonTest/kotlin/io/tripventory/shared/FooTest.kt'
+backend_fixture='backend/src/main/kotlin/Backend.kt'
+run_driver 'executed step with no test evidence remains NOT_RUN' 2 'no executed tests' "$shared_fixture" ''
+run_driver 'a real failure wins even when another step is NOT_RUN' 1 'FAILED :backend:test' "$shared_fixture"$'\n'"$backend_fixture" ''
+run_driver 'a later NOT_RUN cannot replace a prior real failure' 1 'NOT_RUN :backend:test' "$shared_fixture"$'\n'"$backend_fixture" shared_failure
+run_driver 'an ordinary step exit 2 is a failure, not NOT_RUN' 1 'FAILED :backend:test' "$backend_fixture" ''
+run_driver 'mixed executed/skipped tests preserve warning and success' 0 '1 test(s) were skipped' "$shared_fixture" mixed
+run_driver 'backend compile-only success does not require test reports' 0 'OK :backend:testClasses' "$backend_fixture" '' --ci-backend
+
 [ "$fail" -eq 0 ] && echo "all check-changed cases passed" || { echo "check-changed tests FAILED" >&2; exit 1; }

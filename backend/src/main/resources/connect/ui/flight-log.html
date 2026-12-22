@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripventory Flight Log</title>
+<style>
+:root{--bg:#101522;--surface:#202A3C;--brand:#879CF3;--ok:#48B591;--warn:#FFB96D;--text:#E6EAF2;--muted:#9AA7C0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:16px}
+.card{background:var(--surface);border-radius:16px;padding:16px}
+h1{font-size:1.1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.7rem;color:var(--brand);background:rgba(135,156,243,.16);padding:3px 8px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:rgba(16,21,34,.45);border-radius:12px;padding:10px}
+.val{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}.lbl{font-size:.75rem;color:var(--muted)}
+.flight{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.86rem}
+.flight:last-child{border-bottom:0}.route{font-weight:700;color:var(--text)}.meta{font-size:.75rem;color:var(--muted)}
+.chip{font-size:.7rem;padding:2px 7px;border-radius:6px;background:rgba(72,181,145,.16);color:var(--ok)}
+.chip.planned{background:rgba(135,156,243,.16);color:var(--brand)}
+a.btn{display:inline-block;margin-top:10px;color:var(--brand);font-size:.82rem;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root" class="card"><h1><span>Flight Log</span><span class="tag">Aviation</span></h1><p class="meta">Waiting for flight data…</p></div>
+<script>
+(function(){
+  const root = document.getElementById('root');
+  function el(t, c, x){ const n = document.createElement(t); if(c) n.className = c; if(x !== undefined && x !== null) n.textContent = String(x); return n; }
+  function render(raw){
+    root.textContent = '';
+    const d = raw && raw.structuredContent ? raw.structuredContent : (raw || {});
+    const h = el('h1'); h.appendChild(el('span', '', d.aircraftQuery ? 'Flights · ' + d.aircraftQuery : 'Flight Log')); h.appendChild(el('span', 'tag', 'Tripventory')); root.appendChild(h);
+    if (d.allTime) {
+      const g = el('div', 'grid');
+      [['Completed', d.allTime.completedFlightCount ?? 0], ['Planned', d.allTime.plannedFlightCount ?? 0], ['Distance', Math.round(d.allTime.flownDistanceKm || 0) + ' km'], ['Lost to Time', d.lostToTimeCount ?? 0]].forEach(function(p){
+        const st = el('div', 'stat'); st.appendChild(el('div', 'val', p[1])); st.appendChild(el('div', 'lbl', p[0])); g.appendChild(st);
+      });
+      root.appendChild(g);
+    }
+    if (d.aircraftBreakdown) {
+      const b = d.aircraftBreakdown;
+      const g = el('div', 'grid');
+      [['Matches', b.flightCount ?? 0], ['Airports', (b.airports || []).length], ['Routes', Object.keys(b.routes || {}).length]].forEach(function(p){
+        const st = el('div', 'stat'); st.appendChild(el('div', 'val', p[1])); st.appendChild(el('div', 'lbl', p[0])); g.appendChild(st);
+      });
+      root.appendChild(g);
+    }
+    if (Array.isArray(d.flights)) {
+      d.flights.slice(0, 15).forEach(function(f){
+        const row = el('div', 'flight');
+        const left = el('div');
+        left.appendChild(el('div', 'route', f.originIata + ' → ' + f.destinationIata + (f.flightNumber ? ' · ' + f.flightNumber : '')));
+        left.appendChild(el('div', 'meta', (f.scheduledDeparture || '').slice(0, 10) + (f.aircraftTypeCode ? ' · ' + f.aircraftTypeCode : '') + (f.airline ? ' · ' + f.airline : '')));
+        const badge = el('span', 'chip' + (f.status === 'PLANNED' ? ' planned' : ''), f.status || 'RECORDED');
+        row.appendChild(left); row.appendChild(badge); root.appendChild(row);
+      });
+    }
+    if (d.deepLink) { const a = el('a', 'btn', 'Open flights in Tripventory →'); a.href = d.deepLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; root.appendChild(a); }
+  }
+  window.addEventListener('message', function(ev){ const m = ev.data; if (m && m.method === 'ui/notifications/tool-result' && m.params) render(m.params); });
+  try { window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { appInfo: { name: 'tripventory-flight-log', version: '1.0.0' } } }, '*'); } catch(_) {}
+  if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput);
+})();
+</script>
+</body>
+</html>
