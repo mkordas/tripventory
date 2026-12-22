@@ -1,4 +1,41 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-direct-2338-conflicts",
+      "key": "pr:742",
+      "operation": "Resolve exact merge conflict with main, preserve both changes",
+      "expectedHead": "26b94c7a4d54b089a1a802b02e1096f082d7f222",
+      "baseHead": "b2a05700899d849a4f5b5b09e3128f9ec4a12fd9",
+      "acquiredAt": "2026-12-22T23:41:16.547Z",
+      "leaseUntil": "2026-12-23T00:01:16.547Z"
+    },
+    "pr:802": {
+      "owner": "dot-direct-2338-conflicts",
+      "key": "pr:802",
+      "operation": "Resolve exact merge conflict with main, preserve both changes",
+      "expectedHead": "3b03fabef7f3321c38df94db0f3f582ba839c126",
+      "baseHead": "b2a05700899d849a4f5b5b09e3128f9ec4a12fd9",
+      "acquiredAt": "2026-12-22T23:41:16.547Z",
+      "leaseUntil": "2026-12-23T00:01:16.547Z"
+    },
+    "pr:805": {
+      "owner": "dot-direct-2338-conflicts",
+      "key": "pr:805",
+      "operation": "Resolve exact merge conflict with main, preserve both changes",
+      "expectedHead": "d4dbdf98ad6040c0ec424a12697bd0e202f8213f",
+      "baseHead": "b2a05700899d849a4f5b5b09e3128f9ec4a12fd9",
+      "acquiredAt": "2026-12-22T23:41:16.547Z",
+      "leaseUntil": "2026-12-23T00:01:16.547Z"
+    },
+    "pr:849": {
+      "owner": "dot-direct-2338-conflicts",
+      "key": "pr:849",
+      "operation": "Resolve exact merge conflict with main, preserve both changes",
+      "expectedHead": "fcf0553f0c92e83e6b876982292fcd43fb3c1c55",
+      "baseHead": "b2a05700899d849a4f5b5b09e3128f9ec4a12fd9",
+      "acquiredAt": "2026-12-22T23:41:16.547Z",
+      "leaseUntil": "2026-12-23T00:01:16.547Z"
+    }
+  }
 }
