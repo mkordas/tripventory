@@ -2,7 +2,9 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +21,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
@@ -227,12 +230,15 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         fitting = !fitting
     }
     if (fitting) {
-        Column(Modifier.fillMaxWidth().padding(12.dp).testTag("experience-fit-content"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 10.dp).testTag("experience-fit-content"),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             if (!optimizing) variantBar()
             else variant?.let { Text(experienceVariantTitle(it, strings), style = MaterialTheme.typography.titleSmall) }
             if (interests.isEmpty()) Text(strings.text(UiTextExperience.PERSONAL_FIT_EMPTY), style = MaterialTheme.typography.bodySmall)
             val fit = if (interests.isEmpty()) null else ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
-            Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ExperienceInterestGrid(interests) { preset ->
                     interests = if (preset in interests) interests - preset else interests + preset
                     exploreStore?.saveExperienceInterests(interests)
@@ -267,6 +273,77 @@ private fun interestIcon(preset: TravelerInterestPreset): ImageVector = when (pr
 }
 
 @Composable
+private fun interestAccent(preset: TravelerInterestPreset): Color = when (preset) {
+    TravelerInterestPreset.SPECTACLE_FIRST -> Color(0xFFE5B65F)
+    TravelerInterestPreset.RARE_AND_UNIQUE -> Color(0xFFB29BE5)
+    TravelerInterestPreset.DEEP_STORY -> Color(0xFF82AFDD)
+    TravelerInterestPreset.CALM_ATMOSPHERE -> Color(0xFFDE91B6)
+    TravelerInterestPreset.SMOOTH_LOGISTICS -> Color(0xFF75C9AF)
+    TravelerInterestPreset.EASY_ACCESS -> MaterialTheme.colorScheme.primary
+}
+
+@Composable
+private fun InterestFilterChip(
+    label: String,
+    chosen: Boolean,
+    tag: String,
+    icon: ImageVector,
+    accent: Color,
+    accessibilityLabel: String,
+    modifier: Modifier = Modifier,
+    onPick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val compactText = LocalDensity.current.fontScale <= 1.3f
+    Surface(
+        selected = chosen,
+        onClick = onPick,
+        modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag(tag)
+            .semantics { contentDescription = accessibilityLabel },
+        color = Color.Transparent,
+        shape = RoundedCornerShape(10.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (chosen) accent.copy(alpha = 0.13f) else scheme.surfaceContainer.copy(alpha = 0.65f),
+                border = BorderStroke(
+                    if (chosen) 1.dp else 0.75.dp,
+                    if (chosen) accent.copy(alpha = 0.58f) else scheme.outlineVariant.copy(alpha = 0.28f),
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        icon,
+                        null,
+                        Modifier.size(13.dp),
+                        tint = if (chosen) accent else scheme.onSurfaceVariant.copy(alpha = 0.72f),
+                    )
+                    Text(
+                        label,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 11.sp,
+                        fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (chosen) scheme.onSurface else scheme.onSurfaceVariant,
+                        maxLines = if (compactText) 1 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (chosen) {
+                        Box(Modifier.size(5.dp).background(accent, CircleShape))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ExperienceInterestGrid(
     interests: Set<TravelerInterestPreset>,
     onToggle: (TravelerInterestPreset) -> Unit,
@@ -276,14 +353,16 @@ private fun ExperienceInterestGrid(
         val columns = experienceInterestColumns(maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f))
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             TravelerInterestPreset.entries.chunked(columns).forEach { presets ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     presets.forEach { preset ->
-                        ChoicePill(
-                            strings.text(UiTextExperience.compactInterestKey(preset)), preset in interests,
-                            "experience-interest-${preset.name.lowercase()}", Modifier.weight(1f),
-                            fill = true,
-                            accessibilityLabel = strings.text(UiTextExperience.interestKey(preset)),
+                        InterestFilterChip(
+                            label = strings.text(UiTextExperience.compactInterestKey(preset)),
+                            chosen = preset in interests,
+                            tag = "experience-interest-${preset.name.lowercase()}",
                             icon = interestIcon(preset),
+                            accent = interestAccent(preset),
+                            accessibilityLabel = strings.text(UiTextExperience.interestKey(preset)),
+                            modifier = Modifier.weight(1f),
                         ) { onToggle(preset) }
                     }
                     repeat(columns - presets.size) { Spacer(Modifier.weight(1f)) }

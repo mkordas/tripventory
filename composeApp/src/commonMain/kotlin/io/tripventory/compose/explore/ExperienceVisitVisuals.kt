@@ -95,8 +95,7 @@ internal fun ExperienceSeasonChart(
                     RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
                 }
             }
-            MonthSpectrum(months, null, selected, currentMonth, onSelect)
-            MonthLegend(currentMonth != null, months.any { it == SeasonTimingVerdict.UNKNOWN })
+            MonthSpectrum(months, null, selected, null, onSelect)
         }
     }
 }
@@ -123,16 +122,18 @@ private fun MonthSpectrum(
     verdicts: List<SeasonTimingVerdict>?, counts: List<Int>?, chosen: Int?, currentMonth: Int?, onSelect: ((Int) -> Unit)?,
 ) {
     val strings = LocalUiStrings.current
-    val brand = MaterialTheme.colorScheme.primary
+    val scheme = MaterialTheme.colorScheme
+    val brand = scheme.primary
+    val gold = TripventorySemanticColors.achievement
     val caution = TripventorySemanticColors.warning
     val success = TripventorySemanticColors.success
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = scheme.onSurfaceVariant
     val maximum = counts?.maxOrNull()?.coerceAtLeast(1) ?: 1
     val interactive = onSelect != null
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = if (interactive) interactiveMonthColumns(effectiveWidth) else spectrumColumns(effectiveWidth)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (interactive && counts != null) 5.dp else 6.dp)) {
             (1..12).chunked(columns).forEach { line ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (interactive) 4.dp else 2.dp)) {
                     line.forEach { month ->
@@ -141,6 +142,9 @@ private fun MonthSpectrum(
                         val avoid = verdict == SeasonTimingVerdict.AVOID_WINDOW || verdict == SeasonTimingVerdict.MIXED_CAUTION
                         val recommended = verdict == SeasonTimingVerdict.PEAK_WINDOW
                         val unknown = verdicts != null && !avoid && !recommended
+                        val isCalendar = counts != null
+                        val isSelected = month == chosen
+                        val isPeak = isCalendar && (count ?: 0) > 0 && count == maximum
                         val fraction = when {
                             count != null -> count.toFloat() / maximum
                             unknown -> 0f
@@ -150,7 +154,8 @@ private fun MonthSpectrum(
                         val tint = when {
                             avoid -> caution
                             unknown || count == 0 -> muted.copy(alpha = 0.55f)
-                            chosen == month && count != null -> brand
+                            isSelected && isCalendar -> brand
+                            isPeak -> gold
                             else -> success
                         }
                         val name = strings.shortMonthName(month)
@@ -164,11 +169,20 @@ private fun MonthSpectrum(
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
                                 count?.let {
-                                    Text(strings.integer(it.toLong()), Modifier.testTag("experience-calendar-count-$month"),
-                                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
-                                        color = if (month == chosen) MaterialTheme.colorScheme.onPrimaryContainer else tint)
+                                    Text(
+                                        strings.integer(it.toLong()),
+                                        Modifier.testTag("experience-calendar-count-$month"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (isSelected || isPeak) FontWeight.Bold else FontWeight.SemiBold,
+                                        color = when {
+                                            isSelected -> scheme.onSurface
+                                            isPeak -> gold
+                                            it == 0 -> muted.copy(alpha = 0.55f)
+                                            else -> success
+                                        },
+                                    )
                                 }
-                                Canvas(Modifier.fillMaxWidth().height(if (interactive && counts != null) 32.dp else if (interactive) 26.dp else 40.dp)) {
+                                Canvas(Modifier.fillMaxWidth().height(if (interactive && isCalendar) 26.dp else if (interactive) 26.dp else 40.dp)) {
                                     val baseline = size.height - 1.dp.toPx()
                                     val width = minOf(size.width * 0.72f, 26.dp.toPx())
                                     val x = (size.width - width) / 2f
@@ -177,17 +191,46 @@ private fun MonthSpectrum(
                                     if (!interactive) {
                                         drawLine(muted.copy(alpha = 0.14f), Offset(0f, baseline * 0.5f), Offset(size.width, baseline * 0.5f), 0.8.dp.toPx())
                                     }
-                                    drawLine(muted.copy(alpha = 0.24f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
+                                    drawLine(muted.copy(alpha = if (isSelected && isCalendar) 0.36f else 0.24f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
                                     if (h > 0f && width > 0f) {
                                         val radius = CornerRadius(minOf(h / 2, 4.dp.toPx()))
-                                        if (!unknown && (recommended || avoid || (count ?: 0) > 0)) {
-                                            val halo = 2.dp.toPx()
-                                            drawRoundRect(tint.copy(alpha = .14f), Offset((x - halo).coerceAtLeast(0f), (top - halo).coerceAtLeast(0f)),
-                                                Size((width + 2 * halo).coerceAtMost(size.width), baseline - (top - halo).coerceAtLeast(0f)), CornerRadius(5.dp.toPx()))
+                                        val barBase = when {
+                                            isCalendar && !isSelected && isPeak -> success
+                                            else -> tint
                                         }
-                                        val light = if (unknown) tint else lerp(tint, Color.White, .32f)
-                                        drawRoundRect(Brush.verticalGradient(listOf(light, tint, tint.copy(alpha = 0.48f)), top, baseline),
-                                            Offset(x, top), Size(width, h), radius)
+                                        val intensity = if (isCalendar && !isSelected && !isPeak) 0.42f + 0.58f * fraction else 1f
+                                        if (!unknown && (recommended || avoid || (count ?: 0) > 0)) {
+                                            val halo = if (isSelected && isCalendar) 3.dp.toPx() else 2.dp.toPx()
+                                            val haloAlpha = if (isSelected && isCalendar) 0.26f else 0.14f * intensity
+                                            drawRoundRect(
+                                                barBase.copy(alpha = haloAlpha),
+                                                Offset((x - halo).coerceAtLeast(0f), (top - halo).coerceAtLeast(0f)),
+                                                Size((width + 2 * halo).coerceAtMost(size.width), baseline - (top - halo).coerceAtLeast(0f)),
+                                                CornerRadius(5.dp.toPx()),
+                                            )
+                                        }
+                                        val light = when {
+                                            unknown -> barBase
+                                            isCalendar && !isSelected && isPeak -> lerp(gold, Color.White, 0.30f)
+                                            else -> lerp(barBase, Color.White, 0.32f * intensity)
+                                        }
+                                        val mid = barBase.copy(alpha = intensity)
+                                        val bottom = barBase.copy(alpha = 0.44f * intensity)
+                                        drawRoundRect(
+                                            Brush.verticalGradient(listOf(light, mid, bottom), top, baseline),
+                                            Offset(x, top),
+                                            Size(width, h),
+                                            radius,
+                                        )
+                                        if (isCalendar && !isSelected && isPeak && h > 4.dp.toPx()) {
+                                            drawLine(
+                                                lerp(gold, Color.White, 0.4f),
+                                                Offset(x + 2.dp.toPx(), top + 1.5.dp.toPx()),
+                                                Offset(x + width - 2.dp.toPx(), top + 1.5.dp.toPx()),
+                                                1.8.dp.toPx(),
+                                                cap = StrokeCap.Round,
+                                            )
+                                        }
                                         if (avoid) clipRect(x, top, x + width, baseline) {
                                             var at = top
                                             while (at < baseline + width) {
@@ -197,23 +240,41 @@ private fun MonthSpectrum(
                                         }
                                     }
                                 }
-                                Text(if (!interactive && columns == 12 && effectiveWidth < 440f) name.take(1).uppercase() else name,
-                                    textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (month == chosen || month == currentMonth) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (month == chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    if (!interactive && columns == 12 && effectiveWidth < 440f) name.take(1).uppercase() else name,
+                                    textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected || month == currentMonth || isPeak) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) scheme.onSurface else muted,
+                                )
                                 if (currentMonth != null) {
                                     Box(Modifier.size(4.dp).background(if (month == currentMonth) brand else Color.Transparent, CircleShape))
                                 }
                             }
                         }
                         if (onSelect != null) {
-                            Surface(selected = month == chosen, onClick = { onSelect(month) },
+                            val tileBg = when {
+                                isSelected && isCalendar -> lerp(scheme.surfaceContainerHigh, brand, 0.20f)
+                                isSelected -> scheme.primaryContainer
+                                isPeak -> lerp(scheme.surfaceContainer, gold, 0.06f)
+                                else -> scheme.surfaceContainer
+                            }
+                            val tileBorder = when {
+                                isSelected -> androidx.compose.foundation.BorderStroke(1.5.dp, brand)
+                                isPeak -> androidx.compose.foundation.BorderStroke(0.8.dp, gold.copy(alpha = 0.35f))
+                                isCalendar -> androidx.compose.foundation.BorderStroke(0.75.dp, scheme.outlineVariant.copy(alpha = 0.22f))
+                                else -> null
+                            }
+                            Surface(
+                                selected = isSelected,
+                                onClick = { onSelect(month) },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     .semantics { contentDescription = description }.testTag("experience-month-$month"),
-                                color = if (month == chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                color = tileBg,
                                 shape = RoundedCornerShape(12.dp),
-                                border = if (month == chosen) androidx.compose.foundation.BorderStroke(1.dp, brand) else null,
-                                content = content)
+                                border = tileBorder,
+                                content = content,
+                            )
                         } else {
                             Box(Modifier.weight(1f).semantics { contentDescription = description }.testTag("experience-season-month-$month")) { content() }
                         }
@@ -224,31 +285,109 @@ private fun MonthSpectrum(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MonthLegend(showCurrent: Boolean, showUnknown: Boolean) {
+internal fun ExperienceCalendarMonthChart(
+    counts: List<Int>,
+    selected: Int,
+    currentMonth: Int? = null,
+    headerAction: (@Composable () -> Unit)? = null,
+    onSelect: (Int) -> Unit,
+) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
-    if (!showCurrent && !showUnknown) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        if (showCurrent) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).background(scheme.primary, CircleShape))
-            Text(strings.text(UiTextExperience.CURRENT_MONTH), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-        }
-        if (showUnknown) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp, 3.dp).background(scheme.onSurfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
-            Text(strings.text(UiTextExperience.SEASON_UNRATED), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-        }
-    }
-}
+    val brand = scheme.primary
+    val success = TripventorySemanticColors.success
+    val gold = TripventorySemanticColors.achievement
+    val maximum = counts.maxOrNull()?.coerceAtLeast(1) ?: 1
 
-@Composable
-internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, currentMonth: Int? = null, onSelect: (Int) -> Unit) {
-    val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth().testTag("experience-calendar-month-chart"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextExperience.CALENDAR_COUNTS), style = MaterialTheme.typography.titleSmall)
-        MonthSpectrum(null, counts, selected, currentMonth, onSelect)
-        MonthLegend(currentMonth != null, false)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(StatIcons.CalendarMonth, null, Modifier.size(16.dp), tint = brand)
+                Text(
+                    strings.text(UiTextExperience.CALENDAR_COUNTS),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            headerAction?.invoke()
+        }
+        if (counts.size == 12 && counts.any { it > 0 }) {
+            Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+                val padX = 8.dp.toPx()
+                val usableW = (size.width - 2f * padX).coerceAtLeast(1f)
+                val baseY = size.height - 3.dp.toPx()
+                val topY = 5.dp.toPx()
+                val amp = (baseY - topY).coerceAtLeast(1f)
+                val points = counts.mapIndexed { idx, value ->
+                    val x = padX + usableW * (idx / 11f)
+                    val y = baseY - (value.toFloat() / maximum) * amp
+                    Offset(x, y)
+                }
+                val wavePath = Path().apply {
+                    moveTo(points.first().x, points.first().y)
+                    for (i in 0 until points.lastIndex) {
+                        val p0 = points[i]
+                        val p1 = points[i + 1]
+                        val cx = (p0.x + p1.x) / 2f
+                        cubicTo(cx, p0.y, cx, p1.y, p1.x, p1.y)
+                    }
+                }
+                val areaPath = Path().apply {
+                    addPath(wavePath)
+                    lineTo(points.last().x, baseY)
+                    lineTo(points.first().x, baseY)
+                    close()
+                }
+                drawLine(scheme.outlineVariant.copy(alpha = 0.28f), Offset(padX, baseY), Offset(padX + usableW, baseY), 1.dp.toPx())
+                drawPath(
+                    areaPath,
+                    Brush.verticalGradient(
+                        listOf(success.copy(alpha = 0.24f), brand.copy(alpha = 0.08f), Color.Transparent),
+                        startY = topY,
+                        endY = baseY,
+                    ),
+                )
+                drawPath(
+                    wavePath,
+                    success.copy(alpha = 0.22f),
+                    style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+                drawPath(
+                    wavePath,
+                    Brush.horizontalGradient(listOf(success.copy(alpha = 0.72f), gold, success, brand.copy(alpha = 0.85f))),
+                    style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+                // Gold crest sparks on the year's peak month(s).
+                counts.forEachIndexed { idx, value ->
+                    if (value == maximum && value > 0 && idx + 1 != selected) {
+                        val pt = points[idx]
+                        drawCircle(gold.copy(alpha = 0.32f), 5.dp.toPx(), pt)
+                        drawCircle(lerp(gold, Color.White, 0.35f), 2.2.dp.toPx(), pt)
+                    }
+                }
+                // Luminous beacon for the selected month.
+                val selIdx = (selected - 1).coerceIn(0, 11)
+                val selPt = points[selIdx]
+                drawLine(brand.copy(alpha = 0.50f), selPt, Offset(selPt.x, baseY), 1.2.dp.toPx())
+                drawCircle(
+                    Brush.radialGradient(listOf(brand.copy(alpha = 0.52f), Color.Transparent), center = selPt, radius = 9.dp.toPx()),
+                    radius = 9.dp.toPx(),
+                    center = selPt,
+                )
+                drawCircle(brand, 4.dp.toPx(), selPt, style = Stroke(1.5.dp.toPx()))
+                drawCircle(lerp(brand, scheme.onSurface, 0.65f), 1.9.dp.toPx(), selPt)
+            }
+        }
+        MonthSpectrum(null, counts, selected, null, onSelect)
     }
 }
 

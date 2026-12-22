@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -48,6 +49,7 @@ import io.tripventory.shared.api.ExperienceReliability
 import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.VisitTimeOfDay
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 
 private val daypartAnchors = listOf(0.04f, 0.24f, 0.44f, 0.64f, 0.80f, 0.96f)
@@ -86,8 +88,16 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
     val selectedPhase = phaseIndex(timing)
     val wayfinderT = daypartWayfinderPosition(timing)
     val isOpening = timing == VisitTimeOfDay.OPENING
+    val isSunrise = isOpening || timing == VisitTimeOfDay.DAWN
     val allDay = timing == VisitTimeOfDay.ANY
-    val beacon = if (timing == VisitTimeOfDay.GOLDEN_HOUR || timing == VisitTimeOfDay.MIDDAY) gold else primary
+    val sunriseCore = Color(0xFFFFF4DC)
+    val sunriseGold = Color(0xFFF3B562)
+    val sunriseWarm = Color(0xFFE88D5A)
+    val beacon = when (timing) {
+        VisitTimeOfDay.OPENING, VisitTimeOfDay.DAWN -> sunriseGold
+        VisitTimeOfDay.GOLDEN_HOUR, VisitTimeOfDay.MIDDAY -> gold
+        else -> primary
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("experience-daypart-chart"),
@@ -117,26 +127,69 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         if (!allDay) {
-                            // Luminous beacon matching the solar arc marker, without implying a fixed clock hour.
+                            // Miniature rising sun for OPENING/DAWN; luminous beacon for other phases.
                             Canvas(Modifier.size(16.dp).testTag("experience-daypart-pointer")) {
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        listOf(beacon.copy(alpha = 0.42f), Color.Transparent),
+                                if (isSunrise) {
+                                    val horizonY = size.height * 0.72f
+                                    val sunCenter = Offset(center.x, horizonY)
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            listOf(sunriseGold.copy(alpha = 0.45f), Color.Transparent),
+                                            center = sunCenter,
+                                            radius = size.minDimension * 0.52f,
+                                        ),
+                                        radius = size.minDimension * 0.52f,
+                                        center = sunCenter,
+                                    )
+                                    clipRect(bottom = horizonY) {
+                                        val rayAngles = listOf(-155.0, -122.0, -90.0, -58.0, -25.0)
+                                        val innerR = 4.2.dp.toPx()
+                                        val outerR = 6.8.dp.toPx()
+                                        rayAngles.forEach { deg ->
+                                            val rad = deg * (PI / 180.0)
+                                            val sx = sunCenter.x + (cos(rad) * innerR).toFloat()
+                                            val sy = sunCenter.y + (sin(rad) * innerR).toFloat()
+                                            val ex = sunCenter.x + (cos(rad) * outerR).toFloat()
+                                            val ey = sunCenter.y + (sin(rad) * outerR).toFloat()
+                                            drawLine(
+                                                sunriseGold,
+                                                Offset(sx, sy),
+                                                Offset(ex, ey),
+                                                1.1.dp.toPx(),
+                                                cap = StrokeCap.Round,
+                                            )
+                                        }
+                                        drawCircle(sunriseGold, 3.2.dp.toPx(), sunCenter)
+                                        drawCircle(sunriseCore, 1.8.dp.toPx(), sunCenter)
+                                    }
+                                    val halfW = size.width * 0.41f
+                                    drawLine(
+                                        sunriseGold.copy(alpha = 0.85f),
+                                        Offset(center.x - halfW, horizonY),
+                                        Offset(center.x + halfW, horizonY),
+                                        1.2.dp.toPx(),
+                                        cap = StrokeCap.Round,
+                                    )
+                                } else {
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            listOf(beacon.copy(alpha = 0.42f), Color.Transparent),
+                                            center = center,
+                                            radius = size.minDimension / 2f,
+                                        ),
+                                    )
+                                    drawCircle(
+                                        color = beacon.copy(alpha = 0.78f),
+                                        radius = 4.6.dp.toPx(),
                                         center = center,
-                                        radius = size.minDimension / 2f,
-                                    ),
-                                )
-                                drawCircle(
-                                    color = beacon.copy(alpha = 0.78f),
-                                    radius = 4.6.dp.toPx(),
-                                    center = center,
-                                    style = Stroke(1.5.dp.toPx()),
-                                )
-                                drawCircle(
-                                    color = lerp(beacon, scheme.onSurface, 0.45f),
-                                    radius = 2.2.dp.toPx(),
-                                    center = center,
-                                )
+                                        style = Stroke(1.5.dp.toPx()),
+                                    )
+                                    drawCircle(
+                                        color = lerp(beacon, scheme.onSurface, 0.45f),
+                                        radius = 2.2.dp.toPx(),
+                                        center = center,
+                                    )
+                                }
                             }
                         }
                         Text(
@@ -210,23 +263,134 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                                 drawPath(arc, primary.copy(alpha = 0.20f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
                                 drawPath(arc, primary, style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round))
                             }
-                            if (isOpening) {
-                                val openingBand = Path().apply {
-                                    val startT = 0.10f
-                                    val endT = 0.24f
-                                    moveTo(pointAt(startT).x, pointAt(startT).y)
-                                    for (i in 1..16) {
-                                        val t = startT + (endT - startT) * (i / 16f)
-                                        pointAt(t).let { lineTo(it.x, it.y) }
+                            if (wayfinderT != null && isSunrise) {
+                                val point = pointAt(wayfinderT)
+                                clipRect(bottom = base + 1.dp.toPx()) {
+                                    // Dawn horizon atmospheric bloom.
+                                    val bloomR = 48.dp.toPx()
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            listOf(
+                                                sunriseWarm.copy(alpha = 0.36f),
+                                                sunriseGold.copy(alpha = 0.18f),
+                                                Color.Transparent,
+                                            ),
+                                            center = Offset(point.x, base),
+                                            radius = bloomR,
+                                        ),
+                                        radius = bloomR,
+                                        center = Offset(point.x, base),
+                                    )
+                                    // Illuminated ascending sunrise arc segment.
+                                    val startT = if (isOpening) 0.02f else 0.0f
+                                    val endT = if (isOpening) 0.28f else 0.14f
+                                    val riseBand = Path().apply {
+                                        moveTo(pointAt(startT).x, pointAt(startT).y)
+                                        for (i in 1..20) {
+                                            val t = startT + (endT - startT) * (i / 20f)
+                                            pointAt(t).let { lineTo(it.x, it.y) }
+                                        }
                                     }
+                                    drawPath(
+                                        riseBand,
+                                        sunriseGold.copy(alpha = 0.28f),
+                                        style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round),
+                                    )
+                                    drawPath(
+                                        riseBand,
+                                        Brush.horizontalGradient(
+                                            listOf(sunriseWarm, sunriseGold, gold),
+                                            startX = pointAt(startT).x,
+                                            endX = pointAt(endT).x,
+                                        ),
+                                        style = Stroke(width = 3.4.dp.toPx(), cap = StrokeCap.Round),
+                                    )
+                                    // Subtle vertical dawn shimmer to the horizon.
+                                    drawLine(sunriseGold.copy(alpha = 0.42f), point, Offset(point.x, base), 1.dp.toPx())
+                                    // Gossamer tapered sunburst rays fanning upward.
+                                    val rayAngles = listOf(-165f, -146f, -127f, -108f, -90f, -72f, -53f, -34f, -15f)
+                                    val rayStartR = 8.5.dp.toPx()
+                                    rayAngles.forEachIndexed { idx, deg ->
+                                        val rad = deg * (PI / 180.0)
+                                        val rayEndR = if (idx % 2 == 0) 22.dp.toPx() else 15.dp.toPx()
+                                        val start = Offset(
+                                            point.x + (cos(rad) * rayStartR).toFloat(),
+                                            point.y + (sin(rad) * rayStartR).toFloat(),
+                                        )
+                                        val end = Offset(
+                                            point.x + (cos(rad) * rayEndR).toFloat(),
+                                            point.y + (sin(rad) * rayEndR).toFloat(),
+                                        )
+                                        drawLine(
+                                            brush = Brush.linearGradient(
+                                                colors = listOf(
+                                                    sunriseCore.copy(alpha = 0.65f),
+                                                    sunriseGold.copy(alpha = 0.24f),
+                                                    Color.Transparent,
+                                                ),
+                                                start = start,
+                                                end = end,
+                                            ),
+                                            start = start,
+                                            end = end,
+                                            strokeWidth = if (idx % 2 == 0) 1.25.dp.toPx() else 0.95.dp.toPx(),
+                                            cap = StrokeCap.Round,
+                                        )
+                                    }
+                                    // Radiant rising sun disc & incandescent rim.
+                                    val coronaR = 19.dp.toPx()
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            listOf(sunriseGold.copy(alpha = 0.56f), Color.Transparent),
+                                            center = point,
+                                            radius = coronaR,
+                                        ),
+                                        radius = coronaR,
+                                        center = point,
+                                    )
+                                    val orbR = 6.8.dp.toPx()
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            listOf(sunriseCore, sunriseGold, sunriseWarm.copy(alpha = 0.92f)),
+                                            center = point,
+                                            radius = orbR,
+                                        ),
+                                        radius = orbR,
+                                        center = point,
+                                    )
+                                    drawCircle(
+                                        color = sunriseCore.copy(alpha = 0.85f),
+                                        radius = orbR,
+                                        center = point,
+                                        style = Stroke(1.dp.toPx()),
+                                    )
                                 }
-                                drawPath(openingBand, beacon.copy(alpha = 0.26f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
-                                drawPath(openingBand, beacon, style = Stroke(width = 3.4.dp.toPx(), cap = StrokeCap.Round))
+                                // Warm horizon reflection gleam right on the baseline.
+                                val gleamHalf = 18.dp.toPx()
+                                val gleamStart = (point.x - gleamHalf).coerceAtLeast(pad)
+                                val gleamEnd = (point.x + gleamHalf).coerceAtMost(pad + span)
+                                drawLine(
+                                    brush = Brush.horizontalGradient(
+                                        listOf(
+                                            Color.Transparent,
+                                            sunriseGold.copy(alpha = 0.85f),
+                                            sunriseCore,
+                                            sunriseGold.copy(alpha = 0.85f),
+                                            Color.Transparent,
+                                        ),
+                                        startX = gleamStart,
+                                        endX = gleamEnd,
+                                    ),
+                                    start = Offset(gleamStart, base),
+                                    end = Offset(gleamEnd, base),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
                             }
                             daypartAnchors.forEach { t ->
                                 drawCircle(if (allDay) primary else muted.copy(alpha = 0.6f), 2.dp.toPx(), pointAt(t))
                             }
-                            if (wayfinderT != null) {
+                            if (wayfinderT != null && !isSunrise) {
                                 val point = pointAt(wayfinderT)
                                 drawLine(beacon.copy(alpha = 0.64f), point, Offset(point.x, base), 1.2.dp.toPx())
                                 val radius = 17.dp.toPx()
