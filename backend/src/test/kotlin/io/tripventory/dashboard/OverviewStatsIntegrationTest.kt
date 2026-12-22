@@ -196,6 +196,34 @@ class OverviewStatsIntegrationTest {
         assertTrue(disabled.countries.isEmpty())
     }
 
+    @Test
+    fun `Overview keeps the country denominator with no visible visits`() {
+        val empty = stats.stats(userId, "UTC", null, "en")
+        assertTrue(empty.totalCountries > 0)
+        assertEquals(0, empty.visitedCountries)
+        assertTrue(empty.countries.isEmpty())
+        assertEquals(0.0, empty.worldPercent)
+
+        val untouchedYear = stats.stats(userId, "UTC", 2018, "en")
+        assertEquals(empty.totalCountries, untouchedYear.totalCountries)
+        assertTrue(untouchedYear.countries.isEmpty())
+
+        fly("KRK", "CDG", "2019-05-01T08:00", "2019-05-01T10:30", "LO331")
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.any { it.isoAlpha2 == "FR" })
+
+        val categories = setOf("UK_CONSTITUENT_COUNTRY")
+        val catalogue = countryCatalog.updateIncludedCategories(userId, categories, null, "en")
+        val eligible = catalogue.countries.filter { it.counts(categories) }
+        assertTrue(eligible.any { it.mapKey == "ENGLAND" })
+        assertTrue(eligible.none { it.isoAlpha2 == "FR" })
+
+        val excludedCountry = stats.stats(userId, "UTC", 2019, "en")
+        assertEquals(1, excludedCountry.flights)
+        assertEquals(eligible.size, excludedCountry.totalCountries)
+        assertEquals(0, excludedCountry.visitedCountries)
+        assertTrue(excludedCountry.countries.isEmpty())
+    }
+
     companion object {
         private const val CITY = "Frankfurt"
         private const val COUNTRY_ISO = "DE"
