@@ -69,6 +69,29 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
+    fun `restored cohesive complexes use whole-site identities without orphaned sub-sight points`() {
+        val entries = ApprovedSightScoreSeeds.entries.associateBy { it.subjectId }
+        val retired = OfficialSightScopeAudit.retiredCanonicalIds(UnescoCatalogLoader().curatedLinks)
+        val expected = mapOf(
+            "unesco:949" to "sight:my-son-temple-b5",
+            "unesco:483" to "sight:chichen-itza-kukulcan-temple",
+            "unesco:414" to "sight:teotihuacan-pyramid-of-the-sun",
+            "unesco:786" to "sight:schonbrunn-gloriette",
+            "unesco:95" to "sight:dubrovnik-fort-lovrijenac",
+            "unesco:18" to "sight:lalibela-biete-ghiorgis",
+            "curated:fushimi-inari" to "sight:fushimi-inari-senbon-torii",
+        )
+        for ((wholeSite, oldSubSight) in expected) {
+            assertTrue(wholeSite in entries, "Missing whole-site seed: $wholeSite")
+            assertTrue(oldSubSight !in entries, "Stale sub-sight seed still present: $oldSubSight")
+            assertTrue(oldSubSight !in OfficialSightPoints.bySubjectId, "Orphaned visitor point: $oldSubSight")
+            if (wholeSite.startsWith("unesco:")) {
+                assertTrue(UnescoCatalogLoader.entityId(wholeSite.substringAfter(':')) !in retired)
+            }
+        }
+    }
+
+    @Test
     fun `Plitvice Lakes National Park is the official subject without an orphaned Veliki Slap point`() {
         val entries = ApprovedSightScoreSeeds.entries
         val links = UnescoCatalogLoader().curatedLinks
