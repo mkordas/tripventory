@@ -65,22 +65,22 @@ class ConnectOAuthService(
     )
 
     /** RFC 8414 Authorization Server Metadata. */
-    fun authorizationServerMetadata(): Map<String, Any> {
+    fun authorizationServerMetadata(localAuthorizationHarness: Boolean): Map<String, Any> {
         val issuer = properties.normalizedIssuer()
         return buildMap {
             put("issuer", issuer)
-            put("authorization_endpoint", "$issuer/oauth2/authorize")
+            if (localAuthorizationHarness) put("authorization_endpoint", "$issuer/oauth2/authorize")
             put("token_endpoint", "$issuer/oauth2/token")
             put("revocation_endpoint", "$issuer/oauth2/revoke")
             put("userinfo_endpoint", "$issuer/oauth2/userinfo")
-            if (properties.dcrEnabled) put("registration_endpoint", "$issuer/oauth2/register")
+            if (localAuthorizationHarness && properties.dcrEnabled) put("registration_endpoint", "$issuer/oauth2/register")
             put("scopes_supported", ConnectScope.allSupportedValues())
-            put("response_types_supported", listOf("code"))
-            put("grant_types_supported", listOf("authorization_code", "refresh_token"))
-            put("code_challenge_methods_supported", listOf("S256"))
+            put("response_types_supported", if (localAuthorizationHarness) listOf("code") else emptyList<String>())
+            put("grant_types_supported", if (localAuthorizationHarness) listOf("authorization_code", "refresh_token") else listOf("refresh_token"))
+            if (localAuthorizationHarness) put("code_challenge_methods_supported", listOf("S256"))
             put("token_endpoint_auth_methods_supported", listOf("none", "client_secret_post", "client_secret_basic"))
             put("client_id_metadata_document_supported", false)
-            put("authorization_response_iss_parameter_supported", true)
+            if (localAuthorizationHarness) put("authorization_response_iss_parameter_supported", true)
         }
     }
 

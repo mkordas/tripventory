@@ -43,10 +43,11 @@ class ConnectOAuthController(
     fun authorizationServerMetadata(): ResponseEntity<Map<String, Any>> =
         ResponseEntity.ok()
             .header(HttpHeaders.CACHE_CONTROL, "public, max-age=300")
-            .body(oauthService.authorizationServerMetadata())
+            .body(oauthService.authorizationServerMetadata(localAuthorizationHarness()))
 
     @PostMapping("/oauth2/register", consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun registerClient(@RequestBody body: Map<String, Any?>): ResponseEntity<Map<String, Any?>> {
+        requireLocalAuthorizationHarness()
         @Suppress("UNCHECKED_CAST")
         val redirectUris = (body["redirect_uris"] as? List<*>)?.filterIsInstance<String>().orEmpty()
         val clientName = body["client_name"] as? String
@@ -256,8 +257,10 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(mapOf("error" to ex.error, "error_description" to ex.errorDescription))
 
+    private fun localAuthorizationHarness(): Boolean = environment.activeProfiles.contentEquals(arrayOf("local"))
+
     private fun requireLocalAuthorizationHarness() {
-        if (!environment.matchesProfiles("local")) {
+        if (!localAuthorizationHarness()) {
             throw ConnectOAuthException("authorization_unavailable", "Browser authorization is not available", 404)
         }
     }
