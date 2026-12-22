@@ -241,6 +241,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("mobile")
+    @Tag("touch")
     fun `empty trip editor opens on demand and keeps a started search visible`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
@@ -271,7 +272,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
-        editor.tapComposeInMainList()
+        editor.clickComposeInMainList()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
         for ((query, label) in listOf("Paris" to "^\\+ Paryż", "Frankfurt" to "^\\+ Frankfurt")) {
@@ -280,7 +281,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 Page.GetByRoleOptions().setName(Pattern.compile(label))).clickComposeAndDismiss()
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
-        page.locator("#road-trip-done").tapComposeInMainList()
+        page.locator("#road-trip-done").clickComposeInMainList()
         val route = page.getByText(Pattern.compile("^Paryż → Frankfurt.*$")).first()
         route.waitFor()
         val loaded = page.waitForResponse(
