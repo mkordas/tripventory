@@ -573,6 +573,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
         assertThat(catalogueRow).containsText("UNESCO")
+        // The map and counter had already updated in the regression, while stale
+        // unfiltered rows remained on screen. Require exactly the two matching rows.
+        assertThat(page.locator("#explore-place-list [id^='explore-result-']")).hasCount(2)
         val open = catalogueRow.locator("[id^='explore-place-open-']")
         val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
         open.clickComposeInMainList()
