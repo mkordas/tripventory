@@ -1,6 +1,13 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.collapse
@@ -125,6 +132,7 @@ internal fun AirportPassport(
     data: AirportPassportData?,
     onOpenFlights: ((SavedFlightFilter) -> Unit)?,
     connections: @Composable () -> Unit,
+    boardContent: @Composable () -> Unit,
     extraDetails: @Composable () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -159,10 +167,17 @@ internal fun AirportPassport(
                         AirportPassportStrip(profile, weather, hasClock)
                     }
                 }
-                AirportPassportDetails(profile, data?.airport, strings) {
-                    extraDetails()
-                    airportPassportWeatherLine(weather, strings)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().testTag("airport-drawers"),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainer
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        AirportPassportDetails(profile, data?.airport, weather, strings, extraDetails)
+                        if (profile.flightBoard != null) {
+                            HorizontalDivider()
+                            boardContent()
+                        }
                     }
                 }
                 if (!wide && profile.flightBoard == null) connections()
@@ -190,7 +205,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
         val header: @Composable (Modifier, HoldCopyFeedback?) -> Unit = { codeAction, copied ->
             Column(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(accent.copy(alpha = 0.34f), MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)))
+                    Brush.linearGradient(listOf(accent.copy(alpha = 0.18f), MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)))
                 ).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -265,6 +280,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
 @Composable
 private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((SavedFlightFilter) -> Unit)?) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     val counters = data?.facts?.counters ?: return
     val iata = data.airport.iataCode
     val visits = listOfNotNull(
@@ -289,7 +305,13 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
     )
     if (visits.isEmpty()) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport-visits")) {
-        val columns = if (maxWidth.value / LocalDensity.current.fontScale >= 300f) 2 else 1
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns = when {
+            effectiveWidth >= 600f -> minOf(4, visits.size)
+            effectiveWidth >= 272f -> 2
+            else -> 1
+        }
+        val total = visits.sumOf { it.count.toLong() }
         val tileWidth = (maxWidth - 12.dp * (columns - 1).toFloat()) / columns.toFloat()
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_VISITS), style = MaterialTheme.typography.titleMedium)
@@ -308,7 +330,10 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 visits.forEach { visit ->
                     val action = if (visit.filter != null && onOpenFlights != null) {
-                        Modifier.clickable(role = Role.Button) { onOpenFlights(visit.filter) }
+                        Modifier.clickable(role = Role.Button) {
+                            focus.clearFocus(force = true)
+                            onOpenFlights(visit.filter)
+                        }
                     } else Modifier
                     Column(
                         Modifier.width(tileWidth).testTag("airport-passport-visit-${visit.key}").then(action)
@@ -317,13 +342,14 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(visit.count.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             val glyph = when (visit.key) {
-                                "takeoff" -> "↗"
-                                "stay" -> "↘"
-                                "transit" -> "⇄"
-                                else -> "◎"
+                                "takeoff" -> StatIcons.FlightTakeoff
+                                "stay" -> StatIcons.FlightLand
+                                "transit" -> StatIcons.Repeat
+                                else -> StatIcons.Place
                             }
-                            Text(glyph, Modifier.clearAndSetSemantics {}, color = MaterialTheme.colorScheme.primary)
+                            Icon(glyph, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                         }
+                        AirportMeter(visit.count.toFloat() / total.toFloat())
                         Text(visit.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -346,7 +372,7 @@ private fun PassportFlightPath(modifier: Modifier) {
             ))
             drawCircle(ink, 3.dp.toPx(), Offset(4.dp.toPx(), size.height * 0.75f))
         }
-        Text("✈︎", Modifier.align(Alignment.TopEnd).rotate(-24f), color = ink, style = MaterialTheme.typography.headlineSmall)
+        Icon(TripventoryIcons.Flight, null, Modifier.align(Alignment.TopEnd).size(24.dp).rotate(60f), tint = ink)
     }
 }
 
@@ -358,14 +384,22 @@ private fun AirportPassportStrip(profile: AirportProfileDto, weather: AirportWea
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport-strip")) {
         val forecast: @Composable () -> Unit = {
             if (weather != null) {
-                Column(Modifier.testTag("airport-passport-weather")) {
-                    Text("${weather.temperatureC.toInt()}°C", style = MaterialTheme.typography.headlineSmall)
-                    Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.testTag("airport-passport-weather"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    WeatherIllustration(weather.conditionKey, weather.isDay, iconSize = 32.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text("${weather.temperatureC.toInt()}°C", style = MaterialTheme.typography.headlineSmall)
+                        Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
         val clock: @Composable () -> Unit = {
-            if (hasClock) AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
+            if (hasClock) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(TripventoryIcons.Schedule, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                    AirportLocalTimeLine(airport.geoEntityId, airport.timeZoneId, strings)
+                }
+            }
         }
         if (hasClock && weather != null && airportPassportStripInline(maxWidth.value, LocalDensity.current.fontScale)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -382,73 +416,150 @@ private fun AirportPassportStrip(profile: AirportProfileDto, weather: AirportWea
 }
 
 @Composable
-private fun AirportPassportDetails(profile: AirportProfileDto, snapshot: AirportSnapshotEntryDto?, strings: UiStrings, extraDetails: (@Composable () -> Unit)?) {
+internal fun AirportMeter(fraction: Float) {
+    val ink = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f)
+    Canvas(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(4.dp)) {
+        drawRect(track)
+        drawRect(ink, size = size.copy(width = size.width * fraction.coerceIn(0f, 1f)))
+    }
+}
+
+@Composable
+private fun AirportFact(icon: ImageVector, label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        content()
+    }
+}
+
+@Composable
+private fun AirportPassportDetails(
+    profile: AirportProfileDto,
+    snapshot: AirportSnapshotEntryDto?,
+    weather: AirportWeather?,
+    strings: UiStrings,
+    extraDetails: @Composable () -> Unit
+) {
     var showDetails by remember(profile.airport.geoEntityId) { mutableStateOf(false) }
     val airport = profile.airport
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth().testTag("airport-passport-details")
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AirportDisclosure(strings.text(UiTextSightAchievements.DETAILS), "airport-passport-details-toggle", showDetails) {
-                showDetails = it
-            }
-            if (showDetails) {
-                Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    snapshot?.let { entry ->
-                        AirportRarityBadge(entry)
-                        val reason = entry.displayRarity().explanation
-                        if (reason != null && reason.name.isEstimatedRarityExplanation()) {
-                            profile.enplanements?.takeIf { profile.passengerStatistics == null }?.let { figure ->
-                                val estimate = AirportRarityV2.estimatedPassengers(figure.boardings)
-                                val multiplier = AirportRarityV2.ESTIMATED_PASSENGERS_PER_ENPLANEMENT
-                                val formula = "${figure.year} · ${figure.boardings} × $multiplier ≈ $estimate"
-                                val source = figure.sourceUrl?.takeIf { it.startsWith("https://www.faa.gov/") }
-                                val tag = Modifier.testTag("airport-estimate-figures-${entry.iataCode}")
-                                if (source != null) {
-                                    val handler = androidx.compose.ui.platform.LocalUriHandler.current
-                                    TextButton(modifier = tag, onClick = { runCatching { handler.openUri(source) } }) {
-                                        Text("FAA · $formula ↗")
-                                    }
-                                } else {
-                                    Text(formula, modifier = tag, style = MaterialTheme.typography.bodyMedium)
-                                }
+    Column(Modifier.fillMaxWidth().testTag("airport-passport-details")) {
+        AirportDisclosure(strings.text(UiTextSightAchievements.DETAILS), "airport-passport-details-toggle", showDetails, StatIcons.Info) {
+            showDetails = it
+        }
+        if (!showDetails) return@Column
+        HorizontalDivider()
+        val traffic: @Composable () -> Unit = {
+            snapshot?.let { entry ->
+                AirportRarityBadge(entry)
+                val reason = entry.displayRarity().explanation
+                if (reason != null && reason.name.isEstimatedRarityExplanation()) {
+                    profile.enplanements?.takeIf { profile.passengerStatistics == null }?.let { figure ->
+                        val estimate = AirportRarityV2.estimatedPassengers(figure.boardings)
+                        val multiplier = AirportRarityV2.ESTIMATED_PASSENGERS_PER_ENPLANEMENT
+                        val formula = "${figure.year} · ${figure.boardings} × $multiplier ≈ $estimate"
+                        val source = figure.sourceUrl?.takeIf { it.startsWith("https://www.faa.gov/") }
+                        val tag = Modifier.testTag("airport-estimate-figures-${entry.iataCode}")
+                        if (source != null) {
+                            val handler = androidx.compose.ui.platform.LocalUriHandler.current
+                            TextButton(modifier = tag, onClick = { runCatching { handler.openUri(source) } }) {
+                                Text("FAA · $formula")
                             }
-                            Text(
-                                strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + reason.name),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.testTag("airport-rarity-explanation-${entry.iataCode}")
-                            )
+                        } else {
+                            Text(formula, modifier = tag, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    extraDetails?.invoke()
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    airport.timeZoneId?.let {
-                        Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_ZONE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(it, style = MaterialTheme.typography.bodyMedium)
-                        AirportLocalTimeLine(airport.geoEntityId, it, strings, detailed = true)
-                    }
-                    Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_STATUS), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(
-                        localizedAirportLifecycleStatus(strings, airport.lifecycleStatus),
+                        strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + reason.name),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        modifier = Modifier.testTag("airport-rarity-explanation-${entry.iataCode}")
                     )
-                    if (airport.latitude != null && airport.longitude != null) {
-                        Text(
-                            strings.text(UiTextEntity.COORDINATES, strings.decimal(airport.latitude!!, 4), strings.decimal(airport.longitude!!, 4)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            strings.text(UiTextAviation.AIRPORT_WEATHER_PRIVACY),
-                            modifier = Modifier.testTag("airport-passport-weather-privacy"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
+            }
+            extraDetails()
+        }
+        val conditions: @Composable () -> Unit = {
+            if (weather != null) {
+                AirportPair(
+                    first = { WindReading(weather, strings, Modifier.fillMaxWidth(), showGusts = true) },
+                    second = {
+                        weather.humidityPercent?.let { humidity ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                HumidityIllustration()
+                                Column(Modifier.weight(1f)) {
+                                    Text(strings.text(UiTextAviation.AIRPORT_WEATHER_HUMIDITY), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${strings.decimal(humidity, 0)}%", Modifier.testTag("airport-weather-humidity"), style = MaterialTheme.typography.titleLarge)
+                                    AirportMeter(humidity.toFloat() / 100f)
+                                }
+                            }
+                        }
+                    },
+                    hasSecond = weather.humidityPercent != null
+                )
+            }
+            AirportPair(
+                first = {
+                    AirportFact(TripventoryIcons.Flight, strings.text(UiTextAviation.AIRPORT_PASSPORT_STATUS)) {
+                        Text(localizedAirportLifecycleStatus(strings, airport.lifecycleStatus), style = MaterialTheme.typography.titleMedium)
+                    }
+                },
+                second = {
+                    airport.timeZoneId?.let { zone ->
+                        AirportFact(StatIcons.Public, strings.text(UiTextAviation.AIRPORT_PASSPORT_ZONE)) {
+                            Text(zone, style = MaterialTheme.typography.titleMedium)
+                            AirportLocalTimeLine(airport.geoEntityId, zone, strings, detailed = true)
+                        }
+                    }
+                },
+                hasSecond = airport.timeZoneId != null
+            )
+            if (airport.latitude != null && airport.longitude != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(StatIcons.Place, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextEntity.COORDINATES, strings.decimal(airport.latitude!!, 4), strings.decimal(airport.longitude!!, 4)),
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(StatIcons.Shield, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextAviation.AIRPORT_WEATHER_PRIVACY),
+                        modifier = Modifier.testTag("airport-passport-weather-privacy"),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(16.dp)) {
+            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+            if (effectiveWidth >= 600f && (snapshot != null || profile.passengerStatistics != null)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(Modifier.weight(0.42f), verticalArrangement = Arrangement.spacedBy(8.dp)) { traffic() }
+                    Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(16.dp)) { conditions() }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    traffic()
+                    conditions()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AirportPair(first: @Composable () -> Unit, second: @Composable () -> Unit, hasSecond: Boolean) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        if (hasSecond && effectiveWidth >= 284f) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) { first() }
+                Column(Modifier.weight(1f)) { second() }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                first()
+                if (hasSecond) second()
             }
         }
     }
@@ -462,14 +573,23 @@ private data class AirportPassportVisit(
 )
 
 @Composable
-internal fun AirportDisclosure(label: String, tag: String, open: Boolean, onChange: (Boolean) -> Unit) {
-    TextButton(
-        onClick = { onChange(!open) },
-        modifier = Modifier.fillMaxWidth().testTag(tag).semantics {
-            if (open) collapse { onChange(false); true } else expand { onChange(true); true }
-        }
+internal fun AirportDisclosure(
+    label: String, tag: String, open: Boolean, icon: ImageVector, onChange: (Boolean) -> Unit
+) {
+    val focus = LocalFocusManager.current
+    fun toggle() {
+        focus.clearFocus(force = true)
+        onChange(!open)
+    }
+    Row(
+        Modifier.fillMaxWidth().testTag(tag).clickable(role = Role.Button, onClick = ::toggle)
+            .semantics {
+                if (open) collapse { toggle(); true } else expand { toggle(); true }
+            }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
     ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Text(if (open) "−" else "+", style = MaterialTheme.typography.titleLarge)
+        Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(20.dp).rotate(if (open) 180f else 0f))
     }
 }

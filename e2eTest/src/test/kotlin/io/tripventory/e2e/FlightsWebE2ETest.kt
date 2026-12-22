@@ -1526,7 +1526,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val passengers = page.locator("#airport-passenger-statistics")
             passengers.scrollComposeInMainList(verticalInset = 104.0)
             assertThat(passengers).containsText("Annual passengers")
+            page.locator("#airport-passport-details").scrollComposeInMainList(verticalInset = 16.0)
+            val privacy = page.locator("#airport-passport-weather-privacy")
+            val bottomNav = page.locator("#navigation-flights")
+            page.waitForCondition {
+                val foot = privacy.boundingBox() ?: return@waitForCondition false
+                val nav = bottomNav.boundingBox() ?: return@waitForCondition false
+                foot.y >= 0 && foot.y + foot.height <= nav.y - 8
+            }
             captureEvidence("airport-details-phone")
+            for (width in listOf(360, 412)) {
+                page.setViewportSize(width, 844)
+                passengers.scrollComposeInMainList(verticalInset = 104.0)
+                page.waitForCondition {
+                    listOf(passengers, privacy, page.locator("#airport-passport-details-toggle")).all { node ->
+                        val bounds = node.boundingBox() ?: return@all false
+                        bounds.x >= 0 && bounds.width > 0 && bounds.x + bounds.width <= width
+                    }
+                }
+            }
+            page.setViewportSize(390, 844)
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
@@ -1587,6 +1606,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val wide = requireNotNull(page.viewportSize())
             page.setViewportSize(390, 844)
             arrival.scrollComposeInMainList(verticalInset = 104.0)
+            page.locator("#airport-drawers").scrollComposeInMainList(verticalInset = 16.0)
             captureEvidence("airport-board-phone", stable = true)
             page.setViewportSize(wide.width, wide.height)
         }
@@ -1732,12 +1752,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        header.scrollComposeInMainList(verticalInset = 104.0)
+        passport.scrollComposeInMainList(verticalInset = 16.0)
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
             val stripBounds = strip.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null &&
+                headerBounds.y >= 0 && stripBounds.y + stripBounds.height <= 844.0 - 88 &&
                 right.count() == 0 && headerBounds.height / 844.0 <= 0.30 &&
                 visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
                 stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
@@ -1747,7 +1768,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")
         revealBelow(detailsToggle, frame = false)
-        detailsToggle.clickCompose()
+        detailsToggle.clickComposeInMainList()
+        assertThat(details.locator("#airport-weather-humidity")).containsText("84%")
+        assertThat(details.locator("#airport-weather-gusts")).containsText("22 km/h")
         details.getByText("12 km/h", Locator.GetByTextOptions().setExact(false)).waitFor()
         details.getByText("Europe/Warsaw").waitFor()
         details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
