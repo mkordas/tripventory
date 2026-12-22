@@ -36,6 +36,14 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:06:12Z",
       "leaseUntil": "2026-12-22T18:26:12.000Z"
+    },
+    "new:preview-live-reservation-adapter": {
+      "owner": "dot-preview-live-reservation-adapter",
+      "key": "new:preview-live-reservation-adapter",
+      "operation": "Publish independently tested fail-closed controller CAS adapter",
+      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
+      "acquiredAt": "2026-12-22T18:06:43.085Z",
+      "leaseUntil": "2026-12-22T18:26:43.085Z"
     }
   }
 }
