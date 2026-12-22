@@ -9,6 +9,11 @@
       "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
       "acquiredAt": "2026-12-22T19:40:57.328Z",
       "leaseUntil": "2026-12-22T20:00:57.328Z"
+    },
+    "pr:792": {
+      "owner": "dot-merge526-consent-stage",
+      "head": "3458f6e93c636641e62bc854927d0aea2f3571d8",
+      "expiresAt": "2026-12-22T20:01:11.319Z"
     }
   }
 }
