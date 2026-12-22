@@ -18,6 +18,11 @@
       "baseHead": "0cf4985976630aa8bbfba8c1ee19c4cc2b716aa0",
       "acquiredAt": "2026-12-22T22:20:31.626Z",
       "leaseUntil": "2026-12-22T22:40:31.626Z"
+    },
+    "pr:755": {
+      "owner": "merge526_latest",
+      "expected_head": "c5bb35321d19f5b632aaf10a488560fdab0111cf",
+      "expires_at": "2026-12-22T22:35:38.248Z"
     }
   }
 }
