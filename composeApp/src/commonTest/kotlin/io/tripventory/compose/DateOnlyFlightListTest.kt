@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.domain.SavedFlightFilter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -42,6 +43,24 @@ class DateOnlyFlightListTest {
         assertEquals("2021-01", flightHistoryMonth(flight.copy(actualDepartureLocal = "2021-01-01T00:05")))
         assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = null)))
         assertNull(flightHistoryMonth(flight.copy(scheduledDepartureLocal = "2020-13-01")))
+    }
+
+    @Test
+    fun `history projection preserves filter matches and month ordering`() {
+        val early = dto("early", "2020-12-31").toSavedOption()
+        val late = dto("late", "2020-12-31").toSavedOption()
+            .copy(actualDepartureLocal = "2021-01-01T00:05")
+        val undated = late.copy(id = "undated", actualDepartureLocal = null, scheduledDepartureLocal = null)
+        val flights = listOf(early, undated, late)
+        val projection = projectFlightHistory(flights, SavedFlightFilter(country = "Poland")) {
+            if (it == "KRK") "Poland" else null
+        }
+        assertEquals(3, projection.matchingCount)
+        assertEquals(listOf("2021-01", "2020-12", null), projection.monthGroups.map { it.key })
+        assertEquals(listOf("late", "early", "undated"), projection.monthGroups.flatMap { it.value }.map { it.id })
+        val noMatches = projectFlightHistory(flights, SavedFlightFilter(country = "Poland")) { null }
+        assertEquals(0, noMatches.matchingCount)
+        assertTrue(noMatches.monthGroups.isEmpty())
     }
 
     @Test

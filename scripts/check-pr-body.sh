@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Checks PR body formatting and immutable provenance of any new workflow claim.
 #   scripts/check-pr-body.sh <body-file> [<base-ref>] [--head <commit-sha>]
-#   scripts/check-pr-body.sh <body-file> --files <list>   (format-only test fixtures)
+#   printf '%s\n' "$body" | scripts/check-pr-body.sh - --format-only
+#   scripts/check-pr-body.sh <body-file> --files <list>   (legacy format-only test fixtures)
 set -eu
 body="${1:?usage: $0 <body-file> [<base-ref>] [--head <commit-sha>]}"
 shift
+umask 077
+if [ "$body" = "-" ]; then
+  body="$(mktemp "${TMPDIR:-/tmp}/tripventory-pr-body.XXXXXXXX")"
+  trap 'rm -f -- "$body"' EXIT
+  cat >"$body"
+fi
 rc=0
 first="$(grep -m1 -v '^[[:space:]]*\(<!--.*-->\)\?[[:space:]]*$' "$body" || true)"
 if [ "$first" != "## What you can try" ]; then
@@ -14,6 +21,13 @@ fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 if ! python3 "$root/scripts/pr-screenshots.py" field --body "$body" >/dev/null; then
   rc=1
+fi
+if [ "${1:-}" = "--format-only" ]; then
+  [ "$#" = 1 ] || exit 2
+  if [ "$rc" = 0 ]; then
+    echo "PR body format passed; claim provenance not checked."
+  fi
+  exit "$rc"
 fi
 if [ "${1:-}" = "--files" ]; then
   # The format-only fixture mode intentionally does not inspect a repository.

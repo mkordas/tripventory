@@ -9,6 +9,8 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreserveWebpack")
+    .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
 val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
@@ -56,9 +58,11 @@ kotlin {
         wasmJs {
             browser {
                 if (webOnly) {
-                    commonWebpackConfig {
-                        sourceMaps = false
-                        devtool = null
+                    if (!webOnlyPreserveWebpack) {
+                        commonWebpackConfig {
+                            sourceMaps = false
+                            devtool = null
+                        }
                     }
                     testTask {
                         enabled = false
@@ -66,6 +70,10 @@ kotlin {
                 }
             }
             binaries.executable()
+        }
+        // TV-1005: pin the npm `ws` used by Kotlin/Wasm tooling to a patched release (Dependabot #1, #2).
+        rootProject.extensions.configure<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootExtension> {
+            resolution("ws", "8.23.0")
         }
     }
 

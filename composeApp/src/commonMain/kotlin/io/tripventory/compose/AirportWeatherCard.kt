@@ -248,7 +248,7 @@ private fun CurrentCondition(weather: AirportWeather, strings: UiStrings, modifi
 }
 
 @Composable
-private fun WindReading(weather: AirportWeather, strings: UiStrings, modifier: Modifier, showGusts: Boolean) {
+internal fun WindReading(weather: AirportWeather, strings: UiStrings, modifier: Modifier, showGusts: Boolean) {
     val colors = MaterialTheme.colorScheme
     if (showGusts) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -299,7 +299,7 @@ private fun WindIllustration(iconSize: Dp) {
 }
 
 @Composable
-private fun HumidityIllustration() {
+internal fun HumidityIllustration() {
     val color = MaterialTheme.colorScheme.primary
     Canvas(Modifier.size(24.dp)) {
         scale(size.width / 24f, size.height / 24f, pivot = Offset.Zero) {

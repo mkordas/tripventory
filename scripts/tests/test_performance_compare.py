@@ -120,6 +120,19 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([reader, "scripts/wait-ci-experimental.py"]))
 
+    def test_static_readers_and_literal_fixture_test_do_not_select_runtime_benchmarks(self):
+        paths = [
+            "scripts/ci-failures.py",
+            "scripts/tests/test_ci_failures.py",
+            "scripts/tests/test_local_country_fixture_ids.py",
+        ]
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(set(), perf.select_benchmarks([path]))
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/test-unknown.py"]))
+
     def test_protected_main_preview_admission_does_not_select_product_benchmarks(self):
         paths = ["scripts/preview-main-preflight.sh", "scripts/preview-main-admission.sh",
                  "scripts/tests/test_preview_main_admission.py"]

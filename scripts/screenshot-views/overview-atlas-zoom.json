@@ -1,0 +1,12 @@
+{
+  "checkpoints": [
+    ["overview-atlas-before-zoom-wide", "desktop"],
+    ["overview-atlas-after-zoom-wide", "desktop"],
+    ["overview-atlas-before-zoom-phone", "mobile"],
+    ["overview-atlas-after-zoom-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/OverviewAtlasZoomWebE2ETest.kt"
+  ]
+}
