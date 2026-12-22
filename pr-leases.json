@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:742": {
-      "owner": "dot-742-normal-integration",
-      "key": "pr:742",
-      "operation": "Resolve direct conflict with merged phone score-method fix and preserve #742 product/catalogue/backlog",
-      "expectedHead": "4876d69e104369ef94125a8b2e2969f873017eff",
-      "baseHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
-      "acquiredAt": "2026-12-22T21:12:53.066Z",
-      "leaseUntil": "2026-12-22T21:32:53.066Z"
-    },
     "new:private-journey-approved-fixture": {
       "owner": "dot:merge759-exact:private-journey-fixture",
       "key": "new:private-journey-approved-fixture",
