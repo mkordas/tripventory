@@ -5,25 +5,18 @@ import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
-import io.tripventory.backend.TripventoryApplication
-import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 
 /** TV-290: which flights feed Achievements. The local profile provides KRK, FRA and CDG. */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class])
-@ActiveProfiles("local")
-class JdbcFlightAchievementFactsIntegrationTest {
+class JdbcFlightAchievementFactsIntegrationTest : AchievementFlightFactsPostgisTest() {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var facts: JdbcFlightAchievementFacts
@@ -31,6 +24,7 @@ class JdbcFlightAchievementFactsIntegrationTest {
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
     @BeforeEach
+    @AfterEach
     fun resetUser() {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
@@ -62,15 +56,5 @@ class JdbcFlightAchievementFactsIntegrationTest {
         val result = facts.completedFlights(userId).map { it.originAirportId to it.destinationAirportId }.toSet()
 
         assertEquals(setOf(airportId("KRK") to airportId("FRA"), airportId("CDG") to airportId("FRA")), result)
-    }
-
-    companion object {
-        @JvmStatic
-        @DynamicPropertySource
-        fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_achievement_facts_test") }
-            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
-            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
-        }
     }
 }
