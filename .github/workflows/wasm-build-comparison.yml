@@ -1,16 +1,22 @@
 name: Wasm production build comparison
 
 on:
-  # Experimental cold-build changes are not shipped. Run this strict diagnostic
-  # on demand; the normal PR build retains the original invocation on cache miss.
+  # Run this strict diagnostic on demand to compare the original full graph with
+  # the production PR invocation without saving or reusing the bundle cache.
   workflow_dispatch:
     inputs:
+      order:
+        description: "Run both orders across two dispatches before interpreting a speed difference"
+        type: choice
+        options: [original-first, candidate-first]
+        default: original-first
       comparison:
-        description: "Repeat the original build to test reproducibility, or test omitting E2E classes"
+        description: "Repeat the original, prune only standalone E2E compilation, or compare the webOnly task graph"
         type: choice
         options:
           - repeat-original
-          - omit-e2e-classes
+          - skip-e2e-compile
+          - web-only
         default: repeat-original
 
 permissions:
@@ -43,8 +49,10 @@ jobs:
         shell: bash
         env:
           COMPARISON: ${{ inputs.comparison }}
+          ORDER: ${{ inputs.order }}
         run: |
           report="$RUNNER_TEMP/wasm-build-comparison"
+          diagnostics="$RUNNER_TEMP/wasm-byte-diagnostics"
           mkdir -p "$report"
           export YARN_CACHE_FOLDER="$HOME/.gradle/yarn/package-cache"
           dist=composeApp/build/dist/wasmJs/productionExecutable
@@ -53,33 +61,54 @@ jobs:
             echo
             echo "Revision: $(git rev-parse HEAD)"
             echo
-            echo 'Fresh project outputs and disabled Gradle build/configuration caches for both modes. Both use the canonical full Kotlin target graph.'
+            echo 'Fresh project outputs and disabled Gradle task/configuration caches for both modes. External dependencies may warm during the first build.'
             echo "Comparison: $COMPARISON"
-            echo 'Original first; the candidate either repeats the original or omits E2E class compilation. The second benefits from warmed dependencies; timings are directional.'
+            echo 'Reverse the order in a second dispatch on the same revision; timings remain directional until both orders agree.'
             echo
-            echo '| Mode | Gradle wall time (s) | Distribution bytes | Wasm bytes |'
-            echo '|---|---:|---:|---:|'
+            echo '| Mode | Gradle wall time (s) | Wasm SHA-256 | Distribution bytes | Wasm bytes |'
+            echo '|---|---:|---|---:|---:|'
           } >> "$GITHUB_STEP_SUMMARY"
-          for mode in original candidate; do
+          printf 'mode\twall_seconds\twasm_sha256\tdistribution_bytes\twasm_bytes\n' > "$report/measurements.tsv"
+          modes=(original candidate)
+          if [[ "$ORDER" == candidate-first ]]; then modes=(candidate original); fi
+          for mode in "${modes[@]}"; do
             # This is an isolated CI checkout. Retain only external tool/dependency caches.
             rm -rf .gradle .kotlin build backend/build shared/build composeApp/build androidApp/build e2eTest/build
-            tasks=(:backend:bootJar)
-            if [[ "$mode" == original || "$COMPARISON" == repeat-original ]]; then
-              tasks+=(:e2eTest:testClasses)
+            # Match the production CI miss path: testClasses alone does not produce Wasm.
+            tasks=(:backend:bootJar :e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
+            scope=()
+            if [[ "$mode" == candidate && "$COMPARISON" == web-only ]]; then
+              # Align webpack defaults with the original build before comparing bytes.
+              scope+=(-Ptripventory.webOnly=true -Ptripventory.webOnlyPreserveWebpack=true)
+              tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
+            elif [[ "$mode" == candidate && "$COMPARISON" == skip-e2e-compile ]]; then
+              # Isolate test-class compilation without changing any Kotlin target or webpack setting.
+              tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
             fi
-            tasks+=(:composeApp:wasmJsBrowserDistribution)
             SECONDS=0
-            ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace \
-              "${tasks[@]}"
+            ./gradlew --no-daemon --no-build-cache --no-configuration-cache --profile --stacktrace "${scope[@]}" "${tasks[@]}"
             elapsed=$SECONDS
             mkdir -p "$report/$mode"
-            cp -a build/reports/profile/. "$report/$mode/"
+            if [[ -d build/reports/profile ]]; then
+              cp -a build/reports/profile/. "$report/$mode/"
+            fi
             test -s "$dist/index.html"
             test -n "$(find "$dist" -type f -name '*.wasm' -size +0c -print -quit)"
             (cd "$dist" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$report/$mode/manifest.sha256"
+            test -s "$report/$mode/manifest.sha256"
             bytes="$(find "$dist" -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
             wasm_bytes="$(find "$dist" -type f -name '*.wasm' -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')"
-            printf '| %s | %s | %s | %s |\n' "$mode" "$elapsed" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
+            wasm_hashes="$(find "$dist" -type f -name '*.wasm' -print0 | sort -z | xargs -0 sha256sum | awk '{print $1}' | paste -sd, -)"
+            test -n "$wasm_hashes"
+            mkdir -p "$diagnostics/$mode"
+            (cd "$dist" && cp --parents -- composeApp.js "$diagnostics/$mode" &&
+              find . -type f -name '*.wasm' -size +0c -exec cp --parents -- '{}' "$diagnostics/$mode" \;)
+            printf '| %s | %s | %s | %s | %s |\n' \
+              "$mode" "$elapsed" \
+              "$wasm_hashes" "$bytes" "$wasm_bytes" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\t%s\t%s\t%s\t%s\n' \
+              "$mode" "$elapsed" \
+              "$wasm_hashes" "$bytes" "$wasm_bytes" >> "$report/measurements.tsv"
             # Ensure the second invocation uses the identical tracked inputs.
             git diff --exit-code HEAD --
           done
@@ -87,6 +116,7 @@ jobs:
             echo 'All delivered production files are byte-identical.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Production distributions differ; inspect the uploaded manifests before approval.' >> "$GITHUB_STEP_SUMMARY"
+            mv -- "$diagnostics" "$report/differing-output"
             cat "$report/distribution.diff"
             exit 1
           fi
