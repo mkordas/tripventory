@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:745": {
+      "key": "pr:745",
+      "owner": "dot-red-745",
+      "operation": "Resolve backlog conflict and run complete CI",
+      "expectedHead": "e046c2d2b85e09e828f2d0c04365d30aa548cd61",
+      "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
+      "acquiredAt": "2026-12-22T00:01:02.257Z",
+      "leaseUntil": "2026-12-22T00:21:02.257Z"
+    }
+  }
 }
