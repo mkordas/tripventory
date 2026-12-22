@@ -18,15 +18,6 @@
       "baseHead": "b89fda7c12163271307816c3f4ffe9efd209d29c",
       "acquiredAt": "2026-12-22T19:18:55.763Z",
       "leaseUntil": "2026-12-22T19:38:55.763Z"
-    },
-    "pr:817": {
-      "key": "pr:817",
-      "owner": "dot-preview-smoke-exact-association",
-      "operation": "pin exact smoke source association and publisher",
-      "expectedHead": "1b6fa84cf8d19ac210306f6362f43aad16b89400",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:20:21.572Z",
-      "leaseUntil": "2026-12-22T19:40:21.572Z"
     }
   }
 }
