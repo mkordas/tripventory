@@ -9,15 +9,6 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T18:00:32.039Z",
       "leaseUntil": "2026-12-22T18:20:32.040Z"
-    },
-    "new:private-aero-journey": {
-      "owner": "dot-private-aero-journey",
-      "key": "new:private-aero-journey",
-      "operation": "Publish owner-private AeroDataBox launcher",
-      "expectedHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "acquiredAt": "2026-12-22T18:01:57Z",
-      "leaseUntil": "2026-12-22T18:21:57.000Z"
     }
   }
 }
