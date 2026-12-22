@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:579": {
+      "key": "pr:579",
+      "owner": "dot-recovery-0153-579",
+      "operation": "One targeted unstarted iOS job retry",
+      "expectedHead": "e7e3a59aff933e673b4acd46b6941df75c5dc87a",
+      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
+      "acquiredAt": "2026-12-22T00:54:22.209Z",
+      "leaseUntil": "2026-12-22T01:14:22.209Z"
+    }
+  }
 }
