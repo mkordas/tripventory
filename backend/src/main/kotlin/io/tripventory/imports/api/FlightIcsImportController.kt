@@ -1,6 +1,8 @@
 package io.tripventory.imports.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.imports.application.ImportedFlightConfirmFlownRequest
+import io.tripventory.imports.application.ImportedFlightConfirmationService
 import io.tripventory.imports.application.CsvReviewDecision
 import io.tripventory.imports.application.FlightCsvImportService
 import io.tripventory.imports.application.FlightIcsImportService
@@ -30,6 +32,7 @@ import java.util.UUID
 class FlightIcsImportController(
     private val icsImports: FlightIcsImportService,
     private val csvImports: FlightCsvImportService,
+    private val confirmations: ImportedFlightConfirmationService,
     private val views: FlightImportViews,
     private val currentUser: CurrentUserProvider
 ) {
@@ -95,6 +98,12 @@ class FlightIcsImportController(
                 icsImports.commitResult(userId, batchId, passengerConfirmed, request?.passengerName)
         }
     }
+
+    @PostMapping("/{batchId}/confirm-flown")
+    fun confirmFlown(
+        @PathVariable batchId: UUID,
+        @Valid @RequestBody request: ImportedFlightConfirmFlownRequest,
+    ) = confirmations.confirm(currentUser.requireUserId(), batchId, request)
 }
 
 data class IcsPreviewRequest(@field:NotEmpty @field:Size(max = 5_000_000) val icsText: String)

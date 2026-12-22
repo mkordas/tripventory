@@ -129,6 +129,28 @@ class PreflightTest(unittest.TestCase):
                 self.assertNotIn("digest-executed", output)
                 self.assertNotIn("local-checks-executed", output)
 
+    def test_ci_only_checks_curated_nature_set_generator_before_selected_jobs(self):
+        self.write("scripts/generate-curated-nature-sets.py", "# changed source")
+        self.write(
+            "scripts/tests/test_generate_curated_nature_sets.py",
+            "import unittest\n"
+            "class NatureSets(unittest.TestCase):\n"
+            "    def test_drift(self):\n"
+            "        self.fail('generated catalogue differs')\n"
+            "if __name__ == '__main__': unittest.main()\n",
+        )
+        self.commit("drift in the curated nature sets")
+        output = self.preflight(1, "--ci-only")
+        self.assertIn("FAIL curated nature sets differ from generator output", output)
+        self.assertNotIn("local-checks-executed", output)
+
+    def test_ci_only_rejects_missing_curated_nature_set_check(self):
+        self.write("scripts/generate-curated-nature-sets.py", "# changed source")
+        self.commit("requires absent curated nature test")
+        output = self.preflight(1, "--ci-only")
+        self.assertIn("FAIL curated nature sets differ from generator output", output)
+        self.assertNotIn("local-checks-executed", output)
+
     def test_summary_retains_full_log_and_disables_reruns(self):
         self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
 echo noisy-local-check
@@ -163,6 +185,7 @@ exit "${MOCK_GRADLE_EXIT:-0}"
         (self.repo / "gradlew").chmod(0o755)
         self.write("scripts/check-changed.sh", "exit 93\n")
         self.write("scripts/run-web-e2e.sh", "exit 94\n")
+        self.write("scripts/tests/test_generate_curated_nature_sets.py", "raise SystemExit(95)\n")
         self.commit("fake compile and fail-fast non-compile entrypoints")
 
         with patch.dict(os.environ, {"TASK": "test", "CHECK_RERUN": "1", "CHECK_GRADLE_SCOPE": "full"}):
