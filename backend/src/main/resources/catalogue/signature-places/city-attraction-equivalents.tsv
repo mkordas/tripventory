@@ -1,0 +1,74 @@
+# Reviewed, versioned OD-64 city-to-primary-attraction equivalents (TV-1170, Slice 5).
+# Static, human-reviewed catalogue only: never computed at runtime or guessed by an AI model.
+# Each mapped pair represents a compact historic town or destination-equivalent UNESCO property
+# where nearly all leisure visitors visit the property itself.
+#
+# CRITICAL (§4.6 / OD-53): Monument-conflated UNESCO pairs from unesco-curated-map.tsv are STRICTLY EXCLUDED
+# until the owner decides on entity splits/merges:
+#   91 (colosseum/Rome), 395 (leaning-tower-pisa/Pisa), 174 (duomo-florence/Florence),
+#   29 (wawel-castle/Krakow), 616 (prague-castle/Prague), 540 (hermitage-winter-palace/St Petersburg),
+#   313 (mezquita-cordoba/Cordoba), 331 (jemaa-el-fnaa/Marrakesh), 148 (western-wall-jerusalem/Jerusalem),
+#   603 (registan-samarkand/Samarkand), 116 (great-mosque-djenne/Djenne),
+#   356 (hagia-sophia/Istanbul), 400 (buda-castle/Budapest), 688 (kinkaku-ji/Kyoto),
+#   545 (kremlin-red-square/Moscow), 707 (potala-palace/Lhasa).
+city_country_iso3	city_name	city_geonames_id	attraction_unesco_ref	rationale	historical_from_year	exclusions	version	review_status
+ITA	Siena	6541466	717	The historic centre essentially defines the visitor destination of Siena	1300	transit;business;negation;from_afar	1	REVIEWED
+ITA	Assisi	6538612	990	Compact pilgrimage hill town centered on the Basilica of San Francesco and Franciscan sites	1253	transit;business;negation;from_afar	1	REVIEWED
+ITA	Venice		394	Historic lagoon city itself is the UNESCO property visited by virtually all arrivals	1100	transit;airport_only;negation;from_afar	1	REVIEWED
+BEL	Bruges	2800931	996	Compact medieval city core encompasses the primary tourist destination	1300	transit;business;negation;from_afar	1	REVIEWED
+HRV	Dubrovnik		95	Walled Old City is synonymous with a Dubrovnik sightseeing visit	1400	transit;cruise_tender_only;negation;from_afar	1	REVIEWED
+ESP	Toledo		379	Historic walled hilltop city is the destination itself	1200	transit;business;negation;from_afar	1	REVIEWED
+ESP	Segovia		311	Old town and Roman aqueduct anchor virtually every visit to Segovia	100	transit;business;negation;from_afar	1	REVIEWED
+ESP	Salamanca		381	Compact university old city defines the sightseeing destination	1250	transit;business;negation;from_afar	1	REVIEWED
+ESP	Avila	6355632	348	Walled medieval town is the visitor destination	1100	transit;business;negation;from_afar	1	REVIEWED
+ESP	Caceres		384	Monumental medieval old town defines the visit	1300	transit;business;negation;from_afar	1	REVIEWED
+CZE	Cesky Krumlov		617	Compact river-bend historic town is synonymous with the visit	1300	transit;business;negation;from_afar	1	REVIEWED
+CZE	Telc		621	Historic square and chateau define the small town destination	1550	transit;business;negation;from_afar	1	REVIEWED
+DEU	Bamberg	6556725	624	Intact historic core defines the sightseeing visit	1100	transit;business;negation;from_afar	1	REVIEWED
+DEU	Regensburg	6556611	1155	Medieval old town with Stadtamhof forms the primary destination	1150	transit;business;negation;from_afar	1	REVIEWED
+AUT	Salzburg	2766818	784	Historic Baroque centre encompasses virtually all sightseeing visits	1600	transit;business;airport_only;negation;from_afar	1	REVIEWED
+FRA	Carcassonne	3028641	345	Fortified medieval citadel is the defining visitor attraction	1250	transit;business;negation;from_afar	1	REVIEWED
+ITA	San Gimignano	6539741	550	Compact walled tower town is the UNESCO property itself	1300	transit;business;negation;from_afar	1	REVIEWED
+ITA	Pienza	6540485	789	Renaissance planned town core defines the visit	1462	transit;business;negation;from_afar	1	REVIEWED
+ITA	Urbino	6541472	828	Hilltop Renaissance historic centre is the visitor destination	1470	transit;business;negation;from_afar	1	REVIEWED
+ITA	Matera	6537649	670	The Sassi districts define the entire sightseeing destination	1000	transit;business;negation;from_afar	1	REVIEWED
+EST	Tallinn		822	Walled medieval Old Town is the core destination of leisure visits	1300	transit;ferry_only;business;negation;from_afar	1	REVIEWED
+LVA	Riga	456172	852	Historic centre and Art Nouveau district define sightseeing visits	1250	transit;airport_only;business;negation;from_afar	1	REVIEWED
+LTU	Vilnius		541	Old Town encompasses the defining visitor core	1400	transit;airport_only;business;negation;from_afar	1	REVIEWED
+MLT	Valletta		131	Compact fortified capital peninsula is the UNESCO property itself	1570	transit;airport_only;business;negation;from_afar	1	REVIEWED
+GRC	Rhodes		493	Medieval walled city defines leisure visits to Rhodes town	1350	transit;airport_only;negation;from_afar	1	REVIEWED
+GRC	Corfu		978	Venetian Old Town is the defining destination of Corfu town visits	1550	transit;airport_only;negation;from_afar	1	REVIEWED
+POL	Zamosc	753866	564	Compact Renaissance planned Old City is the destination itself	1580	transit;business;negation;from_afar	1	REVIEWED
+ROU	Sighisoara		902	Inhabited medieval citadel town is the UNESCO property itself	1300	transit;business;negation;from_afar	1	REVIEWED
+SVK	Banska Stiavnica	3061184	618	Historic mining town defines the sightseeing destination	1500	transit;business;negation;from_afar	1	REVIEWED
+MNE	Kotor	3197538	125	Walled bay town defines virtually all sightseeing visits to Kotor	1400	transit;cruise_tender_only;negation;from_afar	1	REVIEWED
+HRV	Split	3190259	97	Historical complex with Diocletian Palace anchors the city core visit	305	transit;ferry_only;business;negation;from_afar	1	REVIEWED
+PRT	Evora		361	Walled historic centre encompasses the sightseeing visit	1200	transit;business;negation;from_afar	1	REVIEWED
+GBR	Bath		428	Entire Georgian spa city centre constitutes the UNESCO property	100	transit;business;negation;from_afar	1	REVIEWED
+CHE	Berne	7285212	267	Compact medieval Old City peninsula is the primary destination	1200	transit;business;negation;from_afar	1	REVIEWED
+SMR	San Marino	3168070	1245	Historic centre and Mount Titano define the microstate destination	1300	transit;negation;from_afar	1	REVIEWED
+TUR	Safranbolu	740430	614	Preserved Ottoman town defines the sightseeing destination	1700	transit;business;negation;from_afar	1	REVIEWED
+VNM	Hoi An	1580541	948	Compact Ancient Town is synonymous with visiting Hoi An	1600	transit;business;negation;from_afar	1	REVIEWED
+LAO	Luang Prabang		479	Compact heritage peninsula town is the entire sightseeing destination	1500	transit;business;negation;from_afar	1	REVIEWED
+CHN	Lijiang		811	Old Town defines virtually all leisure visits to Lijiang	1300	transit;business;negation;from_afar	1	REVIEWED
+CHN	Ping Yao		812	Walled Ancient City is the destination itself	1400	transit;business;negation;from_afar	1	REVIEWED
+THA	Ayutthaya	1607532	576	Historic ruins city is the defining visitor attraction	1351	transit;business;negation;from_afar	1	REVIEWED
+LKA	Galle	1246294	451	Historic Dutch fort old town defines visits to Galle	1640	transit;business;negation;from_afar	1	REVIEWED
+PHL	Vigan		502	Preserved Spanish-era historic core defines the visit	1600	transit;business;negation;from_afar	1	REVIEWED
+UZB	Bukhara	1217662	602	Walkable Silk Road historic centre defines the destination	900	transit;business;negation;from_afar	1	REVIEWED
+MAC	Macao	1821274	1110	Compact historic centre anchors virtually all Macao leisure visits	1557	transit;airport_only;business;negation;from_afar	1	REVIEWED
+GTM	Antigua Guatemala	3599698	65	Preserved colonial city grid is the defining destination	1543	transit;business;negation;from_afar	1	REVIEWED
+COL	Cartagena	3687247	285	Walled Old City and fortifications define virtually all sightseeing visits	1550	transit;airport_only;business;negation;from_afar	1	REVIEWED
+BOL	Sucre	3903987	566	Colonial whitewashed historic centre defines the destination	1540	transit;business;negation;from_afar	1	REVIEWED
+PER	Arequipa	3947322	1016	Volcanic-stone historic centre anchors city sightseeing	1540	transit;airport_only;business;negation;from_afar	1	REVIEWED
+BRA	Ouro Preto		124	Compact baroque mining town is the UNESCO property itself	1711	transit;business;negation;from_afar	1	REVIEWED
+BRA	Olinda	6320550	189	Colonial hilltop historic centre defines the visit	1535	transit;business;negation;from_afar	1	REVIEWED
+URY	Colonia del Sacramento		747	Compact historic quarter is synonymous with visiting Colonia	1680	transit;ferry_only;negation;from_afar	1	REVIEWED
+MEX	Guanajuato		482	Colonial ravine historic town defines the destination	1550	transit;business;negation;from_afar	1	REVIEWED
+CAN	Lunenburg		741	Small wooden colonial old town defines the visit	1753	transit;business;negation;from_afar	1	REVIEWED
+ECU	Quito	3652462	2	Compact colonial City of Quito anchors historic visits	1534	transit;airport_only;business;negation;from_afar	1	REVIEWED
+KEN	Lamu	7667643	1055	Swahili Old Town is the defining destination	1400	transit;business;negation;from_afar	1	REVIEWED
+TZA	Zanzibar City		173	Stone Town defines the urban heritage visit	1800	transit;airport_only;business;negation;from_afar	1	REVIEWED
+MAR	Essaouira		753	Fortified coastal Medina defines sightseeing visits	1765	transit;business;negation;from_afar	1	REVIEWED
+MAR	Fez	2548885	170	Historic Medina of Fez anchors leisure visits	800	transit;airport_only;business;negation;from_afar	1	REVIEWED
+TUN	Sousse		498	Walled Medina defines heritage visits to Sousse	850	transit;business;negation;from_afar	1	REVIEWED
