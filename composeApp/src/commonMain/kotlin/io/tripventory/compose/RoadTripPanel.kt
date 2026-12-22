@@ -828,7 +828,9 @@ fun RoadTripPanel(
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
                     OutlinedButton(
-                        onClick = { addCity(place) }, enabled = !quickModeRequired && !quickFinishRequired, modifier = Modifier.fillMaxWidth()
+                        onClick = { addCity(place) },
+                        enabled = !quickModeRequired && !quickFinishRequired,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-city-option-${place.geoEntityId}")
                     ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
                 }
                 if (selectedCities.isNotEmpty()) {

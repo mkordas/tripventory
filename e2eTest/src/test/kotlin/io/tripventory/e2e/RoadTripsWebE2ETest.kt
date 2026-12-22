@@ -295,9 +295,11 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 val place = it.asJsonObject
                 place.get("geoEntityId")?.asString == cityId && place.get("name")?.asString == localized
             }, "City search must return the localized reference city $localized for $query")
-            page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-                Page.GetByRoleOptions().setName(Pattern.compile("^" + Pattern.quote("+ $localized") + "(?:\\s|$)")))
-                .clickComposeAndDismiss()
+            val option = page.locator("#road-trip-city-option-$cityId")
+            // Playwright evaluates patterns in the browser, where Java's Pattern.quote escapes are literal.
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(option)
+                .toHaveAccessibleName(Pattern.compile("^\\+ $localized(?:\\s|$)"))
+            option.clickComposeAndDismiss()
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
         page.locator("#road-trip-done").clickComposeInMainList()
