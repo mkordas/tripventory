@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
@@ -49,6 +50,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun AirportExplorerPanel(
     api: AirportDirectoryApi,
+    selected: AirportDirectoryItemDto?,
+    onSelectionChanged: (AirportDirectoryItemDto?) -> Unit,
     accountNamespace: String = "local",
     /** On-device airport copy and history; when given, the profile shows rarity, traits and the user's own counts. */
     collector: AirportCollectorSources? = null,
@@ -61,16 +64,16 @@ fun AirportExplorerPanel(
     var query by remember(accountNamespace) { mutableStateOf("") }
     var results by remember(accountNamespace) { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
     var resolvedDirectoryQuery by remember(accountNamespace) { mutableStateOf<String?>(null) }
-    var selected by remember(accountNamespace) { mutableStateOf<AirportDirectoryItemDto?>(null) }
     var profile by remember(accountNamespace) { mutableStateOf<AirportProfileDto?>(null) }
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val airportSearchFocus = remember(accountNamespace) { FocusRequester() }
+    val latestSelected by rememberUpdatedState(selected)
 
     fun setDirectoryQuery(value: String) {
         query = value
-        selected = null
+        onSelectionChanged(null)
         profile = null
         results = emptyList()
         resolvedDirectoryQuery = null
@@ -85,7 +88,7 @@ fun AirportExplorerPanel(
         } else {
             delay(250)
             val search = cancellableRunCatching { api.searchDirectory(term) }
-            if (selected == null && query.trim() == term) {
+            if (latestSelected == null && query.trim() == term) {
                 search.onSuccess {
                     results = it
                     resolvedDirectoryQuery = term
@@ -122,7 +125,7 @@ fun AirportExplorerPanel(
         loading = true
         message = null
         val response = cancellableRunCatching { api.airportProfile(identifier) }
-        if (selected?.lookupIdentifier != identifier) return@LaunchedEffect
+        if (latestSelected?.lookupIdentifier != identifier) return@LaunchedEffect
         response.onSuccess { profile = it }
             .onFailure { profile = null; message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED) }
         loading = false
@@ -164,7 +167,7 @@ fun AirportExplorerPanel(
             results.forEach { airport ->
                 TextButton(
                     onClick = {
-                        selected = airport
+                        onSelectionChanged(airport)
                         query = airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: airport.name
                         results = emptyList()
                     },

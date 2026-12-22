@@ -1507,10 +1507,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(390, 844)
             page.navigate("$webBaseUrl/#/flights")
             page.locator("#flight-airport-tools").clickCompose()
+            val unvisited = page.locator("#unvisited-airports")
+            assertThat(unvisited).isVisible()
             page.fillCompose("Search airports", "EPKK")
             page.locator("#airport-result-KRK").clickComposeInMainList()
             val passport = page.locator("#airport-passport")
             assertThat(passport).isVisible()
+            assertThat(unvisited).hasCount(0)
 
             val code = page.locator("#airport-copy-iata, #airport-copy-iata-focused")
             page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
@@ -1527,6 +1530,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
+            assertThat(unvisited).isVisible()
         }
     }
 

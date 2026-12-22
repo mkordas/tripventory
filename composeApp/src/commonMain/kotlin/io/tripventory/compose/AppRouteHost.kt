@@ -37,6 +37,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.domain.AddFlightEvent.*
 import io.tripventory.shared.domain.FlightSearchPhase
+import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
@@ -157,6 +159,9 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
+    var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
+        mutableStateOf<AirportDirectoryItemDto?>(null)
+    }
     var showOptionsDialog by showOptionsDialogState
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
@@ -482,16 +487,18 @@ internal fun AppRouteHost(
                     }
                     if (showFlightTools) {
                         item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                        item {
+                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
                                 activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi,
                                 onOpenRecordSource = navigate
                             )
                         }
-                        item {
+                        item(key = "flight-tools-airport-explorer") {
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
+                                selected = selectedAirport,
+                                onSelectionChanged = { selectedAirport = it },
                                 accountNamespace = accountNamespace,
                                 collector = rememberAirportCollectorSources(
                                     airportCatalogue,
