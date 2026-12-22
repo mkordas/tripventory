@@ -10,14 +10,14 @@
       "acquiredAt": "2026-12-22T18:05:39.459Z",
       "leaseUntil": "2026-12-22T18:25:39.459Z"
     },
-    "pr:811": {
-      "owner": "dot-private-aero-journey-fix",
-      "key": "pr:811",
-      "operation": "Correct guarded quota inputs and pin private launch artifacts",
-      "expectedHead": "875a7e6712110a42ed3c9605cda24df8a8362347",
+    "new:dynamic-live-preview-admission": {
+      "owner": "dot-dynamic-live-preview-admission",
+      "key": "new:dynamic-live-preview-admission",
+      "operation": "Publish protected main live preview admission",
+      "expectedHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "acquiredAt": "2026-12-22T18:06:12Z",
-      "leaseUntil": "2026-12-22T18:26:12.000Z"
+      "acquiredAt": "2026-12-22T18:07:34Z",
+      "leaseUntil": "2026-12-22T18:27:34.000Z"
     }
   }
 }
