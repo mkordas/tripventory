@@ -137,6 +137,13 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#story-review-summary")).containsText("2")
         captureResponsiveEvidence("travel-story-review-wide", "travel-story-review-phone", review)
 
+        // The helper restores the original desktop viewport. Exercise the remaining
+        // flow on a real phone layout even when no review images are requested.
+        page.setViewportSize(390, 844)
+        page.waitForCondition {
+            review.boundingBox()?.let { it.width > 0.0 && it.width <= 391.0 } == true
+        }
+
         // Open Signature Places sheet and verify pre-save controls.
         page.locator("#story-suggestions-banner").clickCompose()
         val sheet = page.locator("#signature-places-sheet")
