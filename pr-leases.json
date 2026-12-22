@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:app-performance": {
-      "owner": "dot-quality-proposal-perf",
-      "key": "new:app-performance",
-      "operation": "Skip provably unchanged empty quality-inbox proposal refreshes",
-      "expectedHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "acquiredAt": "2026-12-22T17:28:44.241Z",
-      "leaseUntil": "2026-12-22T17:58:44.241Z"
-    }
-  }
+  "leases": {}
 }
