@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:849": {
-      "owner": "dot-D-2313-849",
-      "key": "pr:849",
-      "operation": "Correct known Travel Story phone screenshot viewport",
-      "expectedHead": "2f90a032c29e6debe29562823d6ba2e40d8844dc",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:13:16.060Z",
-      "leaseUntil": "2026-12-22T23:33:16.060Z"
-    }
-  }
+  "leases": {}
 }
