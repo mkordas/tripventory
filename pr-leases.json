@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:ci-performance:impact": {
-      "owner": "dot-release-fixture-shared-check",
-      "key": "new:ci-performance:impact",
-      "operation": "Deduplicate identical real airline validations within release contract tests",
-      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
-      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
-      "acquiredAt": "2026-12-22T19:57:29.719Z",
-      "leaseUntil": "2026-12-22T20:17:29.719Z"
-    },
     "new:app-performance": {
       "owner": "dot-bounded-place-search",
       "key": "new:app-performance",
