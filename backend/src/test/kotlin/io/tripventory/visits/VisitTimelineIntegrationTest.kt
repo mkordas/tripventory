@@ -1,6 +1,9 @@
 package io.tripventory.visits
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.UserTimelineLock
+import io.tripventory.visits.application.AutoVisitCommitService
+import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.application.VisitTimelineService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -11,6 +14,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.datasource.DelegatingDataSource
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -18,6 +22,7 @@ import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
+import java.sql.Connection
 import java.time.LocalDate
 import java.util.UUID
 
@@ -43,6 +48,56 @@ class VisitTimelineIntegrationTest {
             jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
             jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", uid)
         }
+    }
+
+    @Test
+    fun `visit list localizes repeated places with a single database read and existing fallbacks`() {
+        fun place(canonical: String, vararg names: Pair<String, String>): UUID {
+            val id = UUID.randomUUID()
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?)", id, canonical)
+            for ((tag, name) in names) {
+                jdbc.update(
+                    """INSERT INTO geo_entity_name
+                           (id, geo_entity_id, name, language_tag, name_type, source_code, is_preferred_name)
+                        VALUES (?, ?, ?, ?, 'LOCAL', 'TRIPVENTORY_TEST', TRUE)""",
+                    UUID.randomUUID(), id, name, tag
+                )
+            }
+            return id
+        }
+        fun visit(place: UUID, day: Int, owner: UUID = userId, deleted: Boolean = false): UUID {
+            val id = UUID.randomUUID()
+            val activity = UUID.randomUUID()
+            insertVisit(id, activity, owner, place, LocalDate.of(2025, 1, day))
+            if (deleted) jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", activity)
+            return id
+        }
+
+        val exact = place("Exact canonical", "ga" to "Irish base", "ga-IE" to "Irish exact", "en" to "Exact English")
+        val base = place("Base canonical", "ga" to "Irish only base", "en" to "Base English")
+        val english = place("English canonical", "en" to "English only")
+        val unknown = place("Canonical only")
+        val first = visit(exact, 10)
+        val repeated = visit(exact, 20)
+        val fallback = visit(base, 12)
+        val englishFallback = visit(english, 13)
+        val canonicalFallback = visit(unknown, 14)
+        visit(exact, 23, otherUserId)
+        visit(exact, 29, deleted = true)
+
+        var databaseReads = 0
+        val countedSource = object : DelegatingDataSource(requireNotNull(jdbc.dataSource)) {
+            override fun getConnection(): Connection {
+                databaseReads++
+                return super.getConnection()
+            }
+        }
+        val service = VisitEpisodeService(JdbcTemplate(countedSource), timelineLock, autoVisits)
+        val listed = service.listWithNames(userId, "fr;q=0.1, ga-IE;q=1.0")
+        assertEquals(1, databaseReads, "visit list must not resolve a name with one additional query per row")
+        assertEquals(listOf(repeated, canonicalFallback, englishFallback, fallback, first), listed.map { it.episode.id })
+        assertEquals(listOf("Irish exact", "Canonical only", "English only", "Irish only base", "Irish exact"),
+            listed.map { it.placeName })
     }
 
     @Test
