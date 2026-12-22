@@ -276,7 +276,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
         for ((query, label) in listOf("Paris" to "^\\+ Paryż", "Frankfurt" to "^\\+ Frankfurt")) {
-            page.fillCompose("Wyszukaj odwiedzone miejsce", query)
+            page.fillCompose("Wyszukaj odwiedzone miejsce", query, testTagOverride = "road-trip-city-search")
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName(Pattern.compile(label))).clickComposeAndDismiss()
         }
