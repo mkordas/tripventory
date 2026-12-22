@@ -1572,6 +1572,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         arrivals.clickComposeInMainList()
         assertThat(arrival).isVisible()
         assertThat(departure).hasCount(0)
+        if (evidenceRequested("airport-board-wide")) {
+            arrival.scrollComposeInMainList()
+            captureEvidence("airport-board-wide", stable = true)
+        }
+        if (evidenceRequested("airport-board-phone")) {
+            val wide = requireNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            arrival.scrollComposeInMainList(verticalInset = 104.0)
+            captureEvidence("airport-board-phone", stable = true)
+            page.setViewportSize(wide.width, wide.height)
+        }
 
         board.clickComposeInMainList()
         assertThat(board).isVisible()
