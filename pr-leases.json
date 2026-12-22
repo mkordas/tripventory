@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:compact-ci-compose-diagnostic": {
-      "key": "new:compact-ci-compose-diagnostic",
-      "owner": "dot:productivity:2026-12-22T02:18:00Z",
-      "operation": "Publish narrow CI diagnostic improvement",
-      "expectedHead": "60a2be23dfa0311c95bdd8580b467f869269006e",
-      "baseHead": "18793e14f054830435b16ea7fff8ab3de068951e",
-      "acquiredAt": "2026-12-22T02:21:43.956Z",
-      "leaseUntil": "2026-12-22T02:41:43.956Z"
-    }
-  }
+  "leases": {}
 }
