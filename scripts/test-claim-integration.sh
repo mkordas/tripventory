@@ -140,7 +140,7 @@ grep -Fxq 'Publish the implementation: git push origin HEAD:refs/heads/tv-900-te
 status=docs/implementation/status/TV-900.md
 metadata="$(sed -n '/^## Claim metadata$/,$p' "$status")"
 if [ "$CLAIM_SCENARIO" = direct ]; then
-  grep -Fq -- '- model: `withheld`' "$status"
+  grep -Fq -- '- model: `unknown`' "$status"
   grep -Fq -- '- reasoning_effort: `unknown`' "$status"
   if grep -Eq 'opaque-test-label-not-public|unsupported-test-effort' "$status" "$tmp/pr-body" "$tmp/output"; then exit 1; fi
 fi

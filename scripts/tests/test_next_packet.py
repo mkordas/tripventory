@@ -106,8 +106,7 @@ class PacketTest(unittest.TestCase):
             self.assertEqual(4, run(cmd, **haiku, TRIPVENTORY_CAPS="vision").returncode)
             allowed = run(cmd, **haiku, TRIPVENTORY_CAPS="render")
             self.assertEqual(0, allowed.returncode, allowed.stderr)
-            self.assertIn("- model: `withheld`", allowed.stdout)
-            self.assertNotIn("claude-haiku-5-5", allowed.stdout)
+            self.assertIn("- model: `claude-haiku-5-5`", allowed.stdout)
             self.assertEqual(4, run(cmd, **dict(haiku, TRIPVENTORY_CLAIM_REASONING_EFFORT="low"),
                                     TRIPVENTORY_CAPS="render").returncode)
 
@@ -189,8 +188,7 @@ class PacketTest(unittest.TestCase):
                                    TRIPVENTORY_CLAIM_REASONING_EFFORT=effort, TRIPVENTORY_FIXED_EFFORT=effort,
                                    TRIPVENTORY_CLAIM_AGENT="grok-build")
                     self.assertEqual(0, metadata.returncode, metadata.stderr)
-                    self.assertIn("- model: `withheld`", metadata.stdout)
-                    self.assertNotIn(model, metadata.stdout)
+                    self.assertIn(f"- model: `{model}`", metadata.stdout)
                     self.assertIn("- agent: `grok-build`", metadata.stdout)
             self.assertEqual(1, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
                                     TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="medium").returncode)

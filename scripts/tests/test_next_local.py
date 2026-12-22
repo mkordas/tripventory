@@ -120,7 +120,9 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
-                   "assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
+                   "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
+                   " assert os.environ['TRIPVENTORY_FIXED_EFFORT']==('medium' if sys.argv[2]=='low' else 'high') and os.environ['TRIPVENTORY_FIXED_EFFORT_MODEL']=='glm-5.3'\n"
+                   "else: assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
                    "with open(os.environ['EVENTS'], 'a') as f: f.write('packet ' + ' '.join(sys.argv[1:]) + '\\n')\n"
                    "if os.environ.get('RECORD_CAPS'):\n"
                    " with open(os.environ['EVENTS'], 'a') as f: f.write('plan caps ' + os.environ['TRIPVENTORY_CAPS'] + '\\n')\n"
@@ -131,7 +133,7 @@ class LocalLauncherTest(unittest.TestCase):
 if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
-  printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS medium}"
+  printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS ${TRIPVENTORY_FIXED_EFFORT:-medium}}"
   exit
 fi
 if [[ $1 == --claimable ]]; then
@@ -203,7 +205,7 @@ esac
         java.parent.mkdir(parents=True)
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
-                        TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_OPENCODE_BIN=str(opencode), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
+                        TERM="xterm-256color", TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_OPENCODE_BIN=str(opencode), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
         for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS", "TRIPVENTORY_FIXED_EFFORT"):
             self.env.pop(inherited, None)
 
@@ -292,11 +294,11 @@ esac
         self.assertEqual(0, result.returncode, result.stderr)
         events = self.events()
         self.assertEqual(["packet --next med", "claim TV-27",
-                          "provenance codex:glm-5.3:med:medium:unset"], events[:3])
+                          "provenance codex:glm-5.3:med:high:unset"], events[:3])
         self.assertEqual(4, len(events))
         model = events[-1]
         self.assertIn("--model glm-5.3", model)
-        self.assertIn('model_reasoning_effort="medium"', model)
+        self.assertIn('model_reasoning_effort="high"', model)
         self.assertIn("Execute only TV-27", model)
         self.assertIn("already claimed", model)
         self.assertIn("never select or claim again", model)
@@ -344,6 +346,26 @@ esac
         self.assertIn("--model gpt-6.2-sol", self.events()[-1])
         self.assertIn('model_provider="openai"', self.events()[-1])
 
+    def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
+        started = self.launch("/next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
+        self.assertIn(' exec Execute only TV-27', self.events()[-1])
+        self.assertNotIn('--no-alt-screen', self.events()[-1])
+        self.assertIn('model_reasoning_effort="high"', self.events()[-1])
+        worktree, = self.root.iterdir()
+        resumed = self.launch("/resume", "med", str(worktree), TERM="dumb", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn(' exec resume --last Current launcher instructions', self.events()[-1])
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+
+    def test_missing_terminal_high_uses_noninteractive_exec(self):
+        started = self.launch("/next", "high", TERM="")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn('--model gpt-6.2-sol', self.events()[-1])
+        self.assertIn(' exec Execute only TV-27', self.events()[-1])
+        self.assertNotIn('--no-alt-screen', self.events()[-1])
+
     def test_low_uses_same_approval_free_path(self):
         result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
                              TRIPVENTORY_FIXED_EFFORT="fixed")
@@ -355,6 +377,12 @@ esac
         self.assertTrue(worktree.name.startswith("low-"))
         self.assertIn("--profile go --model glm-5.3", self.events()[-1])
         self.assertIn("--ask-for-approval never", self.events()[-1])
+
+    def test_low_high_reasoning_is_rejected_before_claim(self):
+        result = self.launch("/next", "low", FIXTURE_TIER="Low", RUN_MODEL="glm-5.3 high")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertNotIn("claim TV-27", self.events())
+        self.assertEqual([], list(self.root.iterdir()))
 
     def enable_visual(self):
         marker = self.root.parent / "google-ai-ultra.enabled"
