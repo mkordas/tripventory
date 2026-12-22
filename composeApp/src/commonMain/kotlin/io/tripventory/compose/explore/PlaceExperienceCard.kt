@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
@@ -150,6 +151,7 @@ internal fun PlaceExperienceCard(
     val freshProfile = !guide.stale
     val allFactors = guide.freshFactors()
     val shownFactors = visibleExperienceFactors(guide, showAllFactors)
+    val resolvedPrice = remember(guide, strings.language.code) { resolveAdmissionPriceTier(guide, strings) }
     val sources = remember(guide) {
         buildList {
             if (freshProfile) addAll(guide.sourceUrls)
@@ -175,10 +177,10 @@ internal fun PlaceExperienceCard(
             ) {
                 Text(
                     strings.text(UiTextExperience.detourKey(detour)),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = if (fg == Color.Unspecified) MaterialTheme.colorScheme.onSecondaryContainer else fg,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                 )
             }
         }
@@ -191,40 +193,48 @@ internal fun PlaceExperienceCard(
     ) {
         if (freshProfile) {
             val hasSeason = seasonChartMonths(guide).any { it != io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN }
-            val hasTelemetry = guide.typicalDuration != null || guide.reliability != null
+            val hasTelemetry = guide.typicalDuration != null || guide.reliability != null || resolvedPrice != null
             val hasRightColumn = guide.bestTimeOfDay != null || hasTelemetry
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wideBento = maxWidth >= 680.dp && hasSeason && hasRightColumn
                 if (wideBento) {
-                    // Both responsive charts use BoxWithConstraints. Measure the columns normally,
-                    // rather than querying unsupported intrinsic heights from the chart layouts.
+                    // Both responsive charts use BoxWithConstraints. Measure columns normally,
+                    // rather than querying unsupported intrinsic heights from chart layouts.
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Column(Modifier.weight(1.28f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1.25f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ExperienceSeasonChart(guide = guide, currentMonth = currentMonth)
+                            resolvedPrice?.let { PriceTierTelemetryTile(it) }
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-                            if (hasTelemetry) ExperienceTelemetryRow(guide)
+                            if (guide.typicalDuration != null || guide.reliability != null) {
+                                ExperienceTelemetryRow(guide)
+                            }
                         }
                     }
                 } else {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ExperienceSeasonChart(guide = guide, currentMonth = currentMonth)
                         guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-                        if (hasTelemetry) ExperienceTelemetryRow(guide)
+                        if (guide.typicalDuration != null || guide.reliability != null) {
+                            ExperienceTelemetryRow(guide)
+                        }
+                        resolvedPrice?.let { PriceTierTelemetryTile(it) }
                     }
                 }
             }
             ExperienceHourWindowChart(allFactors)
+        } else {
+            resolvedPrice?.let { PriceTierTelemetryTile(it) }
         }
 
         if (allFactors.isNotEmpty()) {
             if (freshProfile) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -237,9 +247,10 @@ internal fun PlaceExperienceCard(
                     Text(
                         strings.integer(allFactors.size.toLong()),
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
             }
@@ -251,7 +262,7 @@ internal fun PlaceExperienceCard(
                         if (showAllFactors) focus.clearFocus(force = true)
                         showAllFactors = !showAllFactors
                     },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("place-experience-factors-toggle"),
+                    modifier = Modifier.heightIn(min = 40.dp).testTag("place-experience-factors-toggle"),
                 ) {
                     Text(
                         if (showAllFactors) {
@@ -259,105 +270,121 @@ internal fun PlaceExperienceCard(
                         } else {
                             strings.text(UiTextExperience.SHOW_ALL_FACTORS, hiddenCount)
                         },
+                        style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
         }
 
-        if (guide.variants.isNotEmpty()) {
-            ExperienceDrawer(
-                title = strings.text(UiTextExperience.VARIANTS),
-                icon = StatIcons.Explore,
-                expanded = showVariants,
-                tag = "experience-variants-toggle",
-                badge = strings.integer(guide.variants.size.toLong()),
-                onToggle = {
-                    if (showVariants) focus.clearFocus(force = true)
-                    showVariants = !showVariants
-                },
-            ) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 640.dp) 2 else 1
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        guide.variants.chunked(columns).forEach { rowItems ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                rowItems.forEach { variant ->
-                                    ExperienceVariantTile(variant = variant, strings = strings, modifier = Modifier.weight(1f))
+        val hasNotes = (freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) ||
+            allFactors.any { !it.detail.isNullOrBlank() }
+
+        // Single unified hairline-separated disclosure card instead of 5 chunky stacked accordions.
+        ExperienceDrawerGroup {
+            var hasPrecedingRow = false
+            if (guide.variants.isNotEmpty()) {
+                ExperienceDrawerRow(
+                    title = strings.text(UiTextExperience.VARIANTS),
+                    icon = StatIcons.Explore,
+                    expanded = showVariants,
+                    tag = "experience-variants-toggle",
+                    badge = strings.integer(guide.variants.size.toLong()),
+                    showTopDivider = false,
+                    onToggle = {
+                        if (showVariants) focus.clearFocus(force = true)
+                        showVariants = !showVariants
+                    },
+                ) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val columns = if (maxWidth >= 640.dp) 2 else 1
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            guide.variants.chunked(columns).forEach { rowItems ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    rowItems.forEach { variant ->
+                                        ExperienceVariantTile(variant = variant, strings = strings, modifier = Modifier.weight(1f))
+                                    }
+                                    if (rowItems.size < columns) Spacer(Modifier.weight(1f))
                                 }
-                                if (rowItems.size < columns) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
                 }
+                hasPrecedingRow = true
             }
-        }
 
-        ExperiencePlanningTools(guide, score, currentMonth, exploreStore)
+            ExperiencePlanningDrawerRows(
+                guide = guide,
+                score = score,
+                currentMonth = currentMonth,
+                exploreStore = exploreStore,
+                showTopDivider = hasPrecedingRow,
+            )
 
-        val hasNotes = (freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) ||
-            allFactors.any { !it.detail.isNullOrBlank() }
-        if (hasNotes) {
-            ExperienceDrawer(
-                title = strings.text(UiTextExperience.LOCAL_NOTES),
-                icon = StatIcons.Info,
-                expanded = showNotes,
-                tag = "place-experience-notes-toggle",
-                onToggle = {
-                    if (showNotes) focus.clearFocus(force = true)
-                    showNotes = !showNotes
-                },
-            ) {
-                guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
-                }
-                guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
-                }
-                guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
-                }
-                allFactors.forEach { factor ->
-                    factor.detail?.takeIf { it.isNotBlank() }?.let {
-                        ExperienceCalloutRow(
-                            ExperienceGlyphs.factor(factor.code),
-                            strings.text(UiTextExperience.factorKey(factor.code)),
-                            it,
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                            "experience-factor-note-${factor.code.name.lowercase()}",
-                        )
-                    }
-                }
-            }
-        }
-
-        if (sources.isNotEmpty()) {
-            ExperienceDrawer(
-                title = strings.text(if (showSources) UiTextExperience.SOURCES_HIDE else UiTextExperience.SOURCES_SHOW),
-                icon = StatIcons.Public,
-                expanded = showSources,
-                tag = "place-experience-sources-toggle",
-                badge = strings.integer(sources.size.toLong()),
-                onToggle = {
-                    if (showSources) focus.clearFocus(force = true)
-                    showSources = !showSources
-                },
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().testTag("place-experience-sources"),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+            if (hasNotes) {
+                ExperienceDrawerRow(
+                    title = strings.text(UiTextExperience.LOCAL_NOTES),
+                    icon = StatIcons.Info,
+                    expanded = showNotes,
+                    tag = "place-experience-notes-toggle",
+                    showTopDivider = true,
+                    onToggle = {
+                        if (showNotes) focus.clearFocus(force = true)
+                        showNotes = !showNotes
+                    },
                 ) {
-                    oldestVerified?.let { date ->
-                        Text(
-                            strings.text(UiTextExperience.OLDEST_VERIFIED_ON, date),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                    guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
                     }
-                    val uriHandler = LocalUriHandler.current
-                    sources.forEach { url ->
-                        TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(sourceDisplayLabel(url), style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { contentDescription = url })
+                    guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                        ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
+                    }
+                    guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                        ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
+                    }
+                    allFactors.forEach { factor ->
+                        factor.detail?.takeIf { it.isNotBlank() }?.let {
+                            ExperienceCalloutRow(
+                                ExperienceGlyphs.factor(factor.code),
+                                strings.text(UiTextExperience.factorKey(factor.code)),
+                                it,
+                                MaterialTheme.colorScheme.onSurfaceVariant,
+                                "experience-factor-note-${factor.code.name.lowercase()}",
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (sources.isNotEmpty()) {
+                ExperienceDrawerRow(
+                    title = strings.text(if (showSources) UiTextExperience.SOURCES_HIDE else UiTextExperience.SOURCES_SHOW),
+                    icon = StatIcons.Public,
+                    expanded = showSources,
+                    tag = "place-experience-sources-toggle",
+                    badge = strings.integer(sources.size.toLong()),
+                    showTopDivider = true,
+                    onToggle = {
+                        if (showSources) focus.clearFocus(force = true)
+                        showSources = !showSources
+                    },
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().testTag("place-experience-sources"),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        oldestVerified?.let { date ->
+                            Text(
+                                strings.text(UiTextExperience.OLDEST_VERIFIED_ON, date),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
+                        val uriHandler = LocalUriHandler.current
+                        sources.forEach { url ->
+                            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.heightIn(min = 40.dp)) {
+                                Text(sourceDisplayLabel(url), style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { contentDescription = url })
+                            }
                         }
                     }
                 }
@@ -370,7 +397,7 @@ internal fun PlaceExperienceCard(
 private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         guide.typicalDuration?.let { duration ->
             DurationTelemetryTile(duration = duration, modifier = Modifier.weight(1f).fillMaxHeight())
@@ -390,29 +417,28 @@ private fun ExperienceVariantTile(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(
-                    Modifier.size(30.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    Modifier.size(26.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(StatIcons.Explore, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
+                    Icon(StatIcons.Explore, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                 }
                 Text(
                     strings.text(UiTextExperience.variantKey(variant.kind)),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            // Concise quantitative badge strip (duration, season, timing).
             val hasBadges = variant.typicalDuration != null || variant.bestTimeOfDay != null || variant.bestMonths.isNotEmpty() || variant.avoidMonths.isNotEmpty()
             if (hasBadges) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     variant.typicalDuration?.let {
                         VariantPill(formatDurationRange(it, strings), MaterialTheme.colorScheme.primary)
                     }
@@ -429,7 +455,7 @@ private fun ExperienceVariantTile(
             }
 
             variant.signatureExperience?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
             }
             variant.proTip?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -439,7 +465,7 @@ private fun ExperienceVariantTile(
             }
 
             if (variant.factors.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     variant.factors.forEach { factor ->
                         ExperienceFactorCard(factor = factor, strings = strings, containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f))
                     }
@@ -467,9 +493,10 @@ private fun VariantPill(text: String, accent: Color) {
         Text(
             text,
             style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
             color = accent,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
         )
     }
 }
@@ -484,18 +511,18 @@ private fun ExperienceCalloutRow(
 ) {
     Row(
         Modifier.fillMaxWidth().testTag(tag),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(28.dp).background(tint.copy(alpha = 0.14f), CircleShape),
+            Modifier.size(26.dp).background(tint.copy(alpha = 0.14f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = tint, fontWeight = FontWeight.SemiBold)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = tint, fontWeight = FontWeight.SemiBold)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -512,11 +539,11 @@ private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: Ui
     if (factors.isEmpty()) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
         val columns = if (maxWidth >= 640.dp) 2 else 1
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             factors.chunked(columns).forEach { line ->
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     line.forEach { factor ->
                         ExperienceFactorCard(
@@ -549,24 +576,23 @@ private fun ExperienceFactorCard(
         modifier = modifier
             .semantics { contentDescription = a11ySummary }
             .testTag("place-experience-factor-${factor.code.name.lowercase()}"),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = containerColor,
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            // Left vertical semantic accent strip (parent Surface clips rounded corners).
             Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
             Row(
-                Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(36.dp).background(accent.copy(alpha = 0.14f), CircleShape),
+                    Modifier.size(30.dp).background(accent.copy(alpha = 0.14f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(ExperienceGlyphs.factor(factor.code), contentDescription = null, modifier = Modifier.size(19.dp), tint = accent)
+                    Icon(ExperienceGlyphs.factor(factor.code), contentDescription = null, modifier = Modifier.size(16.dp), tint = accent)
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         factorLabel,
                         style = MaterialTheme.typography.labelLarge,
@@ -579,7 +605,7 @@ private fun ExperienceFactorCard(
                         else -> null
                     }
                     if (factLabel != null || factor.measurement != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                             factLabel?.let {
                                 Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -588,20 +614,22 @@ private fun ExperienceFactorCard(
                                     Text(
                                         formatExperienceMeasurement(measure, strings),
                                         style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                     )
                                 }
                             }
                         }
                     }
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     ImpactSignalMeter(severity = factor.severity, accent = accent)
                     Text(
                         severityLabel,
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
                         color = accent,
                         fontWeight = FontWeight.Medium,
                     )

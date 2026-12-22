@@ -164,6 +164,123 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
+    fun `resolveAdmissionPriceTier classifies free, EUR, variant ranges, high USD, and unknown currencies`() {
+        val freeGuide = ExperienceGuideDto(
+            attractionId = "free",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.FREE_ENTRY,
+                    polarity = FactorPolarity.ENHANCES,
+                    severity = FactorSeverity.LOW,
+                    verifiedOn = "2026-12-21",
+                    factState = io.tripventory.shared.api.FactorFactState.PRESENT,
+                ),
+            ),
+        )
+        assertEquals(AdmissionPriceTier.FREE, resolveAdmissionPriceTier(freeGuide, en)?.tier)
+
+        val treviGuide = ExperienceGuideDto(
+            attractionId = "trevi",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.ADMISSION_PRICE,
+                    polarity = FactorPolarity.CONDITION,
+                    severity = FactorSeverity.LOW,
+                    verifiedOn = "2026-12-21",
+                    factState = io.tripventory.shared.api.FactorFactState.PRESENT,
+                    measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                        unit = io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR,
+                        minimum = 200,
+                        maximum = 200,
+                        currency = "EUR",
+                        currencyScale = 2,
+                    ),
+                ),
+            ),
+        )
+        val trevi = resolveAdmissionPriceTier(treviGuide, en)
+        assertEquals(AdmissionPriceTier.UNDER_10, trevi?.tier)
+        assertEquals("2 EUR", trevi?.exactLabel)
+
+        val colosseumVariants = ExperienceGuideDto(
+            attractionId = "colosseum",
+            variants = listOf(
+                io.tripventory.shared.api.ExperienceVariantDto(
+                    variantId = "standard",
+                    kind = io.tripventory.shared.api.ExperienceVariantKind.STANDARD_ENTRY,
+                    verifiedOn = "2026-12-21",
+                    factors = listOf(
+                        ExperienceFactorDto(
+                            code = ExperienceFactorCode.ADMISSION_PRICE,
+                            polarity = FactorPolarity.CONDITION,
+                            severity = FactorSeverity.LOW,
+                            verifiedOn = "2026-12-21",
+                            measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1800, 1800, "EUR", 2,
+                            ),
+                        ),
+                    ),
+                ),
+                io.tripventory.shared.api.ExperienceVariantDto(
+                    variantId = "arena",
+                    kind = io.tripventory.shared.api.ExperienceVariantKind.SPECIAL_ACCESS,
+                    verifiedOn = "2026-12-21",
+                    factors = listOf(
+                        ExperienceFactorDto(
+                            code = ExperienceFactorCode.ADMISSION_PRICE,
+                            polarity = FactorPolarity.CONDITION,
+                            severity = FactorSeverity.LOW,
+                            verifiedOn = "2026-12-21",
+                            measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 2400, 2400, "EUR", 2,
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val colosseum = resolveAdmissionPriceTier(colosseumVariants, en)
+        assertEquals(AdmissionPriceTier.TEN_TO_30, colosseum?.tier)
+        assertEquals("18–24 EUR", colosseum?.exactLabel)
+
+        val expensiveGuide = ExperienceGuideDto(
+            attractionId = "exp",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.ADMISSION_PRICE,
+                    polarity = FactorPolarity.CONDITION,
+                    severity = FactorSeverity.LOW,
+                    verifiedOn = "2026-12-21",
+                    measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                        io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 4500, 4500, "USD", 2,
+                    ),
+                ),
+            ),
+        )
+        assertEquals(AdmissionPriceTier.OVER_30, resolveAdmissionPriceTier(expensiveGuide, en)?.tier)
+
+        val unknownGuide = ExperienceGuideDto(
+            attractionId = "unk",
+            factors = listOf(
+                ExperienceFactorDto(
+                    code = ExperienceFactorCode.ADMISSION_PRICE,
+                    polarity = FactorPolarity.CONDITION,
+                    severity = FactorSeverity.LOW,
+                    verifiedOn = "2026-12-21",
+                    measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                        io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1000, 1000, "ZZZ", 2,
+                    ),
+                ),
+            ),
+        )
+        assertEquals(null, resolveAdmissionPriceTier(unknownGuide, en))
+
+        assertEquals(io.tripventory.shared.experience.ConstraintFit.WITHIN, priceTierFit(AdmissionPriceTier.UNDER_10, AdmissionPriceTier.TEN_TO_30))
+        assertEquals(io.tripventory.shared.experience.ConstraintFit.EXCEEDS, priceTierFit(AdmissionPriceTier.TEN_TO_30, AdmissionPriceTier.UNDER_10))
+        assertEquals(io.tripventory.shared.experience.ConstraintFit.UNKNOWN, priceTierFit(null, AdmissionPriceTier.TEN_TO_30))
+    }
+
+    @Test
     fun `experience factor glyphs match whole tokens without substring false positives`() {
         assertEquals(io.tripventory.compose.StatIcons.Timer, ExperienceGlyphs.factor(ExperienceFactorCode.QUIET_HOUR_WINDOW))
         assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.ADMISSION_CHARGE_WINDOW))

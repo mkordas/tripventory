@@ -118,14 +118,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun verifyConstraints() {
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
-        page.fillCompose(
-            "Admission budget (whole amount)",
-            "20",
-            testTagOverride = "experience-admission-budget",
-            inMainList = true,
-        )
+        page.locator("#experience-price-tier-under_10").clickComposeInMainList()
         val priceFit = page.locator("#experience-price-fit-result")
-        assertThat(priceFit).containsText("Not enough verified data")
+        assertThat(priceFit).containsText("Exceeds your limit")
         priceFit.scrollComposeInMainList()
     }
 
@@ -178,6 +173,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#experience-season-chart")).isVisible()
         assertThat(page.locator("#experience-daypart-chart")).isVisible()
         assertThat(page.locator("#experience-season-month-4")).isVisible()
+        assertThat(page.locator("#place-experience-price-tier")).isVisible()
     }
 
     private fun openPlace(search: String, key: String) {
