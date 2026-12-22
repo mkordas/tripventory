@@ -59,19 +59,17 @@ private val dayparts = listOf(
 )
 
 /**
- * Symmetrical qualitative position along the celestial arc (`null` only for `ANY`).
- * Mirror pairs satisfy `dawn + night == 1`, `opening + golden_hour == 1`, `morning + afternoon == 1`,
- * with `midday` dead-center at the zenith `0.50`.
+ * Qualitative positions for explicit solar phases. Opening is an event, not a phase or clock time.
+ * Dawn/night and morning/afternoon mirror around the midday zenith.
  */
 internal fun daypartWayfinderPosition(timing: VisitTimeOfDay): Float? = when (timing) {
     VisitTimeOfDay.DAWN -> 0.04f
-    VisitTimeOfDay.OPENING -> 0.18f
     VisitTimeOfDay.MORNING -> 0.28f
     VisitTimeOfDay.MIDDAY -> 0.50f
     VisitTimeOfDay.AFTERNOON -> 0.72f
     VisitTimeOfDay.GOLDEN_HOUR -> 0.82f
     VisitTimeOfDay.NIGHT -> 0.96f
-    VisitTimeOfDay.ANY -> null
+    VisitTimeOfDay.OPENING, VisitTimeOfDay.ANY -> null
 }
 
 private data class CelestialStyle(
@@ -96,8 +94,8 @@ private fun celestialStyle(timing: VisitTimeOfDay, position: Float?, gold: Color
             rim = rim,
             horizonSun = true,
             isNight = false,
-            bandStart = if (timing == VisitTimeOfDay.OPENING) 0.02f else 0.00f,
-            bandEnd = if (timing == VisitTimeOfDay.OPENING) 0.30f else 0.14f,
+            bandStart = 0.00f,
+            bandEnd = 0.14f,
             bandColors = listOf(rim, accent, gold),
         )
     }
@@ -187,8 +185,8 @@ private fun crescentMoonPath(center: Offset, radius: Float): Path = Path().apply
 
 /**
  * Qualitative celestial horizon arc (not a local clock or solar prediction). Every solar phase uses
- * one unified horological sun language with exact mirror symmetry between sunrise (`OPENING`/`DAWN`)
- * and sunset (`GOLDEN_HOUR`); `NIGHT` renders a crescent moon, and `ANY` illuminates the full arc.
+ * a shared celestial design language. `OPENING` keeps its emblem in the event badge without putting
+ * it on the time axis; `NIGHT` renders a crescent moon, and `ANY` illuminates the full arc.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -330,6 +328,7 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                         val phaseTag = when {
                             wayfinderT != null -> "experience-solar-phase-${timing.name.lowercase()}"
                             allDay -> "experience-solar-all-day"
+                            isOpening -> "experience-solar-opening-event"
                             else -> "experience-solar-neutral"
                         }
                         Canvas(
