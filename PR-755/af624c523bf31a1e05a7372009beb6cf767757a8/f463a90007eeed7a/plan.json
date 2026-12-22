@@ -1,8 +1,8 @@
 {
   "pr": 755,
-  "head": "302a03fad146edf83530ee38bb11bb50a56911a3",
-  "revision": "302a03fad146edf83530ee38bb11bb50a56911a3",
-  "spec": "dark-only-overview-phone, dark-only-overview-wide, achievements-phone, achievements-wide, trips-phone, trips-wide, explore-marker-preview-phone-dark, explore-marker-preview-wide-dark, wrapped-studio-video-phone, wrapped-studio-video-wide, flight-scheduled-arrival-copy-phone, preview-controls-wide-light",
+  "head": "af624c523bf31a1e05a7372009beb6cf767757a8",
+  "revision": "af624c523bf31a1e05a7372009beb6cf767757a8",
+  "spec": "dark-only-overview-phone, dark-only-overview-wide, achievements-phone, achievements-wide, trips-phone, trips-wide, explore-marker-preview-phone-dark, explore-marker-preview-wide-dark, wrapped-studio-video-phone, wrapped-studio-video-wide, flight-scheduled-arrival-copy-phone, preview-airport-collections-phone",
   "views": [
     "dark-only-overview-phone",
     "dark-only-overview-wide",
@@ -15,7 +15,7 @@
     "wrapped-studio-video-phone",
     "wrapped-studio-video-wide",
     "flight-scheduled-arrival-copy-phone",
-    "preview-controls-wide-light"
+    "preview-airport-collections-phone"
   ],
   "unmapped": [],
   "viewports": {
@@ -26,11 +26,11 @@
     "flight-scheduled-arrival-copy-phone": "mobile",
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile",
-    "preview-controls-wide-light": "desktop",
+    "preview-airport-collections-phone": "mobile",
     "trips-wide": "desktop",
     "trips-phone": "mobile",
     "wrapped-studio-video-wide": "desktop",
     "wrapped-studio-video-phone": "mobile"
   },
-  "key": "e83d40bc676e406d"
+  "key": "f463a90007eeed7a"
 }
