@@ -6,3 +6,20 @@ The regular Preview stays secretless. This dedicated, fresh, private 2-core Code
 - The owner PAT stays on the controller. After validating the fresh runtime and private port, the controller sends the provider key in the authenticated SSH input stream. Only the backend's child process receives it in its clean environment, never the build, browser bundle, CLI arguments or retained logs. An owner-approved PR backend is **trusted code** and technically can read or transmit that key; do not approve unreviewed code. A dedicated provider key with an account-side hard cap remains the independent fallback; the app's local cap is not security isolation against code that has the key.
 - The key-bearing process group gets TERM followed by a bounded hard kill before the 15-minute reservation expires. Original-run cleanup can recover the exact deterministic marker from the run ID and admitted head even if start outputs were lost. An independent protected reaper must stop the exact owner machine after durable expiry, including after runner loss/cancellation. The dedicated VM has a five-minute idle timeout and is never restarted by this controller. If an ambiguous platform failure prevents identifying or stopping a machine, check the unique Run ID and SHA marker in GitHub Codespaces; do not retry creation. No key is sent after an ambiguous create.
 - A separate build/workflow integration, guard review, ledger initialization, and owner validation of the provider hard cap are required before enabling live start. The synthetic lifecycle tests perform no Codespaces or provider access.
+
+### Secretless hosted boot proof
+
+After the guarded backend, static fixture and protected live build are integrated, run
+**Private preview secretless fixture smoke** on protected main as the owner. Supply
+the completed successful `preview-live.yml` run ID and the exact reviewed SHA
+used to upload `preview-live-bundle-<sha>`. The protected build can run with
+live deployment disarmed. Do not select or start a Codespace.
+
+The smoke verifies the archive and static FR4426/CAG fixture, starts the existing
+preview runtime image with Docker networking disabled, and runs its real
+`prepare` action. That action starts disposable PostgreSQL/PostGIS and the actual
+bundle JAR with both providers off, resolves CAG, then verifies one exact FR4426
+record and two date-only rows without flight numbers. The container is removed at
+exit. No production config, API keys, paid reservation, public tunnel or runtime
+activation is involved. Record the successful run URL and its exact logged digests;
+a checked-in procedure or passing synthetic tests is not a successful boot.
