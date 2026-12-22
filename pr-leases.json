@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:776": {
+      "key": "pr:776",
+      "owner": "dot-final-776-readonlyconfig-20261222T1310Z",
+      "operation": "Remove shared config write and clarify Ultra pilot; user requested review and undraft",
+      "expectedHead": "3d26c4d685513b308495729288dec46349664bb2",
+      "baseHead": "fe876b1c6110c8fbfd076649acdf4fa23a7d63d2",
+      "acquiredAt": "2026-12-22T13:10:54.446Z",
+      "leaseUntil": "2026-12-22T13:30:54.446Z"
+    }
+  }
 }
