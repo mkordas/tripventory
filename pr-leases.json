@@ -18,6 +18,15 @@
       "baseHead": "ab6107d974d698c061c8b254255df698be34015e",
       "acquiredAt": "2026-12-22T20:52:18.473Z",
       "leaseUntil": "2026-12-22T21:12:18.473Z"
+    },
+    "pr:804": {
+      "owner": "dot-804-nearby-base-refresh",
+      "key": "pr:804",
+      "operation": "Integrate main's merged Nearby fix into #804 without changing scheduler patch",
+      "expectedHead": "e48498436862f1ae7ffe99f34ecd0c0e07ba0ef0",
+      "baseHead": "a0a328be6d3f21b95f339ff99dd6f5bd073039c5",
+      "acquiredAt": "2026-12-22T20:52:26.981Z",
+      "leaseUntil": "2026-12-22T21:12:26.981Z"
     }
   }
 }
