@@ -78,6 +78,50 @@ tasks.withType<Test>().configureEach {
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
 
+// CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
+// its own PostGIS container. The same package patterns define both complements.
+val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
+if (backendCiShard != null) {
+    require(backendCiShard == "profiled" || backendCiShard == "remaining") {
+        "tripventory.backendCiShard must be profiled or remaining"
+    }
+    val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*")
+    tasks.named<Test>("test") {
+        filter {
+            isFailOnNoMatchingTests = true
+            for (pattern in profiledPackages) {
+                if (backendCiShard == "profiled") includeTestsMatching(pattern)
+                else excludeTestsMatching(pattern)
+            }
+        }
+    }
+    if (backendCiShard == "remaining") {
+        // Spring Boot's logging system is JVM-global. After other Spring contexts have
+        // initialized text logging, the prod probe can observe the wrong formatter.
+        // Run that class exactly once in a fresh test worker, still required by this lane.
+        val productionLoggingClass = "io.tripventory.backend.observability.ProductionLoggingCorrelationIntegrationTest"
+        val productionLoggingTest = tasks.register<Test>("productionLoggingTest") {
+            description = "Verify real production ECS logging in an isolated test JVM."
+            group = "verification"
+            dependsOn(tasks.named("testClasses"))
+            testClassesDirs = sourceSets["test"].output.classesDirs
+            classpath = sourceSets["test"].runtimeClasspath
+            javaLauncher.set(javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(21))
+            })
+            filter {
+                includeTestsMatching(productionLoggingClass)
+                isFailOnNoMatchingTests = true
+            }
+        }
+        tasks.named<Test>("test") {
+            // Finalizers run even when the remaining suite has a failing test.
+            finalizedBy(productionLoggingTest)
+            filter { excludeTestsMatching(productionLoggingClass) }
+        }
+    }
+}
+
 /** Explicit review-maintainer task; never a dependency of test/check or runtime packaging. */
 tasks.register<JavaExec>("regenerateCountrySealReports") {
     group = "verification"

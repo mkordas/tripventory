@@ -19,7 +19,7 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.UUID
 
 /** A tier plus the plain-language `because` behind it (Tier B: derived at read time, never stored). */
-data class CardRarity(val tier: RarityTier, val because: String)
+data class CardRarity(val tier: RarityTier, val because: String, val estimated: Boolean = false)
 
 /**
  * Geometry and rarity for the Collectible Entity Card (TV-284). Every lookup is by the entity's own id (indexed, `O(1)` rows),
@@ -99,7 +99,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
      */
     fun cityRarity(id: UUID, name: String, countryIds: List<UUID>, language: String = "en"): CardRarity? {
         if (countryIds.isEmpty()) return null
-        val (capital, top) = curation(name, countryIds)
+        val (capital, top) = curation(id, name, countryIds)
         val country = countryRarityOf(countryIds)?.second?.tier
         val result = CityRarity.of(capital, top, PlaceRarityInputs(countryRarity = country)) ?: return null
         if (country == null) return null
@@ -109,31 +109,36 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         return CardRarity(result.tier, because)
     }
 
-    /** (national capital, World Top Cities 250) for a city name inside [countryIds]; both false means the city stays internal (OD-11). */
-    private fun curation(name: String, countryIds: List<UUID>): Pair<Boolean, Boolean> {
+    /** Both false means the city stays internal (OD-11). Top Cities retain name matching until TV-1016. */
+    private fun curation(id: UUID, name: String, countryIds: List<UUID>): Pair<Boolean, Boolean> {
         val iso3 = jdbc.query(
             "SELECT iso_3166_1_alpha3 FROM territorial_unit_detail WHERE geo_entity_id = ANY(?) AND iso_3166_1_alpha3 IS NOT NULL",
             { rs, _ -> rs.getString(1).trim() }, countryIds.toTypedArray()
         ).toSet()
         val catalog = worldSets.catalog
-        return catalog.capitals.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) } to
+        val geoNamesIds = jdbc.queryForList(
+            "SELECT external_id FROM geo_entity_external_id WHERE geo_entity_id = ? AND source_code = 'GEONAMES'",
+            String::class.java, id
+        ).mapNotNull { it?.toLongOrNull() }.toSet()
+        return catalog.isNationalCapital(iso3, geoNamesIds) to
             catalog.topCities.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
     }
 
     /** True for a national capital or a World Top Cities 250 city: the only cities with visible progress (OD-11). */
-    fun isCuratedCity(name: String, countryIds: List<UUID>): Boolean =
-        countryIds.isNotEmpty() && curation(name, countryIds).let { it.first || it.second }
+    fun isCuratedCity(id: UUID, name: String, countryIds: List<UUID>): Boolean =
+        countryIds.isNotEmpty() && curation(id, name, countryIds).let { it.first || it.second }
 
     /** AirportRarity v2 from the airport's own catalogue facts; null when it has no tier (general aviation, no figure, closed). */
     fun airportRarity(id: UUID, lifecycleStatus: String, language: String = "en"): CardRarity? {
         val inputs = jdbc.query(
-            """SELECT annual_passengers, scheduled_service, within_150km_major_hub, elevation_meters, shortest_commercial_runway_meters,
+            """SELECT annual_passengers, annual_enplanements, scheduled_service, within_150km_major_hub, elevation_meters, shortest_commercial_runway_meters,
                       unusual_surface_code, special_approach_code, vaulted_historic_tier
                  FROM airport_detail WHERE geo_entity_id = ?""".trimIndent(),
             { rs, _ ->
                 AirportRarityInputs(
                     lifecycleStatus = lifecycleStatus,
                     annualPassengers = rs.getObject("annual_passengers")?.let { (it as Number).toLong() },
+                    annualEnplanements = rs.getObject("annual_enplanements")?.let { (it as Number).toLong() },
                     scheduledService = rs.getObject("scheduled_service")?.let { rs.getBoolean("scheduled_service") },
                     within150kmMajorHub = rs.getObject("within_150km_major_hub")?.let { rs.getBoolean("within_150km_major_hub") },
                     elevationMeters = rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
@@ -146,15 +151,24 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         ).firstOrNull() ?: return null
         val assessment = AirportRarityV2.assess(inputs)
         val tier = assessment.tier ?: return null
-        val passengers = inputs.annualPassengers?.let { "$it passengers a year" }
+        val passengers = when {
+            assessment.passengerFigureEstimated -> "about ${inputs.annualEnplanements?.let(AirportRarityV2::estimatedPassengers)} passengers a year (estimated from ${inputs.annualEnplanements} enplanements, not a verified total)"
+            else -> inputs.annualPassengers?.let { "$it passengers a year" }
+        }
         val because = when (assessment.explanationCode) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "closed commercial airport kept as a vaulted icon"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers, capped at Rare because a major hub is within 150 km"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED -> "$passengers, capped at Rare because a major hub is within 150 km"
             AirportRarityExplanation.EXTREMITY_PROMOTED -> "$passengers, one tier up for a physical extremity (${assessment.traits.joinToString { it.name.lowercase().replace('_', ' ') }})"
+            AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED -> "$passengers, one tier up for a physical extremity (${assessment.traits.joinToString { it.name.lowercase().replace('_', ' ') }})"
             AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers, capped by a major hub within 150 km, then one tier up for a physical extremity"
             else -> passengers ?: "passenger figure"
         }
-        return CardRarity(tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because)
+        return CardRarity(
+            tier, if (language == "pl") PolishRarityEvidence.airport(inputs, assessment.explanationCode) else because,
+            estimated = assessment.passengerFigureEstimated
+        )
     }
 
     private companion object {

@@ -213,8 +213,8 @@ jobs:
           git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
           bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
 
-  verify-jvm:
-    name: JVM, shared and backend
+  verify-jvm-profiled:
+    name: JVM, shared, Compose and profiled backend packages
     needs: [changes]
     if: needs.changes.outputs.jvm == 'true'
     runs-on: ubuntu-24.04
@@ -226,31 +226,10 @@ jobs:
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
-        # Screenshot, PR head-age and E2E run-metrics tests already passed in the required changes job.
+        # These tests share no interpreter state; keep all existing coverage and fail before Gradle.
         env:
           WEB_BUNDLE_SELECTED: ${{ needs.changes.outputs.web }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          import unittest
-
-          # Match the suites in Build web E2E bundle → Fingerprint production Wasm inputs.
-          # On JVM-only changes that job is skipped; retain these three suites here.
-          covered_in_bundle = {
-              "test_ci_wasm_cache_key.py",
-              "test_run_web_e2e.py",
-          } if os.environ.get("WEB_BUNDLE_SELECTED") == "true" else set()
-          root = Path("scripts/tests")
-          loader = unittest.TestLoader()
-          suite = unittest.TestSuite()
-          for path in sorted(root.glob("test_*.py")):
-              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}:
-                  continue
-              if path.name not in covered_in_bundle:
-                  suite.addTests(loader.discover(str(root), pattern=path.name))
-          raise SystemExit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
-          PY
+        run: python3 scripts/run-static-catalogue-tests.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -264,7 +243,7 @@ jobs:
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm
+        run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -275,6 +254,58 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
+
+  verify-jvm-backend-remaining:
+    name: JVM backend tests (remaining packages)
+    needs: [changes]
+    if: needs.changes.outputs.jvm == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run remaining backend tests
+        run: ./gradlew --stacktrace :backend:test -Ptripventory.backendOnly=true -Ptripventory.backendCiShard=remaining
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: jvm-test-reports-backend-remaining
+          overwrite: true
+          path: |
+            backend/build/reports/tests/**
+            backend/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Preserve the existing required status name. Both isolated shards must pass.
+  verify-jvm:
+    name: JVM, shared and backend
+    needs: [changes, verify-jvm-profiled, verify-jvm-backend-remaining]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require both JVM lanes
+        env:
+          SELECTOR_RESULT: ${{ needs.changes.result }}
+          PROFILED_RESULT: ${{ needs.verify-jvm-profiled.result }}
+          REMAINING_RESULT: ${{ needs.verify-jvm-backend-remaining.result }}
+        run: |
+          for result in "$SELECTOR_RESULT" "$PROFILED_RESULT" "$REMAINING_RESULT"; do
+            if [[ "$result" != success ]]; then
+              echo "::error::JVM verification requires successful selection and both test lanes."
+              exit 1
+            fi
+          done
 
   validate-place-art:
     name: Place-art validator

@@ -527,9 +527,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // Switching away during active playback is covered independently by the desktop keyboard scenario.
         page.locator("#motion-pause").clickComposeInMainList()
         page.locator("#motion-play").waitFor()
-        val cardsTab = page.locator("#wrapped-tab-cards")
-        cardsTab.scrollComposeIntoView(bottomInset = 112.0)
-        cardsTab.clickComposeInMainList()
+        page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-save").scrollComposeIntoView(bottomInset = 112.0)

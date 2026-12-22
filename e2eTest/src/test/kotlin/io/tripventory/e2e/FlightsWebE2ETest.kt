@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
@@ -41,7 +42,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         locator.waitFor()
-        locator.scrollComposeIntoView()
+        if (frame) locator.scrollComposeIntoView()
     }
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
@@ -50,22 +51,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The clickable card merges its child semantics on Web. Locate the card by its
         // real test tag rather than relying on an independent text node for the number.
         val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
+        revealBelow(card, frame = false)
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
-        // A wheel scroll can still be animating after the card enters the viewport.
-        // Click only once its real canvas-backed bounds stop moving.
-        card.scrollComposeIntoView()
-        var lastBounds = card.boundingBox()
-        var stableFrames = 0
-        page.waitForCondition {
-            val current = card.boundingBox()
-            stableFrames = if (current != null && lastBounds != null &&
-                kotlin.math.abs(current.y - lastBounds!!.y) < 0.5 &&
-                kotlin.math.abs(current.height - lastBounds!!.height) < 0.5) stableFrames + 1 else 0
-            lastBounds = current
-            stableFrames >= 3
-        }
-        card.clickCompose()
+        // Position the mounted row once and click the real canvas-backed target.
+        card.clickComposeInMainList()
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
@@ -1194,6 +1183,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
@@ -1449,6 +1439,211 @@ class FlightsWebE2ETest : WebE2ESupport() {
         strip.scrollComposeInMainList()
         strip.waitFor()
     }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
+        openEnplanementEstimate()
+        val explanation = page.locator("#airport-rarity-explanation-FMN")
+        verifyEnplanementEstimate(explanation)
+        if (evidenceRequested("airport-estimate-wide")) {
+            explanation.scrollComposeIntoView()
+            captureEvidence("airport-estimate-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
+        openEnplanementEstimate()
+        val explanation = page.locator("#airport-rarity-explanation-FMN")
+        val badge = page.locator("#airport-rarity-estimated-FMN")
+        verifyEnplanementEstimate(explanation)
+        if (evidenceRequested("airport-estimate-phone")) {
+            explanation.scrollComposeInMainList(verticalInset = 88.0)
+            page.waitForCondition {
+                val text = explanation.boundingBox() ?: return@waitForCondition false
+                val label = badge.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#navigation-flights").boundingBox() ?: return@waitForCondition false
+                text.y >= 0 && label.y >= 0 && text.y + text.height <= nav.y - 16 &&
+                    label.y + label.height <= nav.y - 16
+            }
+            captureEvidence("airport-estimate-phone", stable = true)
+        }
+    }
+
+    // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
+    private fun openEnplanementEstimate() {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        val flightTotal = page.locator("#flight-history-total")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
+        // The phone's history layout moves this link during its first composition.
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val search = page.locator("#airport-search")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
+        // On the phone this field sits below the long Flights list. Frame the
+        // actual scroll container before the canvas input helper types the query.
+        search.scrollComposeInMainList()
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=KFMN") },
+            { page.fillCompose("Search airports", "KFMN") },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for KFMN")
+        val fmnResult = page.locator("#airport-result-FMN")
+        revealBelow(fmnResult, frame = false)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(fmnResult)
+            .containsText("Four Corners Regional Airport")
+        // The profile is loaded independently of directory search. In the failed
+        // capture the click selected FMN, but the Passport was still loading.
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/FMN") },
+            { fmnResult.clickComposeInMainList(horizontalFraction = 0.25) },
+        )
+        assertTrue(profile.ok(), "Airport profile must load successfully for FMN")
+
+        val passportHeader = page.locator("#airport-passport-header")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
+        page.locator("#airport-passport-details-toggle").clickComposeInMainList()
+    }
+
+    private fun verifyEnplanementEstimate(explanation: Locator) {
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+            .containsText("estimated passenger total")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+            .containsText("not a verified count")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-FMN"))
+            .containsText("Estimated")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-estimate-figures-FMN"))
+            .containsText("2025 · 7643 × 2 ≈ 15286")
+        assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
+        assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("touch")
+    fun `phone airport passport copies only on hold and returns to search`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+            context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium",
+        )
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            page.setViewportSize(390, 844)
+            page.navigate("$webBaseUrl/#/flights")
+            page.locator("#flight-airport-tools").clickComposeInMainList()
+            val unvisited = page.locator("#unvisited-airports")
+            assertThat(unvisited).isVisible()
+            page.fillCompose("Search airports", "EPKK")
+            page.locator("#airport-result-KRK").clickComposeInMainList()
+            val passport = page.locator("#airport-passport")
+            assertThat(passport).isVisible()
+            assertThat(unvisited).hasCount(0)
+
+            val code = page.locator("#airport-copy-iata, #airport-copy-iata-focused")
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            code.tapComposeInMainList()
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(code, touch = true, bottomInset = 104.0)
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "KRK" }
+
+            page.locator("#airport-passport-details-toggle").clickComposeInMainList()
+            val passengers = page.locator("#airport-passenger-statistics")
+            passengers.scrollComposeInMainList(verticalInset = 104.0)
+            assertThat(passengers).containsText("Annual passengers")
+            page.locator("#airport-passport-details").scrollComposeInMainList(verticalInset = 16.0)
+            val privacy = page.locator("#airport-passport-weather-privacy")
+            val bottomNav = page.locator("#navigation-flights")
+            page.waitForCondition {
+                val foot = privacy.boundingBox() ?: return@waitForCondition false
+                val nav = bottomNav.boundingBox() ?: return@waitForCondition false
+                foot.y >= 0 && foot.y + foot.height <= nav.y - 8
+            }
+            captureEvidence("airport-details-phone")
+            for (width in listOf(360, 412)) {
+                page.setViewportSize(width, 844)
+                passengers.scrollComposeInMainList(verticalInset = 104.0)
+                page.waitForCondition {
+                    listOf(passengers, privacy, page.locator("#airport-passport-details-toggle")).all { node ->
+                        val bounds = node.boundingBox() ?: return@all false
+                        bounds.x >= 0 && bounds.width > 0 && bounds.x + bounds.width <= width
+                    }
+                }
+            }
+            page.setViewportSize(390, 844)
+            page.locator("#airport-search-clear").clickComposeInMainList()
+            assertThat(page.locator("#airport-search")).isVisible()
+            assertThat(passport).hasCount(0)
+            assertThat(unvisited).isVisible()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `airport flight board opens switches to distinct arrivals and closes`() = withFailureArtifact {
+        page.route("**/api/v1/airports/KRK") { route ->
+            // Keep the real airport response and replace only the live provider's board.
+            val response = route.fetch()
+            assertTrue(response.ok(), "The seeded KRK profile must load")
+            val profile = JsonParser.parseString(response.text()).asJsonObject
+            profile.add("flightBoard", JsonParser.parseString(
+                """{
+                    "sourceCode":"Demo","refreshedAt":"2025-03-12T08:00:00Z",
+                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
+                    "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
+                }""".trimIndent(),
+            ))
+            route.fulfill(Route.FulfillOptions()
+                .setStatus(response.status())
+                .setHeaders(response.headers().filterKeys {
+                    it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding")
+                })
+                .setContentType("application/json")
+                .setBody(profile.toString()))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickCompose()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+
+        val board = page.locator("#airport-board-toggle")
+        val departure = page.getByText("LO9001", Page.GetByTextOptions().setExact(true))
+        val arrival = page.getByText("LO9002", Page.GetByTextOptions().setExact(true))
+        val arrivals = page.getByText("Arrivals", Page.GetByTextOptions().setExact(true))
+        revealBelow(board, frame = false)
+        assertThat(board).isVisible()
+        assertThat(arrivals).hasCount(0)
+
+        board.clickComposeInMainList()
+        assertThat(departure).isVisible()
+        assertThat(page.getByText("Frankfurt Airport", Page.GetByTextOptions().setExact(true))).isVisible()
+        assertThat(page.getByText("FRA", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(arrival).hasCount(0)
+        arrivals.clickComposeInMainList()
+        assertThat(arrival).isVisible()
+        assertThat(page.getByText("CDG", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(departure).hasCount(0)
+        if (evidenceRequested("airport-board-wide")) {
+            arrival.scrollComposeInMainList()
+            captureEvidence("airport-board-wide", stable = true)
+        }
+        if (evidenceRequested("airport-board-phone")) {
+            val wide = requireNotNull(page.viewportSize())
+            page.setViewportSize(390, 844)
+            arrival.scrollComposeInMainList(verticalInset = 104.0)
+            page.locator("#airport-drawers").scrollComposeInMainList(verticalInset = 16.0)
+            captureEvidence("airport-board-phone", stable = true)
+            page.setViewportSize(wide.width, wide.height)
+        }
+
+        board.clickComposeInMainList()
+        assertThat(board).isVisible()
+        assertThat(arrivals).hasCount(0)
+        assertThat(arrival).hasCount(0)
+    }
+
     @Test
     @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
@@ -1536,10 +1731,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#airport-passport-weather").waitFor()
         page.locator("#airport-local-time").waitFor()
         page.getByText("4°C", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.getByText("12 km/h", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, strip.getByText("12 km/h", Locator.GetByTextOptions().setExact(false)).count())
         visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertEquals(0, details.getByText("Europe/Warsaw").count())
         assertEquals(0, details.getByText("Active", Locator.GetByTextOptions().setExact(true)).count())
+        assertEquals(0, page.locator("#airport-passenger-statistics").count())
+        assertEquals(0, page.locator("#airport-search").count())
         val weatherPrivacy = details.locator("#airport-passport-weather-privacy")
         assertEquals(0, weatherPrivacy.count())
         page.waitForCondition {
@@ -1548,14 +1745,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val stripBounds = strip.boundingBox()
             val leftBounds = left.boundingBox()
             val contentBounds = content.boundingBox()
+            val rightBounds = right.boundingBox()
             val detailsBounds = details.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null && leftBounds != null &&
-                contentBounds != null && detailsBounds != null && right.count() == 0 &&
-                kotlin.math.abs(leftBounds.width - contentBounds.width) <= 2 &&
+                contentBounds != null && detailsBounds != null && rightBounds != null &&
+                leftBounds.width > rightBounds.width &&
+                rightBounds.x >= leftBounds.x + leftBounds.width &&
+                rightBounds.x + rightBounds.width <= contentBounds.x + contentBounds.width + 2 &&
                 kotlin.math.abs(headerBounds.x - visitBounds.x) <= 2 &&
-                kotlin.math.abs(visitBounds.x - stripBounds.x) <= 2 &&
-                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
-                detailsBounds.y >= leftBounds.y + leftBounds.height - 1
+                kotlin.math.abs(rightBounds.x - stripBounds.x) <= 2 &&
+                kotlin.math.abs(headerBounds.y - stripBounds.y) <= 2 &&
+                detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
         captureEvidence("airport-card-wide")
         if (evidenceRequested("airport-weather-wide")) {
@@ -1563,36 +1763,74 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-wide")
         }
 
+        if (evidenceRequested("airport-details-wide")) {
+            val wideDetailsToggle = page.locator("#airport-passport-details-toggle")
+            revealBelow(wideDetailsToggle)
+            wideDetailsToggle.clickCompose()
+            val widePassengers = page.locator("#airport-passenger-statistics")
+            revealBelow(widePassengers)
+            assertThat(widePassengers).containsText("Annual passengers")
+            assertThat(weatherPrivacy).isVisible()
+            captureEvidence("airport-details-wide")
+            revealBelow(wideDetailsToggle)
+            wideDetailsToggle.clickCompose()
+            assertThat(widePassengers).hasCount(0)
+        }
+
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        revealBelow(header)
+        passport.scrollComposeInMainList(verticalInset = 16.0)
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
             val stripBounds = strip.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null &&
-                headerBounds.height / 844.0 <= 0.30 &&
+                headerBounds.y >= 0 && stripBounds.y + stripBounds.height <= 844.0 - 88 &&
+                right.count() == 0 && headerBounds.height / 844.0 <= 0.30 &&
                 visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
                 stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
         captureEvidence("airport-card-phone")
-        if (evidenceRequested("airport-weather-phone")) {
-            revealBelow(strip)
-            captureEvidence("airport-weather-phone")
-        }
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")
-        revealBelow(detailsToggle)
-        detailsToggle.clickCompose()
+        revealBelow(detailsToggle, frame = false)
+        detailsToggle.clickComposeInMainList()
+        assertThat(details.locator("#airport-weather-humidity")).containsText("84%")
+        assertThat(details.locator("#airport-weather-gusts")).containsText("22 km/h")
+        details.getByText("12 km/h", Locator.GetByTextOptions().setExact(false)).waitFor()
         details.getByText("Europe/Warsaw").waitFor()
         details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
         details.getByText("Location: 50.078, 19.785", Locator.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-passenger-statistics")).hasCount(1)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
             .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
-        detailsToggle.clickCompose()
+        if (evidenceRequested("airport-verified-phone")) {
+            val passengers = page.locator("#airport-passenger-statistics")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passengers).containsText("Annual passengers")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-KRK")).hasCount(0)
+            passengers.scrollComposeInMainList(verticalInset = 104.0)
+            captureEvidence("airport-verified-phone")
+            revealBelow(detailsToggle)
+        }
+        if (evidenceRequested("airport-weather-phone")) {
+            // Frame the live weather and clock after opening details; do not capture
+            // the collapsed passport a second time with weather under the navigation bar.
+            strip.scrollComposeInMainList(verticalInset = 104.0)
+            assertThat(strip.getByText("4°C", Locator.GetByTextOptions().setExact(false))).isVisible()
+            assertThat(strip.locator("#airport-local-time")).isVisible()
+            page.waitForCondition {
+                val weatherBounds = strip.boundingBox() ?: return@waitForCondition false
+                val navBounds = page.locator("#navigation-flights").boundingBox()
+                    ?: return@waitForCondition false
+                weatherBounds.y >= 0 && weatherBounds.y + weatherBounds.height <= navBounds.y - 8
+            }
+            captureEvidence("airport-weather-phone", stable = true)
+        }
+        revealBelow(detailsToggle, frame = false)
+        detailsToggle.clickComposeInMainList()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
+        assertEquals(0, page.locator("#airport-passenger-statistics").count())
 
         page.setViewportSize(viewport.width, viewport.height)
 

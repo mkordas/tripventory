@@ -70,9 +70,10 @@ def require_block(text, expected, location):
 
 
 def was_redacted(claim, head, path, redacted):
-    # Inspect only first-parent commits that touched the status after the claim.
-    # An intermediate missing or malformed status is not a valid redaction.
-    edits = git("log", "--first-parent", "--full-history", "--diff-filter=AMRT",
+    # Inspect every commit after the claim, including side branches merged later:
+    # a redaction must not disappear from the record because a later merge restored
+    # the original value. An intermediate missing or malformed status is not valid.
+    edits = git("log", "--full-history", "--diff-filter=AMRT",
                 "--format=%H", f"{claim}..{head}", "--", path).splitlines()
     for commit in edits:
         try:
@@ -118,10 +119,14 @@ def validate():
     current = block(git("show", f"{head}:{path}"))
     if current not in (expected, redacted):
         raise ValueError("Current ticket status does not match the original Claim metadata or its model-only redaction")
-    if block(submitted) != current:
-        raise ValueError("PR body does not match the public ticket status Claim metadata")
     if expected != redacted and current == expected and was_redacted(claim, head, path, redacted):
         raise ValueError("Public claim model cannot be restored after redaction")
+    if block(submitted) != current:
+        # Offer a path only after the public status block passes every provenance check.
+        raise ValueError(
+            f"PR body does not match the public ticket status Claim metadata; "
+            f"copy only the '{HEADING}' block from {path} at the PR head"
+        )
 
 
 try:

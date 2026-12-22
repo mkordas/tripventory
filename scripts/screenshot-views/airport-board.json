@@ -1,0 +1,14 @@
+{
+  "checkpoints": [
+    [
+      "airport-board-wide",
+      "desktop"
+    ],
+    [
+      "airport-board-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": []
+}

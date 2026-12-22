@@ -126,24 +126,82 @@ while IFS= read -r run; do
   fi
 done < <(gh api "repos/$repo/actions/artifacts?name=preview-prod-$sha&per_page=30" |
   jq -r '.artifacts[] | select(.expired == false) | .workflow_run.id' || true)
-# Normal CI builds the merge ref; only reuse it if its actual source tree equals this requested head.
+# Normal CI builds the merge ref. A revision manifest is uploaded only after the
+# production build step succeeds. Its exact source tree is still the reuse gate.
+ci_revision_matches() {
+  local run="$1" revision
+  rm -rf "$reuse/ci"
+  gh run download "$run" -R "$repo" -n web-e2e-revision -D "$reuse/ci/identity" &&
+    revision="$(cat "$reuse/ci/identity/web-e2e-revision.txt")" &&
+    [[ "$revision" =~ ^[a-f0-9]{40}$ ]] &&
+    [[ "$(gh api "repos/$repo/git/commits/$revision" --jq .tree.sha)" == "$tree" ]]
+}
+
+ci_download_bundle() {
+  local run="$1"
+  rm -rf "$reuse/ci/backend" "$reuse/ci/web"
+  gh run download "$run" -R "$repo" -n web-e2e-backend-jar -D "$reuse/ci/backend" &&
+    gh run download "$run" -R "$repo" -n web-e2e-wasm-dist -D "$reuse/ci/web"
+}
+
+ci_bundle_publishing() {
+  local run="$1" limit="$2"
+  timeout "$limit" gh api "repos/$repo/actions/runs/$run/jobs?filter=latest&per_page=100" |
+    jq -e 'any(.jobs[]; .name == "Build web E2E bundle" and .status == "in_progress" and
+      all(.steps[]?; .conclusion != "failure" and .conclusion != "cancelled") and
+      any(.steps[]?; .name == "Build backend JAR and production Compose Wasm distribution" and
+        .status == "completed" and .conclusion == "success"))' >/dev/null
+}
+
+ci_bundle_advertised() {
+  local run="$1" limit="$2"
+  timeout "$limit" gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" |
+    jq -e '[.artifacts[] | select(.expired == false) | .name] |
+      (index("web-e2e-backend-jar") != null and index("web-e2e-wasm-dist") != null)' >/dev/null
+}
+
+wait_for_ci_bundle() {
+  local run="$1" deadline=$((SECONDS + 60)) remaining attempt
+  echo "Exact source found in CI run $run; allowing up to 60s for its built bundle to publish."
+  for attempt in 1 2 3 4 5 6; do
+    remaining=$((deadline - SECONDS))
+    (( remaining > 0 )) || break
+    sleep "$((remaining < 10 ? remaining : 10))"
+    remaining=$((deadline - SECONDS))
+    (( remaining > 0 )) || break
+    if ci_bundle_advertised "$run" "$((remaining < 5 ? remaining : 5))"; then
+      # Re-read the manifest before reuse (CI artifacts may be replaced by a retry).
+      ci_revision_matches "$run" && ci_download_bundle "$run" &&
+        pack "$reuse/ci/backend" "$reuse/ci/web" "$sha" "$key"
+      return "$?"
+    fi
+    remaining=$((deadline - SECONDS))
+    (( remaining > 0 )) || break
+    ci_bundle_publishing "$run" "$((remaining < 5 ? remaining : 5))" || break
+  done
+  echo "Exact CI bundle did not finish publishing in the preview wait window."
+  return 1
+}
+
 if [[ ! -f "$archive" ]]; then
+  wait_run=
   while IFS= read -r run; do
     [[ "$run" =~ ^[0-9]+$ ]] || continue
-    rm -rf "$reuse/ci"
-    # CI now publishes a revision manifest, not the retired tree artifact.
-    if gh run download "$run" -R "$repo" -n web-e2e-revision -D "$reuse/ci/identity" &&
-       revision="$(cat "$reuse/ci/identity/web-e2e-revision.txt")" &&
-       [[ "$revision" =~ ^[a-f0-9]{40}$ ]] &&
-       [[ "$(gh api "repos/$repo/git/commits/$revision" --jq .tree.sha)" == "$tree" ]] &&
-       gh run download "$run" -R "$repo" -n web-e2e-backend-jar -D "$reuse/ci/backend" &&
-       gh run download "$run" -R "$repo" -n web-e2e-wasm-dist -D "$reuse/ci/web" &&
-       pack "$reuse/ci/backend" "$reuse/ci/web" "$sha" "$key"; then
-      source=normal-ci
-      break
+    ci_revision_matches "$run" || continue
+    if ci_download_bundle "$run"; then
+      # Invalid/development bundles must not qualify for the optional wait.
+      if pack "$reuse/ci/backend" "$reuse/ci/web" "$sha" "$key"; then
+        source=normal-ci
+        break
+      fi
+    elif [[ "${PREVIEW_SKIP_CI_WAIT:-false}" != true && -z "$wait_run" ]] && ci_bundle_publishing "$run" 5; then
+      wait_run="$run"
     fi
   done < <(gh api "repos/$repo/actions/workflows/ci.yml/runs?event=pull_request&head_sha=${PREVIEW_SHA:?}&per_page=20" |
     jq -r --arg repo "$repo" '.workflow_runs[] | select(.head_repository.full_name == $repo) | .id' || true)
+  if [[ ! -f "$archive" && -n "$wait_run" ]] && wait_for_ci_bundle "$wait_run"; then
+    source=normal-ci
+  fi
 fi
 cached=false
 [[ ! -f "$archive" ]] || cached=true

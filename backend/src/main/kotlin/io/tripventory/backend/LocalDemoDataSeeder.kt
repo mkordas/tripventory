@@ -25,6 +25,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
+/** The enplanement CHECK requires an https source; this one names the demo fixture and resolves nowhere. */
+private const val LOCAL_DEMO_ENPLANEMENT_SOURCE = "https://example.invalid/tripventory-local-demo/enplanements"
+
 /**
  * Fills the local profile with a large, synthetic travel history for manual testing: a world airport/city catalogue,
  * about 80 flights, country and city visits, and historical road trips. Opt-in (`tripventory.local.demo-data.enabled`),
@@ -145,6 +148,17 @@ class LocalDemoDataSeeder(
             // A city the demo does not have yet (Bydgoszcz) is created together with its airport.
             if (cityId == null) seedPlaces(listOf(place)) else seedAirport(place, cityId, country)
             if (!airport.scheduledService) jdbc.update("UPDATE airport_detail SET scheduled_service = FALSE WHERE current_iata_code = ?", airport.iata)
+            // Boardings for a demo-only airport: only the demo's own row is written, never an imported canonical airport.
+            val boardings = airport.annualEnplanements
+            val boardingsYear = airport.enplanementsYear
+            if (boardings != null && boardingsYear != null) {
+                jdbc.update(
+                    """UPDATE airport_detail SET annual_enplanements = ?, enplanements_year = ?, enplanements_source = ?
+                       WHERE geo_entity_id = ? AND annual_enplanements IS NULL AND annual_passengers IS NULL""".trimIndent(),
+                    boardings, boardingsYear, LOCAL_DEMO_ENPLANEMENT_SOURCE,
+                    UUID.nameUUIDFromBytes("LOCAL_DEMO:AIRPORT:${airport.iata}".toByteArray())
+                )
+            }
         }
     }
 

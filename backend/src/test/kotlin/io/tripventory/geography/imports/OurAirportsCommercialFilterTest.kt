@@ -1,9 +1,12 @@
 package io.tripventory.geography.imports
 
+import io.tripventory.geography.application.AirportPassengerCatalog
+import io.tripventory.geography.application.PassengerMetric
 import io.tripventory.imports.domain.Rfc4180Parser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OurAirportsCommercialFilterTest {
@@ -75,6 +78,58 @@ class OurAirportsCommercialFilterTest {
             listOf("IL-0021", "KH-0003", "VC-0001", "MS-0001", "PH-0283", "CN-0164", "ZA-0327", "RPVI"),
             idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv))
         )
+    }
+
+    @Test
+    fun admitsUnscheduledSmallAirportsWithVerifiedCommercialEnplanements() {
+        val csv = listOf(
+            header,
+            "1,\"KFMN\",\"small_airport\",\"Four Corners Regional\",36.7,-108.6,\"no\",\"FMN\"",
+            "2,\"KXYZ\",\"small_airport\",\"Unverified small\",1.0,1.0,\"no\",\"XYZ\"",
+            "3,\"KABC\",\"small_airport\",\"Incorrect IATA holder\",1.0,1.0,\"no\",\"DNL\""
+        ).joinToString("\n")
+        assertEquals(listOf("KFMN"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+    }
+
+    @Test
+    fun usesThePinnedSqvPhysicalIdentRatherThanTheFaaLocid() {
+        assertTrue(OurAirportsCommercialFilter.hasVerifiedCommercialTraffic("small_airport", "SQV", "KW28", true))
+        assertFalse(OurAirportsCommercialFilter.hasVerifiedCommercialTraffic("small_airport", "SQV", "W28", true))
+    }
+
+    @Test
+    fun admitsEveryVerifiedEnplanementAirportInTheReviewedCatalogue() {
+        val codes = AirportPassengerCatalog.parse(
+            requireNotNull(javaClass.classLoader.getResourceAsStream("catalogue/airport-passengers.tsv"))
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        ).filter { it.metric == PassengerMetric.ENPLANEMENTS }
+        assertTrue(codes.isNotEmpty())
+        val csv = (listOf(header) + codes.mapIndexed { index, figure ->
+            "${index + 1},\"${requireNotNull(figure.faaSourceIdent)}\",\"small_airport\",\"Synthetic ${figure.iataCode}\",1.0,1.0,\"no\",\"${figure.iataCode}\""
+        }).joinToString("\n")
+        assertEquals(codes.map { it.faaSourceIdent }, idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+    }
+
+    @Test
+    fun verifiedTrafficNeverAdmitsClosedAirportsOrCodesSharedWithAnotherAirport() {
+        val csv = listOf(
+            header,
+            "1,\"KFMN\",\"closed\",\"Four Corners former\",36.7,-108.6,\"no\",\"FMN\"",
+            "2,\"KFMX\",\"small_airport\",\"Shared code small\",1.0,1.0,\"no\",\"FMN\"",
+            "3,\"KFMY\",\"medium_airport\",\"Shared code medium\",2.0,2.0,\"no\",\"FMN\"",
+            "4,\"EGLL\",\"large_airport\",\"Heathrow\",51.4,-0.45,\"yes\",\"LHR\""
+        ).joinToString("\n")
+        assertEquals(listOf("KFMY", "EGLL"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+    }
+
+    @Test
+    fun unscheduledSmallAirportsWithoutVerifiedTrafficStayOutOfTheImport() {
+        val csv = listOf(
+            header,
+            "1,\"KXYZ\",\"small_airport\",\"Unverified small\",1.0,1.0,\"no\",\"XYZ\"",
+            "2,\"EGLL\",\"large_airport\",\"Heathrow\",51.4,-0.45,\"yes\",\"LHR\""
+        ).joinToString("\n")
+        assertEquals(listOf("EGLL"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
     }
 
     @Test

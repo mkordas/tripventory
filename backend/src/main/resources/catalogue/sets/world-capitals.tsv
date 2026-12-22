@@ -1,205 +1,205 @@
 # World Capitals set (TV-231, OD-11). One national capital per row: ISO 3166-1 alpha-3 country code, then the English capital name.
 # Covers the 193 UN member states plus the Holy See and the State of Palestine (195 rows).
-# Each row is linked at sync time to the GeoNames CITY entity of the same name inside that country (never to a row copied here).
+# Each row carries a pinned GeoNames id (TV-1015); sync prefers that id, with name+country as fallback for top cities until TV-1016+.
 # GNQ: Decree-Law 1/2026, 2026-01-02; GeoNames 12226438 (formerly Oyala/Djibloho).
 # https://www.guineaecuatorialpress.com/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial
 # One collection target is selected per state, not an exhaustive constitutional capital list.
 # NRU: Yaren is the seat of government; no official capital. ZAF: Pretoria (executive); SWZ: Mbabane (administrative).
 # PSE: Ramallah is the administrative seat; this row does not assert sovereignty or constitutional capital status.
 # Tab-separated, UTF-8. Lines starting with '#' are comments.
-iso3	capital
-AFG	Kabul
-ALB	Tirana
-DZA	Algiers
-AND	Andorra la Vella
-AGO	Luanda
-ATG	Saint John's
-ARG	Buenos Aires
-ARM	Yerevan
-AUS	Canberra
-AUT	Vienna
-AZE	Baku
-BHS	Nassau
-BHR	Manama
-BGD	Dhaka
-BRB	Bridgetown
-BLR	Minsk
-BEL	Brussels
-BLZ	Belmopan
-BEN	Porto-Novo
-BTN	Thimphu
-BOL	Sucre
-BIH	Sarajevo
-BWA	Gaborone
-BRA	Brasília
-BRN	Bandar Seri Begawan
-BGR	Sofia
-BFA	Ouagadougou
-BDI	Gitega
-CPV	Praia
-KHM	Phnom Penh
-CMR	Yaoundé
-CAN	Ottawa
-CAF	Bangui
-TCD	N'Djamena
-CHL	Santiago
-CHN	Beijing
-COL	Bogotá
-COM	Moroni
-COG	Brazzaville
-COD	Kinshasa
-CRI	San José
-CIV	Yamoussoukro
-HRV	Zagreb
-CUB	Havana
-CYP	Nicosia
-CZE	Prague
-DNK	Copenhagen
-DJI	Djibouti
-DMA	Roseau
-DOM	Santo Domingo
-ECU	Quito
-EGY	Cairo
-SLV	San Salvador
-GNQ	Ciudad de la Paz
-ERI	Asmara
-EST	Tallinn
-SWZ	Mbabane
-ETH	Addis Ababa
-FJI	Suva
-FIN	Helsinki
-FRA	Paris
-GAB	Libreville
-GMB	Banjul
-GEO	Tbilisi
-DEU	Berlin
-GHA	Accra
-GRC	Athens
-GRD	Saint George's
-GTM	Guatemala City
-GIN	Conakry
-GNB	Bissau
-GUY	Georgetown
-HTI	Port-au-Prince
-HND	Tegucigalpa
-HUN	Budapest
-ISL	Reykjavík
-IND	New Delhi
-IDN	Jakarta
-IRN	Tehran
-IRQ	Baghdad
-IRL	Dublin
-ISR	Jerusalem
-ITA	Rome
-JAM	Kingston
-JPN	Tokyo
-JOR	Amman
-KAZ	Astana
-KEN	Nairobi
-KIR	South Tarawa
-PRK	Pyongyang
-KOR	Seoul
-KWT	Kuwait City
-KGZ	Bishkek
-LAO	Vientiane
-LVA	Riga
-LBN	Beirut
-LSO	Maseru
-LBR	Monrovia
-LBY	Tripoli
-LIE	Vaduz
-LTU	Vilnius
-LUX	Luxembourg
-MDG	Antananarivo
-MWI	Lilongwe
-MYS	Kuala Lumpur
-MDV	Malé
-MLI	Bamako
-MLT	Valletta
-MHL	Majuro
-MRT	Nouakchott
-MUS	Port Louis
-MEX	Mexico City
-FSM	Palikir
-MDA	Chișinău
-MCO	Monaco
-MNG	Ulaanbaatar
-MNE	Podgorica
-MAR	Rabat
-MOZ	Maputo
-MMR	Naypyidaw
-NAM	Windhoek
-NRU	Yaren
-NPL	Kathmandu
-NLD	Amsterdam
-NZL	Wellington
-NIC	Managua
-NER	Niamey
-NGA	Abuja
-MKD	Skopje
-NOR	Oslo
-OMN	Muscat
-PAK	Islamabad
-PLW	Ngerulmud
-PAN	Panama City
-PNG	Port Moresby
-PRY	Asunción
-PER	Lima
-PHL	Manila
-POL	Warsaw
-PRT	Lisbon
-QAT	Doha
-ROU	Bucharest
-RUS	Moscow
-RWA	Kigali
-KNA	Basseterre
-LCA	Castries
-VCT	Kingstown
-WSM	Apia
-SMR	San Marino
-STP	São Tomé
-SAU	Riyadh
-SEN	Dakar
-SRB	Belgrade
-SYC	Victoria
-SLE	Freetown
-SGP	Singapore
-SVK	Bratislava
-SVN	Ljubljana
-SLB	Honiara
-SOM	Mogadishu
-ZAF	Pretoria
-SSD	Juba
-ESP	Madrid
-LKA	Sri Jayawardenepura Kotte
-SDN	Khartoum
-SUR	Paramaribo
-SWE	Stockholm
-CHE	Bern
-SYR	Damascus
-TJK	Dushanbe
-TZA	Dodoma
-THA	Bangkok
-TLS	Dili
-TGO	Lomé
-TON	Nuku'alofa
-TTO	Port of Spain
-TUN	Tunis
-TUR	Ankara
-TKM	Ashgabat
-TUV	Funafuti
-UGA	Kampala
-UKR	Kyiv
-ARE	Abu Dhabi
-GBR	London
-USA	Washington, D.C.
-URY	Montevideo
-UZB	Tashkent
-VUT	Port Vila
-VEN	Caracas
-VNM	Hanoi
-YEM	Sana'a
-ZMB	Lusaka
-ZWE	Harare
-VAT	Vatican City
-PSE	Ramallah
+iso3	capital	geoname_id
+AFG	Kabul	1138958
+ALB	Tirana	3183875
+DZA	Algiers	2507480
+AND	Andorra la Vella	3041563
+AGO	Luanda	2240449
+ATG	Saint John's	3576022
+ARG	Buenos Aires	3435910
+ARM	Yerevan	616052
+AUS	Canberra	2172517
+AUT	Vienna	2761369
+AZE	Baku	587084
+BHS	Nassau	3571824
+BHR	Manama	290340
+BGD	Dhaka	1185241
+BRB	Bridgetown	3374036
+BLR	Minsk	625144
+BEL	Brussels	2800866
+BLZ	Belmopan	3582672
+BEN	Porto-Novo	2392087
+BTN	Thimphu	1252416
+BOL	Sucre	3903987
+BIH	Sarajevo	3191281
+BWA	Gaborone	933773
+BRA	Brasília	3469058
+BRN	Bandar Seri Begawan	1820906
+BGR	Sofia	727011
+BFA	Ouagadougou	2357048
+BDI	Gitega	426272
+CPV	Praia	3374333
+KHM	Phnom Penh	1821306
+CMR	Yaoundé	2220957
+CAN	Ottawa	6094817
+CAF	Bangui	2389853
+TCD	N'Djamena	2427123
+CHL	Santiago	3871336
+CHN	Beijing	1816670
+COL	Bogotá	3688689
+COM	Moroni	921772
+COG	Brazzaville	2260535
+COD	Kinshasa	2314302
+CRI	San José	3621849
+CIV	Yamoussoukro	2279755
+HRV	Zagreb	3186886
+CUB	Havana	3553478
+CYP	Nicosia	146268
+CZE	Prague	3067696
+DNK	Copenhagen	2618425
+DJI	Djibouti	223817
+DMA	Roseau	3575635
+DOM	Santo Domingo	3492908
+ECU	Quito	3652462
+EGY	Cairo	360630
+SLV	San Salvador	3583361
+GNQ	Ciudad de la Paz	12226438
+ERI	Asmara	343300
+EST	Tallinn	588409
+SWZ	Mbabane	934985
+ETH	Addis Ababa	344979
+FJI	Suva	2198148
+FIN	Helsinki	658225
+FRA	Paris	2988507
+GAB	Libreville	2399697
+GMB	Banjul	2413876
+GEO	Tbilisi	611717
+DEU	Berlin	2950159
+GHA	Accra	2306104
+GRC	Athens	264371
+GRD	Saint George's	3579925
+GTM	Guatemala City	3598132
+GIN	Conakry	2422465
+GNB	Bissau	2374775
+GUY	Georgetown	3378644
+HTI	Port-au-Prince	3718426
+HND	Tegucigalpa	3600949
+HUN	Budapest	3054643
+ISL	Reykjavík	3413829
+IND	New Delhi	1261481
+IDN	Jakarta	1642911
+IRN	Tehran	112931
+IRQ	Baghdad	98182
+IRL	Dublin	2964574
+ISR	Jerusalem	281184
+ITA	Rome	3169070
+JAM	Kingston	3489854
+JPN	Tokyo	1850147
+JOR	Amman	250441
+KAZ	Astana	1526273
+KEN	Nairobi	184745
+KIR	South Tarawa	2110257
+PRK	Pyongyang	1871859
+KOR	Seoul	1835848
+KWT	Kuwait City	285787
+KGZ	Bishkek	1528675
+LAO	Vientiane	1651944
+LVA	Riga	456172
+LBN	Beirut	276781
+LSO	Maseru	932505
+LBR	Monrovia	2274895
+LBY	Tripoli	2210247
+LIE	Vaduz	3042030
+LTU	Vilnius	593116
+LUX	Luxembourg	2960316
+MDG	Antananarivo	1070940
+MWI	Lilongwe	927967
+MYS	Kuala Lumpur	1735161
+MDV	Malé	1282027
+MLI	Bamako	2460596
+MLT	Valletta	2562305
+MHL	Majuro	2113779
+MRT	Nouakchott	2377450
+MUS	Port Louis	934154
+MEX	Mexico City	3530597
+FSM	Palikir	2081986
+MDA	Chișinău	618426
+MCO	Monaco	2993458
+MNG	Ulaanbaatar	2028462
+MNE	Podgorica	3193044
+MAR	Rabat	2538475
+MOZ	Maputo	1040652
+MMR	Naypyidaw	6611854
+NAM	Windhoek	3352136
+NRU	Yaren	7626461
+NPL	Kathmandu	1283240
+NLD	Amsterdam	2759794
+NZL	Wellington	2179537
+NIC	Managua	3617763
+NER	Niamey	2440485
+NGA	Abuja	2352778
+MKD	Skopje	785842
+NOR	Oslo	3143244
+OMN	Muscat	287286
+PAK	Islamabad	1176615
+PLW	Ngerulmud	8063361
+PAN	Panama City	3703443
+PNG	Port Moresby	2088122
+PRY	Asunción	3439389
+PER	Lima	3936456
+PHL	Manila	1701668
+POL	Warsaw	756135
+PRT	Lisbon	2267057
+QAT	Doha	290030
+ROU	Bucharest	683506
+RUS	Moscow	524901
+RWA	Kigali	202061
+KNA	Basseterre	3575551
+LCA	Castries	3576812
+VCT	Kingstown	3577887
+WSM	Apia	4035413
+SMR	San Marino	3168070
+STP	São Tomé	2410763
+SAU	Riyadh	108410
+SEN	Dakar	2253354
+SRB	Belgrade	792680
+SYC	Victoria	241131
+SLE	Freetown	2409306
+SGP	Singapore	1880252
+SVK	Bratislava	3060972
+SVN	Ljubljana	3196359
+SLB	Honiara	2108502
+SOM	Mogadishu	53654
+ZAF	Pretoria	964137
+SSD	Juba	373303
+ESP	Madrid	3117735
+LKA	Sri Jayawardenepura Kotte	1238992
+SDN	Khartoum	379252
+SUR	Paramaribo	3383330
+SWE	Stockholm	2673730
+CHE	Bern	2661552
+SYR	Damascus	170654
+TJK	Dushanbe	1221874
+TZA	Dodoma	160196
+THA	Bangkok	1609350
+TLS	Dili	1645457
+TGO	Lomé	2365267
+TON	Nuku'alofa	4032402
+TTO	Port of Spain	3573890
+TUN	Tunis	2464470
+TUR	Ankara	323786
+TKM	Ashgabat	162183
+TUV	Funafuti	2110394
+UGA	Kampala	232422
+UKR	Kyiv	703448
+ARE	Abu Dhabi	292968
+GBR	London	2643743
+USA	Washington, D.C.	4140963
+URY	Montevideo	3441575
+UZB	Tashkent	1512569
+VUT	Port Vila	2135171
+VEN	Caracas	3646738
+VNM	Hanoi	1581130
+YEM	Sana'a	71137
+ZMB	Lusaka	909137
+ZWE	Harare	890299
+VAT	Vatican City	6691831
+PSE	Ramallah	282239

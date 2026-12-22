@@ -109,7 +109,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
 | Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
-| Singapore Changi | airport | 8.24 | — | `changi` | A typical passenger includes night transfers: Jewel is landside and the signature attractions close or go inactive at night |
+| Singapore Changi | airport | 9.10 | — | `changi` | World's best airport benchmark rated at its best routinely available visit; night-transfer and landside Jewel hours stay in planning remarks |
 | Lukla (Tenzing-Hillary) | airport | 8.34 | — | `lukla` | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
 
 Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
@@ -165,9 +165,7 @@ Airports use the same five keys, read for an airport:
 | `atmosphere` | Calm, comfort and sense of place |
 | `experience` | The typical passenger journey: immigration and transfer speed, amenities, reliability |
 
-Rate the airside and standard journey of a typical passenger. A landside highlight that transit passengers cannot reach without immigration (Changi Jewel) counts only for the share of passengers who can reach it.
-
-A typical passenger includes the night. Many hubs run their transfer banks late in the evening and overnight. A signature attraction with opening hours (Changi's Rain Vortex runs 10:00–22:00, and its butterflies are active only in daylight) counts for `atmosphere` and `experience` only in proportion to the passengers who can see it working. An attraction that is closed, under renovation or unconfirmed counts as unavailable until an official source says it is open. `wow`, `uniqueness` and `significance` still score the airport at its best, so this rule never moves rarity or the intrinsic view.
+Rate an airport on its **best routinely available visit** (daylight hours when signature attractions are operating, including routinely accessible landside highlights such as Changi Jewel with sufficient layover time). Night-transfer availability, attraction opening hours (for example, Changi's Rain Vortex running 10:00–22:00 and butterflies active roughly 08:00–17:00) and landside immigration requirements are recorded as **planning remarks/metadata** on the profile rather than subtracting points from `atmosphere` or `experience`. An attraction that is permanently closed, under renovation or unconfirmed still counts as unavailable until an official source says it is open.
 
 Airports rank only against airports (TV-1033), and they feed the Crown Jewels edition criteria ([travel intelligence](../../product/TRAVEL_INTELLIGENCE.md#crown-jewels)).
 
@@ -226,6 +224,15 @@ Pick relevant examples as needed. Verify the exact named encounter and current a
 #### Cross-batch check before publication
 
 Alongside the existing batch sample, inspect close peers split across files, changed scope and status, top-ranked and unusually low entries, ties and large reversals. Include different regions and attraction types to expose blind spots without imposing quotas. Check that the same restriction has comparable effects on equivalent visits and that parent routes do not inherit separately ticketed highlights. Recheck the affected rows after corrections. Record which rows were sampled and why, with the evidence actually checked. A successful validator run establishes structural consistency, not factual accuracy or editorial agreement.
+
+#### Optional user-facing judgements (EN/PL)
+
+Keep research `note` text separate from user-facing copy. Optional companion files `ratings/judgements-en.tsv` and `ratings/judgements-pl.tsv` (`place_key`, `judgement`) hold concise, publishable judgements (at most 1,200 characters per row, aligned with `public-rationale-i18n` in PR #745).
+
+- Both files are optional; existing rating batch TSV schemas do not change.
+- Keys must exist in `manifest.tsv` and stay unique per file; `judgements-pl.tsv` keys must be a subset of `judgements-en.tsv`.
+- Never put URLs, raw score vectors, `v0.3 seed` deltas or recalibration history in judgement text. Write idiomatic, gender-neutral Polish.
+- When PR #745's offline translation pipeline is enabled for score explanations, EN and PL serve as editorial sources while the remaining five locales can be generated through the persistent cache.
 
 ## Worldwide rating roadmap
 

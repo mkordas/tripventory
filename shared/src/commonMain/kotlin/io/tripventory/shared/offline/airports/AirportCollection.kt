@@ -46,11 +46,12 @@ object AirportCollection {
                 bump(id) { if (transit) it.copy(transitLandings = it.transitLandings + 1) else it.copy(qualifyingStayLandings = it.qualifyingStayLandings + 1) }
             }
         }
-        visitedEntityIds.forEach { id -> if (id in airportIds(airports)) bump(id) { it.copy(groundVisits = it.groundVisits + 1) } }
+        if (visitedEntityIds.isNotEmpty()) {
+            val airportIds = airports.mapTo(HashSet()) { it.geoEntityId }
+            visitedEntityIds.forEach { id -> if (id in airportIds) bump(id) { it.copy(groundVisits = it.groundVisits + 1) } }
+        }
         return result
     }
-
-    private fun airportIds(airports: List<AirportSnapshotEntryDto>) = airports.mapTo(HashSet()) { it.geoEntityId }
 }
 
 /** What the UI shows for an airport: the v2 tier when the snapshot carries it (TVAP3), else the passenger-only v1 tier. */

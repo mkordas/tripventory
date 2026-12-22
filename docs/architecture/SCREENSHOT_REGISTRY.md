@@ -11,6 +11,8 @@ Each group owns a JSON manifest in `scripts/screenshot-views/<group>.json`. A PR
 
 Paths are case-insensitive repository-relative globs; only Compose and E2E paths are allowed. A changed manifest also selects its own checkpoints in auto mode. Existing screens keep ordered path rules in the manifest's optional `rules` array (priority, order, patterns); the smallest matching priority wins and ties select all groups in declared order. Explicit paths are additive. Old literal registries use the trusted local manifest rules as fallback. Declare globally unique checkpoint IDs in `captureEvidence` or `captureResponsiveEvidence` calls.
 
+The `mobile` checkpoint label specifies image dimensions, not input capability. Resizing an existing browser context does not turn on touchscreen support. For a responsive before/after capture in the same context, use its existing real pointer input and call the result viewport evidence. To verify a tap or long press, use a touch-enabled context (`@Tag("touch")` in the Web fixture; add `@Tag("mobile")` for the phone profile) and assert the resulting state separately. Do not retry a touch failure as a click and call it a touch pass.
+
 ### Adding a view without breaking the image budget
 
 A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the complete explicit `Screenshots:` request (not just the new checkpoint) from the proposed checkout:

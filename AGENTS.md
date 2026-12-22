@@ -22,6 +22,7 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - Reuse canonical footprint, membership, rarity, art, check-in; no shadow predicates. Atomic intent, safe retries, explicit sides, online/offline parity, stale-response guards, affected projection refresh.
 
 ## Engineering
+- **Localization:** Translate small sets of simple strings (around 20 source keys) into all seven locales in the feature PR, including short catalogue labels. No Google setup or wait. For bulk descriptions (hundreds of places, airport facts or rating explanations), author EN plus optional editorial locales such as PL. Use the [Google cache](docs/i18n/CATALOGUE_TRANSLATION.md) for the rest. Never spend model tokens on mass translation. Split mixed work by content, not by PR size. Preserve reviewed overrides, names, UI parity, privacy and attribution. No credentials in code or live translation in clients or CI.
 - Test fixtures are synthetic: reserved domains, booking references like ABC123, share tokens marked SYNTH/EXAMPLE/TEST; `scripts/privacy-scan.py` reports potential additions in the separate PR-head observation step; activating enforcement requires a reviewed change. See [PRIVACY_FIXTURES](docs/testing/PRIVACY_FIXTURES.md).
 - Privacy-sensitive redaction needs adversarial tests: encodings, separators, casing, Unicode, labels, concurrency.
 - Modular domain/application/infrastructure; stable UUIDs, parameterized indexed SQL, O(U) touched entities + bounded ancestors, no global graph loads.
@@ -54,6 +55,13 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - PENDING is for a named external dependency only (a host, credential, owner decision or web capability the agent lacks). Unfinished work the agent can do is not PENDING. Track an external dependency in its backlog ticket with `Needs:`.
 - Passing tests do not satisfy missing functional acceptance criteria or an incomplete dataset. Keep a delivery ticket open while its own acceptance requires data it has not shipped. An independently specified foundation may close after its own acceptance is verified; record downstream coverage separately. Do not reduce scope silently; record any acceptance change in the ticket.
 - Ticket status: IMPLEMENTED means no open items. The Backlog Doctor (`scripts/backlog-item.sh --doctor`) enforces this for `TV-NNN.md` status documents.
+
+## Worker recovery
+- Decide routine reversible implementation choices without asking. Escalate only binding owner decisions, required permissions, destructive/shared-history operations or unresolved correctness/security risks; never bypass tool restrictions. State the exact blocker and smallest needed action once.
+- Check hard capabilities before claiming (including source access for research). On an environment-wide denial, stop equivalent URL/tool probes after one supported fallback; retain verified evidence, leave unknowns unknown and record the missing capability using existing backlog/claim mechanisms. Do not duplicate research or request broad allowlists.
+- Local runtime unavailable: implement and test what is feasible, use the existing CI-only/integration path for the rest. Never weaken API contracts, assertions or acceptance criteria to make checks pass. Use synthetic personal data in fixtures; do not copy private values into logs or artifacts.
+- Pending CI, screenshots or external evidence: publish the draft and exact SHA, complete remaining independent criteria, then yield to existing coordination. Respect /next stop and claim rules; no polling loops, new schedulers, paid delegation or duplicate claims. Reuse matching evidence and rerun only affected gates.
+- Resolve instruction conflicts from authoritative rules; preserve required claim metadata without publishing prohibited identifiers. If automation cannot comply, report the conflict once and fix it separately when authorized. Keep maintenance changes separate from feature work; no new validators or processes for wording alone.
 
 ## Independent review
 This section is the only authoritative review policy; other documents link here instead of restating it.

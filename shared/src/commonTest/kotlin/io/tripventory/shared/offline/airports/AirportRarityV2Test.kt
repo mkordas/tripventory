@@ -107,4 +107,70 @@ class AirportRarityV2Test {
         assertFalse(active.isVaulted)
         assertEquals(RarityTier.EPIC, active.tier)
     }
+
+    private fun enplanements(count: Long?, pax: Long? = null) =
+        AirportRarityInputs(lifecycleStatus = "ACTIVE", annualPassengers = pax, scheduledService = true, annualEnplanements = count)
+
+    @Test
+    fun `a verified total passenger count wins over enplanements and is not estimated`() {
+        val withBoth = AirportRarityV2.assess(enplanements(count = 1_000_000, pax = 100_000))
+        assertEquals(AirportRarityV2.assess(inputs(pax = 100_000)).tier, withBoth.tier)
+        assertFalse(withBoth.passengerFigureEstimated)
+    }
+
+    @Test
+    fun `enplanements alone give an explicit two-times estimate that is flagged as estimated`() {
+        // 60,000 boardings is about 120,000 passengers: the same tier as a verified 120,000 total, but flagged.
+        val estimate = AirportRarityV2.assess(enplanements(count = 60_000))
+        assertEquals(AirportRarityV2.assess(inputs(pax = 120_000)).tier, estimate.tier)
+        assertTrue(estimate.passengerFigureEstimated)
+    }
+
+    @Test
+    fun `verified enplanements prove commercial service for an airport OurAirports marks unscheduled`() {
+        // The FAA commercial-service count outranks OurAirports' scheduled_service=no flag; the tier is still an estimate.
+        val unscheduled = enplanements(count = 60_000).copy(scheduledService = false)
+        val estimate = AirportRarityV2.assess(unscheduled)
+        assertEquals(AirportRarityV2.assess(inputs(pax = 120_000)).tier, estimate.tier)
+        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, estimate.explanationCode)
+        assertTrue(estimate.passengerFigureEstimated)
+        // No enplanement figure: the unscheduled field stays general aviation.
+        assertEquals(AirportRarityExplanation.NOT_COMMERCIAL,
+            AirportRarityV2.assess(unscheduled.copy(annualEnplanements = null)).explanationCode)
+        // A reported zero boarding count is not evidence of commercial service.
+        assertEquals(AirportRarityExplanation.NOT_COMMERCIAL,
+            AirportRarityV2.assess(unscheduled.copy(annualEnplanements = 0)).explanationCode)
+    }
+
+    @Test
+    fun `an estimate keeps its disclosure and any hub cap or extremity promotion`() {
+        // The estimate is never hidden: cap and promotion reasons are kept in the estimate's own codes.
+        val base = enplanements(count = 2_500)
+        assertEquals(AirportRarityExplanation.ESTIMATED_PASSENGER_BASE, AirportRarityV2.assess(base).explanationCode)
+        assertEquals(AirportRarityExplanation.ESTIMATED_HUB_CAPPED,
+            AirportRarityV2.assess(base.copy(within150kmMajorHub = true)).explanationCode)
+        // Promotion needs a tier below Mythic, so the promotion cases use a larger estimate.
+        val large = enplanements(count = 60_000)
+        assertEquals(AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED,
+            AirportRarityV2.assess(large.copy(elevationMeters = 3_000)).explanationCode)
+        val both = AirportRarityV2.assess(large.copy(within150kmMajorHub = true, elevationMeters = 3_000))
+        assertEquals(AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED, both.explanationCode)
+        assertTrue(both.passengerFigureEstimated)
+        // Verified totals keep the verified codes.
+        assertEquals(AirportRarityExplanation.PASSENGER_BASE, AirportRarityV2.assess(inputs(pax = 120_000)).explanationCode)
+    }
+
+    @Test
+    fun `a reported zero enplanement count is a zero, not missing data`() {
+        val zero = AirportRarityV2.assess(enplanements(count = 0))
+        assertEquals(AirportRarityExplanation.ZERO_PASSENGERS, zero.explanationCode)
+        assertNull(zero.tier)
+    }
+
+    @Test
+    fun `missing passenger data and missing enplanements stay unknown and never estimated`() {
+        val unknown = AirportRarityV2.assess(enplanements(count = null))
+        assertEquals(AirportRarityExplanation.NO_PASSENGER_FIGURE, unknown.explanationCode)
+        assertFalse(unknown.passengerFigureEstimated)
+    }
 }

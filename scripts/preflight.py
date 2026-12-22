@@ -186,6 +186,24 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             report("FAIL", "repository integrity")
             return 1
         report("PASS", "repository integrity")
+        nature_set_paths = {
+            "scripts/generate-curated-nature-sets.py",
+            "scripts/data/curated-nature-sets-i18n.json",
+            "scripts/tests/test_generate_curated_nature_sets.py",
+            *(f"backend/src/main/resources/catalogue/sets/{name}" for name in (
+                "manifest.json", "world-icons-250.tsv", "islands.tsv",
+                "national-parks.tsv", "peaks-volcanoes.tsv", "waterfalls-caves-deserts.tsv",
+            )),
+        }
+        if not compile_only and any(
+            path in nature_set_paths or path.startswith("backend/src/main/resources/catalogue/sets-i18n/")
+            for path in paths.splitlines()
+        ):
+            command = ["python3", "-B", "scripts/tests/test_generate_curated_nature_sets.py"]
+            if not output.checked(command, env=env):
+                report("FAIL", "curated nature sets differ from generator output")
+                return 1
+            report("PASS", "curated nature sets match generator output")
         data_prefixes = ("backend/src/main/resources/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/catalogue/",
                          "composeApp/src/commonMain/composeResources/files/i18n/",

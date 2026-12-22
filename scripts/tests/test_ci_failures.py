@@ -127,6 +127,40 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_web_bundle_guard_failure_is_not_a_test_failure_or_artifact_read(self):
+        for job_id, name, failed_step in (
+            (407, "Web E2E (chromium / wrapped)", "Verify the tested bundle revision"),
+            (408, "Web E2E (chromium / explore)", "Download the three prebuilt Web E2E artifacts"),
+            (409, "Unrelated check", "Verify the tested bundle revision"),
+        ):
+            self.jobs.append({"id": job_id, "name": name, "status": "completed",
+                              "conclusion": "failure", "started_at": STARTED,
+                              "steps": [{"name": failed_step, "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("BUNDLE_NOT_VERIFIED Web E2E (chromium / wrapped)", result.stdout)
+        self.assertIn("no browser test evidence", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium / explore)", result.stdout)
+        self.assertIn("FAILURE Unrelated check", result.stdout)
+        self.assertNotIn("TEST_STEP_FAILED", result.stdout)
+        self.assertFalse(any("artifacts" in call or "annotations" in call for call in calls))
+
+    def test_browser_matrix_gate_does_not_read_junit_or_claim_a_test_failure(self):
+        for job_id, name, step in (
+            (407, "Web E2E (chromium)", "Require every browser shard to pass"),
+            (408, "Web E2E (chromium / catalogue)", "Require every browser shard to pass"),
+            (409, "Web E2E (chromium)", "Download bundle revision"),
+        ):
+            self.jobs.append({"id": job_id, "name": name, "status": "completed", "conclusion": "failure",
+                              "started_at": STARTED, "steps": [{"name": step, "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("MATRIX_GATE_FAILED Web E2E (chromium): this check runs no browser tests.", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium / catalogue): Require every browser shard to pass", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
+        self.assertNotIn("TEST_STEP_FAILED", result.stdout)
+        self.assertFalse(any("artifacts" in call or "logs" in call for call in calls))
+
     def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
         lanes = (
             (415, "JVM, shared, Compose and profiled backend packages",
@@ -352,6 +386,31 @@ else:
         self.assertNotIn("example.invalid/private", result.stdout)
         self.assertIn("typed JVM failure | io.tripventory.TimeoutError: expected 2 items", result.stdout)
         self.assertIn("untyped assertion | Expected TimeoutError but got 42", result.stdout)
+        self.assertFalse(calls)
+
+    def test_compose_intrinsics_signature_is_compact_without_hiding_other_assertions(self):
+        (self.directory / "TEST-compose.xml").write_text(
+            """<testsuite>
+               <testcase classname="FlightTest" name="records">
+                 <failure message="Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic measurements of SubcomposeLayout layouts is not supported. Long compiler guidance."/>
+               </testcase>
+               <testcase classname="ExploreTest" name="history">
+                 <failure message="org.opentest4j.AssertionFailedError: Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic measurements of SubcomposeLayout layouts is not supported. More guidance."/>
+               </testcase>
+               <testcase classname="ExploreTest" name="visit">
+                 <failure type="com.microsoft.playwright.TimeoutError" message="waiting for Marked as visited"/>
+               </testcase>
+               <testcase classname="BackendTest" name="unrelated">
+                 <failure message="Expected a SubcomposeLayout marker but got none"/>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("FlightTest.records | Compose: SubcomposeLayout cannot be measured intrinsically", result.stdout)
+        self.assertIn("ExploreTest.history | Compose: SubcomposeLayout cannot be measured intrinsically", result.stdout)
+        self.assertIn("ExploreTest.visit | com.microsoft.playwright.TimeoutError", result.stdout)
+        self.assertIn("BackendTest.unrelated | Expected a SubcomposeLayout marker but got none", result.stdout)
+        self.assertNotIn("guidance", result.stdout)
         self.assertFalse(calls)
 
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):

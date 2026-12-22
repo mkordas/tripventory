@@ -29,11 +29,11 @@ run_case "docs only" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
 
 run_case "catalogue locale properties run catalogue i18n check" \
-  $'python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py\npython3 scripts/i18n/catalogue_i18n.py --check\nscripts/check.sh backend' \
+  $'python3 -m unittest discover -s scripts/tests -p \'test_catalogue_i18n*.py\'\npython3 scripts/i18n/catalogue_i18n.py --check\nscripts/check.sh backend' \
   $'backend/src/main/resources/catalogue/achievements-i18n/pl.properties'
 
 run_case "catalogue i18n tool edits run its unittest" \
-  $'python3 -m unittest discover -s scripts/tests -p test_catalogue_i18n.py\npython3 scripts/i18n/catalogue_i18n.py --check\nbash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
+  $'python3 -m unittest discover -s scripts/tests -p \'test_catalogue_i18n*.py\'\npython3 scripts/i18n/catalogue_i18n.py --check\nbash scripts/test-ci-changes.sh\nbash scripts/test-ci-art-shards.sh\nbash scripts/test-check-changed.sh\nbash scripts/test-wait-ci.sh\nbash scripts/test-check-pr-body.sh' \
   $'scripts/i18n/catalogue_i18n.py'
 
 # Check each helper independently so a mixed path cannot hide an unintended route.

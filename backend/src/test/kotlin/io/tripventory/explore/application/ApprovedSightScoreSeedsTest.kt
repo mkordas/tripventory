@@ -69,6 +69,32 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
+    fun `Plitvice Lakes National Park is the official subject without an orphaned Veliki Slap point`() {
+        val entries = ApprovedSightScoreSeeds.entries
+        val links = UnescoCatalogLoader().curatedLinks
+        val park = entries.single { it.subjectId == "unesco:98" }
+        assertEquals("plitvice-lakes", park.researchId)
+        assertTrue(entries.none { it.subjectId == "sight:plitvice-veliki-slap" })
+        assertTrue(UnescoCatalogLoader.entityId("98") !in OfficialSightScopeAudit.retiredCanonicalIds(links))
+        val target = ApprovedSightScoreSeeds.publicationTargets(links).single { it.entry.subjectId == "unesco:98" }
+        assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:plitvice-lakes"), target.reconciledId)
+        assertTrue("sight:plitvice-veliki-slap" !in OfficialSightPoints.bySubjectId)
+    }
+
+    @Test
+    fun `Petra is the official whole-site subject without an orphaned Treasury point`() {
+        val entries = ApprovedSightScoreSeeds.entries
+        val links = UnescoCatalogLoader().curatedLinks
+        val petra = entries.single { it.subjectId == "unesco:326" }
+        assertEquals("petra", petra.researchId)
+        assertTrue(entries.none { it.subjectId == "sight:petra-al-khazneh" })
+        assertTrue(UnescoCatalogLoader.entityId("326") !in OfficialSightScopeAudit.retiredCanonicalIds(links))
+        val target = ApprovedSightScoreSeeds.publicationTargets(links).single { it.entry.subjectId == "unesco:326" }
+        assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:petra"), target.reconciledId)
+        assertTrue("sight:petra-al-khazneh" !in OfficialSightPoints.bySubjectId)
+    }
+
+    @Test
     fun `publishing the same canonical attraction under both formats is rejected`() {
         val target = ApprovedSightScoreSeeds.entries.single { it.researchId == "acropolis" }
         val curated = target.copy(binding = ApprovedSightScoreSeeds.Binding(

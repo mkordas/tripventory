@@ -21,6 +21,7 @@ while IFS= read -r f; do
   case "$f" in
     docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
     scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm
+    scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
     scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm runs their exact Python suite; no product inputs
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
@@ -48,7 +49,7 @@ while IFS= read -r f; do
     # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
-    scripts/i18n/catalogue_i18n.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
     scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
     scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
