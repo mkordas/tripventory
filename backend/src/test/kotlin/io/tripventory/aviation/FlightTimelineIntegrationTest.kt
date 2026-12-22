@@ -69,7 +69,7 @@ class FlightTimelineIntegrationTest {
         val krk = airportId("KRK")
         val fra = airportId("FRA")
         val cdg = airportId("CDG")
-        val lhr = airportId("LHR")
+        val fmn = airportId("FMN")
 
         // Flight 1: 2026-12-31T23:30-05:00 in America/New_York -> 2027-01-01T04:30:00Z in UTC
         val nycBoundaryId = UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001")
@@ -109,7 +109,7 @@ class FlightTimelineIntegrationTest {
             operatingCarrier = "LH",
             originId = krk,
             destinationId = fra,
-            actualDestinationId = lhr,
+            actualDestinationId = fmn,
             status = "DIVERTED",
             providerCode = "DEMO",
             depLocal = LocalDateTime.of(2026, 6, 15, 8, 0),
@@ -182,7 +182,7 @@ class FlightTimelineIntegrationTest {
             (0 until page0["items"].size()).map { page0["items"][it]["id"].asString() }
         )
         assertEquals(listOf("LH", "LO", "LX"), page0["availableAirlines"].map { it.asString() })
-        assertEquals(listOf("CDG", "FRA", "KRK", "LHR"), page0["availableAirports"].map { it.asString() })
+        assertEquals(listOf("CDG", "FMN", "FRA", "KRK"), page0["availableAirports"].map { it.asString() })
 
         val page1Resp = get("/api/v1/flights/timeline?page=1&size=2")
         assertEquals(200, page1Resp.statusCode())
@@ -201,13 +201,13 @@ class FlightTimelineIntegrationTest {
         assertEquals(3L, nyc2026["totalCount"].asLong())
         assertEquals(listOf(2026), nyc2026["availableYears"].map { it.asInt() })
 
-        // 3. CDG occurs only as a scheduled origin; LHR occurs only as a diverted destination.
+        // 3. CDG occurs only as a scheduled origin; FMN occurs only as a diverted destination.
         val cdgResp = mapper.readTree(get("/api/v1/flights/timeline?airport=cdg").body())
         assertEquals(1L, cdgResp["totalCount"].asLong())
         assertEquals(nycBoundaryId.toString(), cdgResp["items"][0]["id"].asString())
-        val lhrResp = mapper.readTree(get("/api/v1/flights/timeline?airport=lhr").body())
-        assertEquals(1L, lhrResp["totalCount"].asLong())
-        assertEquals(tieLowId.toString(), lhrResp["items"][0]["id"].asString())
+        val fmnResp = mapper.readTree(get("/api/v1/flights/timeline?airport=fmn").body())
+        assertEquals(1L, fmnResp["totalCount"].asLong())
+        assertEquals(tieLowId.toString(), fmnResp["items"][0]["id"].asString())
 
         // 4. Airline + status filter
         val loCompleted = mapper.readTree(get("/api/v1/flights/timeline?airline=lo&status=COMPLETED").body())
