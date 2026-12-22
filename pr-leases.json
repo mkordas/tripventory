@@ -10,15 +10,6 @@
       "acquiredAt": "2026-12-22T20:57:47.959Z",
       "leaseUntil": "2026-12-22T21:17:47.959Z"
     },
-    "pr:818": {
-      "owner": "dot-818-single-ios-runner-retry",
-      "key": "pr:818",
-      "operation": "One targeted re-execution of iOS XCTest infrastructure startup failure",
-      "expectedHead": "55959f5694114882f8f218e715fc3d5f8611f351",
-      "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
-      "acquiredAt": "2026-12-22T20:58:29.152Z",
-      "leaseUntil": "2026-12-22T21:18:29.152Z"
-    },
     "new:app-performance:flight-timeline-facets": {
       "owner": "dot:merge759-exact:timeline-facets",
       "key": "new:app-performance:flight-timeline-facets",
