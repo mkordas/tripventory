@@ -34,7 +34,7 @@ class AeroDataBoxClient(
     private val circuitFailureThreshold = properties.circuitFailureThreshold
     private val circuitOpenDuration = properties.circuitOpenDuration
 
-    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH }
+    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING }
     private data class Attempt(val generation: Long, val probe: Boolean)
     private data class Admission(val attempt: Attempt? = null, val reason: String? = null, val wait: Duration = Duration.ZERO)
     private val maxInFlight = properties.maxInFlight
@@ -142,8 +142,10 @@ class AeroDataBoxClient(
         if (now < backoffUntil || probeInFlight) return Admission(reason = "backoff")
         prune(now)
         if (attempts.size >= quotaRequests) return Admission(reason = "quota")
-        if (operation == Operation.BOARD && attempts.size >= quotaRequests - boardReserve) {
-            return Admission(reason = "board_reserve")
+        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING) &&
+            attempts.size >= quotaRequests - boardReserve
+        ) {
+            return Admission(reason = if (operation == Operation.BOARD) "board_reserve" else "live_tracking_reserve")
         }
         if (inFlight >= maxInFlight) return Admission(reason = "bulkhead")
         if (now < nextRequestAt) return Admission(reason = "local_rate_limit", wait = Duration.between(now, nextRequestAt))

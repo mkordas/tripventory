@@ -79,6 +79,8 @@ interface FlightApi {
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
+    /** Live or historical flight journey telemetry and route state; null when unavailable/404. */
+    suspend fun flightJourney(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = null
     suspend fun flightBooking(flightId: String): String? = null
     suspend fun setFlightBooking(flightId: String, bookingCode: String?): String? = bookingCode
     /** [mode] is COUNT, TRANSIT or AUTO. */
@@ -286,6 +288,15 @@ class KtorFlightApi(
 
     override suspend fun flightLanding(flightId: String): FlightLandingDto? = try {
         call { token -> http.get("$baseUrl/api/v1/flights/$flightId/country-stay") { authed(token) }.body<FlightLandingDto>() }
+    } catch (error: ApiCallException) {
+        if (error.statusCode == 404) null else throw error
+    }
+
+    override suspend fun flightJourney(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = try {
+        call { token ->
+            http.get("$baseUrl/api/v1/flights/$flightId/journey") { authed(token) }
+                .body<io.tripventory.shared.api.FlightJourneyDto>()
+        }
     } catch (error: ApiCallException) {
         if (error.statusCode == 404) null else throw error
     }

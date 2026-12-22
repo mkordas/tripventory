@@ -183,6 +183,7 @@ internal fun AppRouteHost(
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
                 val isLogbook = route == AppRoute.Logbook
+                val inFlightJourney = route is AppRoute.FlightJourney
                 val mainContentMaxWidth = when {
                     isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
@@ -191,9 +192,9 @@ internal fun AppRouteHost(
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
-                val captureInHeader = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
+                val captureInHeader = isLogbook || inFlightJourney || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
-                val dockCapture = hasSyncConflicts || (!inWrappedStudio && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
+                val dockCapture = hasSyncConflicts || (!inWrappedStudio && !inFlightJourney && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -246,6 +247,16 @@ internal fun AppRouteHost(
                             )
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            if (inFlightJourney) {
+                val journeyRoute = route as AppRoute.FlightJourney
+                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
+                    flightId = journeyRoute.flightId,
+                    api = activeFlightApi,
+                    strings = strings,
+                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
             val flightHistory = if (route == AppRoute.Flights) {
@@ -422,7 +433,8 @@ internal fun AppRouteHost(
                             onAddAirportTrip = { stops ->
                                 roadTripPrefill = stops
                                 navigateTo(AppDestination.ROAD_TRIPS)
-                            }
+                            },
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
                     }
                 }
@@ -704,6 +716,7 @@ internal fun AppRouteHost(
                                     Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                                 }
                             }
+            }
                         }
                         if (dockCapture) {
                             GlobalCaptureDock(
@@ -713,7 +726,7 @@ internal fun AppRouteHost(
                                 onConflicts = { showConflictDrawer = true }
                             )
                         }
-                        if (!expandedLayout) {
+                        if (!expandedLayout && !inFlightJourney) {
                             io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(

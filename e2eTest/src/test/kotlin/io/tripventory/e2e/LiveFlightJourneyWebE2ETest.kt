@@ -1,0 +1,83 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
+    private val localFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
+
+    private fun seedFlightId(
+        number: String, origin: String, destination: String, departure: String, arrival: String, status: String = "COMPLETED"
+    ): String = JsonParser.parseString(
+        seedManualFlight(number, origin, destination, departure, arrival, status = status)
+    ).asJsonObject.get("id").asString
+
+    @Test
+    @Tag("smoke")
+    fun `desktop opens Live Flight Journey from flight detail with replay controls`() = withFailureArtifact {
+        val flightId = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        page.navigate("$webBaseUrl/#/flights/$flightId")
+        val openBtn = page.locator("#flight-detail-open-journey")
+        openBtn.waitFor()
+        openBtn.clickCompose()
+        page.waitForCondition { page.url().contains("/journey") }
+
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-top-bar").waitFor()
+        page.locator("#flight-journey-panel").waitFor()
+        page.locator("#flight-journey-replay-controls").waitFor()
+        // Wait for Compose map rings + track to settle before capturing.
+        page.waitForTimeout(800.0)
+        captureEvidence("flight-journey-wide-dark")
+
+        // Exercise replay speed cycle and play/pause so aircraft sits mid-route with live telemetry.
+        page.locator("#journey-replay-speed").clickCompose()
+        page.locator("#journey-replay-play-pause").clickCompose()
+        page.waitForTimeout(2200.0)
+        page.locator("#journey-replay-play-pause").clickCompose()
+        captureEvidence("flight-journey-replay-wide-dark")
+
+        // Verify map controls toggle cleanly.
+        page.locator("#journey-control-day-night").clickCompose()
+        page.locator("#journey-control-fit-route").clickCompose()
+
+        // Back returns cleanly to Flight Detail.
+        page.locator("#flight-journey-back").clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/$flightId") && !page.url().contains("/journey") }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone displays map-first Live Flight Journey without bottom bar clipping`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(4500).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val flightId = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+
+        page.navigate("$webBaseUrl/#/flights/$flightId/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-top-bar").waitFor()
+        page.locator("#flight-journey-panel").waitFor()
+        page.locator("#journey-control-day-night").waitFor()
+        page.waitForTimeout(900.0)
+
+        val panelBox = page.locator("#flight-journey-panel").boundingBox()
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(panelBox != null && panelBox.y + panelBox.height <= viewport.height + 2.0, "Panel must fit inside phone viewport: box=$panelBox vp=$viewport")
+        captureEvidence("flight-journey-phone-dark")
+
+        // Verify narrow 360px layout as well.
+        page.setViewportSize(360, 800)
+        page.waitForTimeout(600.0)
+        val narrowBox = page.locator("#flight-journey-panel").boundingBox()
+        assertTrue(narrowBox != null && narrowBox.y + narrowBox.height <= 802.0, "Panel must fit inside 360x800 viewport: box=$narrowBox")
+        captureEvidence("flight-journey-phone-360-dark")
+    }
+}

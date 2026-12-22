@@ -1,0 +1,65 @@
+package io.tripventory.compose.flight.journey
+
+import androidx.compose.ui.graphics.Color
+import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.shared.flight.journey.PositionSource
+import io.tripventory.shared.marginalia.DistanceUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class FlightJourneyStateTest {
+    @Test
+    fun `camera mode switches from follow to free explore on user gesture only`() {
+        assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FOLLOW_AIRCRAFT))
+        assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FREE_EXPLORE))
+        assertEquals(JourneyCameraMode.FIT_ROUTE, cameraModeAfterUserGesture(JourneyCameraMode.FIT_ROUTE))
+    }
+
+    @Test
+    fun `unit formatting converts distance, speed, and altitude accurately`() {
+        assertEquals("1\u2009234 km", formatJourneyDistance(1234.4, DistanceUnit.KILOMETERS))
+        assertEquals("767 mi", formatJourneyDistance(1234.4, DistanceUnit.MILES))
+        assertEquals("842 km/h", formatJourneySpeed(842, DistanceUnit.KILOMETERS))
+        assertEquals("523 mph", formatJourneySpeed(842, DistanceUnit.MILES))
+        assertEquals("10\u2009970 m", formatJourneyAltitude(10970, DistanceUnit.KILOMETERS))
+        assertEquals("35\u2009991 ft", formatJourneyAltitude(10970, DistanceUnit.MILES))
+    }
+
+    @Test
+    fun `only LIVE_OBSERVED uses green success accent per DESIGN_SYSTEM`() {
+        val brand = Color(0xFF879CF3)
+        val live = presentPositionSource(PositionSource.LIVE_OBSERVED, brand, Color.DarkGray, Color.LightGray)
+        assertTrue(live.isLiveObserved)
+        assertEquals(UiTextFlightJourney.LIVE_NOTE, live.noteKey)
+        assertEquals(TripventorySemanticColors.success, live.accent)
+
+        val estimated = presentPositionSource(PositionSource.ESTIMATED, brand, Color.DarkGray, Color.LightGray)
+        assertFalse(estimated.isLiveObserved)
+        assertEquals(brand, estimated.accent)
+
+        val lastKnown = presentPositionSource(PositionSource.LAST_KNOWN, brand, Color.DarkGray, Color.LightGray)
+        assertTrue(lastKnown.isWarning)
+        assertEquals(TripventorySemanticColors.warning, lastKnown.accent)
+
+        val synthetic = presentPositionSource(PositionSource.LIVE_OBSERVED, brand, Color.DarkGray, Color.LightGray, isSynthetic = true)
+        assertFalse(synthetic.isLiveObserved)
+        assertEquals(UiTextFlightJourney.SOURCE_DEMO, synthetic.labelKey)
+        assertEquals(brand, synthetic.accent)
+    }
+
+    @Test
+    fun `formatJourneyClockTime converts UTC instants to airport local timezone`() {
+        assertEquals("08:00", formatJourneyClockTime("2025-06-15T06:00:00Z", "Europe/Warsaw"))
+        assertEquals("10:30", formatJourneyClockTime("2025-06-15T08:30:00Z", "Europe/Paris"))
+        assertEquals("06:00 UTC", formatJourneyClockTime("2025-06-15T06:00:00Z", null))
+    }
+
+    @Test
+    fun `replay progress advances monotonically and clamps at 1`() {
+        val next = advanceReplayProgress(0.2, elapsedMs = 1000L, speedMultiplier = 6, baseDurationSeconds = 60.0)
+        assertEquals(0.3, next, 1e-6)
+        assertEquals(1.0, advanceReplayProgress(0.95, elapsedMs = 10_000L, speedMultiplier = 16))
+    }
+}

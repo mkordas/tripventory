@@ -1,0 +1,226 @@
+package io.tripventory.aviation.infrastructure.jdbc
+
+import io.tripventory.aviation.application.LiveFlightKey
+import io.tripventory.aviation.application.TrackPointSnapshot
+import io.tripventory.shared.domain.FlightDistanceCalculator
+import io.tripventory.shared.domain.GeoCoordinate
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+import java.sql.ResultSet
+import java.sql.Timestamp
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+
+/** Stored shared tracking state for a physical flight leg. Zero PII. */
+data class StoredLiveFlightTrack(
+    val id: UUID,
+    val key: LiveFlightKey,
+    val providerCode: String,
+    val operationalStatus: String?,
+    val phase: String,
+    val latitude: Double?,
+    val longitude: Double?,
+    val altitudeMeters: Int?,
+    val groundSpeedKmh: Int?,
+    val headingDegrees: Double?,
+    val verticalSpeedMps: Double?,
+    val observedAt: Instant?,
+    val revisedDepartureAt: Instant?,
+    val revisedArrivalAt: Instant?,
+    val runwayDepartureAt: Instant?,
+    val runwayArrivalAt: Instant?,
+    val actualDestinationIata: String?,
+    val aircraftRegistration: String?,
+    val lastPolledAt: Instant,
+    val nextPollAfter: Instant?,
+    val trackingStopped: Boolean,
+    val points: List<TrackPointSnapshot> = emptyList()
+)
+
+@Repository
+class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
+    io.tripventory.aviation.application.LiveFlightTrackStore {
+    companion object {
+        const val MAX_POINTS_PER_FLIGHT = 720
+        const val MIN_POINT_DISTANCE_KM = 2.0
+        val MIN_POINT_INTERVAL: Duration = Duration.ofSeconds(30)
+    }
+
+    override fun findByKey(key: LiveFlightKey, includePoints: Boolean): StoredLiveFlightTrack? {
+        val header = jdbc.query(
+            """SELECT id, flight_number, departure_date_utc, origin_iata, destination_iata,
+                      provider_code, operational_status, phase,
+                      latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps,
+                      observed_at, revised_departure_at, revised_arrival_at, runway_departure_at, runway_arrival_at,
+                      actual_destination_iata, aircraft_registration,
+                      last_polled_at, next_poll_after, tracking_stopped
+                 FROM flight_live_track
+                WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?""",
+            { rs, _ -> mapTrack(rs) },
+            key.flightNumber, key.departureDateUtc, key.originIata, key.destinationIata
+        ).firstOrNull() ?: return null
+        if (!includePoints) return header
+        val points = jdbc.query(
+            """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
+                 FROM flight_track_point
+                WHERE track_id = ?
+                ORDER BY recorded_at ASC
+                LIMIT ?""",
+            { rs, _ -> mapPoint(rs) },
+            header.id, MAX_POINTS_PER_FLIGHT
+        )
+        return header.copy(points = points)
+    }
+
+    @Transactional
+    override fun upsert(
+        track: StoredLiveFlightTrack,
+        newPoints: List<TrackPointSnapshot>,
+        replacePoints: Boolean
+    ): StoredLiveFlightTrack {
+        val id = jdbc.queryForObject(
+            """INSERT INTO flight_live_track(
+                   id, flight_number, departure_date_utc, origin_iata, destination_iata,
+                   provider_code, operational_status, phase,
+                   latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps,
+                   observed_at, revised_departure_at, revised_arrival_at, runway_departure_at, runway_arrival_at,
+                   actual_destination_iata, aircraft_registration,
+                   last_polled_at, next_poll_after, tracking_stopped, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+               ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata) DO UPDATE SET
+                   provider_code = EXCLUDED.provider_code,
+                   operational_status = EXCLUDED.operational_status,
+                   phase = EXCLUDED.phase,
+                   latitude = COALESCE(EXCLUDED.latitude, flight_live_track.latitude),
+                   longitude = COALESCE(EXCLUDED.longitude, flight_live_track.longitude),
+                   altitude_meters = COALESCE(EXCLUDED.altitude_meters, flight_live_track.altitude_meters),
+                   ground_speed_kmh = COALESCE(EXCLUDED.ground_speed_kmh, flight_live_track.ground_speed_kmh),
+                   heading_degrees = COALESCE(EXCLUDED.heading_degrees, flight_live_track.heading_degrees),
+                   vertical_speed_mps = COALESCE(EXCLUDED.vertical_speed_mps, flight_live_track.vertical_speed_mps),
+                   observed_at = COALESCE(EXCLUDED.observed_at, flight_live_track.observed_at),
+                   revised_departure_at = COALESCE(EXCLUDED.revised_departure_at, flight_live_track.revised_departure_at),
+                   revised_arrival_at = COALESCE(EXCLUDED.revised_arrival_at, flight_live_track.revised_arrival_at),
+                   runway_departure_at = COALESCE(EXCLUDED.runway_departure_at, flight_live_track.runway_departure_at),
+                   runway_arrival_at = COALESCE(EXCLUDED.runway_arrival_at, flight_live_track.runway_arrival_at),
+                   actual_destination_iata = COALESCE(EXCLUDED.actual_destination_iata, flight_live_track.actual_destination_iata),
+                   aircraft_registration = COALESCE(EXCLUDED.aircraft_registration, flight_live_track.aircraft_registration),
+                   last_polled_at = EXCLUDED.last_polled_at,
+                   next_poll_after = EXCLUDED.next_poll_after,
+                   tracking_stopped = EXCLUDED.tracking_stopped,
+                   updated_at = now()
+               RETURNING id""",
+            UUID::class.java,
+            track.id, track.key.flightNumber, track.key.departureDateUtc, track.key.originIata, track.key.destinationIata,
+            track.providerCode, track.operationalStatus, track.phase,
+            track.latitude, track.longitude, track.altitudeMeters, track.groundSpeedKmh, track.headingDegrees, track.verticalSpeedMps,
+            track.observedAt?.let(Timestamp::from),
+            track.revisedDepartureAt?.let(Timestamp::from),
+            track.revisedArrivalAt?.let(Timestamp::from),
+            track.runwayDepartureAt?.let(Timestamp::from),
+            track.runwayArrivalAt?.let(Timestamp::from),
+            track.actualDestinationIata,
+            track.aircraftRegistration,
+            Timestamp.from(track.lastPolledAt),
+            track.nextPollAfter?.let(Timestamp::from),
+            track.trackingStopped
+        ) ?: track.id
+
+        if (newPoints.isNotEmpty()) {
+            if (replacePoints) {
+                jdbc.update("DELETE FROM flight_track_point WHERE track_id = ?", id)
+            }
+            var existingCount = if (replacePoints) 0 else {
+                jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, id) ?: 0
+            }
+            var lastPoint = if (replacePoints) null else jdbc.query(
+                """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
+                     FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at DESC LIMIT 1""",
+                { rs, _ -> mapPoint(rs) }, id
+            ).firstOrNull()
+            for (pt in newPoints.sortedBy { it.recordedAt }) {
+                val prev = lastPoint
+                if (prev != null && !shouldKeepPoint(prev, pt)) continue
+                if (existingCount >= MAX_POINTS_PER_FLIGHT) {
+                    // Thin out every other older cruise point so takeoff, recent cruise, and landing are always preserved.
+                    val deleted = jdbc.update(
+                        """DELETE FROM flight_track_point
+                            WHERE id IN (
+                                SELECT id FROM (
+                                    SELECT id, row_number() OVER (ORDER BY recorded_at ASC) AS rn,
+                                           count(*) OVER () AS total
+                                      FROM flight_track_point WHERE track_id = ?
+                                ) ranked
+                                WHERE rn > 10 AND rn < total - 20 AND rn % 2 = 0
+                            )""",
+                        id
+                    )
+                    existingCount = (existingCount - deleted).coerceAtLeast(0)
+                    if (existingCount >= MAX_POINTS_PER_FLIGHT) continue
+                }
+                val inserted = jdbc.update(
+                    """INSERT INTO flight_track_point(
+                           track_id, recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                       ON CONFLICT (track_id, recorded_at) DO NOTHING""",
+                    id, Timestamp.from(pt.recordedAt), pt.latitude, pt.longitude,
+                    pt.altitudeMeters, pt.groundSpeedKmh, pt.headingDegrees, pt.verticalSpeedMps
+                )
+                if (inserted > 0) {
+                    lastPoint = pt
+                    existingCount++
+                }
+            }
+        }
+        return findByKey(track.key, includePoints = true) ?: track.copy(id = id)
+    }
+
+    private fun shouldKeepPoint(prev: TrackPointSnapshot, next: TrackPointSnapshot): Boolean {
+        val elapsed = Duration.between(prev.recordedAt, next.recordedAt)
+        if (elapsed.isNegative || elapsed.isZero) return false
+        if (elapsed >= MIN_POINT_INTERVAL) return true
+        val prevCoord = GeoCoordinate.fromNullable(prev.latitude, prev.longitude) ?: return true
+        val nextCoord = GeoCoordinate.fromNullable(next.latitude, next.longitude) ?: return false
+        return FlightDistanceCalculator.greatCircleKm(prevCoord, nextCoord) >= MIN_POINT_DISTANCE_KM
+    }
+
+    private fun mapTrack(rs: ResultSet): StoredLiveFlightTrack = StoredLiveFlightTrack(
+        id = rs.getObject("id", UUID::class.java),
+        key = LiveFlightKey(
+            flightNumber = rs.getString("flight_number"),
+            departureDateUtc = rs.getDate("departure_date_utc").toLocalDate(),
+            originIata = rs.getString("origin_iata"),
+            destinationIata = rs.getString("destination_iata")
+        ),
+        providerCode = rs.getString("provider_code"),
+        operationalStatus = rs.getString("operational_status"),
+        phase = rs.getString("phase"),
+        latitude = rs.getObject("latitude") as Double?,
+        longitude = rs.getObject("longitude") as Double?,
+        altitudeMeters = rs.getObject("altitude_meters") as Int?,
+        groundSpeedKmh = rs.getObject("ground_speed_kmh") as Int?,
+        headingDegrees = rs.getObject("heading_degrees") as Double?,
+        verticalSpeedMps = rs.getObject("vertical_speed_mps") as Double?,
+        observedAt = rs.getTimestamp("observed_at")?.toInstant(),
+        revisedDepartureAt = rs.getTimestamp("revised_departure_at")?.toInstant(),
+        revisedArrivalAt = rs.getTimestamp("revised_arrival_at")?.toInstant(),
+        runwayDepartureAt = rs.getTimestamp("runway_departure_at")?.toInstant(),
+        runwayArrivalAt = rs.getTimestamp("runway_arrival_at")?.toInstant(),
+        actualDestinationIata = rs.getString("actual_destination_iata"),
+        aircraftRegistration = rs.getString("aircraft_registration"),
+        lastPolledAt = rs.getTimestamp("last_polled_at").toInstant(),
+        nextPollAfter = rs.getTimestamp("next_poll_after")?.toInstant(),
+        trackingStopped = rs.getBoolean("tracking_stopped")
+    )
+
+    private fun mapPoint(rs: ResultSet): TrackPointSnapshot = TrackPointSnapshot(
+        recordedAt = rs.getTimestamp("recorded_at").toInstant(),
+        latitude = rs.getDouble("latitude"),
+        longitude = rs.getDouble("longitude"),
+        altitudeMeters = rs.getObject("altitude_meters") as Int?,
+        groundSpeedKmh = rs.getObject("ground_speed_kmh") as Int?,
+        headingDegrees = rs.getObject("heading_degrees") as Double?,
+        verticalSpeedMps = rs.getObject("vertical_speed_mps") as Double?
+    )
+}

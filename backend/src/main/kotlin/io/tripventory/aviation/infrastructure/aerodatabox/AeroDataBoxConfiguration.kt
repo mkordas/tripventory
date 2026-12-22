@@ -95,4 +95,8 @@ class AeroDataBoxConfiguration {
     @Bean
     fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =
         AeroDataBoxAirportFlightBoardProvider(client)
+
+    @Bean
+    fun aeroDataBoxLiveFlightTrackingProvider(client: AeroDataBoxClient): io.tripventory.aviation.application.LiveFlightTrackingProvider =
+        AeroDataBoxLiveFlightTrackingProvider(client)
 }

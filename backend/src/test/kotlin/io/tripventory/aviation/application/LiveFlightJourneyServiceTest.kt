@@ -1,0 +1,259 @@
+package io.tripventory.aviation.application
+
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import io.tripventory.aviation.domain.FlightActivity
+import io.tripventory.aviation.domain.FlightCandidate
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
+import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.geography.domain.Airport
+import io.tripventory.shared.domain.ActivityInterval
+import io.tripventory.shared.domain.ActivityRelation
+import io.tripventory.shared.flight.journey.PositionSource
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class LiveFlightJourneyServiceTest {
+    private val bcn = Airport(UUID.randomUUID(), "BCN", "LEBL", "El Prat", "Barcelona", "Spain", 41.2974, 2.0833, "ACTIVE", "Europe/Madrid")
+    private val hel = Airport(UUID.randomUUID(), "HEL", "EFHK", "Helsinki", "Helsinki", "Finland", 60.3172, 24.9633, "ACTIVE", "Europe/Helsinki")
+    private val airports = mapOf("BCN" to bcn, "HEL" to hel)
+
+    private val catalog = object : AirportCatalog {
+        override fun findByIataCode(iataCode: String): Airport? = airports[iataCode]
+        override fun search(query: String, limit: Int, languageTag: String): List<Airport> = airports.values.toList()
+    }
+
+    private fun flight(
+        userId: UUID,
+        status: FlightStatus = FlightStatus.PLANNED,
+        depUtc: Instant = Instant.parse("2026-12-22T10:00:00Z"),
+        arrUtc: Instant = Instant.parse("2026-12-22T14:00:00Z")
+    ): FlightActivity {
+        val id = UUID.randomUUID()
+        val depLocal = LocalDateTime.ofInstant(depUtc, ZoneOffset.UTC)
+        val arrLocal = LocalDateTime.ofInstant(arrUtc, ZoneOffset.UTC)
+        return FlightActivity(
+            id = id,
+            userId = userId,
+            status = status,
+            createdAt = depUtc.minusSeconds(86400),
+            candidate = FlightCandidate(
+                providerCode = "MANUAL",
+                candidateId = id.toString(),
+                flightNumber = "AY1654",
+                marketingCarrierCode = "AY",
+                operatingCarrierCode = "AY",
+                originIata = "BCN",
+                destinationIata = "HEL",
+                scheduledDeparture = FlightTime(depLocal, ZoneId.of("UTC"), ZoneOffset.UTC, depUtc),
+                scheduledArrival = FlightTime(arrLocal, ZoneId.of("UTC"), ZoneOffset.UTC, arrUtc),
+                aircraftTypeCode = "A321",
+                dataQualityLabel = "MANUAL"
+            )
+        )
+    }
+
+    private class FakeFlightRepo(items: List<FlightActivity>) : FlightActivityRepository {
+        private val byId = items.associateBy { it.userId to it.id }.toMutableMap()
+        override fun lockUserTimeline(userId: UUID) {}
+        override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String): FlightActivity? = null
+        override fun findActiveTimelineIntervals(userId: UUID): List<ActivityInterval> = emptyList()
+        override fun findRelationsForUser(userId: UUID): List<ActivityRelation> = emptyList()
+        override fun save(activity: FlightActivity): FlightActivity = activity.also { byId[activity.userId to activity.id] = it }
+        override fun findAllForUser(userId: UUID): List<FlightActivity> = byId.values.filter { it.userId == userId }
+        override fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity? = byId[userId to flightId]
+    }
+
+    private class FakeTrackStore : LiveFlightTrackStore {
+        private val rows = ConcurrentHashMap<String, StoredLiveFlightTrack>()
+        override fun findByKey(key: LiveFlightKey, includePoints: Boolean): StoredLiveFlightTrack? = rows[key.cacheKey()]
+        override fun upsert(
+            track: StoredLiveFlightTrack,
+            newPoints: List<TrackPointSnapshot>,
+            replacePoints: Boolean
+        ): StoredLiveFlightTrack {
+            val prev = if (replacePoints) null else rows[track.key.cacheKey()]
+            val mergedPts = (prev?.points.orEmpty() + newPoints).distinctBy { it.recordedAt }.sortedBy { it.recordedAt }
+            val stored = track.copy(points = mergedPts)
+            rows[track.key.cacheKey()] = stored
+            return stored
+        }
+    }
+
+    @Test
+    fun `two users viewing same flight share cache and coalesce concurrent upstream calls`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val u1 = UUID.randomUUID()
+        val u2 = UUID.randomUUID()
+        val f1 = flight(u1)
+        val f2 = flight(u2)
+        val pollCount = AtomicInteger(0)
+        val provider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                pollCount.incrementAndGet()
+                Thread.sleep(50)
+                return LiveFlightObservation(
+                    providerCode = providerCode,
+                    operationalStatus = "ENROUTE",
+                    latitude = 49.0, longitude = 10.0,
+                    altitudeMeters = 10800, groundSpeedKmh = 830, headingDegrees = 40.0,
+                    observedAt = now.minusSeconds(30)
+                )
+            }
+        }
+        val metrics = SimpleMeterRegistry()
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f1, f2)), catalog, FakeTrackStore(), provider, metrics, Clock.fixed(now, ZoneOffset.UTC)
+        )
+
+        val latch = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(2)
+        val future1 = pool.submit<String> { latch.await(); service.getJourney(u1, f1.id).positionSource }
+        val future2 = pool.submit<String> { latch.await(); service.getJourney(u2, f2.id).positionSource }
+        latch.countDown()
+        assertEquals(PositionSource.LIVE_OBSERVED.name, future1.get(5, TimeUnit.SECONDS))
+        assertEquals(PositionSource.LIVE_OBSERVED.name, future2.get(5, TimeUnit.SECONDS))
+        pool.shutdown()
+
+        assertEquals(1, pollCount.get(), "Concurrent requests for the same leg must coalesce to one upstream poll")
+        assertEquals(1.0, metrics.counter("tripventory.flight.journey.cache_hits").count())
+    }
+
+    @Test
+    fun `stale observation is classified as LAST_KNOWN and outage degrades gracefully`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val u = UUID.randomUUID()
+        val f = flight(u)
+        val store = FakeTrackStore()
+        store.upsert(
+            StoredLiveFlightTrack(
+                id = UUID.randomUUID(),
+                key = LiveFlightKey("AY1654", f.candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(), "BCN", "HEL"),
+                providerCode = "TEST_LIVE",
+                operationalStatus = "ENROUTE",
+                phase = "CRUISING",
+                latitude = 49.0, longitude = 10.0,
+                altitudeMeters = 10500, groundSpeedKmh = 800, headingDegrees = 42.0, verticalSpeedMps = 0.0,
+                observedAt = now.minusSeconds(600), // 10 min old -> stale
+                revisedDepartureAt = null, revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null,
+                actualDestinationIata = null, aircraftRegistration = null,
+                lastPolledAt = now.minusSeconds(600),
+                nextPollAfter = now.minusSeconds(60), // due for poll
+                trackingStopped = false
+            ),
+            emptyList()
+        )
+        val failingProvider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                throw ServiceUnavailableException("Upstream outage")
+            }
+        }
+        val metrics = SimpleMeterRegistry()
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, failingProvider, metrics, Clock.fixed(now, ZoneOffset.UTC)
+        )
+
+        val dto = service.getJourney(u, f.id)
+        assertEquals(PositionSource.LAST_KNOWN.name, dto.positionSource)
+        assertEquals(600L, dto.currentPosition?.freshnessSeconds)
+        assertEquals(1.0, metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_unavailable").count())
+    }
+
+    @Test
+    fun `disabled provider falls back to honest ESTIMATED position without fabricated altitude or speed`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val u = UUID.randomUUID()
+        val f = flight(u)
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, FakeTrackStore(), NoOpLiveFlightTrackingProvider(),
+            SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+
+        val dto = service.getJourney(u, f.id)
+        assertEquals(PositionSource.ESTIMATED.name, dto.positionSource)
+        assertNotNull(dto.currentPosition)
+        assertNull(dto.currentPosition?.altitudeMeters)
+        assertNull(dto.currentPosition?.groundSpeedKmh)
+        assertNull(dto.pollAfterSeconds)
+    }
+
+    @Test
+    fun `completed flight stops polling permanently after initial fetch`() {
+        val now = Instant.parse("2026-12-25T12:00:00Z")
+        val u = UUID.randomUUID()
+        val f = flight(u, status = FlightStatus.COMPLETED)
+        val calls = AtomicInteger(0)
+        val provider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                calls.incrementAndGet()
+                return LiveFlightObservation(
+                    providerCode = providerCode,
+                    operationalStatus = "ARRIVED",
+                    historicalTrack = listOf(
+                        TrackPointSnapshot(Instant.parse("2026-12-22T10:00:00Z"), bcn.latitude!!, bcn.longitude!!, 0, 250, 35.0),
+                        TrackPointSnapshot(Instant.parse("2026-12-22T14:00:00Z"), hel.latitude!!, hel.longitude!!, 0, 240, 35.0)
+                    )
+                )
+            }
+        }
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, FakeTrackStore(), provider, SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+
+        val first = service.getJourney(u, f.id)
+        val second = service.getJourney(u, f.id)
+        assertEquals(1, calls.get())
+        assertEquals(PositionSource.RECORDED_TRAJECTORY.name, first.positionSource)
+        assertEquals(PositionSource.RECORDED_TRAJECTORY.name, second.positionSource)
+        assertTrue(first.replayAvailable)
+        assertNull(first.pollAfterSeconds)
+    }
+
+    @Test
+    fun `airborne diverted flight continues polling and does not report completed`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val u = UUID.randomUUID()
+        val f = flight(u, status = FlightStatus.PLANNED)
+        val provider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation = LiveFlightObservation(
+                providerCode = providerCode,
+                operationalStatus = "DIVERTED",
+                actualDestinationIata = "HEL",
+                latitude = 49.0, longitude = 10.0,
+                altitudeMeters = 9000, groundSpeedKmh = 780, headingDegrees = 45.0,
+                observedAt = now.minusSeconds(20)
+            )
+        }
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, FakeTrackStore(), provider, SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+        val dto = service.getJourney(u, f.id)
+        assertEquals(PositionSource.LIVE_OBSERVED.name, dto.positionSource)
+        assertNotNull(dto.pollAfterSeconds, "Airborne diverted flight must keep polling until landing")
+        assertTrue((dto.progress.distanceRemainingKm ?: 0.0) > 0.0)
+    }
+}

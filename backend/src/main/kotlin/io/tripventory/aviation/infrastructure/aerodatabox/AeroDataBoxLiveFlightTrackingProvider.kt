@@ -1,0 +1,130 @@
+package io.tripventory.aviation.infrastructure.aerodatabox
+
+import io.tripventory.aviation.application.LiveFlightLookupContext
+import io.tripventory.aviation.application.LiveFlightObservation
+import io.tripventory.aviation.application.LiveFlightTrackingProvider
+import tools.jackson.databind.JsonNode
+import java.time.Instant
+import java.time.OffsetDateTime
+
+/**
+ * AeroDataBox live tracking adapter reusing the shared [AeroDataBoxClient] quota,
+ * pacing, circuit breaker, bulkhead and Micrometer metrics.
+ */
+class AeroDataBoxLiveFlightTrackingProvider(
+    private val client: AeroDataBoxClient
+) : LiveFlightTrackingProvider {
+    override val providerCode: String = "AERODATABOX"
+    override val enabled: Boolean = true
+
+    override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+        val number = context.key.flightNumber
+        val date = context.departureLocalDate
+        val response = client.get(
+            operation = AeroDataBoxClient.Operation.LIVE_TRACKING,
+            validate = { it == null || it.isArray || it.path("items").isArray },
+            waitForPacing = false
+        ) { builder ->
+            builder.path("/flights/number/{number}/{date}")
+                .queryParam("dateLocalRole", "Departure")
+                .queryParam("withAircraftImage", false)
+                .queryParam("withLocation", true)
+                .build(number, date.toString())
+        }
+        val items = response?.takeIf(JsonNode::isArray)
+            ?: response?.path("items")?.takeIf(JsonNode::isArray)
+            ?: return null
+
+        val match = findMatchingLeg(items, context.key.originIata, context.key.destinationIata, context.scheduledDepartureAt) ?: return null
+        return mapObservation(match, context.key.destinationIata)
+    }
+
+    private fun findMatchingLeg(
+        items: JsonNode,
+        originIata: String,
+        destinationIata: String,
+        scheduledDepartureAt: Instant
+    ): JsonNode? {
+        val candidates = (0 until items.size()).map { items.get(it) }
+        return candidates.firstOrNull { item ->
+            val dep = text(item.path("departure").path("airport"), "iata")
+            val arr = text(item.path("arrival").path("airport"), "iata")
+            dep.equals(originIata, ignoreCase = true) && arr.equals(destinationIata, ignoreCase = true)
+        } ?: candidates.firstOrNull { item ->
+            // Diverted flights may report the actual destination; guard by time proximity to avoid matching a different sector.
+            val depMatches = text(item.path("departure").path("airport"), "iata").equals(originIata, ignoreCase = true)
+            if (!depMatches) return@firstOrNull false
+            val schedUtc = parseInstant(text(item.path("departure").path("scheduledTime"), "utc"))
+                ?: parseInstant(text(item.path("departure").path("revisedTime"), "utc"))
+            schedUtc != null && kotlin.math.abs(java.time.Duration.between(scheduledDepartureAt, schedUtc).toHours()) <= 6
+        }
+    }
+
+    private fun mapObservation(item: JsonNode, scheduledDestinationIata: String): LiveFlightObservation {
+        val location = item.path("location")
+        val lat = doubleOrNull(location, "lat")?.takeIf { it in -90.0..90.0 }
+        val lon = doubleOrNull(location, "lon")?.takeIf { it in -180.0..180.0 }
+        val altMeters = doubleOrNull(location.path("altitude"), "meter")?.toInt()
+            ?: doubleOrNull(location.path("pressureAltitude"), "meter")?.toInt()
+            ?: doubleOrNull(location.path("altitude"), "feet")?.let { (it * 0.3048).toInt() }
+        val speedKmh = doubleOrNull(location.path("groundSpeed"), "kmPerHour")?.toInt()
+            ?: doubleOrNull(location.path("groundSpeed"), "knots")?.let { (it * 1.852).toInt() }
+        val headingDeg = doubleOrNull(location.path("track"), "deg")
+            ?: doubleOrNull(location.path("trueTrack"), "deg")
+            ?: doubleOrNull(location, "heading")
+        val verticalMps = doubleOrNull(location.path("vSpeed"), "meterPerSecond")
+            ?: doubleOrNull(location.path("vSpeed"), "feetPerMinute")?.let { it * 0.00508 }
+        val observedAt = parseInstant(text(location, "reportedAtUtc"))
+
+        val departure = item.path("departure")
+        val arrival = item.path("arrival")
+        val revisedDep = parseInstant(text(departure.path("revisedTime"), "utc"))
+        val revisedArr = parseInstant(text(arrival.path("revisedTime"), "utc"))
+            ?: parseInstant(text(arrival.path("predictedTime"), "utc"))
+        val runwayDep = parseInstant(text(departure.path("runwayTime"), "utc"))
+        val runwayArr = parseInstant(text(arrival.path("runwayTime"), "utc"))
+        val status = text(item, "status")?.uppercase()
+        val reportedArrIata = text(arrival.path("airport"), "iata")?.uppercase()
+        val actualDestination = if (status == "DIVERTED" || (reportedArrIata != null && !reportedArrIata.equals(scheduledDestinationIata, ignoreCase = true))) {
+            reportedArrIata
+        } else {
+            null
+        }
+        val registration = text(item.path("aircraft"), "reg")?.uppercase()
+
+        return LiveFlightObservation(
+            providerCode = providerCode,
+            operationalStatus = status,
+            latitude = if (lat != null && lon != null) lat else null,
+            longitude = if (lat != null && lon != null) lon else null,
+            altitudeMeters = altMeters,
+            groundSpeedKmh = speedKmh,
+            headingDegrees = headingDeg,
+            verticalSpeedMps = verticalMps,
+            observedAt = observedAt,
+            revisedDepartureAt = revisedDep,
+            revisedArrivalAt = revisedArr,
+            runwayDepartureAt = runwayDep,
+            runwayArrivalAt = runwayArr,
+            actualDestinationIata = actualDestination,
+            aircraftRegistration = registration
+        )
+    }
+
+    private fun parseInstant(raw: String?): Instant? {
+        if (raw.isNullOrBlank()) return null
+        val normalized = raw.trim().replace(' ', 'T')
+        return runCatching { OffsetDateTime.parse(normalized).toInstant() }.getOrNull()
+            ?: runCatching { Instant.parse(normalized) }.getOrNull()
+    }
+
+    private fun text(node: JsonNode, field: String): String? =
+        node.path(field).takeIf { !it.isMissingNode && !it.isNull && it.isValueNode }?.asString()?.takeIf(String::isNotBlank)
+
+    private fun doubleOrNull(node: JsonNode, field: String): Double? {
+        val child = node.path(field)
+        if (child.isMissingNode || child.isNull || !child.isValueNode) return null
+        return if (child.isNumber) child.asDouble().takeIf(Double::isFinite)
+        else child.asString()?.toDoubleOrNull()?.takeIf(Double::isFinite)
+    }
+}
