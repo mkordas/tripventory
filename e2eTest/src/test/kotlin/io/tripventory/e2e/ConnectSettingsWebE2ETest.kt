@@ -1,0 +1,48 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** The normal deployment has Connect disabled, without fake API or provider state. */
+class ConnectSettingsWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone Settings describes Connect as off`() = withFailureArtifact {
+        prepareConnectOff()
+        captureEvidence("connect-settings-off-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Settings describes Connect as off`() = withFailureArtifact {
+        prepareConnectOff()
+        captureEvidence("connect-settings-off-wide")
+    }
+
+    private fun prepareConnectOff() {
+        page.navigate("$webBaseUrl/#/overview")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
+            { page.locator("#navigation-options").clickCompose() },
+        )
+        check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
+        val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+        check(!payload.get("enabled").asBoolean) { "This scenario requires the default-off test environment" }
+        check(payload.getAsJsonArray("connections").none { it.asJsonObject.get("status").asString == "ACTIVE" })
+        check(payload.getAsJsonArray("availableScopes").none { it.asJsonObject.get("isWrite").asBoolean })
+        val status = page.locator("#connect-disabled")
+        assertThat(status).containsText("Tripventory Connect is off.")
+        assertThat(page.locator("#connect-copy-url")).hasCount(0)
+        assertThat(page.locator("#connect-toggle-chatgpt")).hasCount(0)
+        assertThat(page.locator("#connect-active-empty")).hasCount(0)
+        assertThat(page.locator("#connect-intro")).hasCount(0)
+        assertThat(page.locator("#connect-privacy-note")).hasCount(0)
+        status.scrollComposeIntoView(bottomInset = 220.0)
+        page.waitForCondition {
+            val bounds = status.boundingBox()
+            bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 220.0
+        }
+    }
+}

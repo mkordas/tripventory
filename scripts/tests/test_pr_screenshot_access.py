@@ -51,6 +51,20 @@ def current():
 
 
 class AccessTest(unittest.TestCase):
+    def test_download_accepts_only_the_published_compact_viewport(self):
+        _, manifest = fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            for width, height in ((360, 800), (390, 844), (800, 360)):
+                with self.subTest(width=width, height=height):
+                    png = PNG[:16] + width.to_bytes(4, "big") + height.to_bytes(4, "big") + PNG[24:]
+                    view = dict(VIEW, viewport="mobile-compact", sha256=hashlib.sha256(png).hexdigest())
+                    with patch.object(a.subprocess, "run", side_effect=lambda *args, **kwargs: kwargs["stdout"].write(png)):
+                        if (width, height) == (360, 800):
+                            self.assertEqual(a.download(a.PUBLIC_SCREENSHOT_REPO, manifest, view, Path(temp), a.time.monotonic() + 8)[0].read_bytes(), png)
+                        else:
+                            with self.assertRaisesRegex(ValueError, "viewport mismatch"):
+                                a.download(a.PUBLIC_SCREENSHOT_REPO, manifest, view, Path(temp), a.time.monotonic() + 8)
+
     def cli(self, manifest, *args):
         output = io.StringIO()
         with patch.object(a, "lookup", return_value=manifest), patch.object(a, "prune_cache"), \

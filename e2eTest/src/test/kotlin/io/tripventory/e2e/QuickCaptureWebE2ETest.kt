@@ -170,10 +170,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             }
         }
 
-        discard.scrollComposeIntoView()
         val response = page.waitForResponse(
             { it.request().method() == "DELETE" && it.url().endsWith("/api/v1/proposals/$otherId") },
-            { discard.clickCompose() },
+            { discard.clickCompose(requireWholeBounds = true) },
         )
         org.junit.jupiter.api.Assertions.assertEquals(204, response.status())
         assertThat(other).isHidden()

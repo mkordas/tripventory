@@ -26,7 +26,7 @@ TEST_STEPS = {
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
-       for shard in ("explore", "flights", "wrapped", "catalogue")},
+       for shard in ("explore", "flights", "wrapped", "places", "catalogue", "journeys", "discovery")},
     "Web E2E (chromium / full)": ("Run PostGIS-backed web E2E", "web-e2e-chromium"),
 }
 LIMIT = 60

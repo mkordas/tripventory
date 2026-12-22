@@ -258,13 +258,20 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             search.click()
             page.keyboard().type(value)
             assertThat(search).hasValue(value)
+            // Focus leaves the native HTML editor before measuring the Compose chip.
+            // Otherwise that first pointer event can dismiss the editor while the row reflows.
+            page.keyboard().press("Tab")
+            page.waitForCondition { search.evaluate("(input) => document.activeElement !== input") == true }
+            assertThat(panel).isVisible()
+            assertThat(search).hasValue(value)
         }
         comparisonSearch("Acropolis")
         val acropolis = panel.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
         assertThat(acropolis).isVisible()
+        val acropolisId = checkNotNull(acropolis.getAttribute("id")).removePrefix("canonical-score-compare-choice-")
         acropolis.clickComposeInMainList()
-        assertThat(panel.locator("[id^='canonical-score-compare-picked-']")).containsText("Acropolis")
+        assertThat(panel.locator("[id='canonical-score-compare-picked-$acropolisId']")).hasText("Acropolis of Athens")
         comparisonSearch("Technik Museum Sinsheim")
         val sinsheim = "sight:technik-museum-sinsheim"
         panel.locator("[id='canonical-score-compare-choice-$sinsheim']").clickComposeInMainList()
@@ -363,6 +370,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
+        // The tab mounts before its asynchronously loaded collection cards.
+        worldIconsToggle.waitFor()
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
         if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
         assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
@@ -373,7 +382,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertThat(member).hasCount(1)
         assertThat(member).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
         member.clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        // The entity route mounts immediately, but the canonical card is fetched separately.
+        val card = page.locator("#entity-card")
+        card.waitFor()
+        assertThat(card.locator("#entity-name")).hasText("Matterhorn")
         val profile = page.locator("#sight-score-profile")
         assertThat(profile).containsText(Pattern.compile("Rank .+ of .+ rated places"))
         assertThat(profile.getByText("Tripventory Score", Locator.GetByTextOptions().setExact(true))).hasCount(0)

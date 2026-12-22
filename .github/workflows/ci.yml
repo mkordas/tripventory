@@ -114,7 +114,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -742,11 +742,11 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 3
       matrix:
-        # Five independent smoke shards reuse the exact same prebuilt bundle.
+        # Three smoke jobs reuse the exact same prebuilt bundle; all original class groups remain covered.
         # Full/cross-browser runs retain their original unsharded coverage.
-        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"explore","workers":"1","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"flights","workers":"2","label":"chromium / flights","artifact":"chromium-flights"},{"browser":"chromium","shard":"wrapped","workers":"2","label":"chromium / wrapped","artifact":"chromium-wrapped"},{"browser":"chromium","shard":"places","workers":"2","label":"chromium / places","artifact":"chromium-places"},{"browser":"chromium","shard":"catalogue","workers":"2","label":"chromium / catalogue","artifact":"chromium-catalogue"}]') }}
+        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"explore","workers":"1","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"}]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
