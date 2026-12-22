@@ -104,7 +104,7 @@ internal fun ExperienceSeasonChart(
 @Composable
 private fun RangeLabel(label: String, value: String, tint: Color) {
     Surface(shape = RoundedCornerShape(50), color = tint.copy(alpha = 0.1f)) {
-        Text("$label  $value", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        Text("$label  $value", Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             color = tint, style = MaterialTheme.typography.labelMedium)
     }
 }
@@ -141,7 +141,12 @@ private fun MonthSpectrum(
                         val avoid = verdict == SeasonTimingVerdict.AVOID_WINDOW || verdict == SeasonTimingVerdict.MIXED_CAUTION
                         val recommended = verdict == SeasonTimingVerdict.PEAK_WINDOW
                         val unknown = verdicts != null && !avoid && !recommended
-                        val fraction = if (count != null) count.toFloat() / maximum else if (unknown) 0f else 1f
+                        val fraction = when {
+                            count != null -> count.toFloat() / maximum
+                            unknown -> 0f
+                            avoid -> 0.64f
+                            else -> 1f
+                        }
                         val tint = when {
                             avoid -> caution
                             unknown || count == 0 -> muted.copy(alpha = 0.55f)
@@ -163,12 +168,15 @@ private fun MonthSpectrum(
                                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                                         color = if (month == chosen) MaterialTheme.colorScheme.onPrimaryContainer else tint)
                                 }
-                                Canvas(Modifier.fillMaxWidth().height(if (interactive && counts != null) 32.dp else if (interactive) 14.dp else 40.dp)) {
+                                Canvas(Modifier.fillMaxWidth().height(if (interactive && counts != null) 32.dp else if (interactive) 26.dp else 40.dp)) {
                                     val baseline = size.height - 1.dp.toPx()
                                     val width = minOf(size.width * 0.72f, 26.dp.toPx())
                                     val x = (size.width - width) / 2f
                                     val h = if (unknown) 3.dp.toPx() else fraction * (baseline - 1.dp.toPx())
                                     val top = baseline - h
+                                    if (!interactive) {
+                                        drawLine(muted.copy(alpha = 0.14f), Offset(0f, baseline * 0.5f), Offset(size.width, baseline * 0.5f), 0.8.dp.toPx())
+                                    }
                                     drawLine(muted.copy(alpha = 0.24f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
                                     if (h > 0f && width > 0f) {
                                         val radius = CornerRadius(minOf(h / 2, 4.dp.toPx()))
@@ -337,6 +345,7 @@ internal object ExperienceGlyphs {
             listOf("TRANSPORT", "RAIL", "SHUTTLE", "ROAD", "PARKING", "CAR", "TRANSFER").any { it in name } -> StatIcons.Train
             listOf("STAIRS", "WALK", "CLIMB", "ELEVATION", "PHYSICAL", "ALTITUDE").any { it in name } -> Steps
             listOf("LIGHT", "HEAT", "SHADE", "SEASON", "BLOOM", "SNOW").any { it in name } -> Sun
+            listOf("AUDIOGUIDE", "AUDIO", "INTERPRETATION", "LANGUAGE", "LANGUAGES").any { it in name } -> StatIcons.Info
             "TIME" in name -> StatIcons.Timer
             else -> when (code.category) {
                 ExperienceFactorCategory.BOOKING_AND_VALUE -> Ticket
@@ -536,8 +545,13 @@ internal fun PersonalFitGaugeCard(
     val primary = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val delta = baselineScore?.let { personalTenths - it.displayedTenths(null) }
-    val accents = listOf(primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.secondary,
-        TripventorySemanticColors.success, TripventorySemanticColors.achievement)
+    val accents = listOf(
+        Color(0xFFE5B65F),
+        Color(0xFFB29BE5),
+        Color(0xFF82AFDD),
+        Color(0xFFDE91B6),
+        Color(0xFF75C9AF),
+    )
     Surface(
         modifier.fillMaxWidth().testTag("experience-personal-fit-gauge"),
         shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,

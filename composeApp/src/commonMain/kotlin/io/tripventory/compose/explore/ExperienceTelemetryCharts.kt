@@ -320,10 +320,16 @@ internal fun ExperienceHourWindowChart(factors: List<ExperienceFactorDto>) {
                         val width = (size.width - 2 * inset).coerceAtLeast(0f)
                         val center = 11.dp.toPx()
                         val trackHeight = 8.dp.toPx()
-                        // Decorative brand-neutral shimmer; unlike the daypart chart, this scale is an actual clock.
+                        // Subtle diurnal night-twilight-day-twilight-night orientation along the 24h clock track.
                         drawRoundRect(
                             Brush.horizontalGradient(
-                                colors = listOf(scheme.surfaceContainerHighest, scheme.outlineVariant, scheme.surfaceContainerHighest),
+                                colors = listOf(
+                                    Color(0xFF1A2238),
+                                    Color(0xFF283556),
+                                    Color(0xFF3E4E74),
+                                    Color(0xFF283556),
+                                    Color(0xFF1A2238),
+                                ),
                                 startX = inset,
                                 endX = inset + width,
                             ),
@@ -446,6 +452,13 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
     }
 }
 
+private fun reliabilitySteps(reliability: ExperienceReliability): Int = when (reliability) {
+    ExperienceReliability.CONSISTENT -> 4
+    ExperienceReliability.SEASONAL -> 3
+    ExperienceReliability.WEATHER_DEPENDENT -> 2
+    ExperienceReliability.RARE_CONDITIONS -> 1
+}
+
 /** Editorial reliability is a qualitative assessment, never an invented numeric confidence score. */
 @Composable
 internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifier: Modifier = Modifier) {
@@ -456,6 +469,11 @@ internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifi
         ExperienceReliability.SEASONAL -> scheme.primary
         ExperienceReliability.WEATHER_DEPENDENT, ExperienceReliability.RARE_CONDITIONS -> TripventorySemanticColors.warning
     }
+    val steps = reliabilitySteps(reliability)
+    val inactive = scheme.surfaceContainerHighest
+    val topAccent = lerp(accent, Color.White, 0.36f)
+    val compactText = LocalDensity.current.fontScale <= 1.3f
+
     Surface(
         modifier.fillMaxWidth().testTag("place-experience-reliability"),
         shape = RoundedCornerShape(14.dp),
@@ -466,18 +484,47 @@ internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifi
                 Icon(StatIcons.Shield, null, Modifier.size(16.dp), tint = accent)
                 Text(strings.text(UiTextExperience.RELIABILITY_LABEL), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
             }
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = accent.copy(alpha = 0.13f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    strings.text(UiTextExperience.reliabilityKey(reliability)),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = accent,
-                )
+            Text(
+                strings.text(UiTextExperience.reliabilityKey(reliability)),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = if (compactText) 1 else 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+                val gap = 4.dp.toPx()
+                val barCount = 4
+                val barW = ((size.width - gap * (barCount - 1)) / barCount).coerceAtLeast(0f)
+                val heightFractions = listOf(0.45f, 0.63f, 0.81f, 1.0f)
+                val corner = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                repeat(barCount) { index ->
+                    val left = index * (barW + gap)
+                    val barH = size.height * heightFractions[index]
+                    val top = size.height - barH
+                    if (index < steps && barW > 0f) {
+                        val halo = 1.5.dp.toPx()
+                        drawRoundRect(
+                            color = accent.copy(alpha = 0.22f),
+                            topLeft = Offset((left - halo).coerceAtLeast(0f), (top - halo).coerceAtLeast(0f)),
+                            size = Size((barW + 2 * halo).coerceAtMost(size.width - (left - halo).coerceAtLeast(0f)), barH + halo),
+                            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                        )
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(listOf(topAccent, accent), startY = top, endY = size.height),
+                            topLeft = Offset(left, top),
+                            size = Size(barW, barH),
+                            cornerRadius = corner,
+                        )
+                    } else if (barW > 0f) {
+                        drawRoundRect(
+                            color = inactive,
+                            topLeft = Offset(left, top),
+                            size = Size(barW, barH),
+                            cornerRadius = corner,
+                        )
+                    }
+                }
             }
         }
     }

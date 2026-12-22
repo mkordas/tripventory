@@ -397,5 +397,9 @@ class PlaceExperienceFormattingTest {
         assertEquals(io.tripventory.compose.StatIcons.Timer, ExperienceGlyphs.factor(ExperienceFactorCode.QUIET_HOUR_WINDOW))
         assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.ADMISSION_CHARGE_WINDOW))
         assertEquals(ExperienceGlyphs.Cloud, ExperienceGlyphs.factor(ExperienceFactorCode.WIND_RISK))
+        assertEquals(io.tripventory.compose.StatIcons.Info, ExperienceGlyphs.factor(ExperienceFactorCode.AUDIOGUIDE_INCLUDED))
+        assertEquals(io.tripventory.compose.StatIcons.Info, ExperienceGlyphs.factor(ExperienceFactorCode.AUDIOGUIDE_LANGUAGES))
+        assertTrue(ExperienceGlyphs.factor(ExperienceFactorCode.AUDIOGUIDE_INCLUDED) != ExperienceGlyphs.Lock)
+        assertTrue(ExperienceGlyphs.factor(ExperienceFactorCode.AUDIOGUIDE_LANGUAGES) != ExperienceGlyphs.Lock)
     }
 }

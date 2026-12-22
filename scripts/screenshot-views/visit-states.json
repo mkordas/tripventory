@@ -39,14 +39,6 @@
     [
       "place-experience-sun-phone",
       "mobile"
-    ],
-    [
-      "place-experience-fit-constraints-wide",
-      "desktop"
-    ],
-    [
-      "place-experience-fit-constraints-phone",
-      "mobile"
     ]
   ],
   "paths": []

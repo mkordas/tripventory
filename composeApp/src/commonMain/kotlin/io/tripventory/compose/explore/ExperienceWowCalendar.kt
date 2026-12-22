@@ -1,11 +1,13 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,11 +26,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
@@ -142,6 +150,7 @@ internal fun ExperienceWowCalendar(
                                                 }
                                                 val subtitle = (listOfNotNull(sight.countryName) + variants).joinToString(" · ")
                                                 if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                MiniSeasonStrip(entry = entry, selectedMonth = month)
                                             }
                                             scores[sight.geoEntityId]?.let { ScorePreview(it) }
                                             Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -155,6 +164,43 @@ internal fun ExperienceWowCalendar(
                 }
                 if (matching.size > limit) TextButton(onClick = { focus.clearFocus(force = true); limit += 12 }) { Text(strings.text(UiTextExperience.CALENDAR_MORE)) }
             }
+        }
+    }
+}
+
+@Composable
+private fun MiniSeasonStrip(
+    entry: ExperienceCalendarEntryDto,
+    selectedMonth: Int,
+    modifier: Modifier = Modifier,
+) {
+    val bestMask = if (entry.summary.bestMonthsMask != 0) entry.summary.bestMonthsMask
+    else entry.variantSeasons.fold(0) { acc, v -> acc or v.bestMonthsMask }
+    val avoidMask = entry.summary.avoidMonthsMask
+    if (bestMask == 0 && avoidMask == 0) return
+    val success = TripventorySemanticColors.success
+    val selectedPeak = lerp(success, Color.White, 0.35f)
+    val warning = TripventorySemanticColors.warning.copy(alpha = 0.65f)
+    val unrated = MaterialTheme.colorScheme.surfaceContainerHighest
+
+    Canvas(modifier.fillMaxWidth().padding(top = 2.dp).height(5.dp)) {
+        val gap = 2.dp.toPx()
+        val barW = ((size.width - gap * 11f) / 12f).coerceAtLeast(1f)
+        val corner = CornerRadius(size.height / 2f, size.height / 2f)
+        for (m in 1..12) {
+            val bit = 1 shl (m - 1)
+            val color = when {
+                (bestMask and bit) != 0 && m == selectedMonth -> selectedPeak
+                (bestMask and bit) != 0 -> success.copy(alpha = 0.85f)
+                (avoidMask and bit) != 0 -> warning
+                else -> unrated
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset((m - 1) * (barW + gap), 0f),
+                size = Size(barW, size.height),
+                cornerRadius = corner,
+            )
         }
     }
 }
