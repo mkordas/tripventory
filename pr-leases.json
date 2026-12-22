@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance": {
+      "key": "new:ci-performance",
+      "owner": "dot-paired-scope-1797915473407",
+      "operation": "create-ci-scope-pr",
+      "expectedHead": "3a4f8b547bcd1f08a7391668a256d1a9edea3528",
+      "baseHead": "9d61f6cddd3e31049f541e7aa562b1122948a023",
+      "acquiredAt": "2026-12-22T04:58:00.671Z",
+      "leaseUntil": "2026-12-22T05:18:00.671Z"
+    }
+  }
 }
