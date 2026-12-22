@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:790": {
+      "owner": "dot-query-budget-isolation-log",
+      "key": "pr:790",
+      "operation": "Persist GC diagnostics for isolated query budget worker",
+      "expectedHead": "b8d45cddf158694742c7dcabc1c44dc71c421cf1",
+      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
+      "acquiredAt": "2026-12-22T16:55:24.850Z",
+      "leaseUntil": "2026-12-22T17:20:24.850Z"
+    }
+  }
 }
