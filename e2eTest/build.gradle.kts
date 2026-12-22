@@ -62,7 +62,7 @@ tasks.test {
             require(columns.size == 2 && columns[1].matches(Regex("[A-Za-z][A-Za-z0-9]*")))
             columns[0] to "io.tripventory.e2e.${columns[1]}"
         }.toList().groupBy({ it.first }, { it.second })
-    require(shardGroups.keys == setOf("explore", "flights", "wrapped"))
+    require(shardGroups.keys == setOf("explore", "flights", "wrapped", "places"))
     val assigned = shardGroups.values.flatten()
     require(assigned.distinct().size == assigned.size) { "A test class cannot belong to multiple E2E shards" }
     require(shard == "all" || shard == "catalogue" || shard in shardGroups) { "Unknown E2E shard: $shard" }

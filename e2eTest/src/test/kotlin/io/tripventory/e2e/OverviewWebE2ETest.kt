@@ -17,6 +17,7 @@ import java.util.regex.Pattern
 
 // The same curated row gains an art-ready suffix when its miniature resolves.
 private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
+private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:machu-picchu'],[id^='explore-result-sight:machu-picchu-art-ready-'])"
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
@@ -244,48 +245,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf(clearFloatingAction: Boolean = false) {
+        fun revealShelf() {
             list.waitFor()
-            // The central map consumes wheel events. The outer LazyColumn has 20 dp content
-            // padding: scroll its gutter, never the map or the independently scrolling DOM overlay.
+            // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
             fun shelfInViewport(): Boolean {
                 if (band.count() == 0 || first.count() == 0) return false
                 val viewport = list.boundingBox() ?: return false
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
-                if (clearFloatingAction) {
-                    val last = rows.last().boundingBox() ?: return false
-                    val fab = page.locator("#global-quick-capture").boundingBox() ?: return false
-                    return last.y >= viewport.y && last.y + last.height <= bottom &&
-                        last.y + last.height <= fab.y - 8.0
-                }
                 return row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
                 if (!shelfInViewport()) return false
-                // A wheel step and responsive layout can keep moving after the first visible frame.
-                // Recheck the same viewport and FAB clearance before handing the shelf to the assertions.
-                repeat(if (clearFloatingAction) 3 else 1) {
-                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    if (!shelfInViewport()) return false
-                }
-                return true
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                return shelfInViewport()
             }
             for (step in 1..35) {
-                if (clearFloatingAction && shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                // Once the last card is laid out, move only as far as necessary to clear the FAB.
-                val last = if (clearFloatingAction && rows.count() > 0) rows.last().boundingBox() else null
-                val fab = if (clearFloatingAction) page.locator("#global-quick-capture").boundingBox() else null
-                val delta = if (last != null && fab != null) {
-                    val clearBottom = minOf(viewport.y + viewport.height, fab.y - 8.0)
-                    if (last.y < viewport.y) (last.y - viewport.y - 8.0).coerceIn(-300.0, -24.0)
-                    else (last.y + last.height - clearBottom + 8.0).coerceIn(24.0, 300.0)
-                } else 800.0
-                page.mouse().wheel(0.0, delta)
+                page.mouse().wheel(0.0, 800.0)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -322,12 +302,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
-        revealShelf(clearFloatingAction = true)
+        // The desktop floating capture node can retain stale bounds during resize.
+        // Wait for the actual narrow-layout dock outside the scroll viewport.
+        val capture = page.locator("#global-action-dock #global-quick-capture")
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val fab = capture.boundingBox() ?: return@waitForCondition false
+            viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+        }
+        rows.last().scrollComposeInMainList()
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.y + above.height - 1.0 }, "Phone trophies must not overlap")
-        val fabBounds = checkNotNull(page.locator("#global-quick-capture").boundingBox())
+        val fabBounds = checkNotNull(capture.boundingBox())
         val viewportBounds = checkNotNull(list.boundingBox())
         val lastCard = phoneCards.last()
         assertTrue(lastCard.y >= viewportBounds.y && lastCard.y + lastCard.height <= viewportBounds.y + viewportBounds.height,
@@ -1486,8 +1474,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         // The native editor accepts the keyboard input before the projected Compose list moves.
         assertThat(page.locator("#explore-counter-line")).containsText("of 2 everywhere")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")).isVisible()
-        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        // The curated row may gain an art-ready suffix. Require both actual results
+        // and no retained rows from the pre-search list before touching the sanctuary.
+        val resultRows = page.locator("#explore-place-list [id^='explore-result-']")
+        assertThat(resultRows).hasCount(2)
+        assertThat(resultRows.filter(Locator.FilterOptions().setHasText("Machu Picchu"))).hasCount(2)
+        assertThat(page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")).containsText("Machu Picchu Citadel")
+        val row = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
+            .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
+        assertThat(row).containsText("UNESCO")
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
         val want = page.locator("#explore-want-$id")
@@ -1654,7 +1649,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.keyboard().press("ControlOrMeta+A")
         page.keyboard().type("Machu Picchu")
         assertThat(fullListSearch).hasValue("Machu Picchu")
-        val exactFullListResult = page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")
+        val exactFullListResult = page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")
         assertThat(exactFullListResult).isVisible()
 
         // The native editor is removed while a Compose popup may overlap it.
@@ -1669,9 +1664,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-sort-toggle")).containsText("Prominence")
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-sheet-expand").waitFor()
-        val citadel = page.locator("[id='explore-result-sight:machu-picchu']")
+        val citadel = page.locator(CURATED_MACHU_PICCHU_RESULT)
         assertThat(citadel).containsText("Machu Picchu Citadel")
-        val sanctuary = page.locator("[id^='explore-result-']:not([id='explore-result-sight:machu-picchu'])")
+        val sanctuary = page.locator("[id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
         assertThat(sanctuary).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
