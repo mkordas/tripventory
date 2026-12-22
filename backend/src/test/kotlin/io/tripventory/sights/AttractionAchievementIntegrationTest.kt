@@ -141,9 +141,9 @@ class AttractionAchievementIntegrationTest {
         val user = UUID.randomUUID()
         jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
         try {
-            achievements.confirm(user, AttractionAchievementKey(everest, "sagarmatha-national-park"), AchievementObservation())
+            achievements.confirm(user, AttractionAchievementKey(everest, "sagarmatha-national-park-v2"), AchievementObservation())
             val items = achievements.list(user, everest, "en")
-            assertTrue(items.single { it.slug == "sagarmatha-national-park" }.confirmation != null)
+            assertTrue(items.single { it.slug == "sagarmatha-national-park-v2" }.confirmation != null)
             assertNull(items.single { it.slug == "summit" }.confirmation)
             val projected = footprint.footprint(user)
             assertTrue(projected.places.getValue(everest.toString()).all { it.kind == BecauseKind.ATTRACTION_ACHIEVEMENT })
@@ -199,6 +199,38 @@ class AttractionAchievementIntegrationTest {
         assertTrue(items.all { it.path("confirmation").isNull || it.path("confirmation").isMissingNode })
         catalogSync.sync()
         assertPublishedSlugs(parent, expected)
+    }
+
+    @Test
+    fun `a rarity revision preserves the prior award and counts only one confirmation`() {
+        val parent = catalogue.allEntries.first { it.slug == "everest" }.geoEntityId
+        val owner = UUID.randomUUID()
+        val slug = "namche-bazaar"
+        val current = AttractionAchievementKey(parent, "$slug-v2")
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+        try {
+            insertDefinition(parent, slug)
+            jdbc.update("UPDATE attraction_achievement SET tier = 'UNCOMMON' WHERE parent_geo_entity_id = ? AND slug = ?", parent, slug)
+            achievements.confirm(owner, AttractionAchievementKey(parent, slug), AchievementObservation())
+            val before = achievements.list(owner, parent, "en").single { it.slug == slug }
+            catalogSync.sync()
+            val after = achievements.list(owner, parent, "en")
+            val archived = after.single { it.slug == slug }
+            assertTrue(archived.archived && archived.countsTowardProgress)
+            assertEquals(before.confirmation, archived.confirmation)
+            assertEquals(before.tp, archived.tp)
+            assertEquals("UNCOMMON", archived.tier)
+            val active = after.single { it.slug == current.slug }
+            assertEquals("RARE", active.tier)
+            assertTrue(active.confirmation == null && !active.archived)
+            achievements.confirm(owner, current, AchievementObservation())
+            assertEquals(listOf(current.slug), achievements.list(owner, parent, "en").filter { it.countsTowardProgress }.map { it.slug })
+            achievements.revoke(owner, current)
+            assertTrue(achievements.list(owner, parent, "en").single { it.slug == slug }.countsTowardProgress)
+        } finally {
+            archive.eraseAccount(owner)
+            catalogSync.sync()
+        }
     }
 
     @Test

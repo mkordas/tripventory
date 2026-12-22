@@ -51,6 +51,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
+// Rarity-only successors retain the same artwork as their immutable historical definitions.
+private val milestoneVersionSuffix = Regex("-v[1-9][0-9]*$")
+
 /**
  * Separate checklist of manually confirmed milestones for one attraction (TV-238). Confirming is the user's own claim:
  * it never creates, edits or deletes a visit, and undo only revokes the confirmation. Hidden when the attraction has no
@@ -128,6 +131,7 @@ internal fun AttractionAchievementChecklist(
         val illustrations = rememberMilestoneArtwork(attractionId)
         list.forEach { item ->
             val confirmation = item.confirmation
+            val art = illustrations[item.slug] ?: illustrations[item.slug.replace(milestoneVersionSuffix, "")]
             val accent = TripventorySemanticColors.success
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -138,7 +142,6 @@ internal fun AttractionAchievementChecklist(
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                         Box(Modifier.size(60.dp, 48.dp), contentAlignment = Alignment.Center) {
-                            val art = illustrations[item.slug]
                             if (art == null) {
                                 StatusBadge(if (confirmation != null) StatIcons.CheckCircle else StatIcons.EmojiEvents, active = confirmation != null)
                             } else {
@@ -153,7 +156,7 @@ internal fun AttractionAchievementChecklist(
                             Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             RarityTier.entries.firstOrNull { it.name == item.tier }?.let { tier ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-                                    if (confirmation != null && item.slug in illustrations) {
+                                    if (confirmation != null && art != null) {
                                         Icon(StatIcons.CheckCircle, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
                                     }
                                     RarityBadge(tier)

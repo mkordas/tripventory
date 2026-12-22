@@ -106,6 +106,30 @@ def validate_successors(rows, parents, achievements):
     return len(edges)
 
 
+def published_rows(rows, successors):
+    """Stable resource keys own copy and artwork. Published versions own confirmations."""
+    published = []
+    edges = {tuple(edge) for edge in successors}
+    for row in rows:
+        if len(row) != 9 or any(value not in "012345" or len(value) != 1 for value in row[5:8]):
+            raise ValueError(f"Expected nine fields and three ratings from 0 to 5: {row}")
+        parent, slug, tier, lat, lon, access, effort, constraints, version = row
+        score = 9 * int(access) + 7 * int(effort) + 4 * int(constraints)
+        expected = TIERS[sum(score >= threshold for threshold in (16, 32, 49, 68, 88))]
+        if tier != expected:
+            raise ValueError(f"{parent}/{slug}: {score} requires {expected}, found {tier}")
+        if not re.fullmatch(r"[1-9][0-9]*", version) or int(version) > 2147483647:
+            raise ValueError(f"Invalid publication version for {parent}/{slug}")
+        key = slug
+        if version != "1":
+            key = f"{slug}-v{version}"
+            previous = slug if version == "2" else f"{slug}-v{int(version) - 1}"
+            if (parent, previous, parent, key, "PUBLISHED") not in edges:
+                raise ValueError(f"Missing successor for {parent}/{key}")
+        published.append((parent, key, tier, lat, lon))
+    return published
+
+
 def main():
     parents = {}
     manifest = json.loads((CATALOGUE / "sets/manifest.json").read_text(encoding="utf-8"))
@@ -150,19 +174,19 @@ def main():
                 raise ValueError(f"Invalid canonical UNESCO parent link: {link}")
             parents[key] = parents[slug]
     lines = (CATALOGUE / "attraction-achievements.tsv").read_text(encoding="utf-8").splitlines()
-    if lines[0] != "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude":
+    if lines[0] != "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude\taccess\teffort\tconstraints\tversion":
         raise ValueError("Unexpected achievements.tsv header")
     rows = [tuple(line.split("\t")) for line in lines[1:] if line.strip()]
-    if any(len(r) != 5 for r in rows):
-        raise ValueError("Every achievements.tsv row needs 5 tab-separated columns")
+    if any(len(r) != 9 for r in rows):
+        raise ValueError("Every achievements.tsv row needs 9 tab-separated columns")
     copy = {lang: parse_properties((CATALOGUE / "attraction-achievements-i18n" / f"{lang}.properties").read_text(encoding="utf-8"))
             for lang in LOCALES}
-    count = validate(rows, parents, copy)
+    count = validate([row[:5] for row in rows], parents, copy)
     successors = (CATALOGUE / "attraction-achievement-successors.tsv").read_text(encoding="utf-8").splitlines()
     if successors[0] != "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state":
         raise ValueError("Unexpected achievement successors header")
-    replacement_count = validate_successors([line.split("\t") for line in successors[1:] if line.strip()],
-                                            parents, rows)
+    edges = [line.split("\t") for line in successors[1:] if line.strip()]
+    replacement_count = validate_successors(edges, parents, published_rows(rows, edges))
     print(f"Validated {count} approved achievements in {len(LOCALES)} locales; {replacement_count} reviewed successors")
 
 
