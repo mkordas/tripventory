@@ -2,8 +2,14 @@ package io.tripventory.imports
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
+import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.imports.api.FlightIcsImportController
 import io.tripventory.imports.application.FlightCsvImportService
 import io.tripventory.imports.application.FlightIcsImportService
+import io.tripventory.imports.application.FlightImportViews
+import io.tripventory.imports.application.ImportedFlightConfirmFlownRequest
+import io.tripventory.imports.application.ImportedFlightConfirmationService
+import io.tripventory.imports.application.ImportedFlightTimesAffirmation
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -28,6 +34,8 @@ class FlightIcsImportIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var csvImports: FlightCsvImportService
     @Autowired private lateinit var icsImports: FlightIcsImportService
+    @Autowired private lateinit var views: FlightImportViews
+    @Autowired private lateinit var confirmations: ImportedFlightConfirmationService
 
     private val userId: UUID = UUID.fromString("77777777-7777-4777-8777-777777777753")
 
@@ -37,6 +45,7 @@ class FlightIcsImportIntegrationTest {
         jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
     }
@@ -148,6 +157,34 @@ class FlightIcsImportIntegrationTest {
         assertEquals("COMMITTED", committed.status)
         assertEquals(2, committed.rows.count { it.state == "COMMITTED" })
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+
+        val controller = FlightIcsImportController(
+            icsImports,
+            csvImports,
+            confirmations,
+            views,
+            object : CurrentUserProvider {
+                override fun requireUserId() = userId
+            },
+        )
+        val flown = controller.confirmFlown(
+            preview.batchId,
+            ImportedFlightConfirmFlownRequest(
+                confirmationId = UUID.randomUUID(),
+                affirmFileTimes = ImportedFlightTimesAffirmation.ALL_PAST,
+                expectedEligibleCount = 1,
+            ),
+        )
+        assertEquals(1, flown.accepted)
+        assertEquals(
+            "USER_AFFIRMED_FILE_TIMES",
+            jdbc.queryForObject(
+                """SELECT actual_departure_source FROM flight_activity
+                    WHERE user_id = ? AND time_precision = 'EXACT_INSTANT'""".trimIndent(),
+                String::class.java,
+                userId,
+            ),
+        )
 
         // Re-uploading the committed .ics flags both flights as ALREADY_IMPORTED.
         val again = icsImports.preview(userId, ics)
