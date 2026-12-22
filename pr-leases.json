@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:776": {
-      "key": "pr:776",
-      "owner": "dot-review-776-body-20261222T1232Z",
-      "operation": "Correct body and harden visual runtime capability isolation",
-      "expectedHead": "f783b5c54a32887df84c445920fc7e26afba1bf8",
-      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "acquiredAt": "2026-12-22T12:32:37.153Z",
-      "leaseUntil": "2026-12-22T12:52:37.153Z"
-    }
-  }
+  "leases": {}
 }
