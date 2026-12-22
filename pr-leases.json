@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "dot-backlog-import-translation-receipts",
+      "key": "new:backlog-readiness",
+      "operation": "Reconcile exact merged TV-1079 and TV-356 prerequisite receipts",
+      "expectedHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "acquiredAt": "2026-12-22T19:40:57.328Z",
+      "leaseUntil": "2026-12-22T20:00:57.328Z"
+    }
+  }
 }
