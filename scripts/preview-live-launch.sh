@@ -119,6 +119,15 @@ try:
     if data["schema"] != 1 or len(data["syntheticFlights"]) != 2:
         raise ValueError("expected one approved and two synthetic flights")
     real = flight(data["manualFlight"], "EXACT_INSTANT", "PLANNED")
+    # Only the missing airport needed for the owner-approved static fixture is imported.
+    airport = data["airportReference"]
+    if airport != {
+        "iata": "CAG", "icao": "LIEE", "name": "Cagliari Elmas Airport",
+        "latitude": 39.251499, "longitude": 9.054280, "timezone": "Europe/Rome",
+        "countryAlpha2": "IT", "airportSource": "https://ourairports.com/airports/LIEE/",
+        "timezoneSource": "https://www.geonames.org/6301780/cagliari-elmas-airport.html",
+    } or real["destinationIata"] != airport["iata"]:
+        raise ValueError("unexpected airport reference")
     if not re.fullmatch(r"[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?", real["flightNumber"]):
         raise ValueError("invalid approved flight number")
     dep, arr = moment(real["departure"]), moment(real["arrival"])

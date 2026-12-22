@@ -89,6 +89,7 @@ class PreviewLiveLifecycleTest(unittest.TestCase):
 
     def test_static_fixture_allows_only_one_exact_flight(self):
         fixture = json.loads("{\"schema\":1,\"manualFlight\":{\"clientMutationId\":\"b7097d50-c352-4fb8-b4ba-faf9a2174226\",\"flight\":{\"flightNumber\":\"AA123\",\"originIata\":\"KRK\",\"destinationIata\":\"CAG\",\"departure\":{\"localDateTime\":\"2026-12-22T22:10\",\"utcOffset\":\"+01:00\"},\"arrival\":{\"localDateTime\":\"2026-12-23T00:40\",\"utcOffset\":\"+01:00\"},\"status\":\"PLANNED\",\"timePrecision\":\"EXACT_INSTANT\"}},\"syntheticFlights\":[{\"clientMutationId\":\"a4c9f46a-c018-483e-9f35-28484cb041c6\",\"flight\":{\"flightNumber\":null,\"originIata\":\"KRK\",\"destinationIata\":\"FRA\",\"departure\":{\"localDateTime\":\"2019-03-16\"},\"arrival\":{\"localDateTime\":\"2019-03-16\"},\"status\":\"COMPLETED\",\"timePrecision\":\"DATE_ONLY\"}},{\"clientMutationId\":\"cb783a49-422f-4efb-965b-616931132ee8\",\"flight\":{\"flightNumber\":null,\"originIata\":\"FRA\",\"destinationIata\":\"CDG\",\"departure\":{\"localDateTime\":\"2019-03-17\"},\"arrival\":{\"localDateTime\":\"2019-03-17\"},\"status\":\"COMPLETED\",\"timePrecision\":\"DATE_ONLY\"}}],\"scheduledDepartureUtc\":\"2026-12-22T21:10:00Z\",\"scheduledArrivalUtc\":\"2026-12-22T23:40:00Z\",\"earliestPaidOpenUtc\":\"2026-12-22T18:10:00Z\",\"latestPaidOpenUtc\":\"2026-12-23T01:10:00Z\",\"expectedPaidRequest\":{\"method\":\"GET\",\"path\":\"/flights/number/AA123/2026-12-22\",\"query\":{\"dateLocalRole\":\"Departure\",\"withAircraftImage\":\"false\",\"withLocation\":\"true\",\"withFlightPlan\":\"false\"}},\"publicScheduleSources\":[]}")
+        fixture["airportReference"] = {"iata":"CAG","icao":"LIEE","name":"Cagliari Elmas Airport","latitude":39.251499,"longitude":9.05428,"timezone":"Europe/Rome","countryAlpha2":"IT","airportSource":"https://ourairports.com/airports/LIEE/","timezoneSource":"https://www.geonames.org/6301780/cagliari-elmas-airport.html"}
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "fixture.json"
             def verify_fixture():
@@ -101,6 +102,11 @@ class PreviewLiveLifecycleTest(unittest.TestCase):
             fixture["syntheticFlights"][0]["flight"]["flightNumber"] = "AA124"
             self.assertNotEqual(verify_fixture().returncode, 0)
             fixture["syntheticFlights"][0]["flight"]["flightNumber"] = None
+            airport = fixture.pop("airportReference")
+            self.assertNotEqual(verify_fixture().returncode, 0)
+            fixture["airportReference"] = dict(airport, icao="XXXX")
+            self.assertNotEqual(verify_fixture().returncode, 0)
+            fixture["airportReference"] = airport
             fixture["expectedPaidRequest"]["path"] = "/flights/number/AA124/2026-12-22"
             self.assertNotEqual(verify_fixture().returncode, 0)
 

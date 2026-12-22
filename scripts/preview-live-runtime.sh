@@ -175,6 +175,37 @@ curl -q -fsS --max-time 2 "$url/api/v1/dev/status" |
 if [[ "$action" == seed ]]; then
   # The ordinary demo seeder is off; register the disposable local owner explicitly.
   db -c "INSERT INTO app_user(id) VALUES ('11111111-1111-4111-8111-111111111111') ON CONFLICT (id) DO NOTHING"
+  # The minimal local reference seed has KRK/FRA/CDG, but may lack CAG. Add
+  # only this reviewed reference to the disposable private database.
+  iata="$(jq -er .airportReference.iata "$fixture")"
+  icao="$(jq -er .airportReference.icao "$fixture")"
+  airport_name="$(jq -er .airportReference.name "$fixture")"
+  timezone="$(jq -er .airportReference.timezone "$fixture")"
+  country="$(jq -er .airportReference.countryAlpha2 "$fixture")"
+  latitude="$(jq -er .airportReference.latitude "$fixture")"
+  longitude="$(jq -er .airportReference.longitude "$fixture")"
+  db -v iata="$iata" -v icao="$icao" -v airport_name="$airport_name" -v timezone="$timezone" \
+      -v country="$country" -v latitude="$latitude" -v longitude="$longitude" <<'SQL'
+BEGIN;
+INSERT INTO geo_entity(id, entity_type, canonical_name)
+SELECT 'e8170000-0000-4000-8000-000000000001', 'AIRPORT', :'airport_name'
+ WHERE NOT EXISTS (SELECT 1 FROM airport_detail WHERE current_iata_code = :'iata' OR current_icao_code = :'icao')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, country_geo_entity_id, latitude, longitude, timezone_id)
+SELECT e.id, :'iata', :'icao',
+       (SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = :'country'),
+       :'latitude'::double precision, :'longitude'::double precision, :'timezone'
+  FROM geo_entity e
+ WHERE e.id = 'e8170000-0000-4000-8000-000000000001' AND e.entity_type = 'AIRPORT'
+   AND NOT EXISTS (SELECT 1 FROM airport_detail WHERE current_iata_code = :'iata' OR current_icao_code = :'icao')
+ON CONFLICT DO NOTHING;
+UPDATE airport_detail SET timezone_id = :'timezone'
+ WHERE current_iata_code = :'iata' AND current_icao_code = :'icao' AND timezone_id IS NULL;
+COMMIT;
+SQL
+  curl -q -fsS --max-time 5 "$url/api/v1/airports?query=$iata" |
+    jq -e --arg iata "$iata" --arg icao "$icao" --arg timezone "$timezone" \
+      '[.[] | select(.iataCode == $iata and .icaoCode == $icao and .timeZoneId == $timezone and .lifecycleStatus == "ACTIVE")] | length == 1' >/dev/null
   # Use only the static reviewed fixture payloads, with no paid provider in this process.
   submit_local() {
     curl -q -fsS --max-time 10 -H 'Content-Type: application/json' --data-binary @- "$url/api/v1/flights/manual"
