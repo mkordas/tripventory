@@ -183,15 +183,30 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun closeFitAndVerifyNotesAndSources(phone: Boolean = false) {
+        // The budget control is already absent for this unrated guide. Wait for
+        // a real previously visible Fit control to disappear before targeting
+        // the next disclosure; collapsing Fit shifts the entire notes row.
+        val interest = page.locator("#experience-interest-spectacle_first")
+        assertThat(interest).isVisible()
         page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(interest).hasCount(0)
         assertThat(page.locator("#experience-admission-budget")).hasCount(0)
-        page.locator("#place-experience-notes-toggle").clickComposeInMainList()
-        assertThat(page.locator("#place-experience-pro-tip")).isVisible()
-        page.locator("#place-experience-sources-toggle").clickComposeInMainList()
+
+        val notes = page.locator("#place-experience-notes-toggle")
+        val proTip = page.locator("#place-experience-pro-tip")
+        assertThat(proTip).hasCount(0)
+        frameEvidence(notes, phone)
+        notes.clickComposeInMainList()
+        assertThat(proTip).isVisible()
+
+        val sourcesToggle = page.locator("#place-experience-sources-toggle")
         val sources = page.locator("#place-experience-sources")
+        assertThat(sources).hasCount(0)
+        frameEvidence(sourcesToggle, phone)
+        sourcesToggle.clickComposeInMainList()
         assertThat(sources).isVisible()
         assertThat(sources).containsText("colosseo.it")
-        frameEvidence(page.locator("#place-experience-sources-toggle"), phone)
+        frameEvidence(sourcesToggle, phone)
     }
 
     private fun openRatedFit(phone: Boolean = false) {
