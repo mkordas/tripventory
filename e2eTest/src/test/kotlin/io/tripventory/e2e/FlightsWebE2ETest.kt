@@ -1506,7 +1506,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             page.setViewportSize(390, 844)
             page.navigate("$webBaseUrl/#/flights")
-            page.locator("#flight-airport-tools").clickCompose()
+            page.locator("#flight-airport-tools").clickComposeInMainList()
             val unvisited = page.locator("#unvisited-airports")
             assertThat(unvisited).isVisible()
             page.fillCompose("Search airports", "EPKK")
