@@ -9,6 +9,15 @@
       "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
       "acquiredAt": "2026-12-22T20:28:39.037Z",
       "leaseUntil": "2026-12-22T20:48:39.037Z"
+    },
+    "new:ci-performance:impact": {
+      "owner": "dot-gcp-status-receipt-scope",
+      "key": "new:ci-performance:impact",
+      "operation": "Avoid Terraform for verified status-only GCP receipt changes",
+      "expectedHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
+      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
+      "acquiredAt": "2026-12-22T20:29:09.172Z",
+      "leaseUntil": "2026-12-22T20:49:09.172Z"
     }
   }
 }
