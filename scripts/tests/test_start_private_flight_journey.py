@@ -29,10 +29,11 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
         for path, content in ((self.key, "synthetic-rapid-token"), (self.password, "synthetic-db-pass")):
             path.write_text(content)
             path.chmod(0o600)
-        self.jar = self.root / "example.jar"
+        self.jar = self.private / "example.jar"
         with zipfile.ZipFile(self.jar, "w") as archive:
-            guard = LAUNCHER.GUARD.removeprefix("backend/src/main/resources/")
-            archive.writestr(f"BOOT-INF/classes/{guard}", "-- synthetic")
+            for guard in LAUNCHER.MIGRATIONS:
+                archive.writestr(f"BOOT-INF/classes/{guard}", "-- synthetic")
+        self.jar.chmod(0o600)
         self.args = argparse.Namespace(
             mode="local", confirm_owner_private=True, db_name="tripventory", db_user="tripventory",
             db_port=5432, http_port=5050, jar=self.jar, reviewed_commit="a" * 40,
@@ -44,7 +45,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
         with patch.dict(os.environ, {"UNRELATED_KEY": "never forward", "JAVA_TOOL_OPTIONS": "untrusted"}, clear=True):
             with (patch.object(LAUNCHER.sys.stdin, "isatty", return_value=True),
                   patch.object(LAUNCHER, "reviewed_checkout"),
-                  patch.object(LAUNCHER.shutil, "which", return_value="/usr/bin/java"),
+                  patch.object(LAUNCHER, "trusted_java", return_value="/usr/bin/java"),
                   patch.object(LAUNCHER.os, "chdir"),
                   patch.object(LAUNCHER.os, "execve") as execute):
                 LAUNCHER.launch(self.args, self.root)
@@ -59,6 +60,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
                 self.assertNotIn("JAVA_TOOL_OPTIONS", env)
                 for key, value in {
                     "ENABLED": "true", "JOURNEY_ONLY": "true", "JOURNEY_BUDGET_SCOPE": "local",
+                    "QUOTA_REQUESTS": "2", "QUOTA_WINDOW": "24h",
                     "BASE_URL": "https://aerodatabox.p.rapidapi.com", "RAPID_API": "true",
                     "JOURNEY_DAILY_REQUESTS": "2", "JOURNEY_WINDOW_REQUESTS": "50",
                     "JOURNEY_AUTOMATIC_REFRESH": "false", "BOARD_RESERVE_REQUESTS": "0",
@@ -81,7 +83,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
 
     def test_rejects_bad_hash_unsafe_secret_and_wrong_artifact(self):
         with self.assertRaises(ValueError):
-            LAUNCHER.reviewed_jar(self.jar, "0" * 64)
+            LAUNCHER.reviewed_jar(self.jar, "0" * 64, self.root)
         self.key.chmod(0o644)
         with self.assertRaises(ValueError):
             LAUNCHER.owner_secret(self.key, self.root)
@@ -92,8 +94,14 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
         self.jar.unlink()
         with zipfile.ZipFile(self.jar, "w") as archive:
             archive.writestr("BOOT-INF/classes/unrelated", "")
-        with self.assertRaises(ValueError):
-            LAUNCHER.reviewed_jar(self.jar, hashlib.sha256(self.jar.read_bytes()).hexdigest())
+        self.jar.chmod(0o600)
+        with self.assertRaisesRegex(ValueError, "retention migrations"):
+            LAUNCHER.reviewed_jar(self.jar, hashlib.sha256(self.jar.read_bytes()).hexdigest(), self.root)
+        shared = self.root / "app.jar"
+        shared.write_bytes(self.jar.read_bytes())
+        shared.chmod(0o600)
+        with self.assertRaisesRegex(ValueError, "checkout"):
+            LAUNCHER.reviewed_jar(shared, hashlib.sha256(shared.read_bytes()).hexdigest(), self.root)
 
 
 if __name__ == "__main__":

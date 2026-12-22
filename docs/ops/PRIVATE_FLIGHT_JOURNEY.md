@@ -5,7 +5,7 @@ AeroDataBox stays off in the public app configuration, CI, smoke/screenshots, an
 ## Before the first launch
 
 - Wait until the journey-only guard and durable PostgreSQL budget from [#802](https://github.com/mkordas/tripventory/pull/802) are reviewed and released on `main`. Do not use an open PR checkout, a downloaded PR artifact, or a public/shared Codespace.
-- On the Mac, or in your **existing owner-private Codespace**, select the exact reviewed revision and build the bootJar without secrets. Record the full commit and the SHA-256 of that bootJar, check the tree is clean, and do not substitute another build or branch when it runs. The SHA-256 pins the artifact you built and reviewed; it does not independently attest who built it.
+- On the Mac, or in your **existing owner-private Codespace**, fetch the official `origin/main`, select the exact independently reviewed revision descended from the guarded release, and build the bootJar without secrets. Record the full commit and the SHA-256 of that bootJar, check the tree is clean, and do not substitute another build or branch when it runs. The SHA-256 pins the artifact you built and reviewed; it does not independently attest who built it.
 - Reuse the same persistent local PostgreSQL database for each mode (never use ephemeral resettable storage when making paid requests). The backend stores its budget in PostgreSQL under a fixed `local` or `preview` scope. To change DB or restore a backup, keep the budget ledger intact; separate DBs do not share a global quota. Operator caps below are per DB/scope and still count against the provider account.
 - Do not use repository- or organization-wide Codespaces secrets, `.env` in the workspace, shell history, browser storage, URL parameters, or the GitHub Actions secret store for this launcher. Store the raw key out of git in `~/.config/tripventory/aerodatabox.key` (0600 file in a 0700 directory owned by you). The same rules apply to a separate file containing the local DB password. In Codespaces, use that Codespace's private home directory only. Never transfer either secret to an unreviewed checkout.
 
@@ -16,11 +16,13 @@ Build your reviewed worktree with the normal backend bootJar command before addi
 ```bash
 ./gradlew :backend:bootJar
 git rev-parse HEAD
-shasum -a 256 /absolute/path/to/the-reviewed-bootJar.jar
+install -d -m 700 "$HOME/.local/tripventory-private"
+install -m 600 /absolute/path/to/the-reviewed-bootJar.jar "$HOME/.local/tripventory-private/journey.jar"
+shasum -a 256 "$HOME/.local/tripventory-private/journey.jar"
 python3 scripts/start-private-flight-journey.py local \
   --confirm-owner-private \
   --reviewed-commit <full-reviewed-commit> \
-  --jar /absolute/path/to/the-reviewed-bootJar.jar \
+  --jar "$HOME/.local/tripventory-private/journey.jar" \
   --jar-sha256 <full-sha256-recorded-above> \
   --db-name tripventory --db-user tripventory \
   --db-password-file "$HOME/.config/tripventory/journey-db-password" \

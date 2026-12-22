@@ -6,19 +6,32 @@ import hmac
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import subprocess
 import sys
 import zipfile
 
-GUARD = "backend/src/main/resources/db/migration/V1093_2__persist_aerodatabox_journey_budget.sql"
+MIGRATIONS = (
+    "db/migration/V1093_2__persist_aerodatabox_journey_budget.sql",
+    "db/migration/V1093_3__expire_aerodatabox_tracking_and_bind_leg_cooldown.sql",
+)
+GIT = "/usr/bin/git"
+SAFE_PATH = "/usr/bin:/bin"
+JAVA_CANDIDATES = (
+    "/opt/homebrew/opt/openjdk@21/bin/java",
+    "/usr/local/opt/openjdk@21/bin/java",
+    "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+    "/usr/lib/jvm/msopenjdk-21-amd64/bin/java",
+    "/usr/bin/java",
+)
 AERO = "TRIPVENTORY_AERODATABOX_"
 CAPS = {
     "ENABLED": "true",
     "RAPID_API": "true",
     "BASE_URL": "https://aerodatabox.p.rapidapi.com",
     "JOURNEY_ONLY": "true",
+    "QUOTA_REQUESTS": "2",
+    "QUOTA_WINDOW": "24h",
     "JOURNEY_DAILY_REQUESTS": "2",
     "JOURNEY_WINDOW_REQUESTS": "50",
     "JOURNEY_AUTOMATIC_REFRESH": "false",
@@ -31,7 +44,8 @@ CAPS = {
 
 def git(root, *args):
     return subprocess.check_output(
-        ["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL,
+        [GIT, "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL,
+        env={"PATH": SAFE_PATH, "LANG": "C"},
     ).strip()
 
 
@@ -40,42 +54,69 @@ def reviewed_checkout(root, expected):
         raise ValueError("A full reviewed commit SHA is required.")
     if git(root, "rev-parse", "HEAD") != expected or git(root, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("Run from the exact reviewed clean checkout.")
-    git(root, "cat-file", "-e", f"{expected}:{GUARD}")
+    if git(root, "remote", "get-url", "origin") not in (
+        "https://github.com/mkordas/tripventory.git", "https://github.com/mkordas/tripventory",
+        "git@github.com:mkordas/tripventory.git",
+    ):
+        raise ValueError("The reviewed repository must use the official Tripventory origin.")
+    git(root, "merge-base", "--is-ancestor", expected, "refs/remotes/origin/main")
+    for guard in MIGRATIONS:
+        git(root, "cat-file", "-e", f"{expected}:backend/src/main/resources/{guard}")
 
 
-def reviewed_jar(path, expected):
+def reviewed_jar(path, expected, root):
     if not re.fullmatch(r"[a-f0-9]{64}", expected):
         raise ValueError("A full independently checked bootJar SHA-256 is required.")
-    with path.open("rb") as jar:
+    with owner_file(path, root, "BootJar") as jar:
         hasher = hashlib.sha256()
         for chunk in iter(lambda: jar.read(1024 * 1024), b""):
             hasher.update(chunk)
         digest = hasher.hexdigest()
-    if not hmac.compare_digest(digest, expected):
-        raise ValueError("BootJar does not match the reviewed SHA-256.")
-    with zipfile.ZipFile(path) as jar:
-        if f"BOOT-INF/classes/{GUARD.removeprefix('backend/src/main/resources/')}" not in jar.namelist():
-            raise ValueError("BootJar does not contain the durable journey budget migration.")
+        if not hmac.compare_digest(digest, expected):
+            raise ValueError("BootJar does not match the reviewed SHA-256.")
+        jar.seek(0)
+        with zipfile.ZipFile(jar) as archive:
+            if any(f"BOOT-INF/classes/{guard}" not in archive.namelist() for guard in MIGRATIONS):
+                raise ValueError("BootJar does not contain the durable journey budget and retention migrations.")
+
+
+def owner_file(path, root, description):
+    # Reject relative paths, git contents, symlinks, device files and shared modes.
+    if not path.is_absolute():
+        raise ValueError(f"{description} must use an absolute path outside the repository.")
+    parent = path.parent.resolve(strict=True)
+    if parent.is_relative_to(root) or parent.is_relative_to(Path("/workspaces/.codespaces/shared")):
+        raise ValueError(f"{description} must not be stored in the checkout or shared Codespaces environment.")
+    if parent.stat().st_uid != os.getuid() or stat.S_IMODE(parent.stat().st_mode) != 0o700:
+        raise ValueError(f"{description} directory must be owned by this user with mode 0700.")
+    if parent != path.parent:
+        raise ValueError(f"{description} directory must use its real path, not a symlink.")
+    stream = os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb")
+    props = os.fstat(stream.fileno())
+    if not stat.S_ISREG(props.st_mode) or props.st_uid != os.getuid() or stat.S_IMODE(props.st_mode) != 0o600 or props.st_nlink != 1:
+        stream.close()
+        raise ValueError(f"{description} must be a regular owner-only file (0600), not linked.")
+    return stream
 
 
 def owner_secret(path, root):
-    # Reject relative paths, git contents, symlinks, device files and shared modes.
-    if not path.is_absolute():
-        raise ValueError("Secrets must use absolute paths outside the repository.")
-    parent = path.parent.resolve(strict=True)
-    if parent.is_relative_to(root) or parent.is_relative_to(Path("/workspaces/.codespaces/shared")):
-        raise ValueError("Secrets must not be stored in a git checkout or shared Codespaces environment.")
-    if parent.stat().st_uid != os.getuid() or stat.S_IMODE(parent.stat().st_mode) != 0o700:
-        raise ValueError("Secret directory must be owned by this user with mode 0700.")
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
-        props = os.fstat(stream.fileno())
-        if not stat.S_ISREG(props.st_mode) or props.st_uid != os.getuid() or stat.S_IMODE(props.st_mode) != 0o600 or props.st_nlink != 1:
-            raise ValueError("Secret file must be owned by this user, mode 0600, and not linked.")
+    with owner_file(path, root, "Secret") as stream:
         data = stream.read(1025)
     value = data.removesuffix(b"\n")
     if len(value) not in range(1, 1025) or any(byte < 32 or byte > 126 for byte in value):
         raise ValueError("Expected one nonempty printable secret line.")
     return value.decode("ascii")
+
+
+def trusted_java():
+    for candidate in JAVA_CANDIDATES:
+        if not os.access(candidate, os.X_OK):
+            continue
+        version = subprocess.run([candidate, "-version"], env={"PATH": SAFE_PATH, "LANG": "C"},
+                                 capture_output=True, text=True, timeout=5, check=False)
+        if version.returncode == 0 and re.search(r'version "21(?:[."]|$)', version.stderr):
+            return candidate
+    raise ValueError("Install a trusted JDK 21 in a supported system or Homebrew location.")
 
 
 def launch(args, root):
@@ -91,16 +132,14 @@ def launch(args, root):
         raise ValueError("Invalid database name or user.")
     if not all(1024 <= port <= 65535 for port in (args.db_port, args.http_port)):
         raise ValueError("Use nonprivileged local HTTP/database ports.")
-    jar = args.jar.resolve(strict=True)
+    jar = args.jar
     reviewed_checkout(root, args.reviewed_commit)
-    reviewed_jar(jar, args.jar_sha256)
-    java = shutil.which("java")
-    if not java:
-        raise ValueError("Java must be installed before launch.")
+    reviewed_jar(jar, args.jar_sha256, root)
+    java = trusted_java()
     env = {
         "HOME": str(Path.home()),
         "LANG": "C.UTF-8",
-        "PATH": "/usr/bin:/bin",
+        "PATH": SAFE_PATH,
         **{AERO + name: value for name, value in CAPS.items()},
         AERO + "JOURNEY_BUDGET_SCOPE": args.mode,
         AERO + "API_KEY": owner_secret(args.key_file, root),
@@ -133,7 +172,7 @@ def main():
     args = parser.parse_args()
     try:
         launch(args, Path(__file__).resolve().parents[1])
-    except subprocess.CalledProcessError:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         sys.exit("Reviewed commit or durable budget guard could not be verified.")
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         # Do not print OS errors (they can contain personal paths) or credentials.
