@@ -1,0 +1,51 @@
+name: Flight journey live preview admission
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Full independently reviewed main commit
+        required: true
+        type: string
+permissions:
+  contents: read
+
+# This admission-only workflow cannot deploy, read the preview environment or
+# credentials, write a budget branch, or provision a Codespace.
+jobs:
+  admission:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Require protected main and the reviewed dispatch revision
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
+          REVIEWED_SHA: ${{ inputs.reviewed_commit }}
+        run: |
+          if [[ "$REF_PROTECTED" != true || ! "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ || "$REVIEWED_SHA" != "$GITHUB_SHA" ]]; then
+            echo '::error::Live preview requires the exact reviewed protected-main revision.'
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate owner admission and budget contract without provisioning
+        run: |
+          git fetch --quiet --no-tags --no-recurse-submodules origin refs/heads/main
+          main_sha="$(git rev-parse --verify FETCH_HEAD^{commit})"
+          main_tree="$(git rev-parse --verify "${main_sha}^{tree}")"
+          checkout_sha="$(git rev-parse --verify HEAD^{commit})"
+          checkout_tree="$(git rev-parse --verify "${checkout_sha}^{tree}")"
+          bash scripts/preview-main-admission.sh "$main_sha" "$main_tree" "$checkout_sha" "$checkout_tree"
+          test -f backend/src/main/resources/db/migration/V1093_2__persist_aerodatabox_journey_budget.sql
+          test -f backend/src/main/resources/db/migration/V1093_3__expire_aerodatabox_tracking_and_bind_leg_cooldown.sql
+          python3 -m unittest discover -s scripts/tests -p test_preview_live_budget.py
+      - name: Refuse live promotion while the durable budget is not configured
+        run: |
+          echo '::notice::Admission checks passed. Live data is OFF: no durable CAS reservation or fresh private runtime is wired.'
+          echo 'No key was read, no Codespace was allocated, and no provider request was made.'
