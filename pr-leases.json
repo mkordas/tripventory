@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot-single-quick-capture-discard-settle",
-      "key": "new:test-engineering",
-      "operation": "Remove duplicate geometry wait from quick capture discard test",
-      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
-      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
-      "acquiredAt": "2026-12-22T20:17:35.451Z",
-      "leaseUntil": "2026-12-22T20:37:35.451Z"
-    }
-  }
+  "leases": {}
 }
