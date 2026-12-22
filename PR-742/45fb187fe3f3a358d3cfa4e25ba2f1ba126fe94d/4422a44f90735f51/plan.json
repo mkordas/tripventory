@@ -1,7 +1,7 @@
 {
   "pr": 742,
-  "head": "6ad0532e67d51e5bf0acfa7e35e63fac669c7a18",
-  "revision": "6ad0532e67d51e5bf0acfa7e35e63fac669c7a18",
+  "head": "45fb187fe3f3a358d3cfa4e25ba2f1ba126fe94d",
+  "revision": "45fb187fe3f3a358d3cfa4e25ba2f1ba126fe94d",
   "spec": "place-experience-guide",
   "views": [
     "place-experience-guide-phone",
@@ -15,7 +15,7 @@
     "place-experience-hours-phone",
     "place-experience-hours-wide",
     "place-experience-conditions-phone",
-    "place-experience-fit-constraints-phone"
+    "place-experience-fit-phone"
   ],
   "unmapped": [],
   "viewports": {
@@ -30,7 +30,7 @@
     "place-experience-hours-phone": "mobile",
     "place-experience-hours-wide": "desktop",
     "place-experience-conditions-phone": "mobile",
-    "place-experience-fit-constraints-phone": "mobile"
+    "place-experience-fit-phone": "mobile"
   },
-  "key": "16eb42f1fe27c9f8"
+  "key": "4422a44f90735f51"
 }
