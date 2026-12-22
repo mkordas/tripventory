@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:787": {
-      "key": "pr:787",
-      "owner": "dot-nearby-fix-787",
-      "operation": "merge main into #787 for shared Nearby fix",
-      "expectedHead": "35d4ccdee08ad4a97a26bff73eb7a34d706f6e7c",
-      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
-      "acquiredAt": "2026-12-22T20:54:11.269Z",
-      "leaseUntil": "2026-12-22T21:14:11.269Z"
-    },
     "pr:812": {
       "owner": "dot:merge759-exact:812-ios-retry",
       "key": "pr:812",
