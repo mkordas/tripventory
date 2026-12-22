@@ -309,5 +309,56 @@ class ManifestTest(unittest.TestCase):
         self.assertIn("\t".join(ratings.HEADER), guide)
 
 
+class JudgementCompanionTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "ratings").mkdir()
+        (self.root / "rating-anchors-v04.tsv").write_text(
+            (ROOT / "rating-anchors-v04.tsv").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        (self.root / "ratings" / "manifest.tsv").write_text(
+            "batch\tplace_key\nattractions-01\tcandidate:alpha\nairports-01\tairport:SIN\n", encoding="utf-8"
+        )
+
+    def write(self, name, rows):
+        lines = ["place_key\tjudgement", *(f"{k}\t{v}" for k, v in rows)]
+        (self.root / "ratings" / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_optional_files_may_be_absent(self):
+        owner, rows = ratings.validate(self.root, seed_catalogue=None)
+        self.assertEqual(2, len(owner))
+        self.assertEqual([], rows)
+
+    def test_valid_en_and_pl_subset(self):
+        self.write("judgements-en.tsv", [("candidate:alpha", "Striking canyon walk."), ("airport:SIN", "Benchmark hub.")])
+        self.write("judgements-pl.tsv", [("airport:SIN", "Wzorcowe lotnisko przesiadkowe.")])
+        ratings.validate(self.root, seed_catalogue=None)
+
+    def test_rejects_bad_keys_duplicates_empty_length_and_leakage(self):
+        cases = [
+            ("unknown manifest key", [("candidate:missing", "Nice view.")], None, "not in manifest.tsv"),
+            ("duplicate key", [("candidate:alpha", "One."), ("candidate:alpha", "Two.")], None, "duplicate place_key"),
+            ("empty judgement", [("candidate:alpha", "   ")], None, "empty judgement"),
+            ("too long", [("candidate:alpha", "x" * (ratings.JUDGEMENT_MAX_CHARS + 1))], None, "exceeds 1200"),
+            ("raw URL", [("candidate:alpha", "See https://example.org for details.")], None, "URLs or calibration deltas"),
+            ("calibration delta", [("candidate:alpha", "Updated from v0.3 seed.")], None, "URLs or calibration deltas"),
+            ("recalibration note", [("candidate:alpha", "Recalibrated from older score.")], None, "URLs or calibration deltas"),
+            ("PL missing from EN", [("airport:SIN", "Hub.")], [("candidate:alpha", "Opis.")], "missing from judgements-en.tsv"),
+        ]
+        for label, en_rows, pl_rows, expected in cases:
+            with self.subTest(label):
+                for name in ratings.JUDGEMENT_FILES.values():
+                    p = self.root / "ratings" / name
+                    if p.exists():
+                        p.unlink()
+                self.write("judgements-en.tsv", en_rows)
+                if pl_rows is not None:
+                    self.write("judgements-pl.tsv", pl_rows)
+                with self.assertRaisesRegex(ratings.RatingError, expected):
+                    ratings.validate(self.root, seed_catalogue=None)
+
+
 if __name__ == "__main__":
     unittest.main()
