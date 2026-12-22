@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot-test-engineering-1815",
-      "key": "new:test-engineering",
-      "operation": "remove duplicate browser settling in Settings privacy E2E",
-      "expectedHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
-      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
-      "acquiredAt": "2026-12-22T17:15:04.913Z",
-      "leaseUntil": "2026-12-22T17:35:04.913Z"
-    }
-  }
+  "leases": {}
 }
