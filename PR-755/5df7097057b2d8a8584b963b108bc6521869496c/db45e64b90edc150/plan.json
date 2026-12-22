@@ -1,7 +1,7 @@
 {
   "pr": 755,
-  "head": "e1a3bd50940f639e580d7138fd62416cd1a88d36",
-  "revision": "e1a3bd50940f639e580d7138fd62416cd1a88d36",
+  "head": "5df7097057b2d8a8584b963b108bc6521869496c",
+  "revision": "5df7097057b2d8a8584b963b108bc6521869496c",
   "spec": "dark-only-overview-phone, dark-only-overview-wide, achievements-phone, achievements-wide, trips-phone, trips-wide, explore-marker-preview-phone-dark, explore-marker-preview-wide-dark, wrapped-studio-video-phone, wrapped-studio-video-wide, flight-scheduled-arrival-copy-phone, preview-airport-collections-phone",
   "views": [
     "dark-only-overview-phone",
@@ -32,5 +32,5 @@
     "wrapped-studio-video-wide": "desktop",
     "wrapped-studio-video-phone": "mobile"
   },
-  "key": "b26464c51309d684"
+  "key": "db45e64b90edc150"
 }
