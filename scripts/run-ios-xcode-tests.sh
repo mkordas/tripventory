@@ -2,18 +2,27 @@
 set -euo pipefail
 
 usage() {
-  printf '%s\n' 'Usage: scripts/run-ios-xcode-tests.sh [-h|--help]' \
+  printf '%s\n' 'Usage: scripts/run-ios-xcode-tests.sh [--framework-only|--verify-framework|-h|--help]' \
     'Run Tripventory XCUITest on an iPhone Simulator with the pinned Xcode version.' \
-    'TRIPVENTORY_IOS_SIMULATOR_ID overrides automatic simulator selection.'
+    'TRIPVENTORY_IOS_SIMULATOR_ID overrides automatic simulator selection.' \
+    '--framework-only prepares framework/resources; --verify-framework checks them without running Xcode tests.'
 }
 
+FRAMEWORK_ONLY=false
+VERIFY_FRAMEWORK=false
 if (( $# > 0 )); then
   if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
     usage
     exit 0
   fi
-  usage >&2
-  exit 2
+  if (( $# == 1 )) && [[ "$1" == "--framework-only" ]]; then
+    FRAMEWORK_ONLY=true
+  elif (( $# == 1 )) && [[ "$1" == "--verify-framework" ]]; then
+    VERIFY_FRAMEWORK=true
+  else
+    usage >&2
+    exit 2
+  fi
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -97,6 +106,15 @@ FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.
 FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
 COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
 APP_COMPOSE_RESOURCES="$PRODUCTS_DIR/Tripventory.app/compose-resources"
+framework_ready() {
+  [[ -s "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" && -d "$COMPOSE_RESOURCES_CACHE" ]] &&
+    find "$COMPOSE_RESOURCES_CACHE" -type f -print | awk 'NR == 1 { found = 1 } END { exit !found }'
+}
+
+if [[ "$VERIFY_FRAMEWORK" == "true" ]]; then
+  framework_ready
+  exit
+fi
 mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
 rm -rf "$RESULT_BUNDLE"
 
@@ -114,9 +132,13 @@ if [[ "${CI:-}" == "true" ]]; then
 fi
 
 USE_PREBUILT_FRAMEWORK=false
-if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" && -f "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" ]]; then
+if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" ]] && framework_ready; then
   USE_PREBUILT_FRAMEWORK=true
   printf 'Reusing cached ComposeApp.framework (%s); skipping Gradle framework build.\n' "$FRAMEWORK_BIN"
+fi
+if [[ "${TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK:-false}" == "true" && "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
+  echo "The prepared iOS framework or Compose resources are missing; refusing to run Xcode against stale outputs." >&2
+  exit 1
 fi
 
 # Build ComposeApp.framework before booting the simulator so Gradle gets full runner RAM/CPU,
@@ -124,6 +146,10 @@ fi
 GRADLE_ELAPSED=0
 if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   GRADLE_START=$SECONDS
+  if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
+    rm -f "$FRAMEWORK_MARKER"
+    rm -rf "$COMPOSE_RESOURCES_CACHE"
+  fi
   printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
   mkdir -p "$PRODUCTS_DIR/Tripventory.app"
   GRADLE_EXTRA_ARGS=()
@@ -159,6 +185,15 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   if [[ "${CI:-}" == "true" ]]; then
     ./gradlew --stop >/dev/null 2>&1 || true
   fi
+fi
+
+if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
+  framework_ready || {
+    echo "The iOS build did not produce both the framework and Compose resources; nothing is cacheable." >&2
+    exit 1
+  }
+  printf 'Verified iOS framework and Compose resources; Xcode tests have not run.\n'
+  exit 0
 fi
 
 # When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while

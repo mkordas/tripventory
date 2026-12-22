@@ -513,12 +513,20 @@ jobs:
         id: ios-framework-cache
         # Exact match across simulator production inputs. Android, JVM, Web and test sources
         # cannot feed the iosSimOnly framework. Unrecognized source sets remain in the key.
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: |
             composeApp/build/xcode-frameworks
             composeApp/build/compose-resources-cache
           key: ${{ runner.os }}-${{ runner.arch }}-ios-framework-v2-${{ steps.ios-toolchain.outputs.version }}-${{ hashFiles('shared/src/**', 'composeApp/src/**', '!shared/src/androidMain/**', '!shared/src/jvmMain/**', '!shared/src/wasmJsMain/**', '!shared/src/commonTest/**', '!shared/src/jvmTest/**', '!composeApp/src/androidMain/**', '!composeApp/src/jvmMain/**', '!composeApp/src/wasmJsMain/**', '!composeApp/src/commonTest/**', '!composeApp/src/jvmTest/**', 'gradle/**', 'gradlew', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties', 'buildSrc/**', 'build-logic/**', 'scripts/run-ios-xcode-tests.sh') }}
+      - name: Verify the restored iOS framework and Compose resources
+        id: ios-framework-verified
+        run: |
+          reuse=false
+          if [[ "$CACHE_HIT" == "true" ]] && bash scripts/run-ios-xcode-tests.sh --verify-framework; then reuse=true; fi
+          printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
+        env:
+          CACHE_HIT: ${{ steps.ios-framework-cache.outputs.cache-hit }}
       - name: Cache SwiftPM source packages
         uses: actions/cache@v5
         with:
@@ -533,18 +541,18 @@ jobs:
           path: iosApp/build/DerivedData
           key: ${{ runner.os }}-ios-derived-v1-${{ hashFiles('iosApp/Tripventory.xcodeproj/project.pbxproj', 'iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
       - uses: actions/setup-java@v5
-        if: steps.ios-framework-cache.outputs.cache-hit != 'true'
+        if: steps.ios-framework-verified.outputs.reuse != 'true'
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - name: Cache pinned Gradle distribution
-        if: steps.ios-framework-cache.outputs.cache-hit != 'true'
+        if: steps.ios-framework-verified.outputs.reuse != 'true'
         uses: actions/cache@v5
         with:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - name: Cache Kotlin/Native toolchain and compiler caches
-        if: steps.ios-framework-cache.outputs.cache-hit != 'true'
+        if: steps.ios-framework-verified.outputs.reuse != 'true'
         uses: actions/cache@v5
         with:
           path: ~/.konan
@@ -552,10 +560,24 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-konan-
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.ios-framework-cache.outputs.cache-hit != 'true'
+        if: steps.ios-framework-verified.outputs.reuse != 'true'
+      - name: Prepare and verify exact iOS framework and Compose resources
+        id: ios-framework-build
+        if: steps.ios-framework-verified.outputs.reuse != 'true'
+        run: bash scripts/run-ios-xcode-tests.sh --framework-only
+      - name: Save verified iOS framework before Xcode and simulator tests
+        if: steps.ios-framework-build.outcome == 'success' && steps.ios-framework-cache.outputs.cache-hit != 'true' && steps.ios-framework-cache.outputs.cache-primary-key != ''
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            composeApp/build/xcode-frameworks
+            composeApp/build/compose-resources-cache
+          key: ${{ steps.ios-framework-cache.outputs.cache-primary-key }}
       - name: Build framework, Xcode app, and run XCUITest
         env:
-          TRIPVENTORY_IOS_PREBUILT_FRAMEWORK: ${{ steps.ios-framework-cache.outputs.cache-hit == 'true' }}
+          TRIPVENTORY_IOS_PREBUILT_FRAMEWORK: "true"
+          TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK: "true"
           TRIPVENTORY_IOS_DERIVED_CACHE_HIT: ${{ steps.ios-derived-cache.outputs.cache-hit == 'true' }}
         run: bash scripts/run-ios-xcode-tests.sh
       - uses: actions/upload-artifact@v5
