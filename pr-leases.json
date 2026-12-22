@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:814": {
-      "owner": "dot-preview-live-owner-label-adapter",
-      "key": "pr:814",
-      "operation": "Bind reservation to canonical owner label and exact PR",
-      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "expectedHead": "6c18441793aea47107e36ac0cbe202d2d3f09507",
-      "acquiredAt": "2026-12-22T18:10:04.706Z",
-      "leaseUntil": "2026-12-22T18:30:04.706Z"
-    },
     "pr:815": {
       "owner": "dot-dynamic-live-preview-admission",
       "key": "pr:815",
