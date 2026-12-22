@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:541": {
+      "key": "pr:541",
+      "owner": "dot:recovery:2026-12-22T01:53:00Z",
+      "operation": "Restore clean integration for static catalogue test runner",
+      "expectedHead": "4a67684bb9859e2979c249b670c13b788a622d1a",
+      "baseHead": "b6b78010c5893d15434eaf5ac55eca69f3116edf",
+      "acquiredAt": "2026-12-22T01:55:16.539Z",
+      "leaseUntil": "2026-12-22T02:15:16.539Z"
+    }
+  }
 }
